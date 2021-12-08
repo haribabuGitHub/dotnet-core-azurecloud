@@ -395,7 +395,7 @@ export class RequestForEvidenceComponent implements OnInit {
       if (this.allOneOfSchema.length > 0) {
         var OneOfIsvalid = this.IsValidOneOfList();
         if (!OneOfIsvalid) {
-          this.messageService.Error(this.config.configservice.Resources.MandatoryFieldValidationUX?.description, '', '');
+          this.messageService.Error(this.resources.lblMandatoryFields.description, '', '');
           return;
         }
       }
@@ -406,7 +406,7 @@ export class RequestForEvidenceComponent implements OnInit {
        this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
     }
     else {
-      this.messageService.Error(this.config.configservice.Resources.MandatoryFieldValidationUX?.description, '', '');
+      this.messageService.Error(this.resources.lblMandatoryFields.description, '', '');
       return;
     }
   }
