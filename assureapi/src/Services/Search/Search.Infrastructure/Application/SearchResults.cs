@@ -1574,12 +1574,12 @@ namespace Search.Infrastructure.Helpers
                     switch (searchcatname.ToUpper())
                     {
                         case "CLAIM":
-                            this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias);
-                            this.AppendWhereClause("CLAIM.CLAIM_ID =  " + multiCodeTableAlias + ".RECORD_ID");
+                            this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias, multiCodeTableAlias + ".FIELD_ID = " + fieldId);
+                           
                             break;
                         case "ENTITY":
-                            this.CreateOuterJoin("ENTITY.ENTITY_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias);
-                            this.AppendWhereClause("ENTITY.ENTITY_ID =  " + multiCodeTableAlias + ".RECORD_ID");
+                            this.CreateOuterJoin("ENTITY.ENTITY_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias, multiCodeTableAlias + ".FIELD_ID = " + fieldId);
+                           
                             break;
                         default:
                             break;
