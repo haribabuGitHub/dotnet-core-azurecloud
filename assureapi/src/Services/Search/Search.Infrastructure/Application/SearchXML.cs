@@ -268,10 +268,7 @@ namespace Search.Infrastructure.Helpers
             if (bisDynamicSearch)
             {
                 objDictBuild.Append(this.BindDynamicSearchQueryFields(objSearchRun.SearchFields, strDictResourceValues, catId, viewId).ToString());
-                if (viewId == 0)
-                {
-                    objDictBuild.Append(this.BindDynamicSearchDisplayFields(objSearchRun.DisplayFields, strDictResourceValues, catId, viewId).ToString());
-                }
+                objDictBuild.Append(this.BindDynamicSearchDisplayFields(objSearchRun.DisplayFields, strDictResourceValues, catId, viewId).ToString());
             }
             else
             {
@@ -517,32 +514,14 @@ namespace Search.Infrastructure.Helpers
             Dictionary<string, object> dictParams;
             List<Field> searchfields = objSearchRun.SearchFields;
             query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
-                " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
+                " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, SUPP_DICTIONARY.IS_PATTERNED, SUPP_DICTIONARY.PATTERN," +
                 " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
                 " SUPP_DICTIONARY.DELETE_FLAG <> -1 " +
                 " AND  SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FTABLE~" +
                 " AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FNAME~";
-
-            foreach (Field searchfield in searchfields)
-            {
-                if (!searchfield.IsSupp)
-                {
-                    continue;
-                }
-
-                dictParams = new Dictionary<string, object>
-                {
-                    { "FTABLE", searchfield.Table.ToString() },
-                    { "FNAME", searchfield.Name.ToString() },
-                };
-
-                objDictBuild = this.GetSuppleResource(query, strDictResourceValues, dictParams);
-            }
-
             if (objSearchRun.ViewId == 0)
             {
-                List<Field> displayfields = objSearchRun.DisplayFields;
-                foreach (Field searchfield in displayfields)
+                foreach (Field searchfield in searchfields)
                 {
                     if (!searchfield.IsSupp)
                     {
@@ -551,40 +530,62 @@ namespace Search.Infrastructure.Helpers
 
                     dictParams = new Dictionary<string, object>
                 {
-                    { "FNAME", searchfield.Name.ToString() },
                     { "FTABLE", searchfield.Table.ToString() },
+                    { "FNAME", searchfield.Name.ToString() },
                 };
 
-                    this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
+                    objDictBuild.Append(this.GetSuppleResource(query, strDictResourceValues, dictParams, 0, searchfield.Text, searchfield.SeqNum));
+                }
+
+                foreach (Field displayfield in objSearchRun.DisplayFields)
+                {
+                    if (!displayfield.IsSupp)
+                    {
+                        continue;
+                    }
+
+                    dictParams = new Dictionary<string, object>
+                {
+                    { "FNAME", displayfield.Name.ToString() },
+                    { "FTABLE", displayfield.Table.ToString() },
+                };
+                    objDictBuild.Append(this.GetSuppleResource(query, strDictResourceValues, dictParams, 1, displayfield.Text, displayfield.SeqNum));
                 }
             }
 
             return objDictBuild;
         }
 
-        private StringBuilder GetSuppleResource(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams)
+        private string GetSuppleResource(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, int searchOrDisplayFieldFlag, string headerText, int seqNum)
         {
             string catName;
             StringBuilder objDictBuild = new StringBuilder();
             const string searchKey = "srh";
-
+            string displayheader = string.Empty;
             using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReaderSupp.Read())
                 {
                     catName = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
+                    displayheader = resourceVal ?? catName;
+                    displayheader = headerText ?? displayheader;
                     objDictBuild.Append(Convert.ToString(objReaderSupp.GetValue("FIELD_ID")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("USER_PROMPT")) + "~" +
+                            seqNum.ToString() + "~0~" +
+                            displayheader + "~" +
                             Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME")) + "~" +
-                            (resourceVal ?? catName) + "~" +
+                            Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME")) + "~" +
                             Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID")) + "~");
-                    objDictBuild.Append("^");
+                            Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED")) + "~" +
+                            Convert.ToString(objReaderSupp.GetValue("PATTERN")) + "~" +
+                            Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID")) + "~" +
+                            searchOrDisplayFieldFlag.ToString() + "~" +
+                            Convert.ToString(objReaderSupp.GetValue("MULTISELECT")) + "~" +
+                            "0~^");
                 }
             }
 
-            return objDictBuild;
+            return objDictBuild.ToString();
         }
 
         private void GetSearchDisplayFieldsData(DataTable objDataTable, dynamic objExp, int catId, SearchRender outSearchJson, SearchRun objSearchRun)
@@ -1191,6 +1192,7 @@ namespace Search.Infrastructure.Helpers
             StringBuilder objDictBuild = new StringBuilder();
             foreach (Field searchfield in searchfields)
             {
+                searchfield.SeqNum = iseq++;
                 if (!string.IsNullOrEmpty(searchfield.FieldLink))
                 {
                     string[] sFieldLink = searchfield.FieldLink.Split("|");
@@ -1231,7 +1233,7 @@ namespace Search.Infrastructure.Helpers
                     string catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out resourceVal);
                     objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_ID")) + "~" +
-                            Convert.ToString(iseq) + "~" +
+                            Convert.ToString(searchfield.SeqNum) + "~" +
                             viewId.ToString() + "~" +
                             (resourceVal ?? catName) + "~" +
                             Convert.ToString(objReader.GetValue("FIELD_NAME")) + "~" +
@@ -1243,7 +1245,6 @@ namespace Search.Infrastructure.Helpers
                                         Convert.ToString(objReader.GetValue("CODE_TABLE")) + "~" +
                                         "0" + "~");
                     objDictBuild.Append("^");
-                    iseq++;
                 }
             }
 
@@ -1256,21 +1257,22 @@ namespace Search.Infrastructure.Helpers
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams;
             StringBuilder objDictBuild = new StringBuilder();
-            foreach (Field searchfield in displayfields)
+            foreach (Field displayfield in displayfields)
             {
-                if (!string.IsNullOrEmpty(searchfield.FieldLink))
+                if (!string.IsNullOrEmpty(displayfield.FieldLink))
                 {
-                    string[] sFieldLink = searchfield.FieldLink.Split("|");
+                    displayfield.SeqNum = iseq++;
+                    string[] sFieldLink = displayfield.FieldLink.Split("|");
                     if (sFieldLink.Length > 0)
                     {
-                        searchfield.Table = sFieldLink[1];
-                        searchfield.Name = sFieldLink[2];
+                        displayfield.Table = sFieldLink[1];
+                        displayfield.Name = sFieldLink[2];
                     }
                 }
 
-                searchfield.IsSupp = searchfield.Table.Contains("_SUPP");
+                displayfield.IsSupp = displayfield.Table.Contains("_SUPP");
 
-                if (searchfield.IsSupp)
+                if (displayfield.IsSupp)
                 {
                     continue;
                 }
@@ -1287,8 +1289,8 @@ namespace Search.Infrastructure.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
                 dictParams.Add("CATID", catId.ToString());
-                dictParams.Add("FNAME", searchfield.Name.ToString());
-                dictParams.Add("FTABLE", searchfield.Table.ToString());
+                dictParams.Add("FNAME", displayfield.Name.ToString());
+                dictParams.Add("FTABLE", displayfield.Table.ToString());
 
                 using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 if (objReader.Read())
@@ -1297,9 +1299,9 @@ namespace Search.Infrastructure.Helpers
                     var catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
                     string resourceVal = string.Empty;
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out resourceVal);
-                    catName = string.IsNullOrEmpty(searchfield.Text) ? catName : searchfield.Text;
+                    catName = string.IsNullOrEmpty(displayfield.Text) ? catName : displayfield.Text;
                     objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_ID")) + "~" +
-                            Convert.ToString(iseq) + "~" +
+                            Convert.ToString(displayfield.SeqNum) + "~" +
                             viewId.ToString() + "~" +
                             (catName ?? resourceVal) + "~" +
                             Convert.ToString(objReader.GetValue("FIELD_NAME")) + "~" +
@@ -1309,7 +1311,6 @@ namespace Search.Infrastructure.Helpers
                                         Convert.ToString(objReader.GetValue("CODE_TABLE")) + "~" +
                                         "1" + "~");
                     objDictBuild.Append("^");
-                    iseq++;
                 }
             }
 
