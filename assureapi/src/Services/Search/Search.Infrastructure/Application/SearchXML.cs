@@ -990,6 +990,8 @@ namespace Search.Infrastructure.Helpers
 
         private void GetFieldsOnCurr(string[] arrCurrentData, Field fields, string restrictTables, int catId, string[] arrRestrictTables)
         {
+            LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
+            long level;
             long curr = Convert.ToInt64(arrCurrentData[6]);
             string query;
             switch (curr)
@@ -1106,6 +1108,38 @@ namespace Search.Infrastructure.Helpers
                     params6.sFilter = string.Empty;
                     params6.key = "codes";
                     fields.Params = params6;
+                    break;
+                case 16: ////multientity
+                    fields.Type = "entitylist";
+                    fields.Label = arrCurrentData[3];
+                    dynamic params13 = new ExpandoObject();
+                    params13.tableName = arrCurrentData[4];
+                    params13.sFieldName = arrCurrentData[5];
+                    params13.fieldTitle = string.Empty;
+                    params13.desSearch = string.Empty;
+                    params13.sFilter = string.Empty;
+                    params13.key = "codes";
+                    fields.Params = params13;
+                    level = Convert.ToInt64(arrCurrentData[9]);
+                    string tableCode = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    if (level == 0)
+                    {
+                        fields.Level = Convert.ToString(level);
+                        fields.TableId = string.Empty;
+                    }
+                    else if (level >= 1005 && level <= 1012)
+                    {
+                        fields.Level = Convert.ToString(level);
+                    }
+                    else
+                    {
+                        fields.TableId = Convert.ToString(level);
+                        if (tableCode != "OTHER_PEOPLE")
+                        {
+                            fields.TableId = tableCode;
+                        }
+                    }
+
                     break;
                 case 18: // Float
                     fields.Type = "double";
