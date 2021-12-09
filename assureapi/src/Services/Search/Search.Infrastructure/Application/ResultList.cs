@@ -168,23 +168,26 @@ namespace Search.Infrastructure.Helpers
                 objGetSearchJSON.CatId = objSearchRun.CatId.ToString();
                 objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, isPayAdvanceSearch);
                 string searchJustFieldNames = string.Empty;
+                string criteriaAddendum = string.Empty;
+
                 switch (Convert.ToInt32(objGetSearchJSON.CatId))
                 {
                     case ConstGlobals.CLAIMSEARCH:
                         objResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
+                        criteriaAddendum = "CLAIM.CLAIM_ID";
                         searchJustFieldNames = "CLAIM.EVENT_ID,CLAIM.LINE_OF_BUS_CODE,CLAIM.CLAIM_ID";
                         objResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
 
                         break;
                     case ConstGlobals.ENTITYSEARCH:
                         objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                        criteriaAddendum = "ENTITY.ENTITY_ID";
                         searchJustFieldNames = "ENTITY.ENTITY_ID";
                         this.SetEntityTableRestrict(objSearchRun, objSysSettings, objCache);
 
                         break;
                 }
 
-                string criteriaAddendum = searchJustFieldNames;
                 Field objField;
                 string criteria = string.Empty;
                 bool settingOn = true;
@@ -837,7 +840,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if (Conversion.ConvertStrToDouble(searchValue) != 0)
+            if (objField.IsSupp && Conversion.ConvertStrToDouble(searchValue) != 0)
             {
                 if (searchOperator == "=")
                 {
@@ -857,8 +860,22 @@ namespace Search.Infrastructure.Helpers
                 searchTmp = "(" + searchValue + ")";
                 criteria = criteria + "(" + alias + ".CODE_ID " + searchOperator + " " + searchTmp + " AND " + alias + ".FIELD_ID = " + Conversion.ConvertStrToDouble(objField.Id.Substring(5));
                 criteria = criteria + " AND " + alias + ".RECORD_ID = " + criteriaAddendum + ")";
-                ////Add table to table list (if not already there)
                 objResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
+            }
+            else
+            {
+                if (Conversion.ConvertStrToDouble(searchValue) != 0)
+                {
+                    searchOperator = objResultListHelper.SetSearchOperator(searchOperator);
+                    if (criteria != string.Empty)
+                    {
+                        criteria += " AND ";
+                    }
+
+                    searchTmp = "(" + searchValue + ")";
+                    criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + searchTmp;
+                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                }
             }
         }
 
