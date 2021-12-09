@@ -217,7 +217,9 @@ export const darkTheme = {
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#020202d4',
-    '--dialog-overlayColor': '#1c1b1b99'
+    '--dialog-overlayColor': '#1c1b1b99',
+    '--box-radial-gradient-1': '#a970e8f2',
+    '--box-radial-gradient-2': '#00000042'
   }
 };
 
@@ -438,6 +440,9 @@ export const lightTheme = {
     '--glassmorphism-gradient-1': '#ffffff',
     '--glassmorphism-gradient-2': '#ffdbd1',
     '--theme-setting-background_color': '#fbe3d15c',
+    '--app-box-shadow-1': '#00000003',
+    '--app-box-shadow-2': '#7474748f',
+    '--dialog-overlayColor': '#ffffffcf',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
     '--dialog-overlayColor': '#ffffffcf'
