@@ -414,6 +414,7 @@ namespace Search.Infrastructure.Helpers
             switch (Convert.ToInt32(objField.FieldType))
             {
                 case 3:
+                case 6:
                 case 14:
                 case 15:
                     break;
@@ -1174,15 +1175,18 @@ namespace Search.Infrastructure.Helpers
         private void SetCodeValues(Field objField)
         {
             string codelist = string.Empty;
-            objField.CodeValues.ForEach(code =>
+            if (objField.CodeValues != null)
             {
-                string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable);
-                codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
-            });
-            objField.CodeList = codelist;
-            if (objField.CodeValues.Count == 1)
-            {
-                objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable);
+                objField.CodeValues.ForEach(code =>
+                {
+                    string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable);
+                    codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
+                });
+                objField.CodeList = codelist;
+                if (objField.CodeValues.Count == 1)
+                {
+                    objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable);
+                }
             }
         }
 
