@@ -208,7 +208,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (val != null && val == 1) {
 		  this.claimsForm.get('escalationLevel').enable();
 		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == 0) {
-		  this.claimsForm.get('escalationLevel').setValue(2);
+		  this.claimsForm.get('escalationLevel').setValue(0);
 		  }
 	  }
 	  else
@@ -290,7 +290,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('notifyUser').value == 1) {
 		  this.claimsForm.get('escalationLevel').enable();
 		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == 0) {
-		  this.claimsForm.get('escalationLevel').setValue(2);
+		  this.claimsForm.get('escalationLevel').setValue(0);
 		  }
 	    }
 	    else
