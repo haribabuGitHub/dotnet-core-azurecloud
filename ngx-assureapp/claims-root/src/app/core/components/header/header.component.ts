@@ -30,7 +30,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   arialLabelVer = '';
 
   @Input('themeMode') themeMode: boolean = this._localStorageService.get('theme') as string == 'dark';
-  colorShades = [0.20];
+  @Input('transparencyMode') transparencyMode: boolean = true;
+
+  colorShades = [0, 0.20, 0.30, 0.60, 0.80];
   themeColors: Array<any> = [
     {
       'color': '#a970e8',
@@ -628,39 +630,50 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this._localStorageService.set('theme', ($event && $event.isDarkMode == true) ? 'dark' : 'light');
   }
 
+
   private updatePropertyColor($event) {
     let themesProperties = $event.isDarkMode == true ? darkTheme : lightTheme;
-    themesProperties.customs['--group-heading'] = $event.color;
-    themesProperties.customs['--icon_color'] = $event.color;
-    themesProperties.customs['--leftMenuItem-link-color'] = $event.color;
-    themesProperties.customs['--icon_border_color'] = $event.shades[0];
-    themesProperties.customs['--mat-icon-color'] = $event.color;
-    themesProperties.customs['--icon_color'] = $event.color;
-    themesProperties.customs['--logout-brn-color'] = $event.color;
-    themesProperties.customs['--landing-heading-color'] = $event.color;
-    themesProperties.customs['--text-hover-color'] = $event.color;
-    themesProperties.customs['--logout-brn-color'] = $event.color;
-    themesProperties.customs['--tab-underline-color'] = $event.color;
-    themesProperties.customs['--high-light-text-color'] = $event.color;
-    themesProperties.customs['--breadcrumb-border-color'] = $event.color;
-    themesProperties.customs['--grid-icon-color'] = $event.color;
-    themesProperties.customs['--chip-border-color'] = $event.color;
-    themesProperties.customs['--chip-icon-color'] = $event.color;
-    themesProperties.customs['--source-icon'] = $event.color;
-    themesProperties.customs['--date-pickerActualDate'] = $event.color;
-    themesProperties.customs['--date-text-color'] = $event.color;
-    themesProperties.customs['--button-secondaryOutlinedColor'] = $event.color;
-    themesProperties.customs['--ag-checkbox-unchecked-color'] = $event.color;
-    themesProperties.customs['--ag-header-background-color'] = $event.color;
-    themesProperties.customs['--ag-balham-active-color'] = $event.color;
-    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = $event.color;
-    themesProperties.customs['--search-here-on-click'] = $event.color;
-    themesProperties.customs['--accordion-focusOutline'] = $event.color;
-    themesProperties.customs['--accordion-arrowColor'] = $event.color;
-    themesProperties.checkbox.baseColor = $event.color;
-    themesProperties.switch.checkedBaseColor = $event.color;
-    themesProperties.select.baseColor = $event.color;
-    themesProperties.spinner.accentColor = $event.color;
+    themesProperties.customs['--group-heading'] = $event.color?.primary;
+    themesProperties.customs['--icon_color'] = $event.color?.primary;
+    themesProperties.customs['--leftMenuItem-link-color'] = $event.color?.primary;
+    themesProperties.customs['--icon_border_color'] = $event.shades[1]?.primary;
+    themesProperties.customs['--mat-icon-color'] = $event.color?.primary;
+    themesProperties.customs['--icon_color'] = $event.color?.primary;
+    themesProperties.customs['--logout-brn-color'] = $event.color?.primary;
+    themesProperties.customs['--landing-heading-color'] = $event.color?.primary;
+    themesProperties.customs['--text-hover-color'] = $event.color?.primary;
+    themesProperties.customs['--logout-brn-color'] = $event.color?.primary;
+    themesProperties.customs['--tab-underline-color'] = $event.color?.primary;
+    themesProperties.customs['--high-light-text-color'] = $event.color?.primary;
+    themesProperties.customs['--breadcrumb-border-color'] = $event.color?.primary;
+    themesProperties.customs['--grid-icon-color'] = $event.color?.primary;
+    themesProperties.customs['--chip-border-color'] = $event.color?.primary;
+    themesProperties.customs['--chip-icon-color'] = $event.color?.primary;
+    themesProperties.customs['--source-icon'] = $event.color?.primary;
+    themesProperties.customs['--date-pickerActualDate'] = $event.color?.primary;
+    themesProperties.customs['--date-text-color'] = $event.color?.primary;
+    themesProperties.customs['--button-secondaryOutlinedColor'] = $event.color?.primary;
+    themesProperties.customs['--ag-checkbox-unchecked-color'] = $event.color?.primary;
+    themesProperties.customs['--ag-header-background-color'] = $event.color?.primary;
+    themesProperties.customs['--ag-balham-active-color'] = $event.color?.primary;
+    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = $event.color?.primary;
+    themesProperties.customs['--search-here-on-click'] = $event.color?.primary;
+    themesProperties.customs['--accordion-focusOutline'] = $event.color?.primary;
+    themesProperties.customs['--accordion-arrowColor'] = $event.color?.primary;
+    themesProperties.customs['--accordion-arrowColor'] = $event.color?.primary;
+    themesProperties.customs['--glassmorphism-gradient-2'] = $event.color?.effect; //pink
+    themesProperties.customs['--circle-radial-gradient-1'] = $event.shades[3]?.effect; //pink 60%
+    themesProperties.customs['--circle-radial-gradient-2'] = $event.color?.effect; //pink 100%
+    themesProperties.customs['--box-radial-gradient-1'] = $event.shades[4]?.primary; // base color 80%
+    themesProperties.customs['--box-radial-gradient-2'] = $event.shades[2]?.primary; // base color 30%
+    themesProperties.customs['--circle-shadow-gradient-1'] = $event.shades[0]?.primary; // base color 0%
+    themesProperties.customs['--circle-shadow-gradient-2'] = $event.color?.primary; // base color 100%
+    themesProperties.customs['--circle-shadow-after-gradient-1'] = $event.color?.primary;  // base color 100%
+    themesProperties.customs['--circle-shadow-after-gradient-2'] = $event.shades[1]?.primary; // base color 20%
+    themesProperties.checkbox.baseColor = $event.color?.primary;
+    themesProperties.switch.checkedBaseColor = $event.color?.primary;
+    themesProperties.select.baseColor = $event.color?.primary;
+    themesProperties.spinner.accentColor = $event.color?.primary;
     this.themeService.registerTheme(themesProperties);
   }
 }
@@ -670,3 +683,5 @@ function closeWindowByName(winName) {
   existingWindow.onbeforeunload = null;
   existingWindow.close();
 }
+
+

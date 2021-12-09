@@ -149,7 +149,12 @@
   height: 100%;
   padding: 0px 5px;
   float: right;
-  width: calc(100% - 12%);
+  width: calc(100% - 13.5%);
+  margin: 10px 10px 10px 230px;
+  height: calc(100% - 20px) !important;
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
+  border-radius: 0.4rem;
+  backdrop-filter: blur(2px);
 }
 
 /*
@@ -174,3 +179,5 @@
   height: calc(100% - 50px);
   min-height: 300px;
 }
+
+

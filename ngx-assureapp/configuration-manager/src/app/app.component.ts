@@ -14,9 +14,11 @@ export class AppComponent implements OnInit {
   title = 'Configuration Manager';
   isDarkThemeOn = false;
   selectedTheme = 'light';
-  selectedThemeColor = '#a970e8';
+  selectedThemeColor: {'primary': string, 'effect': string} = { 
+		"primary": "#a970e8",
+		"effect": "#a970e840"
+	  };
   lastUpdated: boolean;
-
   constructor(
     @Inject("ThemeService") private themeService: ThemeService,
     private mainService: AppService,
@@ -56,42 +58,58 @@ export class AppComponent implements OnInit {
 
   private updatePropertyColor = () => {
     let themesProperties = this.isDarkThemeOn ? darkTheme : lightTheme;
-    themesProperties.customs['--group-heading'] = this.selectedThemeColor;
-    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
-    themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor;
-    themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor, 0.20);
-    themesProperties.customs['--select-selectedOptionBackgroundColor'] = this.setOpacity(this.selectedThemeColor, 0.20);
-    themesProperties.customs['--sub_head_color'] = this.setOpacity(this.selectedThemeColor, 0.30);
-    themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor;
-    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
-    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
-    themesProperties.customs['--landing-heading-color'] = this.selectedThemeColor;
-    themesProperties.customs['--text-hover-color'] = this.selectedThemeColor;
-    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
-    themesProperties.customs['--tab-underline-color'] = this.selectedThemeColor;
-    themesProperties.customs['--high-light-text-color'] = this.selectedThemeColor;
-    themesProperties.customs['--breadcrumb-border-color'] = this.selectedThemeColor;
-    themesProperties.customs['--grid-icon-color'] = this.selectedThemeColor;
-    themesProperties.customs['--chip-border-color'] = this.selectedThemeColor;
-    themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor;
-    themesProperties.customs['--source-icon'] = this.selectedThemeColor;
-    themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor;
-    themesProperties.customs['--date-pickerSelectedDateBackgroundColor'] = this.selectedThemeColor;
-    themesProperties.customs['--date-text-color'] = this.selectedThemeColor;
-    themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor;
-    themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor;
-    themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor;
-    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor;
-    themesProperties.customs['--grid_link_color'] = this.selectedThemeColor;
-    themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor;
-    themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor;
-    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor;
-    themesProperties.customs['--inputText-focusColor'] = this.selectedThemeColor;
-    themesProperties.customs['--localization-submenu-icon'] = this.selectedThemeColor;
-    themesProperties.checkbox.baseColor = this.selectedThemeColor;
-    themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
-    themesProperties.select.baseColor = this.selectedThemeColor;
-    themesProperties.spinner.accentColor = this.selectedThemeColor;
+    themesProperties.customs['--group-heading'] = this.selectedThemeColor?.primary;
+    // themesProperties.customs['--icon_color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20);
+    themesProperties.customs['--select-selectedOptionBackgroundColor'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20);
+    themesProperties.customs['--sub_head_color'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30);
+    themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor?.primary;    
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--landing-heading-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--text-hover-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--tab-underline-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--high-light-text-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--breadcrumb-border-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--grid-icon-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--chip-border-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--source-icon'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--date-pickerSelectedDateBackgroundColor'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--date-text-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--grid_link_color'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--inputText-focusColor'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--localization-submenu-icon'] = this.selectedThemeColor?.primary;
+    themesProperties.customs['--glassmorphism-gradient-2'] = this.selectedThemeColor?.effect; //pink
+    themesProperties.customs['--circle-radial-gradient-1'] = this.setOpacity(this.selectedThemeColor?.effect, 0.60); //pink 60%
+    themesProperties.customs['--circle-radial-gradient-2'] = this.selectedThemeColor?.effect; //pink 100%
+    themesProperties.customs['--box-radial-gradient-1'] = this.setOpacity(this.selectedThemeColor?.primary, 0.80); // base color 80%
+    themesProperties.customs['--box-radial-gradient-2'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30); // base color 30%
+    themesProperties.customs['--circle-shadow-gradient-1'] = this.setOpacity(this.selectedThemeColor?.primary, 0); // base color 0%
+    themesProperties.customs['--circle-shadow-gradient-2'] = this.selectedThemeColor.primary; // base color 100%
+    themesProperties.customs['--circle-shadow-after-gradient-1'] = this.selectedThemeColor?.primary;  // base color 100%
+    themesProperties.customs['--circle-shadow-after-gradient-2'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20); // base color 20%
+    themesProperties.customs['--dialog-backgroundColor'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30);
+    themesProperties.customs['--grid-head-clr-grad-mix'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30); // base color 80%
+    themesProperties.customs['--grid-head-clr-grad'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30); // base color 30%
+    themesProperties.customs['--grid-head-clr'] = this.setOpacity(this.selectedThemeColor?.primary, 0.80); // base color 30%
+    themesProperties.customs['--grid-nth-child-color'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20); // base color 30%
+    themesProperties.customs['--grid-bg'] = this.setOpacity(this.selectedThemeColor?.primary, 0); // base color 0%
+    themesProperties.customs['--grid-table-head-clr-hover'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20); // base color 0%
+    themesProperties.customs['--code-header-bg_color'] = this.selectedThemeColor?.primary;  // base color 100%
+    themesProperties.checkbox.baseColor = this.selectedThemeColor?.primary;
+    themesProperties.switch.checkedBaseColor = this.selectedThemeColor?.primary;
+    themesProperties.select.baseColor = this.selectedThemeColor?.primary;
+    themesProperties.spinner.accentColor = this.selectedThemeColor?.primary;
     this.themeService.registerTheme(themesProperties);
   }
 
@@ -111,22 +129,22 @@ export class AppComponent implements OnInit {
   }
 
   private setThemeColor() {
-    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedThemeColor == null || selectedThemeColor == '') {
+    let selectedThemeColor = this.localStorageService.get('themecolor');
+    if (selectedThemeColor?.primary == null || selectedThemeColor?.primary == '') {
       if (this.config.configservice && this.config.configservice.ThemeColors) {
         let selectedColor = this.config.configservice.ThemeColors.filter(colors => { return colors.active == true });
         selectedColor.forEach(colors => { this.selectedThemeColor = colors.color })
       }
       if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.themeColor != null && this.config.configservice.Settings.themeColor != '') {
-        this.selectedThemeColor = this.config.configservice.Settings.themeColor;
+        selectedThemeColor = this.config.configservice.Settings.themeColor;
       }
-      this.localStorageService.set('themecolor', this.selectedThemeColor);
+      this.localStorageService.set('themecolor', selectedThemeColor);
     }
     else {
       this.selectedThemeColor = selectedThemeColor;
     }
     if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
-      this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
+      this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor?.primary == colors.color?.primary ? colors.active = true : colors.active = false });
   }
 
   private startLocalstorageCheck = () => {
@@ -137,8 +155,8 @@ export class AppComponent implements OnInit {
   private inititalThemeSetup = () => {
     let updateTheme = false;
     let selectedTheme = this.localStorageService.get('theme') as string;
-    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedThemeColor != null || selectedThemeColor != '') {
+    let selectedThemeColor = this.localStorageService.get('themecolor');
+    if (selectedThemeColor?.primary != null || selectedThemeColor?.primary != '') {
       this.selectedThemeColor = selectedThemeColor;
       updateTheme = true;
     }
@@ -178,12 +196,12 @@ export class AppComponent implements OnInit {
 
   private storageEventListener = (event: StorageEvent) => {
     const storageTheme: string = this.localStorageService.get('theme');
-    const storageThemeColor: string = this.localStorageService.get('themecolor');
+    const storageThemeColor = this.localStorageService.get('themecolor');
     if (storageTheme != null && storageTheme != '' && storageTheme != this.selectedTheme) {
       this.selectedTheme = storageTheme;
       this.isDarkThemeOn = storageTheme == 'dark';
     }
-    if (storageThemeColor != null && storageThemeColor != '' && storageThemeColor != this.selectedThemeColor) {
+    if (storageThemeColor?.primary != null && storageThemeColor?.primary != '' && storageThemeColor?.primary != this.selectedThemeColor?.primary) {
       this.selectedThemeColor = storageThemeColor;
     }
     this.updatePropertyColor();

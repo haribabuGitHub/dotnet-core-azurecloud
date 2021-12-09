@@ -1893,3 +1893,9 @@
     width: 100%;
   }
 }
+
+@media (min-width: 1920px) and (max-width: 2560px)  {
+  .highlightsectionBorder {
+    width: calc(100% - 7px);
+  }
+}

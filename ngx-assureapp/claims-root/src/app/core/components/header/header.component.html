@@ -78,12 +78,12 @@
           <!-- <app-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" (themeOpenChange)="isThemeOpen=$event">
           </app-theme-palette> -->
           <dxc-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" [colorShades]="colorShades"
-            [themeColors]="themeColors" [isDarkMode]="themeMode"
+            [themeColors]="themeColors" [isDarkMode]="themeMode" [isTransparencyEnabled]="isTransparencyEnabled"
             [label]="config.configservice.Resources.lblColorPalette?.description"
             [switchLabel]="config.configservice.Resources.lblIsDarkMode?.description"
             [themePaletteLabel]="config.configservice.Resources.changeTheme?.description"
             [closeLabel]="config.configservice.Resources.closes?.description" (themeOpenChanged)="themeOpenChanged($event)"
-            (themeModeChanged)="themeModeChange($event)" (themeColorChanged)="changeThemeColor($event)">
+            (themeModeChanged)="themeModeChange($event)" (themeColorChanged)="changeThemeColor($event)" (transparencyChanged)="changeThemeColor($event)">
           </dxc-theme-palette>
         </div>
         <div class="menupanel" *ngIf="isMenuOpen">

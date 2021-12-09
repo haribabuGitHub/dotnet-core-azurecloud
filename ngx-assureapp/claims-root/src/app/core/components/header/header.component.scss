@@ -16,12 +16,12 @@
   position: absolute;
   z-index: 999;
   min-width: 1px;
-  min-height: calc(100vh - (100% + 5%));
+  min-height: calc(98vh - (100% + 5%));
   height: calc(100vh - (100% + 4%));
   top: 100%;
   right: 1px !important;
-  width: calc(100% - 12%);
-  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
+  width: calc(100% - 12.5%);
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
 }
 
 .themepanel {
@@ -33,7 +33,9 @@
   min-width: 300px;
   justify-content: flex-start;
   max-width: 300px;
-  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 0.4rem;
 }
 
 
