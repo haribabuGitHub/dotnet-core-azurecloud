@@ -9,6 +9,7 @@ namespace Search.Infrastructure.Helpers
     using System.Collections.Generic;
     using System.Globalization;
     using System.Text;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -412,6 +413,7 @@ namespace Search.Infrastructure.Helpers
         {
             switch (Convert.ToInt32(objField.FieldType))
             {
+                case 3:
                 case 14:
                 case 15:
                     break;
@@ -700,7 +702,8 @@ namespace Search.Infrastructure.Helpers
                 if (string.Equals(objField.Name, obj1.Name, StringComparison.InvariantCultureIgnoreCase) && string.Equals(objField.Table, obj1.Table, StringComparison.InvariantCultureIgnoreCase))
                 {
                     objField.SearchInputValue = obj1.SearchInputValue;
-                    objField.Text = obj1.Text;
+                    objField.FieldLink = obj1.FieldLink;
+                    objField.Text = string.IsNullOrEmpty(obj1.Text) ? objField.Text : obj1.Text;
                     objField.Operation = obj1.Operation;
                     objField.StartCurrency = obj1.StartCurrency;
                     objField.EndCurrency = obj1.EndCurrency;
@@ -708,9 +711,9 @@ namespace Search.Infrastructure.Helpers
                     objField.StartTime = obj1.StartTime;
                     objField.EndDate = obj1.EndDate;
                     objField.EndTime = obj1.EndTime;
-                    objField.CodeList = obj1.CodeList;
+                    objField.CodeValues = obj1.CodeValues;
+                    this.SetCodeValues(objField);
                     objField.ShortCode = obj1.ShortCode;
-                    objField.CodeId = obj1.CodeId;
                     objField.TableID = obj1.TableID;
                     objField.TableValues = obj1.TableValues;
                     objField.FirstName = obj1.FirstName;
@@ -844,12 +847,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return returnVal;
-        }
-
-        private string GetDbSpecificTempTableName(string tempTable)
-        {
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userlogin);
-            return objSearchResultsHelper.PrepareTempSQL(tempTable);
         }
 
         /// <summary>
@@ -1169,8 +1166,49 @@ namespace Search.Infrastructure.Helpers
                 {
                     criteria = criteria + "(LTRIM(RTRIM(" + table + "." + name + ")))" + searchOperator + " N'" + searchValue + "'";
                 }
-            }            
+            }
+
             return criteria;
+        }
+
+        private void SetCodeValues(Field objField)
+        {
+            string codelist = string.Empty;
+            objField.CodeValues.ForEach(code =>
+            {
+                string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable);
+                codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
+            });
+            objField.CodeList = codelist;
+            if (objField.CodeValues.Count == 1)
+            {
+                objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable);
+            }
+        }
+
+        private string GetCodeIdfromCodeValues(CodeValue code, string codeTable)
+        {
+            return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable) : code.CodeId;
+        }
+
+        private string GetCodeIdFromShortCode(string shortCode, string codeTable)
+        {
+            LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
+
+            if (!string.IsNullOrEmpty(shortCode))
+            {
+                return objCache.GetCodeId(shortCode, codeTable).ToString();
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        private string GetDbSpecificTempTableName(string tempTable)
+        {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userlogin);
+            return objSearchResultsHelper.PrepareTempSQL(tempTable);
         }
     }
 }

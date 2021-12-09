@@ -13,6 +13,33 @@ namespace Search.Application.Models
     public class Field
     {
         /// <summary>
+        /// Gets or sets the Field Id.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string FieldId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Field Id.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string DisplayCat { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Field Id.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public int SeqNum { get; set; }
+
+        /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
         /// <value>
@@ -97,6 +124,7 @@ namespace Search.Application.Models
         /// <value>
         /// The code identifier.
         /// </value>
+        [JsonIgnore]
         public string CodeId { get; set; }
 
         /// <summary>
@@ -105,6 +133,7 @@ namespace Search.Application.Models
         /// <value>
         /// The code identifier.
         /// </value>
+        [JsonIgnore]
         public string ShortCode { get; set; }
 
         /// <summary>
@@ -185,6 +214,7 @@ namespace Search.Application.Models
         /// <value>
         /// The code list.
         /// </value>
+        [JsonIgnore]
         public string CodeList { get; set; }
 
         /// <summary>
@@ -210,6 +240,7 @@ namespace Search.Application.Models
         /// <value>
         /// The  Required.
         /// </value>
+        [JsonIgnore]
         public bool Required { get; set; }
 
         /// <summary>
@@ -342,5 +373,13 @@ namespace Search.Application.Models
         /// The  SearchInputValue.
         /// </value>
         public string SearchInputValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SearchInputValue.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputValue.
+        /// </value>
+        public List<CodeValue> CodeValues { get; set; }
     }
 }

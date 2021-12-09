@@ -587,9 +587,6 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.CURRENCY:
                         this.GetCaseOnCurrencyType(objField, ref criteria, arrlstQueryTables);
                         break;
-                    case GlobalConstants.CODE_LOOKUP:
-                        this.GetCriteriaOnLookUpType(objField, ref criteria, arrlstQueryTables);
-                        break;
                     case GlobalConstants.ORGH_LOOKUP: ////field type "orgh"
                         this.GetCaseOnOrgLookUpType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
                         break;
@@ -611,6 +608,7 @@ namespace Search.Infrastructure.Helpers
                         this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables);
                         break;
                     case GlobalConstants.CODE_MULTILOOKUP:
+                    case GlobalConstants.CODE_LOOKUP:
                         this.GetCriteriaOnMultiCodeType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
                         break;
                     case GlobalConstants.ENTITY_LIST:
@@ -1499,50 +1497,6 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void GetCriteriaOnLookUpType(Field objField, ref string criteria, List<string> arrlstQueryTables)
-        {
-            string searchValue = string.Empty;
-            string searchOperator;
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
-            searchValue = string.IsNullOrEmpty(objField.CodeId) ? this.GetCodeIdFromShortCode(objField) : objField.CodeId;
-
-            searchOperator = objField.Operation;
-            string temp = string.Empty;
-
-            if (objField.SearchInputValue == null)
-            {
-                objField.SearchInputValue = string.Empty;
-            }
-
-            if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
-            {
-                if (objField.Table == "WPA_DIARY_ENTRY" && (objField.Name == "NON_ROUTE_FLAG" || objField.Name == "NON_ROLL_FLAG"))
-                {
-                    if (objField.SearchInputValue.Contains("Yes"))
-                    {
-                        temp = "-1";
-                    }
-                    else if (objField.SearchInputValue.Contains("No"))
-                    {
-                        temp = "0";
-                    }
-                }
-                else
-                {
-                    temp = searchValue;
-                }
-
-                if (criteria != string.Empty)
-                {
-                    criteria += " AND ";
-                }
-
-                criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + Convert.ToInt32(temp);
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-            }
-        }
-
         private void GetCriteriaOnEntityType(Field objField, ref string criteria, List<string> arrlstQueryTables, SearchRun objSearchRun, ref int adminSearchCount)
         {
             string searchValue = string.Empty;
@@ -1646,20 +1600,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchTmp;
-        }
-
-        private string GetCodeIdFromShortCode(Field objField)
-        {
-            LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
-
-            if (!string.IsNullOrEmpty(objField.ShortCode))
-            {
-                return objCache.GetCodeId(objField.ShortCode, objField.CodeTable).ToString();
-            }
-            else
-            {
-                return string.Empty;
-            }
         }
     }
 }
