@@ -135,7 +135,7 @@ namespace Utilities.API.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return checkStubTextMapping;
@@ -159,7 +159,7 @@ namespace Utilities.API.Helpers
             checkStubTextAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, userLogin, userLogin.ClientId, configJson, connectionStringKeys);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return checkStubTextResponse;
@@ -184,7 +184,7 @@ namespace Utilities.API.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return success;
