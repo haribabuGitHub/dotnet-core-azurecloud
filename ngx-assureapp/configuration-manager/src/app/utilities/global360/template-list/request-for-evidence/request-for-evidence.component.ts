@@ -483,9 +483,11 @@ export class RequestForEvidenceComponent implements OnInit {
            {
            for(let prop in  arrGroup )
            {
+             if(prop.toUpperCase() != 'LABEL'){
              let output=this.getMatchJsonEnttiy(prop);
-             if(output!='')
              arrGroup[prop].setValue(output);
+             this.evidenceForm.get('schemaArray').updateValueAndValidity();
+             }
            }
           }
           }
