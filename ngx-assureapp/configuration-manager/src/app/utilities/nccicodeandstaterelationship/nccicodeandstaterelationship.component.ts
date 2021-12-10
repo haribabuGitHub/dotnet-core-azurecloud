@@ -245,6 +245,15 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
             this.secondaryCodeDescMultiField.disabled = false;
             this.secondaryCodeDescMultiField.required = true;
           }
+          this.upsertFields= List([
+            this.primaryCodeDescMultiField,  
+            this.primaryCodeDescSingleField,  
+            this.primaryAllStateField,
+            this.secondaryCodeDescSingleField,   
+            this.secondaryCodeDescMultiField, 
+            this.effectiveDateField,
+            this.expirationDateField,
+          ]);
           break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
