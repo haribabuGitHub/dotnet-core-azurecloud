@@ -261,7 +261,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
-            var join = s_StateList.SelectMany(t => s_TransTypeCodeList, (x, y) => new { state = x, transtype = y}).ToList();
+            var join = s_StateList.SelectMany(t => s_TransTypeCodeList, (x, y) => new { state = x, transtype = y});
             bool found = dataList.Any(x => join.Contains(new { state = x.Item2, transtype = x.Item3 }) &&  x.Item1 != sRowId);
             if (found)
             {
