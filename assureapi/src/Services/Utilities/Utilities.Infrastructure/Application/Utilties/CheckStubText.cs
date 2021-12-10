@@ -260,19 +260,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dataList.Add(tuple);
                 }
             }
-            foreach (string State in s_StateList)
+
+            var join = s_StateList.SelectMany(t => s_TransTypeCodeList, (x, y) => new { state = x, transtype = y}).ToList();
+            bool found = dataList.Any(x => join.Contains(new { state = x.Item2, transtype = x.Item3 }) &&  x.Item1 != sRowId);
+            if (found)
             {
-                foreach (string TransType in s_TransTypeCodeList)
-                {
-                    if (!(string.IsNullOrEmpty(State) || string.IsNullOrEmpty(TransType)))
-                    {
-                        var duplicateEntry = dataList.Where(rd => rd.Item2.Equals(State) && rd.Item3.Equals(TransType) && !rd.Item1.Equals(sRowId)).ToList();
-                        if (duplicateEntry.Count > 0)
-                        {
-                           throw new RMAppException(Globalization.GetString("Checkstub.Duplicate.Error", m_iClientId));
-                        }
-                    }
-                }
+              throw new RMAppException(Globalization.GetString("Checkstub.Duplicate.Error", m_iClientId));
             }
         }
     }
