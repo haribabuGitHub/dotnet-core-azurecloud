@@ -1117,7 +1117,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     for (int i = 0; i < arrCodeIds.Length; i++)
                     {
-                        orgTableId = objCache.GetOrgTableId(Convert.ToInt32(arrFields[i]));
+                        orgTableId = objCache.GetOrgTableId(Convert.ToInt32(arrCodeIds[i]));
                         if (string.IsNullOrEmpty(orgChilren.ToString()))
                         {
                             orgChilren.Append(objResultListHelper.GetOrgHierarchyChilden(arrCodeIds[i], orgTableId));
