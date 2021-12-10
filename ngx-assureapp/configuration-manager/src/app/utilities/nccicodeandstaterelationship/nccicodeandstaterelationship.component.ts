@@ -124,15 +124,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     this.effectiveDateField.format = this.formatColumns.effectiveDate.format;
     this.expirationDateField.format = this.formatColumns.expirationDate.format;
 
-    this.upsertFields= List([
-      this.primaryCodeDescMultiField,  
-      this.primaryCodeDescSingleField,  
-      this.primaryAllStateField,
-      this.secondaryCodeDescSingleField,   
-      this.secondaryCodeDescMultiField, 
-      this.effectiveDateField,
-      this.expirationDateField,
-    ]);
+    this.assignUpsertFields();
   }
 
   bindControl(response) {
@@ -185,15 +177,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       this.secondaryCodeDescMultiField.required = true;
       this.secondaryCodeDescMultiField.disabled  = false;
     }
-    this.upsertFields= List([
-      this.primaryCodeDescMultiField,  
-      this.primaryCodeDescSingleField,  
-      this.primaryAllStateField,
-      this.secondaryCodeDescSingleField,   
-      this.secondaryCodeDescMultiField, 
-      this.effectiveDateField,
-      this.expirationDateField,
-    ]);
+    this.assignUpsertFields();
     this.claimsForm.get('relationTypeSubId').setValue(id);
   };
 
@@ -226,15 +210,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
           {
             this.primaryAllStateField.visible = false;
           }
-          this.upsertFields= List([
-            this.primaryCodeDescMultiField,  
-            this.primaryCodeDescSingleField,  
-            this.primaryAllStateField,
-            this.secondaryCodeDescSingleField,   
-            this.secondaryCodeDescMultiField, 
-            this.effectiveDateField,
-            this.expirationDateField,
-          ]);
+          this.assignUpsertFields();
           break;
         case EAction.CHANGE:
           if (form.controls && form.controls.allState.value == true) {
@@ -245,6 +221,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
             this.secondaryCodeDescMultiField.disabled = false;
             this.secondaryCodeDescMultiField.required = true;
           }
+          this.assignUpsertFields();
           break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
@@ -255,6 +232,18 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
         break;
     }
   };
+
+  assignUpsertFields(){
+    this.upsertFields= List([
+      this.primaryCodeDescMultiField,  
+      this.primaryCodeDescSingleField,  
+      this.primaryAllStateField,
+      this.secondaryCodeDescSingleField,   
+      this.secondaryCodeDescMultiField, 
+      this.effectiveDateField,
+      this.expirationDateField,
+    ]);
+  }
 
   validate(form: FormGroup, error: { isError: boolean, msg: string }) {
     if (Object.keys(form.value[this.primaryCodeDescMultiField.name])?.length == 0 && this.primaryCodeDescMultiField.visible == true) {
