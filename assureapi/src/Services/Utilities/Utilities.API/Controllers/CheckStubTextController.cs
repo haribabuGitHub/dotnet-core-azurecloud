@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
+    using Utilities.Application.Models;
     using Utilities.Application.Models.CheckStubText;
     using Utilities.Infrastructure;
 
@@ -57,8 +58,20 @@ namespace Utilities.API.Controllers
             CheckStubTextMapping objcheckStubTextMapping = CheckStubTextHelper.GetCheckStubTexts(this.checkStubTextsAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings);
             int listCount = (objcheckStubTextMapping.Embedded.CheckStubTexts != null) ? objcheckStubTextMapping.Embedded.CheckStubTexts.Count : 0;
             objcheckStubTextMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
-            objcheckStubTextMapping.Options = this.CreateAccessLinks("checkstubtext");
             return this.Ok(objcheckStubTextMapping);
+        }
+
+        /// <summary>
+        /// Gets CheckStubText Permissions.
+        /// </summary>
+        /// <returns>Permission Links.</returns>
+        [Route("permissions", Name = "checkstubtext_permissions")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetCheckStubTextPermissions()
+        {
+            Options options = this.CreateAccessLinks("checkstubtext");
+            return this.Ok(options);
         }
 
         /// <summary>Creates the check stub text.</summary>

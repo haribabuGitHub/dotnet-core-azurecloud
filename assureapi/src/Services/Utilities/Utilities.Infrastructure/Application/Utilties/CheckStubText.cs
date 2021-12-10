@@ -6,8 +6,10 @@ using System;
 using Microsoft.Extensions.Configuration;
 using System.Data;
 using System.Text;
+using System.Linq;
 using System.Xml;
 using Claims.Models;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -139,24 +141,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objCheckStubNode = p_objXmlDocument.SelectSingleNode("//control[@name='CheckStubText']");
                 string s_CheckStubText = objCheckStubNode.InnerText;
 
+                XmlNode objRowIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
+                int sRowId = Conversion.ConvertStrToInteger(objRowIdNode.InnerText);
+
+                this.DuplicateEntryCheck(s_StateList, s_TransTypeCodeList, sRowId);
+
+                if (sRowId > 0)
+                {
+                    DbConnection objConn = DbFactory.GetDbConnection(this.ConnectString);
+                    objConn.Open();
+                    DbCommand objCommand = objConn.CreateCommand();
+                    DbTransaction objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    objCommand.CommandText = " Delete from CHK_STUB_TEXT_MAP where CHKSTBTXT_ROW_ID =" + sRowId;
+                    objCommand.ExecuteNonQuery();
+                    objTran.Commit();
+                    objConn.Dispose();
+                }
+
                 foreach (string State in s_StateList)
                 {
                     foreach (string TransType in s_TransTypeCodeList)
                     {
-                        if (!(string.IsNullOrEmpty(State) || string.IsNullOrEmpty(TransType)))
-                        {
-                            DbConnection objConn = DbFactory.GetDbConnection(this.ConnectString);
-                            objConn.Open();
-                            DbCommand objCommand = objConn.CreateCommand();
-                            DbTransaction objTran = objConn.BeginTransaction();
-                            objCommand.Transaction = objTran;
-                            objCommand.CommandType = CommandType.Text;
-                            objCommand.CommandText = " Delete from CHK_STUB_TEXT_MAP where STATE_ID =" + State + " AND TRANS_TYPE_CODE =" + TransType;
-                            objCommand.ExecuteNonQuery();
-                            objTran.Commit();
-                            objConn.Dispose();
+                       
 
-                        }
                         int iNextRowId = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CHK_STUB_TEXT_MAP", m_iClientId);
 
                         DbWriter writer = DbFactory.GetDbWriter(this.ConnectString);
@@ -231,5 +240,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return document;
         }
 
+        /// <summary>
+        /// DuplicateEntryCheck.
+        /// /// </summary>
+        /// <param name="s_StateList">s_StateList.</param>
+        /// <param name="s_TransTypeCodeList">s_TransTypeCodeList.</param>
+        /// <param name="sRowId">sRowId.</param>
+        public void DuplicateEntryCheck(string[] s_StateList, string[] s_TransTypeCodeList, int sRowId)
+        {
+            DataSet dataSet = DbFactory.GetDataSet(ConnectString, "SELECT * FROM CHK_STUB_TEXT_MAP", m_iClientId);
+            foreach (string State in s_StateList)
+            {
+                foreach (string TransType in s_TransTypeCodeList)
+                {
+                    if (!(string.IsNullOrEmpty(State) || string.IsNullOrEmpty(TransType)))
+                    {
+                        var duplicateEntry = dataSet.Tables[0].Rows.Cast<DataRow>().Where(rd => Conversion.ConvertObjToStr(rd["STATE_ID"]).Equals(State) && Conversion.ConvertObjToStr(rd["TRANS_TYPE_CODE"]).Equals(TransType) && !Conversion.ConvertObjToInt(rd["CHKSTBTXT_ROW_ID"], m_iClientId).Equals(sRowId)).ToList();
+                        if (duplicateEntry.Count > 0)
+                        {
+                            throw new RMAppException(Globalization.GetString("Checkstub.Duplicate.Error", m_iClientId));
+                        }
+                    }
+                }
+            }
+        }
     }
 }

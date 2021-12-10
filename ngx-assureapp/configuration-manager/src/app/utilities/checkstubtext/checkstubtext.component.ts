@@ -91,6 +91,7 @@ export class CheckstubtextComponent implements OnInit, OnDestroy {
   gridToolbarList: List<Button>;
   listStateRequest: IRequest = ListStateRequest;
   listTransTypeRequest: IRequest = ListTransTypeRequest;
+  pagingOptions = [5,10,15];
 
   constructor(private helper: CheckstubtextService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
     this.checkStubTextReq.url = this.helper.getUtilityPath('checkstubtexts');
@@ -132,9 +133,9 @@ export class CheckstubtextComponent implements OnInit, OnDestroy {
     this.listTransTypeRequest.params = new HttpParams()
     .set('SkipLobCheck', "true");
     
-    this.dataSubscription = this.helper.GetCheckStubTexts().pipe(take(1)).subscribe((response: any) => {
-      if (response._options && response._options.links) {
-        response._options.links.forEach(element => {
+    this.dataSubscription = this.helper.GetCheckStubTextsPermissions().pipe(take(1)).subscribe((response: any) => {
+      if (response && response.links) {
+        response.links.forEach(element => {
           if (element && element.rel && element.rel.toLowerCase() === 'save' &&
             element.method == 'POST') {
             this.setGridToolbar();

@@ -23,9 +23,9 @@ export class CheckstubtextService {
   return this._reqResource.multiLingualResource(_request);
   }
 
-  GetCheckStubTexts(): Observable<any> {
+  GetCheckStubTextsPermissions(): Observable<any> {
     const _request: IRequest = {
-        url: 'checkstubtexts',
+        url: 'checkstubtexts/permissions',
         methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);

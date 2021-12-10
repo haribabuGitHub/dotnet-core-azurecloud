@@ -11,11 +11,10 @@
           <div class="card-body">
             <div class="row">
               <div class="col-md-12 p-0">
-                <div class="alert" role="alert">{{resources | resource: 'lblnote'}}</div>
                 <dxc-crud-table #crudgridcomponent formControlName="checkStubTexts" [columns]="columns"
                   dataNodeName="checkStubTexts" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                   [sourceRequest]="checkStubTextReq" [parentForm]="checkStubTextForm" uniqueIdentifier="rowId"
-                  [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+                  [resource]="message" (formControlUpdater)="formControlUpdater($event)" [pagingOptions]="pagingOptions" [allowPaging]="true">
                 </dxc-crud-table>
               </div>
             </div>
