@@ -1084,13 +1084,10 @@ namespace Search.Infrastructure.Helpers
         {
             string searchOperator;
             string searchValue = string.Empty;
-            int orgTableId = 0;
-
-            LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
-
-            if (objField.CodeId != null)
+            string orgChilren = string.Empty;
+            if (objField.CodeList != null)
             {
-                searchValue = objField.CodeId;
+                searchValue = objField.CodeList;
             }
 
             searchOperator = objField.Operation;
@@ -1100,18 +1097,44 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                if (!string.IsNullOrEmpty(searchValue))
-                {
-                    orgTableId = objCache.GetOrgTableId(Convert.ToInt32(searchValue));
-                }
-
-                this.GetcriteriaOrgLookUpType(ref criteria, searchValue, searchOperator, objField, arrlstQueryTables, orgTableId);
+                orgChilren = this.SetOrgChildern(searchValue);
             }
+
+            this.GetcriteriaOrgLookUpType(ref criteria, searchValue, searchOperator, objField, arrlstQueryTables, orgChilren);
         }
 
-        private void GetcriteriaOrgLookUpType(ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables, int orgTableId)
+        private string SetOrgChildern(string searchValue)
         {
-            string orgChilren;
+            int orgTableId;
+            StringBuilder orgChilren = new StringBuilder();
+            LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
+            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                string[] arrCodeIds = searchValue.Split(',');
+                if (arrCodeIds.Length > 0)
+                {
+                    for (int i = 0; i < arrCodeIds.Length; i++)
+                    {
+                        orgTableId = objCache.GetOrgTableId(Convert.ToInt32(arrFields[i]));
+                        if (string.IsNullOrEmpty(orgChilren.ToString()))
+                        {
+                            orgChilren.Append(objResultListHelper.GetOrgHierarchyChilden(arrCodeIds[i], orgTableId));
+                        }
+                        else
+                        {
+                            orgChilren.Append("," + objResultListHelper.GetOrgHierarchyChilden(arrCodeIds[i], orgTableId));
+                        }
+                    }
+                }
+            }
+
+            return orgChilren.ToString();
+        }
+
+        private void GetcriteriaOrgLookUpType(ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables, string orgChilren)
+        {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
@@ -1129,7 +1152,6 @@ namespace Search.Infrastructure.Helpers
                     }
                     else
                     {
-                        orgChilren = objResultListHelper.GetOrgHierarchyChilden(searchValue, orgTableId);
                         criteria = criteria + objField.Table + "." + objField.Name + " IN (" + orgChilren + ")";
                     }
                 }
