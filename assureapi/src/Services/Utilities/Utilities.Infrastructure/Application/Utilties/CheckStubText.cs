@@ -248,17 +248,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sRowId">sRowId.</param>
         public void DuplicateEntryCheck(string[] s_StateList, string[] s_TransTypeCodeList, int sRowId)
         {
-            DataSet dataSet = DbFactory.GetDataSet(ConnectString, "SELECT * FROM CHK_STUB_TEXT_MAP", m_iClientId);
+            List<Tuple<int, string, string >> dataList = new List<Tuple<int, string, string>>();
+            using (DbReader reader = DbFactory.ExecuteReader(ConnectString, "SELECT * FROM CHK_STUB_TEXT_MAP"))
+            {
+                while (reader.Read())
+                {
+                    int row = reader.GetInt("CHKSTBTXT_ROW_ID");
+                    string stateid = Conversion.ConvertObjToStr(reader.GetValue("STATE_ID"));
+                    string transid = Conversion.ConvertObjToStr(reader.GetValue("TRANS_TYPE_CODE"));
+                    Tuple<int, string, string> tuple = Tuple.Create(row, stateid, transid);
+                    dataList.Add(tuple);
+                }
+            }
             foreach (string State in s_StateList)
             {
                 foreach (string TransType in s_TransTypeCodeList)
                 {
                     if (!(string.IsNullOrEmpty(State) || string.IsNullOrEmpty(TransType)))
                     {
-                        var duplicateEntry = dataSet.Tables[0].Rows.Cast<DataRow>().Where(rd => Conversion.ConvertObjToStr(rd["STATE_ID"]).Equals(State) && Conversion.ConvertObjToStr(rd["TRANS_TYPE_CODE"]).Equals(TransType) && !Conversion.ConvertObjToInt(rd["CHKSTBTXT_ROW_ID"], m_iClientId).Equals(sRowId)).ToList();
+                        var duplicateEntry = dataList.Where(rd => rd.Item2.Equals(State) && rd.Item3.Equals(TransType) && !rd.Item1.Equals(sRowId)).ToList();
                         if (duplicateEntry.Count > 0)
                         {
-                            throw new RMAppException(Globalization.GetString("Checkstub.Duplicate.Error", m_iClientId));
+                           throw new RMAppException(Globalization.GetString("Checkstub.Duplicate.Error", m_iClientId));
                         }
                     }
                 }
