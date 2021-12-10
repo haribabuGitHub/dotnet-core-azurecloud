@@ -1575,11 +1575,9 @@ namespace Search.Infrastructure.Helpers
                     {
                         case "CLAIM":
                             this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias, multiCodeTableAlias + ".FIELD_ID = " + fieldId);
-                           
                             break;
                         case "ENTITY":
                             this.CreateOuterJoin("ENTITY.ENTITY_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias, multiCodeTableAlias + ".FIELD_ID = " + fieldId);
-                           
                             break;
                         default:
                             break;
