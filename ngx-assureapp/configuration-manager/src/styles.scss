@@ -1708,6 +1708,19 @@ h5,
   background-color: var(--grid-nth-child-color);
 }
 
+.mat-option.mat-active{
+  background: var(--select-selectedOptionBackgroundColor) !important;
+  color: var(--select-color) !important;
+}
+
+.mat-option:hover:not(.mat-option-disabled){
+  background: var(--select-hoverOptionBackgroundColor) !important;
+}
+
+.mat-option:not(.mat-option-disabled){
+  color: var(--select-color) !important;
+}
+
 .mat-dialog-container {
   background: var(--logout-bg-color) !important;
   color: var(--logout-text-color) !important;
