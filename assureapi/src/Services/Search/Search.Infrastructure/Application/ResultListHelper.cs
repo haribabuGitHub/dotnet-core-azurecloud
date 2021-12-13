@@ -873,6 +873,34 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// for entuty type field, support mu;ti values for search.
+        /// </summary>
+        /// <param name="objField">objField.</param>
+        /// <param name="values">values.</param>
+        /// <param name="opt">operator.</param>
+        /// <param name="criteria">criteria.</param>
+        internal void SetMultiValuesForEntityTableId(Field objField, ref StringBuilder values, ref string opt, ref string criteria)
+        {
+            foreach (CodeValue code in objField.CodeValues)
+            {
+                if (values.Length != 0)
+                {
+                    values.Append(",");
+                }
+
+                values.Append(code.CodeId);
+                opt = "IN";
+            }
+
+            if (criteria != string.Empty)
+            {
+                criteria += " AND ";
+            }
+
+            criteria = criteria + objField.Table + "." + objField.Name + " " + opt + " " + "(" + values + ")";
+        }
+
+        /// <summary>
         /// SetSearchValue.
         /// </summary>
         /// <param name="searchOperator">searchOperator.</param>
@@ -887,7 +915,7 @@ namespace Search.Infrastructure.Helpers
             querySql = new StringBuilder();
             dictParams = new Dictionary<string, object>();
             querySql.AppendFormat("SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = {0}", "~EntityType~");
-            dictParams.Add("EntityType", Convert.ToInt16(searchEntityTableId));
+            dictParams.Add("EntityType", searchEntityTableId);
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, querySql.ToString(), dictParams))
             {
                 if (objReader.Read())
@@ -1132,7 +1160,11 @@ namespace Search.Infrastructure.Helpers
             {
                 if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
                 {
-                    criteria += " AND ";
+                    if (criteria != string.Empty)
+                    {
+                        criteria += " AND ";
+                    }
+
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + Conversion.ConvertStrToDouble(searchValue);
                 }
 

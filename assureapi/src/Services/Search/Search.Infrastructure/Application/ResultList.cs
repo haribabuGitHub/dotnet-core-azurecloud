@@ -169,7 +169,7 @@ namespace Search.Infrastructure.Helpers
                 objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, isPayAdvanceSearch);
                 string searchJustFieldNames = string.Empty;
                 string criteriaAddendum = string.Empty;
-
+                objSearchRun.TableRestrict = string.IsNullOrEmpty(objSearchRun.TableRestrict) ? string.Empty : objSearchRun.TableRestrict;
                 switch (Convert.ToInt32(objGetSearchJSON.CatId))
                 {
                     case ConstGlobals.CLAIMSEARCH:
@@ -991,6 +991,12 @@ namespace Search.Infrastructure.Helpers
                         objResultListHelper.SetValues(objField, ref values, ref opt, ref criteria);
                     }
                 }
+            }
+            else if (objField.CodeTable == "4|5|7")
+            {
+                StringBuilder values = new StringBuilder();
+                string opt = string.Empty;
+                objResultListHelper.SetMultiValuesForEntityTableId(objField, ref values, ref opt, ref criteria);
             }
 
             objResultListHelper.SetCriteriaTABLELIST(objSearchRun, ref criteria, searchValue, searchOperator, objField, arrlstQueryTables);
