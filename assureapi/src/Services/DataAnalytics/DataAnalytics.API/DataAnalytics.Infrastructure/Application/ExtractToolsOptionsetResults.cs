@@ -55,9 +55,10 @@ namespace DataAnalytics.Infrastructure.Application
             dictParam.Add(extractToolOption.ModuleName.ToUpper(), extractToolOption.optionSet);
             string sJsonString = JsonConvert.SerializeObject(dictParam);
             OptionsetResults os = new OptionsetResults(this.objUserLogin, this.connectionStrings, this.m_iClientId);
-            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOption.TaskTypeId);//come back for taask type
+           int OptionSetID= os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOption.TaskTypeId);//come back for taask type
             Results objResults = new Results();
             objResults.Message = Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
+            objResults.OptionSetId = OptionSetID;
             ApiResponse<Results> objTaskResponse = new ApiResponse<Results>()
             {
                 Embedded = objResults
