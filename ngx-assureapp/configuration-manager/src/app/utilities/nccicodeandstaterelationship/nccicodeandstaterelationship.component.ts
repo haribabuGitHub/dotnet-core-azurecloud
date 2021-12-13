@@ -178,6 +178,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       this.secondaryCodeDescMultiField.disabled  = false;
     }
     this.assignUpsertFields();
+    this.selectedRelationTypeSubId = id;
     this.claimsForm.get('relationTypeSubId').setValue(id);
   };
 
@@ -230,6 +231,9 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
         this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
         this.onSelectedRelationSubTypeChange(this.initialRelationTypeSubId);
         break;
+      case EAction.ONLOAD:
+        this.onSelectedRelationSubTypeChange(this.selectedRelationTypeSubId);
+        break;  
     }
   };
 
