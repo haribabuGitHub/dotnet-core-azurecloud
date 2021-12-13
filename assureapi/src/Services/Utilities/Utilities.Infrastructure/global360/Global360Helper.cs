@@ -24,6 +24,7 @@ namespace Utilities.Infrastructure.Global360
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Interfaces;
@@ -39,11 +40,17 @@ namespace Utilities.Infrastructure.Global360
         private List<Tuple<string, string, string>> attachmentlinks = null;
 
         /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<Global360Helper> logger;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Global360Helper"/> class.
         /// constructor.
         /// </summary>
-        public Global360Helper()
+        public Global360Helper(ILogger<Global360Helper> logger)
         {
+            this.logger = logger;
         }
 
         /// <summary>
@@ -1789,9 +1796,10 @@ namespace Utilities.Infrastructure.Global360
             using (HttpClient client = new HttpClient())
             {
                 client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "RiskmasterAPI/" + value);
-
+                this.logger.LogError("Base Address:- " + client.BaseAddress.ToString());
                 client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
-                client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
+                this.logger.LogError("Token:- " +request.Headers["Authorization"].ToString());
+               client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = new HttpResponseMessage();
                 switch (httpverb.ToUpper())
