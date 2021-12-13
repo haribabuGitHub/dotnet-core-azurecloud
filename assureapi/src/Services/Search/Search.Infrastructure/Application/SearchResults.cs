@@ -648,17 +648,17 @@ namespace Search.Infrastructure.Helpers
             return searchOrderBy.ToString();
         }
 
-        private bool CreateSqlJoin(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string joinleftclause, string joinrightclause, string jointable, string where = "", bool bclearlist = true)
+        private bool CreateSqlJoin(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "", bool bclearlist = true)
         {
             bool breturn = false;
             if (arrLstQueryTables.Count > 0 && this.tablelist.Count > 0 && arrLstQueryTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
             {
-                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable, where);
+                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
                 breturn = true;
             }
             else if (arrLstDisplayTables.Count > 0 && this.tablelist.Count > 0 && arrLstDisplayTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
             {
-                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable, where);
+                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
                 breturn = true;
             }
 
@@ -683,12 +683,12 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string where = "")
+        private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")
         {
             string stemp;
-            if (!string.IsNullOrEmpty(where))
+            if (!string.IsNullOrEmpty(additionalCondition))
             {
-                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + where;
+                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + additionalCondition;
             }
             else
             {
@@ -702,12 +702,12 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void CreateOuterJoin(string joinleftclause, string joinrightclause, string jointable, string where = "")
+        private void CreateOuterJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")
         {
             string stemp;
-            if (!string.IsNullOrEmpty(where))
+            if (!string.IsNullOrEmpty(additionalCondition))
             {
-                stemp = " LEFT OUTER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + where;
+                stemp = " LEFT OUTER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + additionalCondition;
             }
             else
             {

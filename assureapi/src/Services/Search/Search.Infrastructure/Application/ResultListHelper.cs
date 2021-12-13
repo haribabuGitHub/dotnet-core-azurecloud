@@ -417,13 +417,7 @@ namespace Search.Infrastructure.Helpers
                 case 6:
                 case 14:
                 case 15:
-                    break;
                 case 16:
-                    if (!objField.IsSupp)
-                    {
-                        throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.SupplementalError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + objField.Type);
-                    }
-
                     break;
                 default:
                     throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + objField.Type);
