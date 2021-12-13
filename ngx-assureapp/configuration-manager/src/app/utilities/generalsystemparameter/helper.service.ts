@@ -343,7 +343,7 @@ export class GeneralsystemparameterService {
       importToolServer: [''],
       importToolUserId: [''],
       importToolPassword: [''],
-      importToolFolderLocation: [''],
+      importToolFolder: [''],
       importToolFileLocSelection:[''],
       importToolStagingDatabase:[{ value: '', disabled: true }, Validators.required],
       importToolSharedLocation:[''],
