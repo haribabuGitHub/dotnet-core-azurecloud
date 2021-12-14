@@ -1795,7 +1795,11 @@ namespace Utilities.Infrastructure.Global360
         {
             using (HttpClient client = new HttpClient())
             {
-                client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "RiskmasterAPI/" + value);
+                string baseUrl = configuration.GetValue<string>("BaseUrl");
+                if (baseUrl.EndsWith("/"))
+                  client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "riskmasterapi/" + value);
+                else
+                    client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "/riskmasterapi/" + value);
                 this.logger.LogError("Base Address:- " + client.BaseAddress.ToString());
                 client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
                 this.logger.LogError("Token:- " +request.Headers["Authorization"].ToString());
