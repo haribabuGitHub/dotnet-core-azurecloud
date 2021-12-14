@@ -193,28 +193,24 @@ namespace Search.Infrastructure.Helpers
                 bool settingOn = true;
                 bool includeSecondaryCritria = false;
                 int adminSearchCount = 0;
-                if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
+                if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)) && objGetSearchJSON.SearchFields != null)
                 {
-                    var searchproperties = objGetSearchJSON.SearchFields;
                     List<Field> lstfield = objSearchRun.SearchFields;
-                    if (searchproperties != null)
+                    objField = new Field();
+                    objGetSearchJSON.SearchFields.ForEach(searchproperty =>
                     {
-                        objField = new Field();
-                        objGetSearchJSON.SearchFields.ForEach(searchproperty =>
+                        objField = searchproperty;
+                        settingOn = objResultListHelper.CheckUtilSettings(objField, objSysSettings);
+                        if (!settingOn)
                         {
-                            objField = searchproperty;
-                            settingOn = objResultListHelper.CheckUtilSettings(objField, objSysSettings);
-                            if (!settingOn)
-                            {
-                                return;
-                            }
+                            return;
+                        }
 
-                            objResultListHelper.GetSearchfields(objField, lstfield);
-                            objField.First = false;
-                            this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
-                        });
-                        this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);
-                    }
+                        objResultListHelper.GetSearchfields(objField, lstfield);
+                        objField.First = false;
+                        this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
+                    });
+                    this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);
                 }
 
                 var displayproperties = objGetSearchJSON.DisplayFields;
