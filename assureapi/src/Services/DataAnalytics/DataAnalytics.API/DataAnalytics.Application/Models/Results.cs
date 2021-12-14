@@ -8,6 +8,10 @@ namespace DataAnalytics.Application.Models
         /// <summary>
         /// Gets or sets the Message.
         /// </summary>
-        public string Message { get; set; }             
+        public string Message { get; set; }
+        /// <summary>
+        /// Gets or sets the OptionSetId.
+        /// </summary>
+        public int OptionSetId { get; set; }
     }
 }
