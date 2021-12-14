@@ -523,6 +523,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        /// <summary>
+        /// ValidateDates.
+        /// </summary>
+        /// <param name="effectiveDate">effectiveDate.</param>
+        /// <param name="expirationDate">expirationDate.</param>
+        /// <exception cref="RMAppException">NCCI.Date.Error.</exception>
         public void ValidateDates(string effectiveDate, string expirationDate)
         {
             if(!string.IsNullOrEmpty(effectiveDate) && !string.IsNullOrEmpty(expirationDate) && (Convert.ToInt32(effectiveDate) > Convert.ToInt32(expirationDate)))
