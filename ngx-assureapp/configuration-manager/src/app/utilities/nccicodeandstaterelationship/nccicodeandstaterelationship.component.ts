@@ -133,6 +133,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     this.claimsForm.get('relationshipTypeId').setValue(response.relationshipType[0].value);
     this.relationSubTypeList= response.relationshipSubType;
     this.initialRelationTypeSubId = response.relationshipSubType[0].value;
+    this.selectedRelationTypeSubId = response.relationshipSubType[0].value;
     this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
 
     this.ncciCodeMappingGetRequest.params = new HttpParams()
