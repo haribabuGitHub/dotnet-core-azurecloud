@@ -447,6 +447,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objRowIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
                 objCodeRelationshipModel.RowId = Conversion.ConvertStrToInteger(objRowIdNode.InnerText);
 
+                this.ValidateDates(objCodeRelationshipModel.EffectiveDate, objCodeRelationshipModel.ExpirationDate);
+
                 if (!ValidateCodeRelationship(objCodeRelationshipModel, this.objUserLogin, ncciIdsParams, stateIdsParams, ref message) && message == string.Empty)
                 {
                     AddCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
@@ -506,16 +508,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objRowIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
                 objCodeRelationshipModel.RowId = Conversion.ConvertStrToInteger(objRowIdNode.InnerText);
 
+                this.ValidateDates(objCodeRelationshipModel.EffectiveDate, objCodeRelationshipModel.ExpirationDate);
+
                 if (!ValidateCodeRelationshipUpdate(objCodeRelationshipModel, this.objUserLogin, ncciIdsParams, stateIdsParams, ref message) && message == string.Empty)
                 {
                     UpdateCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
                 }
-                
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    throw new RMAppException(message);
+                }
+
                 return p_objXmlDocument;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("MultiCurrency.Save.Error", clientId), p_objEx);
+            }
+        }
+
+        /// <summary>
+        /// ValidateDates.
+        /// </summary>
+        /// <param name="effectiveDate">effectiveDate.</param>
+        /// <param name="expirationDate">expirationDate.</param>
+        /// <exception cref="RMAppException">NCCI.Date.Error.</exception>
+        public void ValidateDates(string effectiveDate, string expirationDate)
+        {
+            if(!string.IsNullOrEmpty(effectiveDate) && !string.IsNullOrEmpty(expirationDate) && (Conversion.ToDate(effectiveDate) > Conversion.ToDate(expirationDate)))
+            {
+                throw new RMAppException(Globalization.GetString("NCCI.Date.Error", clientId));
             }
         }
 
