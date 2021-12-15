@@ -34,7 +34,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
   getImportToolFileLocation: Subject<boolean> = new Subject();
   importToolFileLocationList: List<any>;
   checkedImport : any;
-  s3Fields:string[]=['importExtractToolFilepath','importExtractToolBucketName','importExtractToolAccesKey','importExtractToolSecretKey','importExtractToolRegion'];
+  s3Fields:string[]=['importExtractToolFilepath','importExtractToolBucketName','importExtractToolRegion'];
   stagingFields:string[]=['importToolStagingDatabase','importToolStagingConnectionStr'];
   constructor(private helper: GeneralsystemparameterService) {   
    }

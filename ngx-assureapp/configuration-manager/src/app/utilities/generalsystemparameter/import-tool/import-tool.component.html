@@ -104,7 +104,7 @@
         </div>
       </div>
       <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
-        <dxc-label id="lbl_extractToolAccesKey" [text]="resources | resource: 'lblExtractToolAccesKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
+        <dxc-label id="lbl_extractToolAccesKey" [text]="resources | resource: 'lblExtractToolAccesKey'" >
         </dxc-label>
         <div>
           <dxc-input-text id="extractToolAccesKey" labelPosition="after" ariaLabelledBy="lbl_extractToolAccesKey" formControlName="importExtractToolAccesKey">
@@ -112,7 +112,7 @@
         </div>
       </div>
       <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
-        <dxc-label id="lbl_extractToolSecretKey" [text]="resources | resource: 'lblExtractToolSecretKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
+        <dxc-label id="lbl_extractToolSecretKey" [text]="resources | resource: 'lblExtractToolSecretKey'" >
         </dxc-label>
         <div>
           <dxc-input-text id="extractToolSecretKey" labelPosition="after" ariaLabelledBy="lbl_extractToolSecretKey" formControlName="importExtractToolSecretKey">
