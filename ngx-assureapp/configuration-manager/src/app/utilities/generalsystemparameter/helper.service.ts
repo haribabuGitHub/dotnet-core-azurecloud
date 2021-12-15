@@ -350,8 +350,8 @@ export class GeneralsystemparameterService {
       importToolStagingConnectionStr:[{ value: '', disabled: true }, Validators.required],
       importExtractToolFilepath:[{ value: '', disabled: true }, Validators.required],
       importExtractToolBucketName:[{ value: '', disabled: true }, Validators.required],
-      importExtractToolAccesKey:[{ value: '', disabled: true }, Validators.required],
-      importExtractToolSecretKey:[{ value: '', disabled: true }, Validators.required],
+      importExtractToolAccesKey:[''],
+      importExtractToolSecretKey:[''],
       importExtractToolRegion:[{ value: '', disabled: true }, Validators.required],
 
 
