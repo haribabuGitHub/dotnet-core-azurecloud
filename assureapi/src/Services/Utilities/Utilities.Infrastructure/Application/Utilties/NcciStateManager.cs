@@ -536,7 +536,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <exception cref="RMAppException">NCCI.Date.Error.</exception>
         public void ValidateDates(string effectiveDate, string expirationDate)
         {
-            if(!string.IsNullOrEmpty(effectiveDate) && !string.IsNullOrEmpty(expirationDate) && (Convert.ToInt32(effectiveDate) > Convert.ToInt32(expirationDate)))
+            if(!string.IsNullOrEmpty(effectiveDate) && !string.IsNullOrEmpty(expirationDate) && (Conversion.ToDate(effectiveDate) > Conversion.ToDate(expirationDate)))
             {
                 throw new RMAppException(Globalization.GetString("NCCI.Date.Error", clientId));
             }
