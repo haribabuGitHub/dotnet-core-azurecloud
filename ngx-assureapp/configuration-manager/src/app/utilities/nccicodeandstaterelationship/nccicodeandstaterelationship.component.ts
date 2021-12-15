@@ -63,6 +63,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
   ]);
   message: { [key: string]: string };
   gridToolbarList: List<Button>;
+  dropdownDisable: boolean = false;
   columns: Array<string>;
   getRelationsipTypesSubscription: Subscription;
   formatColumns = {
@@ -194,10 +195,12 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
         this.messageService.Success(this.resources.saveSuccess.description);
         this.getRelationsipTypesSubscription = this.helper.getRelationTypes().subscribe((response) =>{
         this.bindControl(response);});
+        this.dropdownDisable = false;
         this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
         this.onSelectedRelationSubTypeChange(this.initialRelationTypeSubId);
           break;
         case EAction.EDIT:
+          this.dropdownDisable = true;
           this.primaryCodeDescMultiField.visible = false;
           this.secondaryCodeDescMultiField.visible =false;
           this.primaryCodeDescSingleField.visible =true; 
@@ -210,6 +213,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
           }
           else
           {
+            this.secondaryCodeDescSingleField.disabled = false;
             this.primaryAllStateField.visible = false;
           }
           this.assignUpsertFields();
@@ -230,11 +234,16 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       break;   
       case EAction.ONPANELCLOSE:
         this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
+        this.dropdownDisable = false;
         this.onSelectedRelationSubTypeChange(this.initialRelationTypeSubId);
         break;
       case EAction.ONLOAD:
+        this.dropdownDisable = true;
         this.onSelectedRelationSubTypeChange(this.selectedRelationTypeSubId);
         break;  
+      case EAction.ONRENDER:
+        this.dropdownDisable = false;
+        break;
     }
   };
 
