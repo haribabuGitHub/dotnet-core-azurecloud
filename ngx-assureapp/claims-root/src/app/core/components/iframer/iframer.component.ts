@@ -17,6 +17,7 @@ export class IframerComponent implements OnInit {
   workScreenList = [];
   currentSelectedScreen = '';
   navService = null;
+  hideLoader = true;
 
   constructor(private router: Router,
     private route: ActivatedRoute,
@@ -27,6 +28,7 @@ export class IframerComponent implements OnInit {
     this.navService = routeNavigationService;
     this.workScreenSubscribe = this.routeNavigationService.getWorkScreen().subscribe(x => {
       this.workScreenList = x;
+      //this.hideLoader = this.workScreenList == null || this.workScreenList.length <= 0 ? true : false;
     });
 
     this.subscription = this.routeNavigationService.getscreenNavigate().subscribe((
@@ -51,7 +53,7 @@ export class IframerComponent implements OnInit {
             blankScreen.setAttribute('id', urlList[urlList.length - 1]);
             response.screenId = urlList[urlList.length - 1];
             blankScreen.style.display = 'block';
-
+            this.hideLoader = false;
             switch (response.moduleName) {
               case ClaimsModule.UTILITIES:
                 blankScreen.src =
@@ -118,6 +120,7 @@ export class IframerComponent implements OnInit {
           screenSelected.setAttribute('id', 'blank');
           screenSelected.style.display = 'none';
           screenSelected.src = 'about:blank';
+          this.hideLoader = false;
         }
       }
     });
@@ -148,9 +151,16 @@ export class IframerComponent implements OnInit {
 
   }
 
+  uploadDone = ($event) => {
+    if ($event?.target?.id != 'blank'){
+     setTimeout(()=> this.hideLoader = true, 100);
+    }
+  }
+
   ngOnInit() {
 
   }
+
   ngOnDestroy() {
     this.subscription.unsubscribe();
     this.reloadSubscription.unsubscribe();

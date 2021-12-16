@@ -2,13 +2,12 @@ import { RouteNavigationService } from '../../../services/route-navigation.servi
 import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
-import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
+import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService, LocalStorageService, ThemeService, IThemeInfo } from '@dxc-technology/halstack-angular';
 import { MatSidenav } from '@angular/material/sidenav';
 import { Component, OnInit, HostBinding, ViewChild, Inject, ElementRef } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { darkTheme, lightTheme } from '../../../../assets/themesProperties';
 import * as Color from "color";
 import rgbHex from "rgb-hex";
 
@@ -29,11 +28,9 @@ export class MainComponent implements OnInit {
   mode = 'side';
   subscription: Subscription;
   bodyHeight: string = 'calc(100% - 5%)';
-
-  isDarkThemeOn = false;
-  selectedTheme = 'light';
-
-  selectedThemeColor = {"primary":"#a970e8","effect":"#e6cfff"};
+  themeInfo: IThemeInfo = null;
+  isTransparent: boolean = false;
+  selectedBackground: any = null;
   resourcesLastUpdatedValue: any;
   lastUpdated: boolean;
 
@@ -60,13 +57,7 @@ export class MainComponent implements OnInit {
             this.sidenav.close();
           }
         }
-        if (this.navbar && this.navbar.nativeElement) {
-          let contentPanelHeight = this.navbar.nativeElement.offsetHeight;
-          contentPanelHeight = contentPanelHeight + (this.mode == 'over' ? 32 : 0);
-          if (contentPanelHeight > 0) {
-            this.bodyHeight = `calc(100% - ${contentPanelHeight}px)`;
-          }
-        }
+        setTimeout(() => { this.calcHeight() }, 200);
       });
 
     this.sharedServiceEvent.getEvent().subscribe((coreEvent: CoreEvent) => {
@@ -78,7 +69,17 @@ export class MainComponent implements OnInit {
         }
       }
     });
-    this.inititalThemeSetup();
+    this.config.onConfigLoad.subscribe(next => {
+      if (next == true) {
+        this.inititalThemeSetup();
+        this.config.configservice.ThemeInfo.subscribe(themeInfo => {
+          this.themeInfo = themeInfo
+          let bg = themeInfo.backgrounds.filter(background => background.active == true);
+          this.selectedBackground = bg.length > 0 ? bg[0] : null;
+          setTimeout(() => { this.calcHeight() }, 200);
+        });
+      }
+    })
   }
 
   ngOnInit() {
@@ -92,135 +93,86 @@ export class MainComponent implements OnInit {
 
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
-      this.setThemeMode();
-      this.setThemeColor();
-      this.updatePropertyColor();
-    });    
+      this.inititalThemeSetup(this.config?.configservice?.Settings?.useThemeDarkMode,
+        this.config?.configservice?.Settings?.ThemeColors,
+        this.config?.configservice?.Settings?.isTransparent,
+        this.config?.configservice?.Settings?.backgroundId);
+    });
 
     this.mainService.getLastUpdate().subscribe((resource) => {
       this.resourcesLastUpdatedValue = resource.lastUpdateDate;
-      if(this.resourcesLastUpdatedValue != this.localStorageService.get('lastUpdate')){
+      if (this.resourcesLastUpdatedValue != this.localStorageService.get('lastUpdate')) {
 
-      this.localStorageService.set('lastUpdate', resource.lastUpdateDate);
-      this.lastUpdated = true;
+        this.localStorageService.set('lastUpdate', resource.lastUpdateDate);
+        this.lastUpdated = true;
       }
 
-      if(this.localStorageService.get('globalResources') == null || this.lastUpdated){    
+      if (this.localStorageService.get('globalResources') == null || this.lastUpdated) {
         this.mainService.getGlobalResource().subscribe((resource) => {
           this.localStorageService.set('globalResources', resource._embedded.globalResources);
           this.config.configservice.Resources = resource._embedded.globalResources;
-        })} 
-        
-        if(this.localStorageService.get('globalResources') != null )
-        {this.config.configservice.Resources=this.localStorageService.get('globalResources')}
-    }) 
-  }
-
-  setOpacity(hexColor: String, newOpacity: number) {
-    if (hexColor) {
-      const color = Color(hexColor);
-      return (
-        "#" +
-        rgbHex(color.color[0], color.color[1], color.color[2], newOpacity)
-      );
-    }
-    return null;
-  }
-
-  private updatePropertyColor() {
-    let themesProperties = this.isDarkThemeOn ? darkTheme : lightTheme;
-    themesProperties.customs['--group-heading'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--icon_color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20);     
-    themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--icon_color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--landing-heading-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--text-hover-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--tab-underline-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--high-light-text-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--breadcrumb-border-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--grid-icon-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--chip-border-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--source-icon'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--date-text-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--ag-header-background-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor?.primary;
-    themesProperties.customs['--glassmorphism-gradient-2'] = this.selectedThemeColor?.effect; //pink
-    themesProperties.customs['--circle-radial-gradient-1'] = this.setOpacity(this.selectedThemeColor?.primary, 0.60);
-    themesProperties.customs['--circle-radial-gradient-2'] = this.selectedThemeColor?.effect; //pink 100%
-    themesProperties.customs['--box-radial-gradient-1'] = this.setOpacity(this.selectedThemeColor?.primary, 0.80); 
-    themesProperties.customs['--box-radial-gradient-2'] = this.setOpacity(this.selectedThemeColor?.primary, 0.30); 
-    themesProperties.customs['--circle-shadow-gradient-1'] = this.setOpacity(this.selectedThemeColor?.primary, 0); 
-    themesProperties.customs['--circle-shadow-gradient-2'] = this.selectedThemeColor?.primary; // base color 100%
-    themesProperties.customs['--circle-shadow-after-gradient-1'] = this.selectedThemeColor?.primary;  // base color 100%
-    themesProperties.customs['--circle-shadow-after-gradient-2'] = this.setOpacity(this.selectedThemeColor?.primary, 0.20);
-    themesProperties.checkbox.baseColor = this.selectedThemeColor?.primary;
-    themesProperties.switch.checkedBaseColor = this.selectedThemeColor?.primary;
-    themesProperties.select.baseColor = this.selectedThemeColor?.primary;
-    themesProperties.spinner.accentColor = this.selectedThemeColor?.primary;
-    this.themeService.registerTheme(themesProperties);
-  }
-
-  private setThemeMode() {
-    let selectedTheme = this.localStorageService.get('theme') as string;
-    if (selectedTheme == null || selectedTheme == '') {
-      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.useThemeDarkMode != null) {
-        this.selectedTheme = JSON.parse(this.config.configservice.Settings.useThemeDarkMode) == true ? 'dark' : 'light';
+        })
       }
-      selectedTheme = this.selectedTheme;
-      this.localStorageService.set('theme', selectedTheme);
-    }
-    else {
-      this.selectedTheme = selectedTheme;
-    }
-    this.isDarkThemeOn = selectedTheme == 'dark';
+
+      if (this.localStorageService.get('globalResources') != null) { this.config.configservice.Resources = this.localStorageService.get('globalResources') }
+    })
   }
 
-  private setThemeColor() {
-    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedThemeColor == null || selectedThemeColor == '') {
-      //selectedThemeColor = JSON.parse(selectedThemeColor);
-      if (this.config.configservice && this.config.configservice.ThemeColors) {
-        let selectedColor = this.config.configservice.ThemeColors.filter(colors => { return colors.active == true });
-        selectedColor.forEach(colors => { this.selectedThemeColor = colors.color })
+  private calcHeight() {
+    if (this.navbar && this.navbar.nativeElement) {
+      let contentPanelHeight = this.navbar.nativeElement.offsetHeight;
+      contentPanelHeight = contentPanelHeight + (this.mode == 'over' ? 32 : 0);
+      if (contentPanelHeight > 0) {
+        this.bodyHeight = `calc(100% - ${contentPanelHeight}px)`;
       }
-      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.themeColor != null && this.config.configservice.Settings.themeColor != '') {
-        this.selectedThemeColor = this.config.configservice.Settings.themeColor;
-      }
-      this.localStorageService.set('themecolor', this.selectedThemeColor);
     }
-    else {
-      this.selectedThemeColor = selectedThemeColor as any; 
-    }
-    if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
-      this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
 
-  private inititalThemeSetup = () => {
-    let updateTheme = false;
-    let selectedTheme = this.localStorageService.get('theme') as string;
-    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedThemeColor != null || selectedThemeColor != '') {
-      //selectedThemeColor = JSON.parse(selectedThemeColor);
-      this.selectedThemeColor = selectedThemeColor as any;
-      updateTheme = true;
-    }
-    if (selectedTheme != null || selectedTheme != '' && updateTheme == true) {
-      this.selectedTheme = selectedTheme;
-      this.isDarkThemeOn = selectedTheme == 'dark';
-      this.updatePropertyColor();
-    }
+  private inititalThemeSetup = (isDarkMode = null, selectedColor = null, isTransparentEnabled = null, backgroundId = null) => {
+    isDarkMode = isDarkMode != undefined ? JSON.parse(isDarkMode) : null;
+
+    let selectedThemeColor = this.localStorageService.get('themecolor');
+    selectedThemeColor = selectedThemeColor == null || selectedThemeColor === '' ? selectedColor : selectedThemeColor;
+
+    let themeBackgroundId = this.localStorageService.get('themeBackground') as string;
+    themeBackgroundId = themeBackgroundId == null || themeBackgroundId === '' ? backgroundId : themeBackgroundId;
+
+    let isDark = this.localStorageService.get('isDark');
+    isDark = isDark == null || isDark === '' ? isDarkMode : isDark;
+
+    let isTransparent = this.localStorageService.get('isTransparent');
+    isTransparent = isTransparent == null || isTransparent === '' ? isTransparentEnabled : isTransparent;
+
+    let themeInfo = this.config.configservice.ThemeInfo.getValue();
+
+    themeInfo.isDarkMode = isDark == true || isDark == 'true';
+    themeInfo.isTransparent = isTransparent == true || isTransparent == 'true';
+    let selectedColorIndex = themeInfo.themeColors.findIndex(color => JSON.stringify(color.color) == JSON.stringify(selectedThemeColor));
+    themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].active = true;
+    let selectedBackgroundIndex = themeInfo.backgrounds.findIndex(background => background.id == themeBackgroundId);
+    themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].active = true;
+
+    // this.isDarkThemeOn = themeInfo.isDarkMode;
+    this.isTransparent = themeInfo.isTransparent
+    // this.selectedThemeColor = themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color;
+    // this.selectedThemeBackgroundId = themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id;
+    this.sharedServiceEvent.updateLocalStorage(themeInfo, this.localStorageService);
+    // if (JSON.stringify(this.localStorageService.get('themecolor')) != JSON.stringify(themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color)) {
+    //   this.localStorageService.set('themecolor', themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color);
+    // }
+
+    // if (this.localStorageService.get('themeBackground') != themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id) {
+    //   this.localStorageService.set('themeBackground', themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id);
+    // }
+
+    // if (this.localStorageService.get('isDark') != themeInfo.isDarkMode.toString()) {
+    //   this.localStorageService.set('isDark', themeInfo.isDarkMode);
+    // }
+
+    // if (this.localStorageService.get('isTransparent') != themeInfo.isTransparent.toString()) {
+    //   this.localStorageService.set('isTransparent', themeInfo.isTransparent);
+    // }
+    this.config.configservice.ThemeInfo.next(themeInfo);
+    this.sharedServiceEvent.updatePropertyColor(themeInfo, this.themeService);
   }
 }
