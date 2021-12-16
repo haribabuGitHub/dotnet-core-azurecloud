@@ -27,6 +27,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
@@ -384,7 +385,14 @@ namespace Utilities.API.Controllers
                         continue;
                     }
 
-                    property.SetValue(viewModel, value, null);
+                    if (property.PropertyType.Name == "ThemeColor")
+                    {
+                        property.SetValue(viewModel, JsonConvert.DeserializeObject<ThemeColor>(value.ToString()), null);
+                    }
+                    else
+                    {
+                        property.SetValue(viewModel, value, null);
+                    }
                 }
             }
         }
@@ -670,6 +678,15 @@ namespace Utilities.API.Controllers
 
                     valueToSet = value.ToString();
                     typeToSet = "List`1";
+                    break;
+                case "ThemeColor":
+                    if (value is null)
+                    {
+                        value = string.Empty;
+                    }
+
+                    valueToSet = JsonConvert.SerializeObject(value);
+                    typeToSet = "String";
                     break;
                 default:
                     valueToSet = value is null ? string.Empty : value.ToString();

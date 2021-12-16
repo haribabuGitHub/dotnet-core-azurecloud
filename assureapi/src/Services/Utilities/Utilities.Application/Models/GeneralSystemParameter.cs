@@ -3417,7 +3417,25 @@ namespace Utilities.Application.Models
         /// The UseThemeDarkMode.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseThemeDarkMode']")]
-        public bool UseThemeDarkMode { get; set; }
+        public bool IsDarkMode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the theme dark mode.
+        /// </summary>
+        /// <value>
+        /// The UseThemeDarkMode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TransparentModeId']")]
+        public string BackgroundId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the theme dark mode.
+        /// </summary>
+        /// <value>
+        /// The UseThemeDarkMode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseTransparentMode']")]
+        public bool IsTransparent { get; set; }
 
         /// <summary>
         /// Gets or sets the ThemeColor.
@@ -3426,7 +3444,7 @@ namespace Utilities.Application.Models
         /// The ThemeColor.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ThemeColor']")]
-        public string ThemeColor { get; set; }
+        public ThemeColor ThemeColor { get; set; }
 
         /// <summary>
         /// Gets or sets the UseCloudEmailSetting.
