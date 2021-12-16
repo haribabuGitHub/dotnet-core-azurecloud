@@ -1,8 +1,7 @@
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy }
- from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy }from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -20,8 +19,8 @@ enum Tab {
 })
 export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
 
-  @ViewChild('lbl_useImportTool', {static: true}) useImportTool: any;
-  @ViewChild('lbl_useExtractTool', {static: true}) useExtractTool: any;
+  @ViewChild('lbl_enableImportTool', {static: true}) enableImportTool: any;
+  @ViewChild('lbl_enableExtractTool', {static: true}) enableExtractTool: any;
   @ViewChild('lbl_importToolFileLocSelection', {static: false})
   importToolFileLocSelection: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
@@ -36,11 +35,11 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
   checkedImport : any;
   s3Fields:string[]=['importExtractToolFilepath','importExtractToolBucketName','importExtractToolRegion'];
   stagingFields:string[]=['importToolStagingDatabase','importToolStagingConnectionStr'];
-  constructor(private helper: GeneralsystemparameterService) {   
-   }
+
+  constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
-    if (this.parentFormGroup.get('useImportTool').value) {
-      if (this.parentFormGroup.get('useExtractTool').value) {
+    if (this.parentFormGroup.get('enableImportTool').value) {
+      if (this.parentFormGroup.get('enableExtractTool').value) {
         this.enableDisableControls(this.stagingFields,true); 
       }
       this.enableDisableControls(this.stagingFields,true);
@@ -49,7 +48,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
       this.enableDisableControls(this.s3Fields,true);
       this.enableDisableControls(this.stagingFields,false);
     }
-    this.parentFormGroup.get('useImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
+    this.parentFormGroup.get('enableImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
       if (val) {
         this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != this.tabList.S3);
         this.enableDisableControls(this.stagingFields,true);
@@ -57,16 +56,16 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
       }
        else {
         this.setStagingValidations(false);
-        if (this.parentFormGroup.get('useExtractTool').value){
+        if (this.parentFormGroup.get('enableExtractTool').value){
           this.importToolFileLocationList = this.helper.importToolFileLocationOption;        
-          this.useImportTool.infoHide();
+          this.enableImportTool.infoHide();
           this.enableDisableControls(this.s3Fields,true);
           this.enableDisableControls(this.stagingFields,false);
         }
       }
     });
-    if (this.parentFormGroup.get('useExtractTool').value) {
-      if (this.parentFormGroup.get('useImportTool').value) {
+    if (this.parentFormGroup.get('enableExtractTool').value) {
+      if (this.parentFormGroup.get('enableImportTool').value) {
         this.enableDisableControls(this.stagingFields,true);
       }    
       this.enableDisableControls(this.s3Fields,true);
@@ -75,10 +74,10 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
     else {    
       this.enableDisableControls(this.stagingFields,true);
     }
-    this.parentFormGroup.get('useExtractTool').valueChanges.pipe(takeUntil(this.getExtractTool)).subscribe((val) => {
+    this.parentFormGroup.get('enableExtractTool').valueChanges.pipe(takeUntil(this.getExtractTool)).subscribe((val) => {
       if (val) {
         this.importToolFileLocationList = this.helper.importToolFileLocationOption;  
-        this.checkedImport = this.parentFormGroup.get('useImportTool').value;
+        this.checkedImport = this.parentFormGroup.get('enableImportTool').value;
         if (this.checkedImport ==true) {
           this.setStagingValidations(true);
           this.enableDisableControls(this.stagingFields,true);
@@ -95,23 +94,27 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         this.setS3Validations(false);
       }
     });
+    this.updateImportToolFileLocation(this.parentFormGroup.get('importToolFileLocSelection').value);
     this.parentFormGroup.get('importToolFileLocSelection').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
-       if (val == this.tabList.SharedPath) {
-        this.fileLocation = this.tabList.SharedPath;
-         this.setS3Validations(false);
-       }
-       else if (val == this.tabList.SFTP) {
-        this.fileLocation = this.tabList.SFTP;
-        this.setS3Validations(false);
-      }
-      else if (val == this.tabList.S3) {
-        this.fileLocation = this.tabList.S3;
-        this.setS3Validations(true);
-      }     
-      else {
-        this.setS3Validations(false);
-      }
+      this.updateImportToolFileLocation(val);
     });   
+  }
+  updateImportToolFileLocation(val){
+    if (val == this.tabList.SharedPath) {
+      this.fileLocation = this.tabList.SharedPath;
+       this.setS3Validations(false);
+     }
+     else if (val == this.tabList.SFTP) {
+      this.fileLocation = this.tabList.SFTP;
+      this.setS3Validations(false);
+    }
+    else if (val == this.tabList.S3) {
+      this.fileLocation = this.tabList.S3;
+      this.setS3Validations(true);
+    }     
+    else {
+      this.setS3Validations(false);
+    }
   }
   enableDisableControls(enableControls, enable){
     enableControls.forEach(element => {
