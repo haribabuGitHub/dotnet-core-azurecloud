@@ -8,9 +8,9 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 enum Tab {
-  SharedPath,
-  SFTP,
-  S3,
+  SharedPath ="SHAREDPATH",
+  SFTP="SFTP",
+  S3="S3AWS",
 }
 
 @Component({
@@ -28,7 +28,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
   tabList = Tab;
-  fileLocation : number;
+  fileLocation : string;
   getImportTool:  Subject<boolean> = new Subject();
   getExtractTool:  Subject<boolean> = new Subject();
   getImportToolFileLocation: Subject<boolean> = new Subject();
@@ -51,8 +51,9 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
     }
     this.parentFormGroup.get('useImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
       if (val) {
-        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
+        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != this.tabList.S3);
         this.enableDisableControls(this.stagingFields,true);
+        this.setStagingValidations(true);
       }
        else {
         this.setStagingValidations(false);
@@ -81,7 +82,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         if (this.checkedImport ==true) {
           this.setStagingValidations(true);
           this.enableDisableControls(this.stagingFields,true);
-          this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
+          this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != this.tabList.S3);
         }
         else{
           this.enableDisableControls(this.s3Fields,true);
@@ -89,7 +90,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         }      
        } 
        else {
-        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2'); 
+        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != this.tabList.S3); 
         this.enableDisableControls(this.stagingFields,true);
         this.setS3Validations(false);
       }

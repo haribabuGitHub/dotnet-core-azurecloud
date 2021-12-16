@@ -886,17 +886,17 @@ namespace Utilities.API.Helpers
                 switch (item.Key)
                 {
                     case "importToolFileLocationList:option0":
-                        objItem.value = 0;
+                        objItem.value = "SHAREDPATH";
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "importToolFileLocationList:option1":
-                        objItem.value = 1;
+                        objItem.value = "SFTP";
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "importToolFileLocationList:option2":
-                        objItem.value = 2;
+                        objItem.value = "S3AWS";
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
