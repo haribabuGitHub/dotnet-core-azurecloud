@@ -2481,7 +2481,7 @@ dxc-baselookup {
     margin: 5px !important;
     height: calc(100% - 10px) !important;
     transition: margin .5s;
-    overflow: auto;
+    overflow: overlay;
   }
 
   .card-body-right-content{
@@ -2494,6 +2494,7 @@ dxc-baselookup {
     height: calc(100% - 10px) !important;
     border-radius: 0.4rem;
     transition: margin .5s;
+    overflow: overlay;
   }
 
   th.mat-header-cell {
@@ -2541,6 +2542,4 @@ dxc-baselookup {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     background-color: var(--transparent-color) !important;
   }
-
-  
 }
