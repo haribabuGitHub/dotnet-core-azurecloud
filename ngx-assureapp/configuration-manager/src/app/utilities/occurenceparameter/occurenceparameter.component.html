@@ -16,12 +16,12 @@
           id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
           <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab" style="transform: none;">
             <div class="card-body card-body-display">
-              <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section">
+              <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section">
                 <div class="card">
                   <dxc-list [currentselection]="currentSelectionSection" [list]="SectionList" (selectEvent)="selectedSection($event)"></dxc-list>
                 </div>
               </div>
-              <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+              <div class="col-md-10 col-xl-10 card-body-right-content">
                 <div class="card card-content-align">
                   <div class="card-body">
                     <ng-container *ngIf="selectedSectionName === 'facilityinfo'">
