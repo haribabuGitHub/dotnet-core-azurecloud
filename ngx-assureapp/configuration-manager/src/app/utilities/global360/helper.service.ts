@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, 
-  ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, IFieldsBaseProperties,
+  ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, baseGridStatePath, IFieldsBaseProperties,
   ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize ,DxcConfirmationDialogService, ICodes} from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
@@ -172,6 +172,18 @@ export class Global360DataService {
   getCodesPath(href: string): string {
     return this._reqResource.createCodePath(href);
   }
+  getEntityPath(href: string): string {
+    return this._reqResource.createEnitiyPath(href);
+  }
+
+  getResourcePath(href: string): string {
+    return this._reqResource.createResourcePath(href);
+  }
+
+  get TreeRequestURL() {
+    const TreeRequestURL = 'organisationhierarchy';
+    return TreeRequestURL;
+  }
 
   createDropdownField(property: string, options: IDropdownOption[], required: boolean, label: string = ''): IDropdownProperties {
     let field: IDropdownProperties = {
@@ -204,19 +216,21 @@ export class Global360DataService {
       gridMode: GridMode.MODAl,
       key: property,
       topnode: [],
-      disabled: true,
+      disabled: false,
       readonly: false,
-      treerequest: this.createOrgHierRequest(),
-      orghresourceRequest: this.createOrgHierRequest(),
+      treerequest: this.treeSourceRequest(),
+      orghresourceRequest: this.createOrgHierResourceRequest(),
       orghStateRequest: this.createOrgHierRequest(),
       label: property + "Column",
+      level: "DT",
       style: '',
       visible: true,
       required: required,
       name: property,
       valueProperty: property,
       removeiconarialabel: '',
-      fieldType: EFieldsType.orghLookup
+      fieldType: EFieldsType.orghLookup,
+      isApplyChangeEvent: true
     }
 
     return field;
@@ -299,14 +313,32 @@ export class Global360DataService {
     return request;
   }
 
+  treeSourceRequest(): IRequest {
+    let request: IRequest = {
+      methodtype: EMethod.GET,
+      url: this.getEntityPath(this.TreeRequestURL)
+    }
+    return request;
+  }
+
+  createOrgHierResourceRequest():IRequest {
+    let _request: IRequest = {
+      url: this.getResourcePath(baseResourcePath.replace('{pageid}', '1018')),
+      methodtype: EMethod.GET
+    };
+    return _request;
+  }
+  
   createOrgHierRequest(): IRequest {
     let request: IRequest = {
       methodtype: EMethod.GET,
-      url: ''
+      url: this.getResourcePath(
+        baseGridStatePath.replace('{gridid}', 'orghierarchyGridNew'))
     }
-
     return request;
   }
+  
+  
 
   getGlobalNetTemplates() {
     const _request: IRequest = {
