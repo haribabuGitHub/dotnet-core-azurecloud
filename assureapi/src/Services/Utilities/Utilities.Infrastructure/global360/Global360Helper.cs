@@ -371,6 +371,7 @@ namespace Utilities.Infrastructure.Global360
             string recordidentifier = string.Empty;
             SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
             string recordsaved = this.CallrmAAPI(multiparam.userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), multiparam.request, multiparam.configuration, "POST");
+            this.logger.LogError("recordsaved");
             try
             {
                 ExpandoObject objDynamic = JsonConvert.DeserializeObject<ExpandoObject>(recordsaved);
@@ -380,6 +381,7 @@ namespace Utilities.Infrastructure.Global360
                         recordtype = "claimNumber";
                         primarykey = "claimId";
                         tableid = multiparam.localCache.GetTableId("CLAIM");
+                        this.logger.LogError("tableid:-" + tableid);
                         break;
                     case "EVENT":
                         tableid = multiparam.localCache.GetTableId("EVENT");
@@ -392,6 +394,7 @@ namespace Utilities.Infrastructure.Global360
                     haserror = false;
                     recordidentifier = Conversion.ConvertObjToStr(((IDictionary<string, object>)objDynamic)[recordtype]);
                     irecordid = Conversion.ConvertObjToInt(((IDictionary<string, object>)objDynamic)[primarykey], multiparam.userLogin.ClientId);
+                    this.logger.LogError("recordidentifier:- " + recordidentifier);
                 }
 
             }
@@ -406,6 +409,7 @@ namespace Utilities.Infrastructure.Global360
 
 
             this.UpdateRecordinMeeting(multiparam.userLogin, multiparam.configuration, multiparam.connectionStrings, recordidentifier, multiparam.meetinghref);
+            this.logger.LogError("UpdateRecordinMeeting in global360");
             if (mappingrowid > 0 && !multiparam.importedrecorted)
             {
                 this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror, mappingrowid);
@@ -413,6 +417,7 @@ namespace Utilities.Infrastructure.Global360
             else
             {
                 this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror);
+                this.logger.LogError("MaprmA360Record and meetinghref :-" + multiparam.meetinghref);
             }
             ClaimsRecord claimsRecord = new ClaimsRecord();
 
@@ -436,6 +441,7 @@ namespace Utilities.Infrastructure.Global360
 
             if (bAttachmentExists)
             {
+                this.logger.LogError("If attachment Exists :-" + bAttachmentExists);
                 GetGlobalNetAttachment(multiparam, attachmentlinks, irecordid);
             }
             return claimsRecord;
@@ -1685,6 +1691,7 @@ namespace Utilities.Infrastructure.Global360
         private string RmAAttachmentAPI(byte[] data, UserLogin userLogin, HttpRequest request, IConfiguration configuration, string contentType, string strReportName, string strCurrentDateTime)
         {
             var webClient = new WebClient();
+            string address = string.Empty;
             try
             {
                 string boundary = "------------------------" + DateTime.Now.Ticks.ToString("x");
@@ -1698,7 +1705,14 @@ namespace Utilities.Infrastructure.Global360
                 var fileData = webClient.Encoding.GetString(data);
                 var package = string.Format("--{0}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{1}\"\r\nContent-Type: {2}\r\n\r\n{3}\r\n--{0}--\r\n", boundary, strReportName, contentType, fileData);
                 var nfile = webClient.Encoding.GetBytes(package);
-                byte[] resp = webClient.UploadData(configuration.GetValue<string>("BaseUrl") + "RiskmasterAPI/upload", "POST", nfile);
+                string baseUrl = configuration.GetValue<string>("BaseUrl");
+                if (baseUrl.EndsWith("/"))
+                    address = baseUrl + "riskmasterapi/upload";
+                else
+                    address = baseUrl + "/riskmasterapi/upload";
+                this.logger.LogError("RmAAttachmentAPI address:-" + address);
+                byte[] resp = webClient.UploadData(address , "POST", nfile);
+                this.logger.LogError("upload image in riskmaster api");
                 string response = Encoding.ASCII.GetString(resp);
                 return response;
             }
@@ -1713,6 +1727,7 @@ namespace Utilities.Infrastructure.Global360
         }
         private void UploadAttachmentAsync(byte[] data, IConfiguration configuration, HttpRequest request, UserLogin userlogin, ConnectionStrings connectionStrings, DocumentForm documentForm, string mimetype)
         {
+            this.logger.LogError("UploadAttachmentAsync");
             string currentdttm = Claims.Common.Conversion.GetOverRideDate(userlogin.ClientId, configuration, connectionStrings).ToString("yyyyMMddhhmmtt");
             string response = RmAAttachmentAPI(data, userlogin, request, configuration, mimetype, documentForm.Title, currentdttm);
 
@@ -1720,6 +1735,7 @@ namespace Utilities.Infrastructure.Global360
             {
                 documentForm.DocumentAttachmentlst = documentForm.Title;
                 documentForm.DocumentIdentifierList = documentForm.Title + "$^$" + currentdttm;
+                this.logger.LogError("CallrmAAPI for attachments");
                 CallrmAAPI(userlogin, "attachments?FormName=" + documentForm.ParentName, JsonConvert.SerializeObject(documentForm), request, configuration, "POST");
             }
         }
