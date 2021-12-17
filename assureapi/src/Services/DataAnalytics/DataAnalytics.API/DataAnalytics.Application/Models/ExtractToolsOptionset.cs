@@ -1,8 +1,5 @@
-﻿// <copyright file="ExtractToolsOptionset.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using DataAnalytics.API.DataAnalytics.Application.Models;
 
 namespace DataAnalytics.Application.Models
 {
@@ -21,10 +18,9 @@ namespace DataAnalytics.Application.Models
         /// </summary>
         public List<OptionsetDisplayField> DisplayFields { get; set; }
 
-    }
-    public class OptionsetDisplayField
-    {
-        public string FieldLink { get; set; }
-        public bool Visible { get; set; }
+        /// <summary>
+        /// Gets or sets the AdditionalSettings List
+        /// </summary>
+        public List<AdditionalSettings> AdditionalSettings { get; set; }
     }
 }
