@@ -324,7 +324,7 @@ namespace Utilities.Infrastructure.Global360
                     Digital360Model rmAobject;
                     if (sysSettings.UseRuleEngine)
                     {
-                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "Digital360/Manipulation", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "digital360datamanipulation", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
                         rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
                         if(rmAobject.InputObject != null)
                         {
@@ -423,7 +423,7 @@ namespace Utilities.Infrastructure.Global360
                 digital360Model.ObjectType = multiparam.parentname;
                 if(sysSettings.UseRuleEngine)
                 {
-                    this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                    this.CallrmAAPI(multiparam.userLogin, "digital360postsave", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
                 }
             }
 
