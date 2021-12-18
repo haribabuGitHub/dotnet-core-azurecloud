@@ -24,7 +24,6 @@ namespace Utilities.Infrastructure.Global360
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Interfaces;
@@ -39,19 +38,14 @@ namespace Utilities.Infrastructure.Global360
         private bool bAttachmentExists = false;
         private List<Tuple<string, string, string>> attachmentlinks = null;
 
-        /// <summary>
-        /// logger.
-        /// </summary>
-        private readonly ILogger<Global360Helper> logger;
-
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Global360Helper"/> class.
         /// constructor.
         /// </summary>
-        public Global360Helper(ILogger<Global360Helper> logger)
+        public Global360Helper()
         {
-            this.logger = logger;
+            
         }
 
         /// <summary>
@@ -330,7 +324,7 @@ namespace Utilities.Infrastructure.Global360
                     Digital360Model rmAobject;
                     if (sysSettings.UseRuleEngine)
                     {
-                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "Digital360/Manipulation", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
                         rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
                         if(rmAobject.InputObject != null)
                         {
@@ -344,7 +338,6 @@ namespace Utilities.Infrastructure.Global360
                         return claimsRecord;
                     }
                     claimsRecord = RecordIdentifier(multiparam, digital360Model, mappingrowid, uri, ref irecordid, meetingResponse, rowObj);
-                    this.logger.LogError("SaveChildObject");
                     SaveChildObject(multiparam, meetingResponse, irecordid, templateidlist);
                 }
             }
@@ -371,7 +364,6 @@ namespace Utilities.Infrastructure.Global360
             string recordidentifier = string.Empty;
             SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
             string recordsaved = this.CallrmAAPI(multiparam.userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), multiparam.request, multiparam.configuration, "POST");
-            this.logger.LogError("recordsaved");
             try
             {
                 ExpandoObject objDynamic = JsonConvert.DeserializeObject<ExpandoObject>(recordsaved);
@@ -381,7 +373,6 @@ namespace Utilities.Infrastructure.Global360
                         recordtype = "claimNumber";
                         primarykey = "claimId";
                         tableid = multiparam.localCache.GetTableId("CLAIM");
-                        this.logger.LogError("tableid:-" + tableid);
                         break;
                     case "EVENT":
                         tableid = multiparam.localCache.GetTableId("EVENT");
@@ -394,7 +385,6 @@ namespace Utilities.Infrastructure.Global360
                     haserror = false;
                     recordidentifier = Conversion.ConvertObjToStr(((IDictionary<string, object>)objDynamic)[recordtype]);
                     irecordid = Conversion.ConvertObjToInt(((IDictionary<string, object>)objDynamic)[primarykey], multiparam.userLogin.ClientId);
-                    this.logger.LogError("recordidentifier:- " + recordidentifier);
                 }
 
             }
@@ -409,7 +399,6 @@ namespace Utilities.Infrastructure.Global360
 
 
             this.UpdateRecordinMeeting(multiparam.userLogin, multiparam.configuration, multiparam.connectionStrings, recordidentifier, multiparam.meetinghref);
-            this.logger.LogError("UpdateRecordinMeeting in global360");
             if (mappingrowid > 0 && !multiparam.importedrecorted)
             {
                 this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror, mappingrowid);
@@ -417,7 +406,6 @@ namespace Utilities.Infrastructure.Global360
             else
             {
                 this.MaprmA360Record(multiparam.userLogin, multiparam.meetinghref, recordidentifier, tableid, !haserror);
-                this.logger.LogError("MaprmA360Record and meetinghref :-" + multiparam.meetinghref);
             }
             ClaimsRecord claimsRecord = new ClaimsRecord();
 
@@ -441,7 +429,6 @@ namespace Utilities.Infrastructure.Global360
 
             if (bAttachmentExists)
             {
-                this.logger.LogError("If attachment Exists :-" + bAttachmentExists);
                 GetGlobalNetAttachment(multiparam, attachmentlinks, irecordid);
             }
             return claimsRecord;
@@ -1188,7 +1175,6 @@ namespace Utilities.Infrastructure.Global360
             dynamic sysexdata = new ExpandoObject();
             sysexdata.claimId = recordid;
             claimant.sysExData = sysexdata;
-            this.logger.LogError("CallrmAAPI to save claimant");
             CallrmAAPI(multiparam.userLogin, "events/" + eventid + "/" + parentname + "/" + recordid + "/claimants/claimant", JsonConvert.SerializeObject(claimant), multiparam.request, multiparam.configuration, "POST");
         }
         private void SaveChildObject(Global360MultiParamStruct multiparam, MeetingResponse meetingResponse, int recordid, List<int> templateidlist)
@@ -1204,7 +1190,6 @@ namespace Utilities.Infrastructure.Global360
             }
             if (meetingResponse.Data.Contacts.Count > 0)
             {
-                this.logger.LogError("meetingResponse.Data.Contacts.Count" + meetingResponse.Data.Contacts.Count);
                 string duplicationcriteria = RMConfigurationManager.GetAppSetting(multiparam.configuration, "360EntityDuplicationCriteria", multiparam.userLogin.ClientId);
                 foreach (int templateid in templateidlist)
                 {
@@ -1212,7 +1197,6 @@ namespace Utilities.Infrastructure.Global360
                     {
                         if (dataset.Tables != null && dataset.Tables.Count > 0)
                         {
-                            this.logger.LogError("UpdateClaimantAndPiObject");
                             UpdateClaimantAndPiObject(dataset, meetingResponse, eventid, recordid, multiparam.formane, duplicationcriteria, multiparam);
                         }
                     }
@@ -1227,7 +1211,6 @@ namespace Utilities.Infrastructure.Global360
             {
                 string label = dataRow["LABEL"].ToString();
                 string fieldname = dataRow["FIELD_NAME"].ToString();
-                this.logger.LogError("label:-" + label + " FieldName:-" + fieldname);
 
 
                 Global360Contact global360Contact = meetingResponse.Data.Contacts.FirstOrDefault<Global360Contact>(x => string.Equals(x.Label, label, StringComparison.InvariantCultureIgnoreCase));
@@ -1243,7 +1226,6 @@ namespace Utilities.Infrastructure.Global360
                         case "CLAIMANT":
                             if (parentname.Contains("CLAIM", StringComparison.InvariantCultureIgnoreCase))
                             {
-                                this.logger.LogError("SaveClaimant");
                                 SaveClaimant(multiparam, global360Contact, recordid, entityid, eventid, parentname);
                             }
                             break;
@@ -1710,9 +1692,7 @@ namespace Utilities.Infrastructure.Global360
                     address = baseUrl + "riskmasterapi/upload";
                 else
                     address = baseUrl + "/riskmasterapi/upload";
-                this.logger.LogError("RmAAttachmentAPI address:-" + address);
                 byte[] resp = webClient.UploadData(address , "POST", nfile);
-                this.logger.LogError("upload image in riskmaster api");
                 string response = Encoding.ASCII.GetString(resp);
                 return response;
             }
@@ -1727,7 +1707,6 @@ namespace Utilities.Infrastructure.Global360
         }
         private void UploadAttachmentAsync(byte[] data, IConfiguration configuration, HttpRequest request, UserLogin userlogin, ConnectionStrings connectionStrings, DocumentForm documentForm, string mimetype)
         {
-            this.logger.LogError("UploadAttachmentAsync");
             string currentdttm = Claims.Common.Conversion.GetOverRideDate(userlogin.ClientId, configuration, connectionStrings).ToString("yyyyMMddhhmmtt");
             string response = RmAAttachmentAPI(data, userlogin, request, configuration, mimetype, documentForm.Title, currentdttm);
 
@@ -1735,7 +1714,6 @@ namespace Utilities.Infrastructure.Global360
             {
                 documentForm.DocumentAttachmentlst = documentForm.Title;
                 documentForm.DocumentIdentifierList = documentForm.Title + "$^$" + currentdttm;
-                this.logger.LogError("CallrmAAPI for attachments");
                 CallrmAAPI(userlogin, "attachments?FormName=" + documentForm.ParentName, JsonConvert.SerializeObject(documentForm), request, configuration, "POST");
             }
         }
@@ -1821,9 +1799,7 @@ namespace Utilities.Infrastructure.Global360
                   client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "riskmasterapi/" + value);
                 else
                     client.BaseAddress = new Uri(configuration.GetValue<string>("BaseUrl") + "/riskmasterapi/" + value);
-                this.logger.LogError("Base Address:- " + client.BaseAddress.ToString());
                 client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
-                this.logger.LogError("Token:- " +request.Headers["Authorization"].ToString());
                client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = new HttpResponseMessage();
