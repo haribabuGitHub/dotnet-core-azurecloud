@@ -528,7 +528,7 @@ namespace Search.Infrastructure.Helpers
                         break;
 
                     case GlobalConstants.SSN:
-                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) == true && Convert.ToInt32(objParm.viewId) == 0)
+                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
                             result = moduleSpecificData;
                        else
                         result = this.CaseSSN(moduleSpecificData);
