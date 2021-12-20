@@ -470,13 +470,14 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// FormatDisplayField.
         /// </summary>
+        /// <param name="objParm">objParm.</param>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <param name="col">col.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="objCache">objCache.</param>
         /// <param name="langCode">langCode.</param>
         /// <returns>string.</returns>
-        internal string FormatDisplayField(string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, string langCode = "1033")
+        internal string FormatDisplayField(dynamic objParm, string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, string langCode = "1033")
         {
             string result = string.Empty;
             string tmp = string.Empty;
@@ -527,7 +528,11 @@ namespace Search.Infrastructure.Helpers
                         break;
 
                     case GlobalConstants.SSN:
+                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
+                            result = moduleSpecificData;
+                       else
                         result = this.CaseSSN(moduleSpecificData);
+
                         break;
                     case GlobalConstants.DATE:
                         result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
