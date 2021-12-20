@@ -470,6 +470,7 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// FormatDisplayField.
         /// </summary>
+        /// <param name="objParm">objParm.</param>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <param name="col">col.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
@@ -527,10 +528,11 @@ namespace Search.Infrastructure.Helpers
                         break;
 
                     case GlobalConstants.SSN:
-                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) == true && Convert.ToInt16(objParm.viewId) == 0)
+                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) == true && Convert.ToInt32(objParm.viewId) == 0)
                             result = moduleSpecificData;
                        else
                         result = this.CaseSSN(moduleSpecificData);
+
                         break;
                     case GlobalConstants.DATE:
                         result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
