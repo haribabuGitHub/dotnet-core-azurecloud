@@ -375,6 +375,8 @@ namespace Search.Infrastructure.Helpers
                 objParm.catId = catId;
                 objParm.objCache = objCache;
                 objParm.arrlstColumnHeaders = arrlstColumnHeaders;
+                objParm.ignoreDynamiSearchSsnMask = objSearchRun.IgnoreDynamiSearchSsnMask;
+                objParm.viewId = objSearchRun.ViewId;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
 
                 lstResponse.Add(objResponseJson);
@@ -736,7 +738,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 }
 
-                tmp = objSearchResultsHelper.FormatDisplayField(arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
+                tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data
                 columnHeader = objSearchResultsHelper.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());

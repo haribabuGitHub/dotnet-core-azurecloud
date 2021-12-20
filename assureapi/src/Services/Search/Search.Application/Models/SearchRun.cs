@@ -533,5 +533,9 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string InProcess { get; set; }
+
+        public bool IgnoreDynamiSearchSsnMask { get; set; }
+
+
     }
 }
