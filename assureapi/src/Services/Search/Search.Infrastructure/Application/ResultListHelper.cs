@@ -1158,7 +1158,7 @@ namespace Search.Infrastructure.Helpers
         {
             if ((objSearchRun.CatId != ConstGlobals.ENTITYSEARCH) || (objSearchRun.EntityTableRestrict <= 0) || ((objField.Name != "ENTITY_TABLE_ID") && (!(objSearchRun.EntityTableRestrict >= 1005 && objSearchRun.EntityTableRestrict <= 1012) && (criteria != string.Empty))))
             {
-                if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
+                if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator && (objField.CodeValues != null && objField.CodeValues.Count == 1))
                 {
                     if (criteria != string.Empty)
                     {
