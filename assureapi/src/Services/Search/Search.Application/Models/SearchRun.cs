@@ -534,8 +534,20 @@ namespace Search.Application.Models
         [JsonIgnore]
         public string InProcess { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Ignore DynamiSearch SsnMask.
+        /// </summary>
+        /// <value>
+        /// The Ignore DynamiSearch SsnMask.
+        /// </value>
         public bool IgnoreDynamiSearchSsnMask { get; set; }
 
-
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Donot FormatDate.
+        /// </summary>
+        /// <value>
+        /// The Donot FormatDate.
+        /// </value>
+        public bool DonotFormatDate { get; set; }
     }
 }
