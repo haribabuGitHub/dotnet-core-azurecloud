@@ -377,6 +377,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.arrlstColumnHeaders = arrlstColumnHeaders;
                 objParm.ignoreDynamiSearchSsnMask = objSearchRun.IgnoreDynamiSearchSsnMask;
                 objParm.viewId = objSearchRun.ViewId;
+                objParm.donotFormatDate = objSearchRun.DonotFormatDate;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
 
                 lstResponse.Add(objResponseJson);

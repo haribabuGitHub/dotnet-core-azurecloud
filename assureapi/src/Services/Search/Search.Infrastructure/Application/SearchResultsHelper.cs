@@ -528,14 +528,10 @@ namespace Search.Infrastructure.Helpers
                         break;
 
                     case GlobalConstants.SSN:
-                       if(Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
-                            result = moduleSpecificData;
-                       else
-                        result = this.CaseSSN(moduleSpecificData);
-
+                        result = this.SetSSNMask(objParm, moduleSpecificData);
                         break;
                     case GlobalConstants.DATE:
-                        result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+                        result = this.SetDateValue(objParm, moduleSpecificData, langCode);
                         break;
                     case GlobalConstants.TIME:
                         result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");
@@ -580,6 +576,50 @@ namespace Search.Infrastructure.Helpers
             {
                 throw new RMAppException(Globalization.GetString("SearchResults.FormatDisplayField.FormatError", this.userLogin.ClientId), p_objException);
             }
+        }
+
+
+        /// <summary>
+        /// SetSSNMask.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>string.</returns>
+        private string SetSSNMask(dynamic objParm, string moduleSpecificData)
+        {
+            string result;
+            if (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
+            {
+                result = moduleSpecificData;
+            }
+            else
+            {
+                result = this.CaseSSN(moduleSpecificData);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// SetDateValue.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="langCode">langCode.</param>
+        /// <returns>string.</returns>
+        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
+        {
+            string result;
+            if (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0)
+            {
+                result = moduleSpecificData;
+            }
+            else
+            {
+                result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+            }
+
+            return result;
         }
 
         /// <summary>
