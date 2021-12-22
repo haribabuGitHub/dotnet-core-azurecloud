@@ -790,7 +790,7 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("ADJUSTER_ENTITY");
             this.tablelist.Add("ADJUST_DATED_TEXT");
             this.tablelist.Add("CLAIM_ADJ_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG <> 0");
             this.tablelist.Add("CLAIM_ADJ_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "CLAIM_ADJ_SUPP.ADJ_ROW_ID", "CLAIM_ADJ_SUPP");
             this.tablelist.Add("ADJUSTER_ENTITY");
