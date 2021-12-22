@@ -765,19 +765,19 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("CLAIMANT");
             this.tablelist.Add("CLAIMANT_ENTITY");
             this.tablelist.Add("CLAIMANT_ATTORNEY");
-            this.tablelist.Add("PRIMARY_EMPLOYEE");
-            this.tablelist.Add("EMP_ORG_ENTITY");
+            this.tablelist.Add("CLAIMANT_EMPLOYEE");
+            this.tablelist.Add("ORG_EMPLOYEE_ENTITY");
             this.tablelist.Add("CLAIMANT_SUPP");
             bool bAddClaimantInSearch = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIMANT.CLAIM_ID", "CLAIMANT");
             this.tablelist.Add("CLAIMANT_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
             if (bAddClaimantInSearch)
             {
-                this.tablelist.Add("PRIMARY_EMPLOYEE");
+                this.tablelist.Add("CLAIMANT_EMPLOYEE");
                 this.tablelist.Add("ORG_EMPLOYEE_ENTITY");
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "PRIMARY_EMPLOYEE.EMPLOYEE_EID", "EMPLOYEE PRIMARY_EMPLOYEE");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_EMPLOYEE.EMPLOYEE_EID", "EMPLOYEE CLAIMANT_EMPLOYEE");
                 this.tablelist.Add("ORG_EMPLOYEE_ENTITY");
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PRIMARY_EMPLOYEE.DEPT_ASSIGNED_EID", "ORG_EMPLOYEE_ENTITY.ENTITY_ID", "ENTITY ORG_EMPLOYEE_ENTITY");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_EMPLOYEE.DEPT_ASSIGNED_EID", "ORG_EMPLOYEE_ENTITY.ENTITY_ID", "ENTITY ORG_EMPLOYEE_ENTITY");
             }
             this.tablelist.Add("CLAIMANT_ATTORNEY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
