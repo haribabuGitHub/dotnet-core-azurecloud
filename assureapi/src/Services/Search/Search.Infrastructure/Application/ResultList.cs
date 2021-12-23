@@ -152,6 +152,7 @@ namespace Search.Infrastructure.Helpers
                 List<string> arrlstQueryTables = new List<string>();
                 List<string> arrlstDisplayFields = new List<string>();
                 List<string> arrlstTextSuppFields = new List<string>();
+                Dictionary<string,string> dTempTables = new Dictionary<string, string>();
                 SearchRender objGetSearchJSON = new SearchRender();
                 objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
 
@@ -234,7 +235,7 @@ namespace Search.Infrastructure.Helpers
                         return;
                     }
 
-                    searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues);
+                    searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues, dTempTables);
                     arrlstColumnHeaders.Add(objField.Text);
                     objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
                     searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
@@ -251,7 +252,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 string completeData = string.Empty;
-                completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables);
+                completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables, dTempTables);
                 long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData, httpContextAccessor);
                 return results != 0;
             }
@@ -327,7 +328,7 @@ namespace Search.Infrastructure.Helpers
             this.caseSen = ((this.databaseType == Constants.DB_ORACLE) && (this.caseSen == 1 || this.caseSen == -1)) ? 1 : 0;
         }
 
-        private string CallSearches(bool isWFSearch, List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables)
+        private string CallSearches(bool isWFSearch, List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables, Dictionary<string, string> dTempTables)
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 

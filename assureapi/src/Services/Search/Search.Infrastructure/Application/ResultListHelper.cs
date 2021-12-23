@@ -245,15 +245,17 @@ namespace Search.Infrastructure.Helpers
         /// <param name="cnt">cnt.</param>
         /// <param name="multiValues">multiValues.</param>
         /// <returns>string.</returns>
-        public string SetsearchJustFieldNames(string searchJustFieldNames, Field objField, List<string> arrlstTextSuppFields, int cnt, ref bool multiValues)
+        public string SetsearchJustFieldNames(string searchJustFieldNames, Field objField, List<string> arrlstTextSuppFields, int cnt, ref bool multiValues, Dictionary<string, string> dTempTables)
         {
             if (objField.SubTable != null)
             {
                 objField.Table += objField.SubTable;
             }
 
+            bool bIsTempTable = false;
             this.SetSearchSuppField(objField, arrlstTextSuppFields, ref multiValues);
-            objField.Table = this.CheckForTempTable(objField.Table);
+            objField.Table = this.CheckForTempTable(objField.Table, ref bIsTempTable);
+
             if (!string.IsNullOrEmpty(objField.Table) && !string.IsNullOrEmpty(objField.Name))
             {
                 if (searchJustFieldNames != string.Empty)
@@ -262,6 +264,17 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 searchJustFieldNames = searchJustFieldNames + objField.Table + "." + objField.Name + "  FLD" + cnt;
+                if (bIsTempTable)
+                {
+                    if (!dTempTables.ContainsKey(objField.Table))
+                    {
+                        dTempTables.Add(objField.Table, objField.Name);
+                    }
+                    else
+                    {
+                        dTempTables[objField.Table] = dTempTables[objField.Table] + "," + objField.Name;
+                    }
+                }
             }
 
             return searchJustFieldNames;
@@ -827,14 +840,16 @@ namespace Search.Infrastructure.Helpers
         /// checks for temp table case.
         /// </summary>
         /// <param name="item">The item.</param>
+        /// <param name="isTempTable">boolean indicating is table is temp table</param>
         /// <returns>Db Specific Temp Table Name for given table.</returns>
-        internal string CheckForTempTable(string item)
+        internal string CheckForTempTable(string item, ref bool isTempTable)
         {
             string returnVal = string.Empty;
             switch (item.ToUpper())
             {
                 case "POLICY":
                     returnVal = this.GetDbSpecificTempTableName(ConstGlobals.POLICYTEMPTABLE);
+                    isTempTable = true;
                     break;
                 default:
                     returnVal = item;
