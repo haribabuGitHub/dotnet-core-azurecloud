@@ -160,7 +160,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrLstDisplayTables">The array list display tables.</param>
         /// <param name="claimData">The  claim data.</param>
         /// <param name="objSearchRun">The Search Run.</param>
-        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun)
+        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string,string> dTempTables)
         {
             string queryFields = objSearchRun.SearchQueryFields;
             string criteriaQuery = objSearchRun.Criteria;
@@ -187,7 +187,7 @@ namespace Search.Infrastructure.Helpers
                 this.AddChildreninClaimSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddFundsinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddSubrogationinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
-                this.AddPolicyinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
+                this.AddPolicyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, dTempTables);
                 this.AddLiabilityLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddPolicyEnhinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddSuppMultiValueinSearch(arrLstDisplayTables, "CLAIM");
@@ -1110,10 +1110,12 @@ namespace Search.Infrastructure.Helpers
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_SUBRO.SUBROGATION_ROW_ID", "SUBROGATION_SUPP.SUBROGATION_ROW_ID", "SUBROGATION_SUPP");
         }
 
-        private void AddPolicyinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
+        private void AddPolicyinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, Dictionary<string, string> dTempTables)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
-            this.tablelist.Add(objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE));
+            string tempTableName = ConstGlobals.POLICYTEMPTABLE;
+            objSearchResultsHelper.GetTempUserData(ref tempTableName);
+            this.tablelist.Add(tempTableName);
             this.tablelist.Add("INSURER_ENTITY");
             this.tablelist.Add("POLICY_X_INSURER");
             this.tablelist.Add("REINSURER_ENTITY");
@@ -1122,32 +1124,42 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("POLICY_X_MCO");
             this.tablelist.Add("MCO_ENTITY");
             this.tablelist.Add("POLICY_SUPP");
-            bool addpolicysearch = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PRIMARY_POLICY_ID", objSearchResultsHelper.PrepareTempSQL("[CLAIM_POL_TEMP].POLICY_ID"), objSearchResultsHelper.PrepareTempSQL("[CLAIM_POL_TEMP]"));
+            bool addpolicysearch = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PRIMARY_POLICY_ID", tempTableName + ".POLICY_ID", tempTableName);
             if (addpolicysearch)
             {
+                string defaultColumn = "POLICY.POLICY_ID";
+                string columns = dTempTables.FirstOrDefault(x => x.Key == tempTableName).Value.ToString();
+                columns = string.IsNullOrEmpty(columns) ? defaultColumn : columns + "," + defaultColumn;
+                string tempTable = ConstGlobals.POLICYTEMPTABLE;
+                tempTable = tempTable.Replace("[", string.Empty).Replace("]", string.Empty);
                 StringBuilder stempsql = new StringBuilder();
-                stempsql.Append("SELECT * INTO ");
-                stempsql.Append(ConstGlobals.POLICYTEMPTABLE);
-                stempsql.Append(" FROM(SELECT  POLICY.* FROM CLAIM, POLICY WHERE CLAIM.PRIMARY_POLICY_ID = POLICY.POLICY_ID ");
+                stempsql.Append("SELECT * [INTO ");
+                stempsql.Append(tempTable);
+                stempsql.Append("]");
+                stempsql.Append(" FROM (SELECT  ");
+                stempsql.Append(columns);
+                stempsql.Append(" FROM CLAIM, POLICY WHERE CLAIM.PRIMARY_POLICY_ID = POLICY.POLICY_ID ");
                 stempsql.Append(" UNION ");
-                stempsql.Append(" SELECT POLICY.* FROM CLAIM,POLICY,CLAIM_X_POLICY WHERE CLAIM.CLAIM_ID = CLAIM_X_POLICY.CLAIM_ID AND POLICY.POLICY_ID = CLAIM_X_POLICY.POLICY_ID) A1 ");
+                stempsql.Append(" SELECT ");
+                stempsql.Append(columns);
+                stempsql.Append(" FROM CLAIM,POLICY,CLAIM_X_POLICY WHERE CLAIM.CLAIM_ID = CLAIM_X_POLICY.CLAIM_ID AND POLICY.POLICY_ID = CLAIM_X_POLICY.POLICY_ID) A1 ");
 
                 this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL(stempsql.ToString()));
-                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON " + ConstGlobals.POLICYTEMPTABLE + "(POLICY_ID)"));
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON " + tempTableName + "(POLICY_ID)"));
             }
 
             this.tablelist.Add("POLICY_X_CVG_TYPE");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_CVG_TYPE.POLICY_ID", objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_X_CVG_TYPE");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_CVG_TYPE.POLICY_ID", tempTableName + ".POLICY_ID", "POLICY_X_CVG_TYPE");
 
             this.tablelist.Add("POLICY_X_MCO");
             this.tablelist.Add("MCO_ENTITY");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.POLICY_ID", objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_X_MCO");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.POLICY_ID", tempTableName + ".POLICY_ID", "POLICY_X_MCO");
 
             this.tablelist.Add("MCO_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.MCO_EID", "MCO_ENTITY.ENTITY_ID", "ENTITY MCO_ENTITY");
 
             this.tablelist.Add("POLICY_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_SUPP.POLICY_ID", "POLICY_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, tempTableName + ".POLICY_ID", "POLICY_SUPP.POLICY_ID", "POLICY_SUPP");
         }
 
         private void AddLiabilityLossinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
