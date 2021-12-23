@@ -358,7 +358,7 @@ namespace Search.Infrastructure.Helpers
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
                         }
 
-                        objSearchResults.DoClaimSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);  ////Mits 18356
+                        objSearchResults.DoClaimSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun, dTempTables);  ////Mits 18356
                         break;
                     case ConstGlobals.ENTITYSEARCH: ////Entity search
 
