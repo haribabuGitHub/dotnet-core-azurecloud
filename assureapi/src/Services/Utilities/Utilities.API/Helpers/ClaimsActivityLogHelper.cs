@@ -52,6 +52,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.OperationCode = rd.GetInt32("OPERATION_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("OPERATION_CODE"), ref shortCode, ref description);
                     claimsActivityLog.Operation = shortCode + " " + description;
+                    shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
                     claimsActivityLog.ActivityType = shortCode + " " + description;
@@ -100,6 +101,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.OperationCode = rd.GetInt32("OPERATION_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("OPERATION_CODE"), ref shortCode, ref description);
                     claimsActivityLog.Operation = shortCode + " " + description;
+                    shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
                     claimsActivityLog.ActivityType = shortCode + " " + description;
