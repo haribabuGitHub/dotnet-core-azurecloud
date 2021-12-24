@@ -204,6 +204,7 @@ namespace Search.Infrastructure.Helpers
                     {
                         objconn.Open();
                     }
+
                     objconn.ExecuteNonQuery(sqlQuery);
                 }
             }
