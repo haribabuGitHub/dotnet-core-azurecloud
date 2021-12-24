@@ -192,8 +192,22 @@ namespace Search.Infrastructure.Helpers
         /// <param name="sqlQuery">sqlQuery.</param>
         internal void DeleteOracleTables(string sqlQuery)
         {
-            using DbConnection objconn = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString);
-            objconn.ExecuteNonQuery(sqlQuery);
+            if (this.DbConnection != null && this.DbConnection.State == ConnectionState.Open)
+            {
+                this.DbConnection.ExecuteNonQuery(sqlQuery);
+            }
+            else
+            {
+                using (DbConnection objconn = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    if (objconn.State != ConnectionState.Open)
+                    {
+                        objconn.Open();
+                    }
+
+                    objconn.ExecuteNonQuery(sqlQuery);
+                }
+            }
         }
 
         /// <summary>
