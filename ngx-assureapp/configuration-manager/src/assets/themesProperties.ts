@@ -145,7 +145,7 @@ export const darkTheme = {
     '--chip-border-color': '#008ecc',
     '--chip-icon-color': '#008ecc',
     '--froala-toolbar-svg-color': '#ffffff',
-    '--froala-toolbar-border-color': '#b1b1b1',
+    '--froala-toolbar-border-color': '#ffffff',
     '--froala-toolbar-bg-color': '#1f1f1f',
     '--tab-underline-color': '#008ecc',
     '--text-hover-color': '#008ecc',
@@ -378,7 +378,7 @@ export const lightTheme = {
     '--chip-icon-color': '#008ecc',
     '--froala-toolbar-svg-color': '#333333',
     '--froala-toolbar-bg-color': '#ffffff',
-    '--froala-toolbar-border-color': '#cccccc',
+    '--froala-toolbar-border-color': '#6c757d',
     '--tab-underline-color': '#008ecc',
     '--heading-text-color': '#000000',
     '--search-boder-color': '#ddd5d5',
@@ -458,6 +458,6 @@ export const lightTheme = {
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
     '--dialog-overlayColor': '#ffffffcf',
-    '--text-shadow': '#d5d5d5'
+    '--text-shadow': '#bfbfbf'
   }
 };

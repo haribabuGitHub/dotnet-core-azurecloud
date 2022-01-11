@@ -85,7 +85,9 @@ export class SharedService {
     // themesProperties.customs['--circle-shadow-gradient-1'] = this.setOpacity(color?.primary, 0);
     // themesProperties.customs['--circle-shadow-gradient-2'] = color?.primary; // base color 100%
     // themesProperties.customs['--circle-shadow-after-gradient-1'] = color?.primary;  // base color 100%
-    // themesProperties.customs['--circle-shadow-after-gradient-2'] = this.setOpacity(color?.primary, 0.20);
+    // themesProperties.customs['--circle-shadow-after-gradient-2'] = this.setOpacity(color?.primary, 0.20);    
+    themesProperties.customs['--text-muted-color'] = this.setOpacity(themesProperties.customs['--text-muted-color'], themeInfo.isTransparent == true ? '100%' : '100%');
+    themesProperties.customs['--logout-text-color'] = this.setOpacity(themesProperties.customs['--logout-text-color'], themeInfo.isTransparent == true ? '100%' : '100%');
     themesProperties.checkbox.baseColor = color?.primary;
     themesProperties.switch.checkedBaseColor = color?.primary;
     themesProperties.select.baseColor = color?.primary;

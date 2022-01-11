@@ -107,20 +107,25 @@ export class AppService {
       themesProperties.customs['--background_color'] = this.setOpacity(themesProperties.customs['--background_color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--header-background_color'] = this.setOpacity(themesProperties.customs['--header-background_color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--code-header-bg-color'] = this.setOpacity(themesProperties.customs['--code-header-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
-      themesProperties.customs['--menu_background_color'] = this.setOpacity(themesProperties.customs['--menu_background_color'], themeInfo.isTransparent == true ? '0' : '100%');
-      themesProperties.customs['--dialog-car-backgroundColor'] = this.setOpacity(themesProperties.customs['--dialog-car-backgroundColor'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--menu_background_color'] = this.setOpacity(themesProperties.customs['--menu_background_color'], themeInfo.isTransparent == true ? '0' : '100%');      
       themesProperties.customs['--grid-head-clr'] = this.setOpacity(themesProperties.customs['--grid-head-clr'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--card-bg-color'] = this.setOpacity(themesProperties.customs['--card-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--breadcrumb-outline'] = this.setOpacity(themesProperties.customs['--breadcrumb-outline'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--search-bg-color'] = this.setOpacity(themesProperties.customs['--search-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
-      themesProperties.customs['--text-muted-color'] = this.setOpacity(themesProperties.customs['--text-muted-color'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--text-muted-color'] = this.setOpacity(themesProperties.customs['--text-muted-color'], themeInfo.isTransparent == true ? '100%' : '100%');
+      themesProperties.customs['--logout-text-color'] = this.setOpacity(themesProperties.customs['--logout-text-color'], themeInfo.isTransparent == true ? '100%' : '100%');
       themesProperties.customs['--froala-toolbar-bg-color'] = this.setOpacity(themesProperties.customs['--froala-toolbar-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['-logout-bg-color'] = this.setOpacity(themesProperties.customs['-logout-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--select-panel-bg-color'] = this.setOpacity(themesProperties.customs['--select-panel-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--grid-nth-child-color'] = this.setOpacity(themesProperties.customs['--grid-nth-child-color'], themeInfo.isTransparent == true ? '40%' : '100%');
+      themesProperties.customs['--grid-bg'] = this.setOpacity(themesProperties.customs['--grid-bg'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--grid-head-clr-grad-mix'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad-mix'], themeInfo.isTransparent == true ? '40%' : '100%');
+      themesProperties.customs['--grid-head-clr-grad'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad'], themeInfo.isTransparent == true ? '70%' : '100%');
+      themesProperties.customs['-dialog-overlayColor'] = this.setOpacity(themesProperties.customs['-dialog-overlayColor'], themeInfo.isTransparent == true ? '0' : '100%');
       themeService.registerTheme(themesProperties);
     themeService.registerTheme(themesProperties);
   }
-
+  
   setOpacity(hexColor: String, newOpacity: number | string) {
     if (hexColor) {
       const color = Color(hexColor);

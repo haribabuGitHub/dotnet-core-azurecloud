@@ -1726,8 +1726,10 @@ h5,
 }
 
 .mat-dialog-container {
-  background: var(--logout-bg-color) !important;
+  background: var(--menupanel-center-background_color) !important;
   color: var(--logout-text-color) !important;
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
+  backdrop-filter: blur(16px);
 }
 
 .btn-confirm {
@@ -2506,7 +2508,7 @@ dxc-baselookup {
   }
 
   .sub-header-bg {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
+    // box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     backdrop-filter: blur(16px);
   }
 
@@ -2542,4 +2544,8 @@ dxc-baselookup {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     background-color: var(--transparent-color) !important;
   }
+}
+
+.clainActivity .form-height {
+  max-height: 337px !important;
 }
