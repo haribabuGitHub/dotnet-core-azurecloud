@@ -54,7 +54,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.Operation = shortCode + " " + description;
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
-                    objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode,ref description);
+                    objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
                     claimsActivityLog.ActivityType = shortCode + " " + description;
                     claimsActivityLogList.Add(claimsActivityLog);
                 }
@@ -70,6 +70,10 @@ namespace Utilities.API.Helpers
                 throw new RMAppException(Globalization.GetString("ClaimActLog.GetClaimActivityLog.GeneralError", userLogin.ClientId), p_objEx);
             }
         }
+        
+        
+        
+        
 
         /// <summary>Gets the claims activity log.</summary>
         /// <param name="logId">The log identifier.</param>
@@ -106,8 +110,16 @@ namespace Utilities.API.Helpers
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
                     claimsActivityLog.ActivityType = shortCode + " " + description;
                     claimsActivityLog.LogText = rd.GetString("LOG_TEXT");
-                    claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");
-                }
+                    claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");}
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
 
                 return claimsActivityLog;
             }
