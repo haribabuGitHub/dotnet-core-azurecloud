@@ -4,7 +4,7 @@
 namespace Utilities.API.Helpers
 {
     using System;
-    using System.Collections.Generic
+    using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using Claims.Cache;
@@ -54,7 +54,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.Operation = shortCode + " " + description;
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
-                    objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
+                    objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode,ref description);
                     claimsActivityLog.ActivityType = shortCode + " " + description;
                     claimsActivityLogList.Add(claimsActivityLog);
                 }
