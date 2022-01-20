@@ -56,6 +56,7 @@
     </item>
     <item title='OSHA report Administration' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
       <item title='View all Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
+      <item title='View the XML of an Available Report' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshaavailablereport' href='/utilities/oshaavailablereport'/>
     </item>
   </item>
 </MDIMenu>

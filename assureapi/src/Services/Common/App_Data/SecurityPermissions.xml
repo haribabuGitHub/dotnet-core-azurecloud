@@ -2244,4 +2244,7 @@
     <item id="view" funcid="9200001" />
     <item id="update" funcid="9200002" />
   </oshareportqueue>
+  <oshaavailablereports funcid="9300000">
+    <item id="view" funcid="9300001" />
+  </oshaavailablereports>
 </rm>

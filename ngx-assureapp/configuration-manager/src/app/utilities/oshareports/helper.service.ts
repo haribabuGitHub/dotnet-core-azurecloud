@@ -37,4 +37,12 @@ export class OshareportsService {
     };
     return this._reqResource.utilityResource(_request);
   }
+  
+   DownloadAvailableReport(reportId): Observable<any> {
+    const _request: IRequest = {
+        url: 'oshaavailablereports/'+ reportId + "/download",
+        methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
 }

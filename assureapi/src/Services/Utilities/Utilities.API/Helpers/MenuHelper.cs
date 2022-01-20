@@ -243,6 +243,11 @@ namespace Utilities.API.Helpers
         private const int DIARYUTILITIES = 770000;
 
         /// <summary>
+        /// Osha Available Report.
+        /// </summary>
+        private const int OSHAAVAILABLEREPORTFUNCID = 9300000;
+
+        /// <summary>
         /// Trans Reserve Mapping.
         /// </summary>
         private const int TRANSRESERVEMAPPINGFUNCID = 7300000;
@@ -394,6 +399,7 @@ namespace Utilities.API.Helpers
                 "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypevsacordform" => objHelper.GetSecuritySettings(CLAIMTYPEVSACFORMFUNCID, 1, userLogin.ClientId, userLogin),
                 "oshareportqueue" => objHelper.GetSecuritySettings(OSHAREPORTFUNCID, 1, userLogin.ClientId, userLogin),
+                "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

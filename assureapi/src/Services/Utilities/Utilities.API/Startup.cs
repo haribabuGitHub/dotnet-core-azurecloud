@@ -59,6 +59,7 @@ namespace Utilities.API
             services.AddTransient<IScriptTemplate, ScriptTemplate>();
             services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
+            services.AddTransient<IOshaAvailableReportAdaptor, OshaAvailableReportAdaptor>();
             services.AddTransient<IAutoDiaryAdaptor, WpaAutoDiaryAdaptor>();
             services.AddTransient<IAutoDiaryWizardAdaptor, WpaAutoDiarySetupAdaptor>();
             services.AddTransient<IAutoDiaryFilterWizardAdaptor, WpaAutoDiaryFilterSetupAdaptor>();
