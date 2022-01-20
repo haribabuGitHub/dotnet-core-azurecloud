@@ -217,7 +217,8 @@ export const darkTheme = {
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#020202d4',
-    '--dialog-overlayColor': '#1c1b1b99'
+    '--dialog-overlayColor': '#1c1b1b99',
+    '--text-shadow': "#161617"
   }
 };
 
@@ -376,7 +377,7 @@ export const lightTheme = {
     '--landing-heading-color': '#008ecc',
     '--high-light-text-color': '#008ecc',       
     '--logout-bg-color': '#ffffff',
-    '--logout-text-color': '#000000',
+    '--logout-text-color': '#ffffff',
     '--logout-brn-color': '#008ecc',
     '--logout-button-hover-color': '#000000',
     '--breadcrumb-border-color': '#008ecc',
@@ -439,6 +440,6 @@ export const lightTheme = {
     '--mobileSearch-bg-color': '#e2dfdf',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
-    '--text-shadow': "#bfbfbf"
+    '--text-shadow': "#161617"
   }
 };

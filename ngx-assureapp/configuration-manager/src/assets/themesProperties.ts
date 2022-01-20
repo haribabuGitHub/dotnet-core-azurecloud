@@ -392,7 +392,7 @@ export const lightTheme = {
     '--landing-heading-color': '#008ecc',
     '--high-light-text-color': '#424242',       
     '--logout-bg-color': '#ffffff',
-    '--logout-text-color': '#000000',
+    '--logout-text-color': '#ffffff',
     '--logout-brn-color': '#008ecc',
     '--logout-button-hover-color': '#000000',
     '--breadcrumb-border-color': '#008ecc',

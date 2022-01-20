@@ -116,12 +116,14 @@ export class AppService {
       themesProperties.customs['--logout-text-color'] = this.setOpacity(themesProperties.customs['--logout-text-color'], themeInfo.isTransparent == true ? '100%' : '100%');
       themesProperties.customs['--froala-toolbar-bg-color'] = this.setOpacity(themesProperties.customs['--froala-toolbar-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['-logout-bg-color'] = this.setOpacity(themesProperties.customs['-logout-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
-      themesProperties.customs['--select-panel-bg-color'] = this.setOpacity(themesProperties.customs['--select-panel-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--select-panel-bg-color'] = this.setOpacity(themesProperties.customs['--select-panel-bg-color'], themeInfo.isTransparent == true ? '80%' : '100%');
       themesProperties.customs['--grid-nth-child-color'] = this.setOpacity(themesProperties.customs['--grid-nth-child-color'], themeInfo.isTransparent == true ? '40%' : '100%');
       themesProperties.customs['--grid-bg'] = this.setOpacity(themesProperties.customs['--grid-bg'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--grid-head-clr-grad-mix'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad-mix'], themeInfo.isTransparent == true ? '40%' : '100%');
       themesProperties.customs['--grid-head-clr-grad'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad'], themeInfo.isTransparent == true ? '70%' : '100%');
       themesProperties.customs['-dialog-overlayColor'] = this.setOpacity(themesProperties.customs['-dialog-overlayColor'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--grid-table-head-clr-hover'] = this.setOpacity(themesProperties.customs['--grid-table-head-clr-hover'], themeInfo.isTransparent == true ? '20%' : '100%');
+      themesProperties.customs['--box-backgroundColor'] = this.setOpacity(themesProperties.customs['--box-backgroundColor'], themeInfo.isTransparent == true ? '60%' : '100%');
       themeService.registerTheme(themesProperties);
     themeService.registerTheme(themesProperties);
   }

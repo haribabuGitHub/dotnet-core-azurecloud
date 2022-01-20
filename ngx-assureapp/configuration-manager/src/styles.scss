@@ -893,11 +893,11 @@ a {
 }
 
 .grid-margin {
-  background: var(--dialog-car-backgroundColor) !important;
+  background: var(--transparent-color) !important;
 }
 
 .mat-drawer-inner-container {
-  background: var(--dialog-car-backgroundColor) !important;
+  background: var(--transparent-color) !important;
 }
 
 .font-styling {
@@ -1739,6 +1739,7 @@ h5,
 
 .mat-select-panel {
   background: var(--select-panel-bg-color);
+  backdrop-filter: brightness(0.5);
 }
 
 .btn {
@@ -1746,7 +1747,7 @@ h5,
 }
 
 .grid-margin .card {
-  background: var(--dialog-car-backgroundColor) !important;
+  background: var(--transparent-color) !important;
 }
 
 .ag-theme-balham .ag-filter-toolpanel-header,
@@ -2103,7 +2104,7 @@ dxc-paginator .labels-container {
 }
 
 .mat-drawer-container {
-  background-color: var(--department_hierarchy) !important;
+  background-color: var(--transparent-color) !important;
 }
 
 .search-icon-text {
@@ -2379,6 +2380,8 @@ dxc-select .mat-select-trigger {
   height: 40vh;
   padding: 0;
   border-color: var(--searchbackground);
+  background: var(--menupanel-left-background_color);
+    color: var(--text-muted-color) !important;
 }
 
 .alert {
