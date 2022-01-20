@@ -71,10 +71,6 @@ namespace Utilities.API.Helpers
             }
         }
         
-        
-        
-        
-
         /// <summary>Gets the claims activity log.</summary>
         /// <param name="logId">The log identifier.</param>
         /// <param name="userLogin">The user login.</param>
@@ -112,15 +108,6 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.LogText = rd.GetString("LOG_TEXT");
                     claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");}
                     
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-
                 return claimsActivityLog;
             }
             catch (RMAppException)
