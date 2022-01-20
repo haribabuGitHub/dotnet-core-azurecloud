@@ -32,6 +32,7 @@ export class FAQComponent implements OnInit {
   FAQForm: FormGroup;
   message: { [key: string]: string };
   resources: any;
+  reportType: any;
   elem:any;
   ttback: string = 'back';
   resourceSubscription: Subscription;
@@ -39,6 +40,10 @@ export class FAQComponent implements OnInit {
 
   constructor(private helper: OshareportsService, private route: ActivatedRoute, private router: Router, private config: ConfigurationsetupService, private fb: FormBuilder) {
 
+    this.route.queryParamMap.subscribe((params) => {
+      this.reportType = params.get('reportType');
+      
+    });
   }
 
   ngOnInit() {  
@@ -60,7 +65,14 @@ export class FAQComponent implements OnInit {
   }
 
   backScreen = () => {
-	this.router.navigate(['utilities/' + 'oshareportqueue']);
+	 if(this.reportType == 'oshaavailablereport')
+	 {
+		this.router.navigate(['utilities/' + 'oshaavailablereport']); 
+	 }	
+     else
+	 {
+		this.router.navigate(['utilities/' + 'oshareportqueue']);
+	 }		 
    
   }
 

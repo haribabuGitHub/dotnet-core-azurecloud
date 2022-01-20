@@ -140,6 +140,11 @@ const routes: Routes = [{
       {
         path: 'oshareportqueue', data: { title: 'oshareportparm' },
         loadChildren: () => import('./oshareports/oshareportqueue.module').then(m => m.OshaReportModule)
+      },
+      {
+        path: 'oshaavailablereport', data: { title: 'oshaavailablereportparm' },
+        loadChildren: () => import('./oshareports/oshaavailablereport.module').then(m => m.OshaAvailableReportModule)
+
       }
   ]
 }];
