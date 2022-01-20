@@ -22,7 +22,10 @@
         /// </summary>
         public int TaskTypeId { get; set; }
 
-
+        /// <summary>
+        /// Gets or sets the DI_OptionSetID Data
+        /// </summary>
+        public int DI_OptionSetID { get; set; }
 
         /// <summary>
         /// Gets or sets the ExtractToolsOptionset
