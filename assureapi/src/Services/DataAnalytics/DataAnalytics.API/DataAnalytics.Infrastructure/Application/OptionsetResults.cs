@@ -55,7 +55,8 @@ namespace DataAnalytics.Infrastructure.Application
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <param name="sJsonString">sJsonString.</param>
         /// <param name="sTaskType">sTaskType.</param>
-        public int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, dynamic sJsonString, int iTaskTypeId)
+        ///  <param name="DIOptionSetId">sTaskType.</param>
+        public int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, dynamic sJsonString, int iTaskTypeId, int DIOptionSetId)
         {
             DbWriter dbWriter = DbFactory.GetDbWriter(this.connectionStrings.TaskManagerDataSource);
             dbWriter.Tables.Add("TM_OPTIONSET");
@@ -69,6 +70,7 @@ namespace DataAnalytics.Infrastructure.Application
             {
                 iOptionsetId = this.GetNextOptionsetId();
                 dbWriter.Fields.Add("OPTIONSET_ID", iOptionsetId);
+                dbWriter.Fields.Add("DI_OPTIONSET_ID", DIOptionSetId);
             }
             else
             {
