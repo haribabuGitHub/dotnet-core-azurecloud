@@ -3,10 +3,10 @@
     <div class="col-md-3">
       <dxc-theme-palette class="w-100" [colorShades]="colorShades"
             [themeColors]="themeColors" [isDarkMode]="themeMode" [enablePopupMode]='false' [border]='true'
-            [label]="config.configservice.Resources?.lblColorPalette"
-            [switchLabel]="config.configservice.Resources?.lblIsDarkMode"
-            [themePaletteLabel]="config.configservice.Resources?.changeTheme"
-            [closeLabel]="config.configservice.Resources?.closes"
+            [label]="config.configservice.Resources.lblColorPalette?.description"
+            [switchLabel]="config.configservice.Resources.lblIsDarkMode?.description"
+            [themePaletteLabel]="config.configservice.Resources.changeTheme?.description"
+            [closeLabel]="config.configservice.Resources.closes?.description"
             (themeModeChanged)="themeModeChange($event)" (themeColorChanged)="changeThemeColor($event)">
           </dxc-theme-palette>
     </div>
