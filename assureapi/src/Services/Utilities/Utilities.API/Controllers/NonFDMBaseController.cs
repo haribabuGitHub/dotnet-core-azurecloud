@@ -387,7 +387,7 @@ namespace Utilities.API.Controllers
 
                     if (property.PropertyType.Name == "ThemeColor")
                     {
-                        property.SetValue(viewModel, JsonConvert.DeserializeObject<ThemeColor>(value.ToString()), null);
+                        property.SetValue(viewModel, this.GetThemeColor(value.ToString()));
                     }
                     else
                     {
@@ -1410,6 +1410,25 @@ namespace Utilities.API.Controllers
                 };
                 this.viewModel.Errors.Add(message);
             }
+        }
+
+        /// <summary>
+        /// Get Theme Color.
+        /// </summary>
+        /// <param name="themeColor">Theme Color.</param>
+        private ThemeColor GetThemeColor(string themeColor)
+        {
+            ThemeColor theme = null;
+            try
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>(themeColor);
+            }
+            catch (Exception)
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '' }");
+            }
+
+            return theme;
         }
     }
 }

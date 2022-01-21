@@ -103,7 +103,7 @@ namespace Claims.ResourceAPI.Helpers
                             settings.TypeaheadEntity = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
                             break;
                         case "theme_color":
-                            settings.ThemeColor = JsonConvert.DeserializeObject<ThemeColor>(Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]));
+                            settings.ThemeColor = this.GetThemeColor(Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]));
                             break;
                         case "use_theme_dark_mode":
                             settings.IsDarkMode = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
@@ -119,6 +119,25 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return settings;
+        }
+
+        /// <summary>
+        /// Get Theme Color.
+        /// </summary>
+        /// <param name="themeColor">Theme Color.</param>
+        private ThemeColor GetThemeColor(string themeColor)
+        {
+            ThemeColor theme = null;
+            try
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>(themeColor);
+            }
+            catch (Exception)
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '' }");
+            }
+
+            return theme;
         }
     }
 }
