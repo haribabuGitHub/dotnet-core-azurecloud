@@ -138,14 +138,14 @@
         #region Private methods
         private void CreateTMEntry(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, int iOptionsetId)
         {
-            TaskManager objTaskManager = null;
+            Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager = null;
             ScheduleDetails objSchedule;
             SysSettings sysSettings = null;
             string sModule = string.Empty;
             string sReportType = string.Empty;
             try
             {
-                objTaskManager = new TaskManager(userLogin,userLogin.ClientId, configKeys, connectionStrings);
+                objTaskManager = new Infrastructure.UtilitiesAdaptor.TaskManager(userLogin,userLogin.ClientId, configKeys, connectionStrings);
                 sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails();

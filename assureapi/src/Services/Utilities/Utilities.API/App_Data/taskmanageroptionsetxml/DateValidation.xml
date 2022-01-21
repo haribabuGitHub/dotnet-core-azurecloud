@@ -1,0 +1,9 @@
+<form name="Date_Validation" title="Date Validation">
+  <group name="optionset" title="Invalid Date Range">
+    <displaycolumn>
+      <control name="Beforedate" type="date" title="Before Date" columnsize="3" ref="/Instance/OptionSet/Details/beforeDate"  />
+      <control name="Afterdate" type="date" title="After Date" columnsize="3" ref="/Instance/OptionSet/Details/afterDate"  />
+      <control name="BlankDates" type="checkbox" title="Automatically NULL Blank Dates" columnsize="3" ref="/Instance/OptionSet/Details/blankDates" />
+	</displaycolumn>
+  </group>
+</form>

@@ -56,6 +56,14 @@ export class AppComponent implements OnInit {
 
   private inititalThemeSetup = (isDarkMode = null, selectedColor = null, isTransparentEnabled = null, backgroundId = null) => {
     isDarkMode = isDarkMode != undefined ? JSON.parse(isDarkMode) : null;
+    themesProperties.customs['--accordion-backgroundColor'] = this.setOpacity(this.selectedThemeColor, 0.20);
+    themesProperties.customs['--dashboard-dxc-chip-bg'] = this.selectedThemeColor;
+    //themesProperties.accordion.accentColor = this.selectedThemeColor;
+    //themesProperties.accordion.baseColor = this.setOpacity(this.selectedThemeColor, 0.60);
+
+    themesProperties.toggle.unselectedHoverBaseColor = this.setOpacity(this.selectedThemeColor, 0.20);
+    themesProperties.toggle.selectedBaseColor = this.setOpacity(this.selectedThemeColor, 0.60);
+    themesProperties.toggle.selectedHoverBaseColor = this.setOpacity(this.selectedThemeColor, 0.60);
 
     let selectedThemeColor = this.localStorageService.get('themecolor');
     selectedThemeColor = selectedThemeColor == null || selectedThemeColor === '' ? selectedColor : selectedThemeColor;

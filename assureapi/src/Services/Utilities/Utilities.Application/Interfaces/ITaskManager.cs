@@ -1,0 +1,46 @@
+﻿// <copyright file="ITaskManager.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.Application
+{
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using System.Collections.Generic;
+    using Utilities.Application.Models.TaskManager;
+
+    /// <summary>
+    /// Taskmanager Interface.
+    /// </summary>
+    public interface ITaskManager
+    {
+        /// <summary>
+        /// Get Task List.
+        /// </summary>
+        /// <param name="userLogin"></param>
+        /// <param name="configJson"></param>
+        /// <param name="connectionStringKeys"></param>
+        /// <param name="filterRecord"></param>
+        /// <returns></returns>
+        public List<TaskTypeOption> GetTaskList(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, bool filterRecord = false);
+
+        /// <summary>
+        /// Deletes the schedule.
+        /// </summary>
+        /// <param name="scheduledjobId">The scheduledjob identifier.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="tmConnectionString">The tm connection string.</param>
+        /// <returns></returns>
+        public bool DeleteSchedule(string scheduledjobIds, UserLogin userLogin, string tmConnectionString);
+
+        /// <summary>
+        /// Retrieves the job file.
+        /// </summary>
+        /// <param name="jobId">The job identifier.</param>
+        /// <param name="taskMgrConnectionString">The task MGR connection string.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        public JobFile RetrieveJobFile(long jobId, string taskMgrConnectionString, int clientId);
+    }
+}

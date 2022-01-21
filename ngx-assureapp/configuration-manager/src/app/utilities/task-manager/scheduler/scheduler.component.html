@@ -1,0 +1,143 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="header">
+    <div class="text-right float-right">
+      <dxc-toolbar [toolBarList]="toolbarList" (onClick)="submit($event)" (searchClick)="searchClick($event)">
+      </dxc-toolbar>
+    </div>
+  </div>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <mat-horizontal-stepper class="h-100 padding stepper-color" [linear]="isLinear" #stepper>
+      <mat-step [label]="resources | resource: 'lblJobScheduler'" [formGroupName]="'taskManager'">
+
+        <div class="row">
+          <div class="col-md-8 col-sm-4 col-xs-4">
+            <div class="d-inline-block w-100">
+              <dxc-sub-heading [heading]="resources | resource: 'lblJobDetails'" class="my-2 d-inline-block w-100">
+              </dxc-sub-heading>
+              <div class="row">
+                <div class="col-md-3">
+                  <dxc-label [text]="resources | resource: 'lblTaskType'" id="lbl_taskType"></dxc-label>
+                  <div>
+                    <dxc-select class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
+                      aria-labelledby="lbl_taskType" id="taskType" matTooltip="" margin="small" size="fitContent"
+                      formControlName="taskType">
+                      <dxc-select-option *ngFor="let task of taskList" value="{{task.value}}" label="{{task.label}}">
+                      </dxc-select-option>
+                    </dxc-select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_TaskName" [text]="resources | resource: 'lblTaskName'"></dxc-label>
+                  <div>
+                    <dxc-input-text id="lbl_TaskNameBox" ariaLabelledBy="lbl_TaskName" formControlName="taskName">
+                    </dxc-input-text>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_subTaskType" [text]="resources | resource: 'lblSubTaskType'">
+                  </dxc-label>
+                  <div>
+                    <dxc-select class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
+                      aria-labelledby="lbl_subTaskType" id="subTaskTypeBox" matTooltip="" margin="small"
+                      size="fitContent" formControlName="subTaskType">
+                      <dxc-select-option *ngFor="let task of subTaskList" value="{{task.value}}" label="{{task.label}}">
+                      </dxc-select-option>
+                    </dxc-select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label [text]="resources | resource: 'lblEnableEmail'" id="lbl_enableNotification"></dxc-label>
+                  <div>
+                    <dxc-checkbox id="id_enableNotification" ariaLabelledBy="lbl_enableNotification"
+                      labelPosition="after" formControlName="sendEmailNotification">
+                    </dxc-checkbox>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-block w-100" [@expandInfo]="emailSection">
+              <dxc-sub-heading [heading]="resources | resource: 'lblEmailNotificaation'"
+                class="my-2 d-inline-block w-100">
+              </dxc-sub-heading>
+              <div class="row">
+                <div class="col-md-3">
+                  <dxc-label [text]="resources | resource: 'lblSendEmailOptions'" id="lblSendEmailOptions"></dxc-label>
+                  <div>
+                    <dxc-select class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
+                      aria-labelledby="lblSendEmailOptions" id="taskType" matTooltip="" margin="small" size="fitContent"
+                      formControlName="sendEmailOptions">
+                      <dxc-select-option *ngFor="let sendEmailOption of sendEmailOptionsList"
+                        value="{{sendEmailOption.value}}" label="{{sendEmailOption.label}}">
+                      </dxc-select-option>
+                    </dxc-select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label [text]="resources | resource: 'lblSendJobFile'" id="lbl_sendJobFile"></dxc-label>
+                  <div>
+                    <dxc-checkbox id="id_sendJobFile" ariaLabelledBy="lbl_sendJobFile" labelPosition="after"
+                      formControlName="sendJobFilesInEmail">
+                    </dxc-checkbox>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_sendNotificationTo" [text]="resources | resource: 'lblSendNotificationTo'">
+                  </dxc-label>
+                  <div>
+                    <dxc-textarea class="textarea-height" id="lbl_sendNotificationToBox"
+                      ariaLabelledBy="lbl_sendNotificationTo" formControlName="sendNotificationTo"
+                      [attr.aria-disabled]="false" autosizeMaxRows="1000" autosizeMinRows="50" textareaAutosize="true">
+                    </dxc-textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="cronDescription !==''">
+              <div class="row alert alert-info">
+                <p class="mb-0 pl-2">
+                  <b>
+                    {{cronDescription}}</b>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-sm-4 col-xs-4">
+            <div class="d-inline-block w-100">
+              <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
+                class="my-2 d-inline-block w-100">
+              </dxc-sub-heading>
+              <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
+                [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
+              </dxc-cron-editor>
+              <!-- <dxc-button mode="secondary" class="m-2 mr-5 search-wizard script-editor" size="small"
+          [label]="'Validate'"  (click)="Validate()">
+        </dxc-button> -->
+            </div>
+          </div>
+        </div>
+        <div class="text-right float-right">
+          <!-- [label]="resources | resource: 'btnNext'" -->
+          <dxc-button mode="secondary" class="m-2 search-wizard script-editor" size="small"
+            [label]="resources | resource: 'btnNext'" [ariaLabel]="resources | resource: 'btnNext'"
+            [matTooltip]="resources | resource: 'btnNext'" (click)="nextStep(stepper, 'step2')"
+            (keyup.enter)="nextStep(stepper, 'step2')">
+          </dxc-button>
+        </div>
+      </mat-step>
+      <mat-step [label]="resources | resource: 'lblParameters'" *ngIf="showParameter">
+        <!-- <app-parameters-controls [resources]="resources" [heading]="jobParameterHeading"
+            [parentFormGroup]="parentFormGroup"></app-parameters-controls> -->
+        <app-render-engine [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
+        </app-render-engine>
+      </mat-step>
+      <mat-step [label]="resources | resource: 'lblOptionSet'" *ngIf="showOptionSet">
+        <app-render-engine [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
+        </app-render-engine>
+      </mat-step>
+    </mat-horizontal-stepper>
+  </div>
+
+</div>

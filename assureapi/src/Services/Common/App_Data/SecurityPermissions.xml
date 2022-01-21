@@ -2247,4 +2247,8 @@
   <oshaavailablereports funcid="9300000">
     <item id="view" funcid="9300001" />
   </oshaavailablereports>
+  <taskmanager funcid="59170">
+    <item id="view" funcid="59171" />
+    <item id="update" funcid="59172" />
+  </taskmanager>
 </rm>

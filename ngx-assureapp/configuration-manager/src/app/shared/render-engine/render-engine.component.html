@@ -1,0 +1,103 @@
+<!-- <dxc-modal-form [formName]="formGroup" [ariaLabel]="view.title" *ngIf="formGroup != null && view != null">
+  <div *ngIf="childFormGroupName != null else root" [formGroup]="formGroup">
+    <div formGroupName="{{childFormGroupName}}">
+      <ng-container *ngTemplateOutlet="formView"></ng-container>
+    </div>
+  </div>
+</dxc-modal-form>
+
+<ng-template #root>
+  <ng-container *ngTemplateOutlet="formView"></ng-container>
+</ng-template>
+
+<ng-template #formView>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading" [attr.aria-label]="view.title">
+      </div>
+      <dxc-togglegroup [value]="values" (onChange)="viewModeChange($event)" class="toggle-group-border toggle-group">
+        <dxc-toggle [ngClass]="{'selected1': layoutMode.tab == viewMode}" label="test 1" [value]="layoutMode.tab">
+          <dxc-toggle-icon class="toggle-icon">
+            <mat-icon>view_agenda</mat-icon>
+          </dxc-toggle-icon>
+        </dxc-toggle>
+        <dxc-toggle [ngClass]="{'selected1': layoutMode.tab == accordion}" label="test 3"
+          [value]="layoutMode.accordion">
+          <dxc-toggle-icon class="toggle-icon">
+            <mat-icon>view_day</mat-icon>
+          </dxc-toggle-icon>
+        </dxc-toggle>
+        <dxc-toggle [ngClass]="{'selected1': layoutMode.section == viewMode}" label="test 2"
+          [value]="layoutMode.section">
+          <dxc-toggle-icon class="toggle-icon">
+            <mat-icon>view_compact</mat-icon>
+          </dxc-toggle-icon>
+        </dxc-toggle>
+      </dxc-togglegroup>
+      <div class="text-right float-right">
+        <dxc-toolbar [toolBarList]="view?.toolbar?.button" (onClick)="toolbarClick($event)"
+          (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+    </div>
+    <div *ngIf="layoutMode.accordion == viewMode">
+      <app-accordion-layout *ngFor="let section of view.group.section; trackBy: trackByMethod" [section]="section"
+        [model]="model" [formGroup]="formGroup" [childFormGroupName]="childFormGroupName">
+      </app-accordion-layout>
+    </div>
+    <div *ngIf="layoutMode.tab == viewMode">
+      <app-tab-layout *ngFor="let section of view.group.section; trackBy: trackByMethod" [section]="section"
+        [model]="model" [formGroup]="formGroup" [childFormGroupName]="childFormGroupName">
+      </app-tab-layout>
+    </div>
+  </div>
+</ng-template> -->
+
+<dxc-modal-form [formName]="formGroup" [ariaLabel]="view.title" *ngIf="formGroup != null && view != null">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div id="header1" tabindex="" class="pl-2 d-inline-block d-md-none d-block" role="heading"
+        [attr.aria-label]="view.title">
+        {{view.title}}
+      </div>
+      <div class="d-inline-block w-100">
+        <dxc-togglegroup (onChange)="viewModeChange($event)" class="m-1 toggle-group float-right">
+          <dxc-toggle [ngClass]="{'selected-toggle-icon': layoutMode.tab == viewMode}" label="test 1" [value]="layoutMode.tab">
+            <dxc-toggle-icon class="toggle-icon m-0">
+              <mat-icon>view_agenda</mat-icon>
+            </dxc-toggle-icon>
+          </dxc-toggle>
+          <dxc-toggle [ngClass]="{'selected-toggle-icon': layoutMode.accordion == viewMode}" label="test 3"
+            [value]="layoutMode.accordion">
+            <dxc-toggle-icon class="toggle-icon m-0">
+              <mat-icon>view_day</mat-icon>
+            </dxc-toggle-icon>
+          </dxc-toggle>
+          <!-- <dxc-toggle [ngClass]="{'selected-toggle-icon': layoutMode.section == viewMode}" label="test 2"
+            [value]="layoutMode.section">
+            <dxc-toggle-icon class="toggle-icon m-0">
+              <mat-icon>view_compact</mat-icon>
+            </dxc-toggle-icon>
+          </dxc-toggle> -->
+        </dxc-togglegroup>
+      </div>
+      <div class="d-inline-block w-100" *ngIf="allowToolbar">
+        <dxc-toolbar [toolBarList]="view?.toolbar?.button" (onClick)="toolbarClick($event)"
+          (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+    </div>
+    <div *ngIf="layoutMode.accordion == viewMode">
+      <app-accordion-layout *ngFor="let section of view.group.section; trackBy: trackGroup" [section]="section"
+        [model]="model" [formGroup]="formGroup">
+      </app-accordion-layout>
+    </div>
+    <div *ngIf="layoutMode.tab == viewMode">
+      <app-tab-layout *ngFor="let section of view.group.section; trackBy: trackSection" [section]="section"
+        [model]="model" [formGroup]="formGroup">
+      </app-tab-layout>
+    </div>
+  </div>
+</dxc-modal-form>

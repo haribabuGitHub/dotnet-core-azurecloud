@@ -1,7 +1,8 @@
 export const darkTheme = {
   accordion: {
-    accentColor: "#30da1b",
-    textColor: "#666666",
+    accentColor: "#33333370",
+    textColor: "#fff",
+    baseColor: "#dddddd70"
   },
   button: {
     baseColor: "transparent",
@@ -18,9 +19,9 @@ export const darkTheme = {
     checkColor: "#ffffff",
   },
   chip: {
-    baseColor: "#1bc8da",
+    baseColor: "#f5f5f5",
     accentColor: "",
-    textColor: "#da1b73",
+    textColor: "#333",
   },
   date: {
     baseColor: "#30da1b",
@@ -82,14 +83,14 @@ export const darkTheme = {
     baseColor: "#30da1b",
   },
   toggle: {
-    unselectedBaseColor: "#fb08ff",
-    unselectedHoverBaseColor: "#1bc8da",
-    unselectedTextColor: "#da1b73",
-    unselectedHoverTextColor: "#ff7979",
-    selectedBaseColor: "#30da1b",
-    selectedHoverBaseColor: "#ba9cba",
-    selectedTextColor: "#d7da1b",
-    selectedHoverTextColor: "#1effea",
+    unselectedBaseColor: "transparent",
+    unselectedHoverBaseColor: "#a970e820",
+    unselectedTextColor: "#fff",
+    unselectedHoverTextColor: "#f5f5f5",
+    selectedBaseColor: "#a970e857",
+    selectedHoverBaseColor: "#a970e857",
+    selectedTextColor: "#fff",
+    selectedHoverTextColor: "#f5f5f5",
   },
   wizard: {
     baseColor: "#30da1b",
@@ -149,7 +150,8 @@ export const darkTheme = {
     '--froala-toolbar-bg-color': '#1f1f1f',
     '--tab-underline-color': '#008ecc',
     '--text-hover-color': '#008ecc',
-    '--transparent-color': 'transparent',    
+    '--transparent-color': 'transparent',
+    '--accordion-hoverBackgroundColor': 'transparent',
     '--heading-text-color': '#c7bdbd',
     '--search-boder-color': '#b1b1b1',
     '--search-bg-color': '#1f1f1f',
@@ -197,7 +199,9 @@ export const darkTheme = {
     '--mat-icon-color': '#00a1c9',
     '--border_color': '#666666',
     '--search_font_color': '#ffffff',
+    '--accordion-fontColor': '#ffffff',
     '--icon_border_color': '#008ecc61',
+    '--accordion-backgroundColor': '#008ecc61',
     '--icon_color': '#00a1c9',
     '--searchbackground': '#232223',
     '--source-icon': '#00a1c9',
@@ -225,6 +229,10 @@ export const darkTheme = {
     '--glassmorphism-gradient-2': '#220f01',
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
+    '--dashboard-dxc-chip-bg': "#a970e8",
+    '--dashboard-dxc-chip-text': "#fff",
+    '--dashboard-count-color': "#484848",
+    '--dashboard-box-background-color': "#333"
     '--app-box-shadow-2': '#020202d4',
     '--dialog-overlayColor': '#1c1b1b99',
     '--text-shadow': '#333',
@@ -235,8 +243,9 @@ export const darkTheme = {
 
 export const lightTheme = {
   accordion: {
-    accentColor: "#30da1b",
-    textColor: "#666666",
+    accentColor: "#dddddd70",
+    textColor: "#fff",
+    baseColor: "#33333370"
   },
   button: {
     baseColor: "transparent",
@@ -253,9 +262,9 @@ export const lightTheme = {
     checkColor: "#ffffff",
   },
   chip: {
-    baseColor: "#1bc8da",
+    baseColor: "#707070",
     accentColor: "",
-    textColor: "#da1b73",
+    textColor: "#fff",
   },
   date: {
     baseColor: "#30da1b",
@@ -317,14 +326,14 @@ export const lightTheme = {
     baseColor: "#30da1b",
   },
   toggle: {
-    unselectedBaseColor: "#fb08ff",
-    unselectedHoverBaseColor: "#1bc8da",
-    unselectedTextColor: "#da1b73",
-    unselectedHoverTextColor: "#ff7979",
-    selectedBaseColor: "#30da1b",
-    selectedHoverBaseColor: "#ba9cba",
-    selectedTextColor: "#d7da1b",
-    selectedHoverTextColor: "#1effea",
+    unselectedBaseColor: "transparent",
+    unselectedHoverBaseColor: "#a970e820",
+    unselectedTextColor: "#000",
+    unselectedHoverTextColor: "#333",
+    selectedBaseColor: "#a970e857",
+    selectedHoverBaseColor: "#a970e857",
+    selectedTextColor: "#000",
+    selectedHoverTextColor: "#333",
   },
   wizard: {
     baseColor: "#30da1b",
@@ -388,7 +397,8 @@ export const lightTheme = {
     '--search-bg-color': '#ffffff',
     '--card-title-color': '#000000',
     '--text-hover-color': '#008ecc',
-    '--transparent-color': 'transparent',   
+    '--transparent-color': 'transparent',
+    '--accordion-hoverBackgroundColor': 'transparent',
     '--card-subtitle-color': '#7f8c8d',
     '--card-border-color': '#ddd5d5',
     '--card-bg-color': '#ffffff',
@@ -432,7 +442,9 @@ export const lightTheme = {
     '--mat-icon-color': '#00a1c9',
     '--border_color': '#D9D9D9',
     '--search_font_color': '#666666',
+    '--accordion-fontColor': '#666666',
     '--icon_border_color': '#008ecc61',
+    '--accordion-backgroundColor': '#008ecc61',
     '--icon_color': '#00a1c9',
     '--searchbackground': '#d7d7d7',
     '--source-icon': '#00a1c9',
@@ -460,6 +472,10 @@ export const lightTheme = {
     '--glassmorphism-gradient-2': '#ffdbd1',
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
+     '--dashboard-dxc-chip-bg': "#a970e8",
+    '--dashboard-dxc-chip-text': "#fff",
+    '--dashboard-count-color': "#f8f8f8",
+    '--dashboard-box-background-color': "#999999"
     '--app-box-shadow-2': '#7474748f',
     '--dialog-overlayColor': '#00000063',
     '--text-shadow': '#bfbfbf',
