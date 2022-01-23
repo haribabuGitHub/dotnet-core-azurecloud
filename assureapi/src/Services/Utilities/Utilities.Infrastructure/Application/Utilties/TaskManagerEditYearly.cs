@@ -1,13 +1,6 @@
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml;
-    using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Security.Encryption;
 
     /// <summary>
@@ -23,7 +16,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objTmp">The object temporary.</param>
         /// <param name="tempXmlDocument">The object temporary XML document.</param>
         /// <returns></returns>
-        private XmlElement EditBES(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        private void EditBES(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
         {
             XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='user' and @role='admin']");
             if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
@@ -62,48 +55,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmpElement.AppendChild(objXmlElement);
                 }
             }
-
-            return objTmpArgElement;
-        }
-
-        /// <summary>
-        /// Renders the schedule data.
-        /// </summary>
-        /// <param name="objXmlDoc">The object XML document.</param>
-        /// <param name="objTmpElement">The object temporary element.</param>
-        /// <param name="objTmp">The object temporary.</param>
-        /// <param name="scheduleType">Type of the schedule.</param>
-        /// <returns></returns>
-        private string RenderScheduleData(XmlDocument objXmlDocument, XmlElement objTmpElement, ref XmlElement objTmp, string scheduleType)
-        {
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            dictParams.Add("scheduletype", scheduleType);
-            string sSQL = "SELECT SCHEDULE_TYPE FROM TM_SCHEDULE_TYPE WHERE SCHEDULE_TYPE_ID = ~scheduletype~";
-            using (DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, sSQL, dictParams))
-            {
-                if (reader.Read())
-                {
-                    objTmp = objXmlDocument.CreateElement("ScheduleTypeText");
-                    objTmp.InnerText = Conversion.ConvertObjToStr(reader.GetValue("SCHEDULE_TYPE"));
-                    objTmpElement.AppendChild(objTmp);
-                }
-            }
-
-            sSQL = "SELECT SCHEDULE_TYPE_ID, SCHEDULE_TYPE FROM TM_SCHEDULE_TYPE";
-            using (DbReader reader = DbFactory.GetDbReader(this.ConnectionString, sSQL))
-            {
-                while (reader.Read())
-                {
-                    objTmp = objXmlDocument.CreateElement("ScheduleType");
-                    objTmp.SetAttribute("label", Conversion.ConvertObjToStr(reader.GetValue(1)));
-                    objTmp.SetAttribute("value", Conversion.ConvertObjToStr(reader.GetValue(0)));
-
-                    objTmpElement.AppendChild(objTmp);
-                }
-            }
-
-            this.AddTimeZoneDetails(objXmlDocument);
-            return sSQL;
         }
 
         /// <summary>
@@ -125,16 +76,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = "True";
                 objTmpElement.AppendChild(objTmp);
 
-                if (objTmpArgElement.InnerText.ToLower().Contains(CLAIM_BASED_FIN_HIST))
-                {
-                    objTmp = objXmlDocument.CreateElement("ClaimBasedFinHist");
-                    objTmp.InnerText = "1";
-                }
-                else
-                {
-                    objTmp = objXmlDocument.CreateElement("EventBasedFinHist");
-                    objTmp.InnerText = "2";
-                }
+                this.SetClaimBasedFinHist(objXmlDocument, objTmpArgElement, CLAIM_BASED_FIN_HIST);
 
                 objTmpElement.AppendChild(objTmp);
 
@@ -180,6 +122,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp = objXmlDocument.CreateElement("RecreateFinHist");
                 objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
+            }
+        }
+
+        private void SetClaimBasedFinHist(XmlDocument objXmlDocument, XmlElement objTmpArgElement, string CLAIM_BASED_FIN_HIST)
+        {
+            XmlElement objTmp;
+            if (objTmpArgElement.InnerText.ToLower().Contains(CLAIM_BASED_FIN_HIST))
+            {
+                objTmp = objXmlDocument.CreateElement("ClaimBasedFinHist");
+                objTmp.InnerText = "1";
+            }
+            else
+            {
+                objTmp = objXmlDocument.CreateElement("EventBasedFinHist");
+                objTmp.InnerText = "2";
             }
         }
     }

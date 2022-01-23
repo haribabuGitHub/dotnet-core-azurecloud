@@ -457,7 +457,7 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = jobsData };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, jobsData.Count, this.configKeys, format);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 

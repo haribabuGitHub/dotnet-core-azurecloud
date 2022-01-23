@@ -232,7 +232,7 @@ export const darkTheme = {
     '--dashboard-dxc-chip-bg': "#a970e8",
     '--dashboard-dxc-chip-text': "#fff",
     '--dashboard-count-color': "#484848",
-    '--dashboard-box-background-color': "#333"
+    '--dashboard-box-background-color': "#333",
     '--app-box-shadow-2': '#020202d4',
     '--dialog-overlayColor': '#1c1b1b99',
     '--text-shadow': '#333',
@@ -475,7 +475,7 @@ export const lightTheme = {
      '--dashboard-dxc-chip-bg': "#a970e8",
     '--dashboard-dxc-chip-text': "#fff",
     '--dashboard-count-color': "#f8f8f8",
-    '--dashboard-box-background-color': "#999999"
+    '--dashboard-box-background-color': "#999999",
     '--app-box-shadow-2': '#7474748f',
     '--dialog-overlayColor': '#00000063',
     '--text-shadow': '#bfbfbf',

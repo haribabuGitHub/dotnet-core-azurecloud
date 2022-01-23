@@ -76,7 +76,7 @@ export class JobsComponent implements OnInit, OnChanges {
         if (ev.cell && ev.cell?.colId == "status") {
           this.onViewStatusClick.emit(ev);
         }
-        if (ev.cell && ev.cell?.colId == "taskName") {
+        if (ev.cell && ev.cell?.colId == "name") {
           this.openJobEditMode(ev);
         }
         break;

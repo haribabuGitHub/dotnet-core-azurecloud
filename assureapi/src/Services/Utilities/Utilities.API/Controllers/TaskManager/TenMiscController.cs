@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using System.Linq;
     using System.Xml;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -41,6 +42,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of RM1099 class.</returns>
         [Route("1099-MISCAndNEC/{optionsetId:int}", Name = "tenmiscdata")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult TenMiscData(int optionsetId)
         {
             XmlDocument doc = new XmlDocument();
@@ -61,6 +63,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of RM1099 class.</returns>
         [Route("1099-MISCAndNEC", Name = "tenmisc_save")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult TenMisc(RM1099 rM1099)
         {
             List<int> entityIDLst = new List<int>();

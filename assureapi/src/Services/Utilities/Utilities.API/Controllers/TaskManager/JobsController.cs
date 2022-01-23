@@ -178,7 +178,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager jobs.</returns>
         [Route("jobs", Name = "jobsview")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult Jobs()
         {
             string sortExpression = string.Empty;
@@ -251,7 +251,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>dashboard data.</returns>
         [Route("jobs/tasktypes/{taskTypeId}/interval/{jobsInterval}/graph", Name = "dashboarddataBytasktype_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult DashboardDataByTaskType(long taskTypeId, string jobsInterval = "w")
         {
             return this.Ok(new TaskManagerHelper().GetDashboardDataByTaskType(this.ConnectionStrings, this.Configuration, this.UserLogin, taskTypeId, jobsInterval));
@@ -264,7 +264,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager job details.</returns>
         [Route("jobs/dashboard", Name = "dashboarddetails_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult AllJobsDashboardData()
         {
             return this.Ok(new TaskManagerHelper().GetAllJobsDashboardData(this.ConnectionStrings, this.Configuration, this.UserLogin));
@@ -277,7 +277,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager job details.</returns>
         [Route("jobs/{jobid}", Name = "GetJobDetailsView")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult GetJobDetail(long jobid)
         {
             TaskManagerHelper helper = new TaskManagerHelper(this.UserLogin);
@@ -300,7 +300,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager job status.</returns>
         [Route("jobs/{jobid}/status", Name = "JobStatusView")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult GetJobsStatus(long jobid)
         {
             string[] arrStatus = default;
@@ -328,7 +328,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>true/false.</returns>
         [Route("jobs/{jobid}/abort", Name = "AbortJob")]
         [HttpPatch]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult AbortJob(long jobid)
         {
             bool success = true;
@@ -351,7 +351,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>object of jobfile class object.</returns>
         [Route("jobs/{jobid}/download", Name = "DownloadJob")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult DownloadJob(long jobid)
         {
             JobFile objFile = this.taskManager.RetrieveJobFile(jobid, this.TaskManagerConnectionString, this.UserLogin.ClientId);
@@ -364,7 +364,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager job.</returns>
         [Route("jobs", Name = "DeleteJob")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult DeleteJob()
         {
             string jobids = this.Request.Query.TryGetValue("Ids", out StringValues account) ? Convert.ToString(account) : string.Empty;
@@ -391,7 +391,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of BESSchedular.</returns>
         [Route("besscheduler", Name = "CreateJobBESScheduler")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult CreateJobBESScheduler(BESSchedular bESSchedular)
         {
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("BES Scheduler", bESSchedular, this.UserLogin), out _, false, false, bESSchedular);
@@ -410,7 +410,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of BESSchedular.</returns>
         [Route("besscheduler", Name = "SaveJobBESScheduler")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult SaveJobBESScheduler(BESSchedular bESSchedular)
         {
             XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("BES Scheduler", bESSchedular, this.UserLogin);

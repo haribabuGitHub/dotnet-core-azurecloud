@@ -1,6 +1,6 @@
 
 <div *ngIf="jobType=='scheduledtorun'" class="mb-2 mt-3 btnhieght bk-btn-m-l2 text-right pr-3">
-  <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="Abort" [matTooltip]="abort"
+  <dxc-button mode="secondary" size="small" class="back-screen" ariaLabel="Abort" matTooltip="abort"
     (onClick)="deleteJob()">
     <dxc-button-icon>
     <span class="icon-dxc-wrapper">
@@ -10,7 +10,7 @@
   </dxc-button>
   </div>
 <div *ngIf="jobType =='running'" class="mb-2 mt-3 btnhieght  bk-btn-m-l2 text-right pr-3">
-  <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="Abort" [matTooltip]="abort"
+  <dxc-button mode="secondary" size="small" class="back-screen" ariaLabel="Abort" matTooltip="abort"
     (onClick)="abortJob()">
     <dxc-button-icon>
     <span class="icon-dxc-wrapper">
@@ -21,12 +21,10 @@
   </div>
 
 <dxc-grid *ngIf="showGrid" [gridid]="'gridid'" [paging]="true" [width]="gridwidth"
-  [resource]="gridInfo.resourceRequest" (gridEvent)="gridResponse($event)" [gridToolbar]="gridToolbarList"
+  [resource]="gridInfo.resourceRequest" (gridEvent)="gridResponse($event)" 
   [allowrowselection]="gridInfo.type === lookupTypeValues.MULTI ? true: false"
   [rowselection]="gridInfo.selectiontype === lookupTypeValues.MULTI ? rowSelectionType.MULTI : rowSelectionType.SINGLE"
   [gridrequest]="gridInfo.dataRequest" [gridstaterequest]="gridInfo.stateRequest" [node]="gridInfo.node"
   [serversidefilter]="gridInfo.serverFilter" [clientsidefilter]="!gridInfo.serverFilter"  uniqueIdentifier="jobId"
   [serversidesort]="gridInfo.serverSort">
 </dxc-grid>
-
-<!-- <div (click)="showStatusClick($event)">show</div>  -->

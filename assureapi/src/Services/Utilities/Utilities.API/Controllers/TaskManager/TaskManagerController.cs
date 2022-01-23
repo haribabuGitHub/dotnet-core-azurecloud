@@ -12,6 +12,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using System.Xml.Xsl;
     using Claims.Common;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -142,6 +143,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager settings data.</returns>
         [Route("scheduler", Name = "TaskManagerSettings")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult TaskManagerSettings()
         {
             TaskManagerSettings taskManagerSettings = new TaskManagerSettings();
@@ -436,6 +438,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>The task manager job status.</returns>
         [Route("checkbatchprintsettings", Name = "CheckBatchPrintSettings")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult CheckBatchPrintSettings([FromQuery] string accountkey)
         {
             PrintCheckBatchSettingsList printCheckBatchSettings = new PrintCheckBatchSettingsList();

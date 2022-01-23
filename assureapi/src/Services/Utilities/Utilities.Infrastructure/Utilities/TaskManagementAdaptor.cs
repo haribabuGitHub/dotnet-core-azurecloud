@@ -80,8 +80,10 @@ namespace Utilities.Infrastructure
         # region Get Functions
 
         /// <summary>
+        /// 
         /// This method gets the available task types and schedule types from db.
         /// </summary>
+        /// <param name="p_objXmlIn">p_objXmlIn.</param>
         /// <param name="p_objXmlOut">
         /// The structure of output XML document would be:
         /// <Data>
@@ -102,7 +104,7 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Collection of Error Messages</param>
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetDetails(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             try
             {

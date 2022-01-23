@@ -28,7 +28,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTmp = null;
             XmlElement objTemp = null;
             const string CLAIM_BASED_FIN_HIST = "-zerobasedfinhist zerobasedcrit=claim";
-            string scheduleType = string.Empty;
             string subTaskName = "None";
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             XmlDocument xmlDoc;
@@ -43,7 +42,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL, dictParams);
                 if (reader.Read())
                 {
-                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out objTmp, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, out scheduleType, subTaskName, out int subTaskValue, langCode, reader, "1");
+                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, subTaskName, reader);
                     bool bIsDataIntegratorTask = this.IsDetailedStatusDisabled(Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId));
                     this.ProcessTaskTypeData(xmlDoc, objTmpElement, taskType, ref objTmp);
                     switch (Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId))
@@ -71,8 +70,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             break;
                     }
                 }
-
-                this.RenderScheduleData(xmlDoc, objTmpElement, ref objTmp, scheduleType);
             }
             catch (RMAppException p_objRMExp)
             {

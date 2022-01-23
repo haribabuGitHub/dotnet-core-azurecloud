@@ -195,11 +195,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// </returns>
         public bool IsReadOnlyField(string ctlName, string isReadOnlyInXml, string button, string inputField)
         {
-            bool returnValue = Conversion.CastToType<bool>(isReadOnlyInXml, out _);
             bool isLookupButton = Conversion.CastToType<bool>(button, out _);
             bool isLookupInputField = Conversion.CastToType<bool>(inputField, out _);
 
-            if (this.RequiredForNavigation is null)
+            if (object.ReferenceEquals(this.RequiredForNavigation, null))
             {
                 this.RequiredForNavigation = new List<string>();
             }
@@ -212,46 +211,14 @@ namespace Utilities.API.Helpers.TaskManager
             bool isReadOnly = this.SetReadOnly(isLookupButton, isLookupInputField);
             bool readOnlyPageExceptSupp = this.SetReadOnlyPageExceptSupp(isLookupButton, isLookupInputField);
             bool readOnlyPageForSupp = this.SetreadOnlyPageForSupp(ctlName, isLookupButton, isLookupInputField);
-            if (isReadOnly)
-            {
-                return true;
-            }
-            else if (readOnlyPageExceptSupp)
-            {
-                if (!ctlName.StartsWith("supp_"))
-                {
-                    return true;
-                }
-            }
-            else if (readOnlyPageForSupp)
+            bool returnValue = Conversion.CastToType<bool>(isReadOnlyInXml, out _);
+            if (this.GetReadOnlyPageExceptSupp(ctlName, isReadOnly, readOnlyPageExceptSupp, readOnlyPageForSupp))
             {
                 return true;
             }
 
-            if (isLookupButton)
-            {
-                if (!object.ReferenceEquals(this.LookUpButtonReadOnlyNodes, null) && this.LookUpButtonReadOnlyNodes.Contains(ctlName))
-                {
-                    returnValue = true;
-                }
-            }
-            else if (isLookupInputField && !object.ReferenceEquals(this.LookUpInputFieldReadOnlyNodes, null) && this.LookUpInputFieldReadOnlyNodes.Contains(ctlName))
-            {
-                returnValue = true;
-            }
-
-            if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPage"))
-            {
-                return true;
-            }
-            else if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPageExceptSupp"))
-            {
-                if (!ctlName.StartsWith("supp_"))
-                {
-                    return true;
-                }
-            }
-            else if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPageForSupp") && ctlName.StartsWith("supp_"))
+            this.GetLookUpButton(ctlName, isLookupButton, isLookupInputField, ref returnValue);
+            if (this.GetReadOnlyPageForSupp(ctlName))
             {
                 return true;
             }
@@ -665,66 +632,88 @@ namespace Utilities.API.Helpers.TaskManager
             return ((!object.ReferenceEquals(this.LookUpButtonReadOnlyNodes, null) && isLookupButton) || (!object.ReferenceEquals(this.LookUpInputFieldReadOnlyNodes, null) && isLookupInputField)) && this.ReadOnlyNodes.Contains("readOnlyPage");
         }
 
-        private string GetReturnValue(string firstRef, string formName)
+        private string GetParentInstanceValue(string firstRef)
+        {
+            string[] list = firstRef.Split('/');
+            int count = firstRef.Split('/').Count();
+            for (int i = 0; i < count; i++)
+            {
+                if (list[i].ToLower() == "parent" && list[i + 1].ToLower() == "instance")
+                {
+                    return "sysExData." + this.ToCamelCase(list[i + 2]);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private string GetInstanceValue(string firstRef)
+        {
+            string[] list = firstRef.Split('/');
+            int count = firstRef.Split('/').Count();
+            for (int i = 0; i < count; i++)
+            {
+                if (list[i].ToLower() == "sysexdata" && list[i + 2].ToLower() == "instance")
+                {
+                    return "sysExData." + this.ToCamelCase(list[i + 1]) + "." + this.ToCamelCase(list[i + 3]);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private string GetReturnNodeValue(string firstRef, string formName)
         {
             string returnValue = string.Empty;
             Match match = Regex.Match(firstRef, @"SysExData/([A-Za-z0-9\-]+)/Instance", RegexOptions.IgnoreCase);
             Match matchOne = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
             Match matchThree = Regex.Match(firstRef, @"SysExData/" + formName + @"/([A-Za-z0-9\-]+)/([A-Za-z0-9\-]+)", RegexOptions.IgnoreCase);
+            if (firstRef.ToLower().Contains("parent/instance"))
+            {
+                returnValue = this.GetParentInstanceValue(firstRef);
+            }
+            else if (match.Success)
+            {
+                returnValue = this.GetInstanceValue(firstRef);
+            }
+            else if (matchThree.Success)
+            {
+                string[] list = firstRef.Split('/');
+                int count = firstRef.Split('/').Count();
+                for (int i = 0; i < count; i++)
+                {
+                    if (list[i].ToLower() == "sysexdata")
+                    {
+                        return "sysExData." + this.ToCamelCase(formName) + "." + this.ToCamelCase(list[i + 2]);
+                    }
+                }
+            }
+            else if (matchOne.Success)
+            {
+                string[] list = firstRef.Split('/');
+                int count = firstRef.Split('/').Count();
+                for (int i = 0; i < count; i++)
+                {
+                    if (list[i].ToLower() == "sysexdata")
+                    {
+                        return "sysExData." + this.ToCamelCase(formName);
+                    }
+                }
+            }
+            else
+            {
+                return "sysExData";
+            }
+
+            return returnValue;
+        }
+
+        private string GetReturnValue(string firstRef, string formName)
+        {
+            string returnValue = string.Empty;
             if (firstRef.ToLower().Contains("sysexdata"))
             {
-                if (firstRef.ToLower().Contains("parent/instance"))
-                {
-                    string[] list = firstRef.Split('/');
-                    int count = firstRef.Split('/').Count();
-                    for (int i = 0; i < count; i++)
-                    {
-                        if (list[i].ToLower() == "parent" && list[i + 1].ToLower() == "instance")
-                        {
-                            return "sysExData." + this.ToCamelCase(list[i + 2]);
-                        }
-                    }
-                }
-                else if (match.Success)
-                {
-                    string[] list = firstRef.Split('/');
-                    int count = firstRef.Split('/').Count();
-                    for (int i = 0; i < count; i++)
-                    {
-                        if (list[i].ToLower() == "sysexdata" && list[i + 2].ToLower() == "instance")
-                        {
-                            return "sysExData." + this.ToCamelCase(list[i + 1]) + "." + this.ToCamelCase(list[i + 3]);
-                        }
-                    }
-                }
-                else if (matchThree.Success)
-                {
-                    string[] list = firstRef.Split('/');
-                    int count = firstRef.Split('/').Count();
-                    for (int i = 0; i < count; i++)
-                    {
-                        if (list[i].ToLower() == "sysexdata")
-                        {
-                            return "sysExData." + this.ToCamelCase(formName) + "." + this.ToCamelCase(list[i + 2]);
-                        }
-                    }
-                }
-                else if (matchOne.Success)
-                {
-                    string[] list = firstRef.Split('/');
-                    int count = firstRef.Split('/').Count();
-                    for (int i = 0; i < count; i++)
-                    {
-                        if (list[i].ToLower() == "sysexdata")
-                        {
-                            return "sysExData." + this.ToCamelCase(formName);
-                        }
-                    }
-                }
-                else
-                {
-                    return "sysExData";
-                }
+                returnValue = this.GetReturnNodeValue(firstRef, formName);
             }
             else
             {
@@ -831,6 +820,63 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return formName;
+        }
+
+        private bool GetReadOnlyPageExceptSupp(string ctlName, bool isReadOnly, bool readOnlyPageExceptSupp, bool readOnlyPageForSupp)
+        {
+            if (isReadOnly)
+            {
+                return true;
+            }
+            else if (readOnlyPageExceptSupp)
+            {
+                if (!ctlName.StartsWith("supp_"))
+                {
+                    return true;
+                }
+            }
+            else if (readOnlyPageForSupp)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private void GetLookUpButton(string ctlName, bool isLookupButton, bool isLookupInputField, ref bool returnValue)
+        {
+            if (isLookupButton)
+            {
+                if (!object.ReferenceEquals(this.LookUpButtonReadOnlyNodes, null) && this.LookUpButtonReadOnlyNodes.Contains(ctlName))
+                {
+                    returnValue = true;
+                }
+            }
+            else if (isLookupInputField && !object.ReferenceEquals(this.LookUpInputFieldReadOnlyNodes, null) && this.LookUpInputFieldReadOnlyNodes.Contains(ctlName))
+            {
+                returnValue = true;
+            }
+        }
+
+        private bool GetReadOnlyPageForSupp(string ctlName)
+        {
+            if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPage"))
+            {
+                return true;
+            }
+            else if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPageExceptSupp"))
+            {
+                if (!ctlName.StartsWith("supp_"))
+                {
+                    return true;
+                }
+            }
+            else if (!object.ReferenceEquals(this.ReadOnlyNodes, null) && this.ReadOnlyNodes.Contains("readOnlyPageForSupp") && ctlName.StartsWith("supp_"))
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }
