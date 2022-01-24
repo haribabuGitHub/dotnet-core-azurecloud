@@ -2092,11 +2092,11 @@ dxc-paginator .labels-container {
 }
 
 .CodeMirror-scroll {
-  background: var(--codeMirror-bg-color) !important;
+  background: var(--editor-bg) !important;
 }
 
 .CodeMirror-gutter {
-  background: var(--codeMirror-bg-color) !important;
+  background: var(--editor-bg) !important;
 }
 
 .mat-chip.mat-standard-chip {
@@ -2513,8 +2513,9 @@ dxc-baselookup {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
   }
 
-  .gridHeaderClr {
-    backdrop-filter: blur(1px);
+  .gridHeaderClr {    
+    backdrop-filter: blur(5px);
+    background-color: var(--modal-bg);
   }
 
   .sub-header-bg {
@@ -2525,6 +2526,7 @@ dxc-baselookup {
   .mat-card {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     backdrop-filter: blur(16px);
+    margin: 0.3rem !important;
   }
 
   .form-control {
@@ -2534,10 +2536,6 @@ dxc-baselookup {
 
   #multichips .mat-chip-list-wrapper {
     backdrop-filter: blur(16px);
-  }
-
-  .mat-table tbody tr:nth-child(4n + 1) {
-    backdrop-filter: blur(1px);
   }
 
   .mat-dialog-container {
@@ -2552,7 +2550,7 @@ dxc-baselookup {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    background-color: var(--transparent-color) !important;
+    background-color: var(--modal-bg) !important;
     overflow: overlay !important;
     scroll-behavior: smooth;
   }

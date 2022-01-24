@@ -106,7 +106,7 @@ export const darkTheme = {
     '--search-here-on-click': '#008ecc',  
     '--department_hierarchy': '#252526',
     '--button-secondaryHoverFontColor': '#ffffff',
-    '--codeMirror-bg-color': '#000000',
+    '--editor-bg': '#000000',
     '--button-secondaryFontColor': '#ffffff',
     '--sub_head_color': '#008ecc61',
     '--grid_link_color': '#008ecc', 
@@ -227,7 +227,9 @@ export const darkTheme = {
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#020202d4',
     '--dialog-overlayColor': '#1c1b1b99',
-    '--text-shadow': '#333'
+    '--text-shadow': '#333',
+    '--editor-mirror-bg': '#252526',
+    '--modal-bg': '#000000ad'
   }
 };
 
@@ -339,7 +341,7 @@ export const lightTheme = {
     '--search-here-on-click': '#008ecc', 
     '--department_hierarchy': '#fafafa',
     '--button-secondaryHoverFontColor': '#000000',
-    '--codeMirror-bg-color': '#ffffff',
+    '--editor-bg': '#ffffff',
     '--button-secondaryFontColor': '#ffffff',
     '--sub_head_color': '#008ecc61',
     '--grid_link_color': '#008ecc',
@@ -459,7 +461,9 @@ export const lightTheme = {
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
-    '--dialog-overlayColor': '#ffffffcf',
-    '--text-shadow': '#bfbfbf'
+    '--dialog-overlayColor': '#00000063',
+    '--text-shadow': '#bfbfbf',
+    '--editor-mirror-bg': '#ffffff',
+    '--modal-bg': '#ffffffd6'
   }
 };

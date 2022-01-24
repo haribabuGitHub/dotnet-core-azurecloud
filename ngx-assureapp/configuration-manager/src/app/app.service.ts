@@ -125,8 +125,9 @@ export class AppService {
       themesProperties.customs['-dialog-overlayColor'] = this.setOpacity(themesProperties.customs['-dialog-overlayColor'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--grid-table-head-clr-hover'] = this.setOpacity(themesProperties.customs['--grid-table-head-clr-hover'], themeInfo.isTransparent == true ? '20%' : '100%');
       themesProperties.customs['--box-backgroundColor'] = this.setOpacity(themesProperties.customs['--box-backgroundColor'], themeInfo.isTransparent == true ? '60%' : '100%');   
-      themesProperties.customs['--codeMirror-bg-color'] = this.setOpacity(themesProperties.customs['--codeMirror-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
+      themesProperties.customs['--editor-bg'] = this.setOpacity(themesProperties.customs['--editor-bg'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--CodeMirror-gutters'] = this.setOpacity(themesProperties.customs['--CodeMirror-gutters'], themeInfo.isTransparent == true ? '0' : '100%');   
+      themesProperties.customs['--editor-mirror-bg'] = this.setOpacity(themesProperties.customs['--editor-mirror-bg'], themeInfo.isTransparent == true ? '60%' : '100%');
       themeService.registerTheme(themesProperties);
     themeService.registerTheme(themesProperties);
   }
