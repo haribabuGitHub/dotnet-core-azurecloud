@@ -77,13 +77,12 @@ namespace Utilities.Infrastructure
 
         #endregion
 
-        # region Get Functions
+        #region Get Functions
 
         /// <summary>
         /// 
         /// This method gets the available task types and schedule types from db.
         /// </summary>
-        /// <param name="p_objXmlIn">p_objXmlIn.</param>
         /// <param name="p_objXmlOut">
         /// The structure of output XML document would be:
         /// <Data>
@@ -104,7 +103,9 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Collection of Error Messages</param>
         /// <returns>True/False for success or failure of the function</returns>
+#pragma warning disable IDE0060 // Remove unused parameter
         public bool GetDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+#pragma warning restore IDE0060 // Remove unused parameter
         {
             try
             {
@@ -289,6 +290,7 @@ namespace Utilities.Infrastructure
         {
             int iPageNumber = 0;
             int iPageSize = 50;
+            string authenticationToken = string.Empty;
             string searchFilter = string.Empty;
             XmlNode objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//LangCodeID");
             string sLangCode = objNode.InnerXml;
@@ -296,6 +298,13 @@ namespace Utilities.Infrastructure
             int FilterTaskTypeId = 0;
             try
             {
+                objNode = p_objXmlIn.SelectSingleNode("//AuthenticationToken");
+
+                if (objNode != null)
+                {
+                    authenticationToken = objNode.InnerText;
+                }
+
                 objNode = p_objXmlIn.SelectSingleNode("//PageNumber");
 
                 if (objNode != null)
@@ -326,7 +335,7 @@ namespace Utilities.Infrastructure
 
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
 
-                p_objXmlOut = objTaskManagement.GetJobs(iPageSize, iPageNumber, sLangCode, FilterTaskTypeId, searchFilter, sortExpression);
+                p_objXmlOut = objTaskManagement.GetJobs(iPageSize, iPageNumber, sLangCode, FilterTaskTypeId, searchFilter, sortExpression, authenticationToken);
             }
             catch (RMAppException objException)
             {
@@ -374,6 +383,7 @@ namespace Utilities.Infrastructure
         {
             int iPageNumber = 0;
             int iPageSize = 50;
+            string authenticationToken = string.Empty;
             XmlNode objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//LangCodeID");
             string sLangCode = objNode.InnerXml;
             objNode = p_objXmlIn.SelectSingleNode("//PageNumber");
@@ -390,6 +400,13 @@ namespace Utilities.Infrastructure
                 iPageSize = Conversion.ConvertObjToInt(objNode.InnerText, base.ClientId);
             }
 
+            objNode = p_objXmlIn.SelectSingleNode("//AuthenticationToken");
+
+            if (objNode != null)
+            {
+                authenticationToken = objNode.InnerText;
+            }
+
             objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//SearchFilter");
             string searchFilter = objNode.InnerXml;
             objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//SortExpression");
@@ -398,7 +415,7 @@ namespace Utilities.Infrastructure
             try
             {
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objTaskManagement.GetScheduledJobs(sLangCode, searchFilter, sortExpression, iPageSize, iPageNumber);
+                p_objXmlOut = objTaskManagement.GetScheduledJobs(sLangCode, searchFilter, sortExpression, iPageSize, iPageNumber, authenticationToken);
             }
             catch (RMAppException objException)
             {

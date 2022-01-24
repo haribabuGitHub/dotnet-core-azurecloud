@@ -28,11 +28,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         /// <exception cref="RMAppException"></exception>
-        public XmlDocument GetJobs(int pageSize, int pageNumber, string langCode, int filterTaskTypeId = 0, string searchFilter = "", string sortExpression = "")
+        public XmlDocument GetJobs(int pageSize, int pageNumber, string langCode, int filterTaskTypeId = 0, string searchFilter = "", string sortExpression = "", string authenticationToken = "")
         {
             XmlDocument xmlDocument;
             try
             {
+                int size = Conversion.ConvertObjToInt(UTILITY.GetConfigUtilitySettings(this.dataBaseConnstring, this.clientId, configKeys, Convert.ToInt32(langCode), authenticationToken)["TMPagingRecords"], this.clientId);
+                pageSize = size.Equals(default) ? pageSize : size;
                 xmlDocument = new XmlDocument();
                 XmlElement objTmpElement = xmlDocument.CreateElement("TaskDocument");
                 xmlDocument.AppendChild(objTmpElement);
@@ -114,8 +116,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL = this.SetJobsQuery(filterTaskTypeId, searchFilter, sortExpression);
 
                 objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
-
-                //// pageSize = Conversion.ConvertObjToInt(UTILITY.GetConfigUtilitySettings(this.dataBaseConnstring, this.clientId, configKeys)["TMPagingRecords"], this.clientId);
 
                 int totalRecords = objDataset.Tables[0].Rows.Count;
 
@@ -203,15 +203,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmp = xmlDocument.CreateElement("dataintegratorjob");
                     int taskTypeId = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["TASK_TYPE_ID"], this.clientId);
                     string systemModuleName = this.GetSystemModuleName(taskTypeId);
-                    if ((string.Compare(systemModuleName, TASK_AUTO_MAIL_MERGE, true) == 0) || (string.Compare(systemModuleName, TASK_AUTOFUNDSBATCH, true) == 0) || (string.Compare(systemModuleName, TASK_CLAIM_BALANCING, true) == 0))
-                    {
-                        objTmp.InnerText = "-1";
-                    }
-                    else
-                    {
-                        objTmp.InnerText = Conversion.ConvertObjToStr(this.IsDetailedStatusDisabled(taskTypeId));
-                    }
-
+                    objTmp.InnerText = (string.Compare(systemModuleName, TASK_AUTO_MAIL_MERGE, true) == 0) || (string.Compare(systemModuleName, TASK_AUTOFUNDSBATCH, true) == 0) || (string.Compare(systemModuleName, TASK_CLAIM_BALANCING, true) == 0) ? "-1" : Conversion.ConvertObjToStr(this.IsDetailedStatusDisabled(taskTypeId));
                     objTmpElement.AppendChild(objTmp);
                     objTmp = xmlDocument.CreateElement("jobstateid");
                     objTmp.InnerText = string.Empty;
@@ -888,11 +880,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// This method gets all the tasks that are scheduled.
         /// </summary>
         /// <returns>XML document containing the scheduled task info.</returns>
-        public XmlDocument GetScheduledJobs(string languageCode, string searchFilter, string sortExpression, int pageSize, int pageNumber)
+        public XmlDocument GetScheduledJobs(string languageCode, string searchFilter, string sortExpression, int pageSize, int pageNumber, string authenticationToken)
         {
             XmlDocument objXmlDoc;
             try
             {
+                int size = Conversion.ConvertObjToInt(UTILITY.GetConfigUtilitySettings(this.dataBaseConnstring, this.clientId, configKeys, Convert.ToInt32(languageCode), authenticationToken)["TMPagingRecords"], this.clientId);
+                pageSize = size.Equals(default) ? pageSize : size;
                 objXmlDoc = new XmlDocument();
                 XmlElement objTmp = objXmlDoc.CreateElement("TaskInfoList");
                 objTmp.SetAttribute("rowstart", "");
@@ -929,9 +923,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 sSQL = !string.IsNullOrEmpty(sortExpression) ? $"{sSQL} ORDER BY {sortExpression}" : $"{sSQL} ORDER BY TASK_NAME";
                 DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
-
-                //// pageSize = Conversion.ConvertObjToInt(UTILITY.GetConfigUtilitySettings(this.dataBaseConnstring, this.clientId, configKeys)["TMPagingRecords"], this.clientId);
-
                 int totalRecords = objDataset.Tables[0].Rows.Count;
 
                 if (pageNumber == 0)

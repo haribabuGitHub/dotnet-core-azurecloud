@@ -26,14 +26,11 @@ import {
   DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule, DxcSwitchModule,
   DxcGridModule, DxcToggleGroupModule, DxcPageErrorsModule, DxcCronEditorModule
 } from '@dxc-technology/halstack-angular';
-
 import { TaskManagerRoutingModule } from './task-manager.routing';
 import { TaskManagerComponent } from './task-manager.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { SchedulerComponent } from './scheduler/scheduler.component';
 import { JobsComponent } from './jobs/jobs.component';
-import { ParametersControlsComponent } from './parameters-controls/parameters-controls.component';
-
 import { RenderEngineComponent } from './../../shared/render-engine/render-engine.component';
 import { FieldRendererComponent } from './../../shared/render-engine/field-renderer/field-renderer.component';
 import { TabLayoutComponent } from './../../shared/render-engine/tab-layout/tab-layout.component';
@@ -43,14 +40,12 @@ import { ControlCssPipe } from '../../shared/pipe/control-css.pipe';
 import { GroupNamePipe } from '../../shared/pipe/group-name.pipe';
 import { TaskManagerHelperService } from './helper.service';
 
-
 @NgModule({
   declarations: [
     TaskManagerComponent, 
     DashboardComponent, 
     SchedulerComponent, 
     JobsComponent, 
-    ParametersControlsComponent,
     RenderEngineComponent, 
     FieldRendererComponent, 
     TabLayoutComponent, 

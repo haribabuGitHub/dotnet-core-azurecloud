@@ -195,7 +195,7 @@ namespace Utilities.API.Controllers.Taskmanager
             string lookupSearchFilter = TaskRequestParamHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin, this.Configuration, this.ConnectionStrings);
             string returnValue;
             MessageTemplateHelper messageTemplateHelper = new MessageTemplateHelper(this.Configuration, this.Request, this.HttpContextAccessor, this.Url);
-            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression);
+            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression, this.AuthenticationToken);
             switch (filter.ToLower())
             {
                 case "":
@@ -208,7 +208,7 @@ namespace Utilities.API.Controllers.Taskmanager
                             return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
                         }
 
-                        return this.Ok(messageTemplateHelper.FormatData(this.Request, returnValue, this.recordPerPage, this.IsHttps, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
+                        return this.Ok(messageTemplateHelper.FormatData(returnValue, format, pageSize, this.IsHttps, start, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
                     }
 
                 case "running":
@@ -220,7 +220,7 @@ namespace Utilities.API.Controllers.Taskmanager
                             return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
                         }
 
-                        return this.Ok(messageTemplateHelper.FormatRunningJobsResponse(returnValue, format, pageSize, this.IsHttps, ref start, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
+                        return this.Ok(messageTemplateHelper.FormatRunningJobsResponse(returnValue, format, pageSize, this.IsHttps, start, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
                     }
 
                 case "completed":
@@ -235,7 +235,7 @@ namespace Utilities.API.Controllers.Taskmanager
                             return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
                         }
 
-                        return this.Ok(messageTemplateHelper.FormatArchivedJobsResponse(returnValue, format, pageSize, this.IsHttps, ref start, filter, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
+                        return this.Ok(messageTemplateHelper.FormatArchivedJobsResponse(returnValue, format, pageSize, this.IsHttps, start, filter, this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2)));
                     }
             }
 

@@ -160,8 +160,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="pageSize">Size of the page.</param>
         /// <param name="lookupSearchFilter">the lookupsearch filter.</param>
         /// <param name="sortExpression">the sort expression.</param>
+        /// <param name="authenticationToken">the authentication Token.</param>
         /// <returns>object of XElement.</returns>
-        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "")
+        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "")
         {
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml = sXml.Append("<Authorization></Authorization>");
@@ -170,6 +171,9 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append("</SelectedRow><LangCodeID>");
             sXml = sXml.Append(userLogin.objUser.NlsCode);
             sXml = sXml.Append("</LangCodeID>");
+            sXml = sXml.Append("<AuthenticationToken>");
+            sXml = sXml.Append(authenticationToken);
+            sXml = sXml.Append("</AuthenticationToken>");
             sXml = sXml.Append("<PageNumber>");
             sXml = sXml.Append(pageNumber);
             sXml = sXml.Append("</PageNumber>");
@@ -419,7 +423,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="filter">The type.</param>
         /// <param name="isAllowed">is allowed.</param>
         /// <returns>object of Job model class.</returns>
-        internal Job FormatArchivedJobsResponse(string returnValue, string format, int pageSize, bool isHttps, ref int start, string filter, bool isAllowed)
+        internal Job FormatArchivedJobsResponse(string returnValue, string format, int pageSize, bool isHttps, int start, string filter, bool isAllowed)
         {
             Jobs objJobs = new Jobs();
             if (!string.IsNullOrEmpty(returnValue))
@@ -457,26 +461,26 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = jobsData };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize), this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 
         /// <summary>
-        /// Formats the data.
+        /// Formats the Schedule task data.
         /// </summary>
-        /// <param name="request">The request.</param>
         /// <param name="returnValue">The return value.</param>
-        /// <param name="recordPerPage">The record per page.</param>
+        /// <param name="format">the format.</param>
+        /// <param name="pageSize">The record per page.</param>
         /// <param name="isHttps">isHttps.</param>
+        /// <param name="start">the start.</param>
         /// <param name="isDeleteAllowed">is delete allowed.</param>
         /// <returns>object of ScheduledJobs.</returns>
-        internal ScheduledJobs FormatData(HttpRequest request, string returnValue, int recordPerPage, bool isHttps, bool isDeleteAllowed)
+        internal ScheduledJobs FormatData(string returnValue, string format, int pageSize, bool isHttps, int start, bool isDeleteAllowed)
         {
-            string format;
-            int start;
             ScheduledJobs objScheduledJobs;
             List<Link> lstLink = default;
             Link link = default;
+            start--;
             if (!string.IsNullOrEmpty(returnValue))
             {
                 List<HrefLink> itmHref = new List<HrefLink>();
@@ -516,8 +520,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     Embedded = new ScheduledJobsList() { Jobs = objScheduledJob.Document.TaskInfoList.Option },
                 };
-                RequestParmaHelper.ProcessQueryData(request, recordPerPage, out format, out _, out start);
-                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, recordPerPage, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.TotalRecords, this.configKeys, format, itmHref);
+                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, objScheduledJob.Document.TaskInfoList.PageSize, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.TotalRecords, this.configKeys, format, itmHref);
             }
             else
             {
@@ -525,8 +528,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     Embedded = new ScheduledJobsList() { Jobs = new List<Option>() },
                 };
-                RequestParmaHelper.ProcessQueryData(request, recordPerPage, out format, out _, out start);
-                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, recordPerPage, this.httpContextAccessor, 0, this.configKeys, format);
+                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, 0, this.configKeys, format);
             }
 
             return objScheduledJobs;
@@ -542,7 +544,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="start">start.</param>
         /// <param name="isAllowed">isAllowed.</param>
         /// <returns>object of job.</returns>
-        internal Job FormatRunningJobsResponse(string returnValue, string format, int pageSize, bool isHttps, ref int start, bool isAllowed)
+        internal Job FormatRunningJobsResponse(string returnValue, string format, int pageSize, bool isHttps, int start, bool isAllowed)
         {
             Jobs objJobs = new Jobs();
             if (!string.IsNullOrEmpty(returnValue))
@@ -580,7 +582,7 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = options };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize), this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 
