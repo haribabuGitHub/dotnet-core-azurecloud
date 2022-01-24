@@ -1,15 +1,10 @@
-﻿// <copyright company="CSC" file="UsersModel.cs">
-// Copyright © 2017, CSC
-// [Copyright]
+﻿// <copyright file="UsersModel.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
-
     /// <summary>
     /// Model for holding the LOB List Values.
     /// </summary>

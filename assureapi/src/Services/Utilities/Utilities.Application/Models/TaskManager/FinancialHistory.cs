@@ -28,7 +28,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The TaskManager.
         /// </value>
-        public TaskManagers TaskManager;
+        public TaskManagers TaskManager { get; set; }
 
         /// <summary>
         /// Gets or sets the user arguments.
@@ -71,9 +71,6 @@ namespace Utilities.Application.Models.TaskManager
         /// </value>
         public string EventBasedFinHist { get; set; }
 
-        //[JsonProperty("_options")]
-        //public Options Options { get; set; } = new Options();
-
         [JsonProperty(PropertyName = "_links")]
         public Dictionary<string, LinkObject> HalLinks { get; set; } = new Dictionary<string, LinkObject>();
         
@@ -104,7 +101,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// The schema of resource.
         /// </summary>
-        public object properties { get; set; }
+        public object Properties { get; set; }
 
         /// <summary>
         /// The resource title.
@@ -113,7 +110,7 @@ namespace Utilities.Application.Models.TaskManager
 
         public bool ShouldSerializeproperties()
         {
-            return !(this.properties is null);
+            return !(this.Properties is null);
         }
 
         public bool ShouldSerializeTitle()

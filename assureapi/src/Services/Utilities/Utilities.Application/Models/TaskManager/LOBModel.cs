@@ -7,7 +7,7 @@ namespace Utilities.Application.Models.TaskManager
     /// <summary>
     /// Model for holding the LOB List Values.
     /// </summary>
-    public class LOBModel
+    public class LobModel
     {
         /// <summary>
         /// Gets or sets the Line of Business List.

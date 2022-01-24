@@ -3,17 +3,15 @@
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
-    using Claims.Models;
-
     /// <summary>
     /// Import EOB model class.
     /// </summary>
-    public class ImportEOB
+    public class ImportEob
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ImportEOB"/> class.
+        /// Initializes a new instance of the <see cref="ImportEob"/> class.
         /// </summary>
-        public ImportEOB()
+        public ImportEob()
         {
             this.Parameters = string.Empty;
             this.Arguments = string.Empty;

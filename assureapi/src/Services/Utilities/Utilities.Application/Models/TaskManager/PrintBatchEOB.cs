@@ -4,16 +4,14 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
     using Claims.Models;
-    using Newtonsoft.Json;
 
-    public class PrintBatchEOB
+    public class PrintBatchEob
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="PrintBatchEOB"/> class.
+        /// Initializes a new instance of the <see cref="PrintBatchEob"/> class.
         /// </summary>
-        public PrintBatchEOB()
+        public PrintBatchEob()
         {
             this.Arguments = string.Empty;
             this.Parameters = string.Empty;

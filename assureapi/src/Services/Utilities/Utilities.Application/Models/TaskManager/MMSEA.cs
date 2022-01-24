@@ -4,16 +4,13 @@
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
     using System.Xml.Serialization;
 
     /// <summary>
     /// MMSEA Model Class for Incoming Request.
     /// </summary>
-    public class MMSEA
+    public class Mmsea
     {
         /// <summary>
         /// Gets or sets the test export.
@@ -317,12 +314,12 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the Claim Types.
         /// </summary>
         [XmlIgnore]
-        public List<LOBModel> ClaimTypes { get; set; }
+        public List<LobModel> ClaimTypes { get; set; }
 
         /// <summary>
         /// Gets or sets the users.
         /// </summary>
         [XmlIgnore]
-        public List<LOBModel> Users { get; set; }
+        public List<LobModel> Users { get; set; }
     }
 }

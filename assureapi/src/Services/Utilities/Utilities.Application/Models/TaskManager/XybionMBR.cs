@@ -7,12 +7,12 @@ namespace Utilities.Application.Models.TaskManager
     /// <summary>
     /// Xybion MBR model class.
     /// </summary>
-    public class XybionMBR
+    public class XybionMbr
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="XybionMBR"/> class.
+        /// Initializes a new instance of the <see cref="XybionMbr"/> class.
         /// </summary>
-        public XybionMBR()
+        public XybionMbr()
         {
             this.AdminLogin = string.Empty;
             this.AdminPassword = string.Empty;

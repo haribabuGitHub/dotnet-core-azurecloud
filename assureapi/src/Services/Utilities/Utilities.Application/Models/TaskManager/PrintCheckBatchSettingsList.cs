@@ -17,7 +17,7 @@ namespace Utilities.Application.Models.TaskManager
         /// The MSG status.
         /// </value>
         [XmlElement(ElementName = "MsgStatus")]
-        public PCBMsgStatus MsgStatus { get; set; }
+        public PcbMsgStatus MsgStatus { get; set; }
 
 
         /// <summary>
@@ -27,11 +27,11 @@ namespace Utilities.Application.Models.TaskManager
         /// The document.
         /// </value>
         [XmlElement(ElementName = "Document")]
-        public PCBDocument Document { get; set; }
+        public PcbDocument Document { get; set; }
     }
 
     [XmlRoot(ElementName = "MsgStatus")]
-    public class PCBMsgStatus
+    public class PcbMsgStatus
     {
         [XmlElement(ElementName = "MsgStatusCd")]
         public string MsgStatusCd { get; set; }
@@ -155,7 +155,7 @@ namespace Utilities.Application.Models.TaskManager
     }
 
     [XmlRoot(ElementName = "Document")]
-    public class PCBDocument
+    public class PcbDocument
     {
         [XmlElement(ElementName = "BankAccountList")]
         public BankAccountList BankAccountList { get; set; }

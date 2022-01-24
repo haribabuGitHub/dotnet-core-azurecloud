@@ -2,11 +2,11 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Newtonsoft.Json;
-using Utilities.Application.Models.Taskmanager;
 
 namespace Utilities.Application.Models.TaskManager
 {
+    using Newtonsoft.Json;
+
     public class Scheduler<T>
     {
         /// <summary>
@@ -94,11 +94,8 @@ namespace Utilities.Application.Models.TaskManager
         /// <param name="obj"></param>
         public Models(T obj)
         {
-            //this.TaskManager = new TaskManagers();
             this.JobsParameter = obj;
         }
-
-       // public TaskManagers TaskManager { get; set; }
 
         /// <summary>
         /// Gets or sets the JobsParameters.

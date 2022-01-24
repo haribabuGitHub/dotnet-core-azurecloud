@@ -27,12 +27,12 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the froi count.
         /// </summary>
         /// <value>The froi count.</value>
-        public int froiCount { get; set; }
+        public int FroiCount { get; set; }
 
         /// <summary>
         /// Gets or sets the sroi count.
         /// </summary>
         /// <value>The sroi count.</value>
-        public int sroiCount { get; set; }
+        public int SroiCount { get; set; }
     }
 }

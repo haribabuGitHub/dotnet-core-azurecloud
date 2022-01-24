@@ -5,16 +5,12 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     /// <summary>
     /// WCRecalcUtility model class.
     /// </summary>
     public class WCRecalcUtility
     {
-        private List<ListDataBindModel> data = null;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="WCRecalcUtility"/> class.
         /// </summary>
@@ -23,33 +19,18 @@ namespace Utilities.Application.Models.TaskManager
             this.EventDateFilter = string.Empty;
             this.ToDateFilter = string.Empty;
             this.LimitByEventDtList = new List<ListDataBindModel>();
-            this.rdblLimitByToDtList = new List<ListDataBindModel>();
+            this.RdblLimitByToDtList = new List<ListDataBindModel>();
             this.LimitByEventDt = string.Empty;
-            this.rdblLimitByToDt = string.Empty;
+            this.RdblLimitByToDt = string.Empty;
             this.WorkWeekProcessWithNoReturnDate = false;
             this.RestrictionProcessWithNoReturnDate = false;
             this.JurisdictionProcess = false;
             this.JurisdictionProcessWithNoReturnDate = false;
         }
 
-        // :todo
-        public List<ListDataBindModel> LimitByEventDtList
-        {
-            get
-            {
-                return this.data;
-            }
-            set => this.data = ModelHelper.ListData();
-        }
+        public List<ListDataBindModel> LimitByEventDtList { get; set; }
 
-        public List<ListDataBindModel> rdblLimitByToDtList
-        {
-            get
-            {
-                return this.data;
-            }
-            set => this.data = ModelHelper.ListData();
-        }
+        public List<ListDataBindModel> RdblLimitByToDtList { get; set; }
 
         /// <summary>
         /// Gets or sets the limit by event dt.
@@ -83,7 +64,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The RDBL limit by to dt.
         /// </value>
-        public string rdblLimitByToDt { get; set; }
+        public string RdblLimitByToDt { get; set; }
 
 
         /// <summary>

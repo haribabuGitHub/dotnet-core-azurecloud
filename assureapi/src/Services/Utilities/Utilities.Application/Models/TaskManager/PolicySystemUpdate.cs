@@ -5,8 +5,6 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     /// <summary>
     /// PolicySystemUpdate.
@@ -22,7 +20,7 @@ namespace Utilities.Application.Models.TaskManager
             this.Parameters = string.Empty;
             this.PolicySystemList = new List<ListDataBindModel>();
             this.PolicySystemId = string.Empty;
-            this.dtActivity = string.Empty;
+            this.DtActivity = string.Empty;
         }
 
         /// <summary>
@@ -63,6 +61,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The dt activity.
         /// </value>
-        public string dtActivity { get; set; }
+        public string DtActivity { get; set; }
     }
 }

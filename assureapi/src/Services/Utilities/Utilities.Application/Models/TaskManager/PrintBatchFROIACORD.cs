@@ -7,12 +7,12 @@ namespace Utilities.Application.Models.TaskManager
     /// <summary>
     /// Print Batch FROI ACORD.
     /// </summary>
-    public class PrintBatchFROIACORD
+    public class PrintBatchFroiAcord
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="PrintBatchFROIACORD"/> class.
+        /// Initializes a new instance of the <see cref="PrintBatchFroiAcord"/> class.
         /// </summary>
-        public PrintBatchFROIACORD()
+        public PrintBatchFroiAcord()
         {
             this.Arguments = string.Empty;
             this.Parameters = string.Empty;

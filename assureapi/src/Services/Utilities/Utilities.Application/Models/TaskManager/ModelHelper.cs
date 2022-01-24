@@ -5,8 +5,6 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     public static class ModelHelper
     {

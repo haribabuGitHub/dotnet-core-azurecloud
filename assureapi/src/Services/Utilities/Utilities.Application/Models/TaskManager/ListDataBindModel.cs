@@ -4,7 +4,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-
     public class ListDataBindModel
     {
         public string Value { get; set; }

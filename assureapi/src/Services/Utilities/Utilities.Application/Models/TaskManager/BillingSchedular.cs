@@ -42,6 +42,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The TaskManager.
         /// </value>
-        public TaskManagers TaskManager;
+        public TaskManagers TaskManager { get; set; }
     }
 }

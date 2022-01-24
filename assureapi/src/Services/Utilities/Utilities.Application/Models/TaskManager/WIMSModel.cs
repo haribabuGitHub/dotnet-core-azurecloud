@@ -1,19 +1,16 @@
-﻿// <copyright company="CSC" file="WIMSModel.cs">
-// Copyright © 2017, CSC
-// [Copyright]
+﻿// <copyright file="WIMSModel.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
 
     /// <summary>
     /// WIMS Model Class for Incoming Request.
     /// </summary>
-    public class WIMSModel
+    public class WimsModel
     {
         /// <summary>
         /// Gets or sets the Option Set ID.
@@ -53,12 +50,12 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the List of Selected LOB.
         /// </summary>
-        public List<LOBModel> ListSelectedLob { get; set; }
+        public List<LobModel> ListSelectedLob { get; set; }
 
         /// <summary>
         /// Gets or sets the List of Organization Hierarchy.
         /// </summary>
-        public LOBModel ListSelectedOrgHier { get; set; }
+        public LobModel ListSelectedOrgHier { get; set; }
 
         /// <summary>
         /// Gets or sets the Claim Search Criteria.

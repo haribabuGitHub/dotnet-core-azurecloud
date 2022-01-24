@@ -101,7 +101,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="isHttps">ishttps.</param>
         public void GetXMLData(ref RM1099 objRequest, XmlDocument doc, UserLogin userlogin, IUrlHelper url, IConfiguration configuration, bool isHttps)
         {
-            _ = new LOBModel();
+            _ = new LobModel();
             if (objRequest.RollUpPayments && !string.IsNullOrEmpty(objRequest.ExportPayeesWithTotalPaid))
             {
                 objRequest.ExportPayeesWithTotalPaid = objRequest.ExportPayeesWithTotalPaid.Replace(@"$", string.Empty);

@@ -372,8 +372,24 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool GetScheduledJobs(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
+            int iPageNumber = 0;
+            int iPageSize = 50;
             XmlNode objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//LangCodeID");
             string sLangCode = objNode.InnerXml;
+            objNode = p_objXmlIn.SelectSingleNode("//PageNumber");
+
+            if (objNode != null)
+            {
+                iPageNumber = Conversion.ConvertObjToInt(objNode.InnerText, base.ClientId);
+            }
+
+            objNode = p_objXmlIn.SelectSingleNode("//PageSize");
+
+            if (objNode != null)
+            {
+                iPageSize = Conversion.ConvertObjToInt(objNode.InnerText, base.ClientId);
+            }
+
             objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//SearchFilter");
             string searchFilter = objNode.InnerXml;
             objNode = (XmlElement)p_objXmlIn.SelectSingleNode("//SortExpression");
@@ -382,7 +398,7 @@ namespace Utilities.Infrastructure
             try
             {
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objTaskManagement.GetScheduledJobs(sLangCode, searchFilter, sortExpression);
+                p_objXmlOut = objTaskManagement.GetScheduledJobs(sLangCode, searchFilter, sortExpression, iPageSize, iPageNumber);
             }
             catch (RMAppException objException)
             {

@@ -4,8 +4,6 @@
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
-    using Newtonsoft.Json;
-    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -62,26 +60,7 @@ namespace Utilities.Application.Models.TaskManager
 
         [XmlElement(ElementName = "MsgStatusCd")]
         public string MsgStatusCd { get; set; }
-    }
-    //[XmlRoot(ElementName = "ResultMessage")]
-    //public class CommonJobDocumentResultMessage<T>
-    //{
-    //    public CommonJobDocumentResultMessage()
-    //    {
-
-    //    }
-    //    public CommonJobDocumentResultMessage(T document)
-    //    {
-    //        Document = document;
-    //    }
-
-    //    //[XmlElement(ElementName = "MsgStatus")]
-    //    //public MsgStatus MsgStatus { get; set; }
-
-    //    [XmlElement(ElementName = "Document")]
-    //    public T Document { get; set; }
-    //}
-    
+    }    
 
     [XmlRoot(ElementName = "ScheduleType")]
     public class CommonScheduleType

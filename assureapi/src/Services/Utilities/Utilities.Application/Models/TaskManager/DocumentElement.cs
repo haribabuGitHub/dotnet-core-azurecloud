@@ -5,8 +5,6 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     /// <summary>
     /// DocumentElement.
@@ -18,8 +16,10 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public DocumentElement()
         {
-            this.PrintSettings = new List<PrintSettings>();
-            this.PrintSettings.Add(new PrintSettings());
+            this.PrintSettings = new List<PrintSettings>
+            {
+                new PrintSettings()
+            };
         }
 
         /// <summary>

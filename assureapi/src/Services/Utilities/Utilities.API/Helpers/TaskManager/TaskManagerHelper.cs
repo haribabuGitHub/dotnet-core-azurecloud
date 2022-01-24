@@ -734,9 +734,9 @@ namespace Utilities.API.Helpers.TaskManager
             JsonSchema schema = taskName.Replace(" ", string.Empty).ToLower() switch
             {
                 "financialhistoryprocessing" => JsonSchema.FromType<FinancialHistory>(),
-                "besscheduler" => JsonSchema.FromType<BESSchedular>(),
+                "besscheduler" => JsonSchema.FromType<BesSchedular>(),
                 "1099-miscandnec" => JsonSchema.FromType<RM1099>(),
-                _ => JsonSchema.FromType<BESSchedular>(),
+                _ => JsonSchema.FromType<BesSchedular>(),
             };
 
             return new { properties = schema.ActualProperties.Where(x => x.Key != "_options" && x.Key != "_links").ToDictionary(x => x.Key, x => x.Value) };
@@ -873,7 +873,7 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         case "besscheduler":
                             {
-                                BESSchedular bESSchedular = new BESSchedular
+                                BesSchedular bESSchedular = new BesSchedular
                                 {
                                     AdminPassword = commonJobDocumentResultMessage.Document.Details.AdminPassword,
                                     AdminLogin = commonJobDocumentResultMessage.Document.Details.AdminLogin,

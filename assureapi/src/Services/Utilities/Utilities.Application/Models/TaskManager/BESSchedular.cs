@@ -1,7 +1,6 @@
-﻿// <copyright file="BESSchedular.cs" company="PlaceholderCompany">
+﻿// <copyright file="BesSchedular.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-
 
 namespace Utilities.Application.Models.TaskManager
 {
@@ -11,12 +10,12 @@ namespace Utilities.Application.Models.TaskManager
     /// <summary>
     /// BES Schedular.
     /// </summary>
-    public class BESSchedular : ViewModel
+    public class BesSchedular : ViewModel
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="BESSchedular"/> class.
+        /// Initializes a new instance of the <see cref="BesSchedular"/> class.
         /// </summary>
-        public BESSchedular()
+        public BesSchedular()
         {
             this.TaskManager = new TaskManagers();
             this.AdminLogin = string.Empty;
@@ -54,7 +53,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The TaskManager.
         /// </value>
-        public TaskManagers TaskManager;
+        public TaskManagers TaskManager { get; set; }
 
         [JsonProperty(PropertyName = "_links")]
         public Dictionary<string, LinkObject> HalLinks { get; set; } = new Dictionary<string, LinkObject>();

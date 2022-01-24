@@ -4,9 +4,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
-    using Claims.Models;
-
     /// <summary>
     /// ElasticSearch model class.
     /// </summary>

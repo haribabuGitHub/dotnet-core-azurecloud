@@ -5,16 +5,10 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
-    using System.Xml.Serialization;
-
     /// <summary>
     /// PSO Model Class for Incoming Request.
     /// </summary>
-    public class PSOModel
+    public class PsoModel
     {
         /// <summary>
         /// Gets or sets the Option Set ID.
@@ -39,7 +33,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the Company.
         /// </summary>
-        public LOBModel Company_id { get; set; }
+        public LobModel Company_id { get; set; }
 
         /// <summary>
         /// Gets or sets the Event From Date.

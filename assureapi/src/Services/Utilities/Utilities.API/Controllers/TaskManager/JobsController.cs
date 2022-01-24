@@ -195,13 +195,14 @@ namespace Utilities.API.Controllers.Taskmanager
             string lookupSearchFilter = TaskRequestParamHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin, this.Configuration, this.ConnectionStrings);
             string returnValue;
             MessageTemplateHelper messageTemplateHelper = new MessageTemplateHelper(this.Configuration, this.Request, this.HttpContextAccessor, this.Url);
+            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression);
             switch (filter.ToLower())
             {
                 case "":
                 case "scheduledtorun":
                     {
                         ScheduledJob scheduledJob = new ScheduledJob();
-                        this.CallCWS("TaskManagementAdaptor.GetScheduledJobs", messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, string.Empty, pageSize, lookupSearchFilter, sortExpression), out returnValue, false, true, scheduledJob);
+                        this.CallCWS("TaskManagementAdaptor.GetScheduledJobs", xmlTemplate, out returnValue, false, true, scheduledJob);
                         if (this.Errors.Count > 0)
                         {
                             return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
@@ -212,7 +213,6 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "running":
                     {
-                        XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, Conversion.ConvertObjToStr(start), pageSize, lookupSearchFilter, sortExpression);
                         Jobs job = new Jobs();
                         this.CallCWS("TaskManagementAdaptor.GetJobs", xmlTemplate, out returnValue, false, true, job);
                         if (this.Errors.Count > 0)
@@ -228,7 +228,6 @@ namespace Utilities.API.Controllers.Taskmanager
                 case "aborted":
                 case "archivejobs":
                     {
-                        XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, Conversion.ConvertObjToStr(start), pageSize, lookupSearchFilter, sortExpression);
                         Jobs job = new Jobs();
                         this.CallCWS("TaskManagementAdaptor.GetJobs", xmlTemplate, out returnValue, false, true, job);
                         if (this.Errors.Count > 0)
@@ -392,7 +391,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [Route("besscheduler", Name = "CreateJobBESScheduler")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult CreateJobBESScheduler(BESSchedular bESSchedular)
+        public IActionResult CreateJobBESScheduler(BesSchedular bESSchedular)
         {
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("BES Scheduler", bESSchedular, this.UserLogin), out _, false, false, bESSchedular);
             if (this.Errors.Count > 0)
@@ -411,7 +410,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [Route("besscheduler", Name = "SaveJobBESScheduler")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult SaveJobBESScheduler(BESSchedular bESSchedular)
+        public IActionResult SaveJobBESScheduler(BesSchedular bESSchedular)
         {
             XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("BES Scheduler", bESSchedular, this.UserLogin);
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, bESSchedular);

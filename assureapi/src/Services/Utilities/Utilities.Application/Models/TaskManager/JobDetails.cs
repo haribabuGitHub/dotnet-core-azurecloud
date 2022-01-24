@@ -11,7 +11,7 @@ namespace Utilities.Application.Models.TaskManager
             this.TaskManager = new TaskManagers();
         }
 
-        public TaskManagers TaskManager;
+        public TaskManagers TaskManager { get; set; }
         public string ExcludeClaimStatusCodeId { get; set; }
         public string ExcludeClaimTypesCodeId { get; set; }
         public string ExcludeClaimPolicyLOBsCodeId { get; set; }

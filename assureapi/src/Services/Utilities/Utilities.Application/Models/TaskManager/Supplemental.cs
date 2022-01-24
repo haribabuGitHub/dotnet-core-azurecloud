@@ -5,10 +5,7 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
 
     /// <summary>
     /// Gets the Supplemental Model and View.

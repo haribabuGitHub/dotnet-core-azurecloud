@@ -74,6 +74,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         ///   <c>true</c> if this instance is hist enabled; otherwise, <c>false</c>.
         /// </value>
-        public bool isHistEnabled { get; set; }
+        public bool IsHistEnabled { get; set; }
     }
 }

@@ -13,7 +13,7 @@ namespace Utilities.Application.Models.TaskManager
     {
         public JobFile()
         {
-            this.JobId = default(long);
+            this.JobId = default;
             this.FileName = string.Empty;
             this.FileContents = new byte[default];
         }

@@ -4,8 +4,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
-
     /// <summary>
     /// Class Validations.
     /// </summary>
@@ -45,6 +43,6 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets a value indicating whether this instance is hist enabled.
         /// </summary>
         /// <value><c>true</c> if this instance is hist enabled; otherwise, <c>false</c>.</value>
-        public bool isHistEnabled { get; set; }
+        public bool IsHistEnabled { get; set; }
     }
 }

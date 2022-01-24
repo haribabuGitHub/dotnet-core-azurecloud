@@ -161,7 +161,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="lookupSearchFilter">the lookupsearch filter.</param>
         /// <param name="sortExpression">the sort expression.</param>
         /// <returns>object of XElement.</returns>
-        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, string pageNumber = "", int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "")
+        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "")
         {
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml = sXml.Append("<Authorization></Authorization>");
@@ -171,7 +171,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(userLogin.objUser.NlsCode);
             sXml = sXml.Append("</LangCodeID>");
             sXml = sXml.Append("<PageNumber>");
-            sXml = sXml.Append(!string.IsNullOrEmpty(pageNumber) ? pageNumber : "1");
+            sXml = sXml.Append(pageNumber);
             sXml = sXml.Append("</PageNumber>");
             sXml = sXml.Append("<SortExpression>");
             sXml = sXml.Append(sortExpression);
@@ -517,7 +517,7 @@ namespace Utilities.API.Helpers.TaskManager
                     Embedded = new ScheduledJobsList() { Jobs = objScheduledJob.Document.TaskInfoList.Option },
                 };
                 RequestParmaHelper.ProcessQueryData(request, recordPerPage, out format, out _, out start);
-                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, recordPerPage, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.Option.Count, this.configKeys, format, itmHref);
+                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, recordPerPage, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.TotalRecords, this.configKeys, format, itmHref);
             }
             else
             {
@@ -580,7 +580,7 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = options };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, options.Count, this.configKeys, format);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, pageSize, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 

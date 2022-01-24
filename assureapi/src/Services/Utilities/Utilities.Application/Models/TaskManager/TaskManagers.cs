@@ -4,10 +4,7 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Converters;
     using System.Collections.Generic;
-    using System.Runtime.Serialization;
 
     /// <summary>
     /// TaskManager model class.
@@ -228,27 +225,5 @@ namespace Utilities.Application.Models.TaskManager
         /// The filtered task type list.
         /// </value>
         public List<TaskTypeOption> TaskTypeFilteredList { get; set; }
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    public class TaskManagerCommonModel
-    {
-        /// <summary>
-        /// Gets or sets the view.
-        /// </summary>
-        /// <value>
-        /// The option set view.
-        /// </value>
-        public dynamic View { get; set; }
-
-        public TaskManagers TaskManager = new TaskManagers();
-
-        [JsonProperty(PropertyName = "_links")]
-        public Dictionary<string, LinkObject> HalLinks { get; set; } = new Dictionary<string, LinkObject>();
-
-        [JsonProperty("_options")]
-        public Options Options { get; set; } = new Options();
     }
 }

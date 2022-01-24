@@ -1,7 +1,12 @@
-﻿using System.Xml.Serialization;
+﻿// <copyright file="WordMergeDocToDocx.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 
 namespace Utilities.Application.Models.TaskManager
 {
+    using System.Xml.Serialization;
+
     /// <summary>
     /// Gets the WordMerge_DocToDocx Model
     /// </summary>

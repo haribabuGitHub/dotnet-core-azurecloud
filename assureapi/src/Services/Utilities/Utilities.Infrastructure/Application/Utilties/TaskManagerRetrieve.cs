@@ -37,6 +37,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objTmpElement = xmlDocument.CreateElement("TaskDocument");
                 xmlDocument.AppendChild(objTmpElement);
                 XmlElement objTmp = xmlDocument.CreateElement("TaskInfoList");
+                objTmp.SetAttribute("rowstart", "");
+                objTmp.SetAttribute("rowend", "");
+                objTmp.SetAttribute("totalrecords", "");
+                objTmp.SetAttribute("pagesize", "");
+                objTmp.SetAttribute("pagenumber", "");
+                objTmp.SetAttribute("totalpages", "");
                 objTmpElement.AppendChild(objTmp);
 
                 objTmpElement = xmlDocument.CreateElement("listhead");
@@ -68,7 +74,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL = this.RunningJobSql(searchFilter, sortExpression);
                 DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
-                this.SetRunningData(langCode, xmlDocument, ref objTmpElement, ref objTmp, objDataset);
+                this.SetRunningData(langCode, xmlDocument, ref objTmpElement, ref objTmp, objDataset, pageNumber, pageSize);
 
                 objTmpElement = (XmlElement)xmlDocument.SelectSingleNode("//TaskDocument");
                 objTmp = xmlDocument.CreateElement("ArchivedTaskInfoList");
@@ -220,9 +226,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return xmlDocument;
         }
 
-        private void SetRunningData(string langCode, XmlDocument xmlDocument, ref XmlElement objTmpElement, ref XmlElement objTmp, DataSet objDataset)
+        private void SetRunningData(string langCode, XmlDocument xmlDocument, ref XmlElement objTmpElement, ref XmlElement objTmp, DataSet objDataset, int pageNumber, int pageSize)
         {
-            for (int i = 0; i < objDataset.Tables[0].Rows.Count; i++)
+            int totalRecords = objDataset.Tables[0].Rows.Count;
+
+            if (pageNumber == 0)
+            {
+                pageNumber = 1;
+            }
+
+            int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+
+            int iRowStart = (pageNumber - 1) * pageSize;
+            int iRowEnd = iRowStart + pageSize;
+            if (iRowEnd > (totalRecords - 1))
+            {
+                iRowEnd = totalRecords;
+            }
+
+            XmlNode objNode = xmlDocument.SelectSingleNode("//TaskInfoList");
+
+            if (objNode != null)
+            {
+                objNode.Attributes["rowstart"].Value = iRowStart.ToString();
+                objNode.Attributes["rowend"].Value = iRowEnd.ToString();
+                objNode.Attributes["totalrecords"].Value = totalRecords.ToString();
+                objNode.Attributes["pagesize"].Value = pageSize.ToString();
+                objNode.Attributes["pagenumber"].Value = pageNumber.ToString();
+                objNode.Attributes["totalpages"].Value = iTotalPages.ToString();
+            }
+
+            for (int i = iRowStart; i < iRowEnd; i++)
             {
                 objTmp = (XmlElement)xmlDocument.SelectSingleNode("//TaskInfoList");
 
@@ -854,15 +888,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// This method gets all the tasks that are scheduled.
         /// </summary>
         /// <returns>XML document containing the scheduled task info.</returns>
-        public XmlDocument GetScheduledJobs(string languageCode, string searchFilter, string sortExpression)
+        public XmlDocument GetScheduledJobs(string languageCode, string searchFilter, string sortExpression, int pageSize, int pageNumber)
         {
-            ScheduleDetails objScheduleDetails;
             XmlDocument objXmlDoc;
             try
             {
-                objScheduleDetails = new ScheduleDetails();
                 objXmlDoc = new XmlDocument();
                 XmlElement objTmp = objXmlDoc.CreateElement("TaskInfoList");
+                objTmp.SetAttribute("rowstart", "");
+                objTmp.SetAttribute("rowend", "");
+                objTmp.SetAttribute("totalrecords", "");
+                objTmp.SetAttribute("pagesize", "");
+                objTmp.SetAttribute("pagenumber", "");
+                objTmp.SetAttribute("totalpages", "");
                 objXmlDoc.AppendChild(objTmp);
                 XmlElement objTmpElement = objXmlDoc.CreateElement("listhead");
                 objTmp.AppendChild(objTmpElement);
@@ -875,7 +913,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp = objXmlDoc.CreateElement("nextrundttm");
                 objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
-                ArrayList objArrayList = new ArrayList();
                 string sSQL;
                 if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
                 {
@@ -891,75 +928,55 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = $"{sSQL} AND {searchFilter}";
                 }
                 sSQL = !string.IsNullOrEmpty(sortExpression) ? $"{sSQL} ORDER BY {sortExpression}" : $"{sSQL} ORDER BY TASK_NAME";
+                DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
-                using (DbReader objReader = DbFactory.GetDbReader(this.ConnectionString, sSQL))
+                //// pageSize = Conversion.ConvertObjToInt(UTILITY.GetConfigUtilitySettings(this.dataBaseConnstring, this.clientId, configKeys)["TMPagingRecords"], this.clientId);
+
+                int totalRecords = objDataset.Tables[0].Rows.Count;
+
+                if (pageNumber == 0)
                 {
-                    while (objReader.Read())
-                    {
-                        objScheduleDetails.ScheduleId = Conversion.ConvertObjToInt(objReader.GetValue("SCHEDULE_ID"), this.clientId);
-                        objScheduleDetails.CronDescription = Conversion.ConvertObjToStr(objReader.GetValue("CRON_DESCRIPTION"));
-                        objScheduleDetails.TaskTypeId = Conversion.ConvertObjToInt(objReader.GetValue("TASK_TYPE_ID"), this.clientId);
-                        objScheduleDetails.ScheduleTypeId = Conversion.ConvertObjToInt(objReader.GetValue("SCHEDULE_TYPE_ID"), this.clientId);
-                        if (objReader.GetString("NEXT_RUN_DTTM") != "")
-                        {
-                            objScheduleDetails.NextRunDTTM = this.GetTMUIDate(objReader.GetString("NEXT_RUN_DTTM"), languageCode, this.clientId);
-                        }
-                        else
-                        {
-                            objScheduleDetails.NextRunDTTM = "";
-                        }
-
-                        objScheduleDetails.TaskName = objReader.GetString("TASK_NAME");
-                        objArrayList.Add(objScheduleDetails);
-                    }
+                    pageNumber = 1;
                 }
 
-                for (int i = 0; i < objArrayList.Count; i++)
-                {
-                    objTmp = (XmlElement)objXmlDoc.SelectSingleNode("//TaskInfoList");
+                int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
 
+                int iRowStart = (pageNumber - 1) * pageSize;
+                int iRowEnd = iRowStart + pageSize;
+                if (iRowEnd > (totalRecords - 1))
+                {
+                    iRowEnd = totalRecords;
+                }
+
+                XmlNode objNode = objXmlDoc.SelectSingleNode("//TaskInfoList");
+
+                if (objNode != null)
+                {
+                    objNode.Attributes["rowstart"].Value = iRowStart.ToString();
+                    objNode.Attributes["rowend"].Value = iRowEnd.ToString();
+                    objNode.Attributes["totalrecords"].Value = totalRecords.ToString();
+                    objNode.Attributes["pagesize"].Value = pageSize.ToString();
+                    objNode.Attributes["pagenumber"].Value = pageNumber.ToString();
+                    objNode.Attributes["totalpages"].Value = iTotalPages.ToString();
+                }
+
+                for (int i = iRowStart; i < iRowEnd; i++)
+                {
+                    string nextRunDateTime = !string.IsNullOrEmpty(Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["NEXT_RUN_DTTM"])) ? this.GetTMUIDate(objDataset.Tables[0].Rows[i]["NEXT_RUN_DTTM"].ToString(), languageCode, this.clientId) : string.Empty;
+                    objTmp = (XmlElement)objXmlDoc.SelectSingleNode("//TaskInfoList");
                     objTmpElement = objXmlDoc.CreateElement("option");
                     objTmp.AppendChild(objTmpElement);
-
                     objTmp = objXmlDoc.CreateElement("taskname");
-                    objTmp.InnerText = ((ScheduleDetails)objArrayList[i]).TaskName.ToString();
+                    objTmp.InnerText = objDataset.Tables[0].Rows[i]["TASK_NAME"].ToString();
                     objTmpElement.AppendChild(objTmp);
-
-                    sSQL = "SELECT SCHEDULE_TYPE FROM TM_SCHEDULE_TYPE WHERE SCHEDULE_TYPE_ID = "
-                       + ((ScheduleDetails)objArrayList[i]).ScheduleTypeId.ToString();
-                    using (DbReader objReader = DbFactory.GetDbReader(this.ConnectionString, sSQL))
-                    {
-                        if (objReader.Read())
-                        {
-                            objTmp = objXmlDoc.CreateElement("scheduletype");
-                            objTmp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SCHEDULE_TYPE"));
-                            objTmpElement.AppendChild(objTmp);
-                        }
-                    }
-
-                    sSQL = "SELECT SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = "
-                           + ((ScheduleDetails)objArrayList[i]).TaskTypeId.ToString();
-                    using (DbReader objReader = DbFactory.GetDbReader(this.ConnectionString, sSQL))
-                    {
-                        if (objReader.Read())
-                        {
-                            objTmp = objXmlDoc.CreateElement("systemmodulename");
-                            objTmp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SYSTEM_MODULE_NAME"));
-                            objTmpElement.AppendChild(objTmp);
-                        }
-                    }
-
                     objTmp = objXmlDoc.CreateElement("nextrundttm");
-                    objTmp.InnerText = ((ScheduleDetails)objArrayList[i]).NextRunDTTM;
-                    objTmpElement.AppendChild(objTmp);
-                    objTmp = objXmlDoc.CreateElement("scheduletypeId");
-                    objTmp.InnerText = ((ScheduleDetails)objArrayList[i]).ScheduleTypeId.ToString();
+                    objTmp.InnerText = nextRunDateTime;
                     objTmpElement.AppendChild(objTmp);
                     objTmp = objXmlDoc.CreateElement("scheduleid");
-                    objTmp.InnerText = ((ScheduleDetails)objArrayList[i]).ScheduleId.ToString();
+                    objTmp.InnerText = objDataset.Tables[0].Rows[i]["SCHEDULE_ID"].ToString();
                     objTmpElement.AppendChild(objTmp);
                     objTmp = objXmlDoc.CreateElement("crondescription");
-                    objTmp.InnerText = ((ScheduleDetails)objArrayList[i]).CronDescription;
+                    objTmp.InnerText = objDataset.Tables[0].Rows[i]["CRON_DESCRIPTION"].ToString();
                     objTmpElement.AppendChild(objTmp);
                 }
             }

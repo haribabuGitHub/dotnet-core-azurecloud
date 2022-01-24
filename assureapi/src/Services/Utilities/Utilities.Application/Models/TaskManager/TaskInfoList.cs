@@ -6,8 +6,6 @@ namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     [XmlRoot(ElementName = "TaskInfoList")]
     public class TaskInfoList
@@ -38,5 +36,24 @@ namespace Utilities.Application.Models.TaskManager
         /// </value>
         [XmlElement(ElementName = "option")]
         public List<Option> Option { get; set; }
+
+
+        [XmlAttribute(AttributeName = "rowstart")]
+        public int RowStart { get; set; }
+
+        [XmlAttribute(AttributeName = "rowend")]
+        public int RowEnd { get; set; }
+
+        [XmlAttribute(AttributeName = "totalrecords")]
+        public int TotalRecords { get; set; }
+
+        [XmlAttribute(AttributeName = "pagesize")]
+        public int PageSize { get; set; }
+
+        [XmlAttribute(AttributeName = "pagenumber")]
+        public int PageNumber { get; set; }
+
+        [XmlAttribute(AttributeName = "totalpages")]
+        public int TotalPages { get; set; }
     }
 }

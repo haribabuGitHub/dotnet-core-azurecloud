@@ -4,12 +4,10 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
-
     /// <summary>
     /// Class EDIValidation.
     /// </summary>
-    public class EDIValidation
+    public class EdiValidation
     {
         /// <summary>
         /// Gets or sets the claim identifier.

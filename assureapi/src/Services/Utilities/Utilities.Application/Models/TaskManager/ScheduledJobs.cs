@@ -4,8 +4,6 @@
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
-    using System.Xml.Serialization;
     using Claims.Models;
     using Newtonsoft.Json;
 

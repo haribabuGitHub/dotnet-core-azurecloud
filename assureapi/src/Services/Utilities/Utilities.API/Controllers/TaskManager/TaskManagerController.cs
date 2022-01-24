@@ -193,7 +193,7 @@ namespace Utilities.API.Controllers.Taskmanager
                         TMImpl obj2 = new TMImpl(document);
                         StringWriter sw = new StringWriter();
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                        Scheduler<BESSchedular> scheduler = new Scheduler<BESSchedular>(new BESSchedular());
+                        Scheduler<BesSchedular> scheduler = new Scheduler<BesSchedular>(new BesSchedular());
                         scheduler.Models.Options.Links = this.UpdateLinks("CreateJobBESScheduler");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
@@ -202,7 +202,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "printbatchfroiacord":
                     {
-                        return this.Ok(new Scheduler<PrintBatchFROIACORD>(new PrintBatchFROIACORD()));
+                        return this.Ok(new Scheduler<PrintBatchFroiAcord>(new PrintBatchFroiAcord()));
                     }
 
                 case "processoverduediaries":
@@ -281,7 +281,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "printbatcheob":
                     {
-                        return this.Ok(new Scheduler<PrintBatchEOB>(new PrintBatchEOB()));
+                        return this.Ok(new Scheduler<PrintBatchEob>(new PrintBatchEob()));
                     }
 
                 case "autocheckbatch":
@@ -310,11 +310,11 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "fdftopdfconverter":
                     {
-                        FDFToPDFConverter fDFToPDFConverter = new FDFToPDFConverter
+                        FdfToPdfConverter fDFToPDFConverter = new FdfToPdfConverter
                         {
                             ListDurationorRecords = taskManagerHelper.BindListData("fdftopdfconverter"),
                         };
-                        return this.Ok(new Scheduler<FDFToPDFConverter>(fDFToPDFConverter));
+                        return this.Ok(new Scheduler<FdfToPdfConverter>(fDFToPDFConverter));
                     }
 
                 case "updaterecentevents":
@@ -338,7 +338,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "xybionmbr":
                     {
-                        return this.Ok(new Scheduler<XybionMBR>(new XybionMBR()));
+                        return this.Ok(new Scheduler<XybionMbr>(new XybionMbr()));
                     }
 
                 case "syncelasticsearchdocuments":
@@ -348,7 +348,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "importeob":
                     {
-                        return this.Ok(new Scheduler<ImportEOB>(new ImportEOB()));
+                        return this.Ok(new Scheduler<ImportEob>(new ImportEob()));
                     }
 
                 case "currencyexchangeinterface":

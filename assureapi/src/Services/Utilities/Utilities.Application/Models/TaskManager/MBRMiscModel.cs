@@ -5,67 +5,66 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using System.Data;
 
     /// <summary>
     /// MBR Class for Incoming Request.
     /// </summary>
-    public class MBRMiscModel
+    public class MBbrMiscModel
     {
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> JurisdictionStates1 { get; set; }
+        public List<LobModel> JurisdictionStates1 { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> EntityTableIds { get; set; }
+        public List<LobModel> EntityTableIds { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> PeopleTableIds { get; set; }
+        public List<LobModel> PeopleTableIds { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> Entity_Category { get; set; }
+        public List<LobModel> Entity_Category { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> JurisdictionStates2 { get; set; }
+        public List<LobModel> JurisdictionStates2 { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> LOBCodes { get; set; }
+        public List<LobModel> LOBCodes { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> ClaimStatus { get; set; }
+        public List<LobModel> ClaimStatus { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> ServiceCode { get; set; }
+        public List<LobModel> ServiceCode { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> ClaimAjusterEx { get; set; }
+        public List<LobModel> ClaimAjusterEx { get; set; }
 
         /// <summary>
         /// Gets or sets the states.
         /// </summary>
-        public List<LOBModel> OrgHier_To_Export { get; set; }
+        public List<LobModel> OrgHier_To_Export { get; set; }
 
         /// <summary>
         /// Gets or sets the medical reserve.
         /// </summary>
-        public List<LOBModel> LstmedReserve { get; set; }
+        public List<LobModel> LstmedReserve { get; set; }
 
         /// <summary>
         /// Gets or sets File Name.
@@ -85,6 +84,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the non medical data.
         /// </summary>
-        public List<LOBModel> LstotherReserve { get; set; }
+        public List<LobModel> LstotherReserve { get; set; }
     }
 }

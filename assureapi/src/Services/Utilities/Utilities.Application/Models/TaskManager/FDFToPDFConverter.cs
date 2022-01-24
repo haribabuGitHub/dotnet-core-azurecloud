@@ -5,18 +5,16 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     /// <summary>
     /// FDFToPDFConverter.
     /// </summary>
-    public class FDFToPDFConverter
+    public class FdfToPdfConverter
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="FDFToPDFConverter"/> class.
+        /// Initializes a new instance of the <see cref="FdfToPdfConverter"/> class.
         /// </summary>
-        public FDFToPDFConverter()
+        public FdfToPdfConverter()
         {
             this.ListDurationorRecords = new List<ListDataBindModel>();
             this.DurationorRecords = string.Empty;

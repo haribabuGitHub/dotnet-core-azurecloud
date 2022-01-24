@@ -5,8 +5,6 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
 
     public class PrintCheckBatch
     {
@@ -17,8 +15,10 @@ namespace Utilities.Application.Models.TaskManager
         {
             this.Parameters = string.Empty;
             this.Arguments = string.Empty;
-            this.PrintSettings = new List<PrintSettings>();
-            this.PrintSettings.Add(new PrintSettings());
+            this.PrintSettings = new List<PrintSettings>
+            {
+                new PrintSettings()
+            };
         }
 
         /// <summary>

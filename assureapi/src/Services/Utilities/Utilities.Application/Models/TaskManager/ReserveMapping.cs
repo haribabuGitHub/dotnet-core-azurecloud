@@ -5,10 +5,7 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
 
     /// <summary>
     /// Contains the Reserve Mappings.
@@ -33,6 +30,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the Line of Business Reserves.
         /// </summary>
-        public List<LOBModel> LOBReserves { get; set; }
+        public List<LobModel> LOBReserves { get; set; }
     }
 }

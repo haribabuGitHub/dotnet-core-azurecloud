@@ -5,7 +5,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -14,13 +13,8 @@ namespace Utilities.Application.Models.TaskManager
     /// <value>
     /// The user view.
     /// </value>
-    public class SICS
+    public class Sics
     {
-        /// <summary>
-        /// Read Export Last Run Date.
-        /// </summary>
-        private string expLastRunDate = string.Empty;
-
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
@@ -43,18 +37,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string Export_Last_Run_Date
-        {
-            get
-            {
-                return this.expLastRunDate;
-            }
-
-            set
-            {
-                this.expLastRunDate = value;
-            }
-        }
+        public string Export_Last_Run_Date { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.

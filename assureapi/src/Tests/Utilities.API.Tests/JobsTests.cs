@@ -218,11 +218,11 @@ namespace Utilities.API.Tests
         public void Test_CreateJobBESScheduler_NullResponse()
         {
             this.SetUpMockJob();
-            BESSchedular bESSchedular = new ();
+            BesSchedular bESSchedular = new ();
             bESSchedular.AdminLogin = "test";
             bESSchedular.AdminPassword = "password";
             OkObjectResult result = this.controller.CreateJobBESScheduler(bESSchedular) as OkObjectResult;
-            BESSchedular listResponse = result.Value as BESSchedular;
+            BesSchedular listResponse = result.Value as BesSchedular;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
             Assert.AreEqual("password", listResponse.AdminPassword);
@@ -237,11 +237,11 @@ namespace Utilities.API.Tests
         public void Test_SaveJobBESScheduler_NullResponse()
         {
             this.SetUpMockJob();
-            BESSchedular bESSchedular = new ();
+            BesSchedular bESSchedular = new ();
             bESSchedular.AdminLogin = "test";
             bESSchedular.AdminPassword = "password";
             OkObjectResult result = this.controller.SaveJobBESScheduler(bESSchedular) as OkObjectResult;
-            BESSchedular listResponse = result.Value as BESSchedular;
+            BesSchedular listResponse = result.Value as BesSchedular;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
             Assert.AreEqual("password", listResponse.AdminPassword);

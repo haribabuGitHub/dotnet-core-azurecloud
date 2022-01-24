@@ -5,8 +5,7 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Models;
-    using Newtonsoft.Json;
+
     public class ReserveBalance
     {
         /// <summary>
@@ -37,7 +36,6 @@ namespace Utilities.Application.Models.TaskManager
         /// The resbal option.
         /// </value>
         public string ResbalOption { get; set; }
-        // public bool CreateSysDiary { get; set; }
 
         /// <summary>
         /// Gets or sets the resbal claim number.

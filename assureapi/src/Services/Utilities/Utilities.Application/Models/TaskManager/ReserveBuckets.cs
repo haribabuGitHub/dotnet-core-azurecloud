@@ -5,11 +5,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Web;
-
     /// <summary>
     /// Contains the Reserve Buckets.
     /// </summary>
@@ -28,6 +23,6 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the Reserve Type.
         /// </summary>
-        public LOBModel ReserveType { get; set; }
+        public LobModel ReserveType { get; set; }
     }
 }

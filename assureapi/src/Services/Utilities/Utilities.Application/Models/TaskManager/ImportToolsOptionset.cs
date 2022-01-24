@@ -4,8 +4,6 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
-    using Claims.Models;
-
     /// <summary>
     /// ImportToolsOptionset.
     /// </summary>

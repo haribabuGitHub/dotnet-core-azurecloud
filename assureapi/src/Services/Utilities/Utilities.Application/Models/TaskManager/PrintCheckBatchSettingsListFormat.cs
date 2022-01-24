@@ -5,7 +5,6 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using System.Xml.Serialization;
 
     /// <summary>
     /// PrintCheckBatchSettingsListFormat model class.
@@ -23,8 +22,8 @@ namespace Utilities.Application.Models.TaskManager
             this.OrderFieldList = new List<ListData>();
             this.OrgHierarchyLevelList = new List<ListData>();
             this.PostCheckReportList = new List<ListData>();
-            this.IncludeCombinedPayments = default(bool);
-            this.IncludeAutoPayments = default(bool);
+            this.IncludeCombinedPayments = default;
+            this.IncludeAutoPayments = default;
             this.HashKeyValue = string.Empty;
         }
 

@@ -1,7 +1,10 @@
-﻿
+﻿// <copyright file="TMModel.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+
 namespace Utilities.Application.Models.TaskManager
 {
-    using Newtonsoft.Json;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -36,37 +39,6 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the option set Name
         /// </summary>
         public string OptionSetName { get; set; }
-
-    }
-    public class OptionSetCommonModel
-    {
-        // public int OptionsetId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the is DateFormat.
-        /// </summary>
-        /// <value>
-        /// The is DateFormat.
-        /// </value>
-        [XmlIgnore]
-        public string DateFormat { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the is OptionSetName.
-        /// </summary>
-        /// <value>
-        /// The is OptionSetName.
-        /// </value>
-        [XmlIgnore]
-        public string OptionSetName { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets the is tab view.
-        /// </summary>
-        /// <value>
-        /// The is tab view.
-        /// </value>
-       // public string TaskManagerXml { get; set; }
 
     }
 

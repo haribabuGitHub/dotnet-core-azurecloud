@@ -6,49 +6,13 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using System.Collections.Generic;
-    using System.Data;
     using System.Xml.Serialization;
 
     /// <summary>
     /// Gets or sets the user view.
     /// </summary>
-    public class POSITIVE_PAY
+    public class PositivePay
     {
-        /// <summary>
-        /// Read Destination_City.
-        /// </summary>
-        private string destcity = string.Empty;
-
-        /// <summary>
-        /// Read File_Format.
-        /// </summary>
-        private string fileformat = string.Empty;
-
-        /// <summary>
-        /// Read Company_Name.
-        /// </summary>
-        private string companyname = string.Empty;
-
-        /// <summary>
-        /// Read From_Date.
-        /// </summary>
-        private string fromdate = string.Empty;
-
-        /// <summary>
-        /// Read To_Date.
-        /// </summary>
-        private string todate = string.Empty;
-
-        /// <summary>
-        /// Read Account_ID.
-        /// </summary>
-        private string accountId = string.Empty;
-
-        /// <summary>
-        /// Read AccountLen.
-        /// </summary>
-        private string accountLen = string.Empty;
-
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
@@ -78,18 +42,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string AccountLen
-        {
-            get
-            {
-                return this.accountLen;
-            }
-
-            set
-            {
-                this.accountLen = value;
-            }
-        }
+        public string AccountLen { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
@@ -99,18 +52,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string Account_ID
-        {
-            get
-            {
-                return this.accountId;
-            }
-
-            set
-            {
-                this.accountId = value;
-            }
-        }
+        public string Account_ID { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
@@ -120,34 +62,12 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string From_Date
-        {
-            get
-            {
-                return this.fromdate;
-            }
-
-            set
-            {
-                this.fromdate = value;
-            }
-        }
+        public string From_Date { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string To_Date
-        {
-            get
-            {
-                return this.todate;
-            }
-
-            set
-            {
-                this.todate = value;
-            }
-        }
+        public string To_Date { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
@@ -157,62 +77,29 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string Company_Name
-        {
-            get
-            {
-                return this.companyname;
-            }
-
-            set
-            {
-                this.companyname = value;
-            }
-        }
+        public string Company_Name { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string File_Format
-        {
-            get
-            {
-                return this.fileformat;
-            }
-
-            set
-            {
-                this.fileformat = value;
-            }
-        }
+        public string File_Format { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
         [XmlIgnore]
-        public LOBModel Destination_City_Obj { get; set; }
+        public LobModel Destination_City_Obj { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
         [XmlIgnore]
-        public LOBModel Single_Acc_Obj { get; set; }
+        public LobModel Single_Acc_Obj { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
         /// </summary>
-        public string Destination_City
-        {
-            get
-            {
-                return this.destcity;
-            }
-
-            set
-            {
-                this.destcity = value;
-            }
-        }
+        public string Destination_City { get; set; }
 
         /// <summary>
         /// Gets or sets the is tab view.
@@ -224,6 +111,6 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the is tab view.
         /// </summary>
         [XmlIgnore]
-        public List<LOBModel> Account_ID_Obj { get; set; }
+        public List<LobModel> Account_ID_Obj { get; set; }
     }
 }
