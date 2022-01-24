@@ -212,13 +212,14 @@ export const darkTheme = {
     '--button-secondaryActiveBackgroundColor': 'transparent',
     '--mobileSearch-bg-color': '#5d5b5b',
     '--gray-icon': '#838383',
+    '--selected-icon-color': '#ffffff',
     '--glassmorphism-gradient-1': '#100905',
     '--glassmorphism-gradient-2': '#220f01',
     '--theme-setting-background_color': '#fbe3d15c',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#020202d4',
     '--dialog-overlayColor': '#1c1b1b99',
-    '--text-shadow': "#161617"
+    '--text-shadow': "#000000"
   }
 };
 
@@ -377,7 +378,7 @@ export const lightTheme = {
     '--landing-heading-color': '#008ecc',
     '--high-light-text-color': '#008ecc',       
     '--logout-bg-color': '#ffffff',
-    '--logout-text-color': '#ffffff',
+    '--logout-text-color': '#000000',
     '--logout-brn-color': '#008ecc',
     '--logout-button-hover-color': '#000000',
     '--breadcrumb-border-color': '#008ecc',
@@ -435,11 +436,12 @@ export const lightTheme = {
     '--button-secondaryHoverBackgroundColor': 'transparent',
     '--button-secondaryActiveBackgroundColor': 'transparent',
     '--gray-icon': '#cccccc',
+    '--selected-icon-color': '#000000',
     '--glassmorphism-gradient-1': '#ffffff',
     '--glassmorphism-gradient-2': '#ffdbd1',
     '--mobileSearch-bg-color': '#e2dfdf',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
-    '--text-shadow': "#161617"
+    '--text-shadow': "#000000"
   }
 };

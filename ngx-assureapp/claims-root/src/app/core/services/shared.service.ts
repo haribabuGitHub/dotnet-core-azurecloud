@@ -88,13 +88,15 @@ export class SharedService {
     // themesProperties.customs['--circle-shadow-after-gradient-2'] = this.setOpacity(color?.primary, 0.20);    
     themesProperties.customs['--text-muted-color'] = this.setOpacity(themesProperties.customs['--text-muted-color'], themeInfo.isTransparent == true ? '100%' : '100%');
     themesProperties.customs['--logout-text-color'] = this.setOpacity(themesProperties.customs['--logout-text-color'], themeInfo.isTransparent == true ? '100%' : '100%');
+    themesProperties.customs['--selected-icon-color'] = this.setOpacity(themesProperties.customs['--selected-icon-color'], themeInfo.isTransparent == true ? '100%' : '100%');
+    themesProperties.customs['--text-shadow'] = this.setOpacity(themesProperties.customs['--text-shadow'], themeInfo.isTransparent == true ? '100%' : '0');
     themesProperties.checkbox.baseColor = color?.primary;
     themesProperties.switch.checkedBaseColor = color?.primary;
     themesProperties.select.baseColor = color?.primary;
     themesProperties.spinner.accentColor = color?.primary;
     themesProperties.customs['--breadcrumb-bg-color'] = this.setOpacity(themesProperties.customs['--breadcrumb-bg-color'], themeInfo.isTransparent == true ? '0' : '100%');
     themesProperties.customs['--menupanel-center-background_color'] = this.setOpacity(themesProperties.customs['--menupanel-center-background_color'], themeInfo.isTransparent == true ? '0' : '100%');
-    themesProperties.customs['--menupanel-left-background_color'] = this.setOpacity(themesProperties.customs['--menupanel-left-background_color'], themeInfo.isTransparent == true ? '0' : '100%');
+    themesProperties.customs['--menupanel-left-background_color'] = this.setOpacity(themesProperties.customs['--menupanel-left-background_color'], themeInfo.isTransparent == true ? '0' : '100%');    
     themesProperties.customs['--background_color'] = this.setOpacity(themesProperties.customs['--background_color'], themeInfo.isTransparent == true ? '0' : '100%');
     themesProperties.customs['--header-background_color'] = this.setOpacity(themesProperties.customs['--header-background_color'], themeInfo.isTransparent == true ? '0' : '100%');
     themesProperties.customs['--code-header-bg_color'] = this.setOpacity(themesProperties.customs['--code-header-bg_color'], themeInfo.isTransparent == true ? '0' : '100%');

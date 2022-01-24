@@ -2478,6 +2478,13 @@ dxc-baselookup {
   height: auto !important;
 }
 
+.scroll-smooth {
+  overflow: overlay;
+  scroll-behavior: smooth;
+}
+.CodeMirror-gutters {
+  background: var(--transparent) !important;
+}
 
 .transparency {
   .card-body-left-content .card {
@@ -2546,6 +2553,8 @@ dxc-baselookup {
     backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     background-color: var(--transparent-color) !important;
+    overflow: overlay !important;
+    scroll-behavior: smooth;
   }
 }
 
