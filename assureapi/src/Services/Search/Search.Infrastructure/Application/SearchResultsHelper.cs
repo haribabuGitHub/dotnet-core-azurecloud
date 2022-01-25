@@ -305,7 +305,15 @@ namespace Search.Infrastructure.Helpers
         /// <returns>string.</returns>
         internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool printSearch)
         {
-            string temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
+            string temp;
+            if (!string.IsNullOrEmpty(whereClause))
+            {
+                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
+            }
+            else
+            {
+                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
+            }
 
             if (printSearch)
             {
@@ -598,7 +606,6 @@ namespace Search.Infrastructure.Helpers
                 throw new RMAppException(Globalization.GetString("SearchResults.FormatDisplayField.FormatError", this.userLogin.ClientId), p_objException);
             }
         }
-
 
         /// <summary>
         /// SetSSNMask.

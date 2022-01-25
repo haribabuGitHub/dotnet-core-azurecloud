@@ -1408,6 +1408,7 @@ namespace Search.Infrastructure.Helpers
                 case "policy": // policy search
                     catId = 6;
                     break;
+                case "funds":
                 case "payment": // payment search
                     catId = 7;
                     break;
@@ -1596,7 +1597,8 @@ namespace Search.Infrastructure.Helpers
                 case "policy": // policy search
                     searchName = "Policy Tracking";
                     break;
-                case "payment": // payment search
+                case "payment":
+                case "funds": // payment search
                     searchName = "Payment";
                     break;
                 case "pipatient":

@@ -152,7 +152,7 @@ namespace Search.Infrastructure.Helpers
                 List<string> arrlstQueryTables = new List<string>();
                 List<string> arrlstDisplayFields = new List<string>();
                 List<string> arrlstTextSuppFields = new List<string>();
-                Dictionary<string,string> dTempTables = new Dictionary<string, string>();
+                Dictionary<string, string> dTempTables = new Dictionary<string, string>();
                 SearchRender objGetSearchJSON = new SearchRender();
                 objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
 
@@ -185,6 +185,12 @@ namespace Search.Infrastructure.Helpers
                         criteriaAddendum = "ENTITY.ENTITY_ID";
                         searchJustFieldNames = "ENTITY.ENTITY_ID";
                         this.SetEntityTableRestrict(objSearchRun, objSysSettings, objCache);
+
+                        break;
+                    case ConstGlobals.PAYMENTSEARCH:
+                        objResultListHelper.AddUnique(arrlstQueryTables, "FUNDS");
+                        criteriaAddendum = "FUNDS.TRANS_ID";
+                        searchJustFieldNames = "FUNDS.TRANS_ID";
 
                         break;
                 }
@@ -347,12 +353,7 @@ namespace Search.Infrastructure.Helpers
                 switch (objSearchRun.CatId)
                 {
                     case ConstGlobals.CLAIMSEARCH: //// Claim search
-                        if (isWFSearch)
-                        {
-                            this.printSearchResults = true;
-                            objSearchResults.PrintSearch = true;
-                        }
-
+                        this.SetPrintSearch(objSearchResults, isWFSearch);
                         if (objResultListHelper.EvaluateDistinct(objSearchRun.SearchJustFieldNames, arrlstTextSuppFields) == " DISTINCT ")
                         {
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
@@ -379,10 +380,25 @@ namespace Search.Infrastructure.Helpers
 
                         objSearchResults.DoEntitySearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
                         break;
+                    case ConstGlobals.PAYMENTSEARCH: ////Funds search
+                        this.SetPrintSearch(objSearchResults, isWFSearch);
+
+                        objSearchResults.DoPaymentSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
+
+                        break;
                 }
             }
 
             return completeData;
+        }
+
+        private void SetPrintSearch(SearchResults objSearchResults, bool isWFSearch)
+        {
+            if (isWFSearch)
+            {
+                this.printSearchResults = true;
+                objSearchResults.PrintSearch = true;
+            }
         }
 
         private string GetOHUmbrella(SearchRun objSearch, string tableName)

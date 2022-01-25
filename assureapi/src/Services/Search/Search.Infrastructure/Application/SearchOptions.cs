@@ -30,6 +30,8 @@ namespace Search.Infrastructure.Helpers
         private const int FLEXIBLESEARCHCLAIM = 8100001;
         private const int ENTITYSEARCH = 8000004;
         private const int FLEXIBLESEARCHENTITY = 8100004;
+        private const int PAYMENTSEARCH = 8000007;
+        private const int FLEXIBLESSEARCHPAYMENT = 8000007;
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
@@ -297,6 +299,11 @@ namespace Search.Infrastructure.Helpers
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
 
+            if (this.userLogin.IsAllowedEx(FLEXIBLESSEARCHPAYMENT) && catID == ConstGlobals.PAYMENTSEARCH)
+            {
+                linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
+            }
+
             linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", qs));
 
             var requiredFields = schema.ActualProperties.Where(x => x.Value.IsRequired).Select(x => char.ToLowerInvariant(x.Key[0]) + x.Key.Substring(1));
@@ -323,6 +330,12 @@ namespace Search.Infrastructure.Helpers
             }
 
             if (this.userLogin.IsAllowedEx(ENTITYSEARCH) && catID == ConstGlobals.ENTITYSEARCH)
+            {
+                var schema = JsonSchema.FromType<SearchRun>();
+                linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));
+            }
+
+            if (this.userLogin.IsAllowedEx(PAYMENTSEARCH) && catID == ConstGlobals.PAYMENTSEARCH)
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));

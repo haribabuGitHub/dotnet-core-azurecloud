@@ -160,7 +160,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrLstDisplayTables">The array list display tables.</param>
         /// <param name="claimData">The  claim data.</param>
         /// <param name="objSearchRun">The Search Run.</param>
-        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string,string> dTempTables)
+        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables)
         {
             string queryFields = objSearchRun.SearchQueryFields;
             string criteriaQuery = objSearchRun.Criteria;
@@ -289,6 +289,35 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Does the payment search.
+        /// </summary>
+        /// <param name="orderBy">The order by.</param>
+        /// <param name="arrLstQueryTables">The array list query tables.</param>
+        /// <param name="arrLstDisplayTables">The array list display tables.</param>
+        /// <param name="p_sPaymentData">p_sEntityData.</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        public void DoPaymentSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sPaymentData, SearchRun objSearchRun)
+        {
+            string criteriaQuery = objSearchRun.Criteria;
+            string justFieldNames = objSearchRun.SearchJustFieldNames;
+            string queryFields = objSearchRun.SearchQueryFields;
+
+            this.whereClause = string.Empty;
+            this.fromClause = "FUNDS";
+            this.tablelsadded.Add("FUNDS");
+
+            this.AddFundsChildInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchRun, ref queryFields);
+            this.CreateSMVAlias(arrLstQueryTables, "FUNDS.TRANS_ID");
+
+            if (criteriaQuery.Trim() != string.Empty)
+            {
+                this.AppendWhereClause(criteriaQuery);
+            }
+
+            p_sPaymentData = this.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID");
+        }
+
+        /// <summary>
         /// Generate the search results.
         /// </summary>
         /// <param name="outputPath">outputPath.</param>
@@ -388,6 +417,7 @@ namespace Search.Infrastructure.Helpers
                 ////Claim search
                 ConstGlobals.CLAIMSEARCH => "claim",
                 ConstGlobals.ENTITYSEARCH => "entity",
+                ConstGlobals.PAYMENTSEARCH => "funds",
 
                 _ => throw new Claims.ExceptionTypes.RMAppException("Search not identified"),
             };
@@ -405,6 +435,73 @@ namespace Search.Infrastructure.Helpers
             objSearchResultList.AdditionalParams = objAdditionalParamters;
 
             return ((this.TotalRecords - 1) / pageSize) + 1;
+        }
+
+        private void AddFundsChildInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, ref string queryFields)
+        {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+
+            this.tablelist.Add("PAYEE_ENTITY");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
+            this.tablelist.Add("MAILTO_ENTITY");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "MAILTO_ENTITY");
+            this.tablelist.Add("MAILTO_ADDRESS");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "MAILTO_ADDRESS");
+            this.tablelist.Add("FUNDS_TRANS_SPLIT");
+            this.tablelist.Add("RESERVE_CURRENT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+            this.tablelist.Add("FUNDS_ACCOUNT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", "FUNDS_ACCOUNT");
+            this.tablelist.Add("CLAIM");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
+            this.tablelist.Add("CLAIMANT_ENTITY");
+            this.tablelist.Add("CLAIMANT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
+            this.tablelist.Add("ADJUSTER_ENTITY");
+            this.tablelist.Add("CLAIM");
+            this.tablelist.Add("CLAIM_ADJUSTER");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "FUNDS.CLAIM_ID", " CLAIM CLAIM_ADJ");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", " CLAIM_ADJUSTER");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", " ADJUSTER_ENTITY");
+            this.tablelist.Add("FUNDS_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
+            this.tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
+            this.tablelist.Add("FUNDS_TRANS_SPLIT_BENEFIT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT");
+            this.tablelist.Add("FUNDS_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON") && objSearchRun.Criteria.Contains("HOLD_REASON"))
+            {
+                this.tablelist.Add("GLOSSARY");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "HOLD_REASON.ON_HOLD_ROW_ID", "HOLD_REASON");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "HOLD_REASON.ON_HOLD_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", "GLOSSARY.SYSTEM_TABLE_NAME = 'FUNDS'");
+            }
+            else if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON"))
+            {
+                queryFields = queryFields.Replace("HOLD_REASON.", "HOLD_REASON_FUNDS.");
+            }
+
+            if (objSearchRun.Criteria.Contains("PAYEE_ENT_ID_TYPE"))
+            {
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PAYEE_ENTITY.ENTITY_ID", "PAYEE_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE PAYEE_ENT_ID_TYPE", "PAYEE_ENT_ID_TYPE.DELETED_FLAG = 0");
+            }
+
+            this.tablelist.Add("CLAIMANT_ENT_ID_TYPE");
+            this.tablelist.Add("CLAIMANT_ENTITY");
+            this.tablelist.Add("CLAIMANT");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", " ENTITY CLAIMANT_ENTITY");
+
+            if (objSearchRun.Criteria.Contains("CLAIMANT_ENT_ID_TYPE"))
+            {
+                this.tablelist.Add("CLAIMANT_ENT_ID_TYPE");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE CLAIMANT_ENT_ID_TYPE", "CLAIMANT_ENT_ID_TYPE.DELETED_FLAG = 0");
+            }
         }
 
         private void SetWhereClauseExcludedRole(SearchRun objSearchRun)
@@ -739,7 +836,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 }
 
-                tmp = objSearchResultsHelper.FormatDisplayField(objParm,arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
+                tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data
                 columnHeader = objSearchResultsHelper.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
@@ -779,11 +876,12 @@ namespace Search.Infrastructure.Helpers
                 this.tablelist.Add("ORG_EMPLOYEE_ENTITY");
                 this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_EMPLOYEE.DEPT_ASSIGNED_EID", "ORG_EMPLOYEE_ENTITY.ENTITY_ID", "ENTITY ORG_EMPLOYEE_ENTITY");
             }
+
             this.tablelist.Add("CLAIMANT_ATTORNEY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
             this.tablelist.Add("CLAIMANT_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
-        }   
+        }
 
         private void AddAdjusterinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {

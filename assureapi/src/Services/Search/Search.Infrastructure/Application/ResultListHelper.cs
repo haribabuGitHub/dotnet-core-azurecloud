@@ -840,7 +840,7 @@ namespace Search.Infrastructure.Helpers
         /// checks for temp table case.
         /// </summary>
         /// <param name="item">The item.</param>
-        /// <param name="isTempTable">boolean indicating is table is temp table</param>
+        /// <param name="isTempTable">boolean indicating is table is temp table.</param>
         /// <returns>Db Specific Temp Table Name for given table.</returns>
         internal string CheckForTempTable(string item, ref bool isTempTable)
         {
