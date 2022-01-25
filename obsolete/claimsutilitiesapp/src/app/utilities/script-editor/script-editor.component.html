@@ -1,12 +1,12 @@
 <modal-form [formName]="scriptEditorForm">
-  <div class="content_wrapper container-fluid" [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
     [scrollToFirstMarked]="true">
     <div class="header">
-      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+      <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
         [attr.aria-label]="resources | resource: 'scriptheader'">
         <h5>{{resources | resource: 'scriptheader'}}</h5>
       </div>
-      <div class="iconPostionRght">
+      <div class="text-right pr-5 float-right">
         <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">
         </dxc-claims-toolbar>
       </div>
@@ -15,7 +15,7 @@
       <ng-container *ngFor="let type of sectionList">
         <mat-tab [attr.name]="type.name" [attr.aria-label]="type.label">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">
+            <mat-icon class="mr-1 mt-1">
               {{type.iconName}}</mat-icon> {{type.label}}
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">

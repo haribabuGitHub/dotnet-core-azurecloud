@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, NavigationStart, Event, NavigationEnd } from '@angular/router';
+import { ThemeService } from 'dxc-claims-lib';
 const TitleResource = {
   utilities: 'Configuration Manager',
   systemparameter: 'General System Parameter',
@@ -23,7 +24,7 @@ export class UtilitiesComponent implements OnInit {
   txtSearch = '';
   titleResource = TitleResource;
 
-  constructor(private router: Router, route: ActivatedRoute
+  constructor(private router: Router, route: ActivatedRoute, private themeService: ThemeService
     ) {
     route.url.subscribe(() => {
       if(route.snapshot.firstChild !== null){
@@ -52,7 +53,6 @@ export class UtilitiesComponent implements OnInit {
 
   ngOnInit() {
   }
-
 
 }
 

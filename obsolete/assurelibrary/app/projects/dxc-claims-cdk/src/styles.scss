@@ -1056,7 +1056,7 @@ input::-webkit-input-placeholder {
 
 
 .mat-tab-group-scroll {
-  height: calc(100vh - 100px) !important;
+  height: calc(100vh - 0px) !important;
   /* width: 79.6%; */
   /* float: left; */
   transition: width 1s;
@@ -1221,3 +1221,10 @@ td.mat-cell{
     z-index: 9999;
 	}
   
+  .mat-dialog-container {
+background: var(--logout-bg-color) !important;
+  }
+
+  .cdk-overlay-pane {
+    background: var(--logout-bg-color) !important;
+  }

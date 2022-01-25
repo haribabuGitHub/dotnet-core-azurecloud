@@ -210,8 +210,8 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     planeText: 'logText',
     fieldType: EFieldsType.textEditor,
     columnSize: 6,
-    minHeight: '100',
-    maxHeight: '101',
+      minHeight: '100',
+      maxHeight: '101',
     inlineToolbar: false,
   };
 

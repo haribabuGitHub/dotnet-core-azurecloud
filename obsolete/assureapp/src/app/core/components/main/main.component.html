@@ -2,12 +2,12 @@
 <dxc-claims-spinner mode="medium" margin="xxlarge" overlay="true"></dxc-claims-spinner>
 <app-error *ngIf="error"></app-error>
 <app-header *ngIf="!error" #navbar></app-header>
-<mat-sidenav-container *ngIf="!error" class="sidecontainer">
-  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
+<mat-sidenav-container *ngIf="!error" class="sidecontainer" >
+  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0" >
     <app-sidenav></app-sidenav>
   </mat-sidenav>
-  <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content">
-    <app-navigation-bar class="navbarapp"></app-navigation-bar>
+  <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content" >
+    <app-navigation-bar class="navbarapp" ></app-navigation-bar>
     <div class="frame-position">
       <app-iframer></app-iframer>
     </div>

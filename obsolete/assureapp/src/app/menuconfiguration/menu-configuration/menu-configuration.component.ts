@@ -7,7 +7,8 @@ import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-
+import { ThemeService } from 'dxc-claims-lib';
+import { LocalStorageService } from 'angular-2-local-storage';
 @Component({
   selector: 'app-menu-configuration',
   templateUrl: './menu-configuration.component.html',
@@ -17,24 +18,27 @@ export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
   utMenuResources = [];
   txtSearch = '';
+  themeswitchicon:boolean;
   sizeIndicate;
   @ViewChild('dialogstart', { read: ElementRef, static: false }) dialogstart: ElementRef;
   @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
   @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
 
-  @Output() clickEvent = new EventEmitter<any>();
+   @Output() clickEvent = new EventEmitter<any>();
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
     private resizeSvc: ResizeService,
-    private el: ElementRef
+    private el: ElementRef,
+    private themeService: ThemeService,
+    private localStorageService: LocalStorageService
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
         this.sizeIndicate = x;
       });
-
+      
   }
 
   ngOnInit() {

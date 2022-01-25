@@ -13,9 +13,10 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import {
   AssureclaimsCommonModule, SizeDetectorModule,
   ResizeService, ConfirmationDialogModule,
-  AssurespinnerModule, DatepickerModule
+  AssurespinnerModule, DatepickerModule, ThemesModule
 } from 'dxc-claims-lib';
 import { MatDialogModule } from '@angular/material';
+
 export function startupServiceFactory(startupService: AppInitializer) {
   return (): Promise<any> => {
     return startupService.loadConfig();
@@ -27,6 +28,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
     AppComponent
   ],
   imports: [
+    ThemesModule,
     BrowserModule,
     BrowserAnimationsModule,
     ReactiveFormsModule,

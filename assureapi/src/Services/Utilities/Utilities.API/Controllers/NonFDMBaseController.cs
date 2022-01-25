@@ -27,6 +27,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
@@ -384,7 +385,14 @@ namespace Utilities.API.Controllers
                         continue;
                     }
 
-                    property.SetValue(viewModel, value, null);
+                    if (property.PropertyType.Name == "ThemeColor")
+                    {
+                        property.SetValue(viewModel, this.GetThemeColor(value.ToString()));
+                    }
+                    else
+                    {
+                        property.SetValue(viewModel, value, null);
+                    }
                 }
             }
         }
@@ -670,6 +678,15 @@ namespace Utilities.API.Controllers
 
                     valueToSet = value.ToString();
                     typeToSet = "List`1";
+                    break;
+                case "ThemeColor":
+                    if (value is null)
+                    {
+                        value = string.Empty;
+                    }
+
+                    valueToSet = JsonConvert.SerializeObject(value);
+                    typeToSet = "String";
                     break;
                 default:
                     valueToSet = value is null ? string.Empty : value.ToString();
@@ -1393,6 +1410,25 @@ namespace Utilities.API.Controllers
                 };
                 this.viewModel.Errors.Add(message);
             }
+        }
+
+        /// <summary>
+        /// Get Theme Color.
+        /// </summary>
+        /// <param name="themeColor">Theme Color.</param>
+        private ThemeColor GetThemeColor(string themeColor)
+        {
+            ThemeColor theme = null;
+            try
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>(themeColor);
+            }
+            catch (Exception)
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '' }");
+            }
+
+            return theme;
         }
     }
 }

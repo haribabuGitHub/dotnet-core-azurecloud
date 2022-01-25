@@ -22,7 +22,7 @@ import {
   DxcConfirmationDialogModule,
   DxcSizeDetectorModule,
   DxcResizeService,
-  DxcButtonModule, DxcSwitchModule, DxcAccordionGroupModule, DxcAccordionModule, DxcThemePaletteModule
+  DxcButtonModule, DxcSwitchModule, DxcAccordionGroupModule, DxcAccordionModule, DxcThemePaletteModule, DxcSafeModule
 } from '@dxc-technology/halstack-angular';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
@@ -58,7 +58,8 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     DxcSwitchModule,
     DxcAccordionGroupModule, 
     DxcAccordionModule,
-    DxcThemePaletteModule
+    DxcThemePaletteModule,
+    DxcSafeModule
   ],
   providers: [DxcResizeService],
   exports: [MainComponent]

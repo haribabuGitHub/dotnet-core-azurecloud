@@ -1,3 +1,6 @@
+@import '../../../../assets/variables.scss';
+@import '../../../../assets/media.scss';
+
 .header {
   position: fixed;
   top: 0;
@@ -10,8 +13,6 @@
 }
 
 .menupanel {
-  border-top: 2px solid #262626;
-  background-color: #232f3e;
   position: absolute;
   z-index: 9999;
   display: -webkit-box;
@@ -20,20 +21,40 @@
   -webkit-box-direction: normal;
   flex-direction: column;
   min-width: 1px;
-  min-height: 1px;
-  height: 100vh;
-  top: calc(100% - 1px);
-  left: 10px !important;
-  // height: 308px;
-  width: 98%;
+  min-height: calc(100vh - 70px);
+  height: 95vh;
+  top: calc(100% - -9px);
+  right: 1px !important;
+  width: calc(100% - 236px);
   align-items: flex-start;
   justify-content: flex-start;
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
+
+.themepanel {
+  position: absolute;
+  z-index: 9999;
+  display: -webkit-box;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  flex-direction: column;
+  min-width: 1px;
+  height: 12vh;
+  top: calc(100% - -9px);
+  right: 43px !important;
+  width: calc(28% - 236px);
+  -webkit-box-align: start;
+  align-items: flex-start;
+  -webkit-box-pack: start;
+  justify-content: flex-start;
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
+}
+
 
 .logo {
   width: 175px;
   height: 46px;
-  background: url(../../../../assets/images/dxclogo.png) no-repeat;
   background-position: center center;
   margin: 0 auto;
 }
@@ -41,17 +62,13 @@
 .logo-mobile {
   width: 100px;
   height: 46px;
-  background: url(../../../../assets/images/dxclogo.png) no-repeat;
   background-position: center center;
   margin: 0 auto;
   display: inline-block;
 }
 
 .navbar {
-  background: #fff;
-  height: 50px;
   padding: 0.1% 0 0.1% 0;
-  box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04)
 }
 
 .navbar .navbar-contents {
@@ -78,7 +95,6 @@
   display: inline-block;
   text-align: center;
   margin-bottom: 1.7rem;
-  color: #6d6d6d
 }
 
 .navbar .icon-menu-item i {
@@ -92,24 +108,13 @@
   line-height: 14px
 }
 
-.navbar .icon-menu-item:focus,
-.navbar .icon-menu-item:hover {
-  color: #145388
-}
-
-.navbar .menu-button-mobile {
-  color: #8f8f8f;
+.navbar .menu-button-mobile {  
   text-align: center;
   margin-left: 15px
 }
 
 .navbar .menu-button-mobile svg {
-  height: 12px;
-  fill: #3a3a3a
-}
-
-.navbar .header-icon:hover {
-  color: #145388
+  height: 12px;  
 }
 
 .navbar .header-icon#fullScreenButton i:last-of-type {
@@ -135,9 +140,7 @@
 
 
 .navbar .header-icon#notificationButton .count {
-  font-size: 9px;
-  color: #145388;
-  border: 1px solid #145388;
+  font-size: 9px; 
   border-radius: 10px;
   position: absolute;
   width: 18px;
@@ -150,8 +153,7 @@
 }
 
 
-.navbar .user {
-  color: #878787;
+.navbar .user { 
   position: relative
 }
 
@@ -161,16 +163,9 @@
   width: 44px
 }
 
-.navbar .user .name {
-  color: #878787
-}
-
 .navbar .header-icon {
-  font-size: 16px;
-  color: #8f8f8f;
-  padding-left: .6rem;
-  padding-right: .6rem;
-  vertical-align: initial
+  font-size: 16px;  
+  vertical-align: initial;
 }
 
 .nav-list {
@@ -179,12 +174,8 @@
   list-style: none;
 }
 
-
-
-
 .devContent {
-  display: inline-block;
-  float: right;
+  display: inline-block;   
   width: 125px;
   font-size: 13px;
   font-family: "Roboto", Arial, sans-serif;
@@ -202,8 +193,7 @@
   font-size: .8rem;
   padding: .1rem 1.25rem .1rem 1.25rem;
   transition: background-color box-shadow .1s linear;
-  font-size: .8rem;
-  color: #8f8f8f;
+  font-size: .8rem; 
   padding-left: .6rem;
   padding-right: .6rem;
   vertical-align: initial;
@@ -222,10 +212,9 @@
   cursor: text !important;
 }
 
-.navbar .user img {
-  margin-left: 10px;
+.navbar .user img { 
   border-radius: .4rem;
-  width: 40px;
+  width: 23px;
 }
 
 
@@ -330,14 +319,7 @@
   }
 }
 
-// @media (min-width: 320px) {
-//   .d-xs-none {
-//     display: none !important;
-//   }
-// }
-
 .topBarIcons {
-  color: #d1b933;
   margin-right: 4px;
   vertical-align: middle;
   font-size: 18px;
@@ -364,11 +346,8 @@
   }
 }
 
-.menuclose{
-  color: #fff;
-}
-.menuclose :hover{
-  color: #fff;
+
+.menuclose :hover{ 
   text-decoration-line: none;
 }
 
@@ -377,10 +356,9 @@
   width: 13px;
   border-left: 9px solid transparent;
   border-right: 9px solid transparent;
-  border-bottom: 12px solid #232f3e!Important;
   position: absolute;
   right: 9px;
-  bottom: -9%;
+  bottom: -30%;
 }
 .header-icon:focus {
   box-shadow: 0 0px 0 2px #4c9aff !important;
@@ -393,4 +371,109 @@
 .icon-dxc:focus {
   box-shadow: 0 0px 0 2px #4c9aff !important;
   border-radius: 2px !important;
+}
+
+
+
+
+.navbar {
+
+.navbar-brand-wrapper {
+
+	.navbar-brand {
+		font-size: 1.5rem;
+		line-height: 48px;
+		margin-right: 0;
+		padding: .25rem 0;
+    width: 100%;		
+		
+	}
+	span {		
+		max-width: 100%;
+		height: 28px;
+		margin: auto;
+		vertical-align: middle;		    
+		background-position: center center;
+	}
+  &.brand-logo-mini {
+    display: none;
+    span {      
+      max-width: 100%;
+      height: 28px;
+      margin: auto;     
+		background-position: center center;
+    }
+  }
+}
+
+.navbar-menu-wrapper {	
+	padding-left: 0px;
+	padding-right: 0px;
+  @media (max-width: 991px) {
+    width: auto;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+	.nav-profile-text {
+		margin-left: 1.25rem;
+		p {
+			line-height: 1;
+		}
+	}
+	.navbar-nav {
+		flex-direction: row;
+		align-items: center;
+		.nav-item {
+			.nav-link {				
+				margin-left: 1.5rem;
+        vertical-align: middle;
+				@media (max-width: 767px) {
+					margin-left: .8rem;
+					margin-right: .8rem;
+				}
+				i {					
+          vertical-align: middle;
+				}
+        span {
+          color: inherit;
+          display: inline-block;
+          font-size: 0.875rem;
+          line-height: 1;
+          vertical-align: middle
+        }
+			}
+		}
+		&.navbar-nav-right {
+			@media (min-width: 992px) {
+				margin-left: auto;
+			}
+		}
+	}
+}
+}
+@media (max-width:991px) {
+  .navbar {
+    flex-direction: row;
+    .navbar-brand-wrapper {
+      width: 75px;
+      background: none;
+      .navbar-brand {
+        &.brand-logo {
+          display: none;
+        }
+        &.brand-logo-mini {
+          display: inline-block;
+        }
+      }
+    }
+  }
+
+  .navbar-collapse {
+    display: flex;
+    margin-top: 0.5rem;
+  }
+  .menupanel {
+width:98%;
+  }
+ 
 }

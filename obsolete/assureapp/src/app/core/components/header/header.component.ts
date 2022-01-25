@@ -7,7 +7,7 @@ import { ConfirmationDialogService, MessageService, ConfigurationsetupService } 
 import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
-
+import { MatSlideToggleChange } from '@angular/material';
 declare let $: any;
 
 @Component({
@@ -19,17 +19,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
   userZones: List<any>;
   useLoginName = '';
   isMenuOpen = true;
+  isThemeOpen = false;
   showDefaultImage = false;
   userPhoto = '';
   selectedIndex = 1;
   appName = 'wndutiv2';
+  themeswitchicon:boolean;
 
   constructor(private helper: HeaderService, private router: Router,
     private confirmationDialogService: ConfirmationDialogService,
     public config: ConfigurationsetupService,
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
-    private sharedServiceEvent: SharedService) {
+    private sharedServiceEvent: SharedService
+    ) {
 
   }
 
@@ -516,7 +519,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   open = () => {
     this.isMenuOpen = !this.isMenuOpen;
   }
-
+  openTheme = () => {
+    this.isThemeOpen = !this.isThemeOpen;
+  }
+  
   windowCloseHandler(storageService) {
     var isSsoAuthenticated = false;
     if (storageService.get('isAuthenticated') != null) {
@@ -537,7 +543,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   menuClick = (event) => {
     this.isMenuOpen = false;
   }
-
 }
 
 function closeWindowByName(winName) {

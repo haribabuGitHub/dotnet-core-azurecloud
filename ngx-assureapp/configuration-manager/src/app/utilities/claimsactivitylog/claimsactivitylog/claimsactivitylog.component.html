@@ -5,7 +5,7 @@
         <h5>{{resources | resource: 'lblHeader'}}</h5>
       </div>
     </div>
-    <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsActivityLogForm">
+    <div class="card-body p-0 card-body-main-content" [formGroup]="claimsActivityLogForm">
       <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
         <div class="card card-content-align h-100">
           <div class="card-body">
@@ -14,7 +14,7 @@
                 <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
                   dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                   [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm" uniqueIdentifier="logId"
-                  [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+                  [resource]="message" (formControlUpdater)="formControlUpdater($event)" class="clainActivity">
                 </dxc-crud-table>
               </div>
             </div>

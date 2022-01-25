@@ -7,10 +7,27 @@
 @import "~codemirror/addon/hint/show-hint.css";
 @import './assets/fonts/fonts.scss';
 
+@import './assets/variables.scss';
+
 html {
   width: 100%;
   height: 100%;
   background: #f8f8f8
+}
+
+a {
+color: var(--search_font_color) !important;
+-webkit-transition: color 0.2s;
+transition: color 0.2s;
+outline: initial !important;
+}
+
+a:hover {
+  text-decoration: initial;
+  color: #0067B3 !important;
+}
+.css-1jiueqy .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+  background: var(--mat-background-icon-color) !important;
 }
 
 .mat-tab-group {
@@ -40,7 +57,10 @@ body {
   font-size: .8rem;
   font-weight: 400;
   color: #3a3a3a;
-  background: #f8f8f8
+  background: #f8f8f8;
+}
+.main-background {
+  background: var(--center_background_color) !important;
 }
 
 body.background {
@@ -56,8 +76,7 @@ body.background main .container {
   height: 100%
 }
 
-.btn-link-list {
-  color: #3a3a3a !important;
+.btn-link-list {  
   text-decoration: initial !important;
 }
 
@@ -67,7 +86,7 @@ body.background main .container {
 }
 
 label {
-  color: #55585e;
+  color: var(--label-color);
   display: inline-block;
   max-width: 100%;
   margin-bottom: 5px;
@@ -119,6 +138,7 @@ ul {
   text-transform: inherit;
   color: #424242;
   letter-spacing: 0;
+  border:1px solid var(--leftMenuItem-color) !important;
 }
 
 .nav-item {
@@ -312,6 +332,9 @@ div[data-tree-model] li {
   height: 24px;
   width: 24px;
 }
+.mat-icon {
+  color: var(--mat-icon-color) !important;
+}
 
 .material-icons {
   font-family: 'Material Icons';
@@ -352,7 +375,7 @@ div[data-tree-model] li {
   border: initial;
   background: #fff;
   border-radius: .1rem;
-  box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
   border-radius: .75rem;
 }
 
@@ -534,7 +557,8 @@ div[data-tree-model] li {
 .icon-dxc.icon-primary {
   box-shadow: none !important;
   color: #fff !important;
-  background: none;
+  border: 1px solid var(--icon_border_color) !important;
+  background: none !important;
 }
 
 .icon-dxc-wrapper mat-icon:hover {
@@ -609,7 +633,7 @@ div[data-tree-model] li {
 }
 
 .highlightsection {
-  border-left: .3rem solid #00365a !important;
+  border-left: .3rem solid var(--icon_border_color) !important; 
 }
 
 .active {
@@ -813,10 +837,8 @@ div[data-tree-model] li {
   border-radius: .4rem !important;
 }
 
-
-
 .gsp-search {
-  border: 1px solid rgba(0, 0, 0, .12);
+  border: 1px solid var(--breadcrumb-outline) !important;
   padding: .5% 1% .2%;
   border-radius: .4rem;
 }
@@ -1065,7 +1087,7 @@ input::-webkit-input-placeholder {
 }
 
 .mat-tab-group-scroll {
-  height: calc(100vh - 100px) !important;
+  height: calc(100vh - 0px) !important;
   /* width: 79.6%; */
   /* float: left; */
   transition: width 1s;
@@ -1111,6 +1133,7 @@ input::-webkit-input-placeholder {
 
 .mat-tab-label .mat-tab-label-content {
   font-weight: 700;
+  color: var(--tab-color) !important;
 }
 
 .link--btn-next:before {
@@ -1211,7 +1234,8 @@ input::-webkit-input-placeholder {
 }
 
 th.mat-header-cell {
-  box-shadow: 0px 0px 0px 1px #f1efef;
+  box-shadow: 0px 0px 0px 1px var(--grid-table-head-clr);
+  color: var(--grid-text) !important;
 }
 
 td.mat-cell {
@@ -1228,9 +1252,9 @@ td.mat-cell {
 
 .gridHeaderClr {
   background: rgb(255, 255, 255);
-  background: -moz-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
-  background: -webkit-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
+  background: -moz-linear-gradient(to, var(--grid-head-clr-grad-mix) 0%, var(--grid-head-clr) 50%, var(--grid-head-clr-grad) 100%);
+  background: -webkit-linear-gradient(to, var(--grid-head-clr-grad-mix) 0%, var(--grid-head-clr) 50%, var(--grid-head-clr-grad) 100%);
+  background: linear-gradient(to bottom, var(--grid-head-clr-grad-mix) 0%, var(--grid-head-clr) 50%, var(--grid-head-clr-grad) 100%);
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ffffff', endColorstr='#f6f6f6', GradientType=0);
 }
 
@@ -1255,7 +1279,10 @@ td.mat-cell {
 }
 
 .codrelhdrbg {
-  background: #d9d9d9;
+  background: var(--code-header-bg_color) !important;
+}
+.codrelhdrbg h6 {
+  color: var(--code-header-text_color) !important;
 }
 
 .virtual-hidden-msg {
@@ -1386,7 +1413,106 @@ h5:focus {
   outline: 0 !important;
   box-shadow: none !important;
 }
+@media (max-width:991px) { 
+  .mat-tab-group-scroll {
+    height: calc(100vh - 100px)!important;
+  }
+}
+.light mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame {
+border-color: var(--icon_border_color) !important;
+}
+.css-1jiueqy mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-background svg path {
+  stroke: black !important;
+  stroke-width: 3px;
+}
 .mat-form-field-appearance-fill .mat-select-arrow-wrapper {
+  box-shadow: none !important;
+  }
+  
+ .mat-chip-list-wrapper input.mat-input-element {
+      margin: 9px !important;
+  }
+ .mat-form-field-wrapper {
+    box-shadow: none !important;
+  }
+  .mat-form-field {
+    box-shadow: none !important;
+  }
+  .mat-select-arrow-wrapper {
+    box-shadow: none !important;
+  }
+   .mat-table {
+    background: var(--grid-bg);
+}
+.mat-table tbody tr:nth-child(4n+1) {
+  background-color: var(--grid-bg-odd);
+  }
+td.mat-cell {
+  box-shadow: 0px 0px 0px 1px var(--grid-line);
+}
+.mat-cell, .mat-footer-cell {
+  color: var(--grid-text);
+}
+.mat-header-cell {
+  color: var(--grid-head-text) !important;
+}
+.breadcrumb-item li span {
+  color: var(breadcrumb-color) !important;
+}
+.mat-select-arrow {
+  color: var(--mat-select-arrow-color) !important;
+}
+
+.mat-select-value {
+  color: var(--mat-select-value-color) !important;
+}
+
+.mat-form-field-appearance-standard .mat-form-field-underline{
+  background-color: var(--mat-form-field-appearance-standard-color) !important;
+}
+tr.example-element-row:not(.example-expanded-row):hover {
+  background: var(--grid-table-head-clr-hover) !important;
+}
+.mat-tab-header {
+  border-bottom: 1px solid var(--mat-tab-header-color);
+  }
+  .gridBtnPostion {
+    background-color: transparent !important;
+  }
+  .iconProp {
+color:var(--grid-icon-color) !important;
+  }
+  .css-1ur3frn {
+    background: var(--calendar-bg-color) !important;
+}
+
+.mat-calendar-body-cell-content {
+  color: var(--calendar-body-cell-color) !important;
+}
+
+.mat-calendar-table-header {
+  color: var(--calendar-body-cell-color) !important;
+}
+
+.mat-calendar-arrow {
+  border-top-color: var(--calendar-body-cell-color) !important;
+}
+
+.mat-calendar-next-button::after {
+  color: var(--calendar-body-cell-color) !important;
+}
+
+.mat-calendar-previous-button::after {
+  color: var(--calendar-body-cell-color) !important;
+}
+
+.css-1ur3frn .mat-calendar-period-button {
+  color: var(--calendar-body-cell-color) !important;
+}
+
+.mat-calendar-body-label {
+  color: var(--calendar-body-cell-color) !important;
+}.mat-form-field-appearance-fill .mat-select-arrow-wrapper {
   box-shadow: none !important;
   padding-top: 1rem !important;
   }
@@ -1403,15 +1529,18 @@ h5:focus {
   .mat-select-arrow-wrapper {
     box-shadow: none !important;
   }
-.mat-table tbody tr:nth-child(4n+1) {
-  background-color: #f3f3f3;
-  }
-.mat-select {
-  box-shadow: none !important;
+.mat-input-element {
+color: var(--mat-input-element-color) !important;
+}
+.mat-form-field-appearance-fill .mat-form-field-infix {
+color: var(--mat-arrow-element-color) !important;
 }
 .lookup-mode-container {
   border-bottom-right-radius: 0px !important;
   border-top-right-radius: 0px !important;
+::placeholder {
+color: var(--placeholder-color);
+}
 }
 
 .example-chip-list .mat-form-field-flex, .example-chip-list .mat-form-field-infix {
@@ -1447,4 +1576,34 @@ bottom: 0rem !important;
 }
 dxc-input-text .disabled .mat-form-field-underline {
   bottom: 1.34375em !important;
+}
+.mat-form-field-appearance-fill .mat-form-field-underline::before {
+  background-color: rgb(255 0 0 / 42%);
+}
+.mat-form-field-appearance-fill .mat-form-field-underline::before {
+  background-color: var(--mat-form-field-appearance-standard-color);
+}
+.card {
+  background: var(--background_color) !important;
+}
+.mat-chip-list-wrapper {
+  background: var(--mat-chip-list-wrapper-color) !important;
+}
+.mat-select {
+  box-shadow: none !important;
+}
+
+/* paymentparameter.component.scss */
+
+	
+.icon-dxc-border {
+  border:1px solid var(--icon_border_color);
+}	  
+
+h5 {
+  color: var(--heading-color);
+}
+
+.leftMenuItem {
+  border: 1px solid var(--leftMenuItem-border-color) !important;
 }

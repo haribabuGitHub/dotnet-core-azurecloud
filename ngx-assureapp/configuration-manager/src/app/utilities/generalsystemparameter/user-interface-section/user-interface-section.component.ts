@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { ThemeService, LocalStorageService, ConfigurationsetupService, IThemeInfo } from '@dxc-technology/halstack-angular';
 import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
 @Component({
   selector: 'app-user-interface-section',
@@ -13,15 +13,8 @@ export class UserInterfaceSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
 
-  themeMode = this.localStorageService.get('theme') as string == 'dark';
-  selectedColor = this.localStorageService.get('themeColor') as string;
+  themeInfo: IThemeInfo = null;
   colorShades = [0.20];
-  themeColors: Array<any> = [
-    {
-      'color': '#a970e8',
-      'active': true
-    }
-  ];
 
   constructor(@Inject("ThemeService") private themeService: ThemeService,
     private localStorageService: LocalStorageService,
@@ -29,24 +22,38 @@ export class UserInterfaceSectionComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.themeColors = this.config && this.config.configservice && this.config.configservice.ThemeColors ? Object.assign([], this.themeColors, this.config.configservice.ThemeColors) : this.themeColors;
-    let activeThemeColor = this.parentFormGroup.get('themeColor').value;
-    this.themeMode = this.parentFormGroup.get('useThemeDarkMode').value;
-    this.themeColors.forEach((colors) => { colors.active = (colors.color == activeThemeColor)})
+    if(this.config?.configservice?.ThemeInfo != null) {
+      this.themeInfo = JSON.parse(JSON.stringify(this.config?.configservice?.ThemeInfo.getValue()));
+      let activeThemeColor = this.parentFormGroup.get('themeColor').value;
+      let activeBackground = this.parentFormGroup.get('backgroundId').value;
+      let isDarkMode = this.parentFormGroup.get('isDarkMode').value;
+      let isTransparent = this.parentFormGroup.get('isTransparent').value;
+
+      this.themeInfo.isDarkMode = isDarkMode;
+      this.themeInfo.isTransparent = isTransparent;
+      this.themeInfo.themeColors.forEach((colors) => { colors.active = (JSON.stringify(colors.color) == JSON.stringify(activeThemeColor)) });
+      this.themeInfo.backgrounds.forEach((background) => { background.active = (background.id == activeBackground) });
+
+    }
   }
 
-  changeThemeColor = ($event) => {
-    this.themeColors.forEach(colors => { $event.color == colors.color ? colors.active = true : colors.active = false });
-    this.updateThemeProperty($event);
-  }
+  // changeThemeColor = ($event) => {
+  //   this.themeColors.forEach(colors => { $event.color == colors.color ? colors.active = true : colors.active = false });
+  //   this.updateThemeProperty($event);
+  // }
 
   themeModeChange($event) {
-    this.updateThemeProperty($event);
+    this.updateThemeProperty($event.themeInfo);
   }
 
   private updateThemeProperty($event) {
-    this.parentFormGroup.get('useThemeDarkMode').setValue($event.isDarkMode);
-    this.parentFormGroup.get('themeColor').setValue($event.color);
+    this.parentFormGroup.get('isDarkMode').setValue($event.isDarkMode);
+    this.parentFormGroup.get('isTransparent').setValue($event.isTransparent);
+    let selectedColorIndex = $event.themeColors.findIndex(color => color.active == true);
+    let selectedBackgroundIndex = $event.backgrounds.findIndex(color => color.active == true);
+
+    this.parentFormGroup.get('themeColor').setValue($event.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color);
+    this.parentFormGroup.get('backgroundId').setValue($event.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id);
     this.parentFormGroup.markAsDirty();
   }
 }

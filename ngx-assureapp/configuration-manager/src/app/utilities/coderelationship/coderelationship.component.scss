@@ -25,6 +25,8 @@
   height: 300px;
   padding: 0;
   border-color: #d7d7d7;
+  background: var(--menupanel-left-background_color);
+  color: var(--text-muted-color) !important;
 }
 .coderel-avilitm:focus {
   outline: none;
@@ -54,8 +56,8 @@
 }
 .btn-outline-secondary:hover {
   color: #000 !important;
-  background-color: #ffffff !important;
-  border-color: #6c757d !important;
+  background-color: var(--menupanel-left-background_color);
+  border-color: #d7d7d7 !important;
 }
 .sub-header-bg {
   background: var(--code-header-text_color) !important;

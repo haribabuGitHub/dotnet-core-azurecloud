@@ -1,7 +1,7 @@
 <div class="menu-arrow-up"></div>
 <div id="rmagnav" #dialogstart tabindex="0" class="h-100" (keydown)="startKeyPress($event)"
   [attr.aria-label]="config.configservice.Resources.menu?.description" role="dialog">
-  <mat-sidenav-container class="row m-0 h-100 menupanel">
+  <mat-sidenav-container class="row m-0 h-100 inner-menu-panel">
     <mat-sidenav #sidenav [mode]="mode" class="menu-sidenav xs-height" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
       <div class="p-0 h-100 left-pane-bg">
         <div class="menuFav w-100 mh-90 d-inline-block">

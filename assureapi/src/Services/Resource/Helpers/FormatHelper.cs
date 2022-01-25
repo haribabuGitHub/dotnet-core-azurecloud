@@ -12,6 +12,7 @@ namespace Claims.ResourceAPI.Helpers
     using Claims.Security;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// ResourceProvider class.
@@ -89,7 +90,7 @@ namespace Claims.ResourceAPI.Helpers
                 settings.Userlocal = userlocal;
             }
 
-            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT PARM_NAME, STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME IN ('TYPEAHEAD_OTHERS', 'TYPEAHEAD_ENTITY', 'THEME_COLOR', 'USE_THEME_DARK_MODE' ) "))
+            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT PARM_NAME, STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME IN ('TYPEAHEAD_OTHERS', 'TYPEAHEAD_ENTITY', 'THEME_COLOR', 'USE_THEME_DARK_MODE', 'USE_TRANSPARENT_MODE', 'TRANSPARENT_MODE_ID' ) "))
             {
                 while (objReader.Read())
                 {
@@ -102,16 +103,41 @@ namespace Claims.ResourceAPI.Helpers
                             settings.TypeaheadEntity = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
                             break;
                         case "theme_color":
-                            settings.ThemeColor = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
+                            settings.ThemeColor = this.GetThemeColor(Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]));
                             break;
                         case "use_theme_dark_mode":
-                            settings.UseThemeDarkMode = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
+                            settings.IsDarkMode = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
+                            break;
+                        case "use_transparent_mode":
+                            settings.IsTransparent = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
+                            break;
+                        case "transparent_mode_id":
+                            settings.BackgroundId = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
                             break;
                     }
                 }
             }
 
             return settings;
+        }
+
+        /// <summary>
+        /// Get Theme Color.
+        /// </summary>
+        /// <param name="themeColor">Theme Color.</param>
+        private ThemeColor GetThemeColor(string themeColor)
+        {
+            ThemeColor theme = null;
+            try
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>(themeColor);
+            }
+            catch (Exception)
+            {
+                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '' }");
+            }
+
+            return theme;
         }
     }
 }

@@ -1,10 +1,10 @@
 <modal-form [formName]="claimsForm" novalidate>
-  <div class="content_wrapper" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
     <div class="header">
-      <div class="iconPostionLft" id="header1" role="heading" tabindex="0">
+      <div class="pl-2 d-inline-block" id="header1" role="heading" tabindex="0">
         <h5>{{lblheader}}</h5>
       </div>
-      <div class="iconPostionRght">
+      <div class="text-right pr-5 float-right">
         <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="savecoderelationdata()"
           (searchClick)="searchClick($event)">
         </dxc-claims-toolbar>
@@ -16,7 +16,7 @@
           id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
           <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab" style="transform: none;">
             <div _ngcontent-ckb-c6="" class="card-body card-body-display card-body-main-content ng-star-inserted">
-              <div class="col-md-3 col-sm-12 col-xs-12 mb-4">
+              <div class="col-md-2 col-sm-12 col-xs-12 mb-4">
                 <div class="card h-100 dd-cr-wdh">
 
                   <dxc-claims-label [text]="lbl_RelationshipType" tabindex="0" id="lbl_RelationshipType">
@@ -38,7 +38,7 @@
                   </dxc-claims-dropdown>
                 </div>
               </div>
-              <div class="col-md-9 col-xl-9 mb-4">
+              <div class="col-md-10 col-xl-10 mb-4">
                 <div class="card card-content-align">
                   <div class="card-body">
                     <dxc-claims-sub-heading [heading]="mappingTo" [relation]='selectedClaimType'

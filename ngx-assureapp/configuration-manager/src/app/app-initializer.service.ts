@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ConfigurationsetupService, RequiredFormat, LocalStorageService } from '@dxc-technology/halstack-angular';
+import { ConfigurationsetupService, RequiredFormat, LocalStorageService, IThemeInfo } from '@dxc-technology/halstack-angular';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -40,8 +41,12 @@ export class AppInitializer {
         HELPLINK: result[0].RMAHELPLINK,
         REQUIRED: RequiredFormat.STAR,
         ButtonIcon: result[1],
-        ThemeColors: result[0].ThemeColors,
-        ThemeMode: result[0].ThemeMode,
+        ThemeInfo: new BehaviorSubject<IThemeInfo>({
+          "isDarkMode": result[0].IsDarkMode,
+          "isTransparent": result[0].IsTransparent,
+          "themeColors": result[0].ThemeColors,
+          "backgrounds": result[0].ThemeBackgrounds,
+        }),
         Settings: {},
         Resources: {}
       });
@@ -63,6 +68,33 @@ export class AppInitializer {
         ButtonIcon: { "save": "save", "SAVE": "save", "undo": "undo",
         "UNDO": "undo",   "create": "add",
         "CREATE": "add" },
+        ThemeInfo: new BehaviorSubject<IThemeInfo>({
+          "isDarkMode": false,
+          "isTransparent": false,
+          "themeColors": [
+            {
+              "color": { "primary": "#a970e8", "effect": "#e6cfff" },
+              "active": false
+            },
+            {
+              "color": { "primary": "#008ecc", "effect": "#b2dff3" },
+              "active": false
+            }
+          ],
+          "backgrounds": [
+            {
+              "id": "none-1",
+              "active": false,
+              "title": "None One",
+              "background": "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='100% 100% 100% 100%'><defs><linearGradient id='svgBg' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' style='stop-color:var(--glassmorphism-gradient-1);stop-opacity:1' /><stop offset='100%' style='stop-color:var(--glassmorphism-gradient-2); stop-opacity:1' /></linearGradient></defs> <rect fill='url(&quot;#svgBg&quot;)' width='100%' height='100%'/></svg>"
+            },
+            {
+              "id": "none-2",
+              "active": false,
+              "title": "None Two",
+              "background": "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='100% 100% 100% 100%'><defs><linearGradient id='svgBg' x1='0%' y1='0%' x2='0%' y2='100%'><stop offset='0%' style='stop-color:var(--glassmorphism-gradient-1);stop-opacity:1' /><stop offset='100%' style='stop-color:var(--glassmorphism-gradient-2); stop-opacity:1' /></linearGradient></defs> <rect fill='url(&quot;#svgBg&quot;)' width='100%' height='100%'/></svg>"
+            }]
+        }),
         Settings: {},
         Resources: {},
       });

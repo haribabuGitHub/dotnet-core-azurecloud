@@ -96,7 +96,11 @@ export const darkTheme = {
     baseColor: "#30da1b",
     textColor: "#d7da1b",
   },
-  customs: {    
+  customs: { 
+    '--fr-modal-bg': '#292929',
+    '--localization-submenu-icon': '#a970e8',
+    '--textarea-disabledFontColor': '#484848',
+    '--select-disabledColor': '#484848',   
     '--accordion-arrowColor': '#008ecc',
     '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#292929',
@@ -138,7 +142,7 @@ export const darkTheme = {
     '--chip-border-color': '#008ecc',
     '--chip-icon-color': '#008ecc',
     '--froala-toolbar-svg-color': '#ffffff',
-    '--froala-toolbar-border-color': '#b1b1b1',
+    '--froala-toolbar-border-color': '#ffffff',
     '--froala-toolbar-bg-color': '#1f1f1f',
     '--tab-underline-color': '#008ecc',
     '--text-hover-color': '#008ecc',
@@ -211,7 +215,17 @@ export const darkTheme = {
     '--button-secondaryHoverBackgroundColor': 'transparent',
     '--button-secondaryActiveBackgroundColor': 'transparent',
     '--mobileSearch-bg-color': '#5d5b5b',
-    '--gray-icon': '#838383'
+    '--gray-icon': '#838383',
+    '--selected-icon-color': '#ffffff',
+    '--glassmorphism-gradient-1': '#100905',
+    '--glassmorphism-gradient-2': '#220f01',
+    '--theme-setting-background_color': '#fbe3d15c',
+    '--app-box-shadow-1': '#00000003',
+    '--app-box-shadow-2': '#020202d4',
+    '--dialog-overlayColor': '#1c1b1b99',
+    '--text-shadow': '#333',
+    '--editor-mirror-bg': '#252526',
+    '--modal-bg': '#000000ad'
   }
 };
 
@@ -314,6 +328,10 @@ export const lightTheme = {
     textColor: "#d7da1b",
   },
   customs: {  
+    '--fr-modal-bg': '#ebebeb',
+    '--localization-submenu-icon': '#a970e8',
+    '--textarea-disabledFontColor': '#d9d9d9',
+    '--select-disabledColor': '#a2a2a2',
     '--accordion-arrowColor': '#008ecc',
     '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#f3f1f1',
@@ -356,7 +374,7 @@ export const lightTheme = {
     '--chip-icon-color': '#008ecc',
     '--froala-toolbar-svg-color': '#333333',
     '--froala-toolbar-bg-color': '#ffffff',
-    '--froala-toolbar-border-color': '#cccccc',
+    '--froala-toolbar-border-color': '#6c757d',
     '--tab-underline-color': '#008ecc',
     '--heading-text-color': '#000000',
     '--search-boder-color': '#ffffff',
@@ -427,7 +445,16 @@ export const lightTheme = {
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
     '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--gray-icon': '#cccccc',
+    '--selected-icon-color': '#000000',
+    '--glassmorphism-gradient-1': '#ffffff',
+    '--glassmorphism-gradient-2': '#ffdbd1',
     '--mobileSearch-bg-color': '#e2dfdf',
-    '--gray-icon': '#cccccc'
+    '--app-box-shadow-1': '#00000003',
+    '--app-box-shadow-2': '#7474748f',
+    '--dialog-overlayColor': '#00000063',
+    '--text-shadow': '#bfbfbf',
+    '--editor-mirror-bg': '#ffffff',
+    '--modal-bg': '#ffffffd6'
   }
 };

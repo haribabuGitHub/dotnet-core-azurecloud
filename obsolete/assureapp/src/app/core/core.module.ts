@@ -1,4 +1,5 @@
 import { LandingPageComponent } from './components/landing-page/landing-page.component';
+//import {ThemesModule} from './themes/themes.module'
 import { MenuconfigurationModule } from './../menuconfiguration/menuconfiguration.module';
 import { IframerComponent } from './components/iframer/iframer.component';
 import { ErrorComponent } from './components/error/error.component';
@@ -10,10 +11,11 @@ import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import {
-  MatToolbarModule, MatSlideToggleModule, MatIconModule,
+  MatToolbarModule, MatIconModule,
   MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule,
   MatTooltipModule
 } from '@angular/material';
+//MatSlideToggleModule
 import {
   GridModule, LookupModule, AssurespinnerModule,
   ConfirmationDialogModule,
@@ -28,6 +30,7 @@ import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
 import { RouteNavigationService } from '../services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
+import {ThemeselectModule} from './../themeselect/themeselect.module';
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
@@ -35,6 +38,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     // MenuComponent
   ],
   imports: [
+    //ThemesModule,    
     CommonModule,
     MatDialogModule,
     MatMenuModule,
@@ -45,13 +49,14 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     MatTooltipModule,
     MatButtonModule,
     MatCardModule,
-    MatSlideToggleModule,
+    //MatSlideToggleModule,
     AppRoutingModule,
     AssurespinnerModule,
     MenuconfigurationModule,
     GridModule.forRoot(), LookupModule.forRoot(),
     ConfirmationDialogModule, SizeDetectorModule,
-    ButtonModule
+    ButtonModule,
+    ThemeselectModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],
   exports: [MainComponent]

@@ -98,7 +98,7 @@
 <ng-template #scriptTemplate let-scriptId="scriptId" let-scriptSection="scriptSection">
   <a [attr.name]="scriptSection.name"></a>
   <div [attr.id]="'scroll_'+scriptSection.name" class="pb-2">
-    <div class="row">
+    <div class="row align-items-center justify-content-center">
       <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
         <mat-card class="col-md-3 mx-0 my-2" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
           <mat-card-header class="script-card">

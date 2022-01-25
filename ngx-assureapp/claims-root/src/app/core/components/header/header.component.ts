@@ -2,11 +2,9 @@ import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy, Inject, Input, HostListener, ViewChild, ElementRef } from '@angular/core';
-import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
+import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService, ThemeService, IThemeInfo } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { CoreEvent } from '../../enums/core-event.enum';
-import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
-
 declare let $: any;
 
 @Component({
@@ -29,14 +27,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   arialLabelView = '';
   arialLabelVer = '';
 
-  @Input('themeMode') themeMode: boolean = this._localStorageService.get('theme') as string == 'dark';
-  colorShades = [0.20];
-  themeColors: Array<any> = [
-    {
-      'color': '#a970e8',
-      'active': true
-    }
-  ];
+  themeInfo: IThemeInfo = null;
+
+  colorShades = [0, 0.20, 0.30, 0.60, 0.80];
 
   @ViewChild('skipElm', { read: ElementRef, static: false }) skipElm: ElementRef;
 
@@ -51,12 +44,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(private helper: HeaderService, private router: Router,
     private DxcConfirmationDialogService: DxcConfirmationDialogService,
     public config: ConfigurationsetupService,
-    private _localStorageService: LocalStorageService,
+    private localStorageService: LocalStorageService,
     private messageService: MessageService,
     private sharedServiceEvent: SharedService,
     @Inject("ThemeService") private themeService: ThemeService) {
-    this.currentView = this._localStorageService.get('currentView');
-    this.currentDSN = this._localStorageService.get('currentDSN');
+    this.currentView = this.localStorageService.get('currentView');
+    this.currentDSN = this.localStorageService.get('currentDSN');
 
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
@@ -69,10 +62,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     } else {
       this.arialLabelDSN = this.config.configservice.Resources.currentDsnName?.description + '  ' + this.currentDSN;
     }
+
+    this.config.configservice.ThemeInfo.subscribe(themeInfo => {
+      this.themeInfo = themeInfo;
+    });
   }
 
   ngOnInit() {
-    let locatStore = this._localStorageService;
+    let locatStore = this.localStorageService;
     window.onbeforeunload = (event) => {
       event.preventDefault();
       event.returnValue = '';
@@ -88,7 +85,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
       }
     };
-    this.useLoginName = this._localStorageService.get('setfullName');
+    this.useLoginName = this.localStorageService.get('setfullName');
 
     this.helper.getUserLogo().subscribe((response) => {
       if (response != null) {
@@ -97,7 +94,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.showDefaultImage = true;
       }
     });
-    this.bindThemeColor();
   }
 
   openClose = () => {
@@ -120,8 +116,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.DxcConfirmationDialogService.confirm(options);
     this.DxcConfirmationDialogService.confirmed().subscribe(confirmed => {
       if (confirmed && this.checkWindPopDirty()) {
-        let ssoLoggedOut = this._localStorageService.get("isSsOEnabled");
-        let cognitoLoggedOut = this._localStorageService.get("isCognitoAuthentication");
+        let ssoLoggedOut = this.localStorageService.get("isSsOEnabled");
+        let cognitoLoggedOut = this.localStorageService.get("isCognitoAuthentication");
         if (ssoLoggedOut === 'true') {
           this.helper.ssologout().subscribe((data) => {//rupal:sso work starts
             if (data !== undefined) {
@@ -132,11 +128,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
                 window.localStorage.set('ssologgedout', 'false');
               }
             }
-            if (this._localStorageService.get('rma.csc.comssologgedout') === "true") {
-              this._localStorageService.set('isAuthenticated', 'false');
+            if (this.localStorageService.get('rma.csc.comssologgedout') === "true") {
+              this.localStorageService.set('isAuthenticated', 'false');
               if (data != undefined && data.redirect != undefined) {
-                this._localStorageService.set("ssologgedout", "true");
-                this._localStorageService.set("ssologouturl", data.redirect);
+                this.localStorageService.set("ssologgedout", "true");
+                this.localStorageService.set("ssologouturl", data.redirect);
                 this.closeAllTab(this.appName);
               }
               else {
@@ -145,7 +141,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
               }
             }
             else {
-              if (this._localStorageService.get("ssologouterror") === "true") {
+              if (this.localStorageService.get("ssologouterror") === "true") {
                 alert(this.config.configservice.Resources.singlelogoutError?.description);
               }
               this.helper.logout();
@@ -154,8 +150,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
           }, function (error) {
             if (error.ssoLogOutError != undefined && error.ssoLogOutError == true) {
               alert(this.config.configservice.Resources.singlelogoutError?.description);
-              this._localStorageService.set("ssologouterror", "true");
-              this._localStorageService.set("ssologgedout", "false");
+              this.localStorageService.set("ssologouterror", "true");
+              this.localStorageService.set("ssologgedout", "false");
             }
             this.helper.logout();
             this.closeAllTab(this.appName);
@@ -175,7 +171,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   checkWindPopDirty = (msg?, screenNameIdentity?, appPrefix?) => {
     try {
-      let docwindowspopupList = this._localStorageService.get('' + appPrefix + '.windowspopup');
+      let docwindowspopupList = this.localStorageService.get('' + appPrefix + '.windowspopup');
       if (docwindowspopupList) {
         let docwindowspopupList;
         docwindowspopupList = docwindowspopupList.split(',').map((item) => {
@@ -231,22 +227,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (isDbChange)
       isExecuted = true;
     window.localStorage.removeItem('logoutfromui');
-    let ssoEnabled = this._localStorageService.get('isSsOEnabled') as boolean;
-    let ssologgedout = this._localStorageService.get('ssologgedout') as boolean;
-    let isIncidentLoggedOutV = this._localStorageService.get('isincident') as boolean;
-    let cognitoLoggedOut = this._localStorageService.get('isCognitoAuthentication') as boolean;
-    let isFromCognito = this._localStorageService.get('isFromCognito') as boolean;
-    let cbaseurl = this._localStorageService.get('CognitoURL') as string;
+    let ssoEnabled = this.localStorageService.get('isSsOEnabled') as boolean;
+    let ssologgedout = this.localStorageService.get('ssologgedout') as boolean;
+    let isIncidentLoggedOutV = this.localStorageService.get('isincident') as boolean;
+    let cognitoLoggedOut = this.localStorageService.get('isCognitoAuthentication') as boolean;
+    let isFromCognito = this.localStorageService.get('isFromCognito') as boolean;
+    let cbaseurl = this.localStorageService.get('CognitoURL') as string;
     let cognitoLoggedOuturl = '';
     if (cognitoLoggedOut && cbaseurl != null) {
       cognitoLoggedOuturl = cbaseurl.substring(0, cbaseurl.indexOf('/login') + 1)
-        + 'logout?client_id=' + this._localStorageService.get('cognito-UserPoolClientId') +
-        '&logout_uri=' + this._localStorageService.get('cognito-CallbackURL');
+        + 'logout?client_id=' + this.localStorageService.get('cognito-UserPoolClientId') +
+        '&logout_uri=' + this.localStorageService.get('cognito-CallbackURL');
     }
 
-    // let cognitoLoggedOuturl = this._localStorageService.get('CognitoURL') as string;
-    let isLogoutOnCognito = this._localStorageService.get('isLogoutOnCognito') as boolean;
-    let parentWindow = this._localStorageService.get('parentwindow') as string;
+    // let cognitoLoggedOuturl = this.localStorageService.get('CognitoURL') as string;
+    let isLogoutOnCognito = this.localStorageService.get('isLogoutOnCognito') as boolean;
+    let parentWindow = this.localStorageService.get('parentwindow') as string;
     let isIncidentLoggedOut = false;
     if (isIncidentLoggedOutV) {
       isIncidentLoggedOut = true;
@@ -254,29 +250,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
       isIncidentLoggedOut = false;
     }
     let cl = null;
-    if (this._localStorageService.get('clientId') === '0' ||
-      this._localStorageService.get('clientId') === 'null' ||
-      this._localStorageService.get('clientId') === null) {
+    if (this.localStorageService.get('clientId') === '0' ||
+      this.localStorageService.get('clientId') === 'null' ||
+      this.localStorageService.get('clientId') === null) {
       cl = '0';
     } else {
-      cl = this._localStorageService.get('clientId');
+      cl = this.localStorageService.get('clientId');
     }
-    let claimWindowCountV = this._localStorageService.get('claimWindowCount') as number;
+    let claimWindowCountV = this.localStorageService.get('claimWindowCount') as number;
 
-    let wndclaims = this._localStorageService.get('wndclaims');
-    let wndutiv2 = this._localStorageService.get('wndutiv2');
-    let wndmaint = this._localStorageService.get('wndmaint');
-    let wnddash = this._localStorageService.get('wnddash');
-    let wndsetting = this._localStorageService.get('wndsetting');
-    let wnduti = this._localStorageService.get('wnduti');
-    let wndsec = this._localStorageService.get('wndsec');
-    let ssologouturl = this._localStorageService.get('ssologouturl') as string;
+    let wndclaims = this.localStorageService.get('wndclaims');
+    let wndutiv2 = this.localStorageService.get('wndutiv2');
+    let wndmaint = this.localStorageService.get('wndmaint');
+    let wnddash = this.localStorageService.get('wnddash');
+    let wndsetting = this.localStorageService.get('wndsetting');
+    let wnduti = this.localStorageService.get('wnduti');
+    let wndsec = this.localStorageService.get('wndsec');
+    let ssologouturl = this.localStorageService.get('ssologouturl') as string;
     // tslint:disable-next-line: radix
     let claimWindowCount = (claimWindowCountV);
     for (let i = 1; i <= claimWindowCount; i++) {
-      let dashBoardClaimWindow = this._localStorageService.get('dashBoardClaimWindow' + i);
+      let dashBoardClaimWindow = this.localStorageService.get('dashBoardClaimWindow' + i);
       if (dashBoardClaimWindow !== null && dashBoardClaimWindow !== '') {
-        let dashBoardClaimWindow = window.open('', this._localStorageService.get('dashBoardClaimWindow' + i));
+        let dashBoardClaimWindow = window.open('', this.localStorageService.get('dashBoardClaimWindow' + i));
         dashBoardClaimWindow.onbeforeunload = null;
         dashBoardClaimWindow.close();
       }
@@ -452,19 +448,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
     };
     let userDSNs = '';
     let userViews = '';
-    let colorTheme = this._localStorageService.get('Theme');
-    let sidebar = this._localStorageService.get('RightSidebar');
-    let themeSkin = this._localStorageService.get('Skin');
-    let isCustomLogin = this._localStorageService.get('isCustomLogin') as boolean;
-    let docwindowspopupList = this._localStorageService.get('document.windowspopup');
-    let maintwindowspopupList = this._localStorageService.get('maintenance.windowspopup');
-    let themeMode = this._localStorageService.get('theme');
-    let themeColor = this._localStorageService.get('themecolor');
+    let colorTheme = this.localStorageService.get('Theme');
+    let sidebar = this.localStorageService.get('RightSidebar');
+    let themeSkin = this.localStorageService.get('Skin');
+    let isCustomLogin = this.localStorageService.get('isCustomLogin') as boolean;
+    let docwindowspopupList = this.localStorageService.get('document.windowspopup');
+    let maintwindowspopupList = this.localStorageService.get('maintenance.windowspopup');
+    let themeMode = this.localStorageService.get('theme');
+    let themeColor = this.localStorageService.get('themecolor');
     window.localStorage.clear();
-    this._localStorageService.set('theme', themeMode);
-    this._localStorageService.set('themecolor', themeColor);
-    this._localStorageService.set('RightSidebar', sidebar);
-    this._localStorageService.set('isCustomLogin', isCustomLogin);
+    this.localStorageService.set('theme', themeMode);
+    this.localStorageService.set('themecolor', themeColor);
+    this.localStorageService.set('RightSidebar', sidebar);
+    this.localStorageService.set('isCustomLogin', isCustomLogin);
     if (docwindowspopupList) {
       this.closeWindowPopup(docwindowspopupList);
     }
@@ -493,26 +489,26 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.helper.ssologout().subscribe((data) => {
       if (data !== undefined) {
         if (data.ssoLogOutError == false && data.ssologgedout == true)
-          this._localStorageService.set('ssologgedout', 'true');
+          this.localStorageService.set('ssologgedout', 'true');
         else if (data.ssoLogOutError == true && data.ssologgedout == true) {
           //single logout is enabled but error occured while performing single logout at IDP
-          this._localStorageService.set('ssologouterror', 'true');
-          this._localStorageService.set('ssologgedout', 'false');
+          this.localStorageService.set('ssologouterror', 'true');
+          this.localStorageService.set('ssologgedout', 'false');
         }
       }
-      if (this._localStorageService.get('ssologgedout') &&
-        this._localStorageService.get('ssologgedout') === true) {
-        this._localStorageService.set('isSsoAuthenticated', 'false');
+      if (this.localStorageService.get('ssologgedout') &&
+        this.localStorageService.get('ssologgedout') === true) {
+        this.localStorageService.set('isSsoAuthenticated', 'false');
         if (data != undefined && data.redirect != undefined) {
-          this._localStorageService.set('ssologgedout', 'true');
-          this._localStorageService.set('ssologouturl', data.redirect);
+          this.localStorageService.set('ssologgedout', 'true');
+          this.localStorageService.set('ssologouturl', data.redirect);
           this.closeAllTab(appName);
         } else {
           this.logout();
           this.closeAllTab(appName);
         }
       } else {
-        if (this._localStorageService.get('ssologouterror') === true) {
+        if (this.localStorageService.get('ssologouterror') === true) {
           alert(this.config.configservice.Resources.singlelogoutError?.description);
         }
         this.logout();
@@ -521,8 +517,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }, function (error) {
       if (error.ssoLogOutError != undefined && error.ssoLogOutError == true) {
         alert(this.config.configservice.Resources.singlelogoutError?.description);
-        this._localStorageService.set('ssologouterror', 'true');
-        this._localStorageService.set('ssologgedout', 'false');
+        this.localStorageService.set('ssologouterror', 'true');
+        this.localStorageService.set('ssologgedout', 'false');
       }
       this.logout();
       this.closeAllTab(appName);
@@ -560,8 +556,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   openTheme = () => {
     if (this.isMenuOpen)
       this.isMenuOpen = !this.isMenuOpen;
-    if (this._localStorageService.get('theme'))
-      this.themeMode = this._localStorageService.get('theme') as string == 'dark';
     this.isThemeOpen = !this.isThemeOpen;
   }
 
@@ -586,82 +580,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMenuOpen = false;
   }
 
-  bindThemeColor() {
-    this.themeColors = this.config && this.config.configservice && this.config.configservice.ThemeColors ? Object.assign([], this.themeColors, this.config.configservice.ThemeColors) : this.themeColors;
-    this.themeMode = (this.config && this.config.configservice && this.config.configservice.ThemeMode != null && this.config.configservice.ThemeMode.toLowerCase() == 'dark') ? true : false;
-    let selectedThemeColor = this._localStorageService.get('themecolor') as string;
-
-    if (selectedThemeColor && selectedThemeColor != '') {
-      this.themeColors.map((color) => {
-        if (color.color == selectedThemeColor) {
-          color.active = true;
-        } else {
-          color.active = false;
-        }
-      });
-    }
-
-    let existingThemeMode = this._localStorageService.get('theme') as string;
-    if (existingThemeMode != null && existingThemeMode != '' && (existingThemeMode.toLowerCase() == 'dark' || existingThemeMode.toLowerCase() == 'light')) {
-      this.themeMode = existingThemeMode == 'dark';
-    }
-  }
-
   themeOpenChanged($event) {
     this.isThemeOpen = $event;
   }
 
-  changeThemeColor = ($event) => {
-    this.themeColors.forEach(colors => { $event.color == colors.color ? colors.active = true : colors.active = false });
-    this._localStorageService.set('themecolor', $event.color);
-    this.updatePropertyColor($event);
-  }
-
   themeModeChange($event) {
-    if ($event && $event.isDarkMode == true) {
-      this.themeService.registerTheme(darkTheme);
-    }
-    else {
-      this.themeService.registerTheme(lightTheme);
-    }
-    this.updatePropertyColor($event);
-    this._localStorageService.set('theme', ($event && $event.isDarkMode == true) ? 'dark' : 'light');
-  }
-
-  private updatePropertyColor($event) {
-    let themesProperties = $event.isDarkMode == true ? darkTheme : lightTheme;
-    themesProperties.customs['--group-heading'] = $event.color;
-    themesProperties.customs['--icon_color'] = $event.color;
-    themesProperties.customs['--leftMenuItem-link-color'] = $event.color;
-    themesProperties.customs['--icon_border_color'] = $event.shades[0];
-    themesProperties.customs['--mat-icon-color'] = $event.color;
-    themesProperties.customs['--icon_color'] = $event.color;
-    themesProperties.customs['--logout-brn-color'] = $event.color;
-    themesProperties.customs['--landing-heading-color'] = $event.color;
-    themesProperties.customs['--text-hover-color'] = $event.color;
-    themesProperties.customs['--logout-brn-color'] = $event.color;
-    themesProperties.customs['--tab-underline-color'] = $event.color;
-    themesProperties.customs['--high-light-text-color'] = $event.color;
-    themesProperties.customs['--breadcrumb-border-color'] = $event.color;
-    themesProperties.customs['--grid-icon-color'] = $event.color;
-    themesProperties.customs['--chip-border-color'] = $event.color;
-    themesProperties.customs['--chip-icon-color'] = $event.color;
-    themesProperties.customs['--source-icon'] = $event.color;
-    themesProperties.customs['--date-pickerActualDate'] = $event.color;
-    themesProperties.customs['--date-text-color'] = $event.color;
-    themesProperties.customs['--button-secondaryOutlinedColor'] = $event.color;
-    themesProperties.customs['--ag-checkbox-unchecked-color'] = $event.color;
-    themesProperties.customs['--ag-header-background-color'] = $event.color;
-    themesProperties.customs['--ag-balham-active-color'] = $event.color;
-    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = $event.color;
-    themesProperties.customs['--search-here-on-click'] = $event.color;
-    themesProperties.customs['--accordion-focusOutline'] = $event.color;
-    themesProperties.customs['--accordion-arrowColor'] = $event.color;
-    themesProperties.checkbox.baseColor = $event.color;
-    themesProperties.switch.checkedBaseColor = $event.color;
-    themesProperties.select.baseColor = $event.color;
-    themesProperties.spinner.accentColor = $event.color;
-    this.themeService.registerTheme(themesProperties);
+    this.config.configservice.ThemeInfo.next($event.themeInfo);
+    this.sharedServiceEvent.updatePropertyColor($event.themeInfo, this.themeService);
+    this.sharedServiceEvent.updateLocalStorage($event.themeInfo, this.localStorageService);
   }
 }
 
@@ -670,3 +596,5 @@ function closeWindowByName(winName) {
   existingWindow.onbeforeunload = null;
   existingWindow.close();
 }
+
+

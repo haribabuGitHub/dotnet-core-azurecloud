@@ -38,7 +38,7 @@ namespace Claims.ResourceAPI.Models.Formats
         /// <value>
         /// The ThemeColor.
         /// </value>
-        public string ThemeColor { get; set; }
+        public ThemeColor ThemeColor { get; set; }
 
         /// <summary>
         /// Gets or sets the TypeaheadEntity.
@@ -57,11 +57,27 @@ namespace Claims.ResourceAPI.Models.Formats
         public string TypeaheadOthers { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether gets or sets the UseThemeDarkMode.
+        /// Gets or sets a value indicating whether gets or sets the dark mode.
         /// </summary>
         /// <value>
-        /// The UseThemeDarkMode.
+        /// The IsDarkMode.
         /// </value>
-        public bool UseThemeDarkMode { get; set; }
+        public bool IsDarkMode { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the transparency.
+        /// </summary>
+        /// <value>
+        /// The IsTransparent.
+        /// </value>
+        public bool IsTransparent { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Background Id.
+        /// </summary>
+        /// <value>
+        /// The Background Id.
+        /// </value>
+        public string BackgroundId { get; set; }
     }
 }

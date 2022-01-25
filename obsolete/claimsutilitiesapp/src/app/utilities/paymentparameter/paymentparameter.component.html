@@ -1,12 +1,12 @@
 <modal-form [formName]="claimsForm">
-  <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm"
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
     <div class="header">
-      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+      <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
         [attr.aria-label]="resources | resource: 'lblPaymentParameterHeading'">
         <h5>{{resources | resource: 'lblPaymentParameterHeading'}}</h5>
       </div>
-      <div class="iconPostionRght">
+      <div class="text-right pr-5 float-right">
         <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">
         </dxc-claims-toolbar>
       </div>
@@ -14,23 +14,23 @@
     <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
       <mat-tab name="check" [attr.aria-label]="tabList.check">
         <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">note</mat-icon> {{resources | resource: 'tabCheck'}}
+          <mat-icon class="mr-1 mt-1">note</mat-icon> {{resources | resource: 'tabCheck'}}
           <a target="_self" (click)="changedisplay()">
-            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
             </mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
+          <div class="col-md-2 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card claims-content-section card-body-padding">
+            <div class="rma-service-group-container card claims-content-section card-body-padding" >
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="checkList"
-                (selectEvent)="selectedSection($event)"></dxc-claims-list>
+                (selectEvent)="selectedSection($event)" ></dxc-claims-list>
             </div>
           </div>
-          <div class="col-md-9 col-xl-9 mb-4  card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+            <div class="rma-service-group-container card sys-content-section card-content-align" >
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'checkoutput'">
                   <app-check-output-section #sectionwithcrudgrid [onLoad]="isFormDataLoaded" [resources]="resources"
@@ -63,23 +63,23 @@
       </mat-tab>
       <mat-tab name="reserves" [attr.aria-label]="tabList.reserves">
         <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">how_to_reg</mat-icon> {{resources | resource: 'tabReserve'}}
+          <mat-icon class="mr-1 mt-1">how_to_reg</mat-icon> {{resources | resource: 'tabReserve'}}
           <a target="_self" (click)="changedisplay()">
-            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
             </mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
+          <div class="col-md-2 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card claims-content-section card-body-padding">
+            <div class="rma-service-group-container card claims-content-section card-body-padding" >
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="reservesList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
-          <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+            <div class="rma-service-group-container card sys-content-section card-content-align" >
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'reserveoptions'">
                   <app-options-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -100,23 +100,23 @@
       </mat-tab>
       <mat-tab name="payment" [attr.aria-label]="tabList.payment">
         <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">payment</mat-icon> {{resources | resource: 'tabPayment'}}
+          <mat-icon class="mr-1 mt-1">payment</mat-icon> {{resources | resource: 'tabPayment'}}
           <a target="_self" (click)="changedisplay()">
-            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
             </mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
+          <div class="col-md-2 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card claims-content-section  h-100 card-body-padding">
+            <div class="rma-service-group-container card claims-content-section  h-100 card-body-padding" >
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="paymentList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
-          <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+            <div class="rma-service-group-container card sys-content-section card-content-align" >
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'bankacount'">
                   <app-bank-account-section [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -161,23 +161,23 @@
       </mat-tab>
       <mat-tab name="funds" [attr.aria-label]="tabList.funds">
         <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">money</mat-icon> {{resources | resource: 'tabFunds'}}
+          <mat-icon class="mr-1 mt-1">money</mat-icon> {{resources | resource: 'tabFunds'}}
           <a target="_self" (click)="changedisplay()">
-            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
             </mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
+          <div class="col-md-2 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card claims-content-section card-body-padding">
+            <div class="rma-service-group-container card claims-content-section card-body-padding" >
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="fundsList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
-          <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
-            <div class="card h-100 card-content-align sys-content-section">
+          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+            <div class="rma-service-group-container card h-100 card-content-align sys-content-section" >
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'financialkeysetup'">
                   <app-financial-key-section #sectionwithcrudgrid [resources]="resources" [onLoad]="isFormDataLoaded"

@@ -1,4 +1,5 @@
-<nav class="navbar default-layout-navbar col-lg-12 col-12 p-0 d-flex flex-row">
+<nav class="navbar default-layout-navbar col-lg-12 col-12 p-0 d-flex flex-row mb-0">
+  <div class="blur-header"></div>
   <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
     <a *ngIf="!isMenuOpen" target="_self" (click)="openClose()"
       class="menu-button-mobile d-xs-block d-sm-block d-md-none">
@@ -75,15 +76,18 @@
           </li>
         </ul>
         <div class="themepanel col-md-3 p-0" *ngIf="isThemeOpen">
-          <!-- <app-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" (themeOpenChange)="isThemeOpen=$event">
-          </app-theme-palette> -->
-          <dxc-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" [colorShades]="colorShades"
-            [themeColors]="themeColors" [isDarkMode]="themeMode"
-            [label]="config.configservice.Resources.lblColorPalette?.description"
+          <dxc-theme-palette class="w-100 d-sm-inline-block" 
+            [isThemeOpen]="isThemeOpen" 
+            [colorShades]="colorShades"
+            [themeInfo]="themeInfo"
+            [label]="config.configservice.Resources.lblColorPalette?.description" 
+            [backgroundLabel]="'Backgrounds'"
             [switchLabel]="config.configservice.Resources.lblIsDarkMode?.description"
+            [backgroundSwitchLabel]="'Transparency'"
             [themePaletteLabel]="config.configservice.Resources.changeTheme?.description"
-            [closeLabel]="config.configservice.Resources.closes?.description" (themeOpenChanged)="themeOpenChanged($event)"
-            (themeModeChanged)="themeModeChange($event)" (themeColorChanged)="changeThemeColor($event)">
+            [closeLabel]="config.configservice.Resources.closes?.description" 
+            (themeOpenChanged)="themeOpenChanged($event)"
+            (themeChanged)="themeModeChange($event)">
           </dxc-theme-palette>
         </div>
         <div class="menupanel" *ngIf="isMenuOpen">

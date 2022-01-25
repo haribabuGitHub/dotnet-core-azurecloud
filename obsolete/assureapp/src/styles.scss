@@ -4,13 +4,24 @@
 @import '~@angular/material/prebuilt-themes/deeppurple-amber.css';
 @import '~@mdi/font/css/materialdesignicons.css';
 
-
 @import './assets/fonts/fonts.scss';
+
+@import './assets/variables.scss';
 
 html {
   width: 100%;
   height: 100%;
   background: #f8f8f8
+}
+
+a {
+  color: var(--search_font_color) !important;
+  transition: color .2s;
+  outline: initial!important;
+}
+a:hover {
+  text-decoration: initial;
+  color: $dxc-hover !important;
 }
 
 .mat-tab-group {
@@ -303,7 +314,7 @@ div[data-tree-model] li {
   padding: 9px 0;
   display: inline-block;
   line-height: 24px;
-  color: #145388;
+  color: var(--icon_color) !important;
 }
 
 .mat-icon {
@@ -312,6 +323,7 @@ div[data-tree-model] li {
   fill: currentColor;
   height: 24px;
   width: 24px;
+  color: var(--icon_color) !important;
 }
 
 .material-icons {
@@ -372,11 +384,12 @@ div[data-tree-model] li {
 }
 
 .highlightsection {
-  border-left: .3rem solid #00365a !important;
+  color:#4281be !important;
+  font-weight: bold !important;
 }
 
 .active {
-  color: #00365a;
+  background: none !important;
 }
 
 .gsp-search {
@@ -544,7 +557,7 @@ div[data-tree-model] li {
 .icon-dxc.icon-primary {
   box-shadow: none !important;
   color: #fff !important;
-  background: none;
+  background: none !important;
 }
 
 .icon-dxc-wrapper mat-icon:hover {
@@ -564,6 +577,7 @@ div[data-tree-model] li {
   fill: currentColor;
   height: 24px;
   width: 24px;
+  color:var(--icon_color) !important;
 }
 
 .material-icons {
@@ -618,14 +632,6 @@ div[data-tree-model] li {
   border-radius: .75rem;
 }
 
-.highlightsection {
-  border-left: .3rem solid #00365a !important;
-}
-
-.active {
-  color: #00365a;
-}
-
 .gsp-search {
   border: 1px solid rgba(0, 0, 0, .12);
   padding: 0.5% 1% 0.2% 1%;
@@ -650,7 +656,7 @@ div[data-tree-model] li {
 
 .admin-font {
   font-size: 30px;
-  color: #00365a;
+  color: #fff;
 }
 
 .iconPostionRght {
@@ -817,14 +823,14 @@ div[data-tree-model] li {
   border: initial !important;
   background: #fff !important;
   border-radius: .1rem !important;
-  box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04) !important;
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
   border-radius: .4rem !important;
 }
 
 
 
 .gsp-search {
-  border: 1px solid rgba(0, 0, 0, .12);
+  border: 1px solid var(--breadcrumb-outline) !important;
   padding: .5% 1% .2%;
   border-radius: .4rem;
 }
@@ -924,4 +930,285 @@ a {
   position: absolute;
   top: 4px;
   right: 7px;
+}
+.breadcrumb-item {
+  color: var(--breadcrumb-color) !important;
+}
+.mdi-source-branch::before {
+  color: var(--source-icon) !important;
+}
+.theme-palette i {
+    display:none;
+}
+ 
+.theme-palette .active i {
+    display:block!important;
+}
+
+/* header component.scss */
+
+.menupanel {
+	background-color: var(--menu_background_color);
+}
+
+.themepanel {
+	background-color: var(--menupanel-left-background_color);
+}
+
+.logo {
+	background: var(--logo) no-repeat;
+}
+
+.logo-mobile {
+	background: var(--logo) no-repeat;
+}
+
+.navbar {
+	background: var(--header-background_color);
+	box-shadow: 0 1px 15px $navbarboxshadaow, 0 1px 6px $navbarboxshadaow;
+}
+
+.navbar .icon-menu-item {
+	color: $menuitemcolor;
+}
+
+.navbar .icon-menu-item:focus,
+.navbar .icon-menu-item:hover {
+	color: $blueiconcolor;
+}
+
+.navbar .menu-button-mobile {
+	color: $menubuttonmobilecolor;
+}
+
+.navbar .menu-button-mobile svg {
+	fill: $linktextcolor;
+}
+
+.navbar .header-icon:hover {
+	color: $blueiconcolor;
+}
+
+.navbar .header-icon#notificationButton .count {
+	color: $blueiconcolor;
+	border: 1px solid $blueiconcolor;
+}
+
+.navbar .user {
+	color: var(--search_font_color);
+}
+
+.navbar .user .name {
+	color: var(--search_font_color);
+}
+
+.navbar .header-icon {
+	color: var(--search_font_color);
+}
+
+.btn {
+	color: $menubuttonmobilecolor;
+}
+
+.topBarIcons {
+	color: $footercsmodulecolor;
+}
+
+.menuclose {
+	color: var(--landing_textcolor);
+}
+
+.menuclose :hover {
+	color: var(--landing_textcolor);
+}
+
+::ng-deep .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb {
+	background-color: $blueiconcolor;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar {
+	background-color: $sliderbackgroundcolor;
+}
+
+.menu-arrow-up {
+	border-bottom: 12px solid var(--menupanel-arrowicon-color) !important;
+}
+
+.navbar {
+	font-family: $type-1;
+	.navbar-brand-wrapper {
+		background: var(--header-background_color);
+		width: $sidebar-width-lg;
+		height: $navbar-height;
+		span {
+			width: calc(#{$sidebar-width-lg} - 120px);
+			background: var(--logo) no-repeat;
+		}
+		&.brand-logo-mini {
+			span {
+				width: calc(#{$sidebar-width-icon} - 50px);
+				background: var(--logo) no-repeat;
+			}
+		}
+	}
+	.navbar-menu-wrapper {
+		color: $navbar-menu-color;
+		width: calc(100% - #{$sidebar-width-lg});
+		height: $navbar-height;
+		.navbar-nav {
+			.nav-item {
+				.nav-link {
+					color: var(--search_font_color);
+					font-size: $navbar-font-size;
+					height: $navbar-height;
+					i {
+						font-size: $navbar-icon-font-size;
+					}
+				}
+			}
+		}
+	}
+}
+
+/* iframer.component.scss */
+
+.outer-iframe {
+   transition-property: padding-left, padding-right, margin-left, margin-right;
+  background-color: var(--menu_background_color);
+}
+
+
+/* landing-page.component.scss */
+
+.fname { 
+
+ 
+  .nc-hero-slider__caption {
+    color: var(--landing_textcolor);   
+  } 
+   
+  .nc-hero-slider__purple-title {
+    color:var(--landing-heading-color);
+  }
+  
+  .triangle-left {    
+    border-right: 350px solid var(--landing-heading-color); 
+  }
+  
+  .configuration {
+     color: $configcolor !important; 
+  }
+
+}
+
+/* main.component.scss */
+
+.sidecontainer {
+  background: var(--menu_background_color);
+}
+
+.sidenav { 
+  background: var(--background_color);
+}
+
+/* navigation-bar.component.scss */
+
+a {
+  // color: var(--icon_color) !important;
+  transition: color .2s;
+  outline: initial !important;
+  cursor: pointer;
+}
+
+.active{
+    color: $activecolor;
+}
+
+input[type=search]:focus {
+	background-color: $white;
+	border-color: $greenbordercolor;
+	-webkit-box-shadow: 0 0 5px $boxshadowcolor;
+	-moz-box-shadow: 0 0 5px $boxshadowcolor;
+	box-shadow: 0 0 5px $boxshadowcolor;
+}
+
+input:-moz-placeholder {
+	color: $placeholdercolor;
+}
+input::-webkit-input-placeholder {
+	color: $placeholdercolor;
+}
+
+#search-1 input[type=search]:focus {
+	color: $black;
+	background-color: $white;
+}
+
+
+/* sidenav.component.scss */
+
+.menu .main-menu ul li.item a {
+   color: var(--landing_textcolor);
+}
+
+.menu .main-menu { 
+  background: var(--background_color);
+}
+
+.menu .main-menu ul li.active a {
+  color: $activecolor;
+}
+
+.menu .main-menu ul li.active a {
+  color: $activecolor;
+}
+
+.left-material-icons-fdm {
+  color: $materialiconcolor!important;
+}
+.selectedbar {
+  border-left: .2rem solid $red;
+}
+/* menu-configuration.component.scss */
+
+.menuinnerframe {
+  border: solid 1px $menuinnerframeborder !important;  
+  background: var(--searchbackground);
+}
+
+.txtInputControl {
+  border: 1px solid $textinputborder;
+  background: var(--searchbackground);
+  color: var(--search_font_color);
+}
+
+.rma-service-group-heading { 
+  color: var(--group-heading) !important;
+}
+
+.menuFav {  
+  background: var(--menupanel-left-background_color); 
+}
+
+.alignIcon {
+  color: var(--search_font_color);
+}
+
+.menuFavIcon {
+  color: $mevufavicon;
+}
+.integrations { 
+    border-top: 4px solid var(--menuconfig-border-color);
+}
+.text-white {
+color: var(--search_font_color) !important;
+}
+.rma-service-group-container {
+background: var(--menupanel-center-background_color) !important;
+}
+
+/* theme-select.component.scss */
+
+.text-muted {
+  color: var(--text-muted-color) !important;
 }

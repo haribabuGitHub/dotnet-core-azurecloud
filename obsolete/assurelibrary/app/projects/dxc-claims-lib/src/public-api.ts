@@ -62,3 +62,9 @@ export * from './lib/components/show-errors/show-errors.module';
 export * from './lib/components/sub-heading/sub-heading.module';
 export * from './lib/components/accordion/accordion.module';
 export * from './lib/services/spinner/loader.service';
+
+export * from './lib/components/theme-button/theme-button.module';
+export * from './lib/components/theme-button/theme-button.component';
+export * from './lib/themes/themes.module';
+export * from './lib/themes/theme.directive';
+export * from './lib/themes/theme.service';

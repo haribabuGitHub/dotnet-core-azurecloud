@@ -400,6 +400,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "UseWorkflow", "USE_WORKFLOW" },
                 { "WorkflowUrl", "WORKFLOW_URL" },
                 { "UseThemeDarkMode", "USE_THEME_DARK_MODE" },
+                { "TransparentModeId", "TRANSPARENT_MODE_ID" },
+                { "UseTransparentMode", "USE_TRANSPARENT_MODE" },
                 { "ThemeColor", "THEME_COLOR" },
                 { "CopartApsAuthUrl", "CPRT_APS_AUTH_URL"},
                 { "CopartApsUrl", "CPRT_APS_URL"},

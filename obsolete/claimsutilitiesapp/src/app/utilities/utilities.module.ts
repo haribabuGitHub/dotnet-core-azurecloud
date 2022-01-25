@@ -22,7 +22,7 @@ import {
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
   ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
   ToolbarModule, DatepickerModule, ResourceModule,
-  SortModule, SearchModule
+  SortModule, SearchModule, ThemesModule
 } from 'dxc-claims-lib';
 import { ThemeService } from 'dxc-ngx-cdk';
 import { UtilitiesRoutingModule } from './utilities-routing.module';
@@ -35,6 +35,7 @@ import { NgxMarkjsModule } from 'ngx-markjs';
     UtilitiesComponent
   ],
   imports: [
+    ThemesModule,
     CommonModule,
     ActivationCodeModule,
     ShowErrorsModule,
@@ -77,9 +78,11 @@ import { NgxMarkjsModule } from 'ngx-markjs';
     ResourceModule,
     TextEditorModule
   ],
-  providers: [{
-    provide: 'ThemeService', useClass:
-      ThemeService
-  }, ResizeService],
+  providers: [
+  //   {
+  //   provide: 'ThemeService', useClass:
+  //     ThemeService
+  // },
+   ResizeService],
 })
 export class UtilitiesModule { }

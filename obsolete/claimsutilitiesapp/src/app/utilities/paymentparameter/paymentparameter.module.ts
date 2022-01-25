@@ -13,7 +13,7 @@ import {
   LabelModule, ListModule, ListSearchModule, LookupModule,
   ModalFormModule, NumberModule, ResourceModule, SearchModule,
   TextEditorModule, TextinputModule,
-  TimepickerModule, ToolbarModule, SubHeadingModule
+  TimepickerModule, ToolbarModule, SubHeadingModule, ThemesModule
 } from 'dxc-claims-lib';
 
 import { CheckSetupSectionComponent } from '../paymentparameter/check-setup-section/check-setup-section.component';
@@ -50,6 +50,7 @@ import { OptionsReserveSectionComponent } from '../paymentparameter/options-rese
 
 @NgModule({
   imports: [
+    ThemesModule,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
