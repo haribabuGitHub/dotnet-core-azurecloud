@@ -537,7 +537,7 @@ namespace Search.Infrastructure.Helpers
                     objDictBuild.Append(this.GetSuppleResource(query, strDictResourceValues, dictParams, 0, searchfield.Text, searchfield.SeqNum));
                 }
 
-                foreach (Field displayfield in objSearchRun.DisplayFields)
+                foreach (DisplayFields displayfield in objSearchRun.DisplayFields)
                 {
                     if (!displayfield.IsSupp)
                     {
@@ -1251,13 +1251,13 @@ namespace Search.Infrastructure.Helpers
             return objDictBuild;
         }
 
-        private StringBuilder BindDynamicSearchDisplayFields(List<Field> displayfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
+        private StringBuilder BindDynamicSearchDisplayFields(List<DisplayFields> displayfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
         {
             int iseq = 1;
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams;
             StringBuilder objDictBuild = new StringBuilder();
-            foreach (Field displayfield in displayfields)
+            foreach (DisplayFields displayfield in displayfields)
             {
                 if (!string.IsNullOrEmpty(displayfield.FieldLink))
                 {

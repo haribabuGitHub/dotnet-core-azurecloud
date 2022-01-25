@@ -106,6 +106,8 @@ namespace Search.Infrastructure.Helpers
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
             List<HrefLink> itemHref = new List<HrefLink>();
             SearchRun objsearchRun = new SearchRun();
+            List<DisplayFields> fields = new List<DisplayFields>();
+            DisplayFields fieldObj = new DisplayFields();
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
@@ -114,7 +116,17 @@ namespace Search.Infrastructure.Helpers
             objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
             if ((viewId == 0 && searchCategoryId != 20) || isDynamicSearch)
             {
-                objsearchRun.DisplayFields = objsearchRun.SearchFields;
+                objsearchRun.SearchFields.ForEach(searchproperty =>
+                {
+                    fieldObj.IsSupp = searchproperty.IsSupp;
+                    fieldObj.Name = searchproperty.Name;
+                    fieldObj.SeqNum = searchproperty.SeqNum;
+                    fieldObj.Table = searchproperty.Table;
+                    fieldObj.Text = searchproperty.Text;
+                    fieldObj.FieldLink = searchproperty.FieldLink;
+                    fields.Add(fieldObj);
+                });
+                objsearchRun.DisplayFields = fields;
             }
 
             SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
@@ -330,6 +342,8 @@ namespace Search.Infrastructure.Helpers
         public dynamic GetSearchRun(int searchCategoryId, int viewId, string formname)
         {
             SearchRun objsearchRun = new SearchRun();
+            List<DisplayFields> fields = new List<DisplayFields>();
+            DisplayFields fieldObj = new DisplayFields();
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
@@ -337,7 +351,17 @@ namespace Search.Infrastructure.Helpers
             objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
             if (viewId == 0 && searchCategoryId != 20)
             {
-                objsearchRun.DisplayFields = objsearchRun.SearchFields;
+                objsearchRun.SearchFields.ForEach(searchproperty =>
+                {
+                    fieldObj.IsSupp = searchproperty.IsSupp;
+                    fieldObj.Name = searchproperty.Name;
+                    fieldObj.SeqNum = searchproperty.SeqNum;
+                    fieldObj.Table = searchproperty.Table;
+                    fieldObj.Text = searchproperty.Text;
+                    fieldObj.FieldLink = searchproperty.FieldLink;
+                    fields.Add(fieldObj);
+                });
+                objsearchRun.DisplayFields = fields;
             }
 
             var response = new { _embedded = objsearchRun };
