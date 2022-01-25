@@ -7,6 +7,7 @@
 @import "./assets/fonts/fonts.scss";
 @import "./assets/variables.scss";
 @import "./assets/mobile.scss";
+@import "./assets/transparency.scss";
 
 html {
   width: 100%;
@@ -1738,8 +1739,8 @@ h5,
 }
 
 .mat-select-panel {
-  background: var(--select-panel-bg-color);
-  backdrop-filter: brightness(0.5);
+  background: var(--modal-bg);
+  backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
 }
 
 .btn {
@@ -1765,7 +1766,7 @@ h5,
 .ag-theme-balham .ag-row {
   height: 28px;
   background-color: white;
-  background-color: var(--grid-nth-child-color) !important;
+  background-color: var(--modal-bg) !important;
   border-color: var(--ag-row-border-color) !important;
 }
 
@@ -1792,7 +1793,7 @@ dxc-paginator .paginator-container {
 }
 
 .modal-content {
-  background: var(--select-panel-bg-color) !important;
+  background: var(--transparent-color) !important;
   border-bottom: 1px solid var(--breadcrumb-outline) !important;
 }
 
@@ -2163,7 +2164,8 @@ textarea.mat-input-element.cdk-textarea-autosize {
 }
 
 .period-selector {
-  background-color: var(--header-background_color) !important;
+  background-color: var(--modal-bg) !important;
+  backdrop-filter: brightness(0.3);
 }
 
 .period-selector__button--active {
@@ -2357,6 +2359,7 @@ dxc-select .mat-select-trigger {
 
 .sidenavwidth {
   height: 53vh !important;
+  background: var(--modal-bg);
 }
 
 .btn-movetosearch {
@@ -2484,76 +2487,6 @@ dxc-baselookup {
 }
 .CodeMirror-gutters {
   background: var(--transparent) !important;
-}
-
-.transparency {
-  .card-body-left-content .card {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    border-radius: 0.4rem !important;
-    margin: 5px !important;
-    height: calc(100% - 10px) !important;
-    transition: margin .5s;
-    overflow: overlay;
-  }
-
-  .card-body-right-content{
-    padding: 0px !important;
-  }
-
-  .card-body-right-content .card{
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    margin: 5px !important;
-    height: calc(100% - 10px) !important;
-    border-radius: 0.4rem;
-    transition: margin .5s;
-    overflow: overlay;
-  }
-
-  th.mat-header-cell {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  }
-
-  .gridHeaderClr {    
-    backdrop-filter: blur(5px);
-    background-color: var(--modal-bg);
-  }
-
-  .sub-header-bg {
-    // box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    backdrop-filter: blur(16px);
-  }
-
-  .mat-card {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    backdrop-filter: blur(16px);
-    margin: 0.3rem !important;
-  }
-
-  .form-control {
-    backdrop-filter: blur(10px);
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  }
-
-  #multichips .mat-chip-list-wrapper {
-    backdrop-filter: blur(16px);
-  }
-
-  .mat-dialog-container {
-    backdrop-filter: blur(16px);
-  }
-
-  .modal-content {
-    backdrop-filter: blur(16px);
-  }
-
-  .dialog .container .dialogContainer {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    background-color: var(--modal-bg) !important;
-    overflow: overlay !important;
-    scroll-behavior: smooth;
-  }
 }
 
 .clainActivity .form-height {

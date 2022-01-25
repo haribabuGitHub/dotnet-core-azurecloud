@@ -96,7 +96,11 @@ export const darkTheme = {
     baseColor: "#30da1b",
     textColor: "#d7da1b",
   },
-  customs: {    
+  customs: { 
+    '--fr-modal-bg': '#292929',
+    '--localization-submenu-icon': '#a970e8',
+    '--textarea-disabledFontColor': '#484848',
+    '--select-disabledColor': '#484848',   
     '--accordion-arrowColor': '#008ecc',
     '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#292929',
@@ -219,7 +223,9 @@ export const darkTheme = {
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#020202d4',
     '--dialog-overlayColor': '#1c1b1b99',
-    '--text-shadow': "#000000"
+    '--text-shadow': '#333',
+    '--editor-mirror-bg': '#252526',
+    '--modal-bg': '#000000ad'
   }
 };
 
@@ -322,6 +328,10 @@ export const lightTheme = {
     textColor: "#d7da1b",
   },
   customs: {  
+    '--fr-modal-bg': '#ebebeb',
+    '--localization-submenu-icon': '#a970e8',
+    '--textarea-disabledFontColor': '#d9d9d9',
+    '--select-disabledColor': '#a2a2a2',
     '--accordion-arrowColor': '#008ecc',
     '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#f3f1f1',
@@ -442,6 +452,9 @@ export const lightTheme = {
     '--mobileSearch-bg-color': '#e2dfdf',
     '--app-box-shadow-1': '#00000003',
     '--app-box-shadow-2': '#7474748f',
-    '--text-shadow': "#000000"
+    '--dialog-overlayColor': '#00000063',
+    '--text-shadow': '#bfbfbf',
+    '--editor-mirror-bg': '#ffffff',
+    '--modal-bg': '#ffffffd6'
   }
 };

@@ -1,6 +1,7 @@
 .memoHeightpreview {
-
-  background-color: lightgray;
+  background-color: var(--modal-bg);
+  border: 1px solid #eee;
+  backdrop-filter: blur(4px);
 }
 
 .memoHeightinput {
@@ -8,6 +9,6 @@
 }
 
 .memoPreviewtext {
-
   margin: 8px;
+  color: var(--text-muted-color) !important;
 }

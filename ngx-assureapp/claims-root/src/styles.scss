@@ -6,6 +6,7 @@
 @import "./assets/fonts/fonts.scss";
 @import "./assets/variables.scss";
 @import "./assets/mobile.scss";
+@import "./assets/transparency.scss";
 
 html {
   width: 100%;
@@ -1449,83 +1450,6 @@ input[type="search"] {
   float: right;
   width: calc(100% - 12%);
 }
-
-.transparency {
-
-  .mat-main-content {
-    height: 100%;
-    padding: 0px 5px;
-    float: right;
-    width: calc(100% - 13%);
-    margin: 5px 5px 5px 230px;
-    height: calc(100% - 10px) !important;
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    border-radius: 0.4rem;
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-    transition: margin .5s;
-    }
-
-  .mat-drawer-side {
-    border-radius: 0.4rem;
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    margin: 5px;
-    transition: margin .5s;
-  }
-
-  .card {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  }
-
-  .menupanel {
-    backdrop-filter: blur(10px);
-    margin: 0.5rem 0rem 0rem 0.5rem;
-    height: calc(100% - 1px) !important;
-    border-radius: 0.4rem;
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    transition: margin .5s;
-    top: calc(100% - 7px)!important;
-  }
-
-  .navbar {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    margin: 5px;
-    border-radius: 0.4rem;
-    width: calc(100% - 10px) !important;
-    transition: margin .5s;
-  }
-
-  .sidenav {
-    margin: 5px !important;
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    height: calc(100% - 10px) !important;
-    backdrop-filter: blur(2px);
-    transition: margin .5s;
-  }
-
-  .rma-service-group-container {
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  }
-
-  .mat-dialog-container {
-    backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
-    box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-    background-color: var(--transparent-color) !important;
-  }
-
-  .blur-header {
-    height: 100%;
-    width: 100%;
-    min-height: 53px;
-    display: inline-block;
-    position: absolute;
-    backdrop-filter: blur(2px);
-  }
-  
-  .navbar .navbar-brand-wrapper{
-    z-index: 999;
-  }
-  
   // .text-container {
   //   width: 100%;
   //   height: 100%;
@@ -1588,9 +1512,3 @@ input[type="search"] {
   //     }
   //   }
   // }
-  
-  .cdk-overlay-dark-backdrop {
-    background: rgba(0, 0, 0, .32);
-  }
-  
-}
