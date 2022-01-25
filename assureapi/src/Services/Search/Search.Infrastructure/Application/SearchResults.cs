@@ -790,7 +790,7 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("ADJUSTER_ENTITY");
             this.tablelist.Add("ADJUST_DATED_TEXT");
             this.tablelist.Add("CLAIM_ADJ_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG <> 0");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
             this.tablelist.Add("CLAIM_ADJ_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "CLAIM_ADJ_SUPP.ADJ_ROW_ID", "CLAIM_ADJ_SUPP");
             this.tablelist.Add("ADJUSTER_ENTITY");
@@ -1650,6 +1650,8 @@ namespace Search.Infrastructure.Helpers
                 {
                     criteriaQuery = this.DatabaseType == Constants.DB_ORACLE ? criteriaQuery.Replace("CLAIM.LOSS_DESCRIPTION", "dbms_lob.substr(CLAIM.LOSS_DESCRIPTION)") : criteriaQuery.Replace("CLAIM.LOSS_DESCRIPTION", "CAST(CLAIM.LOSS_DESCRIPTION AS VARCHAR(MAX))");
                 }
+
+                criteriaQuery = criteriaQuery.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
 
                 this.AppendWhereClause(criteriaQuery);
             }
