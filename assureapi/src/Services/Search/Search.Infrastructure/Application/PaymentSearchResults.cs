@@ -1,7 +1,7 @@
 ﻿// <copyright file="PaymentSearchResults.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Search.API.Search.Infrastructure.Application
+namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -9,9 +9,8 @@ namespace Search.API.Search.Infrastructure.Application
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using global::Search.Application.Models;
-    using global::Search.Infrastructure.Helpers;
     using Microsoft.Extensions.Configuration;
+    using Search.Application.Models;
 
     /// <summary>
     /// Class to generate payment search results.

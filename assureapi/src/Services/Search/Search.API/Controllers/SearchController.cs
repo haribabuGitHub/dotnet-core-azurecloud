@@ -8,11 +8,11 @@ namespace Search.API.Controllers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using global::Search.Application.Models;
-    using global::Search.Infrastructure.Interface;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Search.Application.Models;
+    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// SearchController.

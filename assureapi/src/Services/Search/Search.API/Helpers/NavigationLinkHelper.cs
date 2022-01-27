@@ -9,9 +9,9 @@ namespace Search.API.Helpers
     using Claims.Common;
     using Claims.Models;
     using Ganss.XSS;
-    using global::Search.Application.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using Search.Application.Models;
 
     /// <summary>
     /// NavigationLinkHelper.
