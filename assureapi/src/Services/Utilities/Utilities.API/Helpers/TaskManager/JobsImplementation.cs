@@ -1,4 +1,4 @@
-﻿// <copyright file="TMImpl.cs" company="PlaceholderCompany">
+﻿// <copyright file="JobsImplementation.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Utilities.API.Helpers.TaskManager
@@ -10,9 +10,9 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
 
     /// <summary>
-    /// UX implementation class.
+    /// Jobs implementation class.
     /// </summary>
-    public class TMImpl
+    public class JobsImplementation
     {
         /// <summary>
         /// The context.
@@ -25,10 +25,10 @@ namespace Utilities.API.Helpers.TaskManager
         private List<string> objMakeControlMandatory = null;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="TMImpl"/> class.
+        /// Initializes a new instance of the <see cref="JobsImplementation"/> class.
         /// </summary>
         /// <param name="doc">The document.</param>
-        public TMImpl(XDocument doc)
+        public JobsImplementation(XDocument doc)
         {
             this.context = doc;
         }

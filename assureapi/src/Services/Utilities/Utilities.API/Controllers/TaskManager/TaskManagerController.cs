@@ -104,13 +104,12 @@ namespace Utilities.API.Controllers.Taskmanager
                     Rel = "fetch",
                     Href = CommonFunctions.FormatHref(this.Url.Link("TaskManagerModel", new { taskTypeText = taskType.Label.Replace(" ", string.Empty).ToLower() }), this.Configuration, this.IsHttps),
                     Schema = NJsonSchema.JsonSchema.FromType<object>().ActualProperties,
-                    //// Schema = new TaskManagerHelper().GetSchema(taskType.Label),
                     Title = $"{taskType.Label} Model",
                 };
                 links.Add(link);
             }
 
-            return new OkObjectResult(new { links, title = "TaskManager" });
+            return this.Ok(new { links, title = "TaskManager" });
         }
 
         /// <summary>
@@ -134,7 +133,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 Schema = taskManagerHelper.GetSchema(taskTypeText),
             };
             links.Add(link);
-            return new OkObjectResult(new { links, title = "Taskmanager Model" });
+            return this.Ok(new { links, title = "Taskmanager Model" });
         }
 
         /// <summary>
@@ -154,7 +153,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
             }
 
-            return new OkObjectResult(new MessageTemplateHelper().FormatResponseForTaskData(this.UserLogin, this.Configuration, this.taskManager, this.ConnectionStrings, returnValue));
+            return this.Ok(new MessageTemplateHelper().FormatResponseForTaskData(this.UserLogin, this.Configuration, this.taskManager, this.ConnectionStrings, returnValue));
         }
 
         /// <summary>
@@ -169,20 +168,6 @@ namespace Utilities.API.Controllers.Taskmanager
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
             switch (taskTypeText.ToLower())
             {
-                case "financialhistoryprocessing":
-                    {
-                        return this.Ok(new Scheduler<FinancialHistory>(new FinancialHistory()));
-                    }
-
-                case "billingscheduler":
-                    {
-                        BillingSchedular billingSchedular = new BillingSchedular
-                        {
-                            BillingOptionList = taskManagerHelper.BindListData("billingschedular"),
-                        };
-                        return this.Ok(new Scheduler<BillingSchedular>(billingSchedular));
-                    }
-
                 case "besscheduler":
                 case "historytracking":
                     {
@@ -190,174 +175,14 @@ namespace Utilities.API.Controllers.Taskmanager
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/BES.xml"));
                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                         XsltArgumentList xsltArgs = new XsltArgumentList();
-                        TMImpl obj2 = new TMImpl(document);
+                        JobsImplementation obj2 = new JobsImplementation(document);
                         StringWriter sw = new StringWriter();
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                         Scheduler<BesSchedular> scheduler = new Scheduler<BesSchedular>(new BesSchedular());
                         scheduler.Models.Options.Links = this.UpdateLinks("CreateJobBESScheduler");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
-                        return new OkObjectResult(scheduler);
-                    }
-
-                case "printbatchfroiacord":
-                    {
-                        return this.Ok(new Scheduler<PrintBatchFroiAcord>(new PrintBatchFroiAcord()));
-                    }
-
-                case "processoverduediaries":
-                    {
-                        return this.Ok(new Scheduler<ProcessOverdueDiaries>(new ProcessOverdueDiaries()));
-                    }
-
-                case "policysystemupdate":
-                    {
-                        PolicySystemUpdate policySystemUpdate = new PolicySystemUpdate
-                        {
-                            PolicySystemList = taskManagerHelper.GetPolicySystemsList(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId),
-                        };
-                        return this.Ok(new Scheduler<PolicySystemUpdate>(policySystemUpdate));
-                    }
-
-                case "printcheckbatch":
-                    {
-                        return this.Ok(new Scheduler<PrintCheckBatch>(new PrintCheckBatch()));
-                    }
-
-                case "claimbalancing":
-                    {
-                        ClaimBalancing claimBalancing = new ClaimBalancing
-                        {
-                            PolicySystemList = taskManagerHelper.GetPolicySystemsList(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId),
-                        };
-                        return this.Ok(new Scheduler<ClaimBalancing>(claimBalancing));
-                    }
-
-                case "fraudanalyticsscheduler":
-                    {
-                        XmlDocument viewXmlDoc = new XmlDocument();
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FAS.xml"));
-                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
-                        XsltArgumentList xsltArgs = new XsltArgumentList();
-                        TMImpl obj2 = new TMImpl(document);
-                        StringWriter sw = new StringWriter();
-                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                        RMConfigurator objRMConfig = new RMConfigurator(this.Configuration);
-                        Scheduler<FraudAnalyticsScheduler> scheduler = new Scheduler<FraudAnalyticsScheduler>(new FraudAnalyticsScheduler
-                        {
-                            AvailableLossComponentsList = taskManagerHelper.GetCodesList(1002, this.UserLogin.objRiskmasterDatabase.ConnectionString),
-                            AvailableCTypeComponentsList = taskManagerHelper.GetCodesList(1023, this.UserLogin.objRiskmasterDatabase.ConnectionString),
-                            RMALocation = objRMConfig.BasePath + @"\userdata",
-                        });
-
-                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
-                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
-                        return new OkObjectResult(scheduler);
-                    }
-
-                case "automailmerge":
-                    {
-                        return this.Ok(new Scheduler<AutoMailMerge>(new AutoMailMerge()));
-                    }
-
-                case "reservebalance":
-                    {
-                        ReserveBalance reserveBalance = new ReserveBalance
-                        {
-                            ListReserveBalance = taskManagerHelper.BindListData("reserveBalance"),
-                        };
-                        return this.Ok(new Scheduler<ReserveBalance>(reserveBalance));
-                    }
-
-                case "gmailsync":
-                    {
-                        return this.Ok(new Scheduler<GmailSync>(new GmailSync()));
-                    }
-
-                case "wcrecalcutility":
-                    {
-                        return this.Ok(new Scheduler<WCRecalcUtility>(new WCRecalcUtility()));
-                    }
-
-                case "printbatcheob":
-                    {
-                        return this.Ok(new Scheduler<PrintBatchEob>(new PrintBatchEob()));
-                    }
-
-                case "autocheckbatch":
-                    {
-                        AutoCheckBatch autoCheckBatch = new AutoCheckBatch
-                        {
-                            ListAccounts = taskManagerHelper.GetAccountList(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId),
-                        };
-                        return this.Ok(new Scheduler<AutoCheckBatch>(autoCheckBatch));
-                    }
-
-                case "importpackage":
-                    {
-                        return this.Ok(new Scheduler<ImportPackage>(new ImportPackage()));
-                    }
-
-                case "downsizeutility":
-                    {
-                        return this.Ok(new Scheduler<DownSizeUtlity>(new DownSizeUtlity()));
-                    }
-
-                case "upsizeutility":
-                    {
-                        return this.Ok(new Scheduler<UpSizeUtlity>(new UpSizeUtlity()));
-                    }
-
-                case "fdftopdfconverter":
-                    {
-                        FdfToPdfConverter fDFToPDFConverter = new FdfToPdfConverter
-                        {
-                            ListDurationorRecords = taskManagerHelper.BindListData("fdftopdfconverter"),
-                        };
-                        return this.Ok(new Scheduler<FdfToPdfConverter>(fDFToPDFConverter));
-                    }
-
-                case "updaterecentevents":
-                    {
-                        return this.Ok(new Scheduler<UpdateRecentEvents>(new UpdateRecentEvents()));
-                    }
-
-                case "docTortf":
-                    {
-                        DocToRtf docToRtf = new DocToRtf
-                        {
-                            Servers = taskManagerHelper.BindListData("doctortf"),
-                        };
-                        return this.Ok(new Scheduler<DocToRtf>(docToRtf));
-                    }
-
-                case "emailtracking":
-                    {
-                        return this.Ok(new Scheduler<EmailTracking>(new EmailTracking()));
-                    }
-
-                case "xybionmbr":
-                    {
-                        return this.Ok(new Scheduler<XybionMbr>(new XybionMbr()));
-                    }
-
-                case "syncelasticsearchdocuments":
-                    {
-                        return this.Ok(new Scheduler<ElasticSearch>(new ElasticSearch()));
-                    }
-
-                case "importeob":
-                    {
-                        return this.Ok(new Scheduler<ImportEob>(new ImportEob()));
-                    }
-
-                case "currencyexchangeinterface":
-                    {
-                        CurrencyExchange currencyExchange = new CurrencyExchange
-                        {
-                            FilePath = this.UserLogin.objRiskmasterDatabase.GlobalDocPath,
-                        };
-                        return this.Ok(new Scheduler<CurrencyExchange>(currencyExchange));
+                        return this.Ok(scheduler);
                     }
 
                 default:
@@ -374,47 +199,14 @@ namespace Utilities.API.Controllers.Taskmanager
                                     {
                                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
                                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
-                                        TMImpl obj2 = new TMImpl(document);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                                         RM1099 rM1099 = new RM1099();
                                         DataIntegratorScheduler<RM1099> scheduler = new DataIntegratorScheduler<RM1099>(rM1099);
                                         scheduler.Models.Options.Links = this.UpdateLinks("tenmisc_save");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
-                                        return new OkObjectResult(scheduler);
-                                    }
-
-                                case "claimdeletiontool":
-                                    {
-                                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/ClaimDeletion.xml"));
-                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
-                                        TMImpl obj2 = new TMImpl(document);
-                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                                        DataIntegratorScheduler<ClaimDeletionData> scheduler = new DataIntegratorScheduler<ClaimDeletionData>(new ClaimDeletionData()
-                                        {
-                                            LobList = taskManagerHelper.BindLOBList(this.UserLogin.objRiskmasterDatabase.ConnectionString),
-                                            MarkClaimForDeletionList = taskManagerHelper.BindMarkClaimForDeletionListData(),
-                                        });
-                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
-                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
-                                        return new OkObjectResult(scheduler);
-                                    }
-
-                                case "datevalidationtool":
-                                    {
-                                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/DateValidation.xml"));
-                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
-                                        TMImpl obj2 = new TMImpl(document);
-                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                                        DataIntegratorScheduler<DateValidation> scheduler = new DataIntegratorScheduler<DateValidation>(new DateValidation());
-                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
-                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
-                                        return new OkObjectResult(scheduler);
-                                    }
-
-                                case "wordmergedoctodocx":
-                                    {
-                                        return this.Ok(new DataIntegratorScheduler<WordMergeDocToDocx>(new WordMergeDocToDocx()));
+                                        return this.Ok(scheduler);
                                     }
 
                                 default:
@@ -429,26 +221,6 @@ namespace Utilities.API.Controllers.Taskmanager
                         }
                     }
             }
-        }
-
-        /// <summary>
-        /// Gets check batch print settings.
-        /// </summary>
-        /// <param name="accountkey">the account Key.</param>
-        /// <returns>The task manager job status.</returns>
-        [Route("checkbatchprintsettings", Name = "CheckBatchPrintSettings")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
-        public IActionResult CheckBatchPrintSettings([FromQuery] string accountkey)
-        {
-            PrintCheckBatchSettingsList printCheckBatchSettings = new PrintCheckBatchSettingsList();
-            this.CallCWS("TaskManagementAdaptor.GetBankAccList", new MessageTemplateHelper().GetMessageTemplateForBankAccList(accountkey), out string returnValue, false, true, printCheckBatchSettings);
-            if (this.Errors.Count > 0)
-            {
-                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
-            }
-
-            return new OkObjectResult(new MessageTemplateHelper().FormatResponse(returnValue, this.UserLogin.objRiskmasterDatabase.ConnectionString));
         }
 
         /// <summary>

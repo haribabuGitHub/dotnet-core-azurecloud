@@ -286,12 +286,4 @@ namespace Utilities.Application.Models.TaskManager
         [XmlIgnore]
         public bool SpecifcBankAcCheckbox { get; set; }
     }
-
-    public enum MethodType {
-        GET,
-        POST,
-        PATCH,
-        PUT,
-        DELETE
-    }
 }

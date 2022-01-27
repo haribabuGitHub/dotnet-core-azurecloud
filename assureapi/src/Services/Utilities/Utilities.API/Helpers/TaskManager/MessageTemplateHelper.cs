@@ -66,31 +66,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Formats the response.
-        /// </summary>
-        /// <param name="returnValue">The return value.</param>
-        /// <param name="connectionString">The connection string.</param>
-        /// <returns>objec of PrintCheckBatchSettingsListFormat.</returns>
-        internal PrintCheckBatchSettingsListFormat FormatResponse(string returnValue, string connectionString)
-        {
-            TaskManagerHelper objHelper = new TaskManagerHelper();
-            PrintCheckBatchSettingsListFormat printCheckBatchSettingsListFormat = new PrintCheckBatchSettingsListFormat();
-            if (!string.IsNullOrEmpty(returnValue))
-            {
-                PrintCheckBatchSettingsList printCheckBatchSettingsList = returnValue.DeserializeXML<PrintCheckBatchSettingsList>();
-                printCheckBatchSettingsListFormat.HashKeyValue = printCheckBatchSettingsList.Document.BankAccountList.AccountId;
-                printCheckBatchSettingsListFormat.DistributionTypeList = printCheckBatchSettingsList.Document.BankAccountList.DistributionTypes.DistributionType;
-                printCheckBatchSettingsListFormat.AccountList = printCheckBatchSettingsList.Document.BankAccountList.Account.AccountList;
-                printCheckBatchSettingsListFormat.StockList = printCheckBatchSettingsList.Document.BankAccountList.Stock.StockList;
-                printCheckBatchSettingsListFormat.OrgHierarchyLevelList = objHelper.GetOrgLevelList(connectionString);
-                printCheckBatchSettingsListFormat.PostCheckReportList = objHelper.PostcheckRegisterReportTypeList();
-                printCheckBatchSettingsListFormat.OrderFieldList = objHelper.GetOrderFieldDataList();
-            }
-
-            return printCheckBatchSettingsListFormat;
-        }
-
-        /// <summary>
         /// Format Response For TaskData.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
@@ -123,35 +98,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Gets the message template for bank acc list.
-        /// </summary>
-        /// <param name="accountkey">The accountkey.</param>
-        /// <returns>XElement.</returns>
-        internal XElement GetMessageTemplateForBankAccList(string accountkey)
-        {
-            XElement oTemplate = XElement.Parse(@"
-            <Message>
-                <Authorization></Authorization> 
-                    <Call>
-                        <Function>TaskManagementAdaptor.GetBankAccList</Function> 
-                    </Call>
-                    <Document>
-                        <BankAccountList>
-                            <AccountId>" + accountkey + @"</AccountId>
-                            <Account></Account>
-                            <Stock></Stock>
-                            <DistributionTypes></DistributionTypes>
-                            <EFTDistributionType></EFTDistributionType>
-                            <OrghierarchyLevelPre></OrghierarchyLevelPre>
-                        </BankAccountList>
-                    </Document>
-            </Message>
-            ");
-
-            return oTemplate;
-        }
-
-        /// <summary>
         /// Gets the message template.
         /// </summary>
         /// <param name="jobId">The job identifier.</param>
@@ -164,29 +110,21 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>object of XElement.</returns>
         internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "")
         {
-            StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Authorization></Authorization>");
-            sXml = sXml.Append("<Call><Function></Function></Call><Document><Status><SelectedRow>");
+            StringBuilder sXml = new StringBuilder("<Message><Authorization></Authorization><Call><Function></Function></Call><Document><Status><SelectedRow>");
             sXml = sXml.Append(jobId);
             sXml = sXml.Append("</SelectedRow><LangCodeID>");
             sXml = sXml.Append(userLogin.objUser.NlsCode);
-            sXml = sXml.Append("</LangCodeID>");
-            sXml = sXml.Append("<AuthenticationToken>");
+            sXml = sXml.Append("</LangCodeID><AuthenticationToken>");
             sXml = sXml.Append(authenticationToken);
-            sXml = sXml.Append("</AuthenticationToken>");
-            sXml = sXml.Append("<PageNumber>");
+            sXml = sXml.Append("</AuthenticationToken><PageNumber>");
             sXml = sXml.Append(pageNumber);
-            sXml = sXml.Append("</PageNumber>");
-            sXml = sXml.Append("<SortExpression>");
+            sXml = sXml.Append("</PageNumber><SortExpression>");
             sXml = sXml.Append(sortExpression);
-            sXml = sXml.Append("</SortExpression>");
-            sXml = sXml.Append("<SearchFilter>");
+            sXml = sXml.Append("</SortExpression><SearchFilter>");
             sXml = sXml.Append(lookupSearchFilter);
-            sXml = sXml.Append("</SearchFilter>");
-            sXml = sXml.Append("<PageSize>");
+            sXml = sXml.Append("</SearchFilter><PageSize>");
             sXml = sXml.Append(pageSize);
-            sXml = sXml.Append("</PageSize>");
-            sXml = sXml.Append("</Status></Document></Message>");
+            sXml = sXml.Append("</PageSize></Status></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
         }
@@ -197,10 +135,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>XElement.</returns>
         internal XElement GetMessageTemplateForSetting()
         {
-            StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Authorization></Authorization>");
-            sXml = sXml.Append("<Call><Function></Function></Call><Document><TaskType/><TaskTypeText /><SubTaskType/><SubTaskTypeText/><ScheduleType /><ScheduleTypeText /> ");
-            sXml = sXml.Append("</Document></Message>");
+            StringBuilder sXml = new StringBuilder("<Message><Authorization></Authorization><Call><Function></Function></Call><Document><TaskType/><TaskTypeText /><SubTaskType/><SubTaskTypeText/><ScheduleType /><ScheduleTypeText /></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
         }
@@ -212,9 +147,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>XElement.</returns>
         internal XElement GetMessageTemplateForJobStatus(long jobId)
         {
-            StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Authorization></Authorization>");
-            sXml = sXml.Append("<Call><Function></Function></Call><Document><Status><JobId>");
+            StringBuilder sXml = new StringBuilder("<Message><Authorization></Authorization><Call><Function></Function></Call><Document><Status><JobId>");
             sXml = sXml.Append(jobId);
             sXml = sXml.Append("</JobId><StatusDetails/></Status></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -230,56 +163,37 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>XElement.</returns>
         internal XElement MessageTemplateByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin)
         {
-            StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Authorization>27551b50-b2f4-4381-a669-d514e21ce3cf</Authorization><Call><Function ></Function></Call><Document><Details>");
-            sXml = sXml.Append("<ScheduleTypeId></ScheduleTypeId>");
-            sXml = sXml.Append("<ScheduleTypeText></ScheduleTypeText>");
-            sXml = sXml.Append("<LangCode>");
+            StringBuilder sXml = new StringBuilder("<Message><Authorization>27551b50-b2f4-4381-a669-d514e21ce3cf</Authorization><Call><Function ></Function></Call><Document><Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText><LangCode>");
             sXml = sXml.Append(userlogin.objUser.NlsCode);
-            sXml = sXml.Append("</LangCode>");
-            sXml = sXml.Append("<CronExpression>");
+            sXml = sXml.Append("</LangCode><CronExpression>");
             sXml = sXml.Append(jobDetails.TaskManager.CronExpression);
-            sXml = sXml.Append("</CronExpression>");
-            sXml = sXml.Append("<TaskTypeText>");
+            sXml = sXml.Append("</CronExpression><TaskTypeText>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskName);
-            sXml = sXml.Append("</TaskTypeText>");
-            sXml = sXml.Append("<TaskNameLabel>");
+            sXml = sXml.Append("</TaskTypeText><TaskNameLabel>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskLabel);
-            sXml = sXml.Append("</TaskNameLabel>");
-            sXml = sXml.Append("<SubTaskNameLabel>");
+            sXml = sXml.Append("</TaskNameLabel><SubTaskNameLabel>");
             sXml = sXml.Append(jobDetails.TaskManager.SubTaskLabel);
-            sXml = sXml.Append("</SubTaskNameLabel>");
-            sXml = sXml.Append("<ScheduleId>");
+            sXml = sXml.Append("</SubTaskNameLabel><ScheduleId>");
             sXml = sXml.Append(jobDetails.TaskManager.ScheduleId);
-            sXml = sXml.Append("</ScheduleId>");
-            sXml = sXml.Append("<chkAdd_EmailNotification>");
+            sXml = sXml.Append("</ScheduleId><chkAdd_EmailNotification>");
             sXml = sXml.Append(jobDetails.TaskManager.SendEmailNotification);
-            sXml = sXml.Append("</chkAdd_EmailNotification>");
-            sXml = sXml.Append("<rbStatus_TMEmailNotification>");
+            sXml = sXml.Append("</chkAdd_EmailNotification><rbStatus_TMEmailNotification>");
             sXml = sXml.Append(jobDetails.TaskManager.SendEmailOptions);
-            sXml = sXml.Append("</rbStatus_TMEmailNotification>");
-            sXml = sXml.Append("<LoginUserNameToEmail>");
+            sXml = sXml.Append("</rbStatus_TMEmailNotification><LoginUserNameToEmail>");
             sXml = sXml.Append(jobDetails.TaskManager.SendNotificationTo);
-            sXml = sXml.Append("</LoginUserNameToEmail>");
-            sXml = sXml.Append("<chkRemove_JobFiles>");
+            sXml = sXml.Append("</LoginUserNameToEmail><chkRemove_JobFiles>");
             sXml = sXml.Append(jobDetails.TaskManager.SendJobFilesInEmail);
-            sXml = sXml.Append("</chkRemove_JobFiles>");
-            sXml = sXml.Append("<TaskType>");
+            sXml = sXml.Append("</chkRemove_JobFiles><TaskType>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskType);
-            sXml = sXml.Append("</TaskType>");
-            sXml = sXml.Append("<TaskName>");
+            sXml = sXml.Append("</TaskType><TaskName>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskName);
-            sXml = sXml.Append("</TaskName>");
-            sXml = sXml.Append("<SubTaskValue>");
+            sXml = sXml.Append("</TaskName><SubTaskValue>");
             sXml = sXml.Append(jobDetails.TaskManager.SubTaskType);
-            sXml = sXml.Append("</SubTaskValue>");
-            sXml = sXml.Append("<OptionsetId>");
+            sXml = sXml.Append("</SubTaskValue><OptionsetId>");
             sXml = sXml.Append(jobDetails.TaskManager.OptionSetId);
-            sXml = sXml.Append("</OptionsetId>");
-            sXml = sXml.Append("<SystemModuleName>");
+            sXml = sXml.Append("</OptionsetId><SystemModuleName>");
             sXml = sXml.Append(jobDetails.TaskManager.SystemModuleName);
-            sXml = sXml.Append("</SystemModuleName>");
-            sXml = sXml.Append("<IsDataIntegratorTask>");
+            sXml = sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
             sXml = sXml.Append(jobDetails.TaskManager.IsDataIntegratorTask ? "-1" : "0");
             sXml = sXml.Append("</IsDataIntegratorTask>");
             switch (taskName.ToLower())
@@ -288,11 +202,9 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         sXml = sXml.Append("<AdminLogin>");
                         sXml = sXml.Append(jobDetails.AdminLogin);
-                        sXml = sXml.Append("</AdminLogin>");
-                        sXml = sXml.Append("<AdminPassword>");
+                        sXml = sXml.Append("</AdminLogin><AdminPassword>");
                         sXml = sXml.Append(jobDetails.AdminPassword);
-                        sXml = sXml.Append("</AdminPassword>");
-                        sXml = sXml.Append("<chkFirstTimeExecuteAfterUpgrade>");
+                        sXml = sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
                         sXml = sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
                         sXml = sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
                     }
@@ -302,14 +214,11 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         sXml = sXml.Append("<ZeroBasedFinHist>");
                         sXml = sXml.Append(jobDetails.ZeroBasedFinHist);
-                        sXml = sXml.Append("</ZeroBasedFinHist>");
-                        sXml = sXml.Append("<ClaimBasedFinHist>");
+                        sXml = sXml.Append("</ZeroBasedFinHist><ClaimBasedFinHist>");
                         sXml = sXml.Append(jobDetails.ClaimBasedFinHist);
-                        sXml = sXml.Append("</ClaimBasedFinHist>");
-                        sXml = sXml.Append("<EventBasedFinHist>");
+                        sXml = sXml.Append("</ClaimBasedFinHist><EventBasedFinHist>");
                         sXml = sXml.Append(jobDetails.EventBasedFinHist);
-                        sXml = sXml.Append("</EventBasedFinHist>");
-                        sXml = sXml.Append("<RecreateFinHist>");
+                        sXml = sXml.Append("</EventBasedFinHist><RecreateFinHist>");
                         sXml = sXml.Append(jobDetails.ReCreateFinHist);
                         sXml = sXml.Append("</RecreateFinHist>");
                     }
@@ -330,61 +239,41 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>string value.</returns>
         internal string MessageTemplateForOptionSet(TaskManagers jobDetails, UserLogin userlogin)
         {
-            StringBuilder sXml = new StringBuilder("<Details>");
-            sXml = sXml.Append("<ScheduleTypeId></ScheduleTypeId>");
-            sXml = sXml.Append("<ScheduleTypeText></ScheduleTypeText>");
-            sXml = sXml.Append("<LangCode>");
+            StringBuilder sXml = new StringBuilder("<Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText><LangCode>");
             sXml = sXml.Append(userlogin.objUser.NlsCode);
-            sXml = sXml.Append("</LangCode>");
-            sXml = sXml.Append("<LoginUserNameToEmail>");
+            sXml = sXml.Append("</LangCode><LoginUserNameToEmail>");
             sXml = sXml.Append(userlogin.objUser.Email);
-            sXml = sXml.Append("</LoginUserNameToEmail>");
-            sXml = sXml.Append("<CronExpression>");
+            sXml = sXml.Append("</LoginUserNameToEmail><CronExpression>");
             sXml = sXml.Append(jobDetails.CronExpression);
-            sXml = sXml.Append("</CronExpression>");
-            sXml = sXml.Append("<TaskTypeText>");
+            sXml = sXml.Append("</CronExpression><TaskTypeText>");
             sXml = sXml.Append(jobDetails.TaskName);
-            sXml = sXml.Append("</TaskTypeText>");
-            sXml = sXml.Append("<TaskNameLabel>");
+            sXml = sXml.Append("</TaskTypeText><TaskNameLabel>");
             sXml = sXml.Append(jobDetails.TaskLabel);
-            sXml = sXml.Append("</TaskNameLabel>");
-            sXml = sXml.Append("<SubTaskNameLabel>");
+            sXml = sXml.Append("</TaskNameLabel><SubTaskNameLabel>");
             sXml = sXml.Append(jobDetails.SubTaskLabel);
-            sXml = sXml.Append("</SubTaskNameLabel>");
-            sXml = sXml.Append("<ScheduleId>");
+            sXml = sXml.Append("</SubTaskNameLabel><ScheduleId>");
             sXml = sXml.Append(jobDetails.ScheduleId);
-            sXml = sXml.Append("</ScheduleId>");
-            sXml = sXml.Append("<chkAdd_EmailNotification>");
+            sXml = sXml.Append("</ScheduleId><chkAdd_EmailNotification>");
             sXml = sXml.Append(jobDetails.SendEmailNotification);
-            sXml = sXml.Append("</chkAdd_EmailNotification>");
-            sXml = sXml.Append("<rbStatus_TMEmailNotification>");
+            sXml = sXml.Append("</chkAdd_EmailNotification><rbStatus_TMEmailNotification>");
             sXml = sXml.Append(jobDetails.SendEmailOptions);
-            sXml = sXml.Append("</rbStatus_TMEmailNotification>");
-            sXml = sXml.Append("<LoginUserNameToEmail>");
+            sXml = sXml.Append("</rbStatus_TMEmailNotification><LoginUserNameToEmail>");
             sXml = sXml.Append(jobDetails.SendNotificationTo);
-            sXml = sXml.Append("</LoginUserNameToEmail>");
-            sXml = sXml.Append("<chkRemove_JobFiles>");
+            sXml = sXml.Append("</LoginUserNameToEmail><chkRemove_JobFiles>");
             sXml = sXml.Append(jobDetails.SendJobFilesInEmail);
-            sXml = sXml.Append("</chkRemove_JobFiles>");
-            sXml = sXml.Append("<TaskType>");
+            sXml = sXml.Append("</chkRemove_JobFiles><TaskType>");
             sXml = sXml.Append(jobDetails.TaskType);
-            sXml = sXml.Append("</TaskType>");
-            sXml = sXml.Append("<TaskName>");
+            sXml = sXml.Append("</TaskType><TaskName>");
             sXml = sXml.Append(jobDetails.TaskName);
-            sXml = sXml.Append("</TaskName>");
-            sXml = sXml.Append("<SubTaskValue>");
+            sXml = sXml.Append("</TaskName>SubTaskValue>");
             sXml = sXml.Append(jobDetails.SubTaskType);
-            sXml = sXml.Append("</SubTaskValue>");
-            sXml = sXml.Append("<OptionsetId>");
+            sXml = sXml.Append("</SubTaskValue><OptionsetId>");
             sXml = sXml.Append(jobDetails.OptionSetId);
-            sXml = sXml.Append("</OptionsetId>");
-            sXml = sXml.Append("<SubTaskValue>");
+            sXml = sXml.Append("</OptionsetId><SubTaskValue>");
             sXml = sXml.Append(jobDetails.SystemModuleName);
-            sXml = sXml.Append("</SubTaskValue>");
-            sXml = sXml.Append("<IsDataIntegratorTask>");
+            sXml = sXml.Append("</SubTaskValue><IsDataIntegratorTask>");
             sXml = sXml.Append(-1);
-            sXml = sXml.Append("</IsDataIntegratorTask>");
-            sXml = sXml.Append("<saved></saved><SystemModuleName></SystemModuleName></Details>");
+            sXml = sXml.Append("</IsDataIntegratorTask>saved></saved><SystemModuleName></SystemModuleName></Details>");
             return sXml.ToString();
         }
 
@@ -461,7 +350,8 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = jobsData };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize), this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
+            int recordsPerPage = Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, recordsPerPage, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 
@@ -582,7 +472,8 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = options };
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize), this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
+            int recordsPerPage = Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, recordsPerPage, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 
@@ -590,8 +481,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// Get Cron Description.
         /// </summary>
         /// <param name="cronExpression">the cronExpression.</param>
+        /// <param name="clientId">the clientId.</param>
         /// <returns>string value.</returns>
-        internal string GetCronDescription(string cronExpression)
+        internal string GetCronDescription(string cronExpression, int clientId)
         {
             string cronDescription;
             try
@@ -600,7 +492,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             catch
             {
-                cronDescription = "Invalid Cron Expression.";
+                cronDescription = Globalization.GetString("invalidCronExpression", clientId);
             }
 
             return cronDescription;

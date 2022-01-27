@@ -125,7 +125,7 @@ namespace Utilities.API.Controllers.Taskmanager
 
             new MessageTemplateHelper().CreateJobsLink(links, this.Url, this.Configuration, this.ConnectionStrings, this.UserLogin, this.IsHttps);
 
-            return new OkObjectResult(new { links, properties = taskmanagerSchema.ActualProperties, title = "Jobs" });
+            return this.Ok(new { links, properties = taskmanagerSchema.ActualProperties, title = "Jobs" });
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 links.Add(link);
             }
 
-            return new OkObjectResult(new { links, properties = taskmanagerSchema.ActualProperties, title = "Jobs Details" });
+            return this.Ok(new { links, properties = taskmanagerSchema.ActualProperties, title = "Jobs Details" });
         }
 
         /// <summary>
@@ -380,7 +380,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [HttpGet]
         public IActionResult GetCronDescription([FromQuery] string cronExpression)
         {
-            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression));
+            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression, this.UserLogin.ClientId));
         }
 
         /// <summary>

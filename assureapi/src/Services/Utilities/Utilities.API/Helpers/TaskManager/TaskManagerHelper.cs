@@ -36,6 +36,11 @@ namespace Utilities.API.Helpers.TaskManager
     public partial class TaskManagerHelper
     {
         /// <summary>
+        /// page Identifier.
+        /// </summary>
+        private const string PageIdentifier = "650";
+
+        /// <summary>
         /// Gets the codes list.
         /// </summary>
         /// <param name="tableId">The table identifier.</param>
@@ -138,89 +143,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Binds the list data.
-        /// </summary>
-        /// <param name="taskName">Name of the task.</param>
-        /// <returns>list data of ListDataBindModel model class.</returns>
-        public List<ListDataBindModel> BindListData(string taskName)
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-
-            switch (taskName.ToLower())
-            {
-                case "billingschedular":
-                    {
-                        ListDataBindModel objBindList = new ListDataBindModel() { Label = "Installment", Value = "Installment" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "Invoice", Value = "Invoice" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "Notice", Value = "Notice" };
-                        lstBindList.Add(objBindList);
-                    }
-
-                    break;
-                case "reservebalance":
-                    {
-                        ListDataBindModel objBindList = new ListDataBindModel() { Label = "Update Current Reserve Amount For All Claims", Value = "1" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "Update Current Reserve Amount For A Specific Claim", Value = "2" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "Update Current Reserve Amount Based On Claim Date", Value = "3" };
-                        lstBindList.Add(objBindList);
-                    }
-
-                    break;
-                case "fdftopdfconverter":
-                    {
-                        ListDataBindModel objBindList = new ListDataBindModel() { Label = "Number of records", Value = "Number of records" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "Time Duration", Value = "Time Duration" };
-                        lstBindList.Add(objBindList);
-                    }
-
-                    break;
-                case "doctortf":
-                    {
-                        ListDataBindModel objBindList = new ListDataBindModel() { Label = "File Server", Value = "0" };
-                        lstBindList.Add(objBindList);
-                        objBindList = new ListDataBindModel() { Label = "DB Server", Value = "1" };
-                        lstBindList.Add(objBindList);
-                    }
-
-                    break;
-            }
-
-            return lstBindList;
-        }
-
-        /// <summary>
-        /// Binds the LOB list.
-        /// </summary>
-        /// <param name="connString">The connection string.</param>
-        /// <returns>list of ListDataBindModel.</returns>
-        public List<ListDataBindModel> BindLOBList(string connString)
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-            StringBuilder sql = new StringBuilder();
-            sql.Append("SELECT CODES_TEXT.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES_TEXT.CODE_ID FROM GLOSSARY JOIN CODES ON GLOSSARY.TABLE_ID = CODES.TABLE_ID JOIN CODES_TEXT  ");
-            sql.Append("ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE GLOSSARY.SYSTEM_TABLE_NAME = 'LINE_OF_BUSINESS'");
-            using (DbReader reader = DbFactory.ExecuteReader(connString, sql.ToString()))
-            {
-                while (reader.Read())
-                {
-                    ListDataBindModel objBindList = new ListDataBindModel
-                    {
-                        Label = Conversion.ConvertObjToStr(reader.GetValue("CODE_DESC")),
-                        Value = Conversion.ConvertObjToStr(reader.GetValue("CODE_ID")),
-                    };
-                    lstBindList.Add(objBindList);
-                }
-            }
-
-            return lstBindList;
-        }
-
-        /// <summary>
         /// Gets the system modulename.
         /// </summary>
         /// <param name="jobId">The job identifier.</param>
@@ -261,20 +183,20 @@ namespace Utilities.API.Helpers.TaskManager
             string[] graphLabel = { "Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7" };
             string[] graphDescription =
             {
-                "Graph represents the running jobs today, whereas counts designate total counts.",
-                "Graph represents the last 7 days the jobs which is completed whereas counts designate total counts.",
-                "Graph represents the last 7 days jobs which is partially completed whereas counts designate total counts.",
-                "Graph represents the last 7 days aborted jobs whereas counts designate total counts.",
-                "Graph represents the last 7 days archived jobs whereas counts designate total counts.",
+                this.GetMLText("lblScheduledJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblCompletedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblErrorJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblAbortedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblArchivedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
             };
 
-            DateTime startDateTime = DateTime.Today; ////Today at 00:00:00
-            DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1); ////Today at 23:59:59
+            DateTime startDateTime = DateTime.Today;
+            DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1);
             lstBindList.Add(new JobState()
             {
                 IsVisibleInDashboard = true,
                 Name = "scheduledtorun",
-                Title = "Scheduled Task Today",
+                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, userLogin.ClientId, configuration),
                 Count = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration).Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
             });
 
@@ -320,7 +242,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "archivejobs",
-                Title = "Total Jobs Executed",
+                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin.ClientId, configuration),
                 Count = this.GetJobsCount(0, connectionStrings.TaskManagerDataSource, configuration, userLogin),
                 GraphData = lstArchivedJobData,
                 Description = graphDescription[4],
@@ -355,9 +277,6 @@ namespace Utilities.API.Helpers.TaskManager
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                ////objDashBoardJobData.FilteredJobsName.Add("archivejobs");
-                ////objDashBoardJobData.FilteredJobsLabel.Add("Total Jobs Executed");
-                ////lstStringData.Add(this.GetJobsCountByTaskAndInterval(0, jobsInterval, connectionStrings, configuration, userLogin, taskTypeId));
                 lstJobData.Add(new JobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, connectionStrings.TaskManagerDataSource) });
                 objDashBoardJobData.FilteredJobsData = lstJobData;
             }
@@ -464,31 +383,7 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Gets the date format.
-        /// </summary>
-        /// <param name="objUserLogin">The object user login.</param>
-        /// <param name="connString">the connString.</param>
-        /// <returns>string value.</returns>
-        public string GetDateFormat(UserLogin objUserLogin, string connString)
-        {
-            string sdateFormat = string.Empty;
-            string sql = $"SELECT DATEFORMAT from SYS_LANGUAGES WHERE LANG_ID= {objUserLogin.objUser.NlsCode}";
-
-            using (DbReader objReader = DbFactory.GetDbReader(connString, sql))
-            {
-                if (objReader.Read())
-                {
-                    sdateFormat = objReader.GetString("DATEFORMAT");
-                }
-
-                objReader.Close();
-            }
-
-            return sdateFormat;
-        }
-
-        /// <summary>
-        /// DA Extract.
+        /// Object To XML.
         /// </summary>
         /// <param name="xml">"The xml".</param>
         /// /// <param name="objectType">"The object".</param>
@@ -567,14 +462,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 if (Convert.ToInt32(DbFactory.ExecuteScalar(connectionString, sql.ToString())) <= 0)
                 {
-                    if (string.IsNullOrEmpty(whereClause))
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
+                    return string.IsNullOrEmpty(whereClause);
                 }
                 else
                 {
@@ -733,7 +621,6 @@ namespace Utilities.API.Helpers.TaskManager
         {
             JsonSchema schema = taskName.Replace(" ", string.Empty).ToLower() switch
             {
-                "financialhistoryprocessing" => JsonSchema.FromType<FinancialHistory>(),
                 "besscheduler" => JsonSchema.FromType<BesSchedular>(),
                 "1099-miscandnec" => JsonSchema.FromType<RM1099>(),
                 _ => JsonSchema.FromType<BesSchedular>(),
@@ -884,19 +771,6 @@ namespace Utilities.API.Helpers.TaskManager
                                 return bESSchedular;
                             }
 
-                        case "financialhistoryprocessing":
-                            {
-                                FinancialHistory financialHistory = new FinancialHistory
-                                {
-                                    ClaimBasedFinHist = commonJobDocumentResultMessage.Document.Details.ClaimBasedFinHist,
-                                    EventBasedFinHist = commonJobDocumentResultMessage.Document.Details.EventBasedFinHist,
-                                    ReCreateFinHist = commonJobDocumentResultMessage.Document.Details.ReCreateFinHist,
-                                    ZeroBasedFinHist = commonJobDocumentResultMessage.Document.Details.ZeroBasedFinHist,
-                                };
-                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, financialHistory);
-                                return financialHistory;
-                            }
-
                         default:
                             {
                                 var jsonSerializerSettings = new JsonSerializerSettings
@@ -913,25 +787,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return formatedData;
-        }
-
-        /// <summary>
-        /// Gets the org level list.
-        /// </summary>
-        /// <param name="connString">The connection string.</param>
-        /// <returns>ListData list.</returns>
-        public List<ListData> GetOrgLevelList(string connString)
-        {
-            List<ListData> lstOrganisationLevelData = new List<ListData>();
-            string sSQL = "SELECT G.TABLE_ID,GT.TABLE_NAME FROM GLOSSARY G JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE G.TABLE_ID IN (1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012)";
-            using DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL);
-            while (objDbReader.Read())
-            {
-                ListData objBindList = new ListData() { Label = objDbReader.GetString("TABLE_NAME"), Value = Conversion.ConvertObjToStr(objDbReader.GetInt32("TABLE_ID")) };
-                lstOrganisationLevelData.Add(objBindList);
-            }
-
-            return lstOrganisationLevelData;
         }
 
         /// <summary>
@@ -1002,7 +857,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
             XsltArgumentList xsltArgs = new XsltArgumentList();
-            TMImpl obj2 = new TMImpl(document);
+            JobsImplementation obj2 = new JobsImplementation(document);
             StringWriter sw = new StringWriter();
             xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
             xslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
@@ -1421,6 +1276,19 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return sql;
+        }
+
+        private string GetMLText(string key, string pageId, int clientId, IConfiguration localConfig)
+        {
+            try
+            {
+                return CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString(key, 0, pageId, clientId), localConfig);
+            }
+            catch (RMAppException p_objRMExp)
+            {
+                RMAppException p_objRMExp1 = p_objRMExp;
+                throw p_objRMExp1;
+            }
         }
 
         /// <summary>

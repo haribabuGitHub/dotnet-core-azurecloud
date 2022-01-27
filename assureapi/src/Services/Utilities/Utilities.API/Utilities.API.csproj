@@ -22,6 +22,9 @@
 
   <ItemGroup>
     <Compile Remove="ConnectionStringProvider.cs" />
+    <Compile Remove="Controllers\TaskManager\ClaimDeletionController.cs" />
+    <Compile Remove="Controllers\TaskManager\DateValidationController.cs" />
+    <Compile Remove="Controllers\TaskManager\WordMergeDocToDocxController.cs" />
     <Compile Remove="Handlers\ExceptionHandler.cs" />
     <Compile Remove="MTConnectionStringProvider.cs" />
     <Compile Remove="ServiceConfiguration.cs" />

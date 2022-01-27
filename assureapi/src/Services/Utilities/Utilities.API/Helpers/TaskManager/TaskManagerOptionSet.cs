@@ -6,12 +6,9 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
     using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
-    using System.Xml;
-    using System.Xml.Serialization;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -46,35 +43,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Get XML From Object.
-        /// </summary>
-        /// <param name="o">object.</param>
-        /// <returns>string value.</returns>
-        public string GetXMLFromObject(object o)
-        {
-            StringWriter sw = new StringWriter();
-            XmlTextWriter tw = null;
-            try
-            {
-                XmlSerializer serializer = new XmlSerializer(o.GetType());
-                tw = new XmlTextWriter(sw);
-                XmlSerializerNamespaces ns = new XmlSerializerNamespaces();
-                ns.Add(string.Empty, string.Empty);
-                serializer.Serialize(tw, o, ns);
-            }
-            finally
-            {
-                sw.Close();
-                if (tw != null)
-                {
-                    tw.Close();
-                }
-            }
-
-            return sw.ToString();
-        }
-
-        /// <summary>
         /// Get 1099 XML.
         /// </summary>
         /// <param name="rM1099">rM1099.</param>
@@ -84,140 +52,62 @@ namespace Utilities.API.Helpers.TaskManager
             StringBuilder sXml = new StringBuilder("<RM1099>");
             sXml = sXml.Append("<Fiscal_Year>");
             sXml = sXml.Append(rM1099.FiscalYear);
-            sXml = sXml.Append("</Fiscal_Year>");
-            sXml = sXml.Append("<Date_From>");
+            sXml = sXml.Append("</Fiscal_Year><Date_From>");
             sXml = sXml.Append(rM1099.DateFrom);
-            sXml = sXml.Append("</Date_From>");
-            sXml = sXml.Append("<Date_To>");
+            sXml = sXml.Append("</Date_From><Date_To>");
             sXml = sXml.Append(rM1099.DateTo);
-            sXml = sXml.Append("</Date_To>");
-            sXml = sXml.Append("<Payee_File>");
+            sXml = sXml.Append("</Date_To><Payee_File>");
             sXml = sXml.Append(rM1099.PayeeFile);
-            sXml = sXml.Append("</Payee_File>");
-            sXml = sXml.Append("<Data_File>");
+            sXml = sXml.Append("</Payee_File><Data_File>");
             sXml = sXml.Append(rM1099.DataFile);
-            sXml = sXml.Append("</Data_File>");
-            sXml = sXml.Append("<Log_File>");
+            sXml = sXml.Append("</Data_File><Log_File>");
             sXml = sXml.Append(rM1099.LogFile);
-            sXml = sXml.Append("</Log_File>");
-            sXml = sXml.Append("<Payers_To_Export>");
+            sXml = sXml.Append("</Log_File><Payers_To_Export>");
             sXml = sXml.Append(rM1099.PayersToExport);
-            sXml = sXml.Append("</Payers_To_Export>");
-            sXml = sXml.Append("<Bank_Accounts>");
+            sXml = sXml.Append("</Payers_To_Export><Bank_Accounts>");
             sXml = sXml.Append(rM1099.BankAccounts);
-            sXml = sXml.Append("</Bank_Accounts>");
-            sXml = sXml.Append("<Export_Printed_Payments_Only>");
+            sXml = sXml.Append("</Bank_Accounts><Export_Printed_Payments_Only>");
             sXml = sXml.Append(rM1099.ExportPrintedPaymentsOnly ? 1 : 0);
-            sXml = sXml.Append("</Export_Printed_Payments_Only>");
-            sXml = sXml.Append("<Export_Payments_Without_Claim>");
+            sXml = sXml.Append("</Export_Printed_Payments_Only><Export_Payments_Without_Claim>");
             sXml = sXml.Append(rM1099.ExportPaymentsWithoutClaim ? 1 : 0);
-            sXml = sXml.Append("</Export_Payments_Without_Claim>");
-            sXml = sXml.Append("<Exclude_Payments_To_OrgHier>");
+            sXml = sXml.Append("</Export_Payments_Without_Claim><Exclude_Payments_To_OrgHier>");
             sXml = sXml.Append(rM1099.ExcludePaymentsToOrgHier ? 1 : 0);
-            sXml = sXml.Append("</Exclude_Payments_To_OrgHier>");
-            sXml = sXml.Append("<Exclude_Payments_To_Claimants>");
+            sXml = sXml.Append("</Exclude_Payments_To_OrgHier><Exclude_Payments_To_Claimants>");
             sXml = sXml.Append(rM1099.ExcludePaymentsToClaimants ? 1 : 0);
-            sXml = sXml.Append("</Exclude_Payments_To_Claimants>");
-            sXml = sXml.Append("<Exclude_Deleted_Entities>");
+            sXml = sXml.Append("</Exclude_Payments_To_Claimants><Exclude_Deleted_Entities>");
             sXml = sXml.Append(rM1099.ExcludeDeletedEntities ? 1 : 0);
-            sXml = sXml.Append("</Exclude_Deleted_Entities>");
-            sXml = sXml.Append("<RollUp_Payments>");
+            sXml = sXml.Append("</Exclude_Deleted_Entities><RollUp_Payments>");
             sXml = sXml.Append(rM1099.RollUpPayments ? 1 : 0);
-            sXml = sXml.Append("</RollUp_Payments>");
-            sXml = sXml.Append("<Ignore_TaxID_Errors>");
+            sXml = sXml.Append("</RollUp_Payments><Ignore_TaxID_Errors>");
             sXml = sXml.Append(rM1099.IgnoreTaxIDErrors ? 1 : 0);
-            sXml = sXml.Append("</Ignore_TaxID_Errors>");
-            sXml = sXml.Append("<Check_RM1099_Flag>");
+            sXml = sXml.Append("</Ignore_TaxID_Errors><Check_RM1099_Flag>");
             sXml = sXml.Append(rM1099.CheckRM1099Flag ? 1 : 0);
-            sXml = sXml.Append("</Check_RM1099_Flag>");
-            sXml = sXml.Append("<Include_EID_In_Payee_File>");
+            sXml = sXml.Append("</Check_RM1099_Flag><Include_EID_In_Payee_File>");
             sXml = sXml.Append(rM1099.IncludeEIDInPayeeFile ? 1 : 0);
-            sXml = sXml.Append("</Include_EID_In_Payee_File>");
-            sXml = sXml.Append("<ExportAllPymts>");
+            sXml = sXml.Append("</Include_EID_In_Payee_File><ExportAllPymts>");
             sXml = sXml.Append(rM1099.ExportAllPymts ? 1 : 0);
-            sXml = sXml.Append("</ExportAllPymts>");
-            sXml = sXml.Append("<Transaction_Type>");
+            sXml = sXml.Append("</ExportAllPymts><Transaction_Type>");
             sXml = sXml.Append(rM1099.TransactionType);
-            sXml = sXml.Append("</Transaction_Type>");
-            sXml = sXml.Append("<Reserve_Type>");
+            sXml = sXml.Append("</Transaction_Type><Reserve_Type>");
             sXml = sXml.Append(rM1099.ReserveType);
-            sXml = sXml.Append("</Reserve_Type>");
-            sXml = sXml.Append("<Line_Of_Business>");
+            sXml = sXml.Append("</Reserve_Type><Line_Of_Business>");
             sXml = sXml.Append(rM1099.LineOfBusiness);
-            sXml = sXml.Append("</Line_Of_Business>");
-            sXml = sXml.Append("<Transaction_Type_Box13>");
+            sXml = sXml.Append("</Line_Of_Business><Transaction_Type_Box13>");
             sXml = sXml.Append(rM1099.TransactionTypeBox13);
-            sXml = sXml.Append("</Transaction_Type_Box13>");
-            sXml = sXml.Append("<Transaction_Type_Box14>");
+            sXml = sXml.Append("</Transaction_Type_Box13><Transaction_Type_Box14>");
             sXml = sXml.Append(rM1099.TransactionTypeBox14);
-            sXml = sXml.Append("</Transaction_Type_Box14>");
-            sXml = sXml.Append("<Medical_Reserve_Type_Box6>");
+            sXml = sXml.Append("</Transaction_Type_Box14>Medical_Reserve_Type_Box6>");
             sXml = sXml.Append(rM1099.MedicalReserveTypeBox6);
-            sXml = sXml.Append("</Medical_Reserve_Type_Box6>");
-            sXml = sXml.Append("<Use_Double_Quotes>");
+            sXml = sXml.Append("</Medical_Reserve_Type_Box6><Use_Double_Quotes>");
             sXml = sXml.Append(rM1099.UseDoubleQuotes ? 1 : 0);
-            sXml = sXml.Append("</Use_Double_Quotes>");
-            sXml = sXml.Append("<Monthly_Extract>");
+            sXml = sXml.Append("</Use_Double_Quotes><Monthly_Extract>");
             sXml = sXml.Append(rM1099.MonthlyExtract ? 1 : 0);
-            sXml = sXml.Append("</Monthly_Extract>");
-            sXml = sXml.Append("<Weekly_Extract>");
+            sXml = sXml.Append("</Monthly_Extract><Weekly_Extract>");
             sXml = sXml.Append(rM1099.WeeklyExtract ? 1 : 0);
-            sXml = sXml.Append("</Weekly_Extract>");
-            sXml = sXml.Append("<Exclude_Transaction_Type>");
+            sXml = sXml.Append("</Weekly_Extract><Exclude_Transaction_Type>");
             sXml = sXml.Append(rM1099.ExcludeTransactionType);
-            sXml = sXml.Append("</Exclude_Transaction_Type>");
-            sXml = sXml.Append("</RM1099>");
+            sXml = sXml.Append("</Exclude_Transaction_Type></RM1099>");
             return sXml.ToString();
-        }
-
-        /// <summary>
-        /// Postchecks the register report type list.
-        /// </summary>
-        /// <returns>ListData list.</returns>
-        public List<ListData> PostcheckRegisterReportTypeList()
-        {
-            List<ListData> lstOrganisationLevelData = new List<ListData>();
-            ListData listData = new ListData() { Label = "Detail", Value = "Detail" };
-            lstOrganisationLevelData.Add(listData);
-            listData = new ListData() { Label = "Summary", Value = "Summary" };
-            lstOrganisationLevelData.Add(listData);
-            listData = new ListData() { Label = "Sub Account", Value = "Sub Account" };
-            lstOrganisationLevelData.Add(listData);
-
-            return lstOrganisationLevelData;
-        }
-
-        /// <summary>
-        /// Gets the order field data list.
-        /// </summary>
-        /// <returns>ListData list.</returns>
-        public List<ListData> GetOrderFieldDataList()
-        {
-            List<ListData> lstOrganisationLevelData = new List<ListData>();
-            ListData objBindList = new ListData() { Label = "(None)", Value = "(None)" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Check Total", Value = "Check Total" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Claim Number", Value = "Claim Number" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Control Number", Value = "Control Number" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Payee Name", Value = "Payee Name" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Transaction Date", Value = "Transaction Date" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Check Number", Value = "Check Number" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Sub Bank Account", Value = "Sub Bank Account" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Payer Level", Value = "Payer Level" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Current Adjuster", Value = "Current Adjuster" };
-            lstOrganisationLevelData.Add(objBindList);
-            objBindList = new ListData() { Label = "Org Hierarchy", Value = "Org Hierarchy" };
-            lstOrganisationLevelData.Add(objBindList);
-
-            return lstOrganisationLevelData;
         }
 
         /// <summary>

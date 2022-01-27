@@ -52,7 +52,6 @@ namespace Utilities.API.Controllers.Taskmanager
             RM1099 rM1099 = (RM1099)taskManagerHelper.ObjectToXML(xml, typeof(RM1099));
             new Ten99Helper().GetXMLData(ref rM1099, doc, this.UserLogin, this.Url, this.Configuration, this.IsHttps);
             rM1099.OptionSetName = optionSetName;
-            rM1099.DateFormat = taskManagerHelper.GetDateFormat(this.UserLogin, this.ConnectionStrings.RMXSecurity);
             return this.Ok(rM1099);
         }
 

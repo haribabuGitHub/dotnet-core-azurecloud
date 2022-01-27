@@ -1,4 +1,4 @@
-﻿// <copyright company="DXC" file="Jobs.cs">
+﻿// <copyright company="DXC" file="JobMessageStatus.cs">
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
