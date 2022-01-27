@@ -1,4 +1,4 @@
-﻿// <copyright file="DisplayFields.cs" company="PlaceholderCompany">
+﻿// <copyright file="DisplayField.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -9,7 +9,7 @@ namespace Search.Application.Models
     /// <summary>
     /// This is a Class.
     /// </summary>
-    public class DisplayFields
+    public class DisplayField
     {
         /// <summary>
         /// Gets or sets the Field Id.
