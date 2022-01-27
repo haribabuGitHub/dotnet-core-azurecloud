@@ -608,49 +608,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// SetSSNMask.
-        /// </summary>
-        /// <param name="objParm">objParm.</param>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <returns>string.</returns>
-        private string SetSSNMask(dynamic objParm, string moduleSpecificData)
-        {
-            string result;
-            if (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = this.CaseSSN(moduleSpecificData);
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// SetDateValue.
-        /// </summary>
-        /// <param name="objParm">objParm.</param>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="langCode">langCode.</param>
-        /// <returns>string.</returns>
-        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
-        {
-            string result;
-            if (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
-            }
-
-            return result;
-        }
-
-        /// <summary>
         /// CaseORGH_LOOKUP.
         /// </summary>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
@@ -785,6 +742,49 @@ namespace Search.Infrastructure.Helpers
                     this.DatabaseType = dbConnection.DatabaseType.ToString();
                 }
             }
+        }
+
+        /// <summary>
+        /// SetSSNMask.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>string.</returns>
+        private string SetSSNMask(dynamic objParm, string moduleSpecificData)
+        {
+            string result;
+            if (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
+            {
+                result = moduleSpecificData;
+            }
+            else
+            {
+                result = this.CaseSSN(moduleSpecificData);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// SetDateValue.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="langCode">langCode.</param>
+        /// <returns>string.</returns>
+        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
+        {
+            string result;
+            if (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0)
+            {
+                result = moduleSpecificData;
+            }
+            else
+            {
+                result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+            }
+
+            return result;
         }
     }
 }
