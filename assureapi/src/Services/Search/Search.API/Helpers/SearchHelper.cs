@@ -8,13 +8,13 @@ namespace Search.API.Helpers
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
+    using global::Search.Application.Models;
+    using global::Search.Infrastructure.Adaptors;
+    using global::Search.Infrastructure.Helpers;
+    using global::Search.Infrastructure.Interface;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
-    using Search.Application.Models;
-    using Search.Infrastructure.Adaptors;
-    using Search.Infrastructure.Helpers;
-    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// SearchHelper class.

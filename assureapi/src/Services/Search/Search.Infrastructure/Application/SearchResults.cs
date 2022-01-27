@@ -29,13 +29,9 @@ namespace Search.Infrastructure.Helpers
     /// </summary>
     public class SearchResults
     {
-        private readonly List<string> tablelist = null;
-        private readonly List<string> tablelsadded = null;
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
-        private string fromClause = string.Empty;
-        private string whereClause = string.Empty;
 
         /// <summary>
         /// The phone numbers included.
@@ -81,6 +77,26 @@ namespace Search.Infrastructure.Helpers
             this.tablelist = new List<string>();
             this.tablelsadded = new List<string>();
         }
+
+        /// <summary>
+        /// fromClause.
+        /// </summary>
+        public string fromClause;
+
+        /// <summary>
+        /// whereClause.
+        /// </summary>
+        public string whereClause;
+
+        /// <summary>
+        /// tablelist.
+        /// </summary>
+        public readonly List<string> tablelist = null;
+
+        /// <summary>
+        /// tablelsadded.
+        /// </summary>
+        public readonly List<string> tablelsadded = null;
 
         /// <summary>
         ///  Gets or sets the Db Connection.
@@ -160,6 +176,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrLstDisplayTables">The array list display tables.</param>
         /// <param name="claimData">The  claim data.</param>
         /// <param name="objSearchRun">The Search Run.</param>
+        /// <param name="dTempTables">dTempTables.</param>
         public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables)
         {
             string queryFields = objSearchRun.SearchQueryFields;
@@ -289,35 +306,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// Does the payment search.
-        /// </summary>
-        /// <param name="orderBy">The order by.</param>
-        /// <param name="arrLstQueryTables">The array list query tables.</param>
-        /// <param name="arrLstDisplayTables">The array list display tables.</param>
-        /// <param name="p_sPaymentData">p_sEntityData.</param>
-        /// <param name="objSearchRun">objSearchRun.</param>
-        public void DoPaymentSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sPaymentData, SearchRun objSearchRun)
-        {
-            string criteriaQuery = objSearchRun.Criteria;
-            string justFieldNames = objSearchRun.SearchJustFieldNames;
-            string queryFields = objSearchRun.SearchQueryFields;
-
-            this.whereClause = string.Empty;
-            this.fromClause = "FUNDS";
-            this.tablelsadded.Add("FUNDS");
-
-            this.AddFundsChildInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchRun, ref queryFields);
-            this.CreateSMVAlias(arrLstQueryTables, "FUNDS.TRANS_ID");
-
-            if (criteriaQuery.Trim() != string.Empty)
-            {
-                this.AppendWhereClause(criteriaQuery);
-            }
-
-            p_sPaymentData = this.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID");
-        }
-
-        /// <summary>
         /// Generate the search results.
         /// </summary>
         /// <param name="outputPath">outputPath.</param>
@@ -437,70 +425,125 @@ namespace Search.Infrastructure.Helpers
             return ((this.TotalRecords - 1) / pageSize) + 1;
         }
 
-        private void AddFundsChildInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, ref string queryFields)
+        /// <summary>
+        /// AppendWhereClause.
+        /// </summary>
+        /// <param name="condition">condition.</param>
+        public void AppendWhereClause(string condition)
         {
+            if (!string.IsNullOrEmpty(condition))
+            {
+                if (this.whereClause != string.Empty)
+                {
+                    this.whereClause += " AND ";
+                }
+
+                this.whereClause = this.whereClause + " " + condition;
+            }
+        }
+
+        public bool CreateSqlJoin(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "", bool bclearlist = true)
+        {
+            bool breturn = false;
+            if (arrLstQueryTables.Count > 0 && this.tablelist.Count > 0 && arrLstQueryTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
+            {
+                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
+                breturn = true;
+            }
+            else if (arrLstDisplayTables.Count > 0 && this.tablelist.Count > 0 && arrLstDisplayTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
+            {
+                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
+                breturn = true;
+            }
+
+            if (bclearlist && this.tablelist.Count > 0)
+            {
+                this.tablelist.Clear();
+            }
+
+            return breturn;
+        }
+
+        /// <summary>
+        /// Gets the result string.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <param name="fieldNames">ThefieldNames.</param>
+        /// <param name="orderByList">orderByList.</param>
+        /// <param name="hipaaColumn">hipaaColumn.</param>
+        /// <returns>Result string.</returns>
+        public string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
+        {
+            int countExtra = 0;
+            int pageSize = Convert.ToInt32(objSearchRun.PageSize);
+            long rowStart = Convert.ToInt32(objSearchRun.RowStart);
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
-            this.tablelist.Add("PAYEE_ENTITY");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
-            this.tablelist.Add("MAILTO_ENTITY");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "MAILTO_ENTITY");
-            this.tablelist.Add("MAILTO_ADDRESS");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "MAILTO_ADDRESS");
-            this.tablelist.Add("FUNDS_TRANS_SPLIT");
-            this.tablelist.Add("RESERVE_CURRENT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
-            this.tablelist.Add("FUNDS_ACCOUNT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", "FUNDS_ACCOUNT");
-            this.tablelist.Add("CLAIM");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
-            this.tablelist.Add("CLAIMANT_ENTITY");
-            this.tablelist.Add("CLAIMANT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
-            this.tablelist.Add("ADJUSTER_ENTITY");
-            this.tablelist.Add("CLAIM");
-            this.tablelist.Add("CLAIM_ADJUSTER");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "FUNDS.CLAIM_ID", " CLAIM CLAIM_ADJ");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", " CLAIM_ADJUSTER");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", " ADJUSTER_ENTITY");
-            this.tablelist.Add("FUNDS_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
-            this.tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
-            this.tablelist.Add("FUNDS_TRANS_SPLIT_BENEFIT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT");
-            this.tablelist.Add("FUNDS_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON") && objSearchRun.Criteria.Contains("HOLD_REASON"))
+            if (rowStart == 0)
             {
-                this.tablelist.Add("GLOSSARY");
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "HOLD_REASON.ON_HOLD_ROW_ID", "HOLD_REASON");
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "HOLD_REASON.ON_HOLD_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", "GLOSSARY.SYSTEM_TABLE_NAME = 'FUNDS'");
-            }
-            else if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "HOLD_REASON"))
-            {
-                queryFields = queryFields.Replace("HOLD_REASON.", "HOLD_REASON_FUNDS.");
+                rowStart = 1;
             }
 
-            if (objSearchRun.Criteria.Contains("PAYEE_ENT_ID_TYPE"))
+            long rowEnd = (rowStart - 1) + pageSize;
+            string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
+            if ((!string.IsNullOrEmpty(hipaaColumn)) && fieldNames.ToUpper().Contains(hipaaColumn))
             {
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PAYEE_ENTITY.ENTITY_ID", "PAYEE_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE PAYEE_ENT_ID_TYPE", "PAYEE_ENT_ID_TYPE.DELETED_FLAG = 0");
+                if (orderBy.Length > 0)
+                {
+                    orderBy = orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
+                }
+                else
+                {
+                    orderBy = hipaaColumn.ToUpper() + " ASC ";
+                }
             }
 
-            this.tablelist.Add("CLAIMANT_ENT_ID_TYPE");
-            this.tablelist.Add("CLAIMANT_ENTITY");
-            this.tablelist.Add("CLAIMANT");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", " ENTITY CLAIMANT_ENTITY");
+            fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
+            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.fromClause, this.whereClause, this.PrintSearch);
+            StringBuilder objSB = new StringBuilder();
 
-            if (objSearchRun.Criteria.Contains("CLAIMANT_ENT_ID_TYPE"))
+            using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
-                this.tablelist.Add("CLAIMANT_ENT_ID_TYPE");
-                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE CLAIMANT_ENT_ID_TYPE", "CLAIMANT_ENT_ID_TYPE.DELETED_FLAG = 0");
+                this.DbConnection.Open();
+
+                using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1);
+                while (objReader.Read())
+                {
+                    for (int j = 0; j < objReader.FieldCount - countExtra; j++)
+                    {
+                        objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
+                        objSB.Append("~*~");
+                    }
+
+                    objSB.Append("|^|");
+                }
+            }
+
+            if (rowStart >= 1)
+            {
+                string sqlCount = "SELECT COUNT(1) FROM " + this.fromClause + " WHERE " + this.whereClause;
+                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
+            }
+
+            objSearchRun.TotalRecords = this.TotalRecords.ToString();
+            objSearchRun.RowStart = rowStart.ToString();
+            return objSB.ToString();
+        }
+
+        /// <summary>
+        /// Creates the SMV alias.
+        /// </summary>
+        /// <param name="arrlstArray">The array list.</param>
+        /// <param name="field">The field.</param>
+        public void CreateSMVAlias(List<string> arrlstArray, string field)
+        {
+            for (int bound = 0; bound < arrlstArray.Count; bound++)
+            {
+                if (arrlstArray[bound].ToString().IndexOf("SUPP_MULTI_VALUE") != -1)
+                {
+                    this.fromClause = string.IsNullOrEmpty(this.fromClause) ? arrlstArray[bound].ToString() : this.fromClause + "," + arrlstArray[bound];
+                    this.AppendWhereClause(field + " = " + arrlstArray[bound].ToString().Substring(17) + ".RECORD_ID");
+                }
             }
         }
 
@@ -746,41 +789,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchOrderBy.ToString();
-        }
-
-        private bool CreateSqlJoin(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "", bool bclearlist = true)
-        {
-            bool breturn = false;
-            if (arrLstQueryTables.Count > 0 && this.tablelist.Count > 0 && arrLstQueryTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
-            {
-                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
-                breturn = true;
-            }
-            else if (arrLstDisplayTables.Count > 0 && this.tablelist.Count > 0 && arrLstDisplayTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
-            {
-                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable, additionalCondition);
-                breturn = true;
-            }
-
-            if (bclearlist && this.tablelist.Count > 0)
-            {
-                this.tablelist.Clear();
-            }
-
-            return breturn;
-        }
-
-        private void AppendWhereClause(string condition)
-        {
-            if (!string.IsNullOrEmpty(condition))
-            {
-                if (this.whereClause != string.Empty)
-                {
-                    this.whereClause += " AND ";
-                }
-
-                this.whereClause = this.whereClause + " " + condition;
-            }
         }
 
         private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")
@@ -1752,87 +1760,6 @@ namespace Search.Infrastructure.Helpers
                 criteriaQuery = criteriaQuery.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
 
                 this.AppendWhereClause(criteriaQuery);
-            }
-        }
-
-        /// <summary>
-        /// Gets the result string.
-        /// </summary>
-        /// <param name="objSearchRun">objSearchRun.</param>
-        /// <param name="fieldNames">ThefieldNames.</param>
-        /// <param name="orderByList">orderByList.</param>
-        /// <param name="hipaaColumn">hipaaColumn.</param>
-        /// <returns>Result string.</returns>
-        private string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
-        {
-            int countExtra = 0;
-            int pageSize = Convert.ToInt32(objSearchRun.PageSize);
-            long rowStart = Convert.ToInt32(objSearchRun.RowStart);
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
-            if (rowStart == 0)
-            {
-                rowStart = 1;
-            }
-
-            long rowEnd = (rowStart - 1) + pageSize;
-            string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
-            if ((!string.IsNullOrEmpty(hipaaColumn)) && fieldNames.ToUpper().Contains(hipaaColumn))
-            {
-                if (orderBy.Length > 0)
-                {
-                    orderBy = orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
-                }
-                else
-                {
-                    orderBy = hipaaColumn.ToUpper() + " ASC ";
-                }
-            }
-
-            fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
-            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.fromClause, this.whereClause, this.PrintSearch);
-            StringBuilder objSB = new StringBuilder();
-
-            using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
-            {
-                using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1);
-                while (objReader.Read())
-                {
-                    for (int j = 0; j < objReader.FieldCount - countExtra; j++)
-                    {
-                        objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
-                        objSB.Append("~*~");
-                    }
-
-                    objSB.Append("|^|");
-                }
-            }
-
-            if (rowStart >= 1)
-            {
-                string sqlCount = "SELECT COUNT(1) FROM " + this.fromClause + " WHERE " + this.whereClause;
-                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
-            }
-
-            objSearchRun.TotalRecords = this.TotalRecords.ToString();
-            objSearchRun.RowStart = rowStart.ToString();
-            return objSB.ToString();
-        }
-
-        /// <summary>
-        /// Creates the SMV alias.
-        /// </summary>
-        /// <param name="arrlstArray">The array list.</param>
-        /// <param name="field">The field.</param>
-        private void CreateSMVAlias(List<string> arrlstArray, string field)
-        {
-            for (int bound = 0; bound < arrlstArray.Count; bound++)
-            {
-                if (arrlstArray[bound].ToString().IndexOf("SUPP_MULTI_VALUE") != -1)
-                {
-                    this.fromClause = string.IsNullOrEmpty(this.fromClause) ? arrlstArray[bound].ToString() : this.fromClause + "," + arrlstArray[bound];
-                    this.AppendWhereClause(field + " = " + arrlstArray[bound].ToString().Substring(17) + ".RECORD_ID");
-                }
             }
         }
 

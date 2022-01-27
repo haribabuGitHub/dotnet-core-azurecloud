@@ -244,6 +244,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstTextSuppFields">arrlstTextSuppFields.</param>
         /// <param name="cnt">cnt.</param>
         /// <param name="multiValues">multiValues.</param>
+        /// <param name="dTempTables">dTempTables.</param>
         /// <returns>string.</returns>
         public string SetsearchJustFieldNames(string searchJustFieldNames, Field objField, List<string> arrlstTextSuppFields, int cnt, ref bool multiValues, Dictionary<string, string> dTempTables)
         {

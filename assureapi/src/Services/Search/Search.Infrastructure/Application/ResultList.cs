@@ -20,6 +20,7 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
+    using Search.API.Search.Infrastructure.Application;
     using Search.Application.Models;
 
     /// <summary>
@@ -337,8 +338,9 @@ namespace Search.Infrastructure.Helpers
         private string CallSearches(bool isWFSearch, List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables, Dictionary<string, string> dTempTables)
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin);
 
-            SearchResults objSearchResults = null;
+            PaymentSearchResults objPaymentSearchResults = new PaymentSearchResults(this.configuration, this.connectionStrings, this.objUserLogin);
             string completeData = string.Empty;
 
             using (DbConnection dbConnection = DbFactory.GetDbConnection(this.objUserLogin.objRiskmasterDatabase.ConnectionString))
@@ -383,7 +385,7 @@ namespace Search.Infrastructure.Helpers
                     case ConstGlobals.PAYMENTSEARCH: ////Funds search
                         this.SetPrintSearch(objSearchResults, isWFSearch);
 
-                        objSearchResults.DoPaymentSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
+                        objPaymentSearchResults.DoPaymentSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
 
                         break;
                 }
