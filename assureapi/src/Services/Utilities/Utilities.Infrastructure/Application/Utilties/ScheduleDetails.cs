@@ -7,31 +7,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     public struct ScheduleDetails
     {
         /// <summary>
-        /// The interval.
-        /// </summary>
-        private int interval;
-
-        /// <summary>
-        /// The time to run.
-        /// </summary>
-        private string timeToRun;
-
-        /// <summary>
-        /// The m s configuration.
-        /// </summary>
-        private string configuration;
-
-        /// <summary>
-        /// The is decemeber.
-        /// </summary>
-        private int isDecemeber;
-
-        /// <summary>
-        /// The is job files send.
-        /// </summary>
-        private bool isJobFilesSend;
-
-        /// <summary>
         /// Gets or sets the schedule identifier.
         /// </summary>
         /// <value>
@@ -77,7 +52,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <value>
         /// The interval.
         /// </value>
-        public int Interval { get { return this.interval; } set { this.interval = value; } }
+        public int Interval { get; set; }
 
         /// <summary>
         /// Gets or sets the trig directory.
@@ -93,7 +68,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <value>
         /// The time to run.
         /// </value>
-        public string TimeToRun { get { return this.timeToRun; } set { this.timeToRun = value; } }
+        public string TimeToRun { get; set; }
 
         /// <summary>
         /// Gets or sets the day of month.
@@ -125,7 +100,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <value>
         /// The configuration.
         /// </value>
-        public string Config { get { return this.configuration; } set { this.configuration = value; } }
+        public string Config { get; set; }
 
         /// <summary>
         /// Gets or sets the mon.
@@ -277,7 +252,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <value>
         /// The decimal.
         /// </value>
-        public int Dec { get { return this.isDecemeber; } set { this.isDecemeber = value; } }
+        public int Dec { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the task.
@@ -333,7 +308,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <value>
         ///   <c>true</c> if [job files send]; otherwise, <c>false</c>.
         /// </value>
-        public bool JobFilesSend { get { return this.isJobFilesSend; } set { this.isJobFilesSend = value; } }
+        public bool JobFilesSend { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the Cron Expression.

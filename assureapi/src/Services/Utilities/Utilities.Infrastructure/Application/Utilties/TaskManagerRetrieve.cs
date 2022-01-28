@@ -1108,7 +1108,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    status = GetJobStatus(xmlDocument, status, arrDelimiter, dictParams, taskStatusQuery, objDoc, sqlQuery);
+                    this.GetJobStatus(xmlDocument, status, arrDelimiter, dictParams, taskStatusQuery, objDoc, sqlQuery);
                 }
             }
             catch (RMAppException)
@@ -1172,7 +1172,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return jobId;
         }
 
-        private string GetJobStatus(XmlDocument xmlDocument, string status, string[] arrDelimiter, Dictionary<string, string> dictParams, StringBuilder taskStatusQuery, XmlDocument objDoc, StringBuilder sqlQuery)
+        private void GetJobStatus(XmlDocument xmlDocument, string status, string[] arrDelimiter, Dictionary<string, string> dictParams, StringBuilder taskStatusQuery, XmlDocument objDoc, StringBuilder sqlQuery)
         {
             string colName = "MESSAGE";
             sqlQuery.Append(string.Format("SELECT MESSAGE FROM TM_JOB_LOG WHERE JOB_ID ={0} ", "~JOB_ID~"));
@@ -1212,8 +1212,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 xmlDocument.SelectSingleNode("//StatusDetails").InnerText = this.AddAmparsand(taskStatusQuery.ToString());
             }
-
-            return status;
         }
     }
 }

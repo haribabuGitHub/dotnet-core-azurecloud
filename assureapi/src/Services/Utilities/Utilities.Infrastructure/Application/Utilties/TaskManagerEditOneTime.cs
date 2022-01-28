@@ -60,7 +60,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         default:
                             if (bIsDataIntegratorTask && xmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH)
                             {
-                                objTmp = SetDataIntegrator(objTmp, xmlDoc, objTmpElement, tempXmlDoc);
+                                this.SetDataIntegrator(xmlDoc, objTmpElement, tempXmlDoc);
                             }
                             else
                             {
@@ -176,13 +176,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private XmlElement SetDataIntegrator(XmlElement objTmp, XmlDocument xmlDoc, XmlElement objTmpElement, XmlDocument tempXmlDoc)
+        private void SetDataIntegrator(XmlDocument xmlDoc, XmlElement objTmpElement, XmlDocument tempXmlDoc)
         {
             if (xmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE || xmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_CLAIM_BALANCING)
             {
                 if (xmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE && tempXmlDoc.SelectNodes("//arg")[2] is object)
                 {
-                    objTmp = xmlDoc.CreateElement("PolicySystemId");
+                    XmlElement objTmp = xmlDoc.CreateElement("PolicySystemId");
                     objTmp.InnerText = tempXmlDoc.SelectNodes("//arg")[2].InnerText;
                     objTmpElement.AppendChild(objTmp);
 
@@ -216,8 +216,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 this.UpdateImportPackage(xmlDoc, objTmpElement, tempXmlDoc);
             }
-
-            return objTmp;
         }
 
         /// <summary>
