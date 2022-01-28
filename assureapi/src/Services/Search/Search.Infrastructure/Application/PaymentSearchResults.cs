@@ -38,7 +38,7 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         ///  Gets or sets the Db Connection.
         /// </summary>
-        public DbConnection DbConnection { get; set; }
+        internal DbConnection DbConnection { get; set; }
 
         /// <summary>
         /// Do payment search.
