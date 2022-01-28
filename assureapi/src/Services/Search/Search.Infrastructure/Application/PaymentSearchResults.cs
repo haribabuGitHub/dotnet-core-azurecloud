@@ -32,22 +32,7 @@ namespace Search.Infrastructure.Helpers
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
-            this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
-            this.DbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
         }
-
-        /// <summary>
-        ///  Gets or sets the Db Connection.
-        /// </summary>
-        public DbConnection DbConnection { get; set; }
-
-        /// <summary>
-        /// Gets or sets the system settings global.
-        /// </summary>
-        /// <value>
-        /// The system settings global.
-        /// </value>
-        public SysSettings SysSettingsGlobal { get; set; }
 
         /// <summary>
         /// Do payment search.

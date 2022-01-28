@@ -79,26 +79,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// Gets or sets fromClause.
-        /// </summary>
-        public string FromClause { get; set; }
-
-        /// <summary>
-        /// Gets or sets whereClause.
-        /// </summary>
-        public string WhereClause { get; set; }
-
-        /// <summary>
-        /// Gets or sets tablelist.
-        /// </summary>
-        public List<string> Tablelist { get; set; }
-
-        /// <summary>
-        /// Gets or sets tablelsadded.
-        /// </summary>
-        public List<string> Tablelsadded { get; set; }
-
-        /// <summary>
         ///  Gets or sets the Db Connection.
         /// </summary>
         public DbConnection DbConnection { get; set; }
@@ -167,6 +147,26 @@ namespace Search.Infrastructure.Helpers
         /// The system settings global.
         /// </value>
         public SysSettings SysSettingsGlobal { get; set; }
+
+        /// <summary>
+        /// Gets or sets fromClause.
+        /// </summary>
+        internal string FromClause { get; set; }
+
+        /// <summary>
+        /// Gets or sets whereClause.
+        /// </summary>
+        internal string WhereClause { get; set; }
+
+        /// <summary>
+        /// Gets or sets tablelist.
+        /// </summary>
+        internal List<string> Tablelist { get; set; }
+
+        /// <summary>
+        /// Gets or sets tablelsadded.
+        /// </summary>
+        internal List<string> Tablelsadded { get; set; }
 
         /// <summary>
         /// Does the claim search.

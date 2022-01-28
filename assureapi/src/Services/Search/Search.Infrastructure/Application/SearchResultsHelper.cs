@@ -752,16 +752,7 @@ namespace Search.Infrastructure.Helpers
         /// <returns>string.</returns>
         private string SetSSNMask(dynamic objParm, string moduleSpecificData)
         {
-            string result;
-            if (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = this.CaseSSN(moduleSpecificData);
-            }
-
+            string result = (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : this.CaseSSN(moduleSpecificData);
             return result;
         }
 
@@ -774,16 +765,7 @@ namespace Search.Infrastructure.Helpers
         /// <returns>string.</returns>
         private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
         {
-            string result;
-            if (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
-            }
-
+            string result = (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
             return result;
         }
     }
