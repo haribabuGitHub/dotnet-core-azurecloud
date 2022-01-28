@@ -379,7 +379,7 @@ namespace Search.Infrastructure.Helpers
                         break;
                     case ConstGlobals.PAYMENTSEARCH: ////Funds search
                         this.SetPrintSearch(objSearchResults, isWFSearch);
-                        PaymentSearchResults objPaymentSearchResults = new PaymentSearchResults(this.configuration, this.connectionStrings, this.objUserLogin);
+                        PaymentSearchResults objPaymentSearchResults = new PaymentSearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection);
                         objPaymentSearchResults.DoPaymentSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
 
                         break;
