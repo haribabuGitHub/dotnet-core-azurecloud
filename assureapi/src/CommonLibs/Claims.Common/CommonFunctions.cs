@@ -1223,7 +1223,7 @@ namespace Claims.Common
                 return route;
             return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty)) : string.Empty;
         }
-        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration, string format = "", List<HrefLink> hrefs = null)
+        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration, string format = "")
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration, format);
             NavigationLinks navigationLinks = new NavigationLinks
@@ -1233,7 +1233,6 @@ namespace Claims.Common
                 Next = new Next() { Href = linkBuilder.NextPage },
                 Prev = new Prev() { Href = linkBuilder.PreviousPage },
                 Self = new Self() { Href = linkBuilder.Self },
-                Item = hrefs,
             };
             return navigationLinks;
         }

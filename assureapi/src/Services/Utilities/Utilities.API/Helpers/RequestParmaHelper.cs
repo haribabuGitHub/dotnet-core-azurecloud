@@ -856,6 +856,38 @@ namespace Utilities.API.Helpers
             return codesId;
         }
 
+        /// <summary>
+        /// Process Query Data.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="recordPerPage">recordPerPage.</param>
+        /// <param name="format">format.</param>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="start">start.</param>
+        internal static void ProcessQueryData(HttpRequest request, int recordPerPage, out string format, out int pageSize, out int start)
+        {
+            Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(request);
+            format = request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            pageSize = requestParams.ContainsKey("_num") ? Convert.ToInt32(requestParams["_num"]) : recordPerPage;
+            string startNumber = CommonFunctions.GetQueryString(request, "_start");
+            if (startNumber == string.Empty)
+            {
+                start = (startNumber != string.Empty ? Convert.ToInt32(startNumber) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(startNumber);
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
+                }
+            }
+        }
+
         private static void AppendXmlNodeControl(string associationField, bool isEditMode, SuppmentalsFieldsInput suppmentalsFieldsInput, ref XmlElement objXmlSourceElement, ref XmlDocument xmlNodeDoc, ref XmlNode objectXmlNode)
         {
             objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
@@ -1015,30 +1047,6 @@ namespace Utilities.API.Helpers
 
             objectXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ListType']");
             objectXmlNode.InnerXml = listType;
-        }
-
-        internal static void ProcessQueryData(HttpRequest request, int recordPerPage, out string format, out int pageSize, out int start)
-        {
-            Dictionary<string, string>  requestParams = CommonFunctions.GetQueryStrings(request);
-            format = request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-            pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : recordPerPage;
-            string startNumber = CommonFunctions.GetQueryString(request, "_start");
-            if (startNumber == string.Empty)
-            {
-                start = (startNumber != string.Empty ? Convert.ToInt32(startNumber) : 0) + 1;
-            }
-            else
-            {
-                if (pageSize == 1)
-                {
-                    int startPage = Convert.ToInt32(startNumber);
-                    start = startPage - 1;
-                }
-                else
-                {
-                    start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
-                }
-            }
         }
     }
 }
