@@ -67,6 +67,7 @@ export class AppService {
       themesProperties.customs['--icon_color'] = color?.primary;
       themesProperties.customs['--leftMenuItem-link-color'] = color?.primary;
       themesProperties.customs['--icon_border_color'] = this.setOpacity(color?.primary, 0.20);
+      themesProperties.customs['--grid-head-bg'] = this.setOpacity(color?.primary, 0.40);
       themesProperties.customs['--select-selectedOptionBackgroundColor'] = this.setOpacity(color?.primary, 0.20);
       themesProperties.customs['--sub_head_color'] = this.setOpacity(color?.primary, 0.30);
       themesProperties.customs['--mat-icon-color'] = color?.primary;
@@ -95,7 +96,7 @@ export class AppService {
       themesProperties.customs['--accordion-focusOutline'] = color?.primary;
       themesProperties.customs['--accordion-arrowColor'] = color?.primary;
       themesProperties.customs['--inputText-focusColor'] = color?.primary;
-      themesProperties.customs['--localization-submenu-icon'] = color?.primary;
+      themesProperties.customs['--localization-submenu-icon'] = color?.primary;      
       themesProperties.customs['--glassmorphism-gradient-2'] = color?.effect; //pink
       themesProperties.checkbox.baseColor = color?.primary;
       themesProperties.switch.checkedBaseColor = color?.primary;

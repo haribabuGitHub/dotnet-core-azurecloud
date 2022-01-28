@@ -34,7 +34,12 @@
     transition: margin .5s;
     top: calc(100% - 7px)!important;
   }
-
+  @-moz-document url-prefix() {
+    .menupanel {
+      backdrop-filter: blur(10px);
+      background: linear-gradient(-180deg, var(--glassmorphism-gradient-1) 0%, var(--glassmorphism-gradient-2) 100%);
+    }
+  }
   .navbar {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     margin: 5px;
@@ -44,7 +49,7 @@
   }
 
   .sidenav {
-    margin: 5px !important;
+    margin: 0px !important;
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     height: calc(100% - 10px) !important;
     backdrop-filter: blur(2px);
@@ -72,10 +77,8 @@
   
   .navbar .navbar-brand-wrapper{
     z-index: 999;
-  }
-  
+  }  
   .cdk-overlay-dark-backdrop {
     background: rgba(0, 0, 0, .32);
   }
-  
 }

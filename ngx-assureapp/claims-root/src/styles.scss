@@ -7,6 +7,7 @@
 @import "./assets/variables.scss";
 @import "./assets/mobile.scss";
 @import "./assets/transparency.scss";
+@import "./assets/transparency.mobile.scss";
 
 html {
   width: 100%;
@@ -1449,6 +1450,14 @@ input[type="search"] {
   padding: 0px 5px;
   float: right;
   width: calc(100% - 12%);
+}
+
+.btn:hover {
+  color: var(--text-hover-color);
+}
+
+.toggle-button {
+  box-shadow: 0 0 3px 2px var(--icon_color) !important;
 }
   // .text-container {
   //   width: 100%;

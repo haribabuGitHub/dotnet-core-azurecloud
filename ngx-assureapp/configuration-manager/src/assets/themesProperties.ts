@@ -237,7 +237,8 @@ export const darkTheme = {
     '--dialog-overlayColor': '#1c1b1b99',
     '--text-shadow': '#333',
     '--editor-mirror-bg': '#252526',
-    '--modal-bg': '#000000ad'
+    '--modal-bg': '#000000ad',
+    '--grid-head-bg': '#626267'
   }
 };
 
@@ -480,6 +481,7 @@ export const lightTheme = {
     '--dialog-overlayColor': '#00000063',
     '--text-shadow': '#bfbfbf',
     '--editor-mirror-bg': '#ffffff',
-    '--modal-bg': '#ffffffd6'
+    '--modal-bg': '#ffffffd6',
+    '--grid-head-bg': '#6262672e'
   }
 };

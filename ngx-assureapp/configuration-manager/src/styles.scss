@@ -1791,7 +1791,7 @@ h5,
 }
 
 dxc-paginator .paginator-container {
-  background-color: var(--box-backgroundColor) !important;
+  background-color: var(--transparent-color) !important;
 }
 
 .modal-content {
@@ -2221,9 +2221,15 @@ textarea.mat-input-element.cdk-textarea-autosize {
 }
 
 .mat-elevation-z4 {
-  background: var(--header-background_color) !important;
+  background: var(--transparent-color) !important;
+  backdrop-filter: blur(4px);
 }
-
+.mat-tab-header-pagination-chevron {
+  border-color: var(--text-muted-color) !important;
+}
+thead > tr.mat-header-row:first-child {
+  height: 36px;
+}
 .mat-form-field-ripple {
   background-color: var(--tab-underline-color) !important;
 }
