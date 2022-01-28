@@ -244,6 +244,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstTextSuppFields">arrlstTextSuppFields.</param>
         /// <param name="cnt">cnt.</param>
         /// <param name="multiValues">multiValues.</param>
+        /// <param name="dTempTables">dTempTables.</param>
         /// <returns>string.</returns>
         public string SetsearchJustFieldNames(string searchJustFieldNames, Field objField, List<string> arrlstTextSuppFields, int cnt, ref bool multiValues, Dictionary<string, string> dTempTables)
         {
@@ -840,7 +841,7 @@ namespace Search.Infrastructure.Helpers
         /// checks for temp table case.
         /// </summary>
         /// <param name="item">The item.</param>
-        /// <param name="isTempTable">boolean indicating is table is temp table</param>
+        /// <param name="isTempTable">boolean indicating is table is temp table.</param>
         /// <returns>Db Specific Temp Table Name for given table.</returns>
         internal string CheckForTempTable(string item, ref bool isTempTable)
         {

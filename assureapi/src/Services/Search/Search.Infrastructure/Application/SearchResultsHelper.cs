@@ -305,7 +305,15 @@ namespace Search.Infrastructure.Helpers
         /// <returns>string.</returns>
         internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool printSearch)
         {
-            string temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
+            string temp;
+            if (!string.IsNullOrEmpty(whereClause))
+            {
+                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
+            }
+            else
+            {
+                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
+            }
 
             if (printSearch)
             {
@@ -599,50 +607,6 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-
-        /// <summary>
-        /// SetSSNMask.
-        /// </summary>
-        /// <param name="objParm">objParm.</param>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <returns>string.</returns>
-        private string SetSSNMask(dynamic objParm, string moduleSpecificData)
-        {
-            string result;
-            if (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = this.CaseSSN(moduleSpecificData);
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// SetDateValue.
-        /// </summary>
-        /// <param name="objParm">objParm.</param>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="langCode">langCode.</param>
-        /// <returns>string.</returns>
-        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
-        {
-            string result;
-            if (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0)
-            {
-                result = moduleSpecificData;
-            }
-            else
-            {
-                result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
-            }
-
-            return result;
-        }
-
         /// <summary>
         /// CaseORGH_LOOKUP.
         /// </summary>
@@ -778,6 +742,31 @@ namespace Search.Infrastructure.Helpers
                     this.DatabaseType = dbConnection.DatabaseType.ToString();
                 }
             }
+        }
+
+        /// <summary>
+        /// SetSSNMask.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>string.</returns>
+        private string SetSSNMask(dynamic objParm, string moduleSpecificData)
+        {
+            string result = (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : this.CaseSSN(moduleSpecificData);
+            return result;
+        }
+
+        /// <summary>
+        /// SetDateValue.
+        /// </summary>
+        /// <param name="objParm">objParm.</param>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="langCode">langCode.</param>
+        /// <returns>string.</returns>
+        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
+        {
+            string result = (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+            return result;
         }
     }
 }
