@@ -515,8 +515,6 @@ namespace Search.Infrastructure.Helpers
 
             using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
-                this.DbConnection.Open();
-
                 using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1);
                 while (objReader.Read())
                 {

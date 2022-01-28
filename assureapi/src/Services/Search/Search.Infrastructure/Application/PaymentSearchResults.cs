@@ -8,7 +8,6 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
 
@@ -27,12 +26,19 @@ namespace Search.Infrastructure.Helpers
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="userLogin">userLogin.</param>
-        public PaymentSearchResults(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin)
+        /// <param name="objConnection">objConnection.</param>
+        public PaymentSearchResults(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, DbConnection objConnection)
         {
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
+            this.DbConnection = objConnection;
         }
+
+        /// <summary>
+        ///  Gets or sets the Db Connection.
+        /// </summary>
+        internal DbConnection DbConnection { get; set; }
 
         /// <summary>
         /// Do payment search.
@@ -44,7 +50,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">objSearchRun.</param>
         public void DoPaymentSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sPaymentData, SearchRun objSearchRun)
         {
-            SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin);
+            SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
 
             string criteriaQuery = objSearchRun.Criteria;
             string justFieldNames = objSearchRun.SearchJustFieldNames;
