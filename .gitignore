@@ -277,3 +277,5 @@ $RECYCLE.BIN/
 *.csv
 *.pdf
 *.orig
+/ngx-assureapp/configuration-manager/package-lock.json
+/ngx-assureapp/claims-root/package-lock.json
