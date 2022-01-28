@@ -19,6 +19,8 @@
         height: 300px;
         padding: 0;
         border-color: #d7d7d7;
+        background: var(--menupanel-left-background_color);
+         color: var(--text-muted-color) !important;
     }
     .coderel-avilitm:focus{
         outline:none;
