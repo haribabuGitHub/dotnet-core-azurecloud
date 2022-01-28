@@ -1,0 +1,71 @@
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblTaskManager'">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0 mt-0">
+    <div class="header">
+      <div id="header1" class="pl-2 d-inline-block d-md-none d-block" role="heading">
+        <h5>{{resources | resource: 'lblTaskManager'}}</h5>
+      </div>
+    </div>
+    <mat-tab-group #tabs animationDuration="900ms" class="h-100" [selectedIndex]="selectedTabIndex"
+      (selectedTabChange)="tabSelection($event)">
+      <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblDashboard'">
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1 mt-1">dashboard</mat-icon> {{resources | resource: 'lblDashboard'}}
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content h-100">
+          <div class="col-md-12 col-xl-12 p-0 h-100">
+            <div class="card h-100 sys-content-section card-content-align">
+              <div class="card-body h-100">
+                <app-dashboard [resources]="resources" [isFormLoaded]="isFormDataLoaded" [sectionInfo]="sectionInfo" (onChartClick)="selectedSection($event, true)"></app-dashboard>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab [attr.aria-label]="resources | resource: 'lblJobs'">
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-1 mt-1"> receipt_long</mat-icon>
+          {{resources | resource: 'lblJobs'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content h-100">
+          <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card claims-content-section card-body-padding">
+              <dxc-list [(currentselection)]="currentSelectionSection" [list]="jobsMenu"
+                (selectEvent)="selectedSection($event)"></dxc-list>
+            </div>
+          </div>
+          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+            <div class="card sys-content-section card-content-align h-100">
+              <div class="card-body p-0">
+                <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [sectionName]="selectedSectionName" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab [attr.aria-label]="resources | resource: 'lblScheduler'">
+        <ng-template mat-tab-label>
+          <mat-icon>more_time</mat-icon>
+          {{resources | resource: 'lblScheduler'}}
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content h-100">
+          <div class="col-md-12 col-xl-12 p-0 h-100">
+            <div class="card h-100 sys-content-section card-content-align">
+              <div class="h-100">
+                <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+     
+    </mat-tab-group>
+  </div>
+</dxc-modal-form>
+
+
+<dxc-status-panel [header]="statusHeader" (onCloseClick)="onStatusClose($event)" [content]="statusContent" [show]="showStatus" [info]="statusInfo" [infoDescription]="statusDescription"></dxc-status-panel>

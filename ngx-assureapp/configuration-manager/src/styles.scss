@@ -999,6 +999,7 @@ input[type="search"] {
 .header {
   margin: 0px;
   display: flow-root;
+  background: var(--menupanel-left-background_color);
 }
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
@@ -1749,6 +1750,7 @@ h5,
 
 .grid-margin .card {
   background: var(--transparent-color) !important;
+  box-shadow: none !important;
 }
 
 .ag-theme-balham .ag-filter-toolpanel-header,
@@ -2481,14 +2483,205 @@ dxc-baselookup {
   height: auto !important;
 }
 
+  
+.tm-dashboard {
+  margin: 0 auto;
+  min-height: 140px;
+  max-height: 300px;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-x: overlay;
+  overflow-y: auto;
+  width: 100%;
+  padding-bottom: 20px;
+}
+
 .scroll-smooth {
   overflow: overlay;
   scroll-behavior: smooth;
 }
 .CodeMirror-gutters {
   background: var(--transparent) !important;
+  }
+.tm-dashboard-main-chart {
+  margin: 0 auto;
+  display: block;
+  max-width: 600px;
 }
+
+.chart-holder {
+  position: relative;
+}
+
+.dashboard-info-button {
+  position: absolute;
+  right: 0px;
+  top: 5px;
+}
+
+.dashboard-shadow {
+  position: absolute;
+  height: 100%;
+  left: 0px;
+  top: 0px;
+  background: linear-gradient(to right,  var(--dashboard-box-background-color) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.dashboard-card-title {
+  font-size: 12px !important;
+  -webkit-font-smoothing: subpixel-antialiased;
+}
+
+.dashboard-mat-card {
+  width: 200px;
+  margin: 7px;
+  float: left;
+}
+
+.dashboard-card-divider {
+  box-shadow: 0px 1px 2px 0px #666666;
+}
+
+.dashboard-mat-card .mat-card-header-text {
+  width: 100% !important;
+  margin: 0px;
+}
+
 
 .clainActivity .form-height {
   max-height: 337px !important;
+}
+.dashboard-card-subtitle {
+  overflow: hidden;
+  font-size: 12px;
+  height: 80px;
+}
+
+.dashboard-left-panel {
+  height: 100%;
+  padding: 21px 0px;
+  width: 30px;
+  display: inline-grid;
+  top: 40%;
+}
+.mat-horizontal-stepper-header-container {
+  display: inline-flex !important;
+}
+.mat-horizontal-content-container {
+padding: 0rem !important;
+}
+
+.dashboard-right-panel {
+  height: 70px;
+  width: calc(100% - 30px);
+}
+
+.chart-zoom canvas {
+  transition: transform .6s;
+}
+
+.dashboard-mat-card:hover .dashboard-info-button,
+.dashboard-mat-card:focus-within .dashboard-info-button {
+  display: inline-block;
+}
+
+.dashboard-mat-card:hover .chart-zoom canvas,
+.dashboard-mat-card:focus-within .chart-zoom canvas,
+.dashboard-mat-card:hover .dashboard-count-box {
+  transform: scale(1.1);
+  /* (150% zoom)*/
+}
+
+.chartjs-container {
+  overflow: hidden;
+}
+
+.dashboard-count-box {
+  height: 30px;
+  margin: 0px;
+  width: 30px;
+  font-size: 16px;
+  text-align: center;
+  background-color: var(--dashboard-count-color);
+  display: inline-block;
+  padding-top: 3px;
+  color: var(--card-title-color);
+  position: relative;
+  z-index: 99;
+  top: 50%;
+  transition: transform .6s;
+}
+.dashboard-count-schedule-box {
+  height: 30px;
+  // margin: 0px 0 0 50px;
+  width: 30px;
+  font-size: 16px;
+  text-align: center;
+  background-color: var(--dashboard-count-color);
+  display: inline-block;
+  padding-top: 3px;
+  color: var(--card-title-color);
+  position: relative;
+  z-index: 99;
+  top: 50%;
+  left: 20%;
+  transition: transform 0.6s;
+}
+
+
+.main-dd-filter {
+  min-width: 170px;
+  display: block;
+}
+
+.stepper-color {
+  background: var(--transparent-color) !Important;
+}
+
+
+.dashboard-card-content {
+  display: inline-block;
+}
+
+.dxc-chip {
+  min-width: 50px;
+  cursor: pointer;
+  background-color: var(--chip-bg-color);
+}
+
+.dxc-chip-active,
+.dxc-chip:hover {
+  background-color: var(--tab-underline-color) !important;
+}
+
+.dxc-chip-active .labelContainer,
+.dxc-chip:hover > .labelContainer
+{
+  color:  var(--dashboard-dxc-chip-text) !important;
+}
+
+.dxc-chip span {
+  font-size: 11px !important;
+  margin: 0 auto !important;
+  line-height: 15px !important;
+}
+
+.mat-step-header {
+  height: 40px!important;
+  max-width: 180px;
+}
+.clearfix {
+  clear: both;
+}
+
+.mat-step-label{
+  color: var(--label-color)!important;
+}
+.mat-expansion-panel-content{
+  font-family: Nunito, sans-serif !important;
+  font-size: 0.8rem !important;  
+  font-weight: 400 !important;
 }

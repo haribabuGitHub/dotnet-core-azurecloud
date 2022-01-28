@@ -1,0 +1,38 @@
+<mat-tab-group #tabs animationDuration="900ms" class="h-100"
+  (selectedTabChange)="tabSelection($event)">
+  <mat-tab id="{{control.name}}_tab" [attr.aria-label]="control.title"
+    *ngFor="let control of section.Controls; trackBy: trackControls">
+    <ng-template mat-tab-label>
+      <mat-icon *ngIf="control.icon" class="mr-1 mt-1">control.icon</mat-icon>
+      <span>{{control.title}}</span>
+      <a target="_self" (click)="changedisplay()">
+        <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+        </mat-icon>
+      </a>
+    </ng-template>
+    <div class="card-body card-body-display p-0 m-0 card-body-main-content">
+
+      <!-- <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+        [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+        [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+        <div class="card claims-content-section card-body-padding">
+          <dxc-list [(currentselection)]="currentSelectionSection" [list]="systemSectionList"
+            (selectEvent)="selectedSection($event)"></dxc-list>
+        </div>
+      </div> -->
+      
+      <div class="col-md-12 col-xl-12 mb-12 p-0 m-0 card-body-right-content">
+        <div class="card card-content-align">
+          <div class="card-body pl-0 pr-0">
+            <div class="repeated-fieldset" *ngFor="let controlRow of control.displaycolumn">
+              <app-field-renderer [field]="field" [formGroup]="formGroup" [model]="model" [mobileView]="mobileView"
+                *ngFor="let field of controlRow.row trackBy: trackFields" class="col-md-{{field.columnsize}} float-left control-cell {{field.class}}">
+              </app-field-renderer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </mat-tab>
+</mat-tab-group>

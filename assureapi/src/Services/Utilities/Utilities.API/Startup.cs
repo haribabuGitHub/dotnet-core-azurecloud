@@ -18,6 +18,7 @@ namespace Utilities.API
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
+    using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
     using Utilities.Application.Interfaces;
     using Utilities.Infrastructure;
@@ -97,6 +98,7 @@ namespace Utilities.API
             services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
             services.AddTransient<IClaimTypeVsAcordFormSetupAdaptor, ClaimTypeVsAcordFormSetupAdaptor>();
             services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
+            services.AddTransient<ITaskManager, TaskManagerImplementation>();
         }
 
         /// <summary>

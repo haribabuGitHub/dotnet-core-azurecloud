@@ -1,0 +1,73 @@
+::ng-deep .mat-form-field-appearance-legacy .mat-form-field-underline {
+    height: 0px !important;
+}
+
+::ng-deep .mat-form-field-appearance-legacy .mat-form-field-label,
+.mat-form-field-appearance-legacy .mat-hint {
+    color: var(--search-here) !important;
+    font-size: 18px;
+}
+
+::ng-deep .mat-radio-container {
+    height: 35px !important;
+}
+
+::ng-deep .badge {
+    font-size: 100% !important;
+}
+::ng-deep .mat-input-element {
+    border-bottom: 1px solid #0c0c0c;
+}
+::ng-deep .mat-input-element {
+    border-bottom: 1px solid #0c0c0c;
+}
+
+::ng-deep .mat-option-text {
+    margin-right: 0.5rem;
+    margin-left: 0.5rem;
+    margin-top: -0.2rem;
+}
+
+::ng-deep .mat-form-field {
+    margin: 0.5rem;
+}
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-ripple {
+    background-color: var(--transparent) !important;
+}
+
+// ::ng-deep input.mat-input-element {
+// border-bottom: 1px solid var(--inputText-fontColor) !important;
+// }
+
+::ng-deep .mat-radio-label-content {
+    width: 95%;
+    padding: 0rem 4rem 0rem 1rem;
+}
+::ng-deep .main-dd-filter {
+    min-width: 143px;
+}
+
+::ng-deep .mat-expansion-panel {
+    margin-bottom: 1rem;
+}
+
+::ng-deep .mat-select-panel {
+    min-width: calc(100% + 24px) !important;
+}
+
+::ng-deep .mat-expansion-panel {
+    margin-bottom: 1rem !important;
+}
+
+::ng-deep .label-mx-width {
+    font-size: 0.8rem !important;
+}
+
+::ng-deep dxc-input-text .mat-form-field-wrapper {
+    padding-bottom: 0.74375em !important;
+}
+
+::ng-deep .example-chip-list {
+    margin: 0rem;
+}

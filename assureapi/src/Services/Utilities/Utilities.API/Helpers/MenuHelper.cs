@@ -263,6 +263,11 @@ namespace Utilities.API.Helpers
         private const int OSHAREPORTFUNCID = 9200000;
 
         /// <summary>
+        /// Task manager.
+        /// </summary>
+        private const int TASKMANGERFUNCID = 59170;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -400,6 +405,7 @@ namespace Utilities.API.Helpers
                 "claimtypevsacordform" => objHelper.GetSecuritySettings(CLAIMTYPEVSACFORMFUNCID, 1, userLogin.ClientId, userLogin),
                 "oshareportqueue" => objHelper.GetSecuritySettings(OSHAREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
+                "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

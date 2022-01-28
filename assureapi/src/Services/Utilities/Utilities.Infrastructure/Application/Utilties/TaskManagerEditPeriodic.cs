@@ -1,0 +1,146 @@
+namespace Utilities.Infrastructure.UtilitiesAdaptor
+{
+    using System.Collections.Generic;
+    using System.Xml;
+    using Claims.Common;
+    using Claims.Db;
+
+    /// <summary>
+    /// TaskManager class.
+    /// </summary>
+    public partial class TaskManager
+    {
+        /// <summary>
+        /// Processes the task manager data.
+        /// </summary>
+        /// <param name="xmlDoc">The object XML document.</param>
+        /// <param name="objTmpElement">The object temporary element.</param>
+        /// <param name="objTmp">The object temporary.</param>
+        /// <param name="objTmpArgElement">The object temporary argument element.</param>
+        /// <param name="objTmpXmlDoc">The object temporary XML document.</param>
+        /// <param name="config">The s configuration.</param>
+        /// <param name="sTaskType">Type of the s task.</param>
+        /// <param name="sScheduleType">Type of the s schedule.</param>
+        /// <param name="sTaskName">Name of the s task.</param>
+        /// <param name="sSubTaskName">Name of the s sub task.</param>
+        /// <param name="iSubTaskValue">The i sub task value.</param>
+        /// <param name="sLangCode">The s language code.</param>
+        /// <param name="objReader">The object reader.</param>
+        /// <param name="scheduleType">Type of the schedule.</param>
+        private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, string sSubTaskName, DbReader objReader)
+        {
+            string sTaskName;
+            string config;
+            XmlElement objXmlElement = xmlDoc.CreateElement("CronExpression");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("CRON_EXPRESSION"));
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("ScheduleId");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SCHEDULE_ID"));
+            objTmpElement.AppendChild(objXmlElement);
+            //CRON_EXPRESSION
+            objXmlElement = xmlDoc.CreateElement("TaskType");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_ID"));
+            sTaskType = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_ID"));
+            objTmpElement.AppendChild(objXmlElement);
+
+            sTaskName = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
+            int subTaskValue = this.GetSubTaskId(ref sTaskName, ref sSubTaskName);
+            objXmlElement = xmlDoc.CreateElement("TaskName");
+            objXmlElement.InnerText = sTaskName;
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("TaskNameLabel");
+            objXmlElement.InnerText = sTaskName;
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("SubTaskNameLabel");
+            objXmlElement.InnerText = sSubTaskName;
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("SubTaskValue");
+            objXmlElement.InnerText = subTaskValue.ToString();
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("ScheduleTypeId");
+            objXmlElement.InnerText = string.Empty;
+            objTmpElement.AppendChild(objXmlElement);
+
+            config = objReader.GetString("CONFIG");
+            objTmpXmlDoc = new XmlDocument();
+            objTmpXmlDoc.LoadXml(config);
+
+            objXmlElement = xmlDoc.CreateElement("OptionsetId");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("OPTIONSET_ID"));
+            objTmpElement.AppendChild(objXmlElement);
+
+            this.SetEmailNotification(xmlDoc, objTmpElement, ref objXmlElement, objTmpXmlDoc);
+
+            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='EmailTaskStatus']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("rbStatus_TMEmailNotification");
+                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-ETT") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+
+            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='EmailToAddr']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("LoginUserNameToEmail");
+                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-EToAdd") ? objTmpArgElement.InnerText.Remove(0, 7).Trim() : objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+
+            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='JobFilesSend']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("chkRemove_JobFiles");
+                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+        }
+
+        private void SetEmailNotification(XmlDocument objXmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument objTmpXmlDoc)
+        {
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='EmailSend']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = objXmlDoc.CreateElement("chkAdd_EmailNotification");
+                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-ES") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+        }
+
+        /// <summary>
+        /// Processes the task type data.
+        /// </summary>
+        /// <param name="objXmlDoc">The object XML document.</param>
+        /// <param name="objTmpElement">The object temporary element.</param>
+        /// <param name="taskType">Type of the task.</param>
+        /// <param name="tempElement">The object temporary.</param>
+        private void ProcessTaskTypeData(XmlDocument objXmlDoc, XmlElement objTmpElement, string taskType, ref XmlElement tempElement)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "tasktype", taskType }
+            };
+            string querySQL = "SELECT NAME,DISABLE_DETAILED_STATUS, SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = ~tasktype~";
+            using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL, dictParams);
+            if (reader.Read())
+            {
+                tempElement = objXmlDoc.CreateElement("TaskTypeText");
+                tempElement.InnerText = Conversion.ConvertObjToStr(reader.GetValue("NAME"));
+                objTmpElement.AppendChild(tempElement);
+
+                tempElement = objXmlDoc.CreateElement("IsDataIntegratorTask");
+                tempElement.InnerText = Conversion.ConvertObjToStr(reader.GetValue("DISABLE_DETAILED_STATUS")).Equals("-1") ? "1" : "0";
+                objTmpElement.AppendChild(tempElement);
+
+                tempElement = objXmlDoc.CreateElement("SystemModuleName");
+                tempElement.InnerText = Conversion.ConvertObjToStr(reader.GetValue("SYSTEM_MODULE_NAME"));
+                objTmpElement.AppendChild(tempElement);
+            }
+        }
+    }
+}

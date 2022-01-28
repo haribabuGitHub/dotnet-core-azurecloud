@@ -16,6 +16,7 @@ namespace Utilities.API.Helpers
     using Utilities.Application.Models.Supplements;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// RequestParmaHelper.
@@ -516,7 +517,6 @@ namespace Utilities.API.Helpers
         {
             string xmlFormName = string.Empty;
             bool isPowerviewable = true;
-            bool isSuccess = false;
             try
             {
                 switch (tableType)
@@ -526,6 +526,7 @@ namespace Utilities.API.Helpers
                         xmlNodeDoc.Load(filePath);
                         XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + sysTableName.ToUpper() + "']");
                         xmlFormName = objXmlSourceElement.InnerXml;
+                        bool isSuccess;
                         if (objXmlSourceElement.Attributes["NonPowerviewable"] != null && Conversion.CastToType<bool>(objXmlSourceElement.Attributes["NonPowerviewable"].Value, out isSuccess) == true)
                         {
                             isPowerviewable = false;
@@ -565,7 +566,6 @@ namespace Utilities.API.Helpers
         internal static XmlDocument InputXmlforGrid(string tableType, int rowId, string sysFieldName, string sysTableName, string userPrompt, string lob, string fieldType)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
-            XmlElement objElement = null;
             XElement templateObject = XElement.Parse(@" 
                                                     <XMLCol>
                                                       <SupplementalFieldList />
@@ -595,7 +595,7 @@ namespace Utilities.API.Helpers
                 xmlNodeDoc.Load(reader);
             }
 
-            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/TableType");
+            XmlElement objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/TableType");
             objElement.InnerXml = tableType;
 
             objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/RowId");
@@ -621,13 +621,9 @@ namespace Utilities.API.Helpers
 
         internal static XmlDocument InputForFasreportableFields(string sysTableName, string tableType, bool chkAllFASReportable)
         {
-            string xmlFormName = string.Empty;
-            bool isPowerviewable = true;
-            bool isSuccess = false;
-            string fasFlag = string.Empty;
             try
             {
-                fasFlag = chkAllFASReportable ? "true" : "false";
+                string fasFlag = chkAllFASReportable ? "true" : "false";
                 XElement templateObject = XElement.Parse(@"
                             <PassToWebService>
                                   <control name='TableType' >" + tableType + @"</control>
@@ -725,7 +721,6 @@ namespace Utilities.API.Helpers
         /// <returns>XmlNode.</returns>
         internal static XmlDocument InputDocForAdminTrackingSupplemental(string systemTableName, string userTableName)
         {
-            XmlNode xmlNode = null;
             XmlDocument xmlNodeDoc = new XmlDocument();
             XElement templateObject = XElement.Parse(@"
               <PassToWebService>
@@ -769,7 +764,7 @@ namespace Utilities.API.Helpers
                 xmlNodeDoc.Load(reader);
             }
 
-            xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/SysTableName");
+            XmlNode xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/SysTableName");
             xmlNode.InnerText = systemTableName;
             xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/UserTableName");
             xmlNode.InnerText = userTableName;
@@ -1020,6 +1015,30 @@ namespace Utilities.API.Helpers
 
             objectXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ListType']");
             objectXmlNode.InnerXml = listType;
+        }
+
+        internal static void ProcessQueryData(HttpRequest request, int recordPerPage, out string format, out int pageSize, out int start)
+        {
+            Dictionary<string, string>  requestParams = CommonFunctions.GetQueryStrings(request);
+            format = request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : recordPerPage;
+            string startNumber = CommonFunctions.GetQueryString(request, "_start");
+            if (startNumber == string.Empty)
+            {
+                start = (startNumber != string.Empty ? Convert.ToInt32(startNumber) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(startNumber);
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
+                }
+            }
         }
     }
 }

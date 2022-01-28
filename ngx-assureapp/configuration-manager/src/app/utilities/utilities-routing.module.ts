@@ -145,6 +145,10 @@ const routes: Routes = [{
         path: 'oshaavailablereport', data: { title: 'oshaavailablereportparm' },
         loadChildren: () => import('./oshareports/oshaavailablereport.module').then(m => m.OshaAvailableReportModule)
 
+      },
+      {
+        path: 'taskmanager', data: { title: 'taskmanager' },
+        loadChildren: () => import('./task-manager/task-manager.module').then(m => m.TaskManagerModule)
       }
   ]
 }];
