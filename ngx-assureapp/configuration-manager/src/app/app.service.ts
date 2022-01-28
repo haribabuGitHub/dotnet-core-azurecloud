@@ -128,8 +128,12 @@ export class AppService {
       themesProperties.customs['--editor-bg'] = this.setOpacity(themesProperties.customs['--editor-bg'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--CodeMirror-gutters'] = this.setOpacity(themesProperties.customs['--CodeMirror-gutters'], themeInfo.isTransparent == true ? '0' : '100%');   
       themesProperties.customs['--editor-mirror-bg'] = this.setOpacity(themesProperties.customs['--editor-mirror-bg'], themeInfo.isTransparent == true ? '60%' : '100%');
+      themesProperties.customs['--accordion-backgroundColor'] = this.setOpacity(themesProperties.customs['--accordion-backgroundColor'], themeInfo.isTransparent == true ? '20%' : '100%');
+      themesProperties.customs['--dashboard-dxc-chip-bg'] = color?.primary;
+      themesProperties.toggle.unselectedHoverBaseColor = this.setOpacity(color?.primary, 0.20);
+      themesProperties.toggle.selectedBaseColor = this.setOpacity(color?.primary, 0.60);
+      themesProperties.toggle.selectedHoverBaseColor = this.setOpacity(color?.primary, 0.60); 
       themeService.registerTheme(themesProperties);
-    themeService.registerTheme(themesProperties);
   }
   
   setOpacity(hexColor: String, newOpacity: number | string) {
