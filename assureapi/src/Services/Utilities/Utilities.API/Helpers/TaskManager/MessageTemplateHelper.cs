@@ -410,7 +410,8 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     Embedded = new ScheduledJobsList() { Jobs = objScheduledJob.Document.TaskInfoList.Option },
                 };
-                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, objScheduledJob.Document.TaskInfoList.PageSize, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.TotalRecords, this.configKeys, format, itmHref);
+                objScheduledJobs.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, objScheduledJob.Document.TaskInfoList.PageSize, this.httpContextAccessor, objScheduledJob.Document.TaskInfoList.TotalRecords, this.configKeys, format);
+                objScheduledJobs.Links.Item = itmHref;
             }
             else
             {
