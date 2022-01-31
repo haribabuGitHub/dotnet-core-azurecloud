@@ -108,8 +108,8 @@ namespace Search.Infrastructure.Helpers
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
             List<HrefLink> itemHref = new List<HrefLink>();
             SearchRun objsearchRun = new SearchRun();
-            List<DisplayFields> fields = new List<DisplayFields>();
-            DisplayFields fieldObj = new DisplayFields();
+            List<DisplayField> fields = new List<DisplayField>();
+            DisplayField fieldObj = new DisplayField();
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
@@ -355,8 +355,8 @@ namespace Search.Infrastructure.Helpers
         public dynamic GetSearchRun(int searchCategoryId, int viewId, string formname)
         {
             SearchRun objsearchRun = new SearchRun();
-            List<DisplayFields> fields = new List<DisplayFields>();
-            DisplayFields fieldObj = new DisplayFields();
+            List<DisplayField> fields = new List<DisplayField>();
+            DisplayField fieldObj = new DisplayField();
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";

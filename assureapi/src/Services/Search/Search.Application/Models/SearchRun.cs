@@ -181,7 +181,7 @@ namespace Search.Application.Models
         /// <value>
         /// The search fields.
         /// </value>
-        public List<DisplayFields> DisplayFields { get; set; }
+        public List<DisplayField> DisplayFields { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the search.
