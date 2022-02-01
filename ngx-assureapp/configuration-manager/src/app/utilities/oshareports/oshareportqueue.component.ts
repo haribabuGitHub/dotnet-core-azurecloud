@@ -79,7 +79,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     };
     this.styleColumns = {
       'jobStatus': {
-        "style":"min-width:300px; display:inline-block"
+        "class": "crud-link-status"
       },
       'jobName': {
         "class": "crud-link-btn"

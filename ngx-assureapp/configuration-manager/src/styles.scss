@@ -999,7 +999,7 @@ input[type="search"] {
 .header {
   margin: 0px;
   display: flow-root;
-  background: var(--menupanel-left-background_color);
+  // background: var(--menupanel-left-background_color);
 }
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
@@ -1728,10 +1728,10 @@ h5,
 }
 
 .mat-dialog-container {
-  background: var(--menupanel-center-background_color) !important;
-  color: var(--logout-text-color) !important;
+  background: var(--modal-bg) !important;
+  color: var(--text-muted-color) !important;
   box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor))
 }
 
 .btn-confirm {
@@ -2690,4 +2690,17 @@ padding: 0rem !important;
   font-family: Nunito, sans-serif !important;
   font-size: 0.8rem !important;  
   font-weight: 400 !important;
+}
+
+.crud-link-status {
+  min-width:300px; 
+  display:inline-block
+}
+.btn:hover {
+  color: var(--text-hover-color) !important;
+}
+
+.expandedDetail-row-backgound {
+  background-color:var(--modal-bg) !important;
+  padding: 0rem 0.3rem 0rem 0rem !important;
 }

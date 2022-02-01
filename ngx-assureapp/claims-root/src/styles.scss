@@ -1206,10 +1206,10 @@ input::-webkit-input-placeholder {
 }
 
 .mat-dialog-container {
-  background: var(--menupanel-center-background_color) !important;
-  color: var(--logout-text-color) !important;
+  background: var(--modal-bg) !important;
+  color: var(--text-muted-color) !important;
   box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor))
 }
 
 .btn-confirm {
@@ -1458,6 +1458,20 @@ input[type="search"] {
 
 .toggle-button {
   box-shadow: 0 0 3px 2px var(--icon_color) !important;
+}
+
+.svg-container path {
+  transform: translateY(8px) translateX(4px) translateZ(84px) scaleX(0.08) scaleY(0.12);
+  stroke-width:2.9px;
+}
+
+.svg-container circle {
+  transform: translateY(8px) translateX(9px) translateZ(84px) scaleX(0.83) scaleY(0.78);
+  stroke-width:2.9px;
+  fill: var(--landing-heading-color);
+}
+.btn:hover {
+  color: var(--text-hover-color) !important;
 }
   // .text-container {
   //   width: 100%;

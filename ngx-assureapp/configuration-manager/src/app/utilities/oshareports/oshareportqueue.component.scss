@@ -2,8 +2,16 @@
     ::ng-deep{
         .crud-link-btn{
             text-decoration: underline;
-            color: var(--icon_color);
+            color: var(--text-muted-color);
             line-height: 0px;
+        }
+    }
+}
+
+.osha-grid{
+    ::ng-deep{
+        .crud-link-btn:hover {            
+            color: var(--text-hover-color);            
         }
     }
 }
