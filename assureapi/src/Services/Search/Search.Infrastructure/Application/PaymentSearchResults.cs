@@ -76,9 +76,9 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("PAYEE_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "PAYEE_ENTITY.ENTITY_ID", " ENTITY PAYEE_ENTITY");
             objSearchResults.Tablelist.Add("MAILTO_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "MAILTO_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "ENTITY MAILTO_ENTITY");
             objSearchResults.Tablelist.Add("MAILTO_ADDRESS");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "MAILTO_ADDRESS");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "ADDRESS MAILTO_ADDRESS");
         }
 
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, SearchResults objSearchResults)
@@ -93,11 +93,13 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
+            objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
-            objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
-            objSearchResults.Tablelist.Add("CLAIM_ADJUSTER");
+            objSearchResults.Tablelist.Add("CLAIM_ADJ");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "FUNDS.CLAIM_ID", " CLAIM CLAIM_ADJ");
+            objSearchResults.Tablelist.Add("CLAIM_ADJUSTER");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", " CLAIM_ADJUSTER");
+            objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", " ADJUSTER_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_ENT_ID_TYPE");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", " ENTITY CLAIMANT_ENTITY");
@@ -112,8 +114,9 @@ namespace Search.Infrastructure.Helpers
         {
             objSearchResults.Tablelist.Add("FUNDS_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
-            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
+            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
         }
 
@@ -132,11 +135,13 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.Tablelist.Add("RESERVE_CURRENT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            objSearchResults.Tablelist.Add("RESERVE_CURRENT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", "FUNDS_ACCOUNT");
-            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_BENEFIT");
+            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_BENEFIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_BENEFIT");
         }
 
