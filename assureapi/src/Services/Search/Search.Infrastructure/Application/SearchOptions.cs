@@ -109,7 +109,7 @@ namespace Search.Infrastructure.Helpers
             List<HrefLink> itemHref = new List<HrefLink>();
             SearchRun objsearchRun = new SearchRun();
             List<DisplayField> fields = new List<DisplayField>();
-            DisplayField fieldObj = new DisplayField();
+            DisplayField fieldObj = null;
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
@@ -120,12 +120,15 @@ namespace Search.Infrastructure.Helpers
             {
                 objsearchRun.SearchFields.ForEach(searchproperty =>
                 {
-                    fieldObj.IsSupp = searchproperty.IsSupp;
-                    fieldObj.Name = searchproperty.Name;
-                    fieldObj.SeqNum = searchproperty.SeqNum;
-                    fieldObj.Table = searchproperty.Table;
-                    fieldObj.Text = searchproperty.Text;
-                    fieldObj.FieldLink = searchproperty.FieldLink;
+                    fieldObj = new DisplayField
+                    {
+                        IsSupp = searchproperty.IsSupp,
+                        Name = searchproperty.Name,
+                        SeqNum = searchproperty.SeqNum,
+                        Table = searchproperty.Table,
+                        Text = searchproperty.Text,
+                        FieldLink = searchproperty.FieldLink,
+                    };
                     fields.Add(fieldObj);
                 });
                 objsearchRun.DisplayFields = fields;
@@ -356,7 +359,7 @@ namespace Search.Infrastructure.Helpers
         {
             SearchRun objsearchRun = new SearchRun();
             List<DisplayField> fields = new List<DisplayField>();
-            DisplayField fieldObj = new DisplayField();
+            DisplayField fieldObj = null;
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
@@ -366,12 +369,15 @@ namespace Search.Infrastructure.Helpers
             {
                 objsearchRun.SearchFields.ForEach(searchproperty =>
                 {
-                    fieldObj.IsSupp = searchproperty.IsSupp;
-                    fieldObj.Name = searchproperty.Name;
-                    fieldObj.SeqNum = searchproperty.SeqNum;
-                    fieldObj.Table = searchproperty.Table;
-                    fieldObj.Text = searchproperty.Text;
-                    fieldObj.FieldLink = searchproperty.FieldLink;
+                    fieldObj = new DisplayField
+                    {
+                        IsSupp = searchproperty.IsSupp,
+                        Name = searchproperty.Name,
+                        SeqNum = searchproperty.SeqNum,
+                        Table = searchproperty.Table,
+                        Text = searchproperty.Text,
+                        FieldLink = searchproperty.FieldLink,
+                    };
                     fields.Add(fieldObj);
                 });
                 objsearchRun.DisplayFields = fields;
