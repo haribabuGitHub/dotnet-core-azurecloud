@@ -549,5 +549,21 @@ namespace Search.Application.Models
         /// The Donot FormatDate.
         /// </value>
         public bool DonotFormatDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets Prefered Primary Claimant.
+        /// </summary>
+        /// <value>
+        /// The Prefered Primary Claimant.
+        /// </value>
+        public bool PreferedPrimaryClaimant { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Prefered Current Adjuster.
+        /// </summary>
+        /// <value>
+        /// The Prefered Current Adjuster.
+        /// </value>
+        public bool PreferedCurrentAdjuster { get; set; }
     }
 }

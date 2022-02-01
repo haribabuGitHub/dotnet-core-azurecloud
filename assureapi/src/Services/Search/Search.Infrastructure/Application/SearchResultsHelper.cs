@@ -293,37 +293,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// PrepareOtherTempSQL.
-        /// </summary>
-        /// <param name="fieldNames">fieldNames.</param>
-        /// <param name="orderby">orderby.</param>
-        /// <param name="startindex">startindex.</param>
-        /// <param name="endindex">endindex.</param>
-        /// <param name="fromClause">fromClause.</param>
-        /// <param name="whereClause">whereClause.</param>
-        /// <param name="printSearch">printSearch.</param>
-        /// <returns>string.</returns>
-        internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool printSearch)
-        {
-            string temp;
-            if (!string.IsNullOrEmpty(whereClause))
-            {
-                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
-            }
-            else
-            {
-                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
-            }
-
-            if (printSearch)
-            {
-                return temp;
-            }
-
-            return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC ";
-        }
-
-        /// <summary>
         /// ExistsInArray.
         /// </summary>
         /// <param name="p_arrlstArray">p_arrlstArray.</param>
