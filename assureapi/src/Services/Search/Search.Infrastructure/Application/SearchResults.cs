@@ -476,6 +476,32 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// CreateInnerJoin.
+        /// </summary>
+        /// <param name="joinleftclause">joinleftclause.</param>
+        /// <param name="joinrightclause">joinrightclause.</param>
+        /// <param name="jointable">jointable.</param>
+        /// <param name="additionalCondition">additionalCondition.</param>
+        public void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")
+        {
+            string stemp;
+            if (!string.IsNullOrEmpty(additionalCondition))
+            {
+                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + additionalCondition;
+            }
+            else
+            {
+                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
+            }
+
+            if (!this.Tablelsadded.Contains(jointable))
+            {
+                this.Tablelsadded.Add(jointable);
+                this.FromClause += stemp;
+            }
+        }
+
+        /// <summary>
         /// Gets the result string.
         /// </summary>
         /// <param name="objSearchRun">objSearchRun.</param>
@@ -799,25 +825,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchOrderBy.ToString();
-        }
-
-        private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")
-        {
-            string stemp;
-            if (!string.IsNullOrEmpty(additionalCondition))
-            {
-                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + additionalCondition;
-            }
-            else
-            {
-                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
-            }
-
-            if (!this.Tablelsadded.Contains(jointable))
-            {
-                this.Tablelsadded.Add(jointable);
-                this.FromClause += stemp;
-            }
         }
 
         private void CreateOuterJoin(string joinleftclause, string joinrightclause, string jointable, string additionalCondition = "")

@@ -83,6 +83,8 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, SearchResults objSearchResults)
         {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+
             if (objSearchRun.Criteria.Contains("PAYEE_ENT_ID_TYPE"))
             {
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PAYEE_ENTITY.ENTITY_ID", "PAYEE_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE PAYEE_ENT_ID_TYPE", "PAYEE_ENT_ID_TYPE.DELETED_FLAG = 0");
@@ -101,10 +103,14 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", " CLAIM_ADJUSTER");
             objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
-            objSearchResults.Tablelist.Add("CLAIMANT_ENT_ID_TYPE");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", " ENTITY CLAIMANT_ENTITY");
-            if (objSearchRun.Criteria.Contains("CLAIMANT_ENT_ID_TYPE"))
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENT_ID_TYPE") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIMANT_ENT_ID_TYPE"))
             {
+                if (!objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENTITY"))
+                {
+                    objSearchResults.CreateInnerJoin("CLAIMANT.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIMANT", "CLAIMANT.PRIMARY_CLMNT_FLAG = -1");
+                    objSearchResults.CreateInnerJoin("CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
+                }
+
                 objSearchResults.Tablelist.Add("CLAIMANT_ENT_ID_TYPE");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE CLAIMANT_ENT_ID_TYPE", "CLAIMANT_ENT_ID_TYPE.DELETED_FLAG = 0");
             }
