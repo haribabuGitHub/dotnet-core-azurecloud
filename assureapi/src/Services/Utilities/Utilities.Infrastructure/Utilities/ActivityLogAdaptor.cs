@@ -2,10 +2,10 @@ namespace Utilities.Infrastructure
 {
     using System;
     using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>
     /// Summary description for ActivityLogAdaptor.
@@ -15,11 +15,14 @@ namespace Utilities.Infrastructure
         /// <summary>
         /// Initializes a new instance of the <see cref="ActivityLogAdaptor"/> class.
         /// </summary>
-        public ActivityLogAdaptor() { }
+        public ActivityLogAdaptor() 
+        { 
+        
+        }
 
         public bool Search(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            ActivityLog objActivityLog = null;
+            ActivityLog objActivityLog;
             try
             {
                 objActivityLog = new ActivityLog(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
@@ -36,10 +39,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("AssignLayoutsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objActivityLog = null;
             }
         }
     }
