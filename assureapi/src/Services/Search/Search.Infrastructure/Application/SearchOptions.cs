@@ -31,7 +31,7 @@ namespace Search.Infrastructure.Helpers
         private const int ENTITYSEARCH = 8000004;
         private const int FLEXIBLESEARCHENTITY = 8100004;
         private const int PAYMENTSEARCH = 8000007;
-        private const int FLEXIBLESSEARCHPAYMENT = 8000007;
+        private const int FLEXIBLESSEARCHPAYMENT = 8100007;
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
