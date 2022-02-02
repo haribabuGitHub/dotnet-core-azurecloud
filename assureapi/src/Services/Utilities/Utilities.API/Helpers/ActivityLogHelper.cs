@@ -3,17 +3,9 @@
 // </copyright>
 namespace Utilities.API.Helpers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Common;
-    using Claims.Models;
-    using Ganss.XSS;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// Activity Log helper.

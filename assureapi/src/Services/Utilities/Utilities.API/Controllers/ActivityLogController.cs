@@ -89,6 +89,7 @@ namespace Utilities.API.Controllers
             ActivityLogSearch activityLogSearch = new ActivityLogSearch();
             XmlDocument doc = new XmlDocument();
             XElement xmlTemplate = ActivityLogHelper.GetSearchMessageTemplate();
+            activityLogSearch.FirstTime = "1";
             this.CallCWS("ActivityLogAdaptor.Search", xmlTemplate, out string sCWSReponse, true, false, activityLogSearch);
             TextReader reader = new StringReader(sCWSReponse);
             doc.Load(reader);
