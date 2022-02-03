@@ -95,75 +95,86 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return objType;
 		}
+
+        private string FormatLogTime(string dateTimeLog)
+        {
+            return dateTimeLog.Length == 14 ? Conversion.GetDBTimeFormat(dateTimeLog.Substring(8, 6), "t") : string.Empty;
+        }
+
+        private string FormatFullName(string lastName, string firstName)
+        {
+            return !string.IsNullOrEmpty(firstName) ? $"{lastName}, {firstName}" : lastName;
+        }
+
+        private XmlDocument FormatActivityLogData(XmlDocument p_objSearchParam, string sSQL, int pageSize)
+        {
+            string sCode = "";
+            string sCodeDesc = "";
+            int lRecords = 0;
+            XmlDocument objXmlDocument = new XmlDocument();
+            XmlElement objElement = objXmlDocument.CreateElement("SearchResults");
+            using LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientID, localConfig, connectionStrings);
+            using DataSet objDS = DbFactory.GetDataSet(m_sConnectionString, sSQL, m_iClientID);
+            int iRowEnd = GetPageNumberRowEnd(p_objSearchParam, objDS.Tables[0].Rows.Count, pageSize, out int iPageNo, out int iTotalPages, out int iTotalRecords, out int iRowStart);
+            XmlElement objTmpElement = objXmlDocument.CreateElement("search");
+            objTmpElement.SetAttribute("TotalRows", iTotalRecords.ToString());
+            objTmpElement.SetAttribute("PageSize", pageSize.ToString());
+            objTmpElement.SetAttribute("PageNumber", iPageNo.ToString());
+            objTmpElement.SetAttribute("TotalPages", iTotalPages.ToString());
+
+            objElement.AppendChild(objTmpElement);
+            foreach (DataRow dr in objDS.Tables[0].Rows)
+            {
+                if ((lRecords >= iRowStart) && (lRecords < iRowEnd))
+                {
+                    objTmpElement = objXmlDocument.CreateElement("row");
+                    objTmpElement.SetAttribute("name", FormatFullName(Conversion.ConvertObjToStr(dr["LAST_NAME"]),Conversion.ConvertObjToStr(dr["FIRST_NAME"])));
+                    objTmpElement.SetAttribute("operation", Conversion.ConvertObjToStr(dr["OPERATION"]));
+                    objTmpElement.SetAttribute("login", Conversion.ConvertObjToStr(dr["USER_LOGIN"]));
+                    objCache.GetCodeInfo(Conversion.ConvertObjToInt(dr["ACCESS_TYPE_CODE"], m_iClientID), ref sCode, ref sCodeDesc);
+                    objTmpElement.SetAttribute("accesstype", sCode + " " + sCodeDesc);
+                    string dateshort = Conversion.GetDBDateFormat(Conversion.ConvertObjToStr(dr["DTTM_LOG"]), "d");
+                    objTmpElement.SetAttribute("date", Conversion.GetUIDate(dateshort, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientID, localConfig, connectionStrings));
+                    objTmpElement.SetAttribute("time", FormatLogTime(Conversion.ConvertObjToStr(dr["DTTM_LOG"])));
+                    objElement.AppendChild(objTmpElement);
+                }
+
+                lRecords++;
+            }
+
+            objXmlDocument.AppendChild(objElement);
+            return objXmlDocument;
+
+
+        }
 		public XmlDocument Search(XmlDocument p_objSearchParam)
 		{
-			XmlElement objElement;
-			XmlDocument objXmlDocument;
-			XmlElement objTmpElement;
-			string sSQL;			
-            int lRecords = 0;
-            int iPageSize = 20;
+			string sSQL;
+            XmlDocument objXmlDocument;
 
-			try
-			{
-				objXmlDocument=new XmlDocument();
-
-				objElement=objXmlDocument.CreateElement("SearchResults");
-				if (p_objSearchParam.SelectSingleNode("//FirstTime").InnerText!="1")
+            try
+			{ if (p_objSearchParam.SelectSingleNode("//FirstTime").InnerText!="1")
 				{
 					sSQL = "SELECT LAST_NAME,FIRST_NAME,OPERATION,USER_LOGIN,ACCESS_TYPE_CODE,DTTM_LOG ";
 					sSQL += " FROM ACTIVITY_LOG A,ENTITY E WHERE E.ENTITY_ID=A.PATIENT_EID";
-                    sSQL = AppendQueryParam(p_objSearchParam, sSQL);
-
-                    using LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientID, localConfig, connectionStrings);
-                    using DataSet objDS = DbFactory.GetDataSet(m_sConnectionString, sSQL, m_iClientID);
-                    string sCode = "";
-                    string sCodeDesc = "";
-                    int iRowEnd = GetPageNumberRowEnd(p_objSearchParam, objDS.Tables[0].Rows.Count, iPageSize, out int iPageNo, out int iTotalPages, out int iTotalRecords, out int iRowStart);
-
-                    objTmpElement = objXmlDocument.CreateElement("search");
-                    objTmpElement.SetAttribute("TotalRows", iTotalRecords.ToString());
-                    objTmpElement.SetAttribute("PageSize", iPageSize.ToString());
-                    objTmpElement.SetAttribute("PageNumber", iPageNo.ToString());
-                    objTmpElement.SetAttribute("TotalPages", iTotalPages.ToString());
-
-                    objElement.AppendChild(objTmpElement);
-
-                    foreach (DataRow dr in objDS.Tables[0].Rows)
-                    {
-                        if ((lRecords >= iRowStart) && (lRecords < iRowEnd))
-                        {
-                            objTmpElement = objXmlDocument.CreateElement("row");
-                            objTmpElement.SetAttribute("name", Conversion.ConvertObjToStr(dr["LAST_NAME"]) + (string.IsNullOrEmpty(Conversion.ConvertObjToStr(dr["FIRST_NAME"])) ? string.Empty : ", " + Conversion.ConvertObjToStr(dr["FIRST_NAME"])));
-                            objTmpElement.SetAttribute("operation", Conversion.ConvertObjToStr(dr["OPERATION"]));
-                            objTmpElement.SetAttribute("login", Conversion.ConvertObjToStr(dr["USER_LOGIN"]));
-                            objCache.GetCodeInfo(Conversion.ConvertObjToInt(dr["ACCESS_TYPE_CODE"], m_iClientID), ref sCode, ref sCodeDesc);
-                            objTmpElement.SetAttribute("accesstype", sCode + " " + sCodeDesc);
-                            string dateshort = Conversion.GetDBDateFormat(Conversion.ConvertObjToStr(dr["DTTM_LOG"]), "d");
-                            objTmpElement.SetAttribute("date", Conversion.GetUIDate(dateshort, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientID, localConfig, connectionStrings));
-                            if (Conversion.ConvertObjToStr(dr["DTTM_LOG"]).Length == 14)
-                            {
-                                objTmpElement.SetAttribute("time", Conversion.GetDBTimeFormat(Conversion.ConvertObjToStr(dr["DTTM_LOG"]).Substring(8, 6), "t"));
-                            }
-                            else
-                            {
-                                objTmpElement.SetAttribute("time", "");
-                            }
-                            objElement.AppendChild(objTmpElement);
-                        }
-                        lRecords++;
-                    }
-
+                    sSQL = AppendQueryParam(p_objSearchParam, sSQL);             
+                    objXmlDocument = this.FormatActivityLogData(p_objSearchParam, sSQL, 20);
                 }
-				objXmlDocument.AppendChild(objElement);
-				XmlNode objNode= objXmlDocument.ImportNode(GetData("operation").SelectSingleNode("//operation"),true);
-				objXmlDocument.FirstChild.AppendChild(objNode);
-				objNode= objXmlDocument.ImportNode(GetData("accesstype").SelectSingleNode("//accesstype"),true);
-				objXmlDocument.FirstChild.AppendChild(objNode);
-				objNode= objXmlDocument.ImportNode(GetData("userlogin").SelectSingleNode("//userlogin"),true);
-				objXmlDocument.FirstChild.AppendChild(objNode);
-				return objXmlDocument;
-			}
+                else
+                {
+                    objXmlDocument = new XmlDocument();
+                    XmlElement xmlElement = objXmlDocument.CreateElement("SearchResults");
+                    objXmlDocument.AppendChild(xmlElement);
+                }
+                
+                XmlNode objNode = objXmlDocument.ImportNode(GetData("operation").SelectSingleNode("//operation"), true);
+                objXmlDocument.FirstChild.AppendChild(objNode);
+                objNode = objXmlDocument.ImportNode(GetData("accesstype").SelectSingleNode("//accesstype"), true);
+                objXmlDocument.FirstChild.AppendChild(objNode);
+                objNode = objXmlDocument.ImportNode(GetData("userlogin").SelectSingleNode("//userlogin"), true);
+                objXmlDocument.FirstChild.AppendChild(objNode);
+                return objXmlDocument;
+            }
 			catch(RMAppException)
 			{
 				throw;
