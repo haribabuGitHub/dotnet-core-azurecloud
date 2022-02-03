@@ -99,9 +99,13 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ENTITY.ENTITY_ID", "CLAIMANT.CLAIMANT_EID", "ENTITY CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIM_ADJ");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJ.CLAIM_ID", "FUNDS.CLAIM_ID", " CLAIM CLAIM_ADJ");
-            objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
-            objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADJUSTER_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADJUSTER_ENTITY"))
+            {
+                objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
+                objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
+            }
+
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENT_ID_TYPE") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIMANT_ENT_ID_TYPE"))
             {
                 if (!objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIMANT_ENTITY"))
