@@ -71,7 +71,7 @@ export class MainComponent implements OnInit {
     });
     this.config.onConfigLoad.subscribe(next => {
       if (next == true) {
-        this.inititalThemeSetup();
+        this.inititalThemeSetup(true);
         this.config.configservice.ThemeInfo.subscribe(themeInfo => {
           this.themeInfo = themeInfo
           let bg = themeInfo.backgrounds.filter(background => background.active == true);
@@ -93,8 +93,8 @@ export class MainComponent implements OnInit {
 
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
-      this.inititalThemeSetup(this.config?.configservice?.Settings?.useThemeDarkMode,
-        this.config?.configservice?.Settings?.ThemeColors,
+      this.inititalThemeSetup(false, this.config?.configservice?.Settings?.isDarkMode,
+        this.config?.configservice?.Settings?.themeColor,
         this.config?.configservice?.Settings?.isTransparent,
         this.config?.configservice?.Settings?.backgroundId);
     });
@@ -128,7 +128,7 @@ export class MainComponent implements OnInit {
     }
   }
 
-  private inititalThemeSetup = (isDarkMode = null, selectedColor = null, isTransparentEnabled = null, backgroundId = null) => {
+  private inititalThemeSetup = (skipStorage = false, isDarkMode = null, selectedColor = null, isTransparentEnabled = null, backgroundId = null) => {
     isDarkMode = isDarkMode != undefined ? JSON.parse(isDarkMode) : null;
 
     let selectedThemeColor = this.localStorageService.get('themecolor');
@@ -151,27 +151,10 @@ export class MainComponent implements OnInit {
     themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].active = true;
     let selectedBackgroundIndex = themeInfo.backgrounds.findIndex(background => background.id == themeBackgroundId);
     themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].active = true;
-
-    // this.isDarkThemeOn = themeInfo.isDarkMode;
-    this.isTransparent = themeInfo.isTransparent
-    // this.selectedThemeColor = themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color;
-    // this.selectedThemeBackgroundId = themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id;
-    this.sharedServiceEvent.updateLocalStorage(themeInfo, this.localStorageService);
-    // if (JSON.stringify(this.localStorageService.get('themecolor')) != JSON.stringify(themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color)) {
-    //   this.localStorageService.set('themecolor', themeInfo.themeColors[selectedColorIndex < 0 ? 0 : selectedColorIndex].color);
-    // }
-
-    // if (this.localStorageService.get('themeBackground') != themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id) {
-    //   this.localStorageService.set('themeBackground', themeInfo.backgrounds[selectedBackgroundIndex < 0 ? 0 : selectedBackgroundIndex].id);
-    // }
-
-    // if (this.localStorageService.get('isDark') != themeInfo.isDarkMode.toString()) {
-    //   this.localStorageService.set('isDark', themeInfo.isDarkMode);
-    // }
-
-    // if (this.localStorageService.get('isTransparent') != themeInfo.isTransparent.toString()) {
-    //   this.localStorageService.set('isTransparent', themeInfo.isTransparent);
-    // }
+    this.isTransparent = themeInfo.isTransparent;
+    if (!skipStorage) {
+      this.sharedServiceEvent.updateLocalStorage(themeInfo, this.localStorageService);
+    }
     this.config.configservice.ThemeInfo.next(themeInfo);
     this.sharedServiceEvent.updatePropertyColor(themeInfo, this.themeService);
   }
