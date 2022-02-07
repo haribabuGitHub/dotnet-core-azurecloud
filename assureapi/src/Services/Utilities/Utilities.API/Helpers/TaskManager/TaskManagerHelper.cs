@@ -311,22 +311,22 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            if (objPreferences.OptionsetId == 0 && this.CheckIfEntryExists("DATA_INTEGRATOR", objUser.objRiskmasterDatabase.ConnectionString, string.Format(" IS_UX =1 AND UPPER(OPTIONSET_NAME) = '{0}'", objPreferences.OptionSetName.ToUpper())))
+            if (objPreferences.OptionsetId == 0 && this.CheckIfEntryExists("DATA_INTEGRATOR", objUser.objRiskmasterDatabase.ConnectionString, string.Format(" IS_UX_JOB =1 AND UPPER(OPTIONSET_NAME) = '{0}'", objPreferences.OptionSetName.ToUpper())))
             {
                 throw new RMAppException(Globalization.GetString("ValidOptionsetExist", objUser.ClientId));
             }
 
             if (!string.IsNullOrEmpty(objPreferences.XmlSettingsName))
             {
-                if (this.CheckIfEntryExists("PARMS_NAME_VALUE", objUser.objRiskmasterDatabase.ConnectionString, "IS_UX =1 AND PARM_NAME = '" + objPreferences.XmlSettingsName + "'"))
+                if (this.CheckIfEntryExists("PARMS_NAME_VALUE", objUser.objRiskmasterDatabase.ConnectionString, "PARM_NAME = '" + objPreferences.XmlSettingsName + "'"))
                 {
-                    string sqlins = string.Format("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE_LARGE_TEXT=~XMLSETTINGS~  WHERE IS_UX =1 AND PARM_NAME ='" + objPreferences.XmlSettingsName + "'");
+                    string sqlins = string.Format("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE_LARGE_TEXT=~XMLSETTINGS~  WHERE PARM_NAME ='" + objPreferences.XmlSettingsName + "'");
                     dictParam.Add("XMLSETTINGS", objPreferences.OptionSetXml);
                     DbFactory.ExecuteNonQuery(objUser.objRiskmasterDatabase.ConnectionString, sqlins, dictParam);
                 }
                 else
                 {
-                    string sqlins = "INSERT INTO PARMS_NAME_VALUE (PARM_CATEGORY,PARM_NAME,PARM_DESC, STR_PARM_VALUE_LARGE_TEXT, ROW_ID, PARM_DATA_TYPE,IS_UX)  VALUES(~XMLCAT~, ~XMLNAME~, ~XMLDESC~, ~XMLSETTINGS~, ~XMLID~, ~XMLTYPE~, ~ISUX~)";
+                    string sqlins = "INSERT INTO PARMS_NAME_VALUE (PARM_CATEGORY,PARM_NAME,PARM_DESC, STR_PARM_VALUE_LARGE_TEXT, ROW_ID, PARM_DATA_TYPE)  VALUES(~XMLCAT~, ~XMLNAME~, ~XMLDESC~, ~XMLSETTINGS~, ~XMLID~, ~XMLTYPE~)";
                     string sqlmaxid = "(Select(MAX(ROW_ID) + 1) from PARMS_NAME_VALUE)";
                     int maxid = Convert.ToInt32(DbFactory.ExecuteScalar(objUser.objRiskmasterDatabase.ConnectionString, sqlmaxid));
                     int val = 0;
@@ -336,7 +336,6 @@ namespace Utilities.API.Helpers.TaskManager
                     dictParam.Add("XMLSETTINGS", objPreferences.OptionSetXml);
                     dictParam.Add("XMLID", maxid.ToString());
                     dictParam.Add("XMLTYPE", "STRING");
-                    dictParam.Add("ISUX", 1);
                     DbFactory.ExecuteNonQuery(objUser.objRiskmasterDatabase.ConnectionString, sqlins, dictParam);
                 }
             }
@@ -431,11 +430,11 @@ namespace Utilities.API.Helpers.TaskManager
             if (optionsetId > 0)
             {
                 sql.Append(@"SELECT OPTIONSET_NAME, XML_STRING AS SETTINGS_XML, 'edit' FROM DATA_INTEGRATOR ");
-                sql.AppendFormat("WHERE OPTIONSET_ID = {0} AND IS_UX =1", optionsetId);
+                sql.AppendFormat("WHERE OPTIONSET_ID = {0} AND IS_UX_JOB =1", optionsetId);
             }
             else
             {
-                sql.AppendFormat(@"SELECT NULL, STR_PARM_VALUE_LARGE_TEXT AS SETTINGS_XML, PARM_NAME FROM PARMS_NAME_VALUE WHERE IS_UX =1 AND UPPER(PARM_NAME) IN ('{0}')", strParmName.ToUpper());
+                sql.AppendFormat(@"SELECT NULL, STR_PARM_VALUE_LARGE_TEXT AS SETTINGS_XML, PARM_NAME FROM PARMS_NAME_VALUE WHERE UPPER(PARM_NAME) IN ('{0}')", strParmName.ToUpper());
             }
 
             return sql.ToString();
@@ -947,7 +946,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 Dictionary<string, object> dictParams = new Dictionary<string, object>();
                 StringBuilder sql = new StringBuilder();
-                sql.Append("INSERT INTO DATA_INTEGRATOR (OPTIONSET_ID, USER_ID, MODULE_NAME, OPTIONSET_NAME,XML_STRING,IS_UX)");
+                sql.Append("INSERT INTO DATA_INTEGRATOR (OPTIONSET_ID, USER_ID, MODULE_NAME, OPTIONSET_NAME,XML_STRING,IS_UX_JOB)");
                 sql.Append(string.Format("VALUES ({0}, {1}, {2}, {3}, {4}, {5})", "~optionSetId~", "~userId~", "~m_moduleName~", "~optionSetName~", "~xmlString~", "~isux~"));
                 dictParams.Add("optionSetId", optionSetId);
                 dictParams.Add("userId", userId);
@@ -1047,7 +1046,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("m_moduleName", modulename);
                 sql.Append(" AND OPTIONSET_NAME=~optionSetName~");
                 dictParam.Add("optionSetName", optionSetName);
-                sql.Append(" AND IS_UX=1");
+                sql.Append(" AND IS_UX_JOB=1");
                 DbFactory.ExecuteNonQuery(connectionString, sql.ToString(), dictParam);
             }
         }
@@ -1241,7 +1240,7 @@ namespace Utilities.API.Helpers.TaskManager
                 case 2:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(START_DTTM,'0') <> '0'" : "ISNULL(START_DTTM,'0') <> '0'";
-                        sql = $"SELECT START_DTTM JOBS FROM TM_JOBS TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND IS_UX_JOB = 1";
+                        sql = $"SELECT START_DTTM JOBS FROM TM_JOBS TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1";
                     }
 
                     break;
@@ -1250,11 +1249,11 @@ namespace Utilities.API.Helpers.TaskManager
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
                         if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
                         {
-                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
+                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
                         }
                         else
                         {
-                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} ";
+                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} ";
                         }
                     }
 
@@ -1264,11 +1263,11 @@ namespace Utilities.API.Helpers.TaskManager
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(END_DTTM,'0') <> '0'" : "ISNULL(END_DTTM,'0') <> '0'";
                         if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
                         {
-                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0 ";
+                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0 ";
                         }
                         else
                         {
-                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} ";
+                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} ";
                         }
                     }
 

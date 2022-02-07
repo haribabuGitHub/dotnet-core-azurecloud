@@ -80,7 +80,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             List<TaskTypeOption> lstTaskType = new List<TaskTypeOption>();
-            string sql = filterRecord ? $"SELECT DISTINCT NAME, SYSTEM_MODULE_NAME, TT.TASK_TYPE_ID FROM TM_TASK_TYPE TT INNER JOIN TM_JOBS_HIST TH ON TH.TASK_TYPE_ID = TT.TASK_TYPE_ID WHERE IS_UX =1 AND TM_DSNID={userLogin.objRiskmasterDatabase.DataSourceId}" : "SELECT NAME,SYSTEM_MODULE_NAME,TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX = 1";
+            string sql = filterRecord ? $"SELECT DISTINCT NAME, SYSTEM_MODULE_NAME, TT.TASK_TYPE_ID FROM TM_TASK_TYPE TT INNER JOIN TM_JOBS_HIST TH ON TH.TASK_TYPE_ID = TT.TASK_TYPE_ID WHERE TT.IS_UX_JOB =1 AND TM_DSNID={userLogin.objRiskmasterDatabase.DataSourceId}" : "SELECT NAME,SYSTEM_MODULE_NAME,TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1";
 
             using DbReader reader = DbFactory.ExecuteReader(connectionStringKeys.TaskManagerDataSource, sql);
             while (reader.Read())
