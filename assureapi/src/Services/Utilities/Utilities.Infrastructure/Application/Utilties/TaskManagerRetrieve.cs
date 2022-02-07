@@ -983,7 +983,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objXmlDoc;
         }
 
-        public XmlDocument GetUserList(XmlDocument xmlDocument)
+        public XmlDocument GetUserList()
         {
             string sEmailIdTo = string.Empty;
             SysParms objsys = new SysParms(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);

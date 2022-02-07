@@ -730,12 +730,14 @@ namespace Utilities.Infrastructure
         }
 
         //Jira 34767 Start 
+#pragma warning disable IDE0060 // Remove unused parameter
         public bool GetUserList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+#pragma warning restore IDE0060 // Remove unused parameter
         {
             try
             {
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objTaskManagement.GetUserList(p_objXmlIn);
+                p_objXmlOut = objTaskManagement.GetUserList();
             }
             catch (RMAppException objException)
             {
