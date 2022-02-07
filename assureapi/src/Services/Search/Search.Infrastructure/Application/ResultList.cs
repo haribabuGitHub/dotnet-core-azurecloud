@@ -264,7 +264,7 @@ namespace Search.Infrastructure.Helpers
             }
             catch (Exception p_objException)
             {
-                throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.SearchError", this.objUserLogin.ClientId), this.objUserLogin.objUser.NlsCode.ToString(), this.configuration), p_objException);
+                throw new RMAppException(p_objException.Message, p_objException);
             }
             finally
             {

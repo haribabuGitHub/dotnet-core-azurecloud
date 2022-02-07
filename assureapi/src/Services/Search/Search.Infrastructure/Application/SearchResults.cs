@@ -15,6 +15,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.RMApp;
@@ -1877,11 +1878,24 @@ namespace Search.Infrastructure.Helpers
             string temp;
             if (objSearchRun.PreferedPrimaryClaimant)
             {
+                if (!this.FromClause.Contains("CLAIMANT"))
+                {
+                    string message = CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchResults.PreferedPrimaryClaimant.Error", this.userLogin.ClientId), this.userLogin.objUser.NlsCode.ToString(), this.configuration);
+                    RMAppException exception = new RMAppException(message);
+                    throw exception;
+                }
+
                 orderby = orderby + ", " + "CLAIMANT.PRIMARY_CLMNT_FLAG ASC";
             }
 
             if (objSearchRun.PreferedCurrentAdjuster)
             {
+                if (!this.FromClause.Contains("CLAIM_ADJUSTER"))
+                {
+                    string message = CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchResults.PreferedCurrentAdjuster.Error", this.userLogin.ClientId), this.userLogin.objUser.NlsCode.ToString(), this.configuration);
+                    RMAppException exception = new RMAppException(message);
+                    throw exception;
+                }
                 orderby = orderby + ", " + "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG ASC";
             }
 
