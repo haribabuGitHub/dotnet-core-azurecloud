@@ -1896,6 +1896,7 @@ namespace Search.Infrastructure.Helpers
                     RMAppException exception = new RMAppException(message);
                     throw exception;
                 }
+
                 orderby = orderby + ", " + "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG ASC";
             }
 
