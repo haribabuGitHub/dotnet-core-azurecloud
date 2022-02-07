@@ -84,7 +84,6 @@ namespace Search.Infrastructure.Helpers
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
             if (objSearchRun.Criteria.Contains("PAYEE_ENT_ID_TYPE"))
             {
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PAYEE_ENTITY.ENTITY_ID", "PAYEE_ENT_ID_TYPE.ENTITY_ID", " ENT_ID_TYPE PAYEE_ENT_ID_TYPE", "PAYEE_ENT_ID_TYPE.DELETED_FLAG = 0");
@@ -121,6 +120,7 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
@@ -128,6 +128,12 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_SUPP") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_SUPP"))
+            {
+                objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
+                objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
+            }
         }
 
         private void AddFundsChildInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun, ref string queryFields, SearchResults objSearchResults)
