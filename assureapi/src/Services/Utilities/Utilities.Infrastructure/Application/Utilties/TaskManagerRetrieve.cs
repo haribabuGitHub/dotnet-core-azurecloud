@@ -314,22 +314,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (filterTaskTypeId.Equals(0))
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND TM_DSNID= {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND TM_DSNID= {0} OR TM_DSNID = 0 ", this.dataSourceId);
                 }
                 else
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND (TM_DSNID= {0} OR TM_DSNID = 0) AND TASK_TYPE_ID = {1} ", this.dataSourceId, filterTaskTypeId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND (TM_DSNID= {0} OR TM_DSNID = 0) AND TASK_TYPE_ID = {1} ", this.dataSourceId, filterTaskTypeId);
                 }
             }
             else
             {
                 if (filterTaskTypeId.Equals(0))
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND TM_DSNID= {0} ", this.dataSourceId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND TM_DSNID= {0} ", this.dataSourceId);
                 }
                 else
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND TM_DSNID= {0} AND TASK_TYPE_ID= {1} ", this.dataSourceId, filterTaskTypeId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND TM_DSNID= {0} AND TASK_TYPE_ID= {1} ", this.dataSourceId, filterTaskTypeId);
                 }
             }
 
@@ -346,11 +346,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL;
             if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
             {
-                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
             }
             else
             {
-                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
+                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
             }
 
             if (!string.IsNullOrEmpty(searchFilter))
@@ -804,7 +804,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SetSystemModuleName(ref string disableStatusFlag, ref string systemModuleName, XmlDocument objXmlDoc, XmlElement objTmpElement, ref XmlElement objTmp, ArrayList objRemoveJobsList)
         {
-            string sSQL = "SELECT TASK_TYPE_ID, NAME, DISABLE_DETAILED_STATUS, SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE IS_UX =1";
+            string sSQL = "SELECT TASK_TYPE_ID, NAME, DISABLE_DETAILED_STATUS, SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB =1";
             using DbReader objReader = DbFactory.GetDbReader(this.ConnectionString, sSQL);
             while (objReader.Read())
             {
@@ -983,7 +983,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objXmlDoc;
         }
 
-        public XmlDocument GetUserList(XmlDocument xmlDocument)
+        public XmlDocument GetUserList()
         {
             string sEmailIdTo = string.Empty;
             SysParms objsys = new SysParms(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);

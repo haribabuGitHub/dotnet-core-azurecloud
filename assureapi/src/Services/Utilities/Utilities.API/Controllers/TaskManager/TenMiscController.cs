@@ -26,6 +26,11 @@ namespace Utilities.API.Controllers.Taskmanager
     public class TenMiscController : NonFdmBaseController
     {
         /// <summary>
+        /// UX Job name of 1099 job.
+        /// </summary>
+        private const string MiscAndNecUxJobName = "1099-MISC_UX";
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="TenMiscController"/> class.
         /// </summary>
         /// <param name="sharedServices">The sharedServices.</param>
@@ -47,7 +52,7 @@ namespace Utilities.API.Controllers.Taskmanager
         {
             XmlDocument doc = new XmlDocument();
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
-            string xml = taskManagerHelper.GetSettingXML(optionsetId, "1099-MISC", this.UserLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
+            string xml = taskManagerHelper.GetSettingXML(optionsetId, MiscAndNecUxJobName, this.UserLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
             doc.LoadXml(xml);
             RM1099 rM1099 = (RM1099)taskManagerHelper.ObjectToXML(xml, typeof(RM1099));
             new Ten99Helper().GetXMLData(ref rM1099, doc, this.UserLogin, this.Url, this.Configuration, this.IsHttps);
@@ -92,7 +97,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 new Ten99Helper().ProcessSavedata(ref rM1099);
                 TMModel objTMModel = new TMModel
                 {
-                    XmlSettingsName = "1099-MISC",
+                    XmlSettingsName = MiscAndNecUxJobName,
                     OptionSetXml = taskManagerHelper.Get1099XML(rM1099),
                     TaskManagerXml = new MessageTemplateHelper().MessageTemplateForOptionSet(rM1099.TaskManager, this.UserLogin),
                     OptionSetName = rM1099.OptionSetName,
