@@ -1563,7 +1563,7 @@ tr.example-element-row:not(.example-expanded-row):hover {
 }
 
 .mat-card {
-  background: var(--card-bg-color);
+  background: var(--modal-bg);
   border: 2px solid var(--breadcrumb-outline) !important;
 }
 
@@ -1714,21 +1714,21 @@ h5,
   background-color: var(--grid-nth-child-color);
 }
 
-.mat-option.mat-active{
+.mat-option.mat-active {
   background: var(--select-selectedOptionBackgroundColor) !important;
   color: var(--select-color) !important;
 }
 
-.mat-option:hover:not(.mat-option-disabled){
+.mat-option:hover:not(.mat-option-disabled) {
   background: var(--select-hoverOptionBackgroundColor) !important;
 }
 
-.mat-option:not(.mat-option-disabled){
+.mat-option:not(.mat-option-disabled) {
   color: var(--select-color) !important;
 }
 
 .mat-dialog-container {
-  background: var(--modal-bg) !important;
+  background: var(--select-panel-bg) !important;
   color: var(--text-muted-color) !important;
   box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
   backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor))
@@ -1740,7 +1740,7 @@ h5,
 }
 
 .mat-select-panel {
-  background: var(--modal-bg);
+  background: var(--select-panel-bg);
   backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
 }
 
@@ -1989,7 +1989,7 @@ mat-month-view .mat-calendar-body-cell-content {
   border-radius: 4px !important;
   min-height: auto !important;
   line-height: 19px !important;
-  margin-left: -2rem !important;
+  margin-left: -4rem !important;
 }
 
 #multichips .mat-chip.mat-standard-chip {
@@ -2221,13 +2221,15 @@ textarea.mat-input-element.cdk-textarea-autosize {
 }
 
 .mat-elevation-z4 {
-  background: var(--transparent-color) !important;
+  background: var(--modal-bg) !important;
   backdrop-filter: blur(4px);
 }
+
 .mat-tab-header-pagination-chevron {
   border-color: var(--text-muted-color) !important;
 }
-thead > tr.mat-header-row:first-child {
+
+thead>tr.mat-header-row:first-child {
   height: 36px;
 }
 .mat-form-field-ripple {
@@ -2392,7 +2394,7 @@ dxc-select .mat-select-trigger {
   padding: 0;
   border-color: var(--searchbackground);
   background: var(--menupanel-left-background_color);
-    color: var(--text-muted-color) !important;
+  color: var(--text-muted-color) !important;
 }
 
 .alert {
@@ -2489,7 +2491,7 @@ dxc-baselookup {
   height: auto !important;
 }
 
-  
+
 .tm-dashboard {
   margin: 0 auto;
   min-height: 140px;
@@ -2509,9 +2511,11 @@ dxc-baselookup {
   overflow: overlay;
   scroll-behavior: smooth;
 }
+
 .CodeMirror-gutters {
   background: var(--transparent) !important;
-  }
+}
+
 .tm-dashboard-main-chart {
   margin: 0 auto;
   display: block;
@@ -2533,7 +2537,7 @@ dxc-baselookup {
   height: 100%;
   left: 0px;
   top: 0px;
-  background: linear-gradient(to right,  var(--dashboard-box-background-color) 0%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(to right, var(--dashboard-box-background-color) 0%, rgba(0, 0, 0, 0) 100%);
 }
 
 .dashboard-card-title {
@@ -2542,8 +2546,7 @@ dxc-baselookup {
 }
 
 .dashboard-mat-card {
-  width: 200px;
-  margin: 7px;
+  // width: 350px;
   float: left;
 }
 
@@ -2560,6 +2563,7 @@ dxc-baselookup {
 .clainActivity .form-height {
   max-height: 337px !important;
 }
+
 .dashboard-card-subtitle {
   overflow: hidden;
   font-size: 12px;
@@ -2567,21 +2571,24 @@ dxc-baselookup {
 }
 
 .dashboard-left-panel {
-  height: 100%;
+  min-height: 100px;
   padding: 21px 0px;
-  width: 30px;
+  width: 100px;
   display: inline-grid;
-  top: 40%;
+  top: 0%;
+  left: 2%;
+  position: absolute;
 }
+
 .mat-horizontal-stepper-header-container {
   display: inline-flex !important;
 }
+
 .mat-horizontal-content-container {
-padding: 0rem !important;
+  padding: 0rem !important;
 }
 
 .dashboard-right-panel {
-  height: 70px;
   width: calc(100% - 30px);
 }
 
@@ -2606,33 +2613,35 @@ padding: 0rem !important;
 }
 
 .dashboard-count-box {
-  height: 30px;
+  height: 70px;
   margin: 0px;
-  width: 30px;
+  width: 70px;
   font-size: 16px;
   text-align: center;
-  background-color: var(--dashboard-count-color);
-  display: inline-block;
+  background-color: var(--modal-bg);
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;  
   padding-top: 3px;
   color: var(--card-title-color);
   position: relative;
   z-index: 99;
-  top: 50%;
+  top: 18%;
   transition: transform .6s;
 }
+
 .dashboard-count-schedule-box {
-  height: 30px;
+  height: 80px;
   // margin: 0px 0 0 50px;
-  width: 30px;
+  width: 80px;
   font-size: 16px;
   text-align: center;
-  background-color: var(--dashboard-count-color);
+  background-color: var(--modal-bg);
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
   display: inline-block;
   padding-top: 3px;
   color: var(--card-title-color);
   position: relative;
   z-index: 99;
-  top: 50%;
+  top: 18%;
   left: 20%;
   transition: transform 0.6s;
 }
@@ -2664,9 +2673,8 @@ padding: 0rem !important;
 }
 
 .dxc-chip-active .labelContainer,
-.dxc-chip:hover > .labelContainer
-{
-  color:  var(--dashboard-dxc-chip-text) !important;
+.dxc-chip:hover>.labelContainer {
+  color: var(--dashboard-dxc-chip-text) !important;
 }
 
 .dxc-chip span {
@@ -2676,19 +2684,21 @@ padding: 0rem !important;
 }
 
 .mat-step-header {
-  height: 40px!important;
+  height: 40px !important;
   max-width: 180px;
 }
+
 .clearfix {
   clear: both;
 }
 
-.mat-step-label{
-  color: var(--label-color)!important;
+.mat-step-label {
+  color: var(--label-color) !important;
 }
-.mat-expansion-panel-content{
+
+.mat-expansion-panel-content {
   font-family: Nunito, sans-serif !important;
-  font-size: 0.8rem !important;  
+  font-size: 0.8rem !important;
   font-weight: 400 !important;
 }
 
@@ -2703,4 +2713,22 @@ padding: 0rem !important;
 .expandedDetail-row-backgound {
   background-color:var(--modal-bg) !important;
   padding: 0rem 0.3rem 0rem 0rem !important;
+}
+
+.crud-link-status {
+  min-width: 300px;
+  display: inline-block
+}
+
+.btn:hover {
+  color: var(--text-hover-color) !important;
+}
+
+.expandedDetail-row-backgound {
+  background-color: var(--modal-bg) !important;
+  padding: 0rem 0.3rem 0rem 0rem !important;
+}
+
+.border-bottom {
+  border-bottom: 1px solid var(--selected-icon-color) !important;
 }
