@@ -154,3 +154,7 @@
 .mat-tab-body-wrapper {
   height: 100% !important;
 }
+
+::ng-deep .ngx-timepicker-control__arrows {
+  z-index: 999;
+}

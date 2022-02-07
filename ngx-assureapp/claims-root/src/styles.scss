@@ -941,7 +941,13 @@ a {
 }
 
 .themepanel {
-  background-color: var(--menupanel-left-background_color);
+  background-color: var(--select-panel-bg);
+}
+@-moz-document url-prefix() { 
+  .themepanel {
+    background-color: var(--select-panel-bg);
+    backdrop-filter: blur(10px);
+  }
 }
 
 .logo {
@@ -1206,7 +1212,7 @@ input::-webkit-input-placeholder {
 }
 
 .mat-dialog-container {
-  background: var(--modal-bg) !important;
+  background: var(--select-panel-bg) !important;
   color: var(--text-muted-color) !important;
   box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
   backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor))
