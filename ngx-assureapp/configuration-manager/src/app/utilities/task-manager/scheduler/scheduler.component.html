@@ -1,21 +1,26 @@
-<div class="form-group" [formGroup]="parentFormGroup">
-
+<div class="h-100" [formGroup]="parentFormGroup">
   <div class="header">
     <div class="text-right float-right">
       <dxc-toolbar [toolBarList]="toolbarList" (onClick)="submit($event)" (searchClick)="searchClick($event)">
       </dxc-toolbar>
     </div>
   </div>
-  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+  <div class="content_wrapper container-fluid px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
     <mat-horizontal-stepper class="h-100 padding stepper-color" [linear]="isLinear" #stepper>
       <mat-step [label]="resources | resource: 'lblJobScheduler'" [formGroupName]="'taskManager'">
-
-        <div class="row">
-          <div class="col-md-8 col-sm-4 col-xs-4">
-            <div class="d-inline-block w-100">
-              <dxc-sub-heading [heading]="resources | resource: 'lblJobDetails'" class="my-2 d-inline-block w-100">
-              </dxc-sub-heading>
+        <div class="scheduler-main-container">
+          <!-- <div class="scheduler-header row m-0 w-100">
+           
+          </div> -->
+          <div class="row h-100 w-100 m-0 scheduler-content">
+            <div class="left-content col-xs-12">
+              <div class="left-header col-xs-12">
+                <div class="d-inline-block w-100">
+                  <dxc-sub-heading [heading]="resources | resource: 'lblJobDetails'" class="my-2 d-inline-block w-100">
+                  </dxc-sub-heading>
+                </div>
+              </div>
               <div class="row">
                 <div class="col-md-3">
                   <dxc-label [text]="resources | resource: 'lblTaskType'" id="lbl_taskType"></dxc-label>
@@ -56,14 +61,10 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="d-block w-100" [@expandInfo]="emailSection">
-              <dxc-sub-heading [heading]="resources | resource: 'lblEmailNotificaation'"
-                class="my-2 d-inline-block w-100">
-              </dxc-sub-heading>
-              <div class="row">
+              <div class="row" [@expandInfo]="emailSection">
                 <div class="col-md-3">
-                  <dxc-label [text]="resources | resource: 'lblSendEmailOptions'" id="lblSendEmailOptions"></dxc-label>
+                  <dxc-label [text]="resources | resource: 'lblSendEmailOptions'" id="lblSendEmailOptions">
+                  </dxc-label>
                   <div>
                     <dxc-select class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
                       aria-labelledby="lblSendEmailOptions" id="taskType" matTooltip="" margin="small" size="fitContent"
@@ -94,31 +95,33 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="cronDescription !==''">
-              <div class="row alert alert-info">
-                <p class="mb-0 pl-2">
-                  <b>
-                    {{cronDescription}}</b>
-                </p>
+            <!-- <div class="d-block w-100">
+        
+          </div> 
+          <div *ngIf="cronDescription !==''">
+            <div class="row alert alert-info">
+              <p class="mb-0 pl-2">
+                <b>
+                  {{cronDescription}}</b>
+              </p>
+            </div>
+          </div>-->
+            <div class="right-content col-xs-12">
+              
+            <div class="right-header col-xs-12">
+              <div class="d-inline-block w-100">
+                <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
+                  class="my-2 d-inline-block w-100">
+                </dxc-sub-heading>
               </div>
             </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 col-xs-4">
-            <div class="d-inline-block w-100">
-              <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
-                class="my-2 d-inline-block w-100">
-              </dxc-sub-heading>
-              <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
-                [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
-              </dxc-cron-editor>
-              <!-- <dxc-button mode="secondary" class="m-2 mr-5 search-wizard script-editor" size="small"
-          [label]="'Validate'"  (click)="Validate()">
-        </dxc-button> -->
+                <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
+                  [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
+                </dxc-cron-editor>
             </div>
           </div>
         </div>
-        <div class="text-right float-right">
+        <div class="text-right scheduler-footer">
           <!-- [label]="resources | resource: 'btnNext'" -->
           <dxc-button mode="secondary" class="m-2 search-wizard script-editor" size="small"
             [label]="resources | resource: 'btnNext'" [ariaLabel]="resources | resource: 'btnNext'"

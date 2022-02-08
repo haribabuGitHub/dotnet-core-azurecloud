@@ -14,6 +14,7 @@
 
 ::ng-deep .badge {
     font-size: 100% !important;
+    top: 0.4rem !important;
 }
 ::ng-deep .mat-input-element {
     border-bottom: 1px solid #0c0c0c;
@@ -70,4 +71,8 @@
 
 ::ng-deep .example-chip-list {
     margin: 0rem;
+}
+
+::ng-deep .badge-space {    
+    position: initial !important;
 }

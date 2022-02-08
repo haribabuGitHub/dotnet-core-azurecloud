@@ -1,0 +1,68 @@
+.truncate-title {
+  display: inline-block;
+  width: calc(100% - 35px);
+}
+
+.dxc-chip {
+  margin: 0.5rem 0.5rem 0.5rem 0rem !important;
+}
+
+.mat-card-center {
+  margin: .5rem auto !important;
+  border-radius: 56%;
+  overflow: hidden;
+  padding: 0px;
+}
+
+.mat-card-header {
+  width: 100%;
+}
+
+.mat-card-header-text {
+  width: 100%;
+  margin: 0 !important;
+}
+
+.mat-card-content {
+  background: linear-gradient(to right, var(--glassmorphism-gradient-2) 0%, rgb(167 125 125 / 0%) 100%);
+}
+
+.dashboard-count-box b {
+  font-size: 2rem !important;
+  display: block;
+  padding: 0.5rem 0rem 0.5rem 0rem;
+}
+
+.schedule-box .dashboard-left-panel {
+  position: relative;  
+  width: 90px;
+  top: 0%;
+  left: 25%;
+
+  .dashboard-count-schedule-box {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    top: 22%;
+    left: -22%;
+    font-size: 2rem;
+  }
+
+  .mat-card-header-text {
+    margin: 0px 0px;
+    width: 100px;
+  }
+}
+
+.schedule-box .mat-card-center {
+  width: 200px;
+  height: 200px;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+  flex-flow: column;
+}
+
+.schedule-box .mat-card-header {
+  display: block !important;
+}
