@@ -99,6 +99,7 @@ namespace Utilities.API
             services.AddTransient<IClaimTypeVsAcordFormSetupAdaptor, ClaimTypeVsAcordFormSetupAdaptor>();
             services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
             services.AddTransient<ITaskManager, TaskManagerImplementation>();
+            services.AddTransient<IAutoAssignAdjusterCustomization, AutoAssignAdjusterCustomizationAdaptor>();
         }
 
         /// <summary>

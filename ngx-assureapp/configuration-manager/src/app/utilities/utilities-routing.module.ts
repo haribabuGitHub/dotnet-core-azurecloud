@@ -84,6 +84,10 @@ const routes: Routes = [{
       loadChildren: () => import('./auto-froi-accord/auto-froi-accord.module').then(m => m.AutoFroiAccordModule)
     },
     {
+      path: 'autoassignadjustercustomization', data: { title: 'autoassignadjustercustomization' },
+      loadChildren: () => import('./autoassignadjustercustomization/autoassignadjustercustomization.module').then(m => m.AutoassignadjustercustomizationModule)
+    },
+    {
       path: 'nccistatemappings', data: { title: 'nccistaemappingsparm' },
       loadChildren: () => import('./nccicodeandstaterelationship/nccicodeandstaterelationship.module').then(m => m.NccicodeandstaterelationshipModule)
     },
