@@ -57,15 +57,15 @@ namespace Utilities.API.Helpers
 
                     AutoAssignAdjusterCustomization listItem = new AutoAssignAdjusterCustomization()
                     {
-                        LOB = lOB.InnerText == "0" ? false : true,
-                        Departments = departments.InnerText == "0" ? false : true,
-                        ClaimType = claimType.InnerText == "0" ? false : true,
-                        Jurisdiction = jurisdiction.InnerText == "0" ? false : true,
-                        ForceWorkItems = forceWorkItems.InnerText == "0" ? false : true,
-                        WorkItems = workItems.InnerText == "0" ? false : true,
-                        SkipWorkItems = skipWorkItems.InnerText == "0" ? false : true,
-                        CurrentlyAvailable = currentlyAvailable.InnerText == "0" ? false : true,
-                        SeparateSameCriteria = separateSameCriteria.InnerText == "0" ? false : true,
+                        LOB = GetCustomizationSetting(lOB.InnerText),
+                        Departments = GetCustomizationSetting(departments.InnerText),
+                        ClaimType = GetCustomizationSetting(claimType.InnerText),
+                        Jurisdiction = GetCustomizationSetting(jurisdiction.InnerText),
+                        ForceWorkItems = GetCustomizationSetting(forceWorkItems.InnerText),
+                        WorkItems = GetCustomizationSetting(workItems.InnerText),
+                        SkipWorkItems = GetCustomizationSetting(skipWorkItems.InnerText),
+                        CurrentlyAvailable = GetCustomizationSetting(currentlyAvailable.InnerText),
+                        SeparateSameCriteria = GetCustomizationSetting(separateSameCriteria.InnerText),
                     };
                     adjustercustomizationlist.Add(listItem);
                 }
@@ -119,31 +119,31 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder();
             sXml = sXml.Append("<AAACustomization>");
             sXml = sXml.Append("<LOB>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.LOB == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.LOB));
             sXml = sXml.Append("</LOB>");
             sXml = sXml.Append("<Departments>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.Departments == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.Departments));
             sXml = sXml.Append("</Departments>");
             sXml = sXml.Append("<ClaimType>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.ClaimType == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.ClaimType));
             sXml = sXml.Append("</ClaimType>");
             sXml = sXml.Append("<Jurisdiction>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.Jurisdiction == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.Jurisdiction));
             sXml = sXml.Append("</Jurisdiction>");
             sXml = sXml.Append("<ForceWorkItems>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.ForceWorkItems == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.ForceWorkItems));
             sXml = sXml.Append("</ForceWorkItems>");
             sXml = sXml.Append("<WorkItems>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.WorkItems == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.WorkItems));
             sXml = sXml.Append("</WorkItems>");
             sXml = sXml.Append("<SkipWorkItems>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.SkipWorkItems == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.SkipWorkItems));
             sXml = sXml.Append("</SkipWorkItems>");
             sXml = sXml.Append("<CurrentlyAvailable>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.CurrentlyAvailable == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.CurrentlyAvailable));
             sXml = sXml.Append("</CurrentlyAvailable>");
             sXml = sXml.Append("<SeparateSameCriteria>");
-            sXml = sXml.Append(autoAssignAdjusterCustomizationSave.SeparateSameCriteria == true ? "-1" : "0");
+            sXml = sXml.Append(SaveCustomizationSetting(autoAssignAdjusterCustomizationSave.SeparateSameCriteria));
             sXml = sXml.Append("</SeparateSameCriteria>");
             sXml = sXml.Append("</AAACustomization>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -181,6 +181,30 @@ namespace Utilities.API.Helpers
             }
 
             return xmlNodeDoc;
+        }
+
+        private static bool GetCustomizationSetting(string property)
+        {
+            if (property == "-1")
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        private static string SaveCustomizationSetting(bool property)
+        {
+            if (property)
+            {
+                return "-1";
+            }
+            else
+            {
+                return "0";
+            }
         }
     }
 }
