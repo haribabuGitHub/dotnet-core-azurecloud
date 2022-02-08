@@ -278,6 +278,11 @@ namespace Utilities.API.Helpers
         private const int TASKMANGERFUNCID = 59170;
 
         /// <summary>
+        /// Hippa Activity Log.
+        /// </summary>
+        private const int HIPPAACTIVITYLOGFUNCID = 4039;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -418,6 +423,7 @@ namespace Utilities.API.Helpers
                 "iaiabcfunds" => objHelper.GetSecuritySettings(IAIABCFUNDSID, 1, userLogin.ClientId, userLogin),
                 "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
+                "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
