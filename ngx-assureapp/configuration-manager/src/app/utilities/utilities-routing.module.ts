@@ -151,6 +151,10 @@ const routes: Routes = [{
 
       },
       {
+        path: 'iaiabcfunds', data: { title: 'iaiabcfundsparm' },
+        loadChildren: () => import('./iaiabcfunds/iaiabcfunds.module').then(m => m.IaiabcfundsModule)
+      },
+      {
         path: 'taskmanager', data: { title: 'taskmanager' },
         loadChildren: () => import('./task-manager/task-manager.module').then(m => m.TaskManagerModule)
       }

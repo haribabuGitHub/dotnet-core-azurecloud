@@ -178,6 +178,11 @@ namespace Utilities.API.Helpers
         private const int MMFUNCID = 59450;
 
         /// <summary>
+        /// IAIABC Funds Id.
+        /// </summary>
+        private const int IAIABCFUNDSID = 78500;
+
+        /// <summary>
         /// Leave Plan Func Id.
         /// </summary>
         private const int LPFUNCID = 59460;
@@ -410,6 +415,7 @@ namespace Utilities.API.Helpers
                 "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypevsacordform" => objHelper.GetSecuritySettings(CLAIMTYPEVSACFORMFUNCID, 1, userLogin.ClientId, userLogin),
                 "oshareportqueue" => objHelper.GetSecuritySettings(OSHAREPORTFUNCID, 1, userLogin.ClientId, userLogin),
+                "iaiabcfunds" => objHelper.GetSecuritySettings(IAIABCFUNDSID, 1, userLogin.ClientId, userLogin),
                 "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
