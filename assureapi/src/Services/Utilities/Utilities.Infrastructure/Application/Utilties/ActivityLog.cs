@@ -250,7 +250,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL += " AND A.ACCESS_TYPE_CODE = '" + sTmpParam.Replace("'", "''") + "'";
             }
 
-            DateTime result;
             sTmpParam = p_objSearchParam.SelectSingleNode("//FromDate").InnerText;
             if (sTmpParam.Length == 8)
             {
