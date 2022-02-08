@@ -7,14 +7,17 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Utilities.Infrastructure.Interfaces;
 
-	/// <summary>	
-	///	This class is used to call the application layer component for RM Utilities
-	///	which implements the functionality of Auto Assign Adjuster Customization.
-	/// </summary>
-	public class AutoAssignAdjusterCustomizationAdaptor:BusinessAdaptorBase
-	{
-        private string m_strUtilityImagesPath = string.Empty;
+    /// <summary>	
+    ///	This class is used to call the application layer component for RM Utilities
+    ///	which implements the functionality of Auto Assign Adjuster Customization.
+    /// </summary>
+    public class AutoAssignAdjusterCustomizationAdaptor:BusinessAdaptorBase, IAutoAssignAdjusterCustomization
+    {
+        private readonly string m_strUtilityImagesPath = string.Empty;
 
 		#region Constructor
 		/// <summary>
@@ -38,12 +41,12 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in Riskmaster.Application.RMUtilitiesAutoAssignAdjusterCustomizationxml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool SaveCustomization(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool SaveCustomization(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, string connectionStringKeys)
         {
             AutoAssignAdjusterCustomization objAAA = null; 		
             try
             {
-                objAAA = new AutoAssignAdjusterCustomization(this.connectionString, base.ClientId);
+                objAAA = new AutoAssignAdjusterCustomization(connectionStringKeys, clientId);
                 objAAA.SaveCustomization(XDocument.Load(p_objXmlIn.CreateNavigator().ReadSubtree()));
                 return true;
             }
@@ -73,12 +76,12 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in Riskmaster.Application.RMUtilitiesAutoAssignAdjusterCustomizationxml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool GetCustomization(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool GetCustomization(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, string connectionStringKeys)
 		{
             AutoAssignAdjusterCustomization objAAA = null; 
             try
 			{
-                objAAA = new AutoAssignAdjusterCustomization(this.connectionString, base.ClientId);
+                objAAA = new AutoAssignAdjusterCustomization(connectionStringKeys, clientId);
                 p_objXmlOut.Load(objAAA.GetCustomization(XDocument.Load(p_objXmlIn.CreateNavigator().ReadSubtree())).CreateReader());
 				return true;
 			}

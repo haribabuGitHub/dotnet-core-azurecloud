@@ -208,6 +208,11 @@ namespace Utilities.API.Helpers
         private const int LOCALIZATION = 700000;
 
         /// <summary>
+        /// Auto Assign Adjuster Customization.
+        /// </summary>
+        private const int ADJUSTERCUSTOMIZATION = 778000;
+
+        /// <summary>
         /// Query Designer.
         /// </summary>
         private const int QUERYDESIGNER = 710000;
@@ -256,8 +261,8 @@ namespace Utilities.API.Helpers
         /// Claim type Vs Acord Form Mapping.
         /// </summary>
         private const int CLAIMTYPEVSACFORMFUNCID = 8200000;
-		
-		/// <summary>
+
+        /// <summary>
         /// OSHA Report Queue.
         /// </summary>
         private const int OSHAREPORTFUNCID = 9200000;
@@ -389,6 +394,7 @@ namespace Utilities.API.Helpers
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
+                "autoassignadjustercustomization" => objHelper.GetSecuritySettings(ADJUSTERCUSTOMIZATION, 1, userLogin.ClientId, userLogin),
                 "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
                 "autodiary" => objHelper.GetSecuritySettings(AUTODIARYFUNCID, 1, userLogin.ClientId, userLogin),

@@ -2190,6 +2190,10 @@
 		<item id="view" funcid="700001" />
 		<item id="update" funcid="700002" />
 </localization>
+  <autoassignadjustercustomization funcid="778000">
+    <item id="view" funcid="778001" />
+    <item id="update" funcid="778002" />
+  </autoassignadjustercustomization>
   <global360 funcid="670000">
     <item id="view" funcid="670001" />
     <item id="update" funcid="670002" />
