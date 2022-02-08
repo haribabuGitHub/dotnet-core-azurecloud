@@ -17,8 +17,6 @@ namespace Utilities.Infrastructure
     /// </summary>
     public class AutoAssignAdjusterCustomizationAdaptor:BusinessAdaptorBase, IAutoAssignAdjusterCustomization
     {
-        private readonly string m_strUtilityImagesPath = string.Empty;
-
 		#region Constructor
 		/// <summary>
 		/// Default Constructor
