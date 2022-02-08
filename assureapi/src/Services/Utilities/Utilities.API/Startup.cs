@@ -98,6 +98,7 @@ namespace Utilities.API
             services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
             services.AddTransient<IClaimTypeVsAcordFormSetupAdaptor, ClaimTypeVsAcordFormSetupAdaptor>();
             services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
+            services.AddTransient<IIaIabcFunds,IaiabcFundsTransMappingAdaptor>();
             services.AddTransient<ITaskManager, TaskManagerImplementation>();
             services.AddTransient<IAutoAssignAdjusterCustomization, AutoAssignAdjusterCustomizationAdaptor>();
         }

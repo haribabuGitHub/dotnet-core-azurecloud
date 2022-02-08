@@ -2156,6 +2156,10 @@
 		<item id="view" funcid="79541" />
 		<item id="update" funcid="79542" />
 	</worklossrestrictions>
+	<iaiabcfunds funcid="78500">
+		<item id="view" funcid="78501" />
+		<item id="update" funcid="78502" />
+	</iaiabcfunds>
 		<autodiary funcid="724600">
 		<item id="view" funcid="724601" />
 		<item id="update" funcid="724602" />

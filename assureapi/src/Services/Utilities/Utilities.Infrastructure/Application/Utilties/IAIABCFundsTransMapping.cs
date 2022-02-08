@@ -540,7 +540,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				string sValue2=GetValue(p_objXmlDocument,"TransactionTypeBenefits");
 				if (sValue1!="" && sValue2!="")
 				{
-					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=85 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
+					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=85 AND TRANS_CODE_ID='"+sValue2+"' AND DN_CODE_ID='"+sValue1+"'";
 					objRead=DbFactory.GetDbReader(base.ConnectString,sQuery);
 					if (objRead.Read())
 					{
@@ -594,7 +594,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				string sValue2=GetValue(p_objXmlDocument,"TransactionTypePaidToDate");
 				if (sValue1!="" && sValue2!="")
 				{
-					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=95 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
+					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=95 AND TRANS_CODE_ID='"+sValue2+"' AND DN_CODE_ID='"+sValue1+"'";
 					objRead=DbFactory.GetDbReader(base.ConnectString,sQuery);
 					if (objRead.Read())
 					{
