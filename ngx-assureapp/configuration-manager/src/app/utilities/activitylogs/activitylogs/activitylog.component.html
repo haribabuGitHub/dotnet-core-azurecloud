@@ -1,0 +1,71 @@
+<dxc-modal-form [formName]="activityLogForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+    <div class="content_wrapper card-height container-fluid h-100 px-0 py-0 mx-0 my-0">
+    <div class="header">
+      <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
+        <h5>{{resources | resource: 'lblHeader'}}</h5>
+      </div>
+      <div class="text-right float-right toolbarcontainer p-1">
+        <dxc-button mode="secondary" size="small" class="back-screen" [matTooltip]="resources | resource: 'lbl_searchButton'" [ariaLabel]="resources | resource: 'lbl_searchButton'" (onClick)="searchActivity()">
+          <dxc-button-icon><span class="icon-dxc-wrapper"><mat-icon class="mat-icon material-icons">search</mat-icon></span></dxc-button-icon>
+        </dxc-button>
+        <dxc-button mode="secondary" size="small" class="back-screen" [matTooltip]="resources | resource: 'lbl_resetButton'" [ariaLabel]="resources | resource: 'lbl_resetButton'"  (onClick)="reloadComponent()">
+          <dxc-button-icon><span class="icon-dxc-wrapper"><mat-icon class="mat-icon material-icons">settings_backup_restore</mat-icon></span></dxc-button-icon>
+        </dxc-button>
+      </div>
+    </div>
+        <div class="col-md-12 col-xl-12 mb-4 px-0 card-body-main-content" [formGroup]="activityLogForm">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <dxc-label id="lbl_patientLastName" [text]="resources | resource: 'lbl_patientLastName'"></dxc-label>
+                  <dxc-input-text labelPosition="after" id="patientLastName" maxLength="100" ariaLabelledBy="lbl_patientLastName"   formControlName="patientLastName"></dxc-input-text>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_patientFirstName" [text]="resources | resource: 'lbl_patientFirstName'"></dxc-label>
+                  <dxc-input-text labelPosition="after" id="patientFirstName" maxLength="100" ariaLabelledBy="lbl_patientFirstName" formControlName="patientFirstName"></dxc-input-text>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_operation" [text]="resources | resource: 'lbl_operation'"></dxc-label>
+                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_operation" id="operation" sizes="fitContent" margin="small" formControlName="operation">
+                  <dxc-select-option *ngFor="let operation of operationList" value="{{operation.value}}" label="{{operation.text}}"></dxc-select-option>
+                  </dxc-select>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_accessType" [text]="resources | resource: 'lbl_accessType'"></dxc-label>
+                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_accessType" id="accessType" sizes="fitContent" margin="small" formControlName="accessType">
+                      <dxc-select-option *ngFor="let accesstype of accesstypeList" value="{{accesstype.value}}" label="{{accesstype.text}}"></dxc-select-option>
+                  </dxc-select>
+                </div>
+                
+              </div>
+                <div class="row">     
+            <div class="col-md-3">
+                  <dxc-label id="lbl_fromDate" [text]="resources | resource: 'lbl_fromDate'"></dxc-label>
+                  <dxc-date labelPosition="after" [customOutput]="true" id="fromDate" ariaLabelledBy="lbl_fromDate" formControlName="fromDate" [format]="dataFormat"></dxc-date>
+                </div>
+                <div class="col-md-3">
+                  <dxc-label id="lbl_toDate" [text]="resources | resource: 'lbl_toDate'"></dxc-label>
+                  <dxc-date labelPosition="after" [customOutput]="true" id="toDate" ariaLabelledBy="lbl_toDate" formControlName="toDate" [format]="dataFormat"></dxc-date>
+                </div>
+                <div class="col-md-3">             
+                  <dxc-label id="lbl_userLogin" [text]="resources | resource: 'lbl_userLogin'"></dxc-label>
+                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_userLogin" id="userLogin" sizes="fitContent" margin="small" formControlName="userLogin">
+                      <dxc-select-option *ngFor="let usrlogin of userLoginList" value="{{usrlogin.value}}" label="{{usrlogin.text}}"></dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <dxc-grid  id="hippaGrid" *ngIf="showGrid" [gridid]="'hippaActivityLogGrid'" [paging]="true" [width]="gridwidth"  [resource]="gridInfo.resourceRequest" 
+                             [gridrequest]="gridInfo.dataRequest" [gridstaterequest]="gridInfo.stateRequest" [node]="gridInfo.node"[serversidefilter]="gridInfo.serverFilter" [clientsidefilter]="!gridInfo.serverFilter"  
+                             uniqueIdentifier="name" [serversidesort]="gridInfo.serverSort">
+                   </dxc-grid>
+
+                </div>
+              </div>
+        </div>
+    </div>
+  </div>
+    </div>
+  </dxc-modal-form>
