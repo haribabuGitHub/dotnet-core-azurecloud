@@ -162,12 +162,12 @@ namespace Search.Infrastructure.Helpers
             sSQL.Append(" WHERE SD.CAT_ID = ~iCatId~ ");
             if (iCatId == 2)
             {
-                sSQL.Append("AND SD.FIELD_TABLE != 'CLAIM' AND SD.FIELD_TABLE != 'ADJUSTER_ENTITY' ");
+                sSQL.Append(" AND SD.FIELD_TABLE != 'CLAIM' AND SD.FIELD_TABLE != 'ADJUSTER_ENTITY' ");
             }
 
             if (!this.SysSettingsGlobal.UseClientProgram)
             {
-                sSQL.Append("AND SD.FIELD_TABLE != 'CLIENT_PROGRAM' AND SD.FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ");
+                sSQL.Append(" AND SD.FIELD_TABLE != 'CLIENT_PROGRAM' AND SD.FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ");
             }
 
             sSQL.Append(" ORDER BY SD.DISPLAY_CAT,SD.FIELD_DESC");
