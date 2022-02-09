@@ -151,25 +151,26 @@ namespace Search.Infrastructure.Helpers
         /// <param name="iCatId">Search Category ID.</param>
         /// <param name="dictParams">out parameter - dictionary parameters.</param>
         /// <returns>retrn sql.</returns>
-        public string GetQueryForCompleteSearchDictionary(int iCatId, out Dictionary<string, object> dictParams)
+        public StringBuilder GetQueryForCompleteSearchDictionary(int iCatId, out Dictionary<string, object> dictParams)
         {
+            StringBuilder sSQL = new StringBuilder();
             dictParams = new Dictionary<string, object>();
-            string sSQL = "SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE, SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_DICTIONARY SD ";
-            sSQL += " LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SD.FIELD_TABLE ";
-            sSQL += " LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID";
-            sSQL += " LEFT OUTER JOIN SEARCH_CAT on SD.CAT_ID = SEARCH_CAT.CAT_ID";
-            sSQL += " WHERE SD.CAT_ID = ~iCatId~ ";
+            sSQL.Append("SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE, SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_DICTIONARY SD ");
+            sSQL.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SD.FIELD_TABLE ");
+            sSQL.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            sSQL.Append(" LEFT OUTER JOIN SEARCH_CAT on SD.CAT_ID = SEARCH_CAT.CAT_ID");
+            sSQL.Append(" WHERE SD.CAT_ID = ~iCatId~ ");
             if (iCatId == 2)
             {
-                sSQL += "AND SD.FIELD_TABLE != 'CLAIM' AND SD.FIELD_TABLE != 'ADJUSTER_ENTITY' ";
+                sSQL.Append("AND SD.FIELD_TABLE != 'CLAIM' AND SD.FIELD_TABLE != 'ADJUSTER_ENTITY' ");
             }
 
             if (!this.SysSettingsGlobal.UseClientProgram)
             {
-                sSQL += "AND SD.FIELD_TABLE != 'CLIENT_PROGRAM' AND SD.FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ";
+                sSQL.Append("AND SD.FIELD_TABLE != 'CLIENT_PROGRAM' AND SD.FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ");
             }
 
-            sSQL += " ORDER BY SD.DISPLAY_CAT,SD.FIELD_DESC";
+            sSQL.Append(" ORDER BY SD.DISPLAY_CAT,SD.FIELD_DESC");
             dictParams.Add("iCatId", iCatId);
             return sSQL;
         }
@@ -259,19 +260,20 @@ namespace Search.Infrastructure.Helpers
         /// <param name="iCatId">CatId.</param>
         /// <param name="dictParams">Dictionary object for sql query parameters.</param>
         /// <returns>returns string builder for sql query.</returns>
-        public string GetQueryForSupplimentFields(string suppFiledTable, int iCatId, out Dictionary<string, object> dictParams)
+        public StringBuilder GetQueryForSupplimentFields(string suppFiledTable, int iCatId, out Dictionary<string, object> dictParams)
         {
+            StringBuilder query = new StringBuilder();
             dictParams = new Dictionary<string, object>();
-            string query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
-                    " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
-                    " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT ,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME ," +
-                    " DISPLAY_CAT,FIELD_DESC FROM SUPP_DICTIONARY  " +
-                    " INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
-                    " LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
-                    " LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID" +
-                    " LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID  " +
-                    " WHERE SUPP_DICTIONARY.DELETE_FLAG <> -1 AND SUPP_DICTIONARY.FIELD_TYPE <> 7 AND SUPP_DICTIONARY.FIELD_TYPE <> 20 AND SUPP_DICTIONARY.FIELD_TYPE <> 4 AND SUPP_DICTIONARY.FIELD_TYPE <> 17 AND SUPP_DICTIONARY.FIELD_TYPE<> 25 AND SUPP_DICTIONARY.FIELD_TYPE<> 23 AND SUPP_DICTIONARY.FIELD_TYPE<> 26 AND SUPP_DICTIONARY.FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ AND SEARCH_DICTIONARY.CAT_ID=~CATID~ " +
-                    " ORDER BY USER_PROMPT";
+            query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,");
+            query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, ");
+            query.Append(" SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT ,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME ,");
+            query.Append(" DISPLAY_CAT,FIELD_DESC FROM SUPP_DICTIONARY  ");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID  ");
+            query.Append(" WHERE SUPP_DICTIONARY.DELETE_FLAG <> -1 AND SUPP_DICTIONARY.FIELD_TYPE <> 7 AND SUPP_DICTIONARY.FIELD_TYPE <> 20 AND SUPP_DICTIONARY.FIELD_TYPE <> 4 AND SUPP_DICTIONARY.FIELD_TYPE <> 17 AND SUPP_DICTIONARY.FIELD_TYPE<> 25 AND SUPP_DICTIONARY.FIELD_TYPE<> 23 AND SUPP_DICTIONARY.FIELD_TYPE<> 26 AND SUPP_DICTIONARY.FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ AND SEARCH_DICTIONARY.CAT_ID=~CATID~ ");
+            query.Append(" ORDER BY USER_PROMPT");
             dictParams.Add("SUPP_TABLE", suppFiledTable);
             dictParams.Add("CATID", iCatId);
             return query;
@@ -523,7 +525,7 @@ namespace Search.Infrastructure.Helpers
         private List<Field> GetCompleteSearchFields(int iCatId, string formname)
         {
             List<Field> searchFields = new List<Field>();
-            string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams);
+            string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams).ToString();
             using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
             {
                 this.GetFields(objRdr, formname, iCatId, ref searchFields);
@@ -627,7 +629,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                sSQL = this.GetQueryForSupplimentFields(objRdr.GetString("FIELD_TABLE"), iCatId, out Dictionary<string, object> dictParams);
+                sSQL = this.GetQueryForSupplimentFields(objRdr.GetString("FIELD_TABLE"), iCatId, out Dictionary<string, object> dictParams).ToString();
                 using (DbReader objRdrSupp = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
                     while (objRdrSupp.Read())
