@@ -155,9 +155,9 @@ namespace Search.Infrastructure.Helpers
         {
             dictParams = new Dictionary<string, object>();
             string sSQL = "SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE, SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_DICTIONARY SD ";
-            sSQL += " left outer join GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SD.FIELD_TABLE ";
-            sSQL += " left outer join GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID";
-            sSQL += " left outer join SEARCH_CAT on SD.CAT_ID = SEARCH_CAT.CAT_ID";
+            sSQL += " LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SD.FIELD_TABLE ";
+            sSQL += " LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID";
+            sSQL += " LEFT OUTER JOIN SEARCH_CAT on SD.CAT_ID = SEARCH_CAT.CAT_ID";
             sSQL += " WHERE SD.CAT_ID = ~iCatId~ ";
             if (iCatId == 2)
             {
@@ -234,11 +234,11 @@ namespace Search.Infrastructure.Helpers
             query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
             query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC ,");
             query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW ");
-            query.Append(" inner join SEARCH_DICTIONARY On SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
-            query.Append(" inner join SEARCH_VIEW_PERM on SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
-            query.Append(" left outer join GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
-            query.Append(" left outer join GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
-            query.Append(" left outer join SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY On SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
             query.Append(" WHERE SEARCH_VIEW.VIEW_ID = ~ViewID~");
             query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
             query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
@@ -246,9 +246,9 @@ namespace Search.Infrastructure.Helpers
             query.Append(" AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID = ~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))");
             query.Append(" ORDER BY SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_DICTIONARY.FIELD_DESC ");
             dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("CatId", iCatId);
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
-            dictParams.Add("CatId", iCatId);
             return query.ToString();
         }
 
@@ -266,10 +266,10 @@ namespace Search.Infrastructure.Helpers
                     " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
                     " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT ,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME ," +
                     " DISPLAY_CAT,FIELD_DESC FROM SUPP_DICTIONARY  " +
-                    " inner join SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
-                    " left outer join GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
-                    " left outer join GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID" +
-                    " left outer join SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID  " +
+                    " INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
+                    " LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE" +
+                    " LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID" +
+                    " LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID  " +
                     " WHERE SUPP_DICTIONARY.DELETE_FLAG <> -1 AND SUPP_DICTIONARY.FIELD_TYPE <> 7 AND SUPP_DICTIONARY.FIELD_TYPE <> 20 AND SUPP_DICTIONARY.FIELD_TYPE <> 4 AND SUPP_DICTIONARY.FIELD_TYPE <> 17 AND SUPP_DICTIONARY.FIELD_TYPE<> 25 AND SUPP_DICTIONARY.FIELD_TYPE<> 23 AND SUPP_DICTIONARY.FIELD_TYPE<> 26 AND SUPP_DICTIONARY.FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ AND SEARCH_DICTIONARY.CAT_ID=~CATID~ " +
                     " ORDER BY USER_PROMPT";
             dictParams.Add("SUPP_TABLE", suppFiledTable);
@@ -674,14 +674,17 @@ namespace Search.Infrastructure.Helpers
         /// <returns>FieldDescription.</returns>
         private string GetFieldDescription(string tableName, string catname, string displayname, string fielddesc)
         {
+            StringBuilder sb = new StringBuilder();
             if (!string.IsNullOrEmpty(tableName))
             {
-                return catname + "->" + tableName + "->" + displayname + "->" + fielddesc;
+                sb.Append(catname + "->" + tableName + "->" + displayname + "->" + fielddesc);
             }
             else
             {
-                return catname + "->" + displayname + "->" + fielddesc;
+                sb.Append(catname + "->" + displayname + "->" + fielddesc);
             }
+
+            return sb.ToString();
         }
 
         private void GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
@@ -740,11 +743,11 @@ namespace Search.Infrastructure.Helpers
             query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
             query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_VIEW_DEF.ITEM_TYPE,SEARCH_VIEW_DEF.QUERY_FIELD_TYPE AS QUERY_FIELD_TYPE,");
             query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED ,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_VIEW_DEF");
-            query.Append(" Inner Join  SEARCH_DICTIONARY on  SEARCH_DICTIONARY.FIELD_ID =SEARCH_VIEW_DEF.FIELD_ID  ");
-            query.Append(" inner join SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID  ");
-            query.Append(" left outer join GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
-            query.Append(" left outer join GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
-            query.Append(" left outer join SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
+            query.Append(" INNER JOIN  SEARCH_DICTIONARY on  SEARCH_DICTIONARY.FIELD_ID =SEARCH_VIEW_DEF.FIELD_ID  ");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID  ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
             query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
             query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
             query.AppendFormat(" AND SEARCH_DICTIONARY.CAT_ID = {0}", "~CatId~");
@@ -768,12 +771,12 @@ namespace Search.Infrastructure.Helpers
             query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE,");
             query.Append(" SUPP_DICTIONARY.IS_PATTERNED,SUPP_DICTIONARY.PATTERN,SUPP_DICTIONARY.CODE_FILE_ID,SEARCH_VIEW_DEF.ITEM_TYPE,");
             query.Append(" SUPP_DICTIONARY.MULTISELECT ,SEARCH_VIEW_DEF.IS_REQUIRED  AS IS_REQUIRED,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_VIEW_DEF ");
-            query.Append(" inner join SUPP_DICTIONARY on SEARCH_VIEW_DEF.FIELD_ID = SUPP_DICTIONARY.FIELD_ID");
-            query.Append(" inner join SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
-            query.Append(" inner join SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
-            query.Append(" left outer join GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
-            query.Append(" left outer join GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
-            query.Append(" left outer join SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID");
+            query.Append(" INNER JOIN SUPP_DICTIONARY on SEARCH_VIEW_DEF.FIELD_ID = SUPP_DICTIONARY.FIELD_ID");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID");
             query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
             query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
             query.AppendFormat(" AND SEARCH_DICTIONARY.CAT_ID = {0}", "~CatId~");
