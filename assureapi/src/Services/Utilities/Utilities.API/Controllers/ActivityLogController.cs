@@ -118,7 +118,7 @@ namespace Utilities.API.Controllers
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             XElement xmlTemplate = ActivityLogHelper.GetSearchMessageTemplate();
 
-            int pageSize = 20;
+            int pageSize = 100;
 
             if (!string.IsNullOrEmpty(CommonFunctions.GetQueryString(this.Request, "_num")))
             {

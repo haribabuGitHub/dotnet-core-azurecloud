@@ -2261,4 +2261,7 @@
     <item id="view" funcid="59171" />
     <item id="update" funcid="59172" />
   </taskmanager>
+  <hippaactivitylog funcid="4039">
+    <item id="view" funcid="4040" />
+  </hippaactivitylog>
 </rm>
