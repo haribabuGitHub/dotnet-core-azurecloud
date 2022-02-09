@@ -7,6 +7,7 @@
 
       .mat-horizontal-stepper-content {
         height: 100%;
+        overflow: overlay;
 
         .tab-layout-container {
           height: calc(100% - 37px) !important;
@@ -18,7 +19,8 @@
   .scheduler-main-container {
     position: relative;
     height: calc(100% - 60px);
-overflow: overlay!important;
+    overflow: overlay !important;
+
     .scheduler-header,
     .scheduler-content {
       position: absolute;
@@ -28,6 +30,7 @@ overflow: overlay!important;
       padding: 0px 10px;
       background-color: #fff;
       z-index: 999;
+
       .left-header {
         width: calc(60% - 0.5rem);
         margin-right: 0.5rem;
@@ -44,7 +47,7 @@ overflow: overlay!important;
 
       .left-content,
       .right-content {
-        padding: 10px;        
+        padding: 10px;
         box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2);
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
@@ -84,6 +87,6 @@ overflow: overlay!important;
   height: 0 !important;
 }
 
-.transparency .card-body-right-content {
-  height: calc(100% - 35px);
+.accord-view button {
+  line-height: 45px;
 }

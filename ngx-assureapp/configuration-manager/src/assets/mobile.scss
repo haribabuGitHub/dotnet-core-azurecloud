@@ -5,13 +5,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -27,17 +30,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -48,30 +55,38 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
+
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -81,31 +96,37 @@
   .form-height {
     background: var(--card-bg-color) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
+
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-card-content,
   .mat-card-subtitle {
     word-break: break-word;
   }
 
- .mat-chip-list-wrapper{
-   width: 90%;
- }
- .mat-form-field-appearance-legacy .mat-form-field-underline {
-  width: 100% !important;
-}
-.mat-width {
-  right: 2px !important;
-}
-.mat-card {    
-  padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  .mat-chip-list-wrapper {
+    width: 90%;
+  }
+
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+
+  .mat-width {
+    right: 2px !important;
+  }
+
+  .mat-card {
+    padding: 0.3rem 0.3rem 2rem 0.3rem !important;
+  }
 }
 
 /* Portrait */
@@ -113,13 +134,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -135,17 +159,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -156,21 +184,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -178,20 +211,25 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
     right: 6rem !important;
   }
+
   .form-height {
     background: var(--card-bg-color) !important;
   }
+
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
@@ -205,18 +243,22 @@
       scrollbar-width: thin;
     }
   }
- .mat-chip-list-wrapper{
-  width: 90%;
-}
-.mat-form-field-appearance-legacy .mat-form-field-underline {
-  width: 100% !important;
-}
-.mat-width {
-  right: 2px !important;
-}
-.mat-card {    
-  padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+
+  .mat-chip-list-wrapper {
+    width: 90%;
+  }
+
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+
+  .mat-width {
+    right: 2px !important;
+  }
+
+  .mat-card {
+    padding: 0.3rem 0.3rem 2rem 0.3rem !important;
+  }
 }
 
 /* Landscape */
@@ -224,13 +266,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -246,17 +291,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -267,21 +316,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -289,9 +343,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -305,24 +361,29 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
- 
- .mat-chip-list-wrapper{
-  width: 90%;
-}
-.mat-form-field-appearance-legacy .mat-form-field-underline {
-  width: 100% !important;
-}
-.mat-width {
-  right: 2px !important;
-}
-.mat-card {    
-  padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+
+  .mat-chip-list-wrapper {
+    width: 90%;
+  }
+
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+
+  .mat-width {
+    right: 2px !important;
+  }
+
+  .mat-card {
+    padding: 0.3rem 0.3rem 2rem 0.3rem !important;
+  }
+
 }
 
 /* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
@@ -332,13 +393,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -354,17 +418,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -375,21 +443,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -397,9 +470,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -413,23 +488,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 70px) !important;
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
-  } 
-  .mat-card {    
+  }
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Portrait */
@@ -437,13 +519,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -459,17 +544,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -480,20 +569,25 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -501,6 +595,7 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
@@ -512,26 +607,34 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 70px) !important;
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 
@@ -540,13 +643,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -562,17 +668,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -583,21 +693,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -605,9 +720,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -625,23 +742,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 70px) !important;
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 
@@ -652,13 +776,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -674,17 +801,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -695,24 +826,30 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -726,23 +863,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 61px) !important;
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Portrait */
@@ -750,13 +894,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -772,17 +919,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -793,21 +944,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -815,9 +971,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -831,23 +989,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 61px) !important;
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Landscape */
@@ -855,13 +1020,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -877,17 +1045,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -898,21 +1070,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -920,9 +1097,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -936,23 +1115,29 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 61px) !important;
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
 }
 
 /* ----------- iPhone 6+, 7+ and 8+ ----------- */
@@ -962,13 +1147,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -984,17 +1172,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1005,20 +1197,25 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .btnhieght {
     display: inline-flex;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
@@ -1030,23 +1227,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Portrait */
@@ -1054,13 +1258,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -1076,17 +1283,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1097,21 +1308,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -1119,9 +1335,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -1135,23 +1353,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Landscape */
@@ -1159,13 +1384,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -1181,17 +1409,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1202,21 +1434,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -1224,9 +1461,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -1240,23 +1479,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* ----------- iPhone X ----------- */
@@ -1266,13 +1512,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -1288,17 +1537,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1309,21 +1562,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -1331,9 +1589,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -1347,23 +1607,29 @@
   .card-body-main-content {
     height: calc(100% - 12rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 60px) !important;
     margin-top: 2rem !important;
     margin-left: 3rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
 }
 
 /* Portrait */
@@ -1371,13 +1637,16 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .mat-drawer-transition .mat-drawer-content {
     width: calc(100% - 0%) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -1393,17 +1662,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1414,24 +1687,30 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
+
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
@@ -1439,9 +1718,11 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -1455,23 +1736,30 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 60px) !important;
     margin-top: 2rem !important;
     margin-left: 3rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
-}
+  }
+
+
 }
 
 /* Landscape */
@@ -1479,10 +1767,12 @@
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
+
   .header {
     text-align: center;
     width: 100%;
   }
+
   .card-body-right-content {
     padding-left: 0rem !important;
   }
@@ -1498,17 +1788,21 @@
   .card-body-left-content[_ngcontent-vct-c410] {
     height: 97% !important;
   }
+
   .padding-zero {
     width: 85%;
   }
+
   #search-1:focus-within input[type="search"] {
     width: 120px !important;
   }
+
   .dialog .container .dialogContainer .closeIcon svg {
     width: 24px !important;
     height: 24px !important;
     margin-top: 0.6rem;
   }
+
   #search-1:focus-within input[type="search"] {
     position: absolute;
     top: 37px;
@@ -1519,21 +1813,26 @@
     z-index: 9999;
     background-color: var(--mobileSearch-bg-color) !important;
   }
+
   .example-card {
     width: 100% !important;
   }
+
   .modal-header .label-mx-width {
     white-space: normal !important;
     white-space: nowrap !important;
 
   }
+
   .sub-header-bg h6 {
     font-size: 15px;
   }
+
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
   }
+
   .btnhieght {
     display: inline-flex;
   }
@@ -1541,12 +1840,15 @@
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   textarea.mat-input-element.cdk-textarea-autosize {
     margin-top: -0.5rem !important;
   }
+
   .supp-grid-scroll {
     height: calc(100vh - 11rem) !important;
   }
+
   .cdk-overlay-pane {
     width: 100% !important;
     position: absolute;
@@ -1560,24 +1862,32 @@
   .card-body-main-content {
     height: calc(100% - 4rem) !important;
   }
+
   .mat-select-panel {
     min-width: calc(100% - 60px) !important;
     margin-top: 2rem !important;
     margin-left: 3rem !important;
   }
-  .mat-chip-list-wrapper{
+
+  .mat-chip-list-wrapper {
     width: 90%;
   }
+
   .mat-form-field-appearance-legacy .mat-form-field-underline {
     width: 100% !important;
   }
+
   .mat-width {
     right: 2px !important;
   }
-  .mat-card {    
+
+  .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
+  }
+
+
 }
-}
+
 @media (max-width: 575px) {
   .card-body-display {
     display: block !important;

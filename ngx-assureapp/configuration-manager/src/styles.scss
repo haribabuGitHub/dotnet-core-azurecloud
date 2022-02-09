@@ -8,6 +8,7 @@
 @import "./assets/variables.scss";
 @import "./assets/mobile.scss";
 @import "./assets/transparency.scss";
+@import "./assets/transparency.mobile.scss";
 
 html {
   width: 100%;
@@ -837,7 +838,7 @@ div[data-tree-model] li {
   padding: 0.75em !important;
   border: initial !important;
   border-radius: 0.1rem !important;
-  background: var(--menupanel-center-background_color) !important;
+  background: var(--menupanel-center-background_color);
   // box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
   // border-radius: .4rem !important;
 }
@@ -2232,6 +2233,7 @@ textarea.mat-input-element.cdk-textarea-autosize {
 thead>tr.mat-header-row:first-child {
   height: 36px;
 }
+
 .mat-form-field-ripple {
   background-color: var(--tab-underline-color) !important;
 }
@@ -2619,7 +2621,7 @@ dxc-baselookup {
   font-size: 16px;
   text-align: center;
   background-color: var(--modal-bg);
-  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;  
+  box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
   padding-top: 3px;
   color: var(--card-title-color);
   position: relative;
@@ -2703,15 +2705,16 @@ dxc-baselookup {
 }
 
 .crud-link-status {
-  min-width:300px; 
-  display:inline-block
+  min-width: 300px;
+  display: inline-block
 }
+
 .btn:hover {
   color: var(--text-hover-color) !important;
 }
 
 .expandedDetail-row-backgound {
-  background-color:var(--modal-bg) !important;
+  background-color: var(--modal-bg) !important;
   padding: 0rem 0.3rem 0rem 0rem !important;
 }
 
@@ -2732,3 +2735,5 @@ dxc-baselookup {
 .border-bottom {
   border-bottom: 1px solid var(--selected-icon-color) !important;
 }
+
+
