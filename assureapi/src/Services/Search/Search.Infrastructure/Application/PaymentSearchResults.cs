@@ -123,11 +123,6 @@ namespace Search.Infrastructure.Helpers
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             objSearchResults.Tablelist.Add("FUNDS_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_SUPP.TRANS_ID", "FUNDS_SUPP");
-            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
-            objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT_SUPP");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP.SPLIT_ROW_ID", "FUNDS_TRANS_SPLIT_SUPP");
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_SUPP") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_SUPP"))
             {
                 objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
