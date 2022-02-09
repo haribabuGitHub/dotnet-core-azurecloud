@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Button, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
+import { Button, ConfigurationsetupService, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -33,7 +33,7 @@ export class AutoassignadjustercustomizationComponent implements OnInit, OnDestr
   lblSameCriteria: string = '';
   searchTerm = '';
 
-  constructor(public fb: FormBuilder, private messageService: MessageService, private autoAssignAdjusterCustomizationService: AutoAssignAdjusterCustomizationService) {
+  constructor(public fb: FormBuilder, private config: ConfigurationsetupService, private messageService: MessageService, private autoAssignAdjusterCustomizationService: AutoAssignAdjusterCustomizationService) {
 
   }
 
@@ -56,7 +56,7 @@ export class AutoassignadjustercustomizationComponent implements OnInit, OnDestr
         this.toolbarList = List();
         let counter = 1;
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
+          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = this.config.configservice.Resources?.save.description,
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
