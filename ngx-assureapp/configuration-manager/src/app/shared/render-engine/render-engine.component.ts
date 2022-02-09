@@ -79,7 +79,6 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
   }
 
   ngOnInit(): void {
-    //this.buildForm();
     const response: HookResponse = {
       event: 'ngOnInit',
       from: 'engine',
@@ -129,7 +128,6 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
   }
 
   private buildForm() {
-    //if (this.formGroup == null) {
     if (this.model != null && this.view != null) {
       this.formGroup = this.renderEngineService.createForm(this.model, this.view, this.formGroup);
       this.renderEngineService.validationInit(this.view, this.formGroup);
@@ -138,12 +136,5 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     else {
       console.log('model or view not provided to form');
     }
-    // }
-    // else {
-    //   this.renderEngineService.updateForm(this.model, this.view, this.formGroup);
-    //   this.renderEngineService.validationInit(this.view, this.formGroup);
-    //   this.eventsService.eventInit(this.view, this.formGroup);
-    // }
   }
-
 }

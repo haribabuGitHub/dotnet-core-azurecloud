@@ -29,7 +29,7 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   selectedFilter: { 'value', 'label' } = null;
   filters: { 'value', 'label' }[] = [{ 'value': 'd', 'label': 'Day' }, { 'value': 'w', 'label': 'Week' }, { 'value': 'm', 'label': 'Month' }, { 'value': 'y', 'label': 'Year' }];
   taskList: any = [];
-  selectedJob = '1';
+  selectedJob = '0';
   selectedJobLabel = '';
   filteredJobs: any;
   lineChartOptions: ChartOptions = {
@@ -38,7 +38,7 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   lineChartType: ChartType = 'line';
   lineChartLegend = false;
   lineChartPlugins = [];
-  pieChartColors: Array < any > = [{
+  pieChartColors: Array<any> = [{
     backgroundColor: ['#99c536', '#fdf57d', '#878585'],
     borderColor: [this.localStorage.get('themecolor'), this.localStorage.get('themecolor'), this.localStorage.get('themecolor')]
   }];
@@ -96,14 +96,12 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnInit(): void {
-    // this.helper.getLineChartOptions().pipe(take(1)).subscribe((data: any) => {
-    //   this.lineChartOptions = data;
-    // });
   }
 
   onChipClick = (filter) => {
     this.selectedFilter = filter;
-    this.getFilteredJobs();
+    if (this.selectedJob !== "0")
+      this.getFilteredJobs();
   }
 
   toggleInfo(item): void {

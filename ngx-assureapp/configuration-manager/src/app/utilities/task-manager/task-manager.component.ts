@@ -34,7 +34,6 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   selectedTabIndex: number = 0;
   editJobId: number = -1;
   invSubscription: Subject<boolean> = new Subject();
-
   public claimsForm: FormGroup;
 
   constructor(private resizeSvc: DxcResizeService,
@@ -49,6 +48,15 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
           this.hideSection = true;
         }
       });
+      this.claimsForm = this.helper.createFormBuilder();
+      this.helper.getResource().subscribe((response) => {
+        this.resources = response._embedded.pageResources; 
+        this.claimsForm.markAsUntouched();
+        this.claimsForm.markAsPristine();     
+      });
+      this.getSectionInfoData();
+      this.getSchedulerData();
+     
   }
 
   ngAfterViewInit(): void {
@@ -56,14 +64,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.claimsForm = this.helper.createFormBuilder();
-    this.helper.getResource().subscribe((response) => {
-      this.resources = response._embedded.pageResources;
-      //this.getAllData(this.resources);
-
-    });
-    this.getSectionInfoData();
-    this.getSchedulerData();
+    
   }
 
   changedisplay = () => {
@@ -76,13 +77,13 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     if (this.sectionInfo && this.sectionInfo.length > 0) {
       switch (currentTab.index) {
         case this.tabList.jobs:          
-          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = "Task List";
+          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = this.resources.lblScheduledTask.description;
           if (this.currentSelectionSection == null) {
             this.currentSelectionSection = this.sectionInfo.filter(job => job.name == 'scheduledtorun').length > 0 ? this.sectionInfo.filter(job => job.name == 'scheduledtorun')[0] : null;
           }
           break;
         case this.tabList.dashboard:
-          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = "Scheduled Task Today";
+          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = this.resources.lblScheduledTaskToday.description;
           break;
         default:
           break;
@@ -124,8 +125,10 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
       this.sectionInfo = data;
       this.jobsMenu = data;
       if (this.jobsMenu.find(job => job.name == 'scheduledtorun').length > 0) {
-        this.jobsMenu.find(job => job.name == 'scheduledtorun')[0].title = 'Scheduled Task';
+        this.jobsMenu.find(job => job.name == 'scheduledtorun')[0].title = this.resources.lblScheduledTask.description;
       }
+      this.claimsForm.markAsUntouched();
+      this.claimsForm.markAsPristine();
     });
   }
 
@@ -135,6 +138,8 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
       this.helper.setFormBuilder(response);
       this.helper.options = response._options;
       this.isFormDataLoaded = true;
+      this.claimsForm.markAsUntouched();
+      this.claimsForm.markAsPristine();
     })
   }
 

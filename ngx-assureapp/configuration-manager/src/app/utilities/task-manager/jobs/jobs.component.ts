@@ -14,7 +14,6 @@ const TaskDeleteRequest: IRequest = {
   styleUrls: ['./jobs.component.scss']
 })
 export class JobsComponent implements OnInit, OnChanges {
-
   @Input() sectionName: string = '';
   @Input() resources: any;
   @Input() isFormLoaded: boolean = false;
@@ -88,7 +87,6 @@ export class JobsComponent implements OnInit, OnChanges {
   }
 
   private setGridToolbar() {
-    //let globalResources = this.config.configservice.Resources;
     this.gridToolbarList = List<Button>([
     {   
       rel: 'delete',
