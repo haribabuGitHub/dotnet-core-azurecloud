@@ -67,6 +67,14 @@ namespace Search.Application.Models
         public string FieldLink { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the FieldDescription.
+        /// </summary>
+        /// <value>
+        /// The  FieldDescription.
+        /// </value>
+        public string FieldDescription { get; set; }
+
+        /// <summary>
         /// Gets or sets the table.
         /// </summary>
         /// <value>

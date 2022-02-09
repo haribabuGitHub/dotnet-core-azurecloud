@@ -8,6 +8,7 @@ namespace Search.API.Helpers
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
@@ -47,6 +48,7 @@ namespace Search.API.Helpers
         /// <returns>Seach Results.</returns>
         public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
+            this.DecryptFieldLink(objSearchRun);
             int start;
             string sortColumn = string.Empty;
             SearchResult result = new SearchResult();
@@ -207,6 +209,29 @@ namespace Search.API.Helpers
             }
 
             return catID;
+        }
+
+        /// <summary>
+        /// Decrypt FieldLink.
+        /// </summary>
+        /// <param name="objSearchRun">SearchRun.</param>
+        private void DecryptFieldLink(SearchRun objSearchRun)
+        {
+            if (objSearchRun.SearchFields != null)
+            {
+                objSearchRun.SearchFields.ForEach(searchproperty =>
+                {
+                    searchproperty.FieldLink = RMCryptography.DecryptString(searchproperty.FieldLink);
+                });
+            }
+
+            if (objSearchRun.DisplayFields != null)
+            {
+                objSearchRun.DisplayFields.ForEach(displayproperty =>
+            {
+                displayproperty.FieldLink = RMCryptography.DecryptString(displayproperty.FieldLink);
+            });
+            }
         }
     }
 }
