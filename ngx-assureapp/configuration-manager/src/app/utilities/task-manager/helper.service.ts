@@ -126,7 +126,6 @@ export class TaskManagerHelperService {
   }
 
   getBankAccounts(data): Observable<any> {
-    // this.config.enableLoader = false;
     const _request: IRequest = {
       url: 'bankaccounts',
       methodtype: EMethod.POST,
@@ -134,6 +133,7 @@ export class TaskManagerHelperService {
     };
     return this._reqResource.utilityResource(_request);
   }
+  
   getTaskDetails(selectedTaskId): Observable<any> {
     this.config.enableLoader = false;
     const _request: IRequest = {
@@ -247,14 +247,6 @@ export class TaskManagerHelperService {
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
-    // return new Observable((observer) => {
-    //   observer.next({
-    //     'filteredJobsLabel': ['Running Jobs', 'Queue Jobs', 'Completed', 'Partially Completed', 'Aborted Jobs', 'Archive Jobs'],
-    //     'filteredJobsData': [
-    //       { data: [65, 0, 1, 81, 56, 55], label: 'Osha Jobs' }
-    //     ]
-    //   });
-    // });
   }
 
   // Functions used in jobs component
@@ -336,43 +328,4 @@ export class TaskManagerHelperService {
   private getResourcePath(href: string): string {
     return this._reqResource.createResourcePath(href);
   }
-
-
-  // getCodesPath(href: string): string {
-  //   return this._reqResource.createCodePath(href);
-  // }
-
-  // getJobsType(resource) {
-  //   const systemSectionList = List<any>([
-  //     { name: 'queuejobs', title: resource.lblQueuejobs.description },
-  //     { name: 'runningjobs', title: resource.lblRunningjobs.description },
-  //     { name: 'abortedjobs', title: resource.lblAbortedjobs.description },
-  //     { name: 'completedjobs', title: resource.lblCompletedjobs.description },
-  //     { name: 'partiallycompletedjobs', title: resource.lblPartiallycompletedjobs.description },
-  //     { name: 'failedjobs', title: resource.lblFailedjobs.description },
-  //     { name: 'archivejobs', title: resource.lblArchivejobs.description }
-  //   ]);
-  //   return systemSectionList;
-  // }
-
-
-  // getJobs(): Observable<any> {
-  //   const _request: IRequest = {
-  //     url: 'jobs',
-  //     methodtype: EMethod.GET
-  //   };
-  //   return this._reqResource.utilityResource(_request);
-  // }
-
-
-  // getOptionSet(selectedTaskId): Observable<any> {
-  //   this.config.enableLoader = false;
-  //   const _request: IRequest = {
-  //     url: `taskmanager/tasktypes/${selectedTaskId}/optionset/models`,
-  //     methodtype: EMethod.GET
-  //   };
-  //   return this._reqResource.utilityResource(_request);
-  // }
-
-
 }
