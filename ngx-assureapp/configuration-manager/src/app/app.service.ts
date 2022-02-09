@@ -66,7 +66,7 @@ export class AppService {
       themesProperties.customs['--group-heading'] = color?.primary;
       themesProperties.customs['--icon_color'] = color?.primary;
       themesProperties.customs['--leftMenuItem-link-color'] = color?.primary;
-      themesProperties.customs['--icon_border_color'] = this.setOpacity(color?.primary, 0.20);
+      themesProperties.customs['--icon_border_color'] = this.setOpacity(color?.primary, 0.20);      
       themesProperties.customs['--grid-head-bg'] = this.setOpacity(color?.primary, 0.90);
       themesProperties.customs['--select-selectedOptionBackgroundColor'] = this.setOpacity(color?.primary, 0.20);
       themesProperties.customs['--sub_head_color'] = this.setOpacity(color?.primary, 0.30);
@@ -92,9 +92,7 @@ export class AppService {
       themesProperties.customs['--ag-balham-active-color'] = color?.primary;
       themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = color?.primary;
       themesProperties.customs['--grid_link_color'] = color?.primary;
-      themesProperties.customs['--search-here-on-click'] = color?.primary;
-      themesProperties.customs['--accordion-focusOutline'] = color?.primary;
-      themesProperties.customs['--accordion-arrowColor'] = color?.primary;
+      themesProperties.customs['--search-here-on-click'] = color?.primary;     
       themesProperties.customs['--inputText-focusColor'] = color?.primary;
       themesProperties.customs['--localization-submenu-icon'] = color?.primary;      
       themesProperties.customs['--glassmorphism-gradient-2'] = color?.effect; //pink
@@ -124,12 +122,12 @@ export class AppService {
       themesProperties.customs['--grid-head-clr-grad-mix'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad-mix'], themeInfo.isTransparent == true ? '40%' : '100%');
       themesProperties.customs['--grid-head-clr-grad'] = this.setOpacity(themesProperties.customs['--grid-head-clr-grad'], themeInfo.isTransparent == true ? '70%' : '100%');
       themesProperties.customs['-dialog-overlayColor'] = this.setOpacity(themesProperties.customs['-dialog-overlayColor'], themeInfo.isTransparent == true ? '0' : '100%');
-      themesProperties.customs['--grid-table-head-clr-hover'] = this.setOpacity(themesProperties.customs['--grid-table-head-clr-hover'], themeInfo.isTransparent == true ? '20%' : '100%');
-      // themesProperties.customs['--box-backgroundColor'] = this.setOpacity(themesProperties.customs['--box-backgroundColor'], themeInfo.isTransparent == true ? '0%' : '100%');   
+      themesProperties.customs['--grid-table-head-clr-hover'] = this.setOpacity(themesProperties.customs['--grid-table-head-clr-hover'], themeInfo.isTransparent == true ? '20%' : '100%');        
       themesProperties.customs['--editor-bg'] = this.setOpacity(themesProperties.customs['--editor-bg'], themeInfo.isTransparent == true ? '0' : '100%');
       themesProperties.customs['--CodeMirror-gutters'] = this.setOpacity(themesProperties.customs['--CodeMirror-gutters'], themeInfo.isTransparent == true ? '0' : '100%');   
-      themesProperties.customs['--editor-mirror-bg'] = this.setOpacity(themesProperties.customs['--editor-mirror-bg'], themeInfo.isTransparent == true ? '60%' : '100%');
-      themesProperties.customs['--accordion-backgroundColor'] = this.setOpacity(themesProperties.customs['--accordion-backgroundColor'], themeInfo.isTransparent == true ? '20%' : '100%');
+      themesProperties.customs['--editor-mirror-bg'] = this.setOpacity(themesProperties.customs['--editor-mirror-bg'], themeInfo.isTransparent == true ? '60%' : '100%'); 
+      themesProperties.customs['--accordion-hoverBackgroundColor'] = color?.primary;     
+      themesProperties.customs['--accordion-header'] = this.setOpacity(color?.primary, themeInfo.isTransparent == true ? '40%' : '80%');    
       themesProperties.customs['--dashboard-dxc-chip-bg'] = color?.primary;
       themesProperties.toggle.unselectedHoverBaseColor = this.setOpacity(color?.primary, 0.20);
       themesProperties.toggle.selectedBaseColor = this.setOpacity(color?.primary, 0.60);

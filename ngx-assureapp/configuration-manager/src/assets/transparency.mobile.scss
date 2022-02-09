@@ -1,0 +1,148 @@
+.transparency {
+  /* ----------- iPhone 4 and 4S ----------- */
+
+  /* Portrait and Landscape */
+  @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Landscape */
+  @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Landscape */
+  @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* ----------- iPhone 6, 6S, 7 and 8 ----------- */
+
+  /* Portrait and Landscape */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Landscape */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait and Landscape */
+  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* ----------- iPhone 6+, 7+ and 8+ ----------- */
+
+  /* Portrait and Landscape */
+  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Landscape */
+  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* ----------- iPhone X ----------- */
+
+  /* Portrait and Landscape */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Portrait */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Landscape */
+  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  @media only screen and (-webkit-min-device-pixel-ratio: 2) {
+    .card {
+      background: var(--select-panel-bg) !important;
+      backdrop-filter: blur(4px);
+    }
+    .container-fluid .scheduler-main-container .scheduler-content {
+      position: relative !important;
+      }
+  }
+
+}

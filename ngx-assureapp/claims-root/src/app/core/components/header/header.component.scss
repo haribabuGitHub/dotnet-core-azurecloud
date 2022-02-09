@@ -495,3 +495,17 @@
 .navbar-nav .nav-link a:hover {
   color: none !important;
 }
+
+/* ipad Mini Portrait */
+@media only screen and (width:768px) and (resolution: 163dpi) {
+  .navbar .menu-button-mobile {
+    display: block !important;
+  }
+}
+
+/* ipad Mini Landscape */
+@media only screen and (width:1024px) and (resolution: 163dpi) {
+  .navbar .menu-button-mobile {
+    display: block !important;
+  }
+}

@@ -1,8 +1,8 @@
 export const darkTheme = {
   accordion: {
-    accentColor: "#33333370",
+    accentColor: "transparent",
     textColor: "#fff",
-    baseColor: "#dddddd70"
+    baseColor: "transparent"
   },
   button: {
     baseColor: "transparent",
@@ -101,8 +101,9 @@ export const darkTheme = {
     '--localization-submenu-icon': '#a970e8',
     '--textarea-disabledFontColor': '#484848',
     '--select-disabledColor': '#484848',
-    '--accordion-arrowColor': '#008ecc',
-    '--accordion-focusOutline': '#008ecc',
+    '--accordion-arrowColor': '#fff',
+    '--accordion-hoverBackgroundColor':'#008ecc',
+    '--accordion-header':'#008ecc40',    
     '--search-here': '#ffffff', 
     '--search-here-on-click': '#008ecc',  
     '--department_hierarchy': '#252526',
@@ -150,8 +151,7 @@ export const darkTheme = {
     '--froala-toolbar-bg-color': '#1f1f1f',
     '--tab-underline-color': '#008ecc',
     '--text-hover-color': '#008ecc',
-    '--transparent-color': 'transparent',
-    '--accordion-hoverBackgroundColor': 'transparent',
+    '--transparent-color': 'transparent',   
     '--heading-text-color': '#c7bdbd',
     '--search-boder-color': '#b1b1b1',
     '--search-bg-color': '#1f1f1f',
@@ -198,10 +198,8 @@ export const darkTheme = {
     '--mat-background-icon-color': '#0067B3',
     '--mat-icon-color': '#00a1c9',
     '--border_color': '#666666',
-    '--search_font_color': '#ffffff',
-    '--accordion-fontColor': '#ffffff',
+    '--search_font_color': '#ffffff',    
     '--icon_border_color': '#008ecc61',
-    '--accordion-backgroundColor': '#008ecc61',
     '--icon_color': '#00a1c9',
     '--searchbackground': '#232223',
     '--source-icon': '#00a1c9',
@@ -244,9 +242,9 @@ export const darkTheme = {
 
 export const lightTheme = {
   accordion: {
-    accentColor: "#dddddd70",
+    accentColor: "transparent",
     textColor: "#fff",
-    baseColor: "#33333370"
+    baseColor: "transparent"
   },
   button: {
     baseColor: "transparent",
@@ -345,8 +343,9 @@ export const lightTheme = {
     '--localization-submenu-icon': '#a970e8',
     '--textarea-disabledFontColor': '#d9d9d9',
     '--select-disabledColor': '#a2a2a2',
-    '--accordion-arrowColor': '#008ecc',
-    '--accordion-focusOutline': '#008ecc',
+    '--accordion-arrowColor': '#000',
+    '--accordion-hoverBackgroundColor':'#008ecc',
+    '--accordion-header':'#008ecc40',
     '--search-here': '#7f8c8d', 
     '--search-here-on-click': '#008ecc', 
     '--department_hierarchy': '#fafafa',
@@ -398,8 +397,7 @@ export const lightTheme = {
     '--search-bg-color': '#ffffff',
     '--card-title-color': '#000000',
     '--text-hover-color': '#008ecc',
-    '--transparent-color': 'transparent',
-    '--accordion-hoverBackgroundColor': 'transparent',
+    '--transparent-color': 'transparent',    
     '--card-subtitle-color': '#7f8c8d',
     '--card-border-color': '#ddd5d5',
     '--card-bg-color': '#ffffff',
@@ -443,9 +441,7 @@ export const lightTheme = {
     '--mat-icon-color': '#00a1c9',
     '--border_color': '#D9D9D9',
     '--search_font_color': '#000000',
-    '--accordion-fontColor': '#666666',
     '--icon_border_color': '#008ecc61',
-    '--accordion-backgroundColor': '#008ecc61',
     '--icon_color': '#00a1c9',
     '--searchbackground': '#d7d7d7',
     '--source-icon': '#00a1c9',

@@ -6,7 +6,7 @@
           attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" role="contentinfo"  [ngClass]="{'mat-card-center':itemIndex==0}">
           <mat-card-header>
             <mat-card-title class="dashboard-card-title text-center m-1 p-1"><b
-                class="truncate truncate-title">{{job.title}}</b>
+                class="truncate-title">{{job.title}}</b>
               <a href="javascript:void(0);" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
                 tabindex="0" role="button" aria-haspopup="true" (click)="toggleInfo(job)">
                 <mat-icon>info</mat-icon>
@@ -51,15 +51,17 @@
         <dxc-sub-heading heading="{{selectedJobLabel}} {{resources | resource: 'lblJobsIn'}} {{selectedFilter.label}}"
           class="my-2 d-inline-block w-100">
         </dxc-sub-heading>
-        <div class="w-100 d-flex"><span class="float-right px-3 py-2">
+        <div class="w-100 d-flex justify-content-center align-items-center"><span class="float-right px-3 py-2">
             <dxc-chip [label]="filter.label" tabindex="0" [attr.aria-label]="filter.label"
               [ngClass]="{'dxc-chip-active': selectedFilter == filter, 'float-right dxc-chip p-1 m-0 mr-1': true}"
               (click)="onChipClick(filter)" *ngFor="let filter of filters">
             </dxc-chip>
           </span></div>          
-        <div class=" d-flex w-100 mb-4">          
+        <div class=" d-flex w-100 mb-4 justify-content-center align-items-center">          
           <span class="float-right px-3 mb-2">
-            <dxc-select class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
+            <dxc-label id="lbl_selectJob" [text]="resources | resource: 'lblSelectJob'" class="select-job">
+            </dxc-label>
+            <dxc-select aria-labelledby="lbl_selectJob" class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
               aria-label="{{resources | resource: 'lblJobsType'}}" id="jobsType" matTooltip="Select Job" margin="small"
               size="fitContent" (onChange)="onJobTypeChange($event)" [value]="selectedJob">
               <dxc-select-option *ngFor="let task of taskList" value="{{task.value}}" label="{{task.label}}">

@@ -1,40 +1,42 @@
 ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-underline {
-    height: 0px !important;
+  height: 0px !important;
 }
 
 ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-label,
 .mat-form-field-appearance-legacy .mat-hint {
-    color: var(--search-here) !important;
-    font-size: 18px;
+  color: var(--search-here) !important;
+  font-size: 18px;
 }
 
 ::ng-deep .mat-radio-container {
-    height: 35px !important;
+  height: 35px !important;
 }
 
 ::ng-deep .badge {
-    font-size: 100% !important;
-    top: 0.4rem !important;
+  font-size: 100% !important;
+  top: 0.4rem !important;
 }
+
 ::ng-deep .mat-input-element {
-    border-bottom: 1px solid #0c0c0c;
+  border-bottom: 1px solid #0c0c0c;
 }
+
 ::ng-deep .mat-input-element {
-    border-bottom: 1px solid #0c0c0c;
+  border-bottom: 1px solid #0c0c0c;
 }
 
 ::ng-deep .mat-option-text {
-    margin-right: 0.5rem;
-    margin-left: 0.5rem;
-    margin-top: -0.2rem;
+  margin-right: 0.5rem;
+  margin-left: 0.5rem;
+  margin-top: -0.2rem;
 }
 
 ::ng-deep .mat-form-field {
-    margin: 0.5rem;
+  margin: 0.5rem;
 }
 
 ::ng-deep .mat-form-field.mat-focused .mat-form-field-ripple {
-    background-color: var(--transparent) !important;
+  background-color: var(--transparent) !important;
 }
 
 // ::ng-deep input.mat-input-element {
@@ -42,37 +44,447 @@
 // }
 
 ::ng-deep .mat-radio-label-content {
-    width: 95%;
-    padding: 0rem 4rem 0rem 1rem;
-}
-::ng-deep .main-dd-filter {
-    min-width: 143px;
+  width: 95%;
+  padding: 0rem 4rem 0rem 1rem;
 }
 
-::ng-deep .mat-expansion-panel {
-    margin-bottom: 1rem;
+::ng-deep .main-dd-filter {
+  min-width: 143px;
 }
 
 ::ng-deep .mat-select-panel {
-    min-width: calc(100% + 24px) !important;
+  min-width: calc(100% + 24px) !important;
 }
 
 ::ng-deep .mat-expansion-panel {
-    margin-bottom: 1rem !important;
+  margin-bottom: 0.2rem !important;
 }
 
 ::ng-deep .label-mx-width {
-    font-size: 0.8rem !important;
+  font-size: 0.8rem !important;
 }
 
 ::ng-deep dxc-input-text .mat-form-field-wrapper {
-    padding-bottom: 0.74375em !important;
+  padding-bottom: 0.74375em !important;
 }
 
 ::ng-deep .example-chip-list {
-    margin: 0rem;
+  margin: 0rem;
 }
 
-::ng-deep .badge-space {    
-    position: initial !important;
+::ng-deep .badge-space {
+  position: initial !important;
+}
+
+@media (max-width: 575px) {
+  .card-body-display {
+    display: block !important;
+  }
+}
+
+@media (max-width: 991px) {
+  .card-body-display {
+    display: block !important;
+  }
+}
+
+.codeRelMaparrow .mat-icon {
+  position: relative;
+  top: 0.3rem;
+}
+
+.link--btn-next:before {
+  left: 42px !important;
+  top: 35px !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.link--btn-next:after {
+  left: 53px !important;
+  top: 44px !important;
+}
+
+/* ----------- iPhone 4 and 4S ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 2.1rem !important;
+    height: auto !important;
+    overflow: overlay;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- iPhone 6, 6S, 7 and 8 ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- iPhone 6+, 7+ and 8+ ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: calc(100% - 0px) !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: calc(100% - 0px) !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- iPhone X ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- pixel 2 ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 411px) and (max-device-width: 731px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 411px) and (max-device-width: 731px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* ----------- pixel 2 XL----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 411px) and (max-device-width: 823px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 411px) and (max-device-width: 823px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card-body-main-content {
+    height: auto !important;
+  }
+
+  .card-body-left-content {
+    margin-bottom: 1.2rem !important;
+    height: auto !important;
+  }
+
+  .card-body-right-content {
+    padding-left: 0rem !important;
+    height: auto !important;
+    margin-bottom: 0rem !important;
+  }
+
+  .mobile-height {
+    height: auto !important;
+  }
 }
