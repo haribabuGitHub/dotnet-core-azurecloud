@@ -104,6 +104,10 @@ const routes: Routes = [{
       loadChildren: () => import('./claimtypevsacordform/claimtypevsacordform.module').then(m => m.ClaimtypevsacordformModule)
     },
     {
+      path: 'hippaactivitylogs', data: { title: 'activitylogsetupparm' },
+      loadChildren: () => import('./activitylogs/activitylog.module').then(m => m.ActivityLogModule)
+    },
+    {
       path: 'claimsactivitylog', data: { title: 'claimsactivitylogsetupparm' },
       loadChildren: () => import('./claimsactivitylog/claimsactivitylog.module').then(m => m.ClaimsactivitylogModule)
     },
