@@ -446,7 +446,7 @@ namespace Search.Infrastructure.Helpers
 
             if (bisSystemSearch)
             {
-                objDictBuild = this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues);
+                objDictBuild = this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues, bisSystemSearch);
             }
             else
             {
@@ -507,7 +507,7 @@ namespace Search.Infrastructure.Helpers
             return objDictBuild;
         }
 
-        private StringBuilder BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues)
+        private StringBuilder BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, bool isDynamicSearch)
         {
             string query;
             StringBuilder objDictBuild = new StringBuilder();
@@ -519,7 +519,7 @@ namespace Search.Infrastructure.Helpers
                 " SUPP_DICTIONARY.DELETE_FLAG <> -1 " +
                 " AND  SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FTABLE~" +
                 " AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FNAME~";
-            if (objSearchRun.ViewId == 0)
+            if (objSearchRun.ViewId == 0 || isDynamicSearch)
             {
                 foreach (Field searchfield in searchfields)
                 {

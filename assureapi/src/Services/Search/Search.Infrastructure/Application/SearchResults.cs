@@ -558,7 +558,16 @@ namespace Search.Infrastructure.Helpers
 
             if (rowStart >= 1)
             {
-                string sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
+                string sqlCount;
+                if (!string.IsNullOrEmpty(this.WhereClause))
+                {
+                     sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
+                }
+                else
+                {
+                    sqlCount = "SELECT COUNT(1) FROM " + this.FromClause;
+                }
+
                 this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
             }
 
