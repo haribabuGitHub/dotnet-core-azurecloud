@@ -513,7 +513,6 @@ namespace Search.Infrastructure.Helpers
         public string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
         {
             int countExtra = 0;
-            string sqlCount = string.Empty;
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
@@ -538,7 +537,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
-            string sqlQuery1 = this.PrepareOtherTempSQL(objSearchRun, fieldNames, orderBy, rowStart, rowEnd, hipaaColumn, ref sqlCount);
+            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, this.PrintSearch);
 
             StringBuilder objSB = new StringBuilder();
 
@@ -559,6 +558,7 @@ namespace Search.Infrastructure.Helpers
 
             if (rowStart >= 1)
             {
+                string sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
                 this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
             }
 
@@ -1844,83 +1844,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return sql.ToString();
-        }
-
-        private string PrepareOtherTempSQL(SearchRun objSearchRun, string fieldNames, string orderby, long startindex, long endindex, string hipaaColumn, ref string sqlCount)
-        {
-            string temp;
-            if ((objSearchRun.PreferedPrimaryClaimant || objSearchRun.PreferedCurrentAdjuster) && objSearchRun.CatId == ConstGlobals.CLAIMSEARCH)
-            {
-                return this.PreparePreferredTempSQL(objSearchRun, fieldNames, orderby, startindex, endindex, hipaaColumn, ref sqlCount);
-            }
-            else
-            {
-                temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + this.FromClause;
-                sqlCount = "SELECT COUNT(1) FROM " + this.FromClause;
-
-                if (!string.IsNullOrEmpty(this.WhereClause))
-                {
-                    temp += " WHERE " + this.WhereClause;
-                    sqlCount += " WHERE " + this.WhereClause;
-                }
-
-                if (this.PrintSearch)
-                {
-                    return temp;
-                }
-
-                return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC ";
-            }
-        }
-
-        private string PreparePreferredTempSQL(SearchRun objSearchRun, string fieldNames, string orderby, long startindex, long endindex, string hipaaColumn, ref string sqlCount)
-        {
-            string temp;
-            if (objSearchRun.PreferedPrimaryClaimant)
-            {
-                if (!this.FromClause.Contains("CLAIMANT"))
-                {
-                    string message = CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchResults.PreferedPrimaryClaimant.Error", this.userLogin.ClientId), this.userLogin.objUser.NlsCode.ToString(), this.configuration);
-                    RMAppException exception = new RMAppException(message);
-                    throw exception;
-                }
-
-                orderby = orderby + ", " + "CLAIMANT.PRIMARY_CLMNT_FLAG ASC";
-            }
-
-            if (objSearchRun.PreferedCurrentAdjuster)
-            {
-                if (!this.FromClause.Contains("CLAIM_ADJUSTER"))
-                {
-                    string message = CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchResults.PreferedCurrentAdjuster.Error", this.userLogin.ClientId), this.userLogin.objUser.NlsCode.ToString(), this.configuration);
-                    RMAppException exception = new RMAppException(message);
-                    throw exception;
-                }
-
-                orderby = orderby + ", " + "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG ASC";
-            }
-
-            temp = "SELECT * FROM  ( SELECT " + fieldNames + ", ROW_NUMBER() OVER( PARTITION BY " + hipaaColumn + " ORDER BY " + orderby + " )  PREFERED_RECORD FROM " + this.FromClause;
-            sqlCount = "SELECT COUNT(1) FROM  ( SELECT " + fieldNames + ", ROW_NUMBER() OVER( PARTITION BY " + hipaaColumn + " ORDER BY " + orderby + " )  PREFERED_RECORD FROM " + this.FromClause;
-
-            if (!string.IsNullOrEmpty(this.WhereClause))
-            {
-                temp += " WHERE " + this.WhereClause + " )  RESULTS WHERE PREFERED_RECORD = 1";
-                sqlCount += " WHERE " + this.WhereClause + " )  RESULTS WHERE PREFERED_RECORD = 1";
-            }
-            else
-            {
-                temp += " )  RESULTS WHERE PREFERED_RECORD = 1";
-                sqlCount += " )  RESULTS WHERE PREFERED_RECORD = 1";
-            }
-
-            if (this.PrintSearch)
-            {
-                return temp;
-            }
-
-            return "SELECT * FROM ( SELECT PREF_RECORDS.*, ROW_NUMBER() OVER ( ORDER BY PREF_RECORDS.CLAIM_ID ASC ) RNO FROM ( " + temp + " ) PREF_RECORDS ) " +
-                "FINAL_RESULTS WHERE RNO >= " + startindex + " AND    RNO <= " + endindex + " ORDER BY RNO ASC";
         }
     }
 }
