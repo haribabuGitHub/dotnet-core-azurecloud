@@ -63,5 +63,13 @@ namespace Search.Application.Models
         /// The text.
         /// </value>
         public string Text { get; set; }
+
+        /// <summary>
+        /// Gets or sets the text.
+        /// </summary>
+        /// <value>
+        /// The FieldDescription.
+        /// </value>
+        public string FieldDescription { get; set; }
     }
 }

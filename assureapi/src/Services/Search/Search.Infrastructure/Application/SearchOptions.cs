@@ -12,6 +12,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
@@ -128,6 +129,7 @@ namespace Search.Infrastructure.Helpers
                         Table = searchproperty.Table,
                         Text = searchproperty.Text,
                         FieldLink = searchproperty.FieldLink,
+                        FieldDescription = searchproperty.FieldDescription,
                     };
                     fields.Add(fieldObj);
                 });
@@ -149,22 +151,26 @@ namespace Search.Infrastructure.Helpers
         /// <param name="iCatId">Search Category ID.</param>
         /// <param name="dictParams">out parameter - dictionary parameters.</param>
         /// <returns>retrn sql.</returns>
-        public string GetQueryForCompleteSearchDictionary(int iCatId, out Dictionary<string, object> dictParams)
+        public StringBuilder GetQueryForCompleteSearchDictionary(int iCatId, out Dictionary<string, object> dictParams)
         {
+            StringBuilder sSQL = new StringBuilder();
             dictParams = new Dictionary<string, object>();
-            string sSQL = "SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE FROM SEARCH_DICTIONARY WHERE CAT_ID = ~iCatId~ ";
-
+            sSQL.Append("SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE, SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_DICTIONARY SD ");
+            sSQL.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SD.FIELD_TABLE ");
+            sSQL.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            sSQL.Append(" LEFT OUTER JOIN SEARCH_CAT on SD.CAT_ID = SEARCH_CAT.CAT_ID");
+            sSQL.Append(" WHERE SD.CAT_ID = ~iCatId~ ");
             if (iCatId == 2)
             {
-                sSQL += "AND FIELD_TABLE != 'CLAIM' AND FIELD_TABLE != 'ADJUSTER_ENTITY' ";
+                sSQL.Append(" AND SD.FIELD_TABLE != 'CLAIM' AND SD.FIELD_TABLE != 'ADJUSTER_ENTITY' ");
             }
 
             if (!this.SysSettingsGlobal.UseClientProgram)
             {
-                sSQL += "AND FIELD_TABLE != 'CLIENT_PROGRAM' AND FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ";
+                sSQL.Append(" AND SD.FIELD_TABLE != 'CLIENT_PROGRAM' AND SD.FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ");
             }
 
-            sSQL += " ORDER BY DISPLAY_CAT,FIELD_DESC";
+            sSQL.Append(" ORDER BY SD.DISPLAY_CAT,SD.FIELD_DESC");
             dictParams.Add("iCatId", iCatId);
             return sSQL;
         }
@@ -194,15 +200,15 @@ namespace Search.Infrastructure.Helpers
             else if (viewId != 0)
             {
                 bool isDynamicSearch = this.IsDynamicSearchView(viewId);
-                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
+                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType, iCatId, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, iCatId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
-                    this.GetFields(objRdr, formname, ref searchFields);
+                    this.GetFields(objRdr, formname, iCatId, ref searchFields);
                 }
 
                 if (!isDynamicSearch)
                 {
-                    sSQL = this.GetQueryForSearchViewDefSupplemental(viewId, searchFieldItemType, out dictParams).ToString();
+                    sSQL = this.GetQueryForSearchViewDefSupplemental(viewId, searchFieldItemType, iCatId, out dictParams).ToString();
 
                     using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                     {
@@ -218,22 +224,30 @@ namespace Search.Infrastructure.Helpers
         /// Gets the sql query along with dictionary parameters to obtain serach view definition for dynamic search.
         /// </summary>
         /// <param name="viewId">Search View ID.</param>
+        /// <param name="iCatId">iCatId.</param>
         /// <param name="dictParams">Dictionary object for sql query parameters.</param>
         /// <returns>returns string builder for sql query.</returns>
-        public string GetQueryForDynamicSearchDefinition(int viewId, out Dictionary<string, object> dictParams)
+        public string GetQueryForDynamicSearchDefinition(int viewId, int iCatId, out Dictionary<string, object> dictParams)
         {
             dictParams = new Dictionary<string, object>();
             StringBuilder query = new StringBuilder();
             query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
             query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
-            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,");
-            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW,SEARCH_DICTIONARY,SEARCH_VIEW_PERM ");
+            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC ,");
+            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW ");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY On SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
             query.Append(" WHERE SEARCH_VIEW.VIEW_ID = ~ViewID~");
             query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
             query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" AND SEARCH_DICTIONARY.CAT_ID = ~CatId~");
             query.Append(" AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID = ~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))");
-            query.Append(" ORDER BY DISPLAY_CAT,FIELD_DESC ");
+            query.Append(" ORDER BY SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_DICTIONARY.FIELD_DESC ");
             dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("CatId", iCatId);
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
             return query.ToString();
@@ -243,17 +257,25 @@ namespace Search.Infrastructure.Helpers
         /// Gets the sql query along with dictionary parameters to obtain supplement fields based on supp table and supp field.
         /// </summary>
         /// <param name="suppFiledTable">Supp Table Name.</param>
+        /// <param name="iCatId">CatId.</param>
         /// <param name="dictParams">Dictionary object for sql query parameters.</param>
         /// <returns>returns string builder for sql query.</returns>
-        public string GetQueryForSupplimentFields(string suppFiledTable, out Dictionary<string, object> dictParams)
+        public StringBuilder GetQueryForSupplimentFields(string suppFiledTable, int iCatId, out Dictionary<string, object> dictParams)
         {
+            StringBuilder query = new StringBuilder();
             dictParams = new Dictionary<string, object>();
-            string query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
-                    " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
-                    " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
-                    " SUPP_DICTIONARY.DELETE_FLAG <> -1 AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4 AND FIELD_TYPE <> 17 AND FIELD_TYPE<> 25 AND FIELD_TYPE<> 23 AND FIELD_TYPE<> 26 AND FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ " +
-                    " ORDER BY USER_PROMPT";
+            query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,");
+            query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, ");
+            query.Append(" SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT ,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME ,");
+            query.Append(" DISPLAY_CAT,FIELD_DESC FROM SUPP_DICTIONARY  ");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID  ");
+            query.Append(" WHERE SUPP_DICTIONARY.DELETE_FLAG <> -1 AND SUPP_DICTIONARY.FIELD_TYPE <> 7 AND SUPP_DICTIONARY.FIELD_TYPE <> 20 AND SUPP_DICTIONARY.FIELD_TYPE <> 4 AND SUPP_DICTIONARY.FIELD_TYPE <> 17 AND SUPP_DICTIONARY.FIELD_TYPE<> 25 AND SUPP_DICTIONARY.FIELD_TYPE<> 23 AND SUPP_DICTIONARY.FIELD_TYPE<> 26 AND SUPP_DICTIONARY.FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ AND SEARCH_DICTIONARY.CAT_ID=~CATID~ ");
+            query.Append(" ORDER BY USER_PROMPT");
             dictParams.Add("SUPP_TABLE", suppFiledTable);
+            dictParams.Add("CATID", iCatId);
             return query;
         }
 
@@ -503,10 +525,10 @@ namespace Search.Infrastructure.Helpers
         private List<Field> GetCompleteSearchFields(int iCatId, string formname)
         {
             List<Field> searchFields = new List<Field>();
-            string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams);
+            string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams).ToString();
             using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
             {
-                this.GetFields(objRdr, formname, ref searchFields);
+                this.GetFields(objRdr, formname, iCatId, ref searchFields);
             }
 
             return searchFields;
@@ -532,16 +554,13 @@ namespace Search.Infrastructure.Helpers
             return link;
         }
 
-        private void GetFields(DbReader objRdr, string formname, ref List<Field> searchFields)
+        private void GetFields(DbReader objRdr, string formname, int iCatId, ref List<Field> searchFields)
         {
             List<string> multCurrFields = new List<string>() { "CLAIM_CURRENCY_AMOUNT", "PMT_CURRENCY_AMOUNT", "PMT_CURRENCY_INVOICE_AMOUNT", "PMT_CURRENCY_AUTO_DISCOUNT", "CLAIM_CURRENCY_INVOICE_AMOUNT", "CLAIM_CURRENCY_AUTO_DISCOUNT" };
-            string userPrompt;
-            string sSQL;
             string sCatName;
             string fieldname;
-            string fieldType;
             string sFieldTable;
-
+            string fieldType;
             while (objRdr.Read())
             {
                 sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
@@ -560,60 +579,137 @@ namespace Search.Infrastructure.Helpers
                     continue;
                 }
 
-                if (fieldType != "8")
+                this.SetFields(objRdr, fieldType, formname, iCatId, searchFields);
+            }
+        }
+
+        /// <summary>
+        /// SetFields.
+        /// </summary>
+        /// <param name="objRdr">objRdr.</param>
+        /// <param name="fieldType">fieldType.</param>
+        /// <param name="formname">formname.</param>
+        /// <param name="iCatId">iCatId.</param>
+        /// <param name="searchFields">searchFields.</param>
+        private void SetFields(DbReader objRdr, string fieldType, string formname, int iCatId, List<Field> searchFields)
+        {
+            string userPrompt;
+            string sSQL;
+            string sTableName = string.Empty;
+            string sCategoryname = string.Empty;
+            string sDisplayname = string.Empty;
+            string sFielddesc = string.Empty;
+            string p_Description = string.Empty;
+            if (fieldType != "8")
+            {
+                if (!string.IsNullOrEmpty(objRdr.GetString("TABLE_NAME").ToString()))
                 {
-                    Field field = new Field
-                    {
-                        FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
-                        Name = objRdr.GetString("FIELD_NAME").ToString(),
-                        Table = objRdr.GetString("FIELD_TABLE").ToString(),
-                        IsSupp = false,
-                        Text = objRdr.GetString("FIELD_DESC").ToString(),
-                        CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
-                        Operation = "=",
-                        FieldLink = formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString(),
-                        CodeValues = new List<CodeValue>(),
-                    };
-                    field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
-                    searchFields.Add(field);
+                    sTableName = objRdr.GetString("TABLE_NAME").ToString();
                 }
-                else
+
+                sCategoryname = objRdr.GetString("CAT_NAME").ToString();
+                sDisplayname = objRdr.GetString("DISPLAY_CAT").ToString();
+                sFielddesc = objRdr.GetString("FIELD_DESC").ToString();
+                p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, sFielddesc);
+                Field field = new Field
                 {
-                    sSQL = this.GetQueryForSupplimentFields(objRdr.GetString("FIELD_TABLE"), out Dictionary<string, object> dictParams);
-                    using (DbReader objRdrSupp = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                    FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
+                    Name = objRdr.GetString("FIELD_NAME").ToString(),
+                    Table = objRdr.GetString("FIELD_TABLE").ToString(),
+                    IsSupp = false,
+                    Text = objRdr.GetString("FIELD_DESC").ToString(),
+                    CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
+                    Operation = "=",
+                    FieldLink = RMCryptography.EncryptString(formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString()),
+                    FieldDescription = p_Description,
+                    CodeValues = new List<CodeValue>(),
+                };
+                field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
+                searchFields.Add(field);
+            }
+            else
+            {
+                sSQL = this.GetQueryForSupplimentFields(objRdr.GetString("FIELD_TABLE"), iCatId, out Dictionary<string, object> dictParams).ToString();
+                using (DbReader objRdrSupp = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                {
+                    while (objRdrSupp.Read())
                     {
-                        while (objRdrSupp.Read())
+                        if (!string.IsNullOrEmpty(objRdrSupp.GetString("TABLE_NAME").ToString()))
                         {
-                            userPrompt = objRdrSupp.GetString("USER_PROMPT");
-                            userPrompt = userPrompt.Replace("_", " ");
-                            Field field = new Field
-                            {
-                                FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
-                                Text = userPrompt,
-                                Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
-                                IsSupp = true,
-                                Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
-                                CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
-                                Operation = "=",
-                                FieldLink = formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME"),
-                                CodeValues = new List<CodeValue>(),
-                            };
-                            field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
-                            searchFields.Add(field);
+                            sTableName = objRdrSupp.GetString("TABLE_NAME").ToString();
                         }
+
+                        sCategoryname = objRdrSupp.GetString("CAT_NAME").ToString();
+                        sDisplayname = objRdrSupp.GetString("DISPLAY_CAT").ToString();
+                        userPrompt = objRdrSupp.GetString("USER_PROMPT");
+                        userPrompt = userPrompt.Replace("_", " ");
+
+                        p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
+
+                        Field field = new Field
+                        {
+                            FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
+                            Text = userPrompt,
+                            Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
+                            IsSupp = true,
+                            Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
+                            CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
+                            Operation = "=",
+                            FieldLink = RMCryptography.EncryptString(formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME")),
+                            FieldDescription = p_Description,
+                            CodeValues = new List<CodeValue>(),
+                        };
+                        field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
+                        searchFields.Add(field);
                     }
                 }
             }
         }
 
+        /// <summary>
+        /// GetFieldDescription.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="catname">catname.</param>
+        /// <param name="displayname">displayname.</param>
+        /// <param name="fielddesc">fielddesc.</param>
+        /// <returns>FieldDescription.</returns>
+        private string GetFieldDescription(string tableName, string catname, string displayname, string fielddesc)
+        {
+            StringBuilder sb = new StringBuilder();
+            if (!string.IsNullOrEmpty(tableName))
+            {
+                sb.Append(catname + "->" + tableName + "->" + displayname + "->" + fielddesc);
+            }
+            else
+            {
+                sb.Append(catname + "->" + displayname + "->" + fielddesc);
+            }
+
+            return sb.ToString();
+        }
+
         private void GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
         {
-            string userPrompt;
+            string userPrompt = string.Empty;
+            string sTableName = string.Empty;
+            string sCategoryname = string.Empty;
+            string sDisplayname = string.Empty;
+            string p_Description = string.Empty;
 
             while (objRdrSupp.Read())
             {
                 userPrompt = objRdrSupp.GetString("USER_PROMPT");
                 userPrompt = userPrompt.Replace("_", " ");
+
+                if (!string.IsNullOrEmpty(objRdrSupp.GetString("TABLE_NAME").ToString()))
+                {
+                    sTableName = objRdrSupp.GetString("TABLE_NAME").ToString();
+                }
+
+                sCategoryname = objRdrSupp.GetString("CAT_NAME").ToString();
+                sDisplayname = objRdrSupp.GetString("DISPLAY_CAT").ToString();
+                p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
                 Field field = new Field
                 {
                     FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
@@ -623,7 +719,8 @@ namespace Search.Infrastructure.Helpers
                     Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
                     CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
                     Operation = "=",
-                    FieldLink = formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString(),
+                    FieldLink = RMCryptography.EncryptString(formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString()),
+                    FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
@@ -640,29 +737,34 @@ namespace Search.Infrastructure.Helpers
             return links;
         }
 
-        private StringBuilder GetQueryForSearchViewDef(int viewId, int searchFieldItemType, out Dictionary<string, object> dictParams)
+        private StringBuilder GetQueryForSearchViewDef(int viewId, int searchFieldItemType, int iCatId, out Dictionary<string, object> dictParams)
         {
             dictParams = new Dictionary<string, object>();
             StringBuilder query = new StringBuilder();
             query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
             query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
             query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_VIEW_DEF.ITEM_TYPE,SEARCH_VIEW_DEF.QUERY_FIELD_TYPE AS QUERY_FIELD_TYPE,");
-            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SEARCH_DICTIONARY,SEARCH_VIEW_PERM");
+            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED ,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_VIEW_DEF");
+            query.Append(" INNER JOIN  SEARCH_DICTIONARY on  SEARCH_DICTIONARY.FIELD_ID =SEARCH_VIEW_DEF.FIELD_ID  ");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID  ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE ");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID ");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID ");
             query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
             query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
-            query.Append(" AND SEARCH_VIEW_DEF.FIELD_ID = SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG = 0  AND SEARCH_DICTIONARY.FIELD_TYPE <> 8");
-            query.Append(" AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
+            query.AppendFormat(" AND SEARCH_DICTIONARY.CAT_ID = {0}", "~CatId~");
+            query.Append(" AND SUPP_FIELD_FLAG = 0 AND SEARCH_DICTIONARY.FIELD_TYPE <> 8");
             query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
             query.Append(" ORDER BY SEQ_NUM ");
-
             dictParams.Add("ViewID", viewId.ToString());
             dictParams.Add("ItemType", searchFieldItemType.ToString());
+            dictParams.Add("CatId", iCatId);
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
             return query;
         }
 
-        private StringBuilder GetQueryForSearchViewDefSupplemental(int viewId, int searchFieldItemType, out Dictionary<string, object> dictParams)
+        private StringBuilder GetQueryForSearchViewDefSupplemental(int viewId, int searchFieldItemType, int iCatId, out Dictionary<string, object> dictParams)
         {
             dictParams = new Dictionary<string, object>();
             StringBuilder query = new StringBuilder();
@@ -670,16 +772,24 @@ namespace Search.Infrastructure.Helpers
             query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
             query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE,");
             query.Append(" SUPP_DICTIONARY.IS_PATTERNED,SUPP_DICTIONARY.PATTERN,SUPP_DICTIONARY.CODE_FILE_ID,SEARCH_VIEW_DEF.ITEM_TYPE,");
-            query.Append(" SUPP_DICTIONARY.MULTISELECT ,SEARCH_VIEW_DEF.IS_REQUIRED  AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SUPP_DICTIONARY,SEARCH_VIEW_PERM");
+            query.Append(" SUPP_DICTIONARY.MULTISELECT ,SEARCH_VIEW_DEF.IS_REQUIRED  AS IS_REQUIRED,SEARCH_DICTIONARY.DISPLAY_CAT,SEARCH_CAT.CAT_NAME, GLOSSARY_TEXT.TABLE_NAME , DISPLAY_CAT,FIELD_DESC FROM SEARCH_VIEW_DEF ");
+            query.Append(" INNER JOIN SUPP_DICTIONARY on SEARCH_VIEW_DEF.FIELD_ID = SUPP_DICTIONARY.FIELD_ID");
+            query.Append(" INNER JOIN SEARCH_VIEW_PERM on SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
+            query.Append(" INNER JOIN SEARCH_DICTIONARY on SUPP_DICTIONARY.SUPP_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY on GLOSSARY.SYSTEM_TABLE_NAME = SEARCH_DICTIONARY.FIELD_TABLE");
+            query.Append(" LEFT OUTER JOIN GLOSSARY_TEXT on GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID");
+            query.Append(" LEFT OUTER JOIN SEARCH_CAT on SEARCH_DICTIONARY.CAT_ID = SEARCH_CAT.CAT_ID");
             query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
             query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
-            query.Append(" AND  SEARCH_VIEW_DEF.FIELD_ID = SUPP_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG <> 0 AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.AppendFormat(" AND SEARCH_DICTIONARY.CAT_ID = {0}", "~CatId~");
+            query.Append(" AND SUPP_FIELD_FLAG <> 0");
             query.Append(" AND SUPP_DICTIONARY.DELETE_FLAG <> -1");
             query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
             query.Append(" ORDER BY SEARCH_VIEW_DEF.SEQ_NUM ");
 
             dictParams.Add("ViewID", viewId.ToString());
             dictParams.Add("ItemType", searchFieldItemType.ToString());
+            dictParams.Add("CatId", iCatId);
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
             return query;
