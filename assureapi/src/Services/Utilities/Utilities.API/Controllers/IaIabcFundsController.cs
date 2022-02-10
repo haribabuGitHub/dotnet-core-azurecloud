@@ -55,7 +55,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="fundsBenifits">The Funds Benifits.</param>
         /// <returns>IAIABC Funds Benifits.</returns>
-        [Route("fundsbenifits", Name = "iaiabcfunds_benefits_update")]
+        [Route("", Name = "iaiabcfunds_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult CreateIAIABCFundsBenefits([FromBody] IaIabcFundsBenifits fundsBenifits)

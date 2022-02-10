@@ -66,13 +66,11 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
 
   constructor(private helper: IaIabcFundsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
       this.iaiabcFundsReq.url = this.helper.getUtilityPath("iaiabcfunds");
-      this.iaiabcFundsCreateReq.url = this.helper.getUtilityPath("iaiabcfunds/fundsbenifits");
+      this.iaiabcFundsCreateReq.url = this.helper.getUtilityPath("iaiabcfunds");
       this.iaiabcFundsDeleteReq.url = this.helper.getUtilityPath("iaiabcfunds/fundsbenifits/{benefitsRowId}");      
       this.iaiabcFundstransReq.url = this.helper.getUtilityPath("iaiabcfunds");
       this.iaiabcFundstransCreateReq.url = this.helper.getUtilityPath("iaiabcfunds/fundstransaction");
-      this.iaiabcFundstransDeleteReq.url = this.helper.getUtilityPath("iaiabcfunds/fundstransaction/{paidToDatRowId}");
-      this.setGridToolbarBenefits();
-      this.setGridToolbarTransaction();
+      this.iaiabcFundstransDeleteReq.url = this.helper.getUtilityPath("iaiabcfunds/fundstransaction/{paidToDatRowId}");     
     }
      
     
