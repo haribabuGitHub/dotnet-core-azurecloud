@@ -380,7 +380,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [HttpGet]
         public IActionResult GetCronDescription([FromQuery] string cronExpression)
         {
-            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression, this.UserLogin.ClientId));
+            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression, this.UserLogin.ClientId, this.Configuration, this.ConnectionStrings));
         }
 
         /// <summary>
