@@ -33,7 +33,8 @@
   height: 100%;
 }
 
-.card-body-padding { height: 100%; 
+.card-body-padding {
+  height: 100%;
   padding: 0px !important;
 }
 
@@ -157,4 +158,16 @@
 
 ::ng-deep .ngx-timepicker-control__arrows {
   z-index: 999;
+}
+
+::ng-deep input[type="text"], input[type="password"],
+textarea {
+  background-color: var(--transparent-color) !important;
+}
+
+::ng-deep input:-internal-autofill-selected {
+  appearance: menulist-button;
+  background-image: none !important;
+  background-color: -internal-light-dark(var(--transparent-color), var(--transparent-color)) !important;
+  color: -internal-light-dark(black, white) !important;
 }

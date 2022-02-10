@@ -94,30 +94,26 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <!-- <div class="d-block w-100">
-        
-          </div> 
-          <div *ngIf="cronDescription !==''">
-            <div class="row alert alert-info">
-              <p class="mb-0 pl-2">
-                <b>
-                  {{cronDescription}}</b>
-              </p>
-            </div>
-          </div>-->
-            <div class="right-content col-xs-12">
-              
-            <div class="right-header col-xs-12">
-              <div class="d-inline-block w-100">
-                <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
-                  class="my-2 d-inline-block w-100">
-                </dxc-sub-heading>
+              <div class="col-md-9 ml-2 alert alert-info" tabindex="0" *ngIf="cronDescription !==''">
+                <p class="mb-0 pl-2">
+                  <b>
+                    {{cronDescription}}</b>
+                </p>
               </div>
             </div>
-                <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
-                  [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
-                </dxc-cron-editor>
+
+            <div class="right-content col-xs-12">
+
+              <div class="right-header col-xs-12">
+                <div class="d-inline-block w-100">
+                  <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
+                    class="my-2 d-inline-block w-100">
+                  </dxc-sub-heading>
+                </div>
+              </div>
+              <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
+                [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
+              </dxc-cron-editor>
             </div>
           </div>
         </div>

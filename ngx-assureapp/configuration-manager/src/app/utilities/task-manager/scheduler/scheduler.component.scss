@@ -87,6 +87,12 @@
   height: 0 !important;
 }
 
-.accord-view button {
-  line-height: 45px;
+::ng-deep .accord-view button {
+  line-height: 40px;
+}
+
+@-moz-document url-prefix() { 
+  .container-fluid .scheduler-main-container {
+    overflow: auto !important;
+  }
 }
