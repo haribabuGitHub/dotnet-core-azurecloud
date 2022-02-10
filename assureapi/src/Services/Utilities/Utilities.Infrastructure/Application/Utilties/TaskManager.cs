@@ -880,8 +880,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("m_sDataSourceName", this.dataSourceName);
                 dictParams.Add("m_iDataSourceId", this.dataSourceId);
                 dictParams.Add("cron_expression", scheduleDetails.CronExpression);
-                dictParams.Add("cron_description", scheduleDetails.CronDescription);
                 dictParams.Add("is_ux_job", 1);
+                dictParams.Add("cron_description", scheduleDetails.CronDescription);
                 objCommand.CommandText = querySQL;
                 DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, querySQL, dictParams);
             }

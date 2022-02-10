@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers.TaskManager
 {
+    using System;
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Text;
@@ -15,6 +16,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Quartz;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
 
@@ -483,12 +485,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="cronExpression">the cronExpression.</param>
         /// <param name="clientId">the clientId.</param>
+        /// <param name="configuration">the configuration.</param>
+        /// <param name="connectionStrings">the connectionStrings.</param>
         /// <returns>string value.</returns>
-        internal string GetCronDescription(string cronExpression, int clientId)
+        internal string GetCronDescription(string cronExpression, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
+            string dateTime = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
             string cronDescription;
             try
             {
+                _ = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
                 cronDescription = ExpressionDescriptor.GetDescription(cronExpression);
             }
             catch
