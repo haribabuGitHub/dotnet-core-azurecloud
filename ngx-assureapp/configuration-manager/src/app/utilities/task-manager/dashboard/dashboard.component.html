@@ -9,7 +9,7 @@
           <mat-card-header>
             <mat-card-title class="dashboard-card-title text-center m-1 p-1">
               <b class="truncate-title">{{job.title}}</b>
-              <a href="javascript:void(0);" [ariaLabel]="resources | resource: 'lblTotalJobsExecuted'" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
+              <a href="javascript:void(0);" [ariaLabel]="resources | resource: 'pressEnterKey'" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
                 tabindex="0" role="button" (click)="toggleInfo(job)">
                 <mat-icon>info</mat-icon>
               </a>
