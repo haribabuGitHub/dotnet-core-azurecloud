@@ -119,13 +119,13 @@ export class JobsComponent implements OnInit, OnChanges {
           this.openJobEditMode(ev);
         }
         if (ev.cell && ev.cell?.colId == "jobFiles") {
-          this.DownloadJobFiles(ev);
+          this.downloadJobFiles(ev);
         }
         break;
     }
   }
 
-  private DownloadJobFiles(ev) {
+  private downloadJobFiles(ev) {
     var jobId =ev.data?.jobId;
 
       this.helper.downloadJobFiles(jobId).pipe(take(1)).subscribe((response: any) => {
