@@ -513,7 +513,6 @@ namespace Search.Infrastructure.Helpers
         public string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
         {
             int countExtra = 0;
-            string sqlCount = string.Empty;
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
@@ -559,6 +558,7 @@ namespace Search.Infrastructure.Helpers
 
             if (rowStart >= 1)
             {
+                string sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
                 this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
             }
 
