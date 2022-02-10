@@ -131,13 +131,11 @@
         </div>
       </mat-step>
       <mat-step [label]="resources | resource: 'lblParameters'" *ngIf="showParameter">
-        <!-- <app-parameters-controls [resources]="resources" [heading]="jobParameterHeading"
-            [parentFormGroup]="parentFormGroup"></app-parameters-controls> -->
-        <app-render-engine [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
+        <app-render-engine [resources]="resources" [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
         </app-render-engine>
       </mat-step>
       <mat-step [label]="resources | resource: 'lblOptionSet'" *ngIf="showOptionSet">
-        <app-render-engine [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
+        <app-render-engine [resources]="resources" [view]="this.childView" [model]="this.childViewModel" [formGroup]="parentFormGroup">
         </app-render-engine>
       </mat-step>
     </mat-horizontal-stepper>

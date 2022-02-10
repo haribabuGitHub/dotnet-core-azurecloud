@@ -2,18 +2,14 @@
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
     <div class="header">
-      <div id="header1" tabindex="" class="pl-2 d-inline-block d-md-none d-block" role="heading"
-        [attr.aria-label]="view.title">
-        {{view.title}}
-      </div>
       <div class="d-inline-block w-100">
-        <dxc-togglegroup (onChange)="viewModeChange($event)" class="m-1 toggle-group float-right">
-          <dxc-toggle [ngClass]="{'selected-toggle-icon': layoutMode.tab == viewMode}" label="test 1" [value]="layoutMode.tab">
+        <dxc-togglegroup  (onChange)="viewModeChange($event)" class="m-1 toggle-group float-right">
+          <dxc-toggle (keydown.enter)="viewModeChange(layoutMode.tab)" [ariaLabel]="resources | resource: 'ttTabView'" [matTooltip]="resources | resource: 'ttTabView'" tabindex="0" [ngClass]="{'selected-toggle-icon': layoutMode.tab == viewMode}" label="test 1" [value]="layoutMode.tab">
             <dxc-toggle-icon class="toggle-icon m-0">
               <mat-icon>view_agenda</mat-icon>
             </dxc-toggle-icon>
           </dxc-toggle>
-          <dxc-toggle [ngClass]="{'selected-toggle-icon': layoutMode.accordion == viewMode}" label="test 3"
+          <dxc-toggle (keydown.enter)="viewModeChange(layoutMode.accordion)" [ariaLabel]="resources | resource: 'ttAccordionView'" [matTooltip]="resources | resource: 'ttAccordionView'" [ngClass]="{'selected-toggle-icon': layoutMode.accordion == viewMode}" label="test 3"
             [value]="layoutMode.accordion">
             <dxc-toggle-icon class="toggle-icon m-0">
               <mat-icon>view_day</mat-icon>

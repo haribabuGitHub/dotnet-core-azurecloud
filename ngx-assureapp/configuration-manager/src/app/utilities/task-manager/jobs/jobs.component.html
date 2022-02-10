@@ -1,6 +1,6 @@
 
 <div *ngIf="jobType=='scheduledtorun'" class="mb-2 mt-3 btnhieght bk-btn-m-l2 text-right pr-3">
-  <dxc-button mode="secondary" size="small" class="back-screen" ariaLabel="Abort" matTooltip="abort"
+  <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="resources | resource: 'ttDelete'" [matTooltip]="resources | resource: 'ttDelete'"
     (onClick)="deleteJob()">
     <dxc-button-icon>
     <span class="icon-dxc-wrapper">
@@ -10,7 +10,7 @@
   </dxc-button>
   </div>
 <div *ngIf="jobType =='running'" class="mb-2 mt-3 btnhieght  bk-btn-m-l2 text-right pr-3">
-  <dxc-button mode="secondary" size="small" class="back-screen" ariaLabel="Abort" matTooltip="abort"
+  <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="resources | resource: 'ttAbort'" [matTooltip]="resources | resource: 'ttAbort'"
     (onClick)="abortJob()">
     <dxc-button-icon>
     <span class="icon-dxc-wrapper">

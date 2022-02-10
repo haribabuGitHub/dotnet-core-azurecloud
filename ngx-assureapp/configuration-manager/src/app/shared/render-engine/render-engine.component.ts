@@ -13,7 +13,7 @@ import { delay } from 'rxjs/operators';
   styleUrls: ['./render-engine.component.scss']
 })
 export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
-
+  @Input() resources: any;
   @Input('viewMode') viewMode: LayoutMode = LayoutMode.tab;
   @Input('view') view: any = null;
   @Input('model') model: any = null;

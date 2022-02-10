@@ -1,14 +1,16 @@
 <div class="card-body card-body-display card-body-main-content">
   <div class="card col-md-8 col-sm-12 col-xs-12 card-body-left-content sys-content-section">
     <div class="row m-0 p-0 overflow-overlay">
-      <div *ngFor="let job of sectionInfo; index as itemIndex" [ngClass]="{'w-100 d-flex schedule-box':itemIndex==0, 'col-md-6':itemIndex!=0 && job.isVisibleInDashboard}">
+      <div *ngFor="let job of sectionInfo; index as itemIndex"
+        [ngClass]="{'w-100 d-flex schedule-box':itemIndex==0, 'col-md-6':itemIndex!=0 && job.isVisibleInDashboard}">
         <mat-card *ngIf="job.isVisibleInDashboard" tabindex="0" [attr.aria-label]="job.title"
-          attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" role="contentinfo"  [ngClass]="{'mat-card-center':itemIndex==0}">
+          attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" role="contentinfo"
+          [ngClass]="{'mat-card-center':itemIndex==0}">
           <mat-card-header>
-            <mat-card-title class="dashboard-card-title text-center m-1 p-1"><b
-                class="truncate-title">{{job.title}}</b>
-              <a href="javascript:void(0);" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
-                tabindex="0" role="button" aria-haspopup="true" (click)="toggleInfo(job)">
+            <mat-card-title class="dashboard-card-title text-center m-1 p-1">
+              <b class="truncate-title">{{job.title}}</b>
+              <a href="javascript:void(0);" [ariaLabel]="resources | resource: 'lblTotalJobsExecuted'" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
+                tabindex="0" role="button" (click)="toggleInfo(job)">
                 <mat-icon>info</mat-icon>
               </a>
             </mat-card-title>
@@ -23,23 +25,23 @@
             </mat-divider>
             <div class="dashboard-left-panel pl-1" *ngIf="job.name =='scheduledtorun'">
               <div class="rounded-circle dashboard-count-schedule-box ml-5 mr-5">
-                <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)" [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
+                <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)"
+                  [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
               </div>
             </div>
             <div class=" float-left dashboard-left-panel pl-1" *ngIf="job.name !='scheduledtorun'">
-                  <div class="rounded-circle dashboard-count-box">
-                    <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)" [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
+              <div class="rounded-circle dashboard-count-box">
+                <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)"
+                  [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
               </div>
             </div>
-            <div class=" float-right dashboard-right-panel d-inline-block" *ngIf="job.name !='scheduledtorun'">
-                      <dxc-chart [data]="job.graphData" class="chart-zoom" [chartType]="'bar'" [labels]="job.graphLabel"
-                        [options]="lineChartOptions" [chartLegend]="lineChartLegend">
-                      </dxc-chart>
-                  </div>
-                  <div class="d-inline-block w-100">
-                  </div>
-                  <!-- <div class="d-inline-block w-100 dashboard-shadow">
-                  </div> -->
+            <div class="float-right dashboard-right-panel d-inline-block" *ngIf="job.name !='scheduledtorun'">
+              <dxc-chart [data]="job.graphData" class="chart-zoom" [chartType]="'bar'" [labels]="job.graphLabel"
+                [options]="lineChartOptions" [chartLegend]="lineChartLegend">
+              </dxc-chart>
+            </div>
+            <div class="d-inline-block w-100">
+            </div>
           </mat-card-content>
         </mat-card>
       </div>
@@ -52,18 +54,19 @@
           class="my-2 d-inline-block w-100">
         </dxc-sub-heading>
         <div class="w-100 d-flex justify-content-center align-items-center"><span class="float-right px-3 py-2">
-            <dxc-chip [label]="filter.label" tabindex="0" [attr.aria-label]="filter.label"
+            <dxc-chip [label]="filter.label" tabindex="0" [attr.aria-label]="filter.label" (keydown.enter)="onChipClick(filter)"
               [ngClass]="{'dxc-chip-active': selectedFilter == filter, 'float-right dxc-chip p-1 m-0 mr-1': true}"
               (click)="onChipClick(filter)" *ngFor="let filter of filters">
             </dxc-chip>
-          </span></div>          
-        <div class=" d-flex w-100 mb-4 justify-content-center align-items-center">          
+          </span></div>
+        <div class=" d-flex w-100 mb-4 justify-content-center align-items-center">
           <span class="float-right px-3 mb-2">
             <dxc-label id="lbl_selectJob" [text]="resources | resource: 'lblSelectJob'" class="select-job">
             </dxc-label>
-            <dxc-select aria-labelledby="lbl_selectJob" class="main-dd-filter" [customHandler]="false" tabIndexValue="-1" tabindex="0"
-              aria-label="{{resources | resource: 'lblJobsType'}}" id="jobsType" matTooltip="Select Job" margin="small"
-              size="fitContent" (onChange)="onJobTypeChange($event)" [value]="selectedJob">
+            <dxc-select aria-labelledby="lbl_selectJob" class="main-dd-filter" [customHandler]="false"
+              tabIndexValue="-1" tabindex="0" aria-label="{{resources | resource: 'lblJobsType'}}" id="jobsType"
+              matTooltip="Select Job" margin="small" size="fitContent" (onChange)="onJobTypeChange($event)"
+              [value]="selectedJob">
               <dxc-select-option *ngFor="let task of taskList" value="{{task.value}}" label="{{task.label}}">
               </dxc-select-option>
             </dxc-select>
