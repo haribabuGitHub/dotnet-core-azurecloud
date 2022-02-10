@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers.TaskManager
 {
+    using System;
     using System.Collections;
     using System.Collections.Generic;
     using System.IO;
@@ -155,6 +156,7 @@ namespace Utilities.API.Helpers.TaskManager
                     objJobFile.JobId = jobId;
                     objJobFile.FileName = reader.GetString("FILE_NAME");
                     objJobFile.FileContents = reader.GetAllBytes("FILE_DATA") != null ? new MemoryStream(reader.GetAllBytes("FILE_DATA")).ToArray() : default;
+                    objJobFile.Reportbase64 = Convert.ToBase64String(objJobFile.FileContents);
                     return objJobFile;
                 }
                 else

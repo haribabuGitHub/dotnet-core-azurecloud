@@ -18,6 +18,7 @@ namespace Utilities.Application.Models.TaskManager
             this.JobId = default;
             this.FileName = string.Empty;
             this.FileContents = new byte[default];
+            this.Reportbase64 = string.Empty;
         }
 
         /// <summary>
@@ -44,5 +45,10 @@ namespace Utilities.Application.Models.TaskManager
         /// </value>
         [JsonIgnore]
         public byte[] FileContents { get; set; }
+
+        /// <summary>
+        /// Report Base 64 value.
+        /// </summary>
+        public string Reportbase64 { get; set; }
     }
 }
