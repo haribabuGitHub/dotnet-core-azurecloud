@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { Button, ELookupType, EMethod, EventType, IRequest, MessageService, GridHelper, RowSelectionType } from '@dxc-technology/halstack-angular';
+import { Button, ELookupType, EMethod, EventType, IRequest, MessageService, GridHelper, RowSelectionType,DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { take } from 'rxjs/operators';
 import { TaskManagerHelperService } from '../helper.service';
@@ -28,7 +28,7 @@ export class JobsComponent implements OnInit, OnChanges {
   showGrid: boolean = false;
   gridwidth='';
   gridToolbarList: List<Button>;
-  constructor(private helper: TaskManagerHelperService, private messageService: MessageService, private gridHelper: GridHelper) {
+  constructor(private helper: TaskManagerHelperService, private messageService: MessageService, private gridHelper: GridHelper,private confirmationDialogService: DxcConfirmationDialogService) {
     this.taskDeleteRequest.url = this.helper.getUtilityPath('jobs/{jobId}');
   }
 
@@ -45,27 +45,67 @@ export class JobsComponent implements OnInit, OnChanges {
 
   abortJob = () => {
     let rows = this.gridHelper.gridSelectedRows;
-    let selectedRowsId = [];
-    rows.forEach((row) => { selectedRowsId.push(row['jobId'] != null ? row['jobId'] : '') });
-    let allIds = selectedRowsId.filter((item) => item != '').join(',');
-    this.helper.abortRunnigJob(allIds).pipe(take(1)).subscribe((response) => {
-      this.loadGridInfo();
-      this.messageService.Success(this.resources.abortSuccess?.description);
-    })
+    if( rows !=null && rows.size>0)
+    {
+      const options = {
+        title: this.resources.hdrconfirm?.description,
+        message: this.resources.confirmtxt?.description,
+        cancelText: this.resources.btncancel?.description,
+        confirmText: this.resources.btnok?.description,
+        dialogwidth: '60vw'
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
+        if (response) {
+          let rows = this.gridHelper.gridSelectedRows;
+          let selectedRowsId = [];
+          rows.forEach((row) => { selectedRowsId.push(row['jobId'] != null ? row['jobId'] : '') });
+          let allIds = selectedRowsId.filter((item) => item != '').join(',');
+          this.helper.abortRunnigJob(allIds).pipe(take(1)).subscribe((response) => {
+            this.loadGridInfo();
+            this.messageService.Success(this.resources.abortSuccess?.description);
+          })
+        }
+      })
+    }
+    else
+    {
+      this.messageService.Error(this.resources.abortmessage?.description);
+    }
   }
 
   deleteJob = () => {
     let rows = this.gridHelper.gridSelectedRows;
-    let selectedRowsId = [];
-    rows.forEach((row) => { selectedRowsId.push(row['scheduleId'] != null ? row['scheduleId'] : '') });
-    let allIds = selectedRowsId.filter((item) => item != '').join(',');
-    if (selectedRowsId.length > 0) {
-      this.helper.deleteJob(allIds).pipe(take(1)).subscribe((response) => {
+    if(rows !=null && rows.size>0)
+    {
+      const options = {
+        title: this.resources.hdrconfirm?.description,
+        message: this.resources.confirmtxt?.description,
+        cancelText: this.resources.btncancel?.description,
+        confirmText: this.resources.btnok?.description,
+        dialogwidth: '60vw'
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
         if (response) {
-          this.loadGridInfo();
-          this.messageService.Success(this.resources.deleteSuccess?.description);
+          
+          let selectedRowsId = [];
+          rows.forEach((row) => { selectedRowsId.push(row['scheduleId'] != null ? row['scheduleId'] : '') });
+          let allIds = selectedRowsId.filter((item) => item != '').join(',');
+          if (selectedRowsId.length > 0) {
+            this.helper.deleteJob(allIds).pipe(take(1)).subscribe((response) => {
+              if (response) {
+                this.loadGridInfo();
+                this.messageService.Success(this.resources.deleteSuccess?.description);
+              }
+            })
+          }
         }
       })
+    }
+    else
+    {
+      this.messageService.Error(this.resources.deletemessage?.description);
     }
   }
 
@@ -78,8 +118,25 @@ export class JobsComponent implements OnInit, OnChanges {
         if (ev.cell && ev.cell?.colId == "name") {
           this.openJobEditMode(ev);
         }
+        if (ev.cell && ev.cell?.colId == "jobFiles") {
+          this.downloadJobFiles(ev);
+        }
         break;
     }
+  }
+
+  private downloadJobFiles(ev) {
+    var jobId =ev.data?.jobId;
+
+      this.helper.downloadJobFiles(jobId).pipe(take(1)).subscribe((response: any) => {
+          var fileBase64 = response.reportbase64;
+          const source = `data:application/octet-stream;base64,${fileBase64}`;
+          const link = document.createElement("a");
+          link.href = source;
+          link.download = `${response.fileName}`
+          link.click();
+          link.remove();
+        });
   }
 
   showStatusClick = (ev) => {

@@ -204,6 +204,15 @@ export class TaskManagerHelperService {
 
   }
 
+  downloadJobFiles(jobid): Observable<any> {
+    const uri = 'jobs/' + jobid + '/download';
+    const _request: IRequest = {
+      url: uri,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.multiLingualResource(_request);
+  }
+
   // Functions used in dashboard component
 
   getLineChartOptions(): Observable<any> {
