@@ -17,6 +17,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Xml.Linq;
     using System.Xml.Serialization;
     using System.Xml.Xsl;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -38,92 +39,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// page Identifier.
         /// </summary>
-        private const string PageIdentifier = "650";
-
-        /// <summary>
-        /// Gets the codes list.
-        /// </summary>
-        /// <param name="tableId">The table identifier.</param>
-        /// <param name="connString">The connection string.</param>
-        /// <returns>ListDataBindModel list.</returns>
-        public List<ListDataBindModel> GetCodesList(int tableId, string connString)
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-            string sSQL = string.Format("SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID={0} AND CODES_TEXT.LANGUAGE_CODE = 1033 ORDER BY LOWER(CODES.SHORT_CODE)", tableId);
-            using DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL);
-            while (objDbReader.Read())
-            {
-                ListDataBindModel objBindList = new ListDataBindModel() { Label = string.Format("{0} - {1}", objDbReader.GetString("SHORT_CODE"), objDbReader.GetString("CODE_DESC")), Value = Conversion.ConvertObjToStr(objDbReader.GetInt("CODE_ID")) };
-                lstBindList.Add(objBindList);
-            }
-
-            return lstBindList;
-        }
-
-        /// <summary>
-        /// Gets the policy systems list.
-        /// </summary>
-        /// <param name="connString">The connection string.</param>
-        /// <param name="clientId">The client identifier.</param>
-        /// <returns>ListDataBindModel list.</returns>
-        public List<ListDataBindModel> GetPolicySystemsList(string connString, int clientId)
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-            bool isRecordsFound = false;
-            string sSQL = "SELECT POLICY_SYSTEM_ID,POLICY_SYSTEM_NAME FROM POLICY_X_WEB WHERE FINANCIAL_UPD_FLAG = -1 ORDER BY POLICY_SYSTEM_NAME ";
-            using (DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL))
-            {
-                while (objDbReader.Read())
-                {
-                    ListDataBindModel objBindList = new ListDataBindModel() { Label = objDbReader.GetString("POLICY_SYSTEM_NAME"), Value = Conversion.ConvertObjToStr(objDbReader.GetInt("POLICY_SYSTEM_ID")) };
-                    isRecordsFound = true;
-                    lstBindList.Add(objBindList);
-                }
-            }
-
-            if (!isRecordsFound)
-            {
-                throw new RMAppException(Globalization.GetString("TaskManager.GetPolicySystem.NoPolicySystemsDefined", clientId));
-            }
-
-            return lstBindList;
-        }
-
-        /// <summary>
-        /// Gets the account list.
-        /// </summary>
-        /// <param name="connString">The connection string.</param>
-        /// <param name="clientId">The client identifier.</param>
-        /// <returns>ListDataBindModel list.</returns>
-        public List<ListDataBindModel> GetAccountList(string connString, int clientId)
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-            string sSQL = "SELECT ACCOUNT_ID, ACCOUNT_NAME,IS_EFT_ACCOUNT FROM ACCOUNT ORDER BY ACCOUNT_NAME";
-            using DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL);
-            while (objDbReader.Read())
-            {
-                ListDataBindModel objBindList = new ListDataBindModel() { Label = objDbReader.GetString("ACCOUNT_NAME"), Value = Conversion.ConvertObjToStr(objDbReader.GetInt("ACCOUNT_ID")) };
-                lstBindList.Add(objBindList);
-            }
-
-            return lstBindList;
-        }
-
-        /// <summary>
-        /// Bind Mark Claim For Deletion List Data.
-        /// </summary>
-        /// <returns>ListDataBindModel list.</returns>
-        public List<ListDataBindModel> BindMarkClaimForDeletionListData()
-        {
-            List<ListDataBindModel> lstBindList = new List<ListDataBindModel>();
-            ListDataBindModel objBindList = new ListDataBindModel() { Label = "=", Value = "=" };
-            lstBindList.Add(objBindList);
-            objBindList = new ListDataBindModel() { Label = "<", Value = "<" };
-            lstBindList.Add(objBindList);
-            objBindList = new ListDataBindModel() { Label = "<=", Value = "<=" };
-            lstBindList.Add(objBindList);
-            return lstBindList;
-        }
+        private const int PageIdentifier = 650;
 
         /// <summary>
         /// BindSubTaskListData.
@@ -183,11 +99,11 @@ namespace Utilities.API.Helpers.TaskManager
             string[] graphLabel = { "Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7" };
             string[] graphDescription =
             {
-                this.GetMLText("lblScheduledJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblCompletedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblErrorJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblAbortedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblArchivedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblScheduledJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblCompletedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblErrorJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblAbortedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblArchivedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
             };
 
             DateTime startDateTime = DateTime.Today;
@@ -196,7 +112,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "scheduledtorun",
-                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, userLogin.ClientId, configuration),
+                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, connectionStrings, configuration, userLogin),
                 Count = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration).Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
             });
 
@@ -242,7 +158,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "archivejobs",
-                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin.ClientId, configuration),
+                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, connectionStrings, configuration, userLogin),
                 Count = this.GetJobsCount(0, connectionStrings.TaskManagerDataSource, configuration, userLogin),
                 GraphData = lstArchivedJobData,
                 Description = graphDescription[4],
@@ -1277,11 +1193,19 @@ namespace Utilities.API.Helpers.TaskManager
             return sql;
         }
 
-        private string GetMLText(string key, string pageId, int clientId, IConfiguration localConfig)
+        private string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
+            string data;
             try
             {
-                return CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString(key, 0, pageId, clientId), localConfig);
+                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
+                {
+                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+                }
+
+                return data;
             }
             catch (RMAppException p_objRMExp)
             {
