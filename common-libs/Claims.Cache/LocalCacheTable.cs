@@ -5,7 +5,7 @@ namespace Claims.Cache
 {
     internal class LocalCacheTable : ICache
     {
-        private Hashtable m_ConnectionCache = new Hashtable();
+        private static Hashtable m_ConnectionCache = new Hashtable();
         private bool isDisposed = false;
 
         /// <summary>
@@ -24,9 +24,14 @@ namespace Claims.Cache
         {
             if (!isDisposed && disposing)
             {
-                m_ConnectionCache = null;
+                DisposeCache();
             }
             isDisposed = true;
+        }
+
+        private static void DisposeCache()
+        {
+            m_ConnectionCache = null;
         }
 
         /// <summary>
@@ -79,8 +84,7 @@ namespace Claims.Cache
         {
             try
             {
-                if (m_ConnectionCache == null)
-                    m_ConnectionCache = new Hashtable();
+                CreateHashTable();
                 m_ConnectionCache.Add($"{Key}_{p_iClientId}", Value);
                 return true;
             }
@@ -88,6 +92,12 @@ namespace Claims.Cache
             {
                 return false;
             }
+        }
+
+        private static void CreateHashTable()
+        {
+            if (m_ConnectionCache == null)
+                m_ConnectionCache = new Hashtable();
         }
 
         /// <summary>
