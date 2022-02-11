@@ -89,14 +89,16 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
   }
 
   viewModeChange = ($event) => {
-    this.viewMode = $event;
-    const response: HookResponse = {
-      event: 'viewModeChange',
-      from: 'engine',
-      data: {},
-      control: {}
-    };
-    this.eventsService.rendererHookEvent(response);
+    if($event != ''){
+      this.viewMode = $event;
+      const response: HookResponse = {
+        event: 'viewModeChange',
+        from: 'engine',
+        data: {},
+        control: {}
+      };
+      this.eventsService.rendererHookEvent(response);
+    }
   }
 
   toolbarClick = ($event) => {
