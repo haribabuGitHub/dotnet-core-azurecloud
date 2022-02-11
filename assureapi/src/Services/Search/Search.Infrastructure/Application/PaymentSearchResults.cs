@@ -142,11 +142,15 @@ namespace Search.Infrastructure.Helpers
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
-            objSearchResults.Tablelist.Add("RESERVE_CURRENT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            objSearchResults.Tablelist.Add("RESERVE_CURRENT");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT"))
+            {
+                objSearchResults.CreateInnerJoin("FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+            }
+
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
