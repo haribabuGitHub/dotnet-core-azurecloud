@@ -96,9 +96,6 @@ namespace Search.Infrastructure.Helpers
             int viewId = 0;
             int catId = 0;
             int count = 0;
-            int countDict = 0;
-            int countSupp = 0;
-            int finalCount = 0;
             string soundex = string.Empty;
             string viewName;
             string admTable;
@@ -111,7 +108,6 @@ namespace Search.Infrastructure.Helpers
             string[] arrRestrictTables = null;
             string restrictTables;
             List<object> lstviews = new List<object>();
-            StringBuilder objDictBuild;
             DataTable objDataTable;
             Dictionary<string, object> dictParams;
             Dictionary<string, string> strDictParams = new Dictionary<string, string>();
@@ -204,88 +200,41 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-            objDictBuild = new StringBuilder();
-            this.SetDictBuild(bisDynamicSearch, objSearchRun, ref objDictBuild, viewId, catId, strDictResourceValues);
-            if (objDictBuild.Length > 0)
-            {
-                objDictBuild.Remove(objDictBuild.Length - 1, 1);
-                searchDict = objDictBuild.ToString();
-            }
-
-            objDictBuild = this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, viewId);
-
-            if (objDictBuild.Length > 0)
-            {
-                objDictBuild.Remove(objDictBuild.Length - 1, 1);
-                searchSupp = objDictBuild.ToString();
-            }
-
-            objDictBuild.Remove(0, objDictBuild.Length);
-            if (searchDict != string.Empty)
-            {
-                arrTableDict = searchDict.Split('^');
-                countDict = arrTableDict.Length;
-            }
-
-            if (searchSupp != string.Empty)
-            {
-                arrTableSupp = searchSupp.Split('^');
-                countSupp = arrTableSupp.Length;
-            }
-
-            this.SetfinalCount(countDict, ref finalCount, countSupp);
+            dynamic objExp = new ExpandoObject();
+            objExp.isPayAdvanceSearch = isPayAdvanceSearch;
+            objExp.restrictTables = restrictTables;
+            objExp.arrRestrictTables = arrRestrictTables;
+            objExp.viewId = viewId;
+            objExp.catId = catId;
+            List<Field> lstSearchDisplayFields = new List<Field>();
+            this.SetDictBuild(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields);
+            this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields);
             objDataTable = new DataTable();
             objDataTable.Columns.Add("Content");
-
-            dynamic objExp = new ExpandoObject();
             objExp.arrTableDictVal = arrTableDictVal;
             objExp.dictionarySearch = 0;
             objExp.arrTableDictVal = arrTableDictVal;
-            objExp.finalCount = finalCount;
             objExp.arrTableSupp = arrTableSupp;
             objExp.supplementalSearch = 0;
             objExp.arrTableSuppVal = arrTableSuppVal;
             objExp.arrTableDict = arrTableDict;
+            this.GetSearchDisplayFieldsData(objExp, outSearchJson, objSearchRun, lstSearchDisplayFields);
 
-            for (int cnt = 0; cnt < finalCount; cnt++)
-            {
-                this.GetTableDictSuppleData(objExp);
-
-                this.BindDataRow(ref cnt, objExp, objDataTable);
-            }
-
-            objExp.isPayAdvanceSearch = isPayAdvanceSearch;
-            objExp.restrictTables = restrictTables;
-            objExp.arrRestrictTables = arrRestrictTables;
-            this.GetSearchDisplayFieldsData(objDataTable, objExp, catId, outSearchJson, objSearchRun);
             outSearchJson.Soundex = "0";
             outSearchJson.Views = lstviews;
             outSearchJson.Soundex = soundex;
         }
 
-        private void SetDictBuild(bool bisDynamicSearch, SearchRun objSearchRun, ref StringBuilder objDictBuild, int viewId, int catId, Dictionary<string, string> strDictResourceValues)
+        private void SetDictBuild(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
         {
             if (bisDynamicSearch)
             {
-                objDictBuild.Append(this.BindDynamicSearchQueryFields(objSearchRun.SearchFields, strDictResourceValues, catId, viewId).ToString());
-                objDictBuild.Append(this.BindDynamicSearchDisplayFields(objSearchRun.DisplayFields, strDictResourceValues, catId, viewId).ToString());
+                this.BindDynamicSearchQueryFields(objSearchRun, strDictResourceValues, lstSearchDisplayFields, objExp);
+                this.BindDynamicSearchDisplayFields(objSearchRun, strDictResourceValues, lstSearchDisplayFields, objExp);
             }
             else
             {
-                objDictBuild.Append(this.BindSearchFields(viewId, strDictResourceValues).ToString());
-            }
-        }
-
-        private void SetfinalCount(int countDict, ref int finalCount, int countSupp)
-        {
-            if (countDict >= 1)
-            {
-                finalCount = countDict;
-            }
-
-            if (countSupp >= 1)
-            {
-                finalCount += countSupp;
+                this.BindSearchFields(strDictResourceValues, objExp, lstSearchDisplayFields);
             }
         }
 
@@ -302,81 +251,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return restrictTables;
-        }
-
-        private void GetTableDictSuppleData(dynamic objExp)
-        {
-            if (objExp.arrTableDict != null)
-            {
-                if (objExp.dictionarySearch <= objExp.arrTableDict.Length - 1)
-                {
-                    objExp.arrTableDictVal = objExp.arrTableDict[objExp.dictionarySearch].Split('~');
-                }
-                else
-                {
-                    objExp.arrTableDictVal[1] = objExp.finalCount.ToString();
-                }
-            }
-
-            if (objExp.arrTableSupp != null)
-            {
-                if (objExp.supplementalSearch <= objExp.arrTableSupp.Length - 1)
-                {
-                    objExp.arrTableSuppVal = objExp.arrTableSupp[objExp.supplementalSearch].Split('~');
-                }
-                else
-                {
-                    objExp.arrTableSuppVal[1] = objExp.finalCount.ToString();
-                }
-            }
-        }
-
-        private void BindDataRow(ref int cnt, dynamic objExp, DataTable objDataTable)
-        {
-            DataRow objDRSearchCombi;
-            if (objExp.arrTableDictVal != null && objExp.arrTableSuppVal != null)
-            {
-                if (Convert.ToInt32(objExp.arrTableDictVal[1]) == Convert.ToInt32(objExp.arrTableSuppVal[1]))
-                {
-                    objDRSearchCombi = objDataTable.NewRow();
-                    objDRSearchCombi["Content"] = objExp.arrTableDict[objExp.dictionarySearch];
-                    objDataTable.Rows.Add(objDRSearchCombi);
-                    objDRSearchCombi = objDataTable.NewRow();
-                    objDRSearchCombi["Content"] = objExp.arrTableSupp[objExp.supplementalSearch];
-                    objDataTable.Rows.Add(objDRSearchCombi);
-                    objExp.dictionarySearch++;
-                    objExp.supplementalSearch++;
-                    cnt++;
-                }
-                else if (Convert.ToInt32(objExp.arrTableDictVal[1]) < Convert.ToInt32(objExp.arrTableSuppVal[1]))
-                {
-                    objDRSearchCombi = objDataTable.NewRow();
-                    objDRSearchCombi["Content"] = objExp.arrTableDict[objExp.dictionarySearch];
-                    objDataTable.Rows.Add(objDRSearchCombi);
-                    objExp.dictionarySearch++;
-                }
-                else if (Convert.ToInt32(objExp.arrTableDictVal[1]) > Convert.ToInt32(objExp.arrTableSuppVal[1]))
-                {
-                    objDRSearchCombi = objDataTable.NewRow();
-                    objDRSearchCombi["Content"] = objExp.arrTableSupp[objExp.supplementalSearch];
-                    objDataTable.Rows.Add(objDRSearchCombi);
-                    objExp.supplementalSearch++;
-                }
-            }
-            else if (objExp.arrTableDictVal != null)
-            {
-                objDRSearchCombi = objDataTable.NewRow();
-                objDRSearchCombi["Content"] = objExp.arrTableDict[objExp.dictionarySearch];
-                objDataTable.Rows.Add(objDRSearchCombi);
-                objExp.dictionarySearch++;
-            }
-            else if (objExp.arrTableSuppVal != null)
-            {
-                objDRSearchCombi = objDataTable.NewRow();
-                objDRSearchCombi["Content"] = objExp.arrTableSupp[objExp.supplementalSearch];
-                objDataTable.Rows.Add(objDRSearchCombi);
-                objExp.supplementalSearch++;
-            }
         }
 
         private void FindBestSearchCase(SearchRender outSearchJson, ref int viewId, ref int catId, ref bool bestSearchDone)
@@ -438,15 +312,14 @@ namespace Search.Infrastructure.Helpers
             return viewId;
         }
 
-        private StringBuilder GetSuppleCollection(bool bisSystemSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, int viewId)
+        private void GetSuppleCollection(bool bisSystemSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
         {
-            StringBuilder objDictBuild = new StringBuilder();
             string query;
             Dictionary<string, object> dictParams;
 
             if (bisSystemSearch)
             {
-                objDictBuild = this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues, bisSystemSearch);
+                this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues, lstSearchDisplayFields, bisSystemSearch);
             }
             else
             {
@@ -461,56 +334,53 @@ namespace Search.Infrastructure.Helpers
                 " AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID = ~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))" +
                 " ORDER BY SEARCH_VIEW_DEF.SEQ_NUM ";
 
-                dictParams.Add("ViewID", viewId.ToString());
+                dictParams.Add("ViewID", objExp.viewId.ToString());
                 dictParams.Add("UserID", this.userlogin.UserId.ToString());
                 dictParams.Add("GroupID", this.userlogin.GroupId.ToString());
 
-                objDictBuild = this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
+                this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, lstSearchDisplayFields);
             }
-
-            return objDictBuild;
         }
 
-        private StringBuilder BindSuppleBuilderResult(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, StringBuilder objDictBuild)
+        private void BindSuppleBuilderResult(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, List<Field> lstSearchDisplayFields)
         {
             string catName;
             const string searchKey = "srh";
+
             using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReaderSupp.Read())
                 {
-                    catName = Convert.ToString(objReaderSupp.GetValue(3));
+                    Field field = new Field();
+
+                    catName = Convert.ToString(objReaderSupp.GetValue("USER_PROMPT"));
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue(4)) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    objDictBuild.Append(Convert.ToString(objReaderSupp.GetValue(0)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(1)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(2)) + "~" +
-                            (resourceVal ?? catName) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(4)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(5)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(6)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(7)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(8)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(9)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(10)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(11)) + "~");
-                    if (Convert.ToString(objReaderSupp.GetValue(12)) != null && objReaderSupp.GetValue(12) != DBNull.Value)
+                    field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.FieldId = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.SeqNum = Convert.ToInt32(objReaderSupp.GetValue("SEQ_NUM"));
+                    field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
+                    field.IsSupp = true;
+                    field.FileID = Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID"));
+                    field.MultiSelect = Convert.ToString(objReaderSupp.GetValue("MULTISELECT"));
+                    field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
+                    field.Text = resourceVal ?? catName;
+                    field.FieldType = Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE"));
+                    field.ItemType = Convert.ToString(objReaderSupp.GetValue("ITEM_TYPE"));
+
+                    if (Convert.ToString(objReaderSupp.GetValue("IS_REQUIRED")) != null && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
-                        objDictBuild.Append(Convert.ToString(objReaderSupp.GetValue(12)) + "~" + "^");
+                        field.Required = Convert.ToBoolean(objReaderSupp.GetValue("IS_REQUIRED"));
                     }
-                    else
-                    {
-                        objDictBuild.Append("^");
-                    }
+
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldtypeForSupp(field);
                 }
             }
-
-            return objDictBuild;
         }
 
-        private StringBuilder BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, bool isDynamicSearch)
+        private void BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, bool isDynamicSearch)
         {
             string query;
-            StringBuilder objDictBuild = new StringBuilder();
             Dictionary<string, object> dictParams;
             List<Field> searchfields = objSearchRun.SearchFields;
             query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
@@ -534,7 +404,7 @@ namespace Search.Infrastructure.Helpers
                     { "FNAME", searchfield.Name.ToString() },
                 };
 
-                    objDictBuild.Append(this.GetSuppleResource(query, strDictResourceValues, dictParams, 0, searchfield.Text, searchfield.SeqNum));
+                    this.GetSuppleResourceSearchfield(query, strDictResourceValues, dictParams,  searchfield, lstSearchDisplayFields);
                 }
 
                 foreach (DisplayField displayfield in objSearchRun.DisplayFields)
@@ -549,75 +419,107 @@ namespace Search.Infrastructure.Helpers
                     { "FNAME", displayfield.Name.ToString() },
                     { "FTABLE", displayfield.Table.ToString() },
                 };
-                    objDictBuild.Append(this.GetSuppleResource(query, strDictResourceValues, dictParams, 1, displayfield.Text, displayfield.SeqNum));
+                    this.GetSuppleResourceDisplayField(query, strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
                 }
             }
-
-            return objDictBuild;
         }
 
-        private string GetSuppleResource(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, int searchOrDisplayFieldFlag, string headerText, int seqNum)
+        private void GetSuppleResourceDisplayField(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, DisplayField displayField, List<Field> lstSearchDisplayFields)
         {
             string catName;
-            StringBuilder objDictBuild = new StringBuilder();
             const string searchKey = "srh";
-            string displayheader = string.Empty;
+            string displayheader;
+
             using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReaderSupp.Read())
                 {
+                    Field field = new Field();
+
                     catName = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     displayheader = resourceVal ?? catName;
-                    displayheader = headerText ?? displayheader;
-                    objDictBuild.Append(Convert.ToString(objReaderSupp.GetValue("FIELD_ID")) + "~" +
-                            seqNum.ToString() + "~0~" +
-                            displayheader + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("PATTERN")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID")) + "~" +
-                            searchOrDisplayFieldFlag.ToString() + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("MULTISELECT")) + "~" +
-                            "0~^");
+                    displayheader = displayField.Text ?? displayheader;
+                    field.FileID = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
+                    field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
+                    field.SeqNum = displayField.SeqNum;
+                    field.IsSupp = true;
+                    field.Text = displayheader;
+                    field.FieldType = Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE"));
+                    field.FileID = Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID"));
+                    field.MultiSelect = Convert.ToString(objReaderSupp.GetValue("MULTISELECT"));
+                    field.Pattern = Convert.ToString(objReaderSupp.GetValue("PATTERN"));
+                    field.IsPattern = Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED"));
+                    field.ItemType = "1";
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldtypeForSupp(field);
                 }
             }
-
-            return objDictBuild.ToString();
         }
 
-        private void GetSearchDisplayFieldsData(DataTable objDataTable, dynamic objExp, int catId, SearchRender outSearchJson, SearchRun objSearchRun)
+        private void GetSuppleResourceSearchfield(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, Field searchField, List<Field> lstSearchDisplayFields)
         {
-            string[] arrTableDictVal;
-            string[] arrCurrentData;
-            int dispNum = 0;
+            string catName;
+            const string searchKey = "srh";
+            string displayheader;
+
+            using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            {
+                while (objReaderSupp.Read())
+                {
+                    Field field = new Field();
+
+                    catName = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
+                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
+                    displayheader = resourceVal ?? catName;
+                    displayheader = searchField.Text ?? displayheader;
+                    field.FileID = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
+                    field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
+                    field.SeqNum = searchField.SeqNum;
+                    field.IsSupp = true;
+                    field.Text = displayheader;
+                    field.FieldType = Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE"));
+                    field.FileID = Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID"));
+                    field.MultiSelect = Convert.ToString(objReaderSupp.GetValue("MULTISELECT"));
+                    field.Pattern = Convert.ToString(objReaderSupp.GetValue("PATTERN"));
+                    field.IsPattern = Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED"));
+                    field.ItemType = "0";
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldtypeForSupp(field);
+                }
+            }
+        }
+
+        private void GetSearchDisplayFieldsData(dynamic objExp, SearchRender outSearchJson, SearchRun objSearchRun, List<Field> lstSearchDisplayFields)
+        {
             int tabIndex = 1;
-            int seqNum = 0;
-            Field fields;
             outSearchJson.DisplayFields = new List<Field>();
             outSearchJson.SearchFields = new List<Field>();
             SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
 
-            for (int cnt = 0; cnt < objDataTable.Rows.Count; cnt++)
+            foreach (Field objField in lstSearchDisplayFields)
             {
                 bool displayOnly = false;
-                fields = new Field();
-                arrTableDictVal = objDataTable.Rows[cnt]["Content"].ToString().Split('~');
-                arrCurrentData = this.ReturnArrCurrentData(arrTableDictVal, ref displayOnly, ref seqNum, ref dispNum);
-                if (objExp.arrRestrictTables != null && ((objExp.isPayAdvanceSearch && arrCurrentData[4] == "CLAIM_NUMBER") || ((!displayOnly) && (objSearchRun.TableRestrict != string.Empty && objSearchRun.TableRestrict != "-1" && objSearchRun.TableRestrict != "-4" && objSearchRun.TableRestrict != "otherpeople") && (arrCurrentData == arrTableDictVal) && ((string.Compare(objSearchRun.FormName, "orghierarchy", true) != 0 || string.Compare(objExp.formName, "customhierarchy", true) != 0) && ((arrCurrentData[4] == "ENTITY_TABLE_ID" && objExp.arrRestrictTables.Length < 2) || arrCurrentData[4] == "PRIMARY_POLICY_FLG"))) || (arrCurrentData[0] == string.Empty) || (arrCurrentData[6] == "41")))
+                if (objField.ItemType != "0")
                 {
-                    continue;
+                    displayOnly = true;
                 }
 
-                if (!objSysSettings.UseEntityRole && arrCurrentData[5] == "ENTITY_X_CATEGORY")
+                if (objExp.arrRestrictTables != null && ((objExp.isPayAdvanceSearch && objField.Name == "CLAIM_NUMBER") || ((!displayOnly) && (objSearchRun.TableRestrict != string.Empty && objSearchRun.TableRestrict != "-1" && objSearchRun.TableRestrict != "-4" && objSearchRun.TableRestrict != "otherpeople") && ((string.Compare(objSearchRun.FormName, "orghierarchy", true) != 0 || string.Compare(objExp.formName, "customhierarchy", true) != 0) && ((objField.Name == "ENTITY_TABLE_ID" && objExp.arrRestrictTables.Length < 2) || objField.Name == "PRIMARY_POLICY_FLG"))) || (objField.FieldId == string.Empty) || (objField.FieldType == "41")))
                 {
-                    continue;
+                    return;
                 }
 
-                this.FillFiledOnSearch(arrTableDictVal, arrCurrentData, fields, catId, objExp);
-                this.SetSearchJson(displayOnly, fields, outSearchJson, ref tabIndex);
+                if (!objSysSettings.UseEntityRole && objField.Name == "ENTITY_X_CATEGORY")
+                {
+                    return;
+                }
+
+                this.SetSearchJson(displayOnly, objField, outSearchJson, ref tabIndex);
             }
         }
 
@@ -635,114 +537,11 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private string[] ReturnArrCurrentData(string[] arrTableDictVal, ref bool displayOnly, ref int seqNum, ref int dispNum)
-        {
-            string[] arrCurrentData = null;
-            int suppl = 13;
-            int search = 11;
-
-            if (arrTableDictVal.Length == search || arrTableDictVal.Length == search + 1)
-            {
-                arrCurrentData = this.BindArrCurrent(arrTableDictVal, ref seqNum, ref dispNum, ref displayOnly);
-            }
-            else if ((arrTableDictVal.Length == suppl || arrTableDictVal.Length == suppl + 1) && arrTableDictVal[0] != string.Empty)
-            {
-                if (arrTableDictVal[10] == Convert.ToString(0))
-                {
-                    seqNum += 1;
-                    arrCurrentData = arrTableDictVal;
-                }
-                else
-                {
-                    dispNum += 1;
-                    arrCurrentData = arrTableDictVal;
-                    displayOnly = true;
-                }
-            }
-
-            return arrCurrentData;
-        }
-
-        private string[] BindArrCurrent(string[] arrTableDictVal, ref int seqNum, ref int dispNum, ref bool displayOnly)
-        {
-            string[] arrCurrentData = null;
-            if (arrTableDictVal[0] != string.Empty)
-            {
-                if (arrTableDictVal[9] == Convert.ToString(0) && (arrTableDictVal[1] == Convert.ToString(seqNum + 1)))
-                {
-                    if (arrTableDictVal[1] == Convert.ToString(seqNum + 1))
-                    {
-                        seqNum += 1;
-                        arrCurrentData = arrTableDictVal;
-                    }
-                }
-                else if (arrTableDictVal[9] == Convert.ToString(1))
-                {
-                    dispNum += 1;
-                    arrCurrentData = arrTableDictVal;
-                    displayOnly = true;
-                }
-            }
-
-            return arrCurrentData;
-        }
-
-        private void FillFiledOnSearch(string[] arrTableDictVal, string[] arrCurrentData, Field fields, int catId, dynamic objExp)
-        {
-            int search = 11;
-            int suppl = 13;
-            if (arrTableDictVal.Length == search || arrTableDictVal.Length == search + 1)
-            {
-                fields.FieldType = arrCurrentData[6];
-                fields.Id = "FLD" + arrCurrentData[0];
-                fields.IsSupp = Convert.ToBoolean(0);
-                fields.Table = arrCurrentData[5];
-                fields.Name = arrCurrentData[4];
-                fields.Text = arrCurrentData[3];
-                fields.Required = false;
-                if (arrTableDictVal.Length == search + 1)
-                {
-                    this.FieldRequiredOnIndex(fields, 10, arrCurrentData);
-                }
-
-                this.GetFieldsOnCurr(arrCurrentData, fields, objExp.restrictTables, catId, objExp.arrRestrictTables);
-            }
-            else if (arrTableDictVal.Length == suppl || arrTableDictVal.Length == suppl + 1)
-            {
-                long fieldType = Convert.ToInt64(arrCurrentData[6]);
-                fields.FieldType = fieldType.ToString();
-                fields.Id = "FLDSP" + arrCurrentData[0];
-                fields.IsSupp = Convert.ToBoolean(-1);
-                fields.Table = arrCurrentData[4];
-                fields.Name = arrCurrentData[5];
-                fields.Text = arrCurrentData[3];
-                fields.Required = false;
-                if (arrTableDictVal.Length == suppl + 1)
-                {
-                    this.FieldRequiredOnIndex(fields, 12, arrCurrentData);
-                }
-
-                this.GetFieldsDataOnFieldType(arrCurrentData, fields, fieldType);
-            }
-        }
-
-        private void FieldRequiredOnIndex(Field fields, int index, string[] arrCurrentData)
-        {
-            if (arrCurrentData[index] == null && arrCurrentData[index] == "0" && arrCurrentData[index] == string.Empty)
-            {
-                fields.Required = false;
-            }
-            else if (arrCurrentData[index] == "-1")
-            {
-                fields.Required = true;
-            }
-        }
-
-        private void GetFieldsDataOnFieldType(string[] arrCurrentData, Field fields, long fieldType)
+        private void UpdateFieldtypeForSupp(Field fields)
         {
             LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
             long level;
-            switch (fieldType)
+            switch (Convert.ToUInt64(fields.FieldType))
             {
                 case 0: //// Text
                 case 10:
@@ -751,11 +550,6 @@ namespace Search.Infrastructure.Helpers
                 case 18:
                 case 19:
                 case 42:
-                    if (arrCurrentData[8] != string.Empty)
-                    {
-                        fields.Mask = arrCurrentData[8];
-                    }
-
                     fields.Type = "text";
                     break;
                 case 1:
@@ -774,13 +568,13 @@ namespace Search.Infrastructure.Helpers
                 case 5:
 
                     fields.Type = "freecode";
-                    fields.CodeTable = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    fields.CodeTable = objCache.GetTableName(Convert.ToInt32(fields.FileID));
                     fields.Cols = "30";
                     fields.Rows = "5";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params15 = new ExpandoObject();
-                    params15.tableName = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
-                    params15.sFieldName = arrCurrentData[5];
+                    params15.tableName = objCache.GetTableName(Convert.ToInt32(fields.FileID));
+                    params15.sFieldName = fields.Name;
                     params15.fieldTitle = string.Empty;
                     params15.desSearch = string.Empty;
                     params15.sFilter = string.Empty;
@@ -788,13 +582,13 @@ namespace Search.Infrastructure.Helpers
                     fields.Params = params15;
                     break;
                 case 6:
-                    string tableCodeTable = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    string tableCodeTable = objCache.GetTableName(Convert.ToInt32(fields.FileID));
                     fields.CodeTable = tableCodeTable;
                     fields.Type = "codelookuptext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params4 = new ExpandoObject();
                     params4.tableName = tableCodeTable;
-                    params4.sFieldName = arrCurrentData[5];
+                    params4.sFieldName = fields.Name;
                     params4.fieldTitle = string.Empty;
                     params4.desSearch = string.Empty;
                     params4.sFilter = string.Empty;
@@ -802,15 +596,15 @@ namespace Search.Infrastructure.Helpers
                     fields.Params = params4;
                     break;
                 case 8:
-                    this.GetFieldsOnLevel(arrCurrentData, fields, objCache);
+                    this.GetFieldsOnLevel(fields, objCache);
                     break;
                 case 9:
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookuptext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params7 = new ExpandoObject();
                     params7.tableName = "STATES";
-                    params7.sFieldName = arrCurrentData[5];
+                    params7.sFieldName = fields.Name;
                     params7.fieldTitle = string.Empty;
                     params7.desSearch = string.Empty;
                     params7.sFilter = string.Empty;
@@ -823,13 +617,13 @@ namespace Search.Infrastructure.Helpers
                     fields.Rows = "5";
                     break;
                 case 14: // multicode
-                    string tableMulti = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    string tableMulti = objCache.GetTableName(Convert.ToInt32(fields.FileID));
                     fields.CodeTable = tableMulti;
                     fields.Type = "codelookupmultitext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params11 = new ExpandoObject();
                     params11.tableName = tableMulti;
-                    params11.sFieldName = arrCurrentData[5];
+                    params11.sFieldName = fields.Name;
                     params11.fieldTitle = string.Empty;
                     params11.desSearch = string.Empty;
                     params11.sFilter = string.Empty;
@@ -839,10 +633,10 @@ namespace Search.Infrastructure.Helpers
                 case 15: ////multistate
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookupmultitext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params12 = new ExpandoObject();
                     params12.tableName = "STATES";
-                    params12.sFieldName = arrCurrentData[5];
+                    params12.sFieldName = fields.Name;
                     params12.fieldTitle = string.Empty;
                     params12.desSearch = string.Empty;
                     params12.sFilter = string.Empty;
@@ -851,17 +645,17 @@ namespace Search.Infrastructure.Helpers
                     break;
                 case 16: ////multientity
                     fields.Type = "entitylist";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params13 = new ExpandoObject();
-                    params13.tableName = arrCurrentData[4];
-                    params13.sFieldName = arrCurrentData[5];
+                    params13.tableName = fields.Table;
+                    params13.sFieldName = fields.Name;
                     params13.fieldTitle = string.Empty;
                     params13.desSearch = string.Empty;
                     params13.sFilter = string.Empty;
                     params13.key = "codes";
                     fields.Params = params13;
-                    level = Convert.ToInt64(arrCurrentData[9]);
-                    string tableCode = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    level = Convert.ToInt64(fields.FileID);
+                    string tableCode = objCache.GetTableName(Convert.ToInt32(fields.FileID));
                     if (level == 0)
                     {
                         fields.Level = Convert.ToString(level);
@@ -885,9 +679,9 @@ namespace Search.Infrastructure.Helpers
                     fields.Type = "attachedrecord";
                     break;
                 case 22:
-                    fields.MultiSelect = Convert.ToString(arrCurrentData[11]);
+                    fields.MultiSelect = Convert.ToString(fields.MultiSelect);
                     fields.Type = fields.MultiSelect != "-1" ? "userlookuptext" : "userlookupmultitext";
-                    this.GetFiledsOnGroups(fields, arrCurrentData);
+                    this.GetFiledsOnGroups(fields);
                     break;
                 case 31:
                     fields.Type = "checkbox";
@@ -898,12 +692,12 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void GetFiledsOnGroups(Field fields, string[] arrCurrentData)
+        private void GetFiledsOnGroups(Field fields)
         {
             string query;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             query = string.Format("SELECT USER_GROUP_IND FROM SUPP_USERGROUP_DICT WHERE FIELD_ID = {0}", "~FieldID~");
-            dictParams.Add("FieldID", arrCurrentData[0]);
+            dictParams.Add("FieldID", fields.FieldId);
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query, dictParams))
             {
                 if (objReader.Read())
@@ -923,10 +717,10 @@ namespace Search.Infrastructure.Helpers
                 fields.User = false;
             }
 
-            fields.Label = arrCurrentData[3];
+            fields.Label = fields.Text;
             dynamic params8 = new ExpandoObject();
-            params8.tableName = Convert.ToString(arrCurrentData[11]);
-            params8.sFieldName = arrCurrentData[5];
+            params8.tableName = Convert.ToString(fields.MultiSelect);
+            params8.sFieldName = fields.Name;
             params8.fieldTitle = string.Empty;
             params8.desSearch = string.Empty;
             params8.sFilter = string.Empty;
@@ -934,19 +728,19 @@ namespace Search.Infrastructure.Helpers
             fields.Params = params8;
         }
 
-        private void GetFieldsOnLevel(string[] arrCurrentData, Field fields, LocalCache objCache)
+        private void GetFieldsOnLevel(Field fields, LocalCache objCache)
         {
-            long level = Convert.ToInt64(arrCurrentData[9]);
+            long level = Convert.ToInt64(fields.ItemType);
 
             if (level == 0)
             {
                 fields.Level = Convert.ToString(level);
                 fields.TableId = string.Empty;
                 fields.Type = "orghlookuptext";
-                fields.Label = arrCurrentData[3];
+                fields.Label = fields.Text;
                 dynamic params5 = new ExpandoObject();
                 params5.tableName = "orgh";
-                params5.sFieldName = arrCurrentData[5];
+                params5.sFieldName = fields.Name;
                 params5.fieldTitle = string.Empty;
                 params5.desSearch = string.Empty;
                 params5.sFilter = string.Empty;
@@ -957,10 +751,10 @@ namespace Search.Infrastructure.Helpers
             {
                 fields.Level = Convert.ToString(level);
                 fields.Type = "orghlookuptext";
-                fields.Label = arrCurrentData[3];
+                fields.Label = fields.Text;
                 dynamic params6 = new ExpandoObject();
                 params6.tableName = "orgh";
-                params6.sFieldName = arrCurrentData[5];
+                params6.sFieldName = fields.Name;
                 params6.fieldTitle = string.Empty;
                 params6.desSearch = string.Empty;
                 params6.sFilter = string.Empty;
@@ -977,10 +771,10 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 fields.Type = "entity";
-                fields.Label = arrCurrentData[3];
+                fields.Label = fields.Text;
                 dynamic params10 = new ExpandoObject();
-                params10.tableName = arrCurrentData[4];
-                params10.sFieldName = arrCurrentData[5];
+                params10.tableName = fields.Table;
+                params10.sFieldName = fields.Name;
                 params10.fieldTitle = string.Empty;
                 params10.desSearch = string.Empty;
                 params10.sFilter = string.Empty;
@@ -989,20 +783,15 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void GetFieldsOnCurr(string[] arrCurrentData, Field fields, string restrictTables, int catId, string[] arrRestrictTables)
+        private void UpdateFieldType(Field fields, string restrictTables, int catId, string[] arrRestrictTables)
         {
             LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
             long level;
-            long curr = Convert.ToInt64(arrCurrentData[6]);
+            long curr = Convert.ToInt64(fields.FieldType);
             string query;
             switch (curr)
             {
                 case 1:
-                    if (arrCurrentData[7] != string.Empty)
-                    {
-                        fields.Mask = arrCurrentData[7];
-                    }
-
                     fields.Type = (fields.Name == "TAX_ID") ? "ssn" : "text";
                     break;
                 case 2:
@@ -1010,12 +799,11 @@ namespace Search.Infrastructure.Helpers
                     fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
                 case 3:
-                    fields.CodeTable = arrCurrentData[8];
                     fields.Type = "codelookuptext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params1 = new ExpandoObject();
-                    params1.tableName = arrCurrentData[8];
-                    params1.sFieldName = arrCurrentData[4];
+                    params1.tableName = fields.CodeTable;
+                    params1.sFieldName = fields.Name;
                     params1.fieldTitle = string.Empty;
                     params1.desSearch = string.Empty;
                     params1.sFilter = string.Empty;
@@ -1025,10 +813,10 @@ namespace Search.Infrastructure.Helpers
                 case 4:
                     fields.Level = "0";
                     fields.Type = "orghlookuptext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params2 = new ExpandoObject();
                     params2.tableName = "orgh";
-                    params2.sFieldName = arrCurrentData[4];
+                    params2.sFieldName = fields.Name;
                     params2.fieldTitle = string.Empty;
                     params2.desSearch = string.Empty;
                     params2.sFilter = string.Empty;
@@ -1041,10 +829,10 @@ namespace Search.Infrastructure.Helpers
                 case 6: // State
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookuptext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params3 = new ExpandoObject();
                     params3.tableName = "STATES";
-                    params3.sFieldName = arrCurrentData[4];
+                    params3.sFieldName = fields.Name;
                     params3.fieldTitle = string.Empty;
                     params3.desSearch = string.Empty;
                     params3.sFilter = string.Empty;
@@ -1055,10 +843,9 @@ namespace Search.Infrastructure.Helpers
                     fields.Type = "date";
                     break;
                 case 9: // Glossary
-                    fields.CodeTable = arrCurrentData[8];
                     fields.Type = "tablelist";
                     List<TableValue> lstTableValues = new List<TableValue>();
-                    query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, arrCurrentData);
+                    query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, fields);
                     using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query))
                     {
                         while (objReader.Read())
@@ -1079,18 +866,17 @@ namespace Search.Infrastructure.Helpers
                     fields.Type = "textml";
                     fields.Cols = "30";
                     fields.Rows = "5";
-                    fields.SubTable = arrCurrentData[8];
+                    fields.SubTable = fields.CodeTable;
                     break;
                 case 11: // Number
                     fields.Type = "numeric";
                     break;
                 case 14:
-                    fields.CodeTable = arrCurrentData[8];
                     fields.Type = "codelookupmultitext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params5 = new ExpandoObject();
-                    params5.tableName = arrCurrentData[8];
-                    params5.sFieldName = arrCurrentData[4];
+                    params5.tableName = fields.CodeTable;
+                    params5.sFieldName = fields.Name;
                     params5.fieldTitle = string.Empty;
                     params5.desSearch = string.Empty;
                     params5.sFilter = string.Empty;
@@ -1100,10 +886,10 @@ namespace Search.Infrastructure.Helpers
                 case 15: // multistate
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookupmultitext";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params6 = new ExpandoObject();
                     params6.tableName = "STATES";
-                    params6.sFieldName = arrCurrentData[4];
+                    params6.sFieldName = fields.Name;
                     params6.fieldTitle = string.Empty;
                     params6.desSearch = string.Empty;
                     params6.sFilter = string.Empty;
@@ -1112,17 +898,17 @@ namespace Search.Infrastructure.Helpers
                     break;
                 case 16: ////multientity
                     fields.Type = "entitylist";
-                    fields.Label = arrCurrentData[3];
+                    fields.Label = fields.Text;
                     dynamic params13 = new ExpandoObject();
-                    params13.tableName = arrCurrentData[4];
-                    params13.sFieldName = arrCurrentData[5];
+                    params13.tableName = fields.Table;
+                    params13.sFieldName = fields.Name;
                     params13.fieldTitle = string.Empty;
                     params13.desSearch = string.Empty;
                     params13.sFilter = string.Empty;
                     params13.key = "codes";
                     fields.Params = params13;
-                    level = Convert.ToInt64(arrCurrentData[9]);
-                    string tableCode = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
+                    level = Convert.ToInt64(fields.ItemType);
+                    string tableCode = objCache.GetTableName(Convert.ToInt32(fields.ItemType));
                     if (level == 0)
                     {
                         fields.Level = Convert.ToString(level);
@@ -1157,12 +943,12 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, string[] arrCurrentData)
+        private string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, Field field)
         {
             string query = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT";
             if (restrictTables != "'otherpeople'")
             {
-                query += string.Format(" WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE IN ( {0} ) ", arrCurrentData[8].Replace("|", ","));
+                query += string.Format(" WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE IN ( {0} ) ", field.CodeTable.Replace("|", ","));
                 if (arrRestrictTables != null && arrRestrictTables.Length > 1)
                 {
                     query += string.Format("AND GLOSSARY.SYSTEM_TABLE_NAME IN ( {0} ) ORDER BY GLOSSARY_TEXT.TABLE_NAME", restrictTables);
@@ -1184,13 +970,12 @@ namespace Search.Infrastructure.Helpers
             return query;
         }
 
-        private StringBuilder BindDynamicSearchQueryFields(List<Field> searchfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
+        private void BindDynamicSearchQueryFields(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, dynamic objExp)
         {
             int iseq = 1;
             Dictionary<string, object> dictParams;
             StringBuilder query = new StringBuilder();
-            StringBuilder objDictBuild = new StringBuilder();
-            foreach (Field searchfield in searchfields)
+            foreach (Field searchfield in objSearchRun.SearchFields)
             {
                 searchfield.SeqNum = iseq++;
                 if (!string.IsNullOrEmpty(searchfield.FieldLink))
@@ -1221,43 +1006,41 @@ namespace Search.Infrastructure.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.CAT_ID = {0} ", "~CATID~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
-                dictParams.Add("CATID", catId.ToString());
+                dictParams.Add("CATID", objExp.catId.ToString());
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 
                 using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 while (objReader.Read())
                 {
+                    Field field = new Field();
                     string searchKey = string.Empty;
                     string resourceVal = string.Empty;
                     string catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out resourceVal);
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_ID")) + "~" +
-                            Convert.ToString(searchfield.SeqNum) + "~" +
-                            viewId.ToString() + "~" +
-                            (resourceVal ?? catName) + "~" +
-                            Convert.ToString(objReader.GetValue("FIELD_NAME")) + "~" +
-                            Convert.ToString(objReader.GetValue("FIELD_TABLE")) + "~");
+                    field.Text = catName ?? resourceVal;
+                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.SeqNum = searchfield.SeqNum;
+                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
+                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
+                    field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
+                    field.CodeTable = Convert.ToString(objReader.GetValue("CODE_TABLE"));
+                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
 
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_TYPE")) + "~");
-
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("OPT_MASK")) + "~" +
-                                        Convert.ToString(objReader.GetValue("CODE_TABLE")) + "~" +
-                                        "0" + "~");
-                    objDictBuild.Append("^");
+                    field.ItemType = "0";
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                 }
             }
-
-            return objDictBuild;
         }
 
-        private StringBuilder BindDynamicSearchDisplayFields(List<DisplayField> displayfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
+        private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, dynamic objExp)
         {
             int iseq = 1;
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams;
-            StringBuilder objDictBuild = new StringBuilder();
-            foreach (DisplayField displayfield in displayfields)
+            foreach (DisplayField displayfield in objSearchRun.DisplayFields)
             {
                 if (!string.IsNullOrEmpty(displayfield.FieldLink))
                 {
@@ -1288,79 +1071,78 @@ namespace Search.Infrastructure.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.CAT_ID = {0} ", "~CATID~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
-                dictParams.Add("CATID", catId.ToString());
+                dictParams.Add("CATID", objExp.catId.ToString());
                 dictParams.Add("FNAME", displayfield.Name.ToString());
                 dictParams.Add("FTABLE", displayfield.Table.ToString());
 
                 using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 if (objReader.Read())
                 {
+                    Field field = new Field();
                     string searchKey = string.Empty;
                     var catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
-                    string resourceVal = string.Empty;
+                    string resourceVal;
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out resourceVal);
                     catName = string.IsNullOrEmpty(displayfield.Text) ? catName : displayfield.Text;
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_ID")) + "~" +
-                            Convert.ToString(displayfield.SeqNum) + "~" +
-                            viewId.ToString() + "~" +
-                            (catName ?? resourceVal) + "~" +
-                            Convert.ToString(objReader.GetValue("FIELD_NAME")) + "~" +
-                            Convert.ToString(objReader.GetValue("FIELD_TABLE")) + "~");
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_TYPE")) + "~");
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue("OPT_MASK")) + "~" +
-                                        Convert.ToString(objReader.GetValue("CODE_TABLE")) + "~" +
-                                        "1" + "~");
-                    objDictBuild.Append("^");
+                    field.Text = catName ?? resourceVal;
+                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.SeqNum = displayfield.SeqNum;
+                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
+                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
+                    field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
+                    field.CodeTable = Convert.ToString(objReader.GetValue("CODE_TABLE"));
+                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
+                    field.ItemType = "1";
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                 }
             }
+       }
 
-            return objDictBuild;
-        }
-
-        private StringBuilder BindSearchFields(int viewId, Dictionary<string, string> strDictResourceValues)
+        private void BindSearchFields(Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
         {
             StringBuilder query;
-            StringBuilder objDictBuild;
-            query = this.GetQueryForSearchViewDef(viewId, out Dictionary<string, object> dictParams);
+            query = this.GetQueryForSearchViewDef(objExp.viewId, out Dictionary<string, object> dictParams);
+
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
-                objDictBuild = new StringBuilder();
                 while (objReader.Read())
                 {
+                    Field field = new Field();
+
                     string searchKey = string.Empty;
-                    string catName = Convert.ToString(objReader.GetValue(3));
-                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue(11)) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue(0)) + "~" +
-                            Convert.ToString(objReader.GetValue(1)) + "~" +
-                            Convert.ToString(objReader.GetValue(2)) + "~" +
-                            (resourceVal ?? catName) + "~" +
-                            Convert.ToString(objReader.GetValue(4)) + "~" +
-                            Convert.ToString(objReader.GetValue(5)) + "~");
+                    string catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
 
-                    if (Convert.ToString(objReader.GetValue(10)) == "0" || Convert.ToString(objReader.GetValue(10)) == string.Empty)
+                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
+                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.SeqNum = Convert.ToInt32(objReader.GetValue("SEQ_NUM"));
+                    field.Text = resourceVal ?? Convert.ToString(objReader.GetValue("FIELD_DESC"));
+                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
+                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
+                    if (Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE")) == "0" || Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE")) == string.Empty)
                     {
-                        objDictBuild.Append(Convert.ToString(objReader.GetValue(6)) + "~");
+                        field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
                     }
                     else
                     {
-                        objDictBuild.Append(Convert.ToString(objReader.GetValue(10)) + "~");
+                        field.FieldType = Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE"));
                     }
 
-                    objDictBuild.Append(Convert.ToString(objReader.GetValue(7)) + "~" +
-                                        Convert.ToString(objReader.GetValue(8)) + "~" +
-                                        Convert.ToString(objReader.GetValue(9)) + "~");
-                    if (Convert.ToString(objReader.GetValue(12)) != null && objReader.GetValue(12) != DBNull.Value)
+                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
+                    field.CodeTable = Convert.ToString(objReader.GetValue("CODE_TABLE"));
+                    field.ItemType = Convert.ToString(objReader.GetValue("ITEM_TYPE"));
+
+                    if (Convert.ToString(objReader.GetValue("IS_REQUIRED")) != null && objReader.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
-                        objDictBuild.Append(Convert.ToString(objReader.GetValue(12)) + "~" + "^");
+                        field.Required = Convert.ToBoolean(objReader.GetValue("IS_REQUIRED"));
                     }
-                    else
-                    {
-                        objDictBuild.Append("^");
-                    }
+
+                    lstSearchDisplayFields.Add(field);
+                    this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                 }
             }
-
-            return objDictBuild;
         }
 
         /// <summary>
