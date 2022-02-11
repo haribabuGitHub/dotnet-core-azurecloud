@@ -488,3 +488,10 @@
     height: auto !important;
   }
 }
+
+@media only screen and (-webkit-min-device-pixel-ratio: 2) {
+  .ipad-scroll {
+   height: calc(100% - 50px) !important;
+   padding-bottom: 4rem !important;
+  } 
+}

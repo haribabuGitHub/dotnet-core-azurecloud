@@ -2035,4 +2035,8 @@
     flex-basis: auto !important;
     width: auto !important;
   }
+
+  .mat-drawer-transition .mat-drawer-content {
+    overflow: hidden !important;
+  }
 }

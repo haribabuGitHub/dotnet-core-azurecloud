@@ -1459,10 +1459,6 @@ input[type="search"] {
   width: calc(100% - 12%);
 }
 
-.btn:hover {
-  color: var(--text-hover-color);
-}
-
 .toggle-button {
   box-shadow: 0 0 3px 2px var(--icon_color) !important;
 }
@@ -1478,7 +1474,7 @@ input[type="search"] {
   fill: var(--landing-heading-color);
 }
 .btn:hover {
-  color: var(--text-hover-color) !important;
+  color: var(--text-muted-color) !important;
 }
 .border-bottom {
   border-bottom: 1px solid var(--selected-icon-color)!important;
