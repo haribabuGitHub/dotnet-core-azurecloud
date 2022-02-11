@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblHeader'" ariaDescribedBy="Note" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [scrollToFirstMarked]="true">
     <div class="header">
@@ -101,8 +101,8 @@
                   </div>
                 </div>
               </div>
-              <div class="row text-muted my-4 mx-4" tabindex="0">
-                <p>{{resources | resource: 'lblNote'}}</p>
+              <div class="row text-muted my-4 mx-4">
+                <p id="Note">{{resources | resource: 'lblNote'}}</p>
               </div>
             </div>
           </div>
