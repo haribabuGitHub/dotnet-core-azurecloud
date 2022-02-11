@@ -1564,7 +1564,7 @@ tr.example-element-row:not(.example-expanded-row):hover {
 }
 
 .mat-card {
-  background: var(--modal-bg);
+  background: var(--transparent);
   border: 2px solid var(--breadcrumb-outline) !important;
 }
 
@@ -2710,7 +2710,7 @@ dxc-baselookup {
 }
 
 .btn:hover {
-  color: var(--text-hover-color) !important;
+  color: var(--text-muted-color) !important;
 }
 
 .expandedDetail-row-backgound {
@@ -2723,10 +2723,6 @@ dxc-baselookup {
   display: inline-block
 }
 
-.btn:hover {
-  color: var(--text-hover-color) !important;
-}
-
 .expandedDetail-row-backgound {
   background-color: var(--modal-bg) !important;
   padding: 0rem 0.3rem 0rem 0rem !important;
@@ -2735,5 +2731,3 @@ dxc-baselookup {
 .border-bottom {
   border-bottom: 1px solid var(--selected-icon-color) !important;
 }
-
-

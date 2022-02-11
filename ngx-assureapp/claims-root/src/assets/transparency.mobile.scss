@@ -191,6 +191,10 @@
     .xs-height {
       background: var(--modal-bg) !important;
     }
+    .menu-section {
+      height: calc(100% - 100px) !important;
+      padding-bottom: 4rem !important;
+  }
   }
 
 }
