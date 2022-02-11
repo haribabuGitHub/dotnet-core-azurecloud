@@ -1,6 +1,6 @@
 FROM node:12.18.4-alpine3.10
 
-RUN apk add --update git bash curl nodejs npm openjdk11 \
+RUN apk add --update git bash curl nodejs npm openjdk11 gnupg \
     && npm install -g sonarqube-scanner \
     && export sonarCliVer=$(sonar-scanner -v | awk '/Downloading from/ {print $4}' | awk -F'[/:]+' '{print $5}' | awk -F'-' '{print $4}') \
     && echo "Using sonar-scanner-cli version: $sonarCliVer" \
