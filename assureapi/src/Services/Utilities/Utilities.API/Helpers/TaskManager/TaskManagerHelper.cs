@@ -17,6 +17,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Xml.Linq;
     using System.Xml.Serialization;
     using System.Xml.Xsl;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -38,7 +39,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// page Identifier.
         /// </summary>
-        private const string PageIdentifier = "650";
+        private const int PageIdentifier = 650;
 
         /// <summary>
         /// Gets the codes list.
@@ -183,11 +184,11 @@ namespace Utilities.API.Helpers.TaskManager
             string[] graphLabel = { "Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7" };
             string[] graphDescription =
             {
-                this.GetMLText("lblScheduledJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblCompletedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblErrorJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblAbortedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
-                this.GetMLText("lblArchivedJobInfo", PageIdentifier, userLogin.ClientId, configuration),
+                this.GetMLText("lblScheduledJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblCompletedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblErrorJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblAbortedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblArchivedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
             };
 
             DateTime startDateTime = DateTime.Today;
@@ -196,7 +197,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "scheduledtorun",
-                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, userLogin.ClientId, configuration),
+                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, connectionStrings, configuration, userLogin),
                 Count = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration).Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
             });
 
@@ -242,7 +243,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "archivejobs",
-                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin.ClientId, configuration),
+                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, connectionStrings, configuration, userLogin),
                 Count = this.GetJobsCount(0, connectionStrings.TaskManagerDataSource, configuration, userLogin),
                 GraphData = lstArchivedJobData,
                 Description = graphDescription[4],
@@ -1277,11 +1278,19 @@ namespace Utilities.API.Helpers.TaskManager
             return sql;
         }
 
-        private string GetMLText(string key, string pageId, int clientId, IConfiguration localConfig)
+        private string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
+            string data;
             try
             {
-                return CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString(key, 0, pageId, clientId), localConfig);
+                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
+                {
+                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+                }
+
+                return data;
             }
             catch (RMAppException p_objRMExp)
             {
