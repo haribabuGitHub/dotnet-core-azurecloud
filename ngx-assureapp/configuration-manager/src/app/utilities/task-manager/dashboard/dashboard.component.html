@@ -7,7 +7,7 @@
           attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" role="contentinfo"
           [ngClass]="{'mat-card-center':itemIndex==0}">
           <mat-card-header>
-            <mat-card-title class="dashboard-card-title text-center m-1 p-1">
+            <mat-card-title class="dashboard-card-title truncate text-center m-1 p-1">
               <b class="truncate-title">{{job.title}}</b>
               <a href="javascript:void(0);" [attr.aria-Label]="resources | resource: 'pressEnterKey'" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
                 tabindex="0" role="button" (click)="toggleInfo(job)">
@@ -24,13 +24,13 @@
             <mat-divider class="dashboard-card-divider">
             </mat-divider>
             <div class="dashboard-left-panel pl-1" *ngIf="job.name =='scheduledtorun'">
-              <div class="rounded-circle dashboard-count-schedule-box ml-5 mr-5">
+              <div class="dashboard-count-schedule-box ml-5 mr-5">
                 <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)"
                   [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
               </div>
             </div>
             <div class=" float-left dashboard-left-panel pl-1" *ngIf="job.name !='scheduledtorun'">
-              <div class="rounded-circle dashboard-count-box">
+              <div class="dashboard-count-box">
                 <b tabindex="0" attr.aria-label="{{job.title +' - ' +  job.count" (click)="navigateToJobs(job)"
                   [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
               </div>

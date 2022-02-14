@@ -96,45 +96,57 @@
     overflow: auto !important;
   }
 }
+
 @-moz-document url-prefix() {
-  .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {  
-  overflow: auto !important;
-}
+  .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {
+    overflow: auto !important;
+  }
 }
 
 @media only screen and (-webkit-min-device-pixel-ratio: 2) {
   @-moz-document url-prefix() {
-    .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {    
-    overflow: auto !important;
+    .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {
+      overflow: auto !important;
+    }
+
+    .container-fluid .scheduler-main-container .scheduler-content .left-content {
+      margin-right: 0.5rem;
+      width: calc(100% - 0.5rem);
+    }
+
+    .container-fluid .scheduler-main-container .scheduler-content .right-content {
+      width: 100%;
+      margin-top: 1rem;
+    }
   }
-  .container-fluid .scheduler-main-container .scheduler-content .left-content {
-    margin-right: 0.5rem;
-    width: calc(100% - 0.5rem);
-  }
-  .container-fluid .scheduler-main-container .scheduler-content .right-content {
-    width: 100%;
-    margin-top: 1rem;
+
+  .container-fluid .scheduler-main-container .scheduler-content {
+    position: relative;
   }
 }
-}
+
 @media only screen and (min-width: 768px) and (max-width: 1024px) {
   @-moz-document url-prefix() {
-    .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {    
-    overflow: auto !important;
+    .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {
+      overflow: auto !important;
+    }
+
+    .container-fluid .scheduler-main-container .scheduler-content .left-content {
+      margin-right: 0.5rem !important;
+      width: calc(100% - 0.5rem) !important;
+    }
+
+    .container-fluid .scheduler-main-container .scheduler-content .right-content {
+      width: 100% !important;
+      margin-top: 1rem !important;
+    }
+
+    .card-body-left-content {
+      display: contents;
+    }
+
+    .card-body-right-content {
+      display: contents;
+    }
   }
-  .container-fluid .scheduler-main-container .scheduler-content .left-content {
-    margin-right: 0.5rem !important;
-    width: calc(100% - 0.5rem) !important;
-  }
-  .container-fluid .scheduler-main-container .scheduler-content .right-content {
-    width: 100% !important;
-    margin-top: 1rem !important;
-  }
-  .card-body-left-content {
-    width: 100% !important;
-  }
-  .card-body-right-content {
-    width: 100% Im !important;
-  }
-}
 }
