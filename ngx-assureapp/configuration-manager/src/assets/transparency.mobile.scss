@@ -134,15 +134,25 @@
       backdrop-filter: blur(4px);
     }
   }
-
   @media only screen and (-webkit-min-device-pixel-ratio: 2) {
-    .card {
-      background: var(--menupanel-center-background_color) !important;
+    .ipad-scroll {
+      height: calc(100% - 50px) !important;
+      padding-bottom: 4rem !important;
+    }
+
+    .card-body-left-content .card {
+      background: var(--select-panel-bg) !important;
       backdrop-filter: blur(4px);
     }
+
     .container-fluid .scheduler-main-container .scheduler-content {
       position: relative !important;
-      }
-  }
+    }
 
+    @-moz-document url-prefix() {
+      .transparency .card-body-left-content .card {
+        background: var(--select-panel-bg) !important;
+      }
+    }
+  }
 }
