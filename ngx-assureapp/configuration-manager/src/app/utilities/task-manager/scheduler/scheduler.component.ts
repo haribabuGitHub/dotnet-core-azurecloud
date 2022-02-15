@@ -60,7 +60,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
   cronDescription = '';
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
   gridwidth = '';
-
+  cronType ='expression';
   public cronOptions: CronOptions = null;
 
   constructor(private helper: TaskManagerHelperService,
@@ -150,6 +150,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.hideToolbarButton("ADD", true);
         this.editRecordId = -1;
         this.cronDescription = "";
+        this.cronType ='expression';
         break;
       default:
       // code block
@@ -252,6 +253,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.taskProvider.taskName = selectedRecord[0].label.split(' ').join('');
         this.helper.options = response._options;
         this.childView = response.view?.form;
+        this.cronType ='expression';
         if (taskManager?.optionSetId > 0) {
           this.helper.getJobOptionSet(taskManager?.optionSetId, selectedRecord[0].label.split(' ').join('')).pipe(take(1)).subscribe((optionSetResponse) => {
             this.childViewModel = optionSetResponse;

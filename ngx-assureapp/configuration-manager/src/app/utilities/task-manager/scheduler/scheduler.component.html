@@ -111,7 +111,7 @@
                   </dxc-sub-heading>
                 </div>
               </div>
-              <dxc-cron-editor (cronChange)="onCronChange($event)" formControlName="cronExpression"
+              <dxc-cron-editor (cronChange)="onCronChange($event)" [(cronType)]="cronType" formControlName="cronExpression"
                 [resource]="resources" [formGroup]="parentFormGroup" [options]="cronOptions">
               </dxc-cron-editor>
             </div>
