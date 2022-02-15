@@ -111,15 +111,7 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
           this.setGridToolbarTransaction();
               }
           });
-      }
-      this.iaiabcfundsmappingForm.get('iaiabcBenefitType').setValue(response.benefitsType);
-	    this.iaiabcfundsmappingForm.get('iaiabcTransactionType').setValue(response.transactionType);
-      this.iaiabcbenifitsRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcBenefitType];
-	    this.transactionRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcTransactionType];  
-      this.iaiabcptdmappingForm.get('iaiabcptdType').setValue(response.ptdType);
-	    this.iaiabcptdmappingForm.get('iaiabcPaidToDatTransactionType').setValue(response.ptdTransactionType);
-      this.PtdTypeRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcptdType];
-	    this.PtdTypeTransRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];    
+       }
   });      
   }
   ngOnDestroy(): void {
@@ -245,41 +237,40 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
       this.iaiabcptdmappingForm.get('iaiabcptdType').setValue(response.ptdType);
 	    this.iaiabcptdmappingForm.get('iaiabcPaidToDatTransactionType').setValue(response.ptdTransactionType);
       this.PtdTypeRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcptdType];
-	    this.PtdTypeTransRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];         
-    });
-
-    let iaiabcbenifitsRequest = editableColumns.filter(({ name }) => name === this.iaiabcbenifitsRequest.name);
-    if (iaiabcbenifitsRequest.count() > 0) {
-      iaiabcbenifitsRequest.get(0).visible = true;
-      iaiabcbenifitsRequest.get(0).options = [...this.iaiabcfundsmappingForm.value.iaiabcBenefitType];
-      if (iaiabcbenifitsRequest.get(0).options.length > 0 && form) {
-        form.get(this.iaiabcbenifitsRequest.name).setValue(iaiabcbenifitsRequest.get(0).options[0].value);
+	    this.PtdTypeTransRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];   
+      let iaiabcbenifitsRequest = editableColumns.filter(({ name }) => name === this.iaiabcbenifitsRequest.name);
+      if (iaiabcbenifitsRequest.count() > 0) {
+        iaiabcbenifitsRequest.get(0).visible = true;
+        iaiabcbenifitsRequest.get(0).options = [...this.iaiabcfundsmappingForm.value.iaiabcBenefitType];
+        if (iaiabcbenifitsRequest.get(0).options.length > 0 && form) {
+          form.get(this.iaiabcbenifitsRequest.name).setValue(iaiabcbenifitsRequest.get(0).options[0].value);
+        }
       }
-    }
-    let transactionRequest = editableColumns.filter(({ name }) => name === this.transactionRequest.name);
-    if (transactionRequest.count() > 0) {
-      transactionRequest.get(0).visible = true;
-      transactionRequest.get(0).options = [...this.iaiabcfundsmappingForm.value.iaiabcTransactionType];
-      if (transactionRequest.get(0).options.length > 0 && form) {
-        form.get(this.transactionRequest.name).setValue(transactionRequest.get(0).options[0].value);
+      let transactionRequest = editableColumns.filter(({ name }) => name === this.transactionRequest.name);
+      if (transactionRequest.count() > 0) {
+        transactionRequest.get(0).visible = true;
+        transactionRequest.get(0).options = [...this.iaiabcfundsmappingForm.value.iaiabcTransactionType];
+        if (transactionRequest.get(0).options.length > 0 && form) {
+          form.get(this.transactionRequest.name).setValue(transactionRequest.get(0).options[0].value);
+        }
+      }     
+      let PtdTypeRequest = editableColumns.filter(({ name }) => name === this.PtdTypeRequest.name);
+      if (PtdTypeRequest.count() > 0) {
+        PtdTypeRequest.get(0).visible = true;
+        PtdTypeRequest.get(0).options = [...this.iaiabcptdmappingForm.value.iaiabcptdType];
+        if (PtdTypeRequest.get(0).options.length > 0 && form) {
+          form.get(this.PtdTypeRequest.name).setValue(PtdTypeRequest.get(0).options[0].value);
+        }
       }
-    }     
-    let PtdTypeRequest = editableColumns.filter(({ name }) => name === this.PtdTypeRequest.name);
-    if (PtdTypeRequest.count() > 0) {
-      PtdTypeRequest.get(0).visible = true;
-      PtdTypeRequest.get(0).options = [...this.iaiabcptdmappingForm.value.iaiabcptdType];
-      if (PtdTypeRequest.get(0).options.length > 0 && form) {
-        form.get(this.PtdTypeRequest.name).setValue(PtdTypeRequest.get(0).options[0].value);
-      }
-    }
-    let PtdTypeTransRequest = editableColumns.filter(({ name }) => name === this.PtdTypeTransRequest.name);
-    if (PtdTypeTransRequest.count() > 0) {
-      PtdTypeTransRequest.get(0).visible = true;
-      PtdTypeTransRequest.get(0).options = [...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];
-      if (PtdTypeTransRequest.get(0).options.length > 0 && form) {
-        form.get(this.PtdTypeTransRequest.name).setValue(PtdTypeTransRequest.get(0).options[0].value);
-      }
-    }  
+      let PtdTypeTransRequest = editableColumns.filter(({ name }) => name === this.PtdTypeTransRequest.name);
+      if (PtdTypeTransRequest.count() > 0) {
+        PtdTypeTransRequest.get(0).visible = true;
+        PtdTypeTransRequest.get(0).options = [...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];
+        if (PtdTypeTransRequest.get(0).options.length > 0 && form) {
+          form.get(this.PtdTypeTransRequest.name).setValue(PtdTypeTransRequest.get(0).options[0].value);
+        }
+      }      
+    });   
   }
 
   private setGridToolbarBenefits() {
