@@ -31,4 +31,11 @@ export class IaIabcFundsService {
     };
     return this._reqResource.utilityResource(_request);
   }  
+  GetPermissions(): Observable<any> {
+    const _request: IRequest = {
+        url: 'iaiabcfunds/permissions',
+        methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }  
 }
