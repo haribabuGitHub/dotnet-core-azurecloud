@@ -100,10 +100,10 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.dataSubscription = this.helper.GetIAIABC().pipe(take(1)).subscribe((response: any) => {
+    this.dataSubscription = this.helper.GetPermissions().pipe(take(1)).subscribe((response: any) => {
       this.allowUpdate = false;
-    if (response._options && response._options.links) {
-          response._options.links.forEach(element => {
+    if (response && response.links) {
+          response.links.forEach(element => {
               if (element && element.rel && element.rel.toLowerCase() === 'save'
                   && element.method == 'POST') {
                   this.allowUpdate = true;

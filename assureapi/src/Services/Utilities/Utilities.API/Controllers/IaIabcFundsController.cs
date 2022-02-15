@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
+    using Utilities.Application.Models;
     using Utilities.Application.Models.IAIABCFunds;
     using Utilities.Infrastructure.Interfaces;
 
@@ -46,8 +47,20 @@ namespace Utilities.API.Controllers
         public IActionResult GetIAIABCFunds()
         {
             IaIabcFundsMapping objiaiabcfundsMapping = IaIabcFundsHelper.Get(this.UserLogin, this.Configuration, this.ConnectionStrings, this.iIAIABCFunds);
-            objiaiabcfundsMapping.Options = this.CreateAccessLinks("iaiabcfunds");
             return this.Ok(objiaiabcfundsMapping);
+        }
+
+        /// <summary>
+        /// Gets the iaiabc funds permission links.
+        /// </summary>
+        /// <returns>Permission links.</returns>
+        [Route("permissions", Name = "iaiabcfunds_permissions")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetIAIABCFundsPermissions()
+        {
+            Options options = this.CreateAccessLinks("iaiabcfunds");
+            return this.Ok(options);
         }
 
         /// <summary>
