@@ -7,8 +7,9 @@
     {
         height: 100%;
     }
-    .card-content-align
-{
-    overflow: hidden;
-}
+    .card-body-right-content
+    {
+        height: max-content;
+        overflow: hidden;
+    }    
 }
