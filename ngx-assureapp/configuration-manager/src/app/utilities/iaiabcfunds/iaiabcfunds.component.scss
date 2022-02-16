@@ -1,0 +1,14 @@
+.mat-scroll
+{
+    height: calc(100% - 55px);
+}
+@media (max-width:575px){
+    .mat-scroll
+    {
+        height: 100%;
+    }
+    .card-content-align
+{
+    overflow: hidden;
+}
+}
