@@ -26,11 +26,11 @@
           <mat-icon class="mr-1 mt-1"> receipt_long</mat-icon>
           {{resources | resource: 'lblJobs'}}
           <a target="_self" (click)="changedisplay()">
-            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+            <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-block d-lg-none d-xl-none">keyboard_arrow_down</mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content h-100">
-          <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section jobList"
+          <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section jobList"
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card claims-content-section card-body-padding">
@@ -38,7 +38,7 @@
                 (selectEvent)="selectedSection($event)"></dxc-list>
             </div>
           </div>
-          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
+          <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 mb-4 card-body-right-content">
             <div class="card sys-content-section card-content-align h-100">
               <div class="card-body p-0">
                 <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [sectionName]="selectedSectionName" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>

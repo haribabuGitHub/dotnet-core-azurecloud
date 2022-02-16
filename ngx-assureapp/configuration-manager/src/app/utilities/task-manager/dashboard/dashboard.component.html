@@ -1,5 +1,5 @@
 <div class="card-body card-body-display card-body-main-content">
-  <div class="card col-md-8 col-sm-12 col-xs-12 card-body-left-content sys-content-section">
+  <div class="card col-md-12 col-lg-8 col-xl-8 col-sm-12 col-xs-12 card-body-left-content sys-content-section">
     <div class="row m-0 p-0 overflow-overlay">
       <div *ngFor="let job of sectionInfo; index as itemIndex"
         [ngClass]="{'w-100 d-flex schedule-box':itemIndex==0, 'col-md-6':itemIndex!=0 && job.isVisibleInDashboard}">
@@ -47,7 +47,7 @@
       </div>
     </div>
   </div>
-  <div class="col-md-4 col-sm-12 col-xs-12 card-body-right-content">
+  <div class="col-md-12 col-lg-4 col-xl-4 col-sm-12 col-xs-12 card-body-right-content">
     <div class="card sys-content-section card-content-align">
       <div class="card-body p-0">
         <dxc-sub-heading heading="{{selectedJobLabel}} {{resources | resource: 'lblJobsIn'}} {{selectedFilter.label}}"
