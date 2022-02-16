@@ -997,16 +997,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "di");
-                objArgElement.InnerText = "-j jobid";
+                objArgElement.SetAttribute("key", "jobid");
+                objArgElement.InnerText = "jobid";
                 objTmpElement.AppendChild(objArgElement);
 
                 objArgElement = xmlDoc.CreateElement("arg");
-                objArgElement.InnerText = "-o " + xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
+                objArgElement.SetAttribute("key", "optionsetid");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
                 objTmpElement.AppendChild(objArgElement);
 
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "clientid");
-                objArgElement.InnerText = "-c " + Convert.ToString(this.clientId);
+                objArgElement.SetAttribute("key", "clientid");
+                objArgElement.InnerText = Convert.ToString(this.clientId);
                 objTmpElement.AppendChild(objArgElement);
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)

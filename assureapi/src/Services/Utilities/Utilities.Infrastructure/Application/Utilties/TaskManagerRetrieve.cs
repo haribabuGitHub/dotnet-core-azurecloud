@@ -1109,7 +1109,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             List<string> messages = new List<string>();
             StringBuilder sqlQuery = new StringBuilder();
-            sqlQuery.Append(string.Format("SELECT MESSAGE, TIMESTAMP FROM SCHEDULER_JOB_LOGS WHERE JOB_ID ={0} ", "~JOB_ID~"));
+            sqlQuery.Append(string.Format("SELECT \"MESSAGE\", \"TIMESTAMP\" FROM SCHEDULER_JOB_LOGS WHERE JOB_ID ={0} ", "~JOB_ID~"));
             using (DbReader objReader = DbFactory.ExecuteReader(this.ConnectionString, sqlQuery.ToString(), dictParams))
             {
                 while (objReader.Read())
