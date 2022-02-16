@@ -8,11 +8,11 @@
     overflow: overlay;
   }
 
-  .card-body-right-content{
+  .card-body-right-content {
     padding: 0px !important;
   }
 
-  .card-body-right-content .card{
+  .card-body-right-content .card {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     margin: 5px !important;
     height: calc(100% - 10px) !important;
@@ -28,7 +28,8 @@
     box-shadow: none !important;
     outline: 1px solid var(--tab-underline-color) !important;
   }
-  .gridHeaderClr {    
+
+  .gridHeaderClr {
     backdrop-filter: blur(5px);
     background-color: var(--grid-head-bg) !important;
     background: none;
@@ -58,7 +59,7 @@
     backdrop-filter: blur(16px);
   }
 
-   .dialog .container .dialogContainer {
+  .dialog .container .dialogContainer {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(20px) drop-shadow(2px 17px 18px var(--dialog-overlayColor));
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
@@ -66,6 +67,7 @@
     overflow: overlay !important;
     scroll-behavior: smooth;
   }
+
   .period-selector button {
     color: var(--text-muted-color) !important;
   }

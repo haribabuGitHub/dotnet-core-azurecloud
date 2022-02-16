@@ -27,23 +27,23 @@
 }
 
 .dashboard-count-box b {
-  font-size: 2rem !important;
+  font-size: 1.3rem !important;
   display: block;
   padding: 0rem;
 }
 
 .schedule-box .dashboard-left-panel {
-  position: relative;  
+  position: relative;
   top: 0%;
   left: 14%;
 
   .dashboard-count-schedule-box {
     position: absolute;
-    width: 50px;
-    height: 40px;
-    top: 22%;
-    left: 0%;
-    font-size: 2rem;
+    width: 100px;
+    height: 35px;
+    top: -0.7rem;
+    left: -1.2rem;
+    font-size: 1.5rem;
   }
 
   .mat-card-header-text {
@@ -54,7 +54,7 @@
 
 .schedule-box .mat-card-center {
   width: 220px;
-  height: 96px;
+  height: 84px;
   justify-content: center;
   align-items: center;
   flex-flow: column;
@@ -68,5 +68,6 @@
   padding: 0rem 1rem 0rem 2rem !important;
 }
 .mat-card {
-padding: 0rem 0rem 0rem 0rem !important;
+  padding: 0rem 0rem 0rem 0rem !important;
+  margin-bottom: 1rem;
 }
