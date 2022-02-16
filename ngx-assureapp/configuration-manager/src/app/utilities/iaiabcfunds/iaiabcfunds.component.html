@@ -20,9 +20,9 @@
                   <div class="col-md-12">
                     <dxc-crud-table #crudgridcomponent formControlName="iaiabcBenifits" [columns]="columns"
                       dataNodeName="iaiabcBenifits" [gridToolbar]="gridToolbarListBenefits"
-                      [editableColumns]="upsertFields1" [sourceRequest]="iaiabcFundsReq"
+                      [editableColumns]="upsertFieldsBenefitsType" [data]="dataIaiabcFunds"
                       [parentForm]="iaiabcfundsmappingForm" uniqueIdentifier="benefitsRowId" [resource]="message"
-                      (formControlUpdater)="formControlUpdater($event)">
+                      (formControlUpdater)="formControlUpdaterBenefitsType($event)">
                     </dxc-crud-table>
                   </div>
                 </div>
@@ -44,9 +44,9 @@
                   <div class="col-md-12">
                     <dxc-crud-table #crudgridcomponent formControlName="iaiabcptd" [columns]="crudcolumns"
                       dataNodeName="iaiabcptd" [gridToolbar]="gridToolbarListTransaction"
-                      [editableColumns]="upsertFields2" [sourceRequest]="iaiabcFundstransReq"
+                      [editableColumns]="upsertFieldsPtdType" [data]="dataPaidToDate"
                       [parentForm]="iaiabcptdmappingForm" uniqueIdentifier="paidToDatRowId" [resource]="message"
-                      (formControlUpdater)="formControlUpdater($event)">
+                      (formControlUpdater)="formControlUpdaterPtdType($event)">
                     </dxc-crud-table>
                   </div>
                 </div>
