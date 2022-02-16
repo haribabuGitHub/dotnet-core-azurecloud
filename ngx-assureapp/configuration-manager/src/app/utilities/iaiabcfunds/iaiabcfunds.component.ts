@@ -62,7 +62,8 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
   crudcolumns: Array<string>;
   gridToolbarListBenefits: List<Button>;
   gridToolbarListTransaction: List<Button>;
-
+  dataIaiabcFunds: any[] = [];
+  dataPaidToDate: any[] = [];
 
   constructor(private helper: IaIabcFundsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
       this.iaiabcFundsReq.url = this.helper.getUtilityPath("iaiabcfunds");
@@ -113,6 +114,34 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
           });
        }
   });      
+
+  this.getDropdownOptionsSubscription = this.helper.GetIAIABC().pipe(take(1)).subscribe((response: any) => {
+    this.iaiabcfundsmappingForm.get('iaiabcBenefitType').setValue(response.benefitsType);
+    this.iaiabcfundsmappingForm.get('iaiabcTransactionType').setValue(response.transactionType);
+    this.iaiabcbenifitsRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcBenefitType];
+    this.transactionRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcTransactionType];
+    
+    this.iaiabcptdmappingForm.get('iaiabcptdType').setValue(response.ptdType);
+    this.iaiabcptdmappingForm.get('iaiabcPaidToDatTransactionType').setValue(response.ptdTransactionType);
+    this.PtdTypeRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcptdType];
+    this.PtdTypeTransRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];
+
+    if (response._embedded.iaiabcBenifits == null) {
+      this.dataIaiabcFunds = [];
+    }
+    else {
+      this.dataIaiabcFunds = response._embedded.iaiabcBenifits;
+    }
+    if (response._embedded.iaiabcptd == null) {
+      this.dataPaidToDate = [];
+    }
+    else {
+      this.dataPaidToDate = response._embedded.iaiabcptd;
+    }
+    this.iaiabcfundsmappingForm.get('iaiabcBenifits').setValue(this.dataIaiabcFunds);
+    this.iaiabcptdmappingForm.get('iaiabcptd').setValue(this.dataPaidToDate);
+  });
+
   }
   ngOnDestroy(): void {
     this.resourceSubscription?.unsubscribe();
@@ -229,15 +258,7 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
   }
 
   initializeDropdown(editableColumns: any, form: any) {
-    this.getDropdownOptionsSubscription = this.helper.GetIAIABC().pipe(take(1)).subscribe((response: any) => {
-      this.iaiabcfundsmappingForm.get('iaiabcBenefitType').setValue(response.benefitsType);
-	    this.iaiabcfundsmappingForm.get('iaiabcTransactionType').setValue(response.transactionType);
-      this.iaiabcbenifitsRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcBenefitType];
-	    this.transactionRequest.options=[...this.iaiabcfundsmappingForm.value.iaiabcTransactionType];
-      this.iaiabcptdmappingForm.get('iaiabcptdType').setValue(response.ptdType);
-	    this.iaiabcptdmappingForm.get('iaiabcPaidToDatTransactionType').setValue(response.ptdTransactionType);
-      this.PtdTypeRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcptdType];
-	    this.PtdTypeTransRequest.options=[...this.iaiabcptdmappingForm.value.iaiabcPaidToDatTransactionType];   
+    
       let iaiabcbenifitsRequest = editableColumns.filter(({ name }) => name === this.iaiabcbenifitsRequest.name);
       if (iaiabcbenifitsRequest.count() > 0) {
         iaiabcbenifitsRequest.get(0).visible = true;
@@ -270,7 +291,6 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
           form.get(this.PtdTypeTransRequest.name).setValue(PtdTypeTransRequest.get(0).options[0].value);
         }
       }      
-    });   
   }
 
   private setGridToolbarBenefits() {
