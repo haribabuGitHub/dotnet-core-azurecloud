@@ -6,7 +6,6 @@ namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Data;
     using System.Dynamic;
     using System.Globalization;
     using System.Text;
@@ -1055,7 +1054,6 @@ namespace Search.Infrastructure.Helpers
                 if (objReader.Read())
                 {
                     Field field = new Field();
-                    string searchKey = string.Empty;
                     var catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
                     catName = string.IsNullOrEmpty(displayfield.Text) ? catName : displayfield.Text;
                     field.Text = catName;
