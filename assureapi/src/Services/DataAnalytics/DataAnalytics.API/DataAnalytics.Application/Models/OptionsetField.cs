@@ -9,6 +9,12 @@ namespace DataAnalytics.Application.Models
         /// Gets or sets the Field Link
         /// </summary>
         public string FieldLink { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FieldDescription
+        /// </summary>
+        public string FieldDescription { get; set; }
+
         /// <summary>
         /// Gets or sets the Key
         /// </summary>
