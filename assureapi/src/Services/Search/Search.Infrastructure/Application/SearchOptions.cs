@@ -620,7 +620,7 @@ namespace Search.Infrastructure.Helpers
                     Text = objRdr.GetString("FIELD_DESC").ToString(),
                     CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
                     Operation = "=",
-                    FieldLink = RMCryptography.EncryptString(formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString()),
+                    FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdr.GetString("FIELD_TABLE").ToString().ToUpper() + "|" + objRdr.GetString("FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                 };
@@ -655,7 +655,7 @@ namespace Search.Infrastructure.Helpers
                             Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
                             CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
                             Operation = "=",
-                            FieldLink = RMCryptography.EncryptString(formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME")),
+                            FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString().ToUpper() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToUpper()),
                             FieldDescription = p_Description,
                             CodeValues = new List<CodeValue>(),
                         };
@@ -719,7 +719,7 @@ namespace Search.Infrastructure.Helpers
                     Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
                     CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
                     Operation = "=",
-                    FieldLink = RMCryptography.EncryptString(formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString()),
+                    FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString().ToUpper() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                 };
