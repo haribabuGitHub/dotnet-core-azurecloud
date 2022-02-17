@@ -356,9 +356,12 @@ namespace Search.Infrastructure.Helpers
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
                         }
 
-                        objSearchResults.DoClaimSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun, dTempTables);  ////Mits 18356
+                        ClaimSearchResults objClaimSearchResults = new ClaimSearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection);
+
+                        objClaimSearchResults.DoClaimSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun, dTempTables);  ////Mits 18356
                         break;
                     case ConstGlobals.ENTITYSEARCH: ////Entity search
+                        EntitySearchResults objEntitySearchResults = new EntitySearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection);
 
                         if (objSearchRun.TableRestrict != null)
                         {
@@ -367,15 +370,15 @@ namespace Search.Infrastructure.Helpers
 
                         if (objSearchRun.PiParentComp != null)
                         {
-                            objSearchResults.PiParentComp = objSearchRun.PiParentComp;
+                            objEntitySearchResults.PiParentComp = objSearchRun.PiParentComp;
                         }
 
                         if (objSearchResults.TableName == "INSURERS" || objSearchResults.TableName == "BROKER")
                         {
-                            objSearchResults.SelOrgLevels = this.GetOHUmbrella(objSearchRun, objSearchRun.TableRestrict.Trim());
+                            objEntitySearchResults.SelOrgLevels = this.GetOHUmbrella(objSearchRun, objSearchRun.TableRestrict.Trim());
                         }
 
-                        objSearchResults.DoEntitySearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
+                        objEntitySearchResults.DoEntitySearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
                         break;
                     case ConstGlobals.PAYMENTSEARCH: ////Funds search
                         this.SetPrintSearch(objSearchResults, isWFSearch);
