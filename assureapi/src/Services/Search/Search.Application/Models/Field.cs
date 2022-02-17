@@ -22,6 +22,42 @@ namespace Search.Application.Models
         public string FieldId { get; set; }
 
         /// <summary>
+        /// Gets or sets the Pattern.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string Pattern { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Is Pattern.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string IsPattern { get; set; }
+
+        /// <summary>
+        /// Gets or sets the File ID.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string FileID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Item Type.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        [JsonIgnore]
+        public string ItemType { get; set; }
+
+        /// <summary>
         /// Gets or sets the Field Id.
         /// </summary>
         /// <value>
