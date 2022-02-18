@@ -97,11 +97,11 @@
         <section class="collapsible-section menu-section p-1 my-1" id="style-7">
           <div class="c-xs-12 c-s-4 all-services-column row px-3">
             <div
-              [ngClass]="!(sizeIndicate <= 2 && utlink.isHideSM) ? 'col-xl-3 col-lg-6 mb-4' : 'col-xl-3 col-lg-6 mb-4 d-none d-sm-block d-md-block'"
+              class = "col-xl-3 col-lg-6 mb-4"
               *ngFor="let utlink of utMenuResources; last as islast">
               <article class="rma-service-group-container card">
                 <div class="rma-service-group">
-                  <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                  <h3 class="rma-service-group-heading" *ngIf="!utlink.isHideSM">
                     <span style="vertical-align: middle;">
                       <mat-icon>{{utlink.iconName}}</mat-icon>
                     </span>
@@ -111,10 +111,8 @@
                   </h3>
                   <div class="h-100 p-2" [markjsHighlight]="txtSearch" [scrollToFirstMarked]="true">
                   <ul class="rma-service-list" role="list" [attr.aria-label]="utlink.title" tabindex="0">
-                    <ng-container
-                      *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
-                      <li class="rma-service-list-item" id="all-services-itemec2"
-                        *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                    <ng-container *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
+                      <li class="rma-service-list-item {{subLink.cssClass}}" id="all-services-itemec2">
                         <a href="javascript:void(0);" target="_self" class="menuitem" [attr.aria-label]="subLink?.title"
                           (click)="open(subLink?.title,subLink?.systemName, subLink?.href)" title="{{subLink?.title}}">
                           <span class="service-name">{{subLink?.title}}</span>
