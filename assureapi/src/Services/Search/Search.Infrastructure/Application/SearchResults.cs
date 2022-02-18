@@ -349,28 +349,12 @@ namespace Search.Infrastructure.Helpers
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
-            if (rowStart == 0)
-            {
-                rowStart = 1;
-            }
+            rowStart = rowStart == 0 ? 1 : rowStart;
 
             long rowEnd = (rowStart - 1) + pageSize;
             string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
             orderBy = this.UpdateOrderBy(orderBy, objSearchRun.CatId);
-            if ((!string.IsNullOrEmpty(hipaaColumn)) && fieldNames.ToUpper().Contains(hipaaColumn))
-            {
-                if (orderBy.Length > 0)
-                {
-                    if (!orderBy.ToUpper().Contains(hipaaColumn.ToUpper()))
-                    {
-                        orderBy = orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
-                    }
-                }
-                else
-                {
-                    orderBy = hipaaColumn.ToUpper() + " ASC ";
-                }
-            }
+            orderBy = this.UpdateOrderByPrimaryColumn(orderBy, hipaaColumn);
 
             fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
             string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, this.PrintSearch);
@@ -394,14 +378,10 @@ namespace Search.Infrastructure.Helpers
 
             if (rowStart >= 1)
             {
-                string sqlCount;
+                string sqlCount = "SELECT COUNT(1) FROM " + this.FromClause;
                 if (!string.IsNullOrEmpty(this.WhereClause))
                 {
-                     sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
-                }
-                else
-                {
-                    sqlCount = "SELECT COUNT(1) FROM " + this.FromClause;
+                    sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
                 }
 
                 this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
@@ -641,7 +621,7 @@ namespace Search.Infrastructure.Helpers
                 }
             }
         }
-        
+
         private string UpdateOrderBy(string orderby, int catId)
         {
             if (catId == ConstGlobals.CLAIMSEARCH)
@@ -655,7 +635,22 @@ namespace Search.Infrastructure.Helpers
                 orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
                 orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
             }
+
             return orderby;
+        }
+
+        private string UpdateOrderByPrimaryColumn(string orderBy, string hipaaColumn)
+        {
+            if (orderBy.Length > 0)
+            {
+                orderBy = orderBy.ToUpper().Contains(hipaaColumn.ToUpper()) ? orderBy : orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
+            }
+            else
+            {
+                orderBy = hipaaColumn.ToUpper() + " ASC ";
+            }
+
+            return orderBy;
         }
     }
 }
