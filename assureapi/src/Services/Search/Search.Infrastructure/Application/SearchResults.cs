@@ -356,11 +356,15 @@ namespace Search.Infrastructure.Helpers
 
             long rowEnd = (rowStart - 1) + pageSize;
             string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
+            orderBy = this.UpdateOrderBy(orderBy, objSearchRun.CatId);
             if ((!string.IsNullOrEmpty(hipaaColumn)) && fieldNames.ToUpper().Contains(hipaaColumn))
             {
                 if (orderBy.Length > 0)
                 {
-                    orderBy = orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
+                    if (!orderBy.ToUpper().Contains(hipaaColumn.ToUpper()))
+                    {
+                        orderBy = orderBy + ", " + hipaaColumn.ToUpper() + " ASC ";
+                    }
                 }
                 else
                 {
@@ -636,6 +640,22 @@ namespace Search.Infrastructure.Helpers
                     objResponseJson[columnHeader] = tmp;
                 }
             }
+        }
+        
+        private string UpdateOrderBy(string orderby, int catId)
+        {
+            if (catId == ConstGlobals.CLAIMSEARCH)
+            {
+                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
+
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
+
+                orderby = orderby.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
+                orderby = orderby.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
+            }
+            return orderby;
         }
     }
 }

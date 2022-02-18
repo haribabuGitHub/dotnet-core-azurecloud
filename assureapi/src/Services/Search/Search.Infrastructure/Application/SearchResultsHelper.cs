@@ -317,7 +317,7 @@ namespace Search.Infrastructure.Helpers
 
             if (printSearch)
             {
-                return temp;
+                return string.IsNullOrEmpty(orderby) ? temp : temp + " ORDER BY " + orderby;
             }
 
             return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC ";

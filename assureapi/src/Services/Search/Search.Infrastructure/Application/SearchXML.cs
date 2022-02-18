@@ -336,21 +336,21 @@ namespace Search.Infrastructure.Helpers
                 {
                     Field field = new Field();
 
-                    catName = Convert.ToString(objReaderSupp.GetValue("USER_PROMPT"));
+                    catName = this.GetSafeString(objReaderSupp, "USER_PROMPT");
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue(4)) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
-                    field.FieldId = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.Id = "FLDSP" + this.GetSafeString(objReaderSupp, "FIELD_ID");
+                    field.FieldId = this.GetSafeString(objReaderSupp, "FIELD_ID");
                     field.SeqNum = Convert.ToInt32(objReaderSupp.GetValue("SEQ_NUM"));
-                    field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
+                    field.Name = this.GetSafeString(objReaderSupp, "SYS_FIELD_NAME");
                     field.IsSupp = true;
-                    field.FileID = Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID"));
-                    field.MultiSelect = Convert.ToString(objReaderSupp.GetValue("MULTISELECT"));
-                    field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
+                    field.FileID = this.GetSafeString(objReaderSupp, "CODE_FILE_ID");
+                    field.MultiSelect = this.GetSafeString(objReaderSupp, "MULTISELECT");
+                    field.Table = this.GetSafeString(objReaderSupp, "SUPP_TABLE_NAME");
                     field.Text = resourceVal ?? catName;
-                    field.FieldType = Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE"));
-                    field.ItemType = Convert.ToString(objReaderSupp.GetValue("ITEM_TYPE"));
+                    field.FieldType = this.GetSafeString(objReaderSupp, "FIELD_TYPE");
+                    field.ItemType = this.GetSafeString(objReaderSupp, "ITEM_TYPE");
 
-                    if (Convert.ToString(objReaderSupp.GetValue("IS_REQUIRED")) != null && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
+                    if (!string.IsNullOrEmpty(this.GetSafeString(objReaderSupp, "IS_REQUIRED")) && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
                         field.Required = Convert.ToBoolean(objReaderSupp.GetValue("IS_REQUIRED"));
                     }
@@ -952,7 +952,6 @@ namespace Search.Infrastructure.Helpers
         private void BindDynamicSearchQueryFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp)
         {
             int iseq = 1;
-            bool inSuccess;
             Dictionary<string, object> dictParams;
             StringBuilder query = new StringBuilder();
             foreach (Field searchfield in objSearchRun.SearchFields)
@@ -990,18 +989,20 @@ namespace Search.Infrastructure.Helpers
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
                 using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
+
                 while (objReader.Read())
                 {
                     Field field = new Field();
-                    field.Text = Convert.ToString(objReader.GetValue("FIELD_DESC"));
-                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
-                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.Text = this.GetSafeString(objReader, "FIELD_DESC");
+                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
+                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = searchfield.SeqNum;
-                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
-                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
-                    field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
-                    field.CodeTable = Conversion.CastToType<string>(objReader.GetValue("CODE_TABLE").ToString(), out inSuccess);
-                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
+                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
+                    field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
+                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
+                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
+                    field.FieldLink = searchfield.FieldLink;
                     field.ItemType = "0";
                     lstSearchDisplayFields.Add(field);
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
@@ -1012,7 +1013,6 @@ namespace Search.Infrastructure.Helpers
         private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp)
         {
             int iseq = 1;
-            bool inSuccess;
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams;
             foreach (DisplayField displayfield in objSearchRun.DisplayFields)
@@ -1054,18 +1054,19 @@ namespace Search.Infrastructure.Helpers
                 if (objReader.Read())
                 {
                     Field field = new Field();
-                    var catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
+                    var catName = this.GetSafeString(objReader, "FIELD_DESC");
                     catName = string.IsNullOrEmpty(displayfield.Text) ? catName : displayfield.Text;
                     field.Text = catName;
-                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
-                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
+                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = displayfield.SeqNum;
-                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
-                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
-                    field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
-                    field.CodeTable = Conversion.CastToType<string>(objReader.GetValue("CODE_TABLE").ToString(), out inSuccess);
-                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
+                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
+                    field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
+                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
+                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
                     field.ItemType = "1";
+                    field.FieldLink = displayfield.FieldLink;
                     lstSearchDisplayFields.Add(field);
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                 }
@@ -1076,7 +1077,7 @@ namespace Search.Infrastructure.Helpers
         {
             StringBuilder query;
             query = this.GetQueryForSearchViewDef(objExp.viewId, out Dictionary<string, object> dictParams);
-            bool inSuccess;
+
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReader.Read())
@@ -1084,29 +1085,29 @@ namespace Search.Infrastructure.Helpers
                     Field field = new Field();
 
                     string searchKey = string.Empty;
-                    string catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
+                    string catName = this.GetSafeString(objReader, "FIELD_DESC");
 
-                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
-                    field.Id = "FLD" + Convert.ToString(objReader.GetValue("FIELD_ID"));
-                    field.FieldId = Convert.ToString(objReader.GetValue("FIELD_ID"));
+                    strDictResourceValues.TryGetValue(Regex.Replace(searchKey + this.GetSafeString(objReader, "DISPLAY_CAT") + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
+                    field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
+                    field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
                     field.SeqNum = Convert.ToInt32(objReader.GetValue("SEQ_NUM"));
-                    field.Text = resourceVal ?? Convert.ToString(objReader.GetValue("FIELD_DESC"));
-                    field.Name = Convert.ToString(objReader.GetValue("FIELD_NAME"));
-                    field.Table = Convert.ToString(objReader.GetValue("FIELD_TABLE"));
-                    if (Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE")) == "0" || Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE")) == string.Empty)
+                    field.Text = resourceVal ?? this.GetSafeString(objReader, "FIELD_DESC");
+                    field.Name = this.GetSafeString(objReader, "FIELD_NAME");
+                    field.Table = this.GetSafeString(objReader, "FIELD_TABLE");
+                    if (this.GetSafeString(objReader, "QUERY_FIELD_TYPE") == "0" || this.GetSafeString(objReader, "QUERY_FIELD_TYPE") == string.Empty)
                     {
-                        field.FieldType = Convert.ToString(objReader.GetValue("FIELD_TYPE"));
+                        field.FieldType = this.GetSafeString(objReader, "FIELD_TYPE");
                     }
                     else
                     {
-                        field.FieldType = Convert.ToString(objReader.GetValue("QUERY_FIELD_TYPE"));
+                        field.FieldType = this.GetSafeString(objReader, "QUERY_FIELD_TYPE");
                     }
 
-                    field.Mask = Convert.ToString(objReader.GetValue("OPT_MASK"));
-                    field.CodeTable = Conversion.CastToType<string>(objReader.GetValue("CODE_TABLE").ToString(), out inSuccess);
-                    field.ItemType = Convert.ToString(objReader.GetValue("ITEM_TYPE"));
+                    field.Mask = this.GetSafeString(objReader, "OPT_MASK");
+                    field.CodeTable = this.GetSafeString(objReader, "CODE_TABLE");
+                    field.ItemType = this.GetSafeString(objReader, "ITEM_TYPE");
 
-                    if (Convert.ToString(objReader.GetValue("IS_REQUIRED")) != null && objReader.GetValue("IS_REQUIRED") != DBNull.Value)
+                    if (!string.IsNullOrEmpty(this.GetSafeString(objReader, "IS_REQUIRED")) && objReader.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
                         field.Required = Convert.ToBoolean(objReader.GetValue("IS_REQUIRED"));
                     }
@@ -1114,6 +1115,18 @@ namespace Search.Infrastructure.Helpers
                     lstSearchDisplayFields.Add(field);
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                 }
+            }
+        }
+
+        private string GetSafeString(DbReader objReader, string fieldName)
+        {
+            if (objReader.GetValue(fieldName) != DBNull.Value && objReader.GetValue(fieldName).ToString().ToUpper() != "NULL")
+            {
+                return Conversion.ConvertObjToStr(objReader.GetValue(fieldName));
+            }
+            else
+            {
+                return string.Empty;
             }
         }
 
