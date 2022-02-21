@@ -342,7 +342,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="orderByList">orderByList.</param>
         /// <param name="hipaaColumn">hipaaColumn.</param>
         /// <returns>Result string.</returns>
-        public string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        public string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn, Dictionary<string, object> dictParamsQuery)
         {
             int countExtra = 0;
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
@@ -363,7 +364,7 @@ namespace Search.Infrastructure.Helpers
 
             using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
-                using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1);
+                using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1, dictParamsQuery);
                 while (objReader.Read())
                 {
                     for (int j = 0; j < objReader.FieldCount - countExtra; j++)
@@ -384,7 +385,10 @@ namespace Search.Infrastructure.Helpers
                     sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
                 }
 
-                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
+                DbCommand objCommand = this.DbConnection.CreateCommand();
+                objCommand.CommandType = System.Data.CommandType.Text;
+                objCommand.CommandText = sqlCount;
+                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objCommand, dictParamsQuery)));
             }
 
             objSearchRun.TotalRecords = this.TotalRecords.ToString();
@@ -444,8 +448,9 @@ namespace Search.Infrastructure.Helpers
         /// FetchClaimLobs.
         /// </summary>
         /// <param name="objLocalCache">objLocalCache.</param>
+        /// <param name="dictParams">dictParams.</param>
         /// <returns>sql.</returns>
-        internal string FetchClaimLobs(LocalCache objLocalCache)
+        internal string FetchClaimLobs(LocalCache objLocalCache, Dictionary<string, object> dictParams)
         {
             int addBracket = 0;
             StringBuilder sql = new StringBuilder();
@@ -461,6 +466,7 @@ namespace Search.Infrastructure.Helpers
                     return string.Empty;
                 }
 
+                int count = 1;
                 foreach (DataRow dr in objDs.Tables[0].Rows)
                 {
                     string lineOfBussiness = dr["CODE_ID"].ToString();
@@ -477,7 +483,9 @@ namespace Search.Infrastructure.Helpers
                             sql.Append(" OR ");
                         }
 
-                        sql.Append("CLAIM.LINE_OF_BUS_CODE = " + lineOfBussiness);
+                        sql.Append("CLAIM.LINE_OF_BUS_CODE = " + "~lineOfBussiness" + count + "~");
+                        dictParams.Add("lineOfBussiness" + count, Convert.ToInt32(lineOfBussiness));
+                        count++;
                         continue;
                     }
 
@@ -492,8 +500,11 @@ namespace Search.Infrastructure.Helpers
                         }
                         else
                         {
-                            sql.Append(" OR CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness);
+                            sql.Append(" OR CLAIM.LINE_OF_BUS_CODE= ~lineOfBussiness" + count + "~");
                         }
+
+                        dictParams.Add("lineOfBussiness" + count, Convert.ToInt32(lineOfBussiness));
+                        count = count + 1;
 
                         continue;
                     }

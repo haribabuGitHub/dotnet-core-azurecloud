@@ -446,15 +446,22 @@ namespace Search.Infrastructure.Helpers
         /// <param name="searchOperator">searchOperator.</param>
         /// <param name="searchValue">searchValue.</param>
         /// <param name="caseSen">caseSen.</param>
-        internal void GetCriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue, int caseSen)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        /// <param name="cntcriteria">cntcriteria.</param>
+        internal void GetCriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
+            string searchName = objField.Name + cntcriteria;
             if (string.Compare(searchOperator, "=", true) == 0 && ((string.Compare(objField.Name, "DTTM_RCD_ADDED", true) == 0) || (string.Compare(objField.Name, "DTTM_RCD_LAST_UPD", true) == 0)))
             {
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + " '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "%" + "'" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + " '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "%" + "'";
+                dictParamsQuery.Add(searchName, Conversion.ToDbDate(DateTime.Parse(searchValue)));
+
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + "~" + searchName + "~" + "%" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + "~" + searchName + "~" + "%";
             }
             else
             {
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "'" : criteria + objField.Table + "." + objField.Name + " " + searchOperator + " '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "'";
+                dictParamsQuery.Add(searchName, Conversion.ToDbDate(DateTime.Parse(searchValue)));
+
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + "~" + searchName + "~" : criteria + objField.Table + "." + objField.Name + " " + searchOperator + "~" + searchName + "~";
             }
         }
 
@@ -466,28 +473,35 @@ namespace Search.Infrastructure.Helpers
         /// <param name="searchValueEnd">searchValueEnd.</param>
         /// <param name="searchValue">searchValue.</param>
         /// <param name="caseSen">caseSen.</param>
-        internal void GetCriteriaOnOperaterBetween(Field objField, ref string criteria, string searchValueEnd, string searchValue, int caseSen)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        /// <param name="cntcriteria">cntcriteria.</param>
+        internal void GetCriteriaOnOperaterBetween(Field objField, ref string criteria, string searchValueEnd, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
+            string searchName1 = "value1" + cntcriteria;
+            string searchName2 = "value2" + cntcriteria;
+            dictParamsQuery.Add(searchName1, Conversion.ToDbDate(DateTime.Parse(searchValue)));
+            dictParamsQuery.Add(searchName2, Conversion.ToDbDate(DateTime.Parse(searchValueEnd)));
+
             if (searchValueEnd != string.Empty)
             {
                 if (caseSen == 1)
                 {
-                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "' AND '" + Conversion.ToDbDate(DateTime.Parse(searchValueEnd)) + "'";
+                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN " + "~" + searchName1 + "~" + " AND " + "~" + searchName2 + "~";
                 }
                 else
                 {
-                    criteria = criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "' AND '" + Conversion.ToDbDate(DateTime.Parse(searchValueEnd)) + "'";
+                    criteria = criteria + objField.Table + "." + objField.Name + " BETWEEN " + "~" + searchName1 + "~" + " AND " + "~" + searchName2 + "~";
                 }
             }
             else
             {
                 if (caseSen == 1)
                 {
-                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " >= '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "'";
+                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " >= " + "~" + searchName1 + "~";
                 }
                 else
                 {
-                    criteria = criteria + objField.Table + "." + objField.Name + " >= '" + Conversion.ToDbDate(DateTime.Parse(searchValue)) + "'";
+                    criteria = criteria + objField.Table + "." + objField.Name + " >= " + "~" + searchName1 + "~";
                 }
             }
         }
@@ -504,9 +518,11 @@ namespace Search.Infrastructure.Helpers
         /// <param name="caseSen">caseSen.</param>
         internal void GetCriteriaOnsecondaryValue(string secondaryValue, ref string criteria, string secondaryField, string searchOperator, Field objField, bool includeSecondaryCritria, int caseSen)
         {
+            ResultList objResultList = new ResultList(this.userlogin, this.configuration, this.connectionStrings);
+
             if (includeSecondaryCritria && secondaryValue != string.Empty)
             {
-                criteria = this.GetCriteria(secondaryValue, objField.Table, secondaryField, searchOperator, caseSen);
+                criteria = this.GetCriteria(secondaryValue, objField.Table, secondaryField, searchOperator, caseSen, objResultList.DictParamsQuery, objResultList.Cntcriteria);
             }
         }
 
@@ -518,9 +534,11 @@ namespace Search.Infrastructure.Helpers
         /// <param name="searchOperator">searchOperator.</param>
         /// <param name="objField">objField.</param>
         /// <param name="caseSen">caseSen.</param>
-        internal void GetCriteriaOnsearchValue(string searchValue, ref string criteria, string searchOperator, Field objField, int caseSen)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        /// <param name="cntcriteria">cntcriteria.</param>
+        internal void GetCriteriaOnsearchValue(string searchValue, ref string criteria, string searchOperator, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
-            criteria = this.GetCriteria(searchValue, objField.Table, objField.Name, searchOperator, caseSen);
+            criteria = this.GetCriteria(searchValue, objField.Table, objField.Name, searchOperator, caseSen, dictParamsQuery, cntcriteria);
         }
 
         /// <summary>
@@ -612,8 +630,12 @@ namespace Search.Infrastructure.Helpers
         /// <param name="criteria">criteria.</param>
         /// <param name="objField">objField.</param>
         /// <param name="caseSen">caseSen.</param>
-        internal void CriteriaonsearchValueTime(string searchValue, ref string criteria, Field objField, int caseSen)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        /// <param name="cntcriteria">cntcriteria.</param>
+        internal void CriteriaonsearchValueTime(string searchValue, ref string criteria, Field objField, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
+            string searchName1 = "value1" + cntcriteria;
+            string searchName2 = "value2" + cntcriteria;
             string searchValueEnd = string.Empty;
             if (objField.EndTime != null)
             {
@@ -622,25 +644,27 @@ namespace Search.Infrastructure.Helpers
 
             if (searchValueEnd != string.Empty)
             {
+                dictParamsQuery.Add(searchName1, Conversion.GetTime(searchValue));
+                dictParamsQuery.Add(searchName2, Conversion.GetTime(searchValueEnd));
                 if (caseSen == 1)
                 {
                     if (Convert.ToInt32(objField.StartTime.Replace(":", string.Empty)) > Convert.ToInt32(objField.EndTime.Replace(":", string.Empty)))
                     {
-                        criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + "235959" + "' OR '" + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + "000000" + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
+                        criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN " + "~" + searchName1 + "~" + " AND " + "235959" + " OR " + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN " + "000000" + " AND " + "~" + searchName2 + "~";
                     }
                     else
                     {
-                        criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
+                        criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN " + "~" + searchName1 + "~" + " AND " + "~" + searchName2 + "~";
                     }
                 }
                 else
                 {
-                    criteria = Convert.ToInt32(objField.StartTime.Replace(":", string.Empty)) > Convert.ToInt32(objField.EndTime.Replace(":", string.Empty)) ? criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + "235959" + "'" + " OR " + objField.Table + "." + objField.Name + " BETWEEN '" + "000000" + "' AND '" + Conversion.GetTime(searchValueEnd) + "'" : criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
+                    criteria = Convert.ToInt32(objField.StartTime.Replace(":", string.Empty)) > Convert.ToInt32(objField.EndTime.Replace(":", string.Empty)) ? criteria + objField.Table + "." + objField.Name + " BETWEEN " + "~" + searchName1 + "~" + " AND " + "235959" + " OR " + objField.Table + "." + objField.Name + " BETWEEN " + "000000" + " AND " + searchName2 : criteria + objField.Table + "." + objField.Name + " BETWEEN " + "~" + searchName1 + "~" + " AND " + searchName2;
                 }
             }
             else
             {
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " >= '" + Conversion.GetTime(searchValue) + "'" : criteria + objField.Table + "." + objField.Name + " >= '" + Conversion.GetTime(searchValue) + "'";
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " >= " + "~" + searchName1 + "~" : criteria + objField.Table + "." + objField.Name + " >= " + "~" + searchName2 + "~";
             }
         }
 
@@ -1170,8 +1194,11 @@ namespace Search.Infrastructure.Helpers
         /// <param name="searchOperator">searchOperator.</param>
         /// <param name="objField">objField.</param>
         /// <param name="arrlstQueryTables">arrlstQueryTables.</param>
-        internal void SetCriteriaTABLELIST(SearchRun objSearchRun, ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables)
+        /// <param name="dictParamsQuery">dictParamsQuery.</param>
+        internal void SetCriteriaTABLELIST(SearchRun objSearchRun, ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables, Dictionary<string, object> dictParamsQuery)
         {
+            ResultList objResultList = new ResultList(this.userlogin, this.configuration, this.connectionStrings);
+            string searchName = objField.Name + objResultList.Cntcriteria;
             if ((objSearchRun.CatId != ConstGlobals.ENTITYSEARCH) || (objSearchRun.EntityTableRestrict <= 0) || ((objField.Name != "ENTITY_TABLE_ID") && (!(objSearchRun.EntityTableRestrict >= 1005 && objSearchRun.EntityTableRestrict <= 1012) && (criteria != string.Empty))))
             {
                 if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator && (objField.CodeValues != null && objField.CodeValues.Count == 1))
@@ -1181,7 +1208,8 @@ namespace Search.Infrastructure.Helpers
                         criteria += " AND ";
                     }
 
-                    criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + Conversion.ConvertStrToDouble(searchValue);
+                    dictParamsQuery.Add(searchName, Conversion.ConvertStrToDouble(searchValue));
+                    criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
                 }
 
                 ////Add table to table list (if not already there)
@@ -1213,8 +1241,9 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen)
+        private string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
+            string searchName = name + cntcriteria;
             string criteria = string.Empty;
             searchValue = searchValue.IndexOf("*", 0) > -1 ? searchValue.Replace("*", "%") : "%" + searchValue + "%";
 
@@ -1227,11 +1256,13 @@ namespace Search.Infrastructure.Helpers
 
                 if (caseSen == 1)
                 {
-                    criteria = criteria + "(UPPER(LTRIM(RTRIM(" + table + "." + name + "))))" + searchOperator + " N'" + searchValue.ToUpper() + "'";
+                    dictParamsQuery.Add(searchName, searchValue.ToUpper());
+                    criteria = criteria + "(UPPER(LTRIM(RTRIM(" + table + "." + name + "))))" + searchOperator + " N'" + "~" + searchName + "~" + "'";
                 }
                 else
                 {
-                    criteria = criteria + "(LTRIM(RTRIM(" + table + "." + name + ")))" + searchOperator + " N'" + searchValue + "'";
+                    dictParamsQuery.Add(searchName, searchValue);
+                    criteria = criteria + "(LTRIM(RTRIM(" + table + "." + name + ")))" + searchOperator + " N'" + "~" + searchName + "~" + "'";
                 }
             }
 

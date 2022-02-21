@@ -77,7 +77,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrLstDisplayTables">The array list display tables.</param>
         /// <param name="p_sEntityData">p_sEntityData.</param>
         /// <param name="objSearchRun">objSearchRun.</param>
-        internal void DoEntitySearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sEntityData, SearchRun objSearchRun)
+        /// <param name="dictParams">dictParams.</param>
+        internal void DoEntitySearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sEntityData, SearchRun objSearchRun, Dictionary<string, object> dictParams)
         {
             SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
 
@@ -156,7 +157,7 @@ namespace Search.Infrastructure.Helpers
                 justFieldNames = justFieldNames + ", ENTITY.EFFECTIVE_DATE, ENTITY.EXPIRATION_DATE ";
             }
 
-            p_sEntityData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "ENTITY.ENTITY_ID");
+            p_sEntityData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "ENTITY.ENTITY_ID", dictParams);
         }
 
         private void SetWhereClauseExcludedRole(SearchRun objSearchRun, SearchResults objSearchResults)
