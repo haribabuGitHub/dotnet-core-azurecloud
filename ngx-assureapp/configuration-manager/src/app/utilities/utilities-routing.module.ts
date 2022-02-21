@@ -161,6 +161,10 @@ const routes: Routes = [{
       {
         path: 'taskmanager', data: { title: 'taskmanager' },
         loadChildren: () => import('./task-manager/task-manager.module').then(m => m.TaskManagerModule)
+      },
+	  {
+        path: 'workerscomptransmapping', data: { title: 'workerscomptransmapping' },
+        loadChildren: () => import('./workerscomp/workerscomptrans.module').then(m => m.WorkersCompTransModule)
       }
   ]
 }];
