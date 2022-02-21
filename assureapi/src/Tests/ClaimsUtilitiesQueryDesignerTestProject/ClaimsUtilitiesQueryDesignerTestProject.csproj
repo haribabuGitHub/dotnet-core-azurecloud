@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\Services\Utilities\Utilities.API\Utilities.API.csproj" />
   </ItemGroup>
 

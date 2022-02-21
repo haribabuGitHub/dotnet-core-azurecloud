@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <CodeAnalysisRuleSet>Claims.Common.RuleEngineHelper.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.BusinessRule.DataModel\Claims.BusinessRule.DataModel.csproj" />
+    <ProjectReference Include="..\Claims.CoreLib\Claims.CoreLib.csproj" />
+    <ProjectReference Include="..\Claims.Scripting\Claims.Scripting.csproj" />
+  </ItemGroup>
+
+</Project>

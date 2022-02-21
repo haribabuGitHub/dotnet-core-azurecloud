@@ -16,11 +16,10 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
-    <ProjectReference Include="..\..\CommonLibs\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
   </ItemGroup>
 

@@ -12,12 +12,10 @@
     <PackageReference Include="NUnit3TestAdapter" Version="3.17.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.1" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonLibs\Claims.CoreLib\Claims.CoreLib.csproj" />
-    <ProjectReference Include="..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.CoreLib\Claims.CoreLib.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -24,11 +24,9 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="3.1.10" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="3.1.10" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Cache\Claims.Cache.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="RedisCache.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
