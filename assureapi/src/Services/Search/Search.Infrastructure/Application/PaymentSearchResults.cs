@@ -48,7 +48,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrLstDisplayTables">arrLstDisplayTables.</param>
         /// <param name="p_sPaymentData">p_sPaymentData.</param>
         /// <param name="objSearchRun">objSearchRun.</param>
-        public void DoPaymentSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sPaymentData, SearchRun objSearchRun)
+        /// <param name="dictParams">dictParams.</param>
+        public void DoPaymentSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sPaymentData, SearchRun objSearchRun, Dictionary<string, object> dictParams)
         {
             SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
 
@@ -70,7 +71,7 @@ namespace Search.Infrastructure.Helpers
                 objSearchResults.AppendWhereClause(criteriaQuery);
             }
 
-            p_sPaymentData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID");
+            p_sPaymentData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "FUNDS.TRANS_ID", dictParams);
         }
 
         private void AddFundsPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)

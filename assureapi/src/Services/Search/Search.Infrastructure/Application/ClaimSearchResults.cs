@@ -59,7 +59,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="claimData">The  claim data.</param>
         /// <param name="objSearchRun">The Search Run.</param>
         /// <param name="dTempTables">dTempTables.</param>
-        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables)
+        /// <param name="dictParams">dictParams.</param>
+        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables, Dictionary<string, object> dictParams)
         {
             SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
 
@@ -94,11 +95,11 @@ namespace Search.Infrastructure.Helpers
                 objSearchResults.AddSuppMultiValueinSearch(arrLstDisplayTables, "CLAIM");
                 this.UpdateClaimSearchCriteria(ref criteriaQuery, ref queryFields, ref justFieldNames, objSearchResults);
                 objSearchResults.CreateSMVAlias(arrLstQueryTables, "CLAIM.CLAIM_ID");
-                string sql = objSearchResults.FetchClaimLobs(objLocalCache);
+                string sql = objSearchResults.FetchClaimLobs(objLocalCache, dictParams);
                 objSearchResults.AppendWhereClause(sql);
             }
 
-            claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID");
+            claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID", dictParams);
         }
 
         private void AddClaimSuppinSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
