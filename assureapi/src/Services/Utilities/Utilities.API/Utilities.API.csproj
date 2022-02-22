@@ -7,7 +7,7 @@
     <UserSecretsId>b97914e5-7b77-4b98-b2b8-982942ecc985</UserSecretsId>
     <DockerfileContext>..\..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
-    <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet>Utilities.API.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <ItemGroup>
@@ -86,10 +86,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
-    <ProjectReference Include="..\..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
     <ProjectReference Include="..\Utilities.Application\Utilities.Application.csproj" />
     <ProjectReference Include="..\Utilities.Infrastructure\Utilities.Infrastructure.csproj" />
   </ItemGroup>

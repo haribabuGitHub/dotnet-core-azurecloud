@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
+    <Description>Claims.Common encapsulates the claims basic and common entities.</Description>
+    <NeutralLanguage></NeutralLanguage>
+    <CodeAnalysisRuleSet>Claims.Common.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\Claims.CoreLib\Claims.CoreLib.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+  </ItemGroup>
+
+</Project>

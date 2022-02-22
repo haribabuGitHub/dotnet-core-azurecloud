@@ -34,6 +34,8 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   selectedTabIndex: number = 0;
   editJobId: number = -1;
   invSubscription: Subject<boolean> = new Subject();
+  intervalTime = 3000;
+  intervalStopper = new Subject();
   public claimsForm: FormGroup;
 
   constructor(private resizeSvc: DxcResizeService,
@@ -143,38 +145,34 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     })
   }
 
-  onStatusClose = (ev) => {
-    this.invSubscription.next(true);
-    this.invSubscription.complete();
-    this.showStatus = false;
+  onStatusClose($event) {
+    this.showStatus = !$event;
+    if (!this.intervalStopper.isStopped) {
+      this.intervalStopper.next();
+      this.intervalStopper.unsubscribe();
+      this.intervalStopper = new Subject();
+    }
   }
 
   showStatusClick = (ev) => {
-    this.invSubscription.next(true);
-    this.invSubscription.complete();
     this.statusHeader = ev.data.taskName + '-' + ev.data.description;
     this.statusInfo = ev.data.taskState;
     this.statusDescription = ev.data.description;
     this.statusContent = "";
-    this.showStatus = true;
-    let data = [];
-    this.helper.getJobsStatus(ev.data.jobId).pipe(take(1)).subscribe((response) => {
-      data = response;
-    })
-
-    let count = -1;
-    const source = interval(3000);
-    if (data[0] !== '') {
-      source.pipe(takeUntil(this.invSubscription)).subscribe(val => {
-        ++count;
-        if (count > data.length) {
-          count = 0;
-        }
-        let pushContent = "";
-        for (let x = 0; x < count; x++) {
-          pushContent = pushContent + '<br/>' + data[x];
-        }
-        this.statusContent = pushContent;
+    this.showStatus = !this.showStatus;
+    if (this.statusInfo === "Running") {
+      const slow$ = interval(this.intervalTime);
+      slow$.pipe(takeUntil(this.intervalStopper)).subscribe(value => {
+        let alreadyPrintedCount = 0;
+        this.helper.getJobsStatus(ev.data.jobId).pipe(take(1)).subscribe((response) => {
+          this.statusContent = response.slice(alreadyPrintedCount).join('<br/> > ');
+          alreadyPrintedCount = response.length - 1;
+        });
+      }, error => { console.error('error') });
+    }
+    else {
+      this.helper.getJobsStatus(ev.data.jobId).pipe(take(1)).subscribe((response) => {
+        this.statusContent = response.join('<br/> > ');
       });
     }
   }

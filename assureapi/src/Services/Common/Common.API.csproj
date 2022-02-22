@@ -5,7 +5,8 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>116bcb3e-d8a5-45f2-b237-8395271ae4d8</UserSecretsId>
     <DockerfileContext>..\..</DockerfileContext>
-    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet>Common.API.ruleset</CodeAnalysisRuleSet>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
   <ItemGroup>

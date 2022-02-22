@@ -1,0 +1,8 @@
+version: '3.4'
+
+services:
+  claims.jobs:
+    image: ${DOCKER_REGISTRY-}claimsjobs
+    build:
+      context: .
+      dockerfile: claims.jobs\Dockerfile

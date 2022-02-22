@@ -2,13 +2,16 @@
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
+    using System.Configuration;
     using System.IO;
     using System.Xml;
     using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.Cache;
-    using Claims.ExceptionTypes;
 
     /// <summary>
     /// TaskManager model class.
@@ -78,68 +81,55 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objXmlDoc.DocumentElement.AppendChild(objTmpElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.InnerText = "-ds" + this.dataSourceName;
+            objArgElement.SetAttribute("key", "datasource");
+            objArgElement.InnerText = this.dataSourceName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.InnerText = "-ru" + this.loginName;
+            objArgElement.SetAttribute("key", "loginname");
+            objArgElement.InnerText = this.loginName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "password");
-            this.password = "-rp" + RMX_TM_PWD;
+            objArgElement.SetAttribute("key", "password");
+            this.password = RMX_TM_PWD;
             objArgElement.InnerText = RMCryptography.EncryptString(this.password);
             objTmpElement.AppendChild(objArgElement);
 
-            objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.SetAttribute("type", "user");
-            objArgElement.SetAttribute("role", "admin");
             if (xmlDocument.SelectSingleNode("//AdminLogin").InnerText != "")
             {
-                objArgElement.InnerText = "-au" + xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
-            }
-            else
-            {
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "user");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminlogin");
                 objArgElement.InnerText = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                this.adminUserName = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                objTmpElement.AppendChild(objArgElement);
             }
 
-            this.adminUserName = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
-            objTmpElement.AppendChild(objArgElement);
-
-            objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.SetAttribute("type", "password");
-            objArgElement.SetAttribute("role", "admin");
             if (xmlDocument.SelectSingleNode("//AdminPassword").InnerText != "")
             {
-                objArgElement.InnerText = RMCryptography.EncryptString("-ap" + xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
-            }
-            else
-            {
-                objArgElement.InnerText = RMCryptography.EncryptString(xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
-            }
-
-            this.adminPassword = xmlDocument.SelectSingleNode("//AdminPassword").InnerText;
-            objTmpElement.AppendChild(objArgElement);
-            if (xmlDocument.SelectSingleNode("//SystemModuleName").InnerText == TASK_HIST_TRACK)
-            {
                 objArgElement = objXmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("type", "subTaskType");
-                objArgElement.InnerText = "-st" + xmlDocument.SelectSingleNode("//SubTaskValue").InnerText;
-                objTmpElement.AppendChild(objArgElement);
+                objArgElement.SetAttribute("type", "password");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminpassword");
+                objArgElement.InnerText = RMCryptography.EncryptString(xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
+                this.adminPassword = xmlDocument.SelectSingleNode("//AdminPassword").InnerText;
             }
 
+            objTmpElement.AppendChild(objArgElement);
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "clientid");
-            objArgElement.InnerText = "-ci" + Convert.ToString(this.clientId);
+            objArgElement.SetAttribute("key", "clientid");
+            objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
-            if (xmlDocument.SelectSingleNode("//SystemModuleName").InnerText == TASK_BES)
-            {
-                bool bFirstTimeExecuteAfterUpgrade = xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade").InnerText);
-                objArgElement = objXmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("type", "AfterUpgrade");
-                objArgElement.InnerText = "-FU" + Conversion.ConvertBoolToInt(bFirstTimeExecuteAfterUpgrade, this.clientId).ToString();
-                objTmpElement.AppendChild(objArgElement);
-            }
+            bool bFirstTimeExecuteAfterUpgrade = xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade").InnerText) ? true : false;
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "AfterUpgrade");
+            objArgElement.SetAttribute("key", "fullupgrade");
+            objArgElement.InnerText = Conversion.ConvertBoolToInt(bFirstTimeExecuteAfterUpgrade, this.clientId).ToString();
+            objTmpElement.AppendChild(objArgElement);
         }
 
         private ScheduleDetails EditFAS(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
@@ -718,14 +708,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="scheduleDetails">The object schedule.</param>
         private void ScheduleImportToolTask(XmlDocument xmlDocument, XmlDocument inXML, ScheduleDetails scheduleDetails)
         {
+            XmlElement objTmpElement = null;
+            XmlElement objArgElement = null;
+            SysSettings objSettings = null;
+            string sTemp = string.Empty;
             try
             {
-                SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
-                XmlElement objTmpElement = xmlDocument.CreateElement("Args");
+                objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+                objTmpElement = xmlDocument.CreateElement("Args");
                 xmlDocument.DocumentElement.AppendChild(objTmpElement);
                 int iOptionsetId = Conversion.ConvertStrToInteger(inXML.SelectSingleNode("//OptionsetId").InnerText);
                 scheduleDetails.OptionsetId = iOptionsetId;
-                XmlElement objArgElement = xmlDocument.CreateElement("arg");
+                objArgElement = xmlDocument.CreateElement("arg");
                 objArgElement.InnerText = "false";
                 objTmpElement.AppendChild(objArgElement);
                 objArgElement = xmlDocument.CreateElement("arg");
@@ -746,14 +740,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objArgElement);
 
                 objArgElement = xmlDocument.CreateElement("arg");
-                string sTemp;
                 if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
                 {
                     sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
-                }
-                else if (objSettings.ImportToolFileLocSelection.Equals("S3(AWS Storage)", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    sTemp = objSettings.ImportExtractToolAccesKey + "--" + objSettings.ImportExtractToolBucketName + "--" + objSettings.ImportExtractToolFilepath + "--" + objSettings.ImportExtractToolRegion + "--" + objSettings.ImportExtractToolSecretKey;
                 }
                 else
                 {
@@ -780,10 +769,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
-            catch (RMAppException p_objRMExp)
+            catch
             {
-                RMAppException p_objRMExp1 = p_objRMExp;
-                throw p_objRMExp1;
+                throw;
             }
         }
 

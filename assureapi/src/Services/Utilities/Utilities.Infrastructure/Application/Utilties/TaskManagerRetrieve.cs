@@ -1083,33 +1083,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>An Xml Document containing the Status Details.</returns>
         public XmlDocument GetStatusDetails(XmlDocument xmlDocument)
         {
-            string status = "";
-            string[] arrDelimiter = { "^*^*^" };
             Dictionary<string, string> dictParams = new Dictionary<string, string>();
-
             try
             {
                 StringBuilder taskStatusQuery = new StringBuilder();
                 XmlDocument objDoc = new XmlDocument();
                 StringBuilder sqlQuery = new StringBuilder();
                 string jobId = xmlDocument.SelectSingleNode("//JobId").InnerText;
-                string taskValue = "";
                 dictParams.Add("JOB_ID", jobId);
-                string stSql = "SELECT NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID IN(SELECT TASK_TYPE_ID FROM TM_JOBS WHERE JOB_ID= ~JOB_ID~)";
-                using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, stSql.ToString(), dictParams);
-                if (reader.Read())
-                {
-                    taskValue = reader.GetString("NAME");
-                }
-
-                if (taskValue == "DIS" || taskValue == "DDS" || taskValue == "MBR")
-                {
-                    GetDAJobStatus(xmlDocument, ref status, dictParams, ref jobId, taskValue, out DbReader objReader);
-                }
-                else
-                {
-                    this.GetJobStatus(xmlDocument, status, arrDelimiter, dictParams, taskStatusQuery, objDoc, sqlQuery);
-                }
+                xmlDocument.SelectSingleNode("//StatusDetails").InnerText = string.Join(Environment.NewLine, GetJobStatus(dictParams));
             }
             catch (RMAppException)
             {
@@ -1123,95 +1105,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return xmlDocument;
         }
 
-        private void GetDAJobStatus(XmlDocument xmlDocument, ref string status, Dictionary<string, string> dictParams, ref string jobId, string taskValue, out DbReader objReader)
+        private List<string> GetJobStatus(Dictionary<string, string> dictParams)
         {
-            DbConnection objConn = DbFactory.GetDbConnection(this.ConnectionString);
-            objConn.Open();
-            string check = objConn.DatabaseType.ToString() == "DBMS_IS_ORACLE" ? "select count(*) from user_tables where table_name='DA_CONFIG'" : "select count (*) from information_schema.tables where table_name ='DA_CONFIG'";
-
-            int count = Convert.ToInt32(objConn.ExecuteScalar(check));
-            string taskname;
-            string dataAnalyticsConnectionString;
-            if (taskValue == "DIS" || taskValue == "DDS")
-            {
-                jobId = SetData(dictParams, jobId, taskValue, count, out taskname, out dataAnalyticsConnectionString);
-            }
-            else
-            {
-                dataAnalyticsConnectionString = count > 0 ? (string)DbFactory.ExecuteScalar(this.ConnectionString, "SELECT StagingDataSource FROM DA_CONFIG WHERE DSNID = " + this.dataSourceId) : this.connectionStrings.StagingDataSource;
-                taskname = "T_MBR_PROCESS_LOG";
-            }
-
-            string log = "SELECT PROCESS_DESC FROM " + taskname + " WHERE DISPLAY_ORDER=-11 AND JOBID=~JOB_ID~";
-            string colName = "PROCESS_DESC";
-            objReader = DbFactory.ExecuteReader(dataAnalyticsConnectionString, log.ToString(), dictParams);
-            while (objReader.Read())
-            {
-                status = string.IsNullOrEmpty(status) ? objReader.GetString(colName) : status + Environment.NewLine + objReader.GetString(colName);
-            }
-
-            xmlDocument.SelectSingleNode("//StatusDetails").InnerText = status.ToString();
-        }
-
-        private string SetData(Dictionary<string, string> dictParams, string jobId, string taskValue, int count, out string taskname, out string dataAnalyticsConnectionString)
-        {
-            dataAnalyticsConnectionString = count > 0 ? (string)DbFactory.ExecuteScalar(this.ConnectionString, "SELECT RMXStagingDataSource FROM DA_CONFIG WHERE DSNID = " + this.dataSourceId) : this.connectionStrings.RMXStagingDataSource;
-            taskname = taskValue == "DIS" ? "T_DIS_PROCESS_LOG" : "DDS_PROCESS_LOG_T";
-            string jobidv = "SELECT JOBID FROM DA_JOB_ID WHERE NEW_JOBID=~JOB_ID~";
-            using DbReader sjid = DbFactory.ExecuteReader(dataAnalyticsConnectionString, jobidv.ToString(), dictParams);
-            if (sjid.Read())
-            {
-                int sNewjid = sjid.GetInt32("JOBID");
-                if (!sNewjid.Equals(string.Empty))
-                {
-                    jobId = sNewjid.ToString();
-                    dictParams["JOB_ID"] = jobId;
-                }
-            }
-
-            return jobId;
-        }
-
-        private void GetJobStatus(XmlDocument xmlDocument, string status, string[] arrDelimiter, Dictionary<string, string> dictParams, StringBuilder taskStatusQuery, XmlDocument objDoc, StringBuilder sqlQuery)
-        {
-            string colName = "MESSAGE";
-            sqlQuery.Append(string.Format("SELECT MESSAGE FROM TM_JOB_LOG WHERE JOB_ID ={0} ", "~JOB_ID~"));
+            List<string> messages = new List<string>();
+            StringBuilder sqlQuery = new StringBuilder();
+            sqlQuery.Append(string.Format("SELECT \"Message\", \"TimeStamp\" FROM SCHEDULER_JOB_LOGS WHERE JOB_ID ={0} ", "~JOB_ID~"));
             using (DbReader objReader = DbFactory.ExecuteReader(this.ConnectionString, sqlQuery.ToString(), dictParams))
             {
-                if (objReader.Read())
+                while (objReader.Read())
                 {
-                    status = objReader.GetString(colName);
+                    messages.Add($"{objReader.GetValue("TimeStamp")} {objReader.GetString("Message")}");
                 }
             }
-
-            if (!string.IsNullOrEmpty(status))
-            {
-                objDoc.LoadXml(status);
-                XmlElement objElement = (XmlElement)objDoc.SelectSingleNode("//MessageList");
-                foreach (XmlNode objTmpNode in objElement.ChildNodes)
-                {
-                    if (objTmpNode.InnerText.IndexOf("^*^*^") > -1)
-                    {
-                        if (Conversion.ConvertStrToLong(objTmpNode.InnerText.Split(arrDelimiter, StringSplitOptions.None)[0]) > 0)
-                        {
-                            taskStatusQuery.Append(Conversion.GetUIDate((objTmpNode.Attributes["date"].Value), this.languageCode, this.clientId, this.configKeys, this.connectionStrings) + " " + Conversion.GetTimeAMPM(objTmpNode.Attributes["time"].Value)
-                                + " - Error : " + objTmpNode.InnerText.Split(arrDelimiter, StringSplitOptions.None)[1] + "," + Environment.NewLine);
-                        }
-                        else
-                        {
-                            taskStatusQuery.Append(Conversion.GetUIDate((objTmpNode.Attributes["date"].Value), this.languageCode, this.clientId, this.configKeys, this.connectionStrings) + " " + Conversion.GetTimeAMPM(objTmpNode.Attributes["time"].Value)
-                                + " - " + objTmpNode.InnerText.Split(arrDelimiter, StringSplitOptions.None)[1] + "," + Environment.NewLine);
-                        }
-                    }
-                    else
-                    {
-                        taskStatusQuery.Append(Conversion.GetUIDate((objTmpNode.Attributes["date"].Value), this.languageCode, this.clientId, this.configKeys, this.connectionStrings) + " " + Conversion.GetTimeAMPM(objTmpNode.Attributes["time"].Value)
-                                + " - " + (objTmpNode.InnerText) + "," + Environment.NewLine);
-                    }
-                }
-
-                xmlDocument.SelectSingleNode("//StatusDetails").InnerText = this.AddAmparsand(taskStatusQuery.ToString());
-            }
+            
+            return messages;
         }
     }
 }

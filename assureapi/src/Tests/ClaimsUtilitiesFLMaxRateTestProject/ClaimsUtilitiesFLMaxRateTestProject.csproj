@@ -22,9 +22,9 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<ItemGroup>
-	  <ProjectReference Include="..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
-	  <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
+  </ItemGroup>
 
 </Project>

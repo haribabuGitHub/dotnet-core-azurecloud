@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <CodeAnalysisRuleSet>Claims.DataModel.ruleset</CodeAnalysisRuleSet>
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.BusinessRule.DataModel\Claims.BusinessRule.DataModel.csproj" />
+    <ProjectReference Include="..\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\Claims.Common.RuleEngineHelper\Claims.Common.RuleEngineHelper.csproj" />
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\Claims.Scripting\Claims.Scripting.csproj" />
+    <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+  </ItemGroup>
+
+</Project>

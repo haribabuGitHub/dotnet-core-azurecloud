@@ -13,9 +13,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.1" />
     <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" />
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
     <ProjectReference Include="..\..\Services\Utilities\Utilities.API\Utilities.API.csproj" />
   </ItemGroup>

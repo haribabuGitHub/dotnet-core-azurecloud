@@ -45,8 +45,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objXmlElement);
             }
 
-            if (xmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_BES)
-            {
                 objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='AfterUpgrade']");
                 if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
                 {
@@ -55,7 +53,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmpElement.AppendChild(objXmlElement);
                 }
             }
-        }
 
         /// <summary>
         /// Updates the financial history.

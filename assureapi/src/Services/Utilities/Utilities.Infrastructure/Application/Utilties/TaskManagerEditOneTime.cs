@@ -952,19 +952,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 xmlDoc.DocumentElement.AppendChild(objTmpElement);
                                 objArgElement = xmlDoc.CreateElement("arg");
                                 objArgElement.SetAttribute("type", "EmailSend");
-                                objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
+                                objArgElement.SetAttribute("key", "EmailSend");
+                                objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
                                 objTmpElement.AppendChild(objArgElement);
                                 objArgElement = xmlDoc.CreateElement("arg");
                                 objArgElement.SetAttribute("type", "EmailTaskStatus");
-                                objArgElement.InnerText = "-ETT " + scheduleDetails.EmailTaskStatus.ToString();
+                                objArgElement.SetAttribute("key", "EmailTaskStatus");
+                                objArgElement.InnerText = scheduleDetails.EmailTaskStatus.ToString();
                                 objTmpElement.AppendChild(objArgElement);
                                 objArgElement = xmlDoc.CreateElement("arg");
                                 objArgElement.SetAttribute("type", "EmailToAddr");
-                                objArgElement.InnerText = "-EToAdd " + scheduleDetails.EmailToUser.ToString();
+                                objArgElement.SetAttribute("key", "EmailToAddr");
+                                objArgElement.InnerText = scheduleDetails.EmailToUser.ToString();
                                 objTmpElement.AppendChild(objArgElement);
                                 objArgElement = xmlDoc.CreateElement("arg");
                                 objArgElement.SetAttribute("type", "JobFilesSend");
-                                objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
+                                objArgElement.SetAttribute("key", "JobFilesSend");
+                                objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
                                 objTmpElement.AppendChild(objArgElement);
                                 scheduleDetails.Config = xmlDoc.OuterXml;
                                 break;
@@ -993,16 +997,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "di");
-                objArgElement.InnerText = "-j jobid";
+                objArgElement.SetAttribute("key", "jobid");
+                objArgElement.InnerText = "jobid";
                 objTmpElement.AppendChild(objArgElement);
 
                 objArgElement = xmlDoc.CreateElement("arg");
-                objArgElement.InnerText = "-o " + xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
+                objArgElement.SetAttribute("key", "optionsetid");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
                 objTmpElement.AppendChild(objArgElement);
 
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "clientid");
-                objArgElement.InnerText = "-c " + Convert.ToString(this.clientId);
+                objArgElement.SetAttribute("key", "clientid");
+                objArgElement.InnerText = Convert.ToString(this.clientId);
                 objTmpElement.AppendChild(objArgElement);
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)
