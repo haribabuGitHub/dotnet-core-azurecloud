@@ -114,7 +114,6 @@ export class WorkersCompTransComponent implements OnInit, OnDestroy {
         wcTransactionType: this.resources.lblTransactionHeading?.description,
         wcBenefitType: this.resources.lblBenefitTypeHeading?.description,
         useCalc: this.resources.lblUseCalcHeading?.description,
-        recordExist: this.resources.lblRecordExist.description,
         validatewcTransactionTypeID: this.resources.lbltransactionrequired?.description,
         validatewcBenefitTypeId: this.resources.lblbenefitrequired?.description,
       }
