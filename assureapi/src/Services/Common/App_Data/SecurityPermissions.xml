@@ -2264,4 +2264,8 @@
   <hippaactivitylog funcid="4039">
     <item id="view" funcid="4040" />
   </hippaactivitylog>
+  <workerscomptransmapping funcid="920000">  
+    <item id="view" funcid="920001" />
+    <item id="update" funcid="920002" />
+  </workerscomptransmapping>
 </rm>

@@ -1,19 +1,20 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Security;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// This class is used to call the application layer component for WorkersCompTransMapping class.
     /// </summary>
-    public class WorkersCompTransMappingAdaptor : BusinessAdaptorBase
+    public class WorkersCompTransMappingAdaptor : BusinessAdaptorBase, IWorkersCompTransMappingAdaptor
     {
         #region Constructor
         public WorkersCompTransMappingAdaptor() { }
@@ -32,13 +33,15 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkersCompTransMapping objMapping = null;
+            WorkersCompTransMapping objMapping;
             try
             {
-                objMapping = new WorkersCompTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objMapping.LanguageCode = base.userLogin.objUser.NlsCode;
+                objMapping = new WorkersCompTransMapping(userLogin, configJson, connectionStringKeys)
+                {
+                    LanguageCode = userLogin.objUser.NlsCode
+                };
                 p_objXmlOut = objMapping.Get(p_objXmlIn);
                 return true;
             }
@@ -49,7 +52,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
@@ -67,12 +70,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkersCompTransMapping objMapping = null;
+            WorkersCompTransMapping objMapping;
             try
             {
-                objMapping = new WorkersCompTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objMapping = new WorkersCompTransMapping(userLogin, configJson, connectionStringKeys);
                 objMapping.DeleteMapping(p_objXmlIn);
                 return true;
             }
@@ -83,7 +86,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.DeleteMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.DeleteMapping.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
@@ -101,12 +104,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkersCompTransMapping objMapping = null;
+            WorkersCompTransMapping objMapping;
             try
             {
-                objMapping = new WorkersCompTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objMapping = new WorkersCompTransMapping(userLogin, configKeys, connectionStringKeys);
                 objMapping.Save(p_objXmlIn);
                 return true;
             }
@@ -117,7 +120,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkersCompTransMappingAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally

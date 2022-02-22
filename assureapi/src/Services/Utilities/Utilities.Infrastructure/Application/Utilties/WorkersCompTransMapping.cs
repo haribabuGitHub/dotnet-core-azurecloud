@@ -10,6 +10,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -72,15 +73,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.Constructor.Error", m_iClientId), p_objEx);
             }
         }
+
         /// <summary>
         /// Overloaded constructor
         /// </summary>
@@ -98,15 +100,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.Constructor.Error", m_iClientId), p_objEx);
             }
 
+        }
+
+        /// <summary>
+        /// Overloaded constructor
+        /// </summary>
+        /// <param name="userLogin">User Login</param>
+        /// <param name="configJson">Config Login</param>
+        /// <param name="p_sConnectionString">Connection String</param>
+        public WorkersCompTransMapping(UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+            : base(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId)
+        {
+            try
+            {
+                m_iClientId = userLogin.ClientId;
+                m_sUserName = userLogin.LoginName;
+                ConnectString = userLogin.objRiskmasterDatabase.ConnectionString;
+                configKeys = configJson;
+                connectionStrings = ConnectionStringKeys;
+                this.Initialize();
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("WorkersCompTransMapping.Constructor.Error", m_iClientId), p_objEx);
+            }
         }
         #endregion
 
@@ -120,9 +150,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 base.Initialize();
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -167,9 +197,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRead.Close();
                 }
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -203,7 +233,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sMastReserType = "";
             string sStatePostalCode = "";
             string sTemp = "";
-           
+
             string sValue1 = "";
             DbConnection objConn = null;
             LocalCache objCache = null;
@@ -326,7 +356,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRowTxt.InnerText = "Use in Calculator";
                     objLstRow.AppendChild(objRowTxt);
                     objElement.AppendChild(objLstRow);
-                    GetobjLstRow(sbSql, p_objXmlDocument, ref sValue1,ref objElement);
+                    GetobjLstRow(sbSql, p_objXmlDocument, ref sValue1, ref objElement);
                     objElement.SetAttribute("value", sValue1);
 
                 }
@@ -361,7 +391,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
 
-        private void GetobjLstRow(StringBuilder sbSql, XmlDocument p_objXmlDocument, ref string  sValue1, ref XmlElement objElement)
+        private void GetobjLstRow(StringBuilder sbSql, XmlDocument p_objXmlDocument, ref string sValue1, ref XmlElement objElement)
         {
             XmlElement objRowTxt = null;
             XmlElement objLstRow = null;
@@ -445,9 +475,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
                 bReturnValue = true;
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -527,9 +557,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Save(objQuery);
                 bReturnValue = true;
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objEx)
             {

@@ -281,6 +281,11 @@ namespace Utilities.API.Helpers
         /// Hippa Activity Log.
         /// </summary>
         private const int HIPPAACTIVITYLOGFUNCID = 4039;
+		
+	    /// <summary>
+        /// Workers Comp Transaction Mappings.
+        /// </summary>
+        private const int WORKERSCOMPTRANSACTIONMAPPINGSFUNCID = 920000;
 
         /// <summary>
         /// Lock Object.
@@ -424,6 +429,7 @@ namespace Utilities.API.Helpers
                 "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
+				"wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

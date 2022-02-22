@@ -139,7 +139,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesActivityLogs
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesAutoAssignAdjusterCustomizationTestProject", "Tests\ClaimsUtilitiesAutoAssignAdjusterCustomizationTestProject\ClaimsUtilitiesAutoAssignAdjusterCustomizationTestProject.csproj", "{1463A818-9A98-4788-A627-5BE93DEBB83B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesIAIABCFundsMappingTestProject", "Tests\ClaimsUtilitiesIAIABCFundsMappingTestProject\ClaimsUtilitiesIAIABCFundsMappingTestProject.csproj", "{FEACDA71-A5DF-422C-B7D3-A8BD819CA794}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesIAIABCFundsMappingTestProject", "Tests\ClaimsUtilitiesIAIABCFundsMappingTestProject\ClaimsUtilitiesIAIABCFundsMappingTestProject.csproj", "{FEACDA71-A5DF-422C-B7D3-A8BD819CA794}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesWorkersCompTransMapping", "Tests\ClaimsUtilitiesWorkersCompTransMapping\ClaimsUtilitiesWorkersCompTransMapping.csproj", "{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -573,6 +575,14 @@ Global
 		{FEACDA71-A5DF-422C-B7D3-A8BD819CA794}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FEACDA71-A5DF-422C-B7D3-A8BD819CA794}.Release|x64.ActiveCfg = Release|Any CPU
 		{FEACDA71-A5DF-422C-B7D3-A8BD819CA794}.Release|x64.Build.0 = Release|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Debug|x64.Build.0 = Debug|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Release|x64.ActiveCfg = Release|Any CPU
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -641,6 +651,7 @@ Global
 		{911D2BFB-91CD-4898-BBC4-2F194086B824} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{1463A818-9A98-4788-A627-5BE93DEBB83B} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{FEACDA71-A5DF-422C-B7D3-A8BD819CA794} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{15F3D262-CA6C-4FED-8FAB-B1932D6A87B5} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

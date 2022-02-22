@@ -50,6 +50,7 @@
       <item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris'/>
 		<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate'/>
 		<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
+		<item title="WC Transaction Mappings" visible="True" active="True" sysName='UTILITIES' sysModuleName="wctransactionmappings" params="" href="/utilities/workerscomptransmapping"/>
     </item>
     <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
 
