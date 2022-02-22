@@ -205,7 +205,6 @@ namespace Search.Infrastructure.Helpers
 
                 if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)) && objGetSearchJSON.SearchFields != null)
                 {
-                    List<Field> lstfield = objSearchRun.SearchFields;
                     objField = new Field();
                     objGetSearchJSON.SearchFields.ForEach(searchproperty =>
                     {
@@ -217,8 +216,6 @@ namespace Search.Infrastructure.Helpers
                             return;
                         }
 
-                        objResultListHelper.GetSearchfields(objField, lstfield);
-                        objField.First = false;
                         this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
                     });
                     this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);
@@ -691,7 +688,7 @@ namespace Search.Infrastructure.Helpers
         private void GetCriteriaOnLookUpType(Field objField, ref string criteria, List<string> arrlstQueryTables)
         {
             string searchName = objField.Name + this.Cntcriteria;
-            string searchValue = string.Empty;
+            string searchValue;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 

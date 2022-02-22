@@ -714,53 +714,6 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// GetSearchfields.
-        /// </summary>
-        /// <param name="objField">objField.</param>
-        /// <param name="lstfield">lstfield.</param>
-        internal void GetSearchfields(Field objField, List<Field> lstfield)
-        {
-            foreach (Field obj1 in lstfield)
-            {
-                if (!string.IsNullOrEmpty(obj1.FieldLink))
-                {
-                    string[] sFieldLink = obj1.FieldLink.Split("|");
-                    if (sFieldLink.Length > 0)
-                    {
-                        obj1.Table = sFieldLink[1];
-                        obj1.Name = sFieldLink[2];
-                    }
-                }
-
-                if (string.Equals(objField.Name, obj1.Name, StringComparison.InvariantCultureIgnoreCase) && string.Equals(objField.Table, obj1.Table, StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objField.SearchInputValue = obj1.SearchInputValue;
-                    objField.FieldLink = obj1.FieldLink;
-                    objField.Text = string.IsNullOrEmpty(obj1.Text) ? objField.Text : obj1.Text;
-                    objField.Operation = obj1.Operation;
-                    objField.StartCurrency = obj1.StartCurrency;
-                    objField.EndCurrency = obj1.EndCurrency;
-                    objField.StartDate = obj1.StartDate;
-                    objField.StartTime = obj1.StartTime;
-                    objField.EndDate = obj1.EndDate;
-                    objField.EndTime = obj1.EndTime;
-                    objField.CodeValues = obj1.CodeValues;
-                    this.SetCodeValues(objField);
-                    objField.ShortCode = obj1.ShortCode;
-                    objField.TableID = obj1.TableID;
-                    objField.TableValues = obj1.TableValues;
-                    objField.FirstName = obj1.FirstName;
-                    objField.First = true;
-                }
-
-                if (objField.First)
-                {
-                    break;
-                }
-            }
-        }
-
-        /// <summary>
         /// SetSearchSuppField.
         /// </summary>
         /// <param name="objField">objField.</param>
@@ -1267,29 +1220,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return criteria;
-        }
-
-        private void SetCodeValues(Field objField)
-        {
-            string codelist = string.Empty;
-            if (objField.CodeValues != null)
-            {
-                objField.CodeValues.ForEach(code =>
-                {
-                    string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable, objField.Text);
-                    codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
-                });
-                objField.CodeList = codelist;
-                if (objField.CodeValues.Count == 1)
-                {
-                    objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable, objField.Text);
-                }
-            }
-        }
-
-        private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
-        {
-            return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
         }
 
         private string GetDbSpecificTempTableName(string tempTable)
