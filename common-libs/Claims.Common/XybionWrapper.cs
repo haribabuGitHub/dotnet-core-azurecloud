@@ -294,7 +294,9 @@ namespace Claims.Common.Financials
                     if (bProcessAync)
                     {
                         AsyncMethodCallerXybionPayment simpleDelegateGarn = new AsyncMethodCallerXybionPayment(this.AyncXybionPaymentUpload);
+#pragma warning disable S4583 // Calls to delegate's method "BeginInvoke" should be paired with calls to "EndInvoke"
                         simpleDelegateGarn.BeginInvoke(iTransID, new AsyncCallback(this.EndScheduleXybionPaymentUpload), null);
+#pragma warning restore S4583 // Calls to delegate's method "BeginInvoke" should be paired with calls to "EndInvoke"
                     }
                     else
                     {
