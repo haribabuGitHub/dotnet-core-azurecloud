@@ -1,4 +1,5 @@
 .transparency {
+
   .card-body-left-content .card {
     box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     border-radius: 0.4rem !important;
@@ -21,9 +22,6 @@
     overflow: overlay;
   }
 
-  // th.mat-header-cell {
-  //   box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
-  // }
   .crud-scroll {
     box-shadow: none !important;
     outline: 1px solid var(--tab-underline-color) !important;
@@ -36,7 +34,6 @@
   }
 
   .sub-header-bg {
-    // box-shadow: 0 9px 15px var(--app-box-shadow-1), 0 1px 17px var(--app-box-shadow-2) !important;
     backdrop-filter: blur(16px);
   }
 
@@ -70,12 +67,5 @@
 
   .period-selector button {
     color: var(--text-muted-color) !important;
-  }
-
-  mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame {
-    border-color: var(--text-muted-color) !important;
-  }
-  mat-checkbox.mat-checkbox-disabled .mat-checkbox-inner-container .mat-checkbox-frame {
-    border-color: var(--checkbox-disabledBorderColor) !important
   }
 }

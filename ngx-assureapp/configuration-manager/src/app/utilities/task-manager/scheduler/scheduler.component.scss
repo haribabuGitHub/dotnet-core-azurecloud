@@ -146,5 +146,9 @@
     .card-body-right-content {
       display: contents;
     }
+
+    .container-fluid .scheduler-main-container {
+      overflow: auto !important;
+    }
   }
 }
