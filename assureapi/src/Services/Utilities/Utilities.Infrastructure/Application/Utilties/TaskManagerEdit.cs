@@ -2,13 +2,9 @@
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Configuration;
     using System.IO;
     using System.Xml;
     using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
-    using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.Cache;
@@ -124,7 +120,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objArgElement.SetAttribute("key", "clientid");
             objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
-            bool bFirstTimeExecuteAfterUpgrade = xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade").InnerText) ? true : false;
+            bool bFirstTimeExecuteAfterUpgrade = xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkFirstTimeExecuteAfterUpgrade").InnerText);
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "AfterUpgrade");
             objArgElement.SetAttribute("key", "fullupgrade");
@@ -712,67 +708,60 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objArgElement = null;
             SysSettings objSettings = null;
             string sTemp = string.Empty;
-            try
+            objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+            objTmpElement = xmlDocument.CreateElement("Args");
+            xmlDocument.DocumentElement.AppendChild(objTmpElement);
+            int iOptionsetId = Conversion.ConvertStrToInteger(inXML.SelectSingleNode("//OptionsetId").InnerText);
+            scheduleDetails.OptionsetId = iOptionsetId;
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = "false";
+            objTmpElement.AppendChild(objArgElement);
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = this.dataSourceName;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = this.loginName;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = this.password;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            string sClientId = this.clientId > 0 ? RMCryptography.EncryptString(Convert.ToString(this.clientId)) : Convert.ToString(this.clientId);
+            objArgElement.InnerText = sClientId;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
             {
-                objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
-                objTmpElement = xmlDocument.CreateElement("Args");
-                xmlDocument.DocumentElement.AppendChild(objTmpElement);
-                int iOptionsetId = Conversion.ConvertStrToInteger(inXML.SelectSingleNode("//OptionsetId").InnerText);
-                scheduleDetails.OptionsetId = iOptionsetId;
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = "false";
-                objTmpElement.AppendChild(objArgElement);
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = this.dataSourceName;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = this.loginName;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = this.password;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                string sClientId = this.clientId > 0 ? RMCryptography.EncryptString(Convert.ToString(this.clientId)) : Convert.ToString(this.clientId);
-                objArgElement.InnerText = sClientId;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
-                }
-                else
-                {
-                    sTemp = objSettings.ImportToolSharedLocation;
-                }
-
-                objArgElement.InnerText = sTemp;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = objSettings.ImportToolFileLocSelection;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "AutoMerge");
-                objArgElement.InnerText = "-j jobid";
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = objSettings.ImportToolStagingConnectionStr;
-                objTmpElement.AppendChild(objArgElement);
-
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
-                objTmpElement.AppendChild(objArgElement);
+                sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
             }
-            catch
+            else
             {
-                throw;
+                sTemp = objSettings.ImportToolSharedLocation;
             }
+
+            objArgElement.InnerText = sTemp;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = objSettings.ImportToolFileLocSelection;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.SetAttribute("type", "AutoMerge");
+            objArgElement.InnerText = "-j jobid";
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = objSettings.ImportToolStagingConnectionStr;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
+            objTmpElement.AppendChild(objArgElement);
         }
 
         /// <summary>

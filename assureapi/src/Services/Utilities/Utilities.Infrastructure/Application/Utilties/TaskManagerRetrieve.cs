@@ -1086,9 +1086,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             Dictionary<string, string> dictParams = new Dictionary<string, string>();
             try
             {
-                StringBuilder taskStatusQuery = new StringBuilder();
-                XmlDocument objDoc = new XmlDocument();
-                StringBuilder sqlQuery = new StringBuilder();
                 string jobId = xmlDocument.SelectSingleNode("//JobId").InnerText;
                 dictParams.Add("JOB_ID", jobId);
                 xmlDocument.SelectSingleNode("//StatusDetails").InnerText = string.Join(Environment.NewLine, GetJobStatus(dictParams));

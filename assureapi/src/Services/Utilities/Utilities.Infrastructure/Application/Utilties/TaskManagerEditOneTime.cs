@@ -868,21 +868,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// Adds the amparsand.
-        /// </summary>
-        /// <param name="value">The p s value.</param>
-        /// <returns></returns>
-        private string AddAmparsand(string value)
-        {
-            value = value.Replace("&amp;", "&");
-            value = value.Replace("&gt;", ">");
-            value = value.Replace("&lt;", "<");
-            value = value.Replace("&quot;", "-");
-            value = value.Replace("&apos;", "'");
-            return value;
-        }
-
-        /// <summary>
         /// Get session token. 
         /// </summary>
         /// <returns></returns>
