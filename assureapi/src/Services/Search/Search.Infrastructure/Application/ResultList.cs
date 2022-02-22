@@ -751,7 +751,6 @@ namespace Search.Infrastructure.Helpers
 
         private void GetCriteriaOnMultiCodeType(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
         {
-            string searchName = objField.Name + this.Cntcriteria;
             string searchValue = string.Empty;
             string searchOperator;
             string alias;
@@ -1769,7 +1768,7 @@ namespace Search.Infrastructure.Helpers
         private string PrepareParameterizedInClause(string commaSeparatedString, Field objField)
         {
             string[] arr = commaSeparatedString.Split(",");
-            string inClause = string.Empty;
+            StringBuilder inClause = new StringBuilder();
             for (int i = 0; i < arr.Length; i++)
             {
                 string paramName = objField.Name + this.Cntcriteria + i;
@@ -1777,20 +1776,20 @@ namespace Search.Infrastructure.Helpers
                 this.DictParamsQuery.Add(paramName, value);
                 if (i == 0)
                 {
-                    inClause = "~" + paramName + "~";
+                    inClause.Append("~" + paramName + "~");
                 }
                 else
                 {
-                    inClause = inClause + ",~" + paramName + "~";
+                    inClause.Append(",~" + paramName + "~");
                 }
             }
 
-            if (!string.IsNullOrEmpty(inClause))
+            if (!string.IsNullOrEmpty(inClause.ToString()))
             {
-                inClause = inClause + " )";
+                inClause.Append(" )");
             }
 
-            return inClause;
+            return inClause.ToString();
         }
     }
 }
