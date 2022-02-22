@@ -8,12 +8,14 @@ namespace Search.Infrastructure.Helpers
     using System.Collections.Generic;
     using System.Dynamic;
     using System.Globalization;
+    using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -217,7 +219,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                this.BindSearchFields(strDictResourceValues, objExp, lstSearchDisplayFields);
+                this.BindSearchFields(strDictResourceValues, objExp, lstSearchDisplayFields, objSearchRun);
             }
         }
 
@@ -321,21 +323,20 @@ namespace Search.Infrastructure.Helpers
                 dictParams.Add("UserID", this.userlogin.UserId.ToString());
                 dictParams.Add("GroupID", this.userlogin.GroupId.ToString());
 
-                this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, lstSearchDisplayFields);
+                this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, lstSearchDisplayFields, objSearchRun);
             }
         }
 
-        private void BindSuppleBuilderResult(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, List<Field> lstSearchDisplayFields)
+        private void BindSuppleBuilderResult(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams, List<Field> lstSearchDisplayFields, SearchRun objSearchRun)
         {
             string catName;
             const string searchKey = "srh";
 
             using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
-            {
+                {
                 while (objReaderSupp.Read())
                 {
                     Field field = new Field();
-
                     catName = this.GetSafeString(objReaderSupp, "USER_PROMPT");
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue(4)) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     field.Id = "FLDSP" + this.GetSafeString(objReaderSupp, "FIELD_ID");
@@ -349,14 +350,20 @@ namespace Search.Infrastructure.Helpers
                     field.Text = resourceVal ?? catName;
                     field.FieldType = this.GetSafeString(objReaderSupp, "FIELD_TYPE");
                     field.ItemType = this.GetSafeString(objReaderSupp, "ITEM_TYPE");
-
                     if (!string.IsNullOrEmpty(this.GetSafeString(objReaderSupp, "IS_REQUIRED")) && objReaderSupp.GetValue("IS_REQUIRED") != DBNull.Value)
                     {
                         field.Required = Convert.ToBoolean(objReaderSupp.GetValue("IS_REQUIRED"));
                     }
 
-                    lstSearchDisplayFields.Add(field);
+                    string fieldLink = objSearchRun.FormName + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldtypeForSupp(field);
+                    Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink == fieldLink.ToUpper());
+                    if (searchfield != null)
+                    {
+                        this.GetSearchfields(field, searchfield);
+                    }
+
+                    lstSearchDisplayFields.Add(field);
                 }
             }
         }
@@ -436,8 +443,8 @@ namespace Search.Infrastructure.Helpers
                     field.Pattern = Convert.ToString(objReaderSupp.GetValue("PATTERN"));
                     field.IsPattern = Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED"));
                     field.ItemType = "1";
-                    lstSearchDisplayFields.Add(field);
                     this.UpdateFieldtypeForSupp(field);
+                    lstSearchDisplayFields.Add(field);
                 }
             }
         }
@@ -471,8 +478,9 @@ namespace Search.Infrastructure.Helpers
                     field.Pattern = Convert.ToString(objReaderSupp.GetValue("PATTERN"));
                     field.IsPattern = Convert.ToString(objReaderSupp.GetValue("IS_PATTERNED"));
                     field.ItemType = "0";
-                    lstSearchDisplayFields.Add(field);
                     this.UpdateFieldtypeForSupp(field);
+                    this.GetSearchfields(field, searchField);
+                    lstSearchDisplayFields.Add(field);
                 }
             }
         }
@@ -1004,9 +1012,80 @@ namespace Search.Infrastructure.Helpers
                     field.Mask = this.GetSafeString(objReader, "OPT_MASK");
                     field.FieldLink = searchfield.FieldLink;
                     field.ItemType = "0";
-                    lstSearchDisplayFields.Add(field);
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
+                    this.GetSearchfields(field, searchfield);
+                    lstSearchDisplayFields.Add(field);
                 }
+            }
+        }
+
+        private void GetSearchfields(Field objField, Field inputField)
+        {
+            if (!string.IsNullOrEmpty(inputField.FieldLink))
+            {
+                string[] sFieldLink = inputField.FieldLink.Split("|");
+                if (sFieldLink.Length > 0)
+                {
+                    inputField.Table = sFieldLink[1];
+                    inputField.Name = sFieldLink[2];
+                }
+            }
+
+            objField.SearchInputValue = inputField.SearchInputValue;
+            objField.FieldLink = inputField.FieldLink;
+            objField.Text = string.IsNullOrEmpty(inputField.Text) ? objField.Text : inputField.Text;
+            objField.Operation = inputField.Operation;
+            objField.StartCurrency = inputField.StartCurrency;
+            objField.EndCurrency = inputField.EndCurrency;
+            objField.StartDate = inputField.StartDate;
+            objField.StartTime = inputField.StartTime;
+            objField.EndDate = inputField.EndDate;
+            objField.EndTime = inputField.EndTime;
+            objField.CodeValues = inputField.CodeValues;
+            this.SetCodeValues(objField);
+            objField.ShortCode = inputField.ShortCode;
+            objField.TableID = inputField.TableID;
+            objField.TableValues = inputField.TableValues;
+            objField.FirstName = inputField.FirstName;
+        }
+
+        private void SetCodeValues(Field objField)
+        {
+            string codelist = string.Empty;
+            if (objField.CodeValues != null)
+            {
+                objField.CodeValues.ForEach(code =>
+                {
+                    string codes = this.GetCodeIdfromCodeValues(code, objField.CodeTable, objField.Text);
+                    codelist = string.IsNullOrEmpty(codelist) ? codes : codelist + "," + codes;
+                });
+                objField.CodeList = codelist;
+                if (objField.CodeValues.Count == 1)
+                {
+                    objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable, objField.Text);
+                }
+            }
+        }
+
+        private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)
+        {
+            return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
+        }
+
+        private string GetCodeIdFromShortCode(string shortCode, string codeTable, string fieldText)
+        {
+            LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
+            string sCodeID = string.Empty;
+
+            if (!string.IsNullOrEmpty(shortCode))
+            {
+                sCodeID = objCache.GetCodeId(shortCode, codeTable).ToString();
+
+                return sCodeID == "0" ? throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + fieldText) : sCodeID;
+            }
+            else
+            {
+                return sCodeID;
             }
         }
 
@@ -1067,13 +1146,13 @@ namespace Search.Infrastructure.Helpers
                     field.Mask = this.GetSafeString(objReader, "OPT_MASK");
                     field.ItemType = "1";
                     field.FieldLink = displayfield.FieldLink;
-                    lstSearchDisplayFields.Add(field);
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
+                    lstSearchDisplayFields.Add(field);
                 }
             }
        }
 
-        private void BindSearchFields(Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
+        private void BindSearchFields(Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, SearchRun objSearchRun)
         {
             StringBuilder query;
             query = this.GetQueryForSearchViewDef(objExp.viewId, out Dictionary<string, object> dictParams);
@@ -1112,8 +1191,15 @@ namespace Search.Infrastructure.Helpers
                         field.Required = Convert.ToBoolean(objReader.GetValue("IS_REQUIRED"));
                     }
 
-                    lstSearchDisplayFields.Add(field);
+                    string fieldLink = objSearchRun.FormName + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
+                    Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink == fieldLink.ToUpper());
+                    if (searchfield != null)
+                    {
+                        this.GetSearchfields(field, searchfield);
+                    }
+
+                    lstSearchDisplayFields.Add(field);
                 }
             }
         }
