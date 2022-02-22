@@ -2657,7 +2657,9 @@ namespace Claims.Cache
             return ret;
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public void GetAddressInFo(int p_iAddrId, ref string p_sAddr1, ref string p_sAddr2, ref string p_sAddr3, ref string p_sAddr4, ref string p_sCITY, ref string p_sCounty, ref string p_sState, ref string p_sCountry, ref string p_sZipCode)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
 
             string p_sStateAbr = null;

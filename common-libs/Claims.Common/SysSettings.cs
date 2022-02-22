@@ -1366,7 +1366,6 @@ namespace Claims.Settings
         private string m_CopartVendorCode;
         private string m_CopartSellerCodeSold;
         private string m_CopartUrl;
-        private bool m_bPrioritizeAdjusters;
 
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
@@ -8418,11 +8417,13 @@ namespace Claims.Settings
         {
             get
             {
-                m_bPrioritizeAdjusters = (Conversion.CastToType<Int32>(RetrieveSystemSettings("PRIORITIZE_ADJUSTERS"), out blnSuccess)) == 0 ? false : true;
+                bool m_bPrioritizeAdjusters = (Conversion.CastToType<Int32>(RetrieveSystemSettings("PRIORITIZE_ADJUSTERS"), out blnSuccess)) != 0;
                 if (blnSuccess)
                     return m_bPrioritizeAdjusters;
                 else
+#pragma warning disable S2372 // Exceptions should not be thrown from property getters
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+#pragma warning restore S2372 // Exceptions should not be thrown from property getters
             }
         }
 
@@ -8442,7 +8443,9 @@ namespace Claims.Settings
                 }
                 catch
                 {
+#pragma warning disable S2372 // Exceptions should not be thrown from property getters
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+#pragma warning restore S2372 // Exceptions should not be thrown from property getters
                 }
 
                 return false;

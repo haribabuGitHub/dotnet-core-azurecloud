@@ -1114,14 +1114,10 @@ namespace Claims.Common.Financials
 
         public bool ClaimIncLimitsforFNF()
         {
-            bool bUseHoldIncurredLimits = false;
+            bool bUseHoldIncurredLimits;
             try
             {
                 bUseHoldIncurredLimits = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sConnStr, "SELECT USE_HOLD_INCURRED_LIMITS FROM CHECK_OPTIONS"), Convert.ToInt32(m_iClientId));
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
