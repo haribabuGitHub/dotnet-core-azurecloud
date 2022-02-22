@@ -96,7 +96,7 @@ export class AppService {
       themesProperties.customs['--inputText-focusColor'] = color?.primary;
       themesProperties.customs['--localization-submenu-icon'] = color?.primary;      
       themesProperties.customs['--glassmorphism-gradient-2'] = color?.effect; //pink
-      themesProperties.checkbox.baseColor = color?.primary;
+      themesProperties.checkbox.checkColor = color?.primary;
       themesProperties.switch.checkedBaseColor = color?.primary;
       themesProperties.select.baseColor = color?.primary;
       themesProperties.spinner.accentColor = color?.primary;

@@ -15,8 +15,8 @@ export const darkTheme = {
     hoverTextColor: "#d7da1b",
   },
   checkbox: {
-    baseColor: "#00a1c9",
-    checkColor: "#ffffff",
+    baseColor: "#ffffff",
+    checkColor: "#00a1c9",
   },
   chip: {
     baseColor: "#f5f5f5",
@@ -236,7 +236,8 @@ export const darkTheme = {
     '--text-shadow': '#333',
     '--editor-mirror-bg': '#252526',
     '--modal-bg': '#000000ad',
-    '--grid-head-bg': '#626267'
+    '--grid-head-bg': '#626267',
+    '--checkbox-backgroundColorChecked':'transparent'
   }
 };
 
@@ -257,8 +258,8 @@ export const lightTheme = {
     hoverTextColor: "#d7da1b",
   },
   checkbox: {
-    baseColor: "#00a1c9",
-    checkColor: "#ffffff",
+    baseColor: "#000000",
+    checkColor: "#00a1c9",
   },
   chip: {
     baseColor: "#707070",
@@ -478,6 +479,7 @@ export const lightTheme = {
     '--text-shadow': '#bfbfbf',
     '--editor-mirror-bg': '#ffffff',
     '--modal-bg': '#ffffffd6',
-    '--grid-head-bg': '#6262672e'
+    '--grid-head-bg': '#6262672e',
+    '--checkbox-backgroundColorChecked':'transparent'
   }
 };
