@@ -1942,9 +1942,6 @@ namespace Claims.Common
                     incurredAmount = incurredAmount - incurredAmount4Recoveryreserve;
                 else
                     incurredAmount = incurredAmount - incurredAmount4Recoveryreserve + p_dAmount;
-                objReader.Close();
-                //
-
                 objConn.Close();
 
             }
@@ -3116,12 +3113,11 @@ namespace Claims.Common
             //mcapps2 - The manager may not and most likely will not be in the same group as the last user, we need to get the correct group id
             int iThisGroupID = 0;
             string sSQL = string.Empty;
-            DbReader objReader = null;
 
             try
             {
                 sSQL = "SELECT GROUP_ID FROM USER_MEMBERSHIP WHERE USER_ID = " + iManagerId;
-                objReader = DbFactory.GetDbReader(p_sConnString, sSQL);
+                using DbReader objReader = DbFactory.GetDbReader(p_sConnString, sSQL);
                 if (objReader != null)
                 {
                     while (objReader.Read())
@@ -3129,23 +3125,10 @@ namespace Claims.Common
                         iThisGroupID = Convert.ToInt32(objReader.GetValue("GROUP_ID"));
                     }
                 }
-                objReader.Close();
-            }
-            catch (RMAppException p_objException)
-            {
-                throw p_objException;
             }
             catch (Exception p_objException)
             {
                 throw new RMAppException("An Error Occured Getting The Group ID For The Manager", p_objException);
-            }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Dispose();
-                    objReader = null;
-                }
             }
             return iThisGroupID;
         }
