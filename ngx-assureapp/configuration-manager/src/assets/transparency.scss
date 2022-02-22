@@ -71,4 +71,11 @@
   .period-selector button {
     color: var(--text-muted-color) !important;
   }
+
+  mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame {
+    border-color: var(--text-muted-color) !important;
+  }
+  mat-checkbox.mat-checkbox-disabled .mat-checkbox-inner-container .mat-checkbox-frame {
+    border-color: var(--checkbox-disabledBorderColor) !important
+  }
 }

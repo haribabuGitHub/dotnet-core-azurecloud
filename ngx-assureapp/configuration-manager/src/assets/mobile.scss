@@ -2,6 +2,9 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -73,6 +76,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -131,6 +135,9 @@
 
 /* Portrait */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -202,6 +209,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -263,6 +271,9 @@
 
 /* Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -334,6 +345,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -390,6 +402,9 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -461,6 +476,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -516,6 +532,9 @@
 
 /* Portrait */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -586,6 +605,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -640,6 +660,9 @@
 
 /* Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -711,6 +734,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -773,6 +797,9 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -840,6 +867,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -891,6 +919,9 @@
 
 /* Portrait */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -962,6 +993,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1017,6 +1049,9 @@
 
 /* Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1088,6 +1123,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1144,6 +1180,9 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1255,6 +1294,9 @@
 
 /* Portrait */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1326,6 +1368,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1381,6 +1424,9 @@
 
 /* Landscape */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1452,6 +1498,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1509,6 +1556,9 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1580,6 +1630,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1634,6 +1685,9 @@
 
 /* Portrait */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1705,6 +1759,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1764,6 +1819,9 @@
 
 /* Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1831,6 +1889,7 @@
   .card-body-left-content {
     margin-bottom: 1.5rem !important;
     height: calc(100% - 80px) !important;
+    overflow: overlay !important;
   }
 
   .btnhieght {
@@ -1889,12 +1948,18 @@
 }
 
 @media (max-width: 575px) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .card-body-display {
     display: block !important;
   }
 }
 
 @media (max-width: 991px) {
+  .card{
+    backdrop-filter: blur(1px);
+  }
   .card-body-display {
     display: block !important;
   }

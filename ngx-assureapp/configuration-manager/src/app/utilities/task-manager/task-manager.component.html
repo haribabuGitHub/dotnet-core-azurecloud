@@ -12,7 +12,7 @@
           <mat-icon class="mr-1 mt-1">dashboard</mat-icon> {{resources | resource: 'lblDashboard'}}
         </ng-template>
         <div class="h-100">
-          <div class="col-md-12 col-xl-12 p-0 h-100 mobile-height">
+          <div class="col-md-12 col-xl-12 p-0 h-100 mobile-scroll">
             <div class="h-100 sys-content-section card-content-align">
               <div class="h-100 pr-3 pl-0 py-0">
                 <app-dashboard [resources]="resources" [isFormLoaded]="isFormDataLoaded" [sectionInfo]="sectionInfo" (onChartClick)="selectedSection($event, true)"></app-dashboard>
@@ -53,7 +53,7 @@
           {{resources | resource: 'lblScheduler'}}
         </ng-template>
         <div class="h-100">
-          <div class="col-md-12 col-xl-12 p-0 h-100 mobile-height">
+          <div class="col-md-12 col-xl-12 p-0 h-100 mobile-scroll">
             <div class="card h-100 sys-content-section card-content-align">
               <div class="h-100">
                 <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>

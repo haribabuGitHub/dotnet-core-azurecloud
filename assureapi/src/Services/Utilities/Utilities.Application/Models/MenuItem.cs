@@ -46,6 +46,11 @@ namespace Utilities.Application.Models
         /// Gets or sets a value indicating whether hide In Small Device.
         /// </summary>
         public bool IsHideSM { get; set; }
+
+        /// <summary>
+        /// Gets or sets Css Class.
+        /// </summary>
+        public string CssClass { get; set; }
     }
 
 }

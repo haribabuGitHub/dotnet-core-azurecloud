@@ -148,6 +148,9 @@
     .container-fluid .scheduler-main-container .scheduler-content {
       position: relative !important;
     }
+    .mobile-scroll {
+      overflow: hidden !important;
+    }
 
     @-moz-document url-prefix() {
       .transparency .card-body-left-content .card {

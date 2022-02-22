@@ -352,6 +352,7 @@ namespace Utilities.API.Helpers
                     item.SystemName = xItem.Attribute("sysName").Value;
                     item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                     item.Href = xItem.Attribute("href").Value;
+                    item.CssClass = xItem.Attribute("cssClass") != null ? xItem.Attribute("cssClass").Value : string.Empty;
                     item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
                     if (string.IsNullOrEmpty(item.Href))
                     {
