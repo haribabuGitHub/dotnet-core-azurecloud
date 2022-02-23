@@ -1170,29 +1170,6 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        /// <summary>
-        /// GetCodeIdFromShortCode.
-        /// </summary>
-        /// <param name="shortCode">shortCode.</param>
-        /// <param name="codeTable">codeTable.</param>
-        /// <param name="fieldText">fieldText.</param>
-        /// <returns>sCodeID.</returns>
-        internal string GetCodeIdFromShortCode(string shortCode, string codeTable, string fieldText)
-        {
-            LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
-            string sCodeID = string.Empty;
-
-            if (!string.IsNullOrEmpty(shortCode))
-            {
-                sCodeID = codeTable == "STATES" ? objCache.GetStateRowID(shortCode).ToString() : objCache.GetCodeId(shortCode, codeTable).ToString();
-                return sCodeID == "0" ? throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + fieldText) : sCodeID;
-            }
-            else
-            {
-                return sCodeID;
-            }
-        }
-
         private string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName = name + cntcriteria;

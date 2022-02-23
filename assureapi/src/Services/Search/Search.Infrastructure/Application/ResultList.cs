@@ -691,8 +691,8 @@ namespace Search.Infrastructure.Helpers
             string searchValue;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
-            searchValue = string.IsNullOrEmpty(objField.CodeId) ? objResultListHelper.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
+            SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
+            searchValue = string.IsNullOrEmpty(objField.CodeId) ? objSearch.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
 
             searchOperator = objField.Operation;
             string temp = string.Empty;
