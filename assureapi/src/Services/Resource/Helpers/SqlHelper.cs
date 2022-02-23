@@ -78,9 +78,9 @@ namespace Claims.ResourceAPI.Helpers
                 }
                 else
                 {
-                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) || gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)))
+                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) || gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)) && (!sGridState.Contains("displayName") && sGridState.Contains("headerName")))
                     {
-                        sGridState = AddMissingColumns(sGridState, defaultGridState);
+                          sGridState = AddMissingColumns<ClaimsGridState>(sGridState, defaultGridState);
                     }
                 }
 
@@ -92,6 +92,40 @@ namespace Claims.ResourceAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Adds the missing columns.
+        /// </summary>
+        /// <param name="sGridState">State of the s grid.</param>
+        /// <param name="defaultGridState">Default state of the grid.</param>
+        /// <returns>the string value.</returns>
+        private static string AddMissingColumns<T>(string sGridState, string defaultGridState)
+        {
+            if (string.IsNullOrEmpty(defaultGridState))
+            {
+                return sGridState;
+            }
+
+            string modifiedGridState = string.Empty;
+            T userGridState = default(T);
+            T gridState = default(T);
+
+            userGridState = JsonConvert.DeserializeObject<T>(sGridState);
+            gridState = JsonConvert.DeserializeObject<T>(defaultGridState);
+
+            if (userGridState is ClaimsGridState)
+            {
+                List<ClaimsGridColumns> missingColumn = (gridState as ClaimsGridState).Columns.Where(x => !(userGridState as ClaimsGridState).Columns.Any(y => y.Field.Equals(x.Field, StringComparison.InvariantCultureIgnoreCase))).ToList();
+                missingColumn.ForEach(column =>
+                {
+                    column.Hide = true;
+                    (userGridState as ClaimsGridState).Columns.Add(column);
+                });
+            }
+
+            modifiedGridState = JsonConvert.SerializeObject(userGridState);
+            return modifiedGridState;
+        }
+ 
         /// <summary>
         /// Set Grid State.
         /// </summary>
@@ -125,40 +159,6 @@ namespace Claims.ResourceAPI.Helpers
                 }
             }
             return sGridState;
-        }
-
-        /// <summary>
-        /// Adds the missing columns.
-        /// </summary>
-        /// <param name="sGridState">State of the s grid.</param>
-        /// <param name="defaultGridState">Default state of the grid.</param>
-        /// <returns>the string value.</returns>
-        private static string AddMissingColumns(string sGridState, string defaultGridState)
-        {
-            if (string.IsNullOrEmpty(defaultGridState))
-            {
-                return sGridState;
-            }
-
-            string modifiedGridState = string.Empty;
-            GridState userGridState = default(GridState);
-            GridState gridState = default(GridState);
-
-            userGridState = JsonConvert.DeserializeObject<GridState>(sGridState);
-            gridState = JsonConvert.DeserializeObject<GridState>(defaultGridState);
-
-            if (userGridState is GridState)
-            {
-                List<GridColumn> missingColumn = (gridState as GridState).Columns.Where(x => !(userGridState as GridState).Columns.Any(y => y.Field.Equals(x.Field, StringComparison.InvariantCultureIgnoreCase))).ToList();
-                missingColumn.ForEach(column =>
-                {
-                    column.Hide = true;
-                    (userGridState as GridState).Columns.Add(column);
-                });
-            }
-
-            modifiedGridState = JsonConvert.SerializeObject(userGridState);
-            return modifiedGridState;
         }
     }
 }
