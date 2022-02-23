@@ -1079,8 +1079,7 @@ namespace Search.Infrastructure.Helpers
 
             if (!string.IsNullOrEmpty(shortCode))
             {
-                sCodeID = objCache.GetCodeId(shortCode, codeTable).ToString();
-
+                sCodeID = codeTable == "STATES" ? objCache.GetStateRowID(shortCode).ToString() : objCache.GetCodeId(shortCode, codeTable).ToString();
                 return sCodeID == "0" ? throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + fieldText) : sCodeID;
             }
             else
