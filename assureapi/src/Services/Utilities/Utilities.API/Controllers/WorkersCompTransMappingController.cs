@@ -50,7 +50,7 @@ namespace Utilities.API.Controllers
             workersCompTransMapping.Options = this.CreateAccessLinks("WorkersCompTransMapping");
             if (workersCompTransMapping != null && workersCompTransMapping.Embedded != null && workersCompTransMapping.Embedded.BenefitsList != null)
             {
-              workersCompTransMapping.Embedded.WCTransactionTypeList?.RemoveAll(item => workersCompTransMapping.Embedded.BenefitsList.Any(item2 => item.Value == item2.WCTransactionTypeID.ToString()));
+              workersCompTransMapping.Embedded.WCTransactionTypeList?.RemoveAll(item => workersCompTransMapping.Embedded.BenefitsList.Any(item2 => item.Label == item2.WCTransactionType));
             }
 
             return this.Ok(workersCompTransMapping);
