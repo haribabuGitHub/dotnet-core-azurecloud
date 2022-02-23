@@ -49,7 +49,7 @@ namespace Claims.Scheduler
                     services.AddHostedService<ClaimsJobsHostedService>();
                     services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
                     services.AddSingleton<IClaimsJob, ClaimsJob>();
-                    services.AddConnectionServices(config);
+                    services.ConfigureServices(config);
                 }).AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
 
             host.ConfigureLogging(
