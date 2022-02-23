@@ -4,7 +4,7 @@ import { delay } from 'rxjs/operators';
 import { TaskManagerHelperService } from './helper.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { take, takeUntil } from 'rxjs/operators';
-import { interval, Subject } from 'rxjs';
+import { interval, Subject, Subscription } from 'rxjs';
 enum Tab {
   dashboard,
   jobs,
@@ -36,6 +36,8 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   invSubscription: Subject<boolean> = new Subject();
   intervalTime = 3000;
   intervalStopper = new Subject();
+  dataSubscription: Subscription;
+  isPermissionEnabled:boolean=false;
   public claimsForm: FormGroup;
 
   constructor(private resizeSvc: DxcResizeService,
@@ -56,6 +58,11 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
         this.claimsForm.markAsUntouched();
         this.claimsForm.markAsPristine();     
       });
+      this.dataSubscription = this.helper.GetjobsPermission().pipe(take(1)).subscribe((response: any) => {
+        if (response !=null && response.taskmanager_update && response.taskmanager_update==true) {
+        this.isPermissionEnabled=true;
+       }
+     });
       this.getSectionInfoData();
       this.getSchedulerData();
      
