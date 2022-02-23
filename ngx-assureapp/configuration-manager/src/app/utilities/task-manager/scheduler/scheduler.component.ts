@@ -116,19 +116,23 @@ export class SchedulerComponent implements OnInit, OnChanges {
       }
     }
     if (changes?.editRecordId?.currentValue !== changes?.editRecordId?.previousValue) {
-      if (changes?.editRecordId?.currentValue > -1) {
-        this.getEditSchedulerData();
-        this.hideToolbarButton("ADD", false);
+      if(changes?.editRecordId?.currentValue!=null) {
+        if (changes?.editRecordId?.currentValue > -1) {
+          this.getEditSchedulerData();
+          this.hideToolbarButton("ADD", false);
+        }
+        else {
+          this.hideToolbarButton("ADD", true);
+        }
       }
-      else {
-        this.hideToolbarButton("ADD", true);
-      }
-
     }
-    if(this.isPermissionEnabled==false)
-    {
+    if(this.isPermissionEnabled==false){
       this.hideToolbarButton("ADD", true);
       this.hideToolbarButton("SAVE", true);
+    }
+    else{
+      this.hideToolbarButton("ADD", false);
+      this.hideToolbarButton("SAVE", false);
     }
   }
 
@@ -140,7 +144,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     switch (action.rel) {
       case "SAVE":
         let selectedTaskType = this.parentFormGroup.get('taskManager.taskType').value;
-        let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == selectedTaskType) : [];
+        let selectedRecord = this.taskList ? this.taskList.filter(task => task.value === selectedTaskType) : [];
         this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
         if (selectedRecord.length > 0) {
           ServiceProvider.pipe(take(1)).subscribe((service => {
