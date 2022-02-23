@@ -36,6 +36,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() isFormLoaded: boolean = false;
   @Input() editRecordId: number = -1;
+  @Input() isPermissionEnabled: boolean ;
   @Output() afterSave = new EventEmitter<any>();
   taskList: any = [];
   subTaskList: any = [];
@@ -123,6 +124,11 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.hideToolbarButton("ADD", true);
       }
 
+    }
+    if(this.isPermissionEnabled==false)
+    {
+      this.hideToolbarButton("ADD", true);
+      this.hideToolbarButton("SAVE", true);
     }
   }
 
