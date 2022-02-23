@@ -4,13 +4,13 @@
       <div *ngFor="let job of sectionInfo; index as itemIndex"
         [ngClass]="{'w-100 d-flex schedule-box':itemIndex==0, 'col-md-6':itemIndex!=0 && job.isVisibleInDashboard}">
         <mat-card *ngIf="job.isVisibleInDashboard" tabindex="0" [attr.aria-label]="job.title"
-          attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" role="contentinfo"
+          attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" 
           [ngClass]="{'mat-card-center':itemIndex==0}">
           <mat-card-header>
-            <mat-card-title class="dashboard-card-title truncate text-center m-1 p-1">
+            <mat-card-title role="contentinfo" class="dashboard-card-title truncate text-center m-1 p-1">
               <b class="truncate-title">{{job.title}}</b>
-              <a href="javascript:void(0);" [attr.aria-Label]="resources | resource: 'pressEnterKey'" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
-                tabindex="0" role="button" (click)="toggleInfo(job)">
+              <a href="javascript:void(0);" attr.aria-Label="{{job.description}}" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
+                (click)="toggleInfo(job)">
                 <mat-icon>info</mat-icon>
               </a>
             </mat-card-title>

@@ -4,15 +4,19 @@
     <div class="header">
       <div class="d-inline-block w-100">
         <dxc-togglegroup  (onChange)="viewModeChange($event)" class="m-1 toggle-group float-right">
-          <dxc-toggle (keydown.enter)="viewModeChange(layoutMode.tab)" [attr.aria-Label]="resources | resource: 'ttTabView'" [matTooltip]="resources | resource: 'ttTabView'" tabindex="0" [ngClass]="{'selected-toggle-icon': layoutMode.tab == viewMode}" label="test 1" [value]="layoutMode.tab">
+          <dxc-toggle  [matTooltip]="resources | resource: 'ttTabView'"  [ngClass]="{'selected-toggle-icon': layoutMode.tab == viewMode}" [value]="layoutMode.tab">
             <dxc-toggle-icon class="toggle-icon m-0">
-              <mat-icon>view_agenda</mat-icon>
+              <a href="javascript:void(0);" (keydown.enter)="viewModeChange(layoutMode.tab)" target="_self" [attr.aria-Label]="resources | resource: 'ttTabView'"  role="button">
+                <mat-icon>view_agenda</mat-icon>
+              </a>
             </dxc-toggle-icon>
           </dxc-toggle>
-          <dxc-toggle (keydown.enter)="viewModeChange(layoutMode.accordion)" [attr.aria-Label]="resources | resource: 'ttAccordionView'" [matTooltip]="resources | resource: 'ttAccordionView'" [ngClass]="{'selected-toggle-icon': layoutMode.accordion == viewMode}" label="test 3"
+          <dxc-toggle  [matTooltip]="resources | resource: 'ttAccordionView'" [ngClass]="{'selected-toggle-icon': layoutMode.accordion == viewMode}" 
             [value]="layoutMode.accordion">
             <dxc-toggle-icon class="toggle-icon m-0">
-              <mat-icon>view_day</mat-icon>
+              <a href="javascript:void(0);" (keydown.enter)="viewModeChange(layoutMode.accordion)" target="_self" [attr.aria-Label]="resources | resource: 'ttAccordionView'" role="button">
+                <mat-icon>view_day</mat-icon>
+              </a>
             </dxc-toggle-icon>
           </dxc-toggle>
         </dxc-togglegroup>
