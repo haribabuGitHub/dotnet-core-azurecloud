@@ -1378,6 +1378,12 @@ dxc-input-text .mat-form-field-wrapper {
   scrollbar-width: thin;
 }
 
+@-moz-document url-prefix() {
+  .container-fluid .scheduler-main-container {
+    overflow: auto !important;
+  }
+}
+
 form {
   outline: none !important;
   background: var(--menu_background_color) !important;
@@ -1528,6 +1534,7 @@ tr.example-element-row:not(.example-expanded-row):hover {
 
 .mat-chip-list-wrapper input.mat-input-element {
   margin: 9px !important;
+  --placeholder-color: var(--text-muted-color) !important;
 }
 
 .mat-form-field-wrapper {
@@ -2572,7 +2579,7 @@ dxc-baselookup {
   height: 80px;
 }
 
-.dashboard-left-panel {  
+.dashboard-left-panel {
   padding: 0px 0px;
   left: 2%;
   position: absolute;
@@ -2647,7 +2654,7 @@ dxc-baselookup {
   left: 20%;
   transition: transform 0.6s;
   border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
+  border-top-right-radius: 5px;
 }
 
 
@@ -2733,13 +2740,18 @@ dxc-baselookup {
 .border-bottom {
   border-bottom: 1px solid var(--selected-icon-color) !important;
 }
+
 .svg-container path {
   transform: translateY(8px) translateX(4px) translateZ(84px) scaleX(0.08) scaleY(0.12);
-  stroke-width:2.9px;
+  stroke-width: 2.9px;
 }
 
 .svg-container circle {
   transform: translateY(8px) translateX(9px) translateZ(84px) scaleX(0.83) scaleY(0.78);
-  stroke-width:2.9px;
+  stroke-width: 2.9px;
   fill: var(--landing-heading-color);
+}
+
+.mat-form-field .disabled {
+  opacity: .7;
 }
