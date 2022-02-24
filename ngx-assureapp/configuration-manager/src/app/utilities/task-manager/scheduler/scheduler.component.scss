@@ -90,12 +90,6 @@
 }
 
 @-moz-document url-prefix() {
-  .container-fluid .scheduler-main-container {
-    overflow: auto !important;
-  }
-}
-
-@-moz-document url-prefix() {
   .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {
     overflow: auto !important;
   }
