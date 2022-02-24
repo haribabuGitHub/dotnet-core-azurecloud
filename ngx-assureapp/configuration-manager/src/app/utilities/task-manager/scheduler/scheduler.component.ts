@@ -92,6 +92,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
       this.showParameter = false;
       this.showOptionSet = false;
     });
+    
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -149,6 +150,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
         if (selectedRecord.length > 0) {
           ServiceProvider.pipe(take(1)).subscribe((service => {
             service.save({ data: this.parentFormGroup.getRawValue(), action: action, taskName: selectedRecord[0].label }).subscribe((response) => {
+              this.cronType ='expression'
               this.messageService.Success(this.resources.saveSuccessMsg?.description);
               this.afterSave.emit();
             });
@@ -160,14 +162,15 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.hideToolbarButton("ADD", true);
         this.editRecordId = -1;
         this.cronDescription = "";
-        if(this.cronType=='expression')
-        {
+        if(this.cronType ==='expression'){
           this.cronType ='cust';
           setTimeout(() => {
             this.cronType ='expression';
           }, 100);
         }
-        
+        else{
+          this.cronType ='expression'
+        }
         break;
       default:
       // code block

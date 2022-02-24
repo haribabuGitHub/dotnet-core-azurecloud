@@ -4,13 +4,11 @@
 
 namespace Utilities.API.Helpers
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -18,6 +16,7 @@ namespace Utilities.API.Helpers
     using Utilities.Application.Models.WorkersCompTrans;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// WorkersCompTransMappingHelper.
@@ -248,8 +247,8 @@ namespace Utilities.API.Helpers
                     XmlNode usecalc = objElement.SelectSingleNode("rowtext[@name='UseCalc']");
                     listItem.UseCalc = usecalc.Attributes["title"].Value;
                     listItem.RowValue = rowId;
-                    listItem.WCBenefitTypeId = Convert.ToInt32(benefitTypeList.Where(x => x.Label.Equals(listItem.WCBenefitType)).Select(x => x.Value).SingleOrDefault());
-                    listItem.WCTransactionTypeID = Convert.ToInt32(transactionTypeList.Where(x => x.Label.Equals(listItem.WCTransactionType)).Select(x => x.Value).SingleOrDefault());
+                    listItem.WCBenefitTypeId = Conversion.ConvertStrToInteger(benefitTypeList.Where(x => x.Label.Equals(listItem.WCBenefitType)).Select(x => x.Value).FirstOrDefault());
+                    listItem.WCTransactionTypeID = Conversion.ConvertStrToInteger(transactionTypeList.Where(x => x.Label.Equals(listItem.WCTransactionType)).Select(x => x.Value).FirstOrDefault());
                     benefitsList.Add(listItem);
                 }
             }
