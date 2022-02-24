@@ -9,7 +9,6 @@ namespace Search.Infrastructure.Helpers
     using System.Collections.Generic;
     using System.Globalization;
     using System.Text;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
