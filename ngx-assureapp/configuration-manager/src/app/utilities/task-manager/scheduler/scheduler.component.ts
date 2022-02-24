@@ -145,7 +145,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     switch (action.rel) {
       case "SAVE":
         let selectedTaskType = this.parentFormGroup.get('taskManager.taskType').value;
-        let selectedRecord = this.taskList ? this.taskList.filter(task => task.value === selectedTaskType) : [];
+        let selectedRecord = this.taskList ? this.taskList.filter(task => parseInt(task.value) == parseInt(selectedTaskType)) : [];
         this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
         if (selectedRecord.length > 0) {
           ServiceProvider.pipe(take(1)).subscribe((service => {
