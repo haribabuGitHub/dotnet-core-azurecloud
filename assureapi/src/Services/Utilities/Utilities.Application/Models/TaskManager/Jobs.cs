@@ -128,7 +128,7 @@ namespace Utilities.Application.Models.TaskManager
         public int SendEmailOptions { get; set; }
 
         [XmlElement(ElementName = "LoginUserNameToEmail")]
-        public string SendNotificationTo { get; set; }
+        public string SendNotificationTo { get; set; } = string.Empty;
 
         [XmlElement(ElementName = "chkRemove_JobFiles")]
         public bool SendJobFilesInEmail { get; set; }
