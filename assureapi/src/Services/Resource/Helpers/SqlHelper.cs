@@ -17,7 +17,7 @@ namespace Claims.ResourceAPI.Helpers
     /// <summary>
     /// SqlHelper class.
     /// </summary>
-    public class SqlHelper
+    public static class SqlHelper
     {
         /// <summary>
         /// Gets the state of the grid.
@@ -86,9 +86,9 @@ namespace Claims.ResourceAPI.Helpers
 
                 return sGridState;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
 
@@ -125,7 +125,7 @@ namespace Claims.ResourceAPI.Helpers
             modifiedGridState = JsonConvert.SerializeObject(userGridState);
             return modifiedGridState;
         }
- 
+
         /// <summary>
         /// Set Grid State.
         /// </summary>
@@ -158,6 +158,7 @@ namespace Claims.ResourceAPI.Helpers
                     return gridState.Item4;
                 }
             }
+
             return sGridState;
         }
     }

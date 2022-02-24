@@ -63,8 +63,8 @@ namespace Claims.ResourceAPI.Helpers
         /// <summary>
         /// Gets the global resources.
         /// </summary>
-        /// <param name="connectionString"></param>
-        /// <param name="configuration"></param>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="configuration">The configuration instance.</param>
         /// <param name="format">The format.</param>
         /// <param name="start">The start.</param>
         /// <param name="pageSize">Size of the page.</param>
@@ -77,7 +77,7 @@ namespace Claims.ResourceAPI.Helpers
         /// </returns>
         public GlobalResources GetGlobalResources(string connectionString, IConfiguration configuration, string format, int start, int pageSize, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys)
         {
-            Dictionary<string, object> globalResource = new Dictionary<string, object>();
+            Dictionary<string, object> globalResource;
             ResourceHelper helper = new ResourceHelper();
             GlobalResources globalResourcesHalModel = new GlobalResources();
 
