@@ -24,6 +24,7 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   @Input('sectionInfo') sectionInfo: any = [];
   @Input() resources: any;
   @Input() isFormLoaded: boolean = false;
+  @Input() isPermissionEnabled: boolean;
   @Output() onChartClick = new EventEmitter<any>();
 
   selectedFilter: { 'value', 'label' } = null;
