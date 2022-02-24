@@ -88,7 +88,6 @@ namespace Claims.Scheduler
                 {
                     logger.LogError(ex, ex.Message);
                 }
-
             }
         }
 
@@ -484,45 +483,34 @@ namespace Claims.Scheduler
 
         private void CheckSchedule(int clientId, ConnectionStrings connectionStrings)
         {
-            DateTime dOverrideDate;
             string sNewNextRunDttm = string.Empty;
             string sTempDTTM = string.Empty;
-            try
+            string tmScheduleSql = $"SELECT SCHEDULE_ID,TASK_TYPE_ID,NEXT_RUN_DTTM,CONFIG,TM_DSN,TASK_NAME,CRON_EXPRESSION FROM TM_SCHEDULE WHERE SCHEDULE_STATE<> 10 AND IS_UX_JOB = 1 AND CRON_EXPRESSION IS NOT NULL";
+            using DbReader objReader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, tmScheduleSql);
+            while (objReader.Read())
             {
-                string tmScheduleSql = $"SELECT SCHEDULE_ID,TASK_TYPE_ID,NEXT_RUN_DTTM,CONFIG,TM_DSN,TASK_NAME,CRON_EXPRESSION FROM TM_SCHEDULE WHERE SCHEDULE_STATE<> 10 AND IS_UX_JOB = 1 AND CRON_EXPRESSION IS NOT NULL";
-                using DbReader objReader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, tmScheduleSql);
-                while (objReader.Read())
+                int iScheduleId = objReader.GetInt32("SCHEDULE_ID");
+                int iTaskTypeId = objReader.GetInt32("TASK_TYPE_ID");
+                string sExeName = string.Empty;
+                bool bIsSingleTon = CheckForSingleTon(iTaskTypeId, out sExeName, connectionStrings);
+                if (bIsSingleTon && taskInQueue.Contains(sExeName))
                 {
-                    int iScheduleId = objReader.GetInt32("SCHEDULE_ID");
-                    int iTaskTypeId = objReader.GetInt32("TASK_TYPE_ID");
-                    string sExeName = string.Empty;
-                    bool bIsSingleTon = CheckForSingleTon(iTaskTypeId, out sExeName, connectionStrings);
-                    if (bIsSingleTon && taskInQueue.Contains(sExeName))
-                    {
-                        continue;
-                    }
-
-                    string sNextRunDttm = objReader.GetString("NEXT_RUN_DTTM");
-                    string sConfig = objReader.GetString("CONFIG");
-
-                    dOverrideDate = Conversion.GetOverRideDate(clientId, configuration, connectionStrings);
-                    if (DateTime.Compare(DateTime.Now, Conversion.ToDate(sNextRunDttm)) < 0)
-                    {
-                        continue;
-                    }
-
-                    sNextRunDttm = Conversion.ToDate(sNextRunDttm).ToShortDateString() + " " + Conversion.ToDate(sNextRunDttm).ToLongTimeString();
-                    bool isRecurringJob = true;
-                    string cronExpressionString = objReader.GetString("CRON_EXPRESSION");
-                    GetNextRunTime(clientId, connectionStrings, sNextRunDttm, ref sNewNextRunDttm, ref sTempDTTM, ref isRecurringJob, cronExpressionString);
-                    MoveJobForPick(clientId, connectionStrings, sNewNextRunDttm, iScheduleId, iTaskTypeId, ref sConfig, sNextRunDttm);
+                    continue;
                 }
-            }
-            catch
-            {
-                //ArchiveJob(jobID, 6, configuration, connectionStrings, clientId);
-                ///Console.WriteLine("exception occured");
-                throw;
+
+                string sNextRunDttm = objReader.GetString("NEXT_RUN_DTTM");
+                string sConfig = objReader.GetString("CONFIG");
+
+                if (DateTime.Compare(DateTime.Now, Conversion.ToDate(sNextRunDttm)) < 0)
+                {
+                    continue;
+                }
+
+                sNextRunDttm = Conversion.ToDate(sNextRunDttm).ToShortDateString() + " " + Conversion.ToDate(sNextRunDttm).ToLongTimeString();
+                bool isRecurringJob = true;
+                string cronExpressionString = objReader.GetString("CRON_EXPRESSION");
+                GetNextRunTime(clientId, connectionStrings, sNextRunDttm, ref sNewNextRunDttm, ref sTempDTTM, ref isRecurringJob, cronExpressionString);
+                MoveJobForPick(clientId, connectionStrings, sNewNextRunDttm, iScheduleId, iTaskTypeId, ref sConfig, sNextRunDttm);
             }
         }
 

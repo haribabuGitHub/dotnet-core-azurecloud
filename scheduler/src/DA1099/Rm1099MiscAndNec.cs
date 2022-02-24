@@ -3,7 +3,6 @@
     using Claims.Common;
     using Claims.Models;
     using Claims.Schduler.DaLegacyCommon;
-    using Claims.Scheduler.DA1099;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using System;
@@ -43,7 +42,7 @@
             Da1099Job DA1099_JOB;
             int iRunTime = 0;
             DA1099_JOB = new Da1099Job("RM1099");
-            DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings)
+            DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings, this.jobLogger)
             {
                 ClientId = Conversion.ConvertStrToInteger(this.parms["clientid"]),
                 JobId = this.parms["jobid"],
