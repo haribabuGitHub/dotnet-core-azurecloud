@@ -31,7 +31,7 @@ namespace Claims.Scheduler
     public class ClaimsJob : IClaimsJob
     {
         private static Dictionary<int, string> objDicTMState = null;
-        private readonly Dictionary<int, string> runningJobIdentifier = null;
+        private readonly ISet<int> runningJobIdentifier = null;
         private static readonly List<Task> taskList = new List<Task>();
         private static readonly List<string> taskInQueue = new List<string>();
         private readonly IConfiguration configuration;
@@ -47,7 +47,7 @@ namespace Claims.Scheduler
                 {
                     configJson.GetSection("JobConfigurations").Bind(jobConfigurations);
                 }
-                runningJobIdentifier = new Dictionary<int, string>();
+                runningJobIdentifier = new HashSet<int>();
                 this.configuration = configJson;
                 this.connectionStringsCollection = connectionStringProvider.GetConnectionStrings();
                 this.logger = logger;
@@ -68,19 +68,27 @@ namespace Claims.Scheduler
         {
             foreach (KeyValuePair<int, ConnectionStrings> keyValuePair in this.connectionStringsCollection)
             {
-                int clientId = keyValuePair.Key;
-                ConnectionStrings connectionString = keyValuePair.Value;
-                LookForRunningJobs(clientId, connectionString);
-                System.Threading.Thread.Sleep(configuration.GetValue<int>("JobTablePollTime"));
-                CheckForKilling(clientId, connectionString);
-                LookForJob(clientId, connectionString);
-                System.Threading.Thread.Sleep(configuration.GetValue<int>("ScheduleTablePollTime"));
-                CheckSchedule(clientId, connectionString);
-
-                if (configuration.GetValue<bool>("ArchiveJobs"))
+                try
                 {
-                    CheckArchive(clientId, connectionString);
+                    int clientId = keyValuePair.Key;
+                    ConnectionStrings connectionString = keyValuePair.Value;
+                    LookForRunningJobs(clientId, connectionString);
+                    System.Threading.Thread.Sleep(configuration.GetValue<int>("JobTablePollTime"));
+                    CheckForKilling(clientId, connectionString);
+                    LookForJob(clientId, connectionString);
+                    System.Threading.Thread.Sleep(configuration.GetValue<int>("ScheduleTablePollTime"));
+                    CheckSchedule(clientId, connectionString);
+
+                    if (configuration.GetValue<bool>("ArchiveJobs"))
+                    {
+                        CheckArchive(clientId, connectionString);
+                    }
                 }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, ex.Message);
+                }
+
             }
         }
 
@@ -122,13 +130,13 @@ namespace Claims.Scheduler
 
         private void LookForRunningJobs(int clientId, ConnectionStrings connectionString)
         {
-            if (runningJobIdentifier.ContainsKey(clientId))
+            if (runningJobIdentifier.Contains(clientId))
             {
                 return;
             }
 
             string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
-            runningJobIdentifier.Add(clientId, sConnectionString);
+            runningJobIdentifier.Add(clientId);
             using DbConnection objConnection = DbFactory.GetDbConnection(sConnectionString);
             objConnection.Open();
             string sSQL = "SELECT JOB_ID,JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_STATE_ID = 2 AND START_DTTM IS NOT NULL";
