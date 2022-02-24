@@ -106,7 +106,7 @@ namespace Search.Infrastructure.Helpers
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADJUSTER_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADJUSTER_ENTITY"))
             {
                 objSearchResults.Tablelist.Add("ADJUSTER_ENTITY");
-                objSearchResults.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
+                objSearchResults.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
             }
 
