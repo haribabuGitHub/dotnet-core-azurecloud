@@ -9,18 +9,8 @@ namespace DataAnalytics.Application.Models
     public class ExtractToolsOptionset
     {
         /// <summary>
-        /// Gets or sets the OptionsetField Module Name
+        /// FilterCriteria
         /// </summary>
-        public List<OptionsetField> SearchFields { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OptionsetField Module Name
-        /// </summary>
-        public List<OptionsetDisplayField> DisplayFields { get; set; }
-
-        /// <summary>
-        /// Gets or sets the AdditionalSettings List
-        /// </summary>
-        public List<AdditionalSettings> AdditionalSettings { get; set; }
+        public List<FilterCriteria> FilterCriteria { get; set; }
     }
 }
