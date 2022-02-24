@@ -6,6 +6,7 @@ using Claims.Db;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -26,6 +27,7 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_ValMsg = string.Empty;
         private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
+        private readonly ILogger jobLogger;
         protected ConnectionStrings ConnectionStrings => this.connectionStrings;
         protected IConfiguration Configuration => this.configuration;
 
@@ -141,8 +143,9 @@ namespace Claims.Schduler.DaLegacyCommon
             public List<string> PushFileList;
         };
 
-        protected DIBase(IConfiguration configuration, ConnectionStrings connectionStrings)
+        protected DIBase(IConfiguration configuration, ConnectionStrings connectionStrings, ILogger jobLogger)
         {
+            this.jobLogger = jobLogger;
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
         }
@@ -367,7 +370,11 @@ namespace Claims.Schduler.DaLegacyCommon
         public string ErrorMessage
         {
             get { return m_ErrMsg; }
-            set { m_ErrMsg += value + "\r\n"; }
+            set 
+            {
+                this.jobLogger.LogError(value);
+                m_ErrMsg += value + "\r\n"; 
+            }
         }
 
         /// <summary>
@@ -377,7 +384,11 @@ namespace Claims.Schduler.DaLegacyCommon
         public string WarningMessage
         {
             get { return m_WarnMsg; }
-            set { m_WarnMsg += value + "\r\n"; }
+            set
+            {
+                this.jobLogger.LogWarning(value);
+                m_WarnMsg += value + "\r\n"; 
+            }
         }
 
         /// <summary>
@@ -403,7 +414,11 @@ namespace Claims.Schduler.DaLegacyCommon
         public string InfoMessage
         {
             get { return m_InfoMsg; }
-            set { m_InfoMsg += value + "\r\n"; }
+            set
+            {
+                this.jobLogger.LogInformation(value);
+                m_InfoMsg += value + "\r\n"; 
+            }
         }
 
         /// <summary>

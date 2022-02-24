@@ -169,8 +169,8 @@
         /// Instantiate a maintenance class for a job.
         /// </summary>
         /// <param name="job">The job to attach the maintenance class to.</param>
-        public DIMaintenance(IDIJob job, string moduleName, IConfiguration configuration, ConnectionStrings connectionStrings)
-        : base(configuration, connectionStrings)
+        public DIMaintenance(IDIJob job, string moduleName, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger jobLogger)
+        : base(configuration, connectionStrings, jobLogger)
         {
             this.ModuleName = moduleName;
             m_job = job;
