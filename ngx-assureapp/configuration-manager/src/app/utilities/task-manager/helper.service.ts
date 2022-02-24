@@ -204,6 +204,14 @@ export class TaskManagerHelperService {
 
   }
 
+  GetjobsPermission(): Observable<any> {
+    const _request: IRequest = {
+        url: 'taskmanager/permission',
+        methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
   downloadJobFiles(jobid): Observable<any> {
     const uri = 'jobs/' + jobid + '/download';
     const _request: IRequest = {

@@ -137,6 +137,20 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
+        /// Gets the Security Permissions.
+        /// </summary>
+        /// <value>
+        /// The Security Permissions.
+        /// </value>
+        protected XDocument SecurityPermissions
+        {
+            get
+            {
+                return this.SecurityPermissionsDoc;
+            }
+        }
+
+        /// <summary>
         /// Gets a value indicating whether is https.
         /// </summary>
         protected bool IsHttps => this.sharedService.HttpContextAccessor.HttpContext.Request.IsHttps;

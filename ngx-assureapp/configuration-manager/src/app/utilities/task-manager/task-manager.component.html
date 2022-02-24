@@ -15,7 +15,7 @@
           <div class="col-md-12 col-xl-12 p-0 h-100 mobile-scroll">
             <div class="h-100 sys-content-section card-content-align">
               <div class="h-100 pr-3 pl-0 py-0">
-                <app-dashboard [resources]="resources" [isFormLoaded]="isFormDataLoaded" [sectionInfo]="sectionInfo" (onChartClick)="selectedSection($event, true)"></app-dashboard>
+                <app-dashboard [resources]="resources" [isFormLoaded]="isFormDataLoaded" [sectionInfo]="sectionInfo" [isPermissionEnabled]="isPermissionEnabled" (onChartClick)="selectedSection($event, true)"></app-dashboard>
               </div>
             </div>
           </div>
@@ -41,7 +41,7 @@
           <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 mb-4 card-body-right-content">
             <div class="card sys-content-section card-content-align h-100">
               <div class="card-body p-0">
-                <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [sectionName]="selectedSectionName" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>
+                <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [isPermissionEnabled]="isPermissionEnabled" [sectionName]="selectedSectionName" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>
               </div>
             </div>
           </div>
@@ -56,7 +56,7 @@
           <div class="col-md-12 col-xl-12 p-0 h-100 mobile-scroll">
             <div class="card h-100 sys-content-section card-content-align">
               <div class="h-100">
-                <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>
+                <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" [isPermissionEnabled]="isPermissionEnabled" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>
               </div>
             </div>
           </div>

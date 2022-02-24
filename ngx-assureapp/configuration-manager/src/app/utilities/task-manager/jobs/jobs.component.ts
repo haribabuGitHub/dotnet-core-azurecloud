@@ -17,6 +17,7 @@ export class JobsComponent implements OnInit, OnChanges {
   @Input() sectionName: string = '';
   @Input() resources: any;
   @Input() isFormLoaded: boolean = false;
+  @Input() isPermissionEnabled: boolean;
   @Output() onViewStatusClick = new EventEmitter<any>();
   @Output() onSectionClick = new EventEmitter<any>();
   taskDeleteRequest: IRequest = TaskDeleteRequest;
@@ -26,6 +27,7 @@ export class JobsComponent implements OnInit, OnChanges {
   selectedRow: any;
   gridInfo: any;
   showGrid: boolean = false;
+  isEnabled:boolean=false;
   gridwidth='';
   gridToolbarList: List<Button>;
   constructor(private helper: TaskManagerHelperService, private messageService: MessageService, private gridHelper: GridHelper,private confirmationDialogService: DxcConfirmationDialogService) {
@@ -36,6 +38,9 @@ export class JobsComponent implements OnInit, OnChanges {
     if (changes.sectionName && (changes.sectionName.currentValue !== changes.sectionName.previousValue) && changes.sectionName.currentValue && changes.sectionName.currentValue != "") {
       this.jobType = changes.sectionName.currentValue;
       this.loadGridInfo();
+    }
+    if(this.isPermissionEnabled==true){
+       this.isEnabled = true;
     }
   }
 

@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Net.Http;
     using System.Xml;
     using System.Xml.Linq;
@@ -16,6 +17,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Utilities.API.Helpers;
     using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
@@ -221,6 +223,30 @@ namespace Utilities.API.Controllers.Taskmanager
                         }
                     }
             }
+        }
+
+        /// <summary>
+        /// GetJobsPermission.
+        /// </summary>
+        /// <returns>Gets the job edit/delete permissions.</returns>
+        [Route("permission", Name = "taskmanager_permission")]
+        [HttpGet]
+        public IActionResult GetJobsPermission()
+        {
+            UtilitiesHelper utilityHelper = new UtilitiesHelper();
+            Dictionary<string, bool> objpermissions = new Dictionary<string, bool>();
+            var permissionNodeName = utilityHelper.GetSecurityPrefix("taskmanager", this.RouteData, this.UserLogin);
+            var parentNode = this.SecurityPermissions.Descendants().Where(e => e.Attribute("funcid") != null && e.Name == permissionNodeName.ToLower()).Select(e => e);
+            var permissionNodes = parentNode.Descendants().Where(p => p.Name == "item").Select(q => q).ToDictionary(e => utilityHelper.Path(e), e => e.Attribute("funcid").Value);
+            foreach (KeyValuePair<string, string> entry in permissionNodes)
+            {
+                if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
+                {
+                    objpermissions.Add(entry.Key, true);
+                }
+            }
+
+            return this.Ok(objpermissions);
         }
 
         /// <summary>
