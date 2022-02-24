@@ -36,20 +36,18 @@ namespace Claims.ResourceAPI.Helpers
             string defaultGridState = string.Empty;
             Tuple<int, int, int, string> gridState = default(Tuple<int, int, int, string>);
             List<Tuple<int, int, int, string>> gridStates = new List<Tuple<int, int, int, string>>();
-            try
-            {
-                dictParams.Add("GRIDID", gridId);
-                dictParams.Add("USERID", userLogin.UserId);
-                dictParams.Add("GROUPID", userLogin.GroupId);
-                dictParams.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
 
-                query.Append("SELECT USERID, GROUPID, LANG_ID, GRID_STATE FROM USER_GRID_STATE")
-                    .Append(" WHERE GRIDID = ~GRIDID~")
-                    .Append(" AND (USERID = ~USERID~ OR USERID = -1 OR USERID = 0)")
-                    .Append(" AND (GROUPID = ~GROUPID~ OR GROUPID = -1 OR GROUPID = 0 OR GROUPID IS NULL)")
-                    .Append(" AND (DSNID = ~DSNID~ OR DSNID = 0 )");
+            dictParams.Add("GRIDID", gridId);
+            dictParams.Add("USERID", userLogin.UserId);
+            dictParams.Add("GROUPID", userLogin.GroupId);
+            dictParams.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
 
-                using (DbReader oDBReader = DbFactory.ExecuteReader(connectionStringKeys.ViewDataSource, query.ToString(), dictParams))
+            query.Append("SELECT USERID, GROUPID, LANG_ID, GRID_STATE FROM USER_GRID_STATE")
+                                .Append(" WHERE GRIDID = ~GRIDID~")
+                                .Append(" AND (USERID = ~USERID~ OR USERID = -1 OR USERID = 0)")
+                                .Append(" AND (GROUPID = ~GROUPID~ OR GROUPID = -1 OR GROUPID = 0 OR GROUPID IS NULL)")
+                                .Append(" AND (DSNID = ~DSNID~ OR DSNID = 0 )");
+            using (DbReader oDBReader = DbFactory.ExecuteReader(connectionStringKeys.ViewDataSource, query.ToString(), dictParams))
                 {
                     while (oDBReader.Read())
                     {
@@ -58,21 +56,21 @@ namespace Claims.ResourceAPI.Helpers
                     }
                 }
 
-                gridState = gridStates.FirstOrDefault(x => x.Item1 == 0 && x.Item2 == 0);
-                if (!object.ReferenceEquals(gridState, null))
-                {
+            gridState = gridStates.FirstOrDefault(x => x.Item1 == 0 && x.Item2 == 0);
+            if (!object.ReferenceEquals(gridState, null))
+                 {
                     defaultGridState = gridState.Item4;
                 }
 
-                if (defaultState)
+            if (defaultState)
                 {
                     return defaultGridState;
                 }
 
-                gridState = gridStates.FirstOrDefault(x => x.Item1 == userLogin.UserId && x.Item3.Equals(userLogin.objUser.NlsCode));
-                sGridState = SetGridState(sGridState, gridState, userLogin, gridStates);
+            gridState = gridStates.FirstOrDefault(x => x.Item1 == userLogin.UserId && x.Item3.Equals(userLogin.objUser.NlsCode));
+            sGridState = SetGridState(sGridState, gridState, userLogin, gridStates);
 
-                if (string.IsNullOrEmpty(sGridState))
+            if (string.IsNullOrEmpty(sGridState))
                 {
                     sGridState = defaultGridState;
                 }
@@ -84,12 +82,7 @@ namespace Claims.ResourceAPI.Helpers
                     }
                 }
 
-                return sGridState;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return sGridState;
         }
 
         /// <summary>
