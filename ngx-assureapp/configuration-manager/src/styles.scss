@@ -1384,6 +1384,22 @@ dxc-input-text .mat-form-field-wrapper {
   }
 }
 
+@-moz-document url-prefix() {
+  .ag-center-cols-container {
+    display: contents !important;
+  }
+}
+@-moz-document url-prefix() {
+.ag-theme-balham .ag-header-row {
+  display: contents !important;
+}
+}
+@-moz-document url-prefix() {
+  .osha-grid {
+    display: grid !important;
+  }
+  }
+
 form {
   outline: none !important;
   background: var(--menu_background_color) !important;
