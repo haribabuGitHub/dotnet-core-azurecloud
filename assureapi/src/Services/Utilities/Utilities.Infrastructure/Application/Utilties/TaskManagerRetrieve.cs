@@ -260,7 +260,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
 
                 objTmp = xmlDocument.CreateElement("description");
-                objTmp.InnerText = objDataset.Tables[0].Rows[i]["TASK_TYPE_ID"].ToString();
+                objTmp.InnerText = objDataset.Tables[0].Rows[i]["DESCRIPTION"].ToString();
                 objTmpElement.AppendChild(objTmp);
 
                 objTmp = xmlDocument.CreateElement("taskstate");
