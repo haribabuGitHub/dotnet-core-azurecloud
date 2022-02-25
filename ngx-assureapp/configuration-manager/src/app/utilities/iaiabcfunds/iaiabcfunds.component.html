@@ -1,11 +1,11 @@
-<dxc-modal-form [formName]="iaiabcfundsmappingForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+<dxc-modal-form [formName]="iaiabcfundsmappingForm" [ariaLabel]="resources | resource: 'lblHeader'"  ariaDescribedBy="notemessage" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
         <h5>{{resources | resource: 'lblHeader'}}</h5>
       </div>
-    </div>
-    <div class="alert">{{resources | resource: 'lblnote'}}</div>
+    </div>    
+    <div id="notemessage" class="alert">{{resources | resource: 'lblnote'}}</div> 
     <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-scroll">
       <mat-tab name="funds" [attr.aria-label]="resources | resource: 'lblsubheader1'">
         <ng-template mat-tab-label>
