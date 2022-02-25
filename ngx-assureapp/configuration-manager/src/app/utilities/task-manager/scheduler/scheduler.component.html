@@ -10,9 +10,6 @@
     <mat-horizontal-stepper class="h-100 padding stepper-color" [linear]="isLinear" #stepper>
       <mat-step [label]="resources | resource: 'lblJobScheduler'" [formGroupName]="'taskManager'">
         <div class="scheduler-main-container">
-          <!-- <div class="scheduler-header row m-0 w-100">
-           
-          </div> -->
           <div class="row h-100 w-100 m-0 scheduler-content">
             <div class="left-content col-xs-12">
               <div class="left-header col-xs-12">
@@ -94,7 +91,7 @@
                   </div>
                 </div>
               </div>
-              <div class="col-md-9 ml-2 alert alert-info" tabindex="0" *ngIf="cronDescription !==''">
+              <div class="col-md-12 alert alert-info" tabindex="0" *ngIf="cronDescription !==''">
                 <p class="mb-0 pl-2">
                   <b>
                     {{cronDescription}}</b>
@@ -103,10 +100,9 @@
             </div>
 
             <div class="right-content col-xs-12">
-
               <div class="right-header col-xs-12">
                 <div class="d-inline-block w-100">
-                  <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}}"
+                  <dxc-sub-heading heading="{{resources | resource: 'lblJobSchedulerTiming'}} [ {{parentFormGroup.get('taskManager.systemTimeZone').value}} ]"
                     class="my-2 d-inline-block w-100">
                   </dxc-sub-heading>
                 </div>

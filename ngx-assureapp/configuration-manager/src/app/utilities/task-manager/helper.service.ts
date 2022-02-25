@@ -38,6 +38,7 @@ export class TaskManagerHelperService {
     subTaskList: new FormControl(''),
     taskTypeList: new FormControl(''),
     taskTypeFilteredList: new FormControl(''),
+    systemTimeZone: new FormControl(''),
   };
 
   get gridStateURL() {
