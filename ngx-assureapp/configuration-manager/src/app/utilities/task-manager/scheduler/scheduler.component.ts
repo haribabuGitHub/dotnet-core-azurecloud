@@ -132,7 +132,6 @@ export class SchedulerComponent implements OnInit, OnChanges {
       this.hideToolbarButton("SAVE", true);
     }
     else{
-      this.hideToolbarButton("ADD", false);
       this.hideToolbarButton("SAVE", false);
     }
   }
