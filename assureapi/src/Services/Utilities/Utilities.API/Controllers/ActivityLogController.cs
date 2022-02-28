@@ -149,7 +149,7 @@ namespace Utilities.API.Controllers
             ActivityLogResponse activityLog = new ActivityLogResponse()
             {
                 Embedded = activityRows,
-                Links = CommonFunctions.GetNavigationLinks(requestParams, searchResult != null ? searchResult.Search.PageNumber : 0, searchResult != null ? searchResult.Search.PageSize : 0, this.HttpContextAccessor, searchResult != null ? searchResult.Search.TotalRows : 0, this.Configuration),
+                Links = CommonFunctions.GetNavigationLinks(requestParams, searchResult != null ? searchResult.Search.PageNumber - 1 : 0, searchResult != null ? searchResult.Search.PageSize : 0, this.HttpContextAccessor, searchResult != null ? searchResult.Search.TotalRows : 0, this.Configuration),
                 Operations = searchResult?.Operation,
                 UserLogin = searchResult?.Userlogin,
                 Accesstype = searchResult?.Accesstype,
