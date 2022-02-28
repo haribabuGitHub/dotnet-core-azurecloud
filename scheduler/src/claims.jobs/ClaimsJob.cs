@@ -857,7 +857,7 @@ namespace Claims.Scheduler
                     else
                     {
                         objMail.Subject = "Job Name :" + sJobName + " , Status :" + sJobState + " , Datasource Name :" + sDSNName;
-                        objMail.Body = "Task manager Email Notification sent by Riskmaster<br/><br/> Job Name :" + sJobName + "<br/> Job Id: " + sJobId + "<br/> Status :" + sJobState + "<br/> Job Start Date and Time: " + sStartDate + "<br/> Job End Date and Time: " + sEndDate + " <br/> Datasource Name :" + sDSNName + " <br/> Job Scheduled By: " + sFromName;
+                        objMail.Body = "Task manager Email Notification sent by Assure Claims<br/><br/> Job Name :" + sJobName + "<br/> Job Id: " + sJobId + "<br/> Status :" + sJobState + "<br/> Job Start Date and Time: " + sStartDate + "<br/> Job End Date and Time: " + sEndDate + " <br/> Datasource Name :" + sDSNName + " <br/> Job Scheduled By: " + sFromName;
                     }
 
                     AddAttachment(sJobId, sConnectionString, bJobFilesSend, objMail);
@@ -1058,7 +1058,6 @@ namespace Claims.Scheduler
                         else
                         {
                             throw new RMAppException(Globalization.GetString("Riskmaster.Service.TaskManagement.GenerateDiary.JobUserMgrUndefined", clientId));
-                            // logErrors("GenerateDiary", null, false, systemErrors, clientId);
                         }
                     }
                 }
