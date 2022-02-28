@@ -694,6 +694,7 @@ namespace Claims.Scheduler
             objConn.Open();
             return Conversion.ConvertObjToBool(objConn.ExecuteScalar(sSQL), clientId);
         }
+
         private bool CheckForSingleTon(int iTaskTypeId, out string sExeName, ConnectionStrings connectionStrings)
         {
             sExeName = string.Empty;
@@ -816,29 +817,24 @@ namespace Claims.Scheduler
                     sStartDate = FormatStartDate(clientId, objuserLogin, sStartDate, startDttm);
                 }
             }
-            objuserLogin ??= new UserLogin(sFromName, sDSNName, clientId, configuration, connectionStringsCollection[clientId]);
 
+            objuserLogin ??= new UserLogin(sFromName, sDSNName, clientId, configuration, connectionStringsCollection[clientId]);
             string sJobState = objDicTMState[p_jobStateId];
             string sConnectionStringSec = connectionStringsCollection[clientId].RMXSecurity;
             XmlDocument objTmpXmlDoc = new XmlDocument();
             objTmpXmlDoc.LoadXml(sConfig);
             bool bEmailSend = GetEmailSend(objTmpXmlDoc);
-
             bool bJobFilesSend = GetJobFileSend(objTmpXmlDoc);
 
             if (bEmailSend)
             {
                 string sEmailTaskStatus = GetEmailTaskStatus(objTmpXmlDoc);
-
                 string sEmailIdTo = GetEmailTo(objTmpXmlDoc);
-
                 sEmailIDFrom = GetFromEmailId(sEmailIDFrom, sConnectionStringSec);
                 ValidateEmailId(sEmailIDFrom, sEmailIdTo);
-
                 string sEndDate = Conversion.GetDateTime(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]).ToString());
                 string sLangCode = Convert.ToString(objuserLogin.objUser.NlsCode);
                 sEndDate = $"{Conversion.GetUIDate(Conversion.GetDate(Conversion.ToDate(sEndDate).ToShortDateString()), sLangCode, clientId, configuration, connectionStringsCollection[clientId])} {Conversion.GetUITime(Conversion.GetTime(Conversion.ToDate(sEndDate).ToShortTimeString()), sLangCode, clientId, configuration, connectionStringsCollection[clientId])}";
-
                 if (sEmailTaskStatus == "1")
                 {
                     Mailer objMail = new Mailer(clientId, connectionStringsCollection[clientId])
@@ -857,7 +853,7 @@ namespace Claims.Scheduler
                     else
                     {
                         objMail.Subject = "Job Name :" + sJobName + " , Status :" + sJobState + " , Datasource Name :" + sDSNName;
-                        objMail.Body = "Task manager Email Notification sent by Riskmaster<br/><br/> Job Name :" + sJobName + "<br/> Job Id: " + sJobId + "<br/> Status :" + sJobState + "<br/> Job Start Date and Time: " + sStartDate + "<br/> Job End Date and Time: " + sEndDate + " <br/> Datasource Name :" + sDSNName + " <br/> Job Scheduled By: " + sFromName;
+                        objMail.Body = "Task manager Email Notification sent by Assure Claims<br/><br/> Job Name :" + sJobName + "<br/> Job Id: " + sJobId + "<br/> Status :" + sJobState + "<br/> Job Start Date and Time: " + sStartDate + "<br/> Job End Date and Time: " + sEndDate + " <br/> Datasource Name :" + sDSNName + " <br/> Job Scheduled By: " + sFromName;
                     }
 
                     AddAttachment(sJobId, sConnectionString, bJobFilesSend, objMail);
@@ -987,11 +983,11 @@ namespace Claims.Scheduler
 
         private static string GetFromEmailId(string sEmailIDFrom, string sConnectionStringSec)
         {
-            using (DbReader objReader = DbFactory.ExecuteReader(sConnectionStringSec, "SELECT ADMIN_EMAIL_ADDR FROM SETTINGS"))
+            using (DbReader objReader = DbFactory.ExecuteReader(sConnectionStringSec, "SELECT EMAIL_PROVIDER_PROTOCOL,ADMIN_EMAIL_ADDRESS,ADMIN_EMAIL_ADDR FROM SETTINGS"))
             {
                 if (objReader.Read())
                 {
-                    sEmailIDFrom = Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDR"));
+                    sEmailIDFrom = Convert.ToString(objReader.GetValue("EMAIL_PROVIDER_PROTOCOL")).Equals((Mailer.eEmailProviderProtocol.API).ToString().ToLower()) ? Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDRESS")) : Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDR"));
                 }
             }
 
@@ -1058,7 +1054,6 @@ namespace Claims.Scheduler
                         else
                         {
                             throw new RMAppException(Globalization.GetString("Riskmaster.Service.TaskManagement.GenerateDiary.JobUserMgrUndefined", clientId));
-                            // logErrors("GenerateDiary", null, false, systemErrors, clientId);
                         }
                     }
                 }
