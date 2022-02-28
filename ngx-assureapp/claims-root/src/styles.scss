@@ -1479,6 +1479,23 @@ input[type="search"] {
 .border-bottom {
   border-bottom: 1px solid var(--selected-icon-color)!important;
 }
+path {
+  opacity: 0.3;
+}
+
+circle {
+  opacity: 0.2;
+}
+
+@-moz-document url-prefix() {
+  path {
+    opacity: 0.2;
+  }
+
+  circle {
+    opacity: 0.2;
+  }
+}
   // .text-container {
   //   width: 100%;
   //   height: 100%;
