@@ -123,7 +123,7 @@ export class GeneralsystemparameterService {
       shift3Start: [''],
       shift3End: [''],
       taskManagerDiary: [false],
-      // taskManagerEmail: [false],
+      taskManagerDiaryNotification: [0],
       taskManagerEmailFlag: [false],
       taskMgrJobFiles: [false],
       tmEmailNotification: [0], //doubt
@@ -719,6 +719,12 @@ set importToolFileLocationOption(val) {
 
   set orghLevelOptions(val) {
     this.orghLevelOptionsList = val;
+  }
+  get taskDiaryNotificationOption() {
+    return this.taskEmailNotificationOptionList;
+  }
+  set taskDiaryNotificationOption(val) {
+    this.taskEmailNotificationOptionList = val;
   }
   get taskEmailNotificationOption() {
     return this.taskEmailNotificationOptionList;

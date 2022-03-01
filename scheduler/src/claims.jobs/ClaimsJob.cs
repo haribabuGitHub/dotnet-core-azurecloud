@@ -133,17 +133,17 @@ namespace Claims.Scheduler
             {
                 return;
             }
-
+            int runningJobStatus = 2;
             string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
             runningJobIdentifier.Add(clientId);
             using DbConnection objConnection = DbFactory.GetDbConnection(sConnectionString);
             objConnection.Open();
-            string sSQL = "SELECT JOB_ID,JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_STATE_ID = 2 AND START_DTTM IS NOT NULL";
+            string sSQL = $"SELECT JOB_ID,JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_STATE_ID = {runningJobStatus} AND START_DTTM IS NOT NULL";
             using DbReader objReader = objConnection.ExecuteReader(sSQL);
             while (objReader.Read())
             {
                 int iJobId = objReader.GetInt32("JOB_ID");
-                GenerateDiary(iJobId, false, clientId, connectionString);
+                GenerateDiary(iJobId, false, clientId, connectionString, runningJobStatus);
             }
 
             DbFactory.ExecuteNonQuery(sConnectionString, "UPDATE TM_JOBS SET JOB_STATE_ID=1,START_DTTM = NULL WHERE JOB_STATE_ID = 2");
@@ -343,10 +343,7 @@ namespace Claims.Scheduler
 
             try
             {
-                if (p_iJobStateId == 4)
-                {
-                    GenerateDiary(p_iJobId, true, clientId, connectionStrings);
-                }
+                GenerateDiary(p_iJobId, true, clientId, connectionStrings, p_iJobStateId);
                 try
                 {
                     SendEmailNotification(p_iJobId, p_iJobStateId, clientId);
@@ -994,7 +991,7 @@ namespace Claims.Scheduler
             return sEmailIDFrom;
         }
 
-        private void GenerateDiary(int p_iJobId, bool bArchiveJob, int clientId, ConnectionStrings connectionStrings)
+        private void GenerateDiary(int p_iJobId, bool bArchiveJob, int clientId, ConnectionStrings connectionStrings, int p_iJobStateId)
         {
             ILogger jobLogger = new JobLogProvider(configuration, connectionStrings).GetJobLogger().GenerateJobLogger(p_iJobId);
             string sJobName = string.Empty;
@@ -1020,16 +1017,20 @@ namespace Claims.Scheduler
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
-                    WpaDiaryEntry objWPADiary = null;
-                    DataModelFactory objDMF = null;
                     UserLogin objLogin = new UserLogin(sJobUserLoginName, sJobDataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
                     string sUsrMgrLoginName = objLogin.objUser.GetManagerLoginName(objLogin.objUser.ManagerId, objLogin.DatabaseId);
                     SysSettings objSettings = new SysSettings(objLogin.objRiskmasterDatabase.ConnectionString, clientId, configuration, connectionStringsCollection[clientId]);
                     bool bTaskMgrDiaryFlag = objSettings.TaskMgrDiary;
-                    if (bTaskMgrDiaryFlag)
+                    int taskMgrDiaryNotification = objSettings.TaskMgrDiaryNotification;
+                    if (taskMgrDiaryNotification > 0 && bTaskMgrDiaryFlag)
                     {
-                        objDMF = new DataModelFactory(objLogin, clientId);
-                        objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
+                        if(taskMgrDiaryNotification.Equals(1) && !p_iJobStateId.Equals(4))
+                        {
+                            return;
+                        }
+
+                        DataModelFactory objDMF = new DataModelFactory(objLogin, clientId);
+                        WpaDiaryEntry objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
                         objWPADiary.EntryId = 0;
                         objWPADiary.EntryName = sJobName;
                         objWPADiary.EntryNotes = sEntryNotes;
