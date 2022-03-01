@@ -55,6 +55,7 @@ const LookupResourceRequest: IRequest = {
 })
 export class TaskManagerSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_tmEmailNotification', {static: true}) tmEmailNotification: DxcLabelComponent;
+  @ViewChild('lbl_tmDiaryNotification', {static: true}) taskManagerDiaryNotification: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -73,7 +74,8 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges, OnDestroy
   userLookupOptions = EUserLookupOptions;
   resourceRequest = resourceRequest;
   getTmEmailNotification: Subject<boolean> = new Subject();
-
+  getTmDiaryNotification: Subject<boolean> = new Subject();
+  taskManagerDiaryOptions: any;
   taskManagerEmailOptions: any;
   constructor(private helper: GeneralsystemparameterService, private configService: ConfigurationsetupService, private _localStorageService: LocalStorageService) {
     this.userName = this._localStorageService.get('userName');
@@ -137,17 +139,39 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges, OnDestroy
         this.parentFormGroup.get('taskMgrJobFiles').disable();
       }
     });
+
+    if (this.parentFormGroup.get('taskManagerDiaryNotification').value > 0) {
+      this.parentFormGroup.get('taskManagerDiary').enable();
+    } else {
+      this.parentFormGroup.get('taskManagerDiary').setValue(false);
+      this.parentFormGroup.get('taskManagerDiary').disable();
+    }
+
+    this.parentFormGroup.get('taskManagerDiaryNotification').valueChanges.pipe(takeUntil(this.getTmDiaryNotification)).subscribe((val) => {
+      if (val !== undefined && parseInt(val) > 0) {
+        this.taskManagerDiaryNotification.infoShow();
+        this.parentFormGroup.get('taskManagerDiary').enable();
+      } else {
+        this.taskManagerDiaryNotification.infoHide();
+        this.parentFormGroup.get('taskManagerDiary').setValue(false);
+        this.parentFormGroup.get('taskManagerDiary').disable();
+      }
+    });
   }
 ngOnDestroy(): void{
   this.getTmEmailNotification.next();
   this.getTmEmailNotification.complete();
+  this.getTmDiaryNotification.next();
+  this.getTmDiaryNotification.complete();
 }
   taskManagerEmailOptionsChange = (event) => {
   }
-
+  taskManagerDiaryOptionsChange = (event) => {
+  }
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.taskManagerEmailOptions = this.helper.taskEmailNotificationOption;
+      this.taskManagerDiaryOptions = this.helper.taskDiaryNotificationOption;
     }
   }
 

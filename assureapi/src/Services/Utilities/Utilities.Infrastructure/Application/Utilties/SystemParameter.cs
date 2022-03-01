@@ -200,6 +200,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "FileSizeLimitForOutlook", "SIZE_LIMIT_OUTLOOK" },
                 { "OrgTimeZoneLevel", "ORG_TIMEZONE_LEVEL" },
                 { "TaskManagerDiary", "TASK_MGR_DIARY" },
+                { "TaskManagerDiaryNotification", "TASK_MGR_DIARY_NOTI" },
                 { "TaskManagerEmail", "TASK_MGR_EMAIL" },
                 { "TaskMgrJobFiles", "TASK_MGR_JOBFILES" },
                 { "AutoNumPin", "AUTO_NUM_PIN" },

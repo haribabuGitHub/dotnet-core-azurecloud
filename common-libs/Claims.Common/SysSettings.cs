@@ -5491,6 +5491,23 @@ namespace Claims.Settings
                 return default;
             }
         }
+
+        /// <summary>
+        /// Task Manager Diary Notification
+        /// </summary>
+        public int TaskMgrDiaryNotification
+        {
+
+            get
+            {
+                int m_iTaskMgrDiaryNoti = Conversion.CastToType<Int32>(RetrieveSystemSettings("TASK_MGR_DIARY_NOTI"), out blnSuccess);
+                if (blnSuccess)
+                    return m_iTaskMgrDiaryNoti;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
         public bool TaskMgrEmail
         {
 

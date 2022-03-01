@@ -2883,6 +2883,15 @@ namespace Utilities.Application.Models
         public bool TaskManagerDiary { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [TaskManagerDiaryNotification].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [TaskManagerDiaryNotification]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerDiaryNotification']")]
+        public int TaskManagerDiaryNotification { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [TaskMgrJobFiles].
         /// </summary>
         /// <value>
