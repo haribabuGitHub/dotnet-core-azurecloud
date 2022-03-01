@@ -399,7 +399,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case "completed with error":
                     {
                         jobState = "Completed With Error";
-                        jobType = "warning";
+                        jobType = "danger";
                     }
                     break;
             }
@@ -649,10 +649,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc = new XmlDocument();
                 XmlElement objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
+
                 XmlElement objTmp = objXmlDoc.CreateElement("TaskType");
-                objTmp.InnerText = "";
-                objTmp.SetAttribute("value", "");
+                objTmp.InnerText = "None";
+                objTmp.SetAttribute("value", "-1");
                 objTmpElement.AppendChild(objTmp);
+
                 ArrayList objRemoveJobsList = new ArrayList();
                 SysSettings objsettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
                 this.UpdateRemoveList(objRemoveJobsList, objsettings);

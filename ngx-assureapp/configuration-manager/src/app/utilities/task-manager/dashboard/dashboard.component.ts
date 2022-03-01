@@ -122,7 +122,7 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   onChartClicked($event): void {
     if (this.sectionInfo) {
       let clickedTitle = this.filteredJobs.filteredJobsName[$event?.active[0]?._index];
-      this.onChartClick.emit(this.sectionInfo.filter(job => { return (job.title != null && job.title.toLowerCase() == clickedTitle.toLowerCase()) }));
+      this.onChartClick.emit(this.sectionInfo.filter(job => { return (job.name != null && job.name.toLowerCase() == clickedTitle.toLowerCase()) })[0]);
     }
   }
 

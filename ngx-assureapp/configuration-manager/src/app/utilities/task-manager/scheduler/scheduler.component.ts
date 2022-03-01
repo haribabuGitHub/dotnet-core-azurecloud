@@ -80,6 +80,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     this.parentFormGroup.get('taskManager.sendEmailNotification').valueChanges.pipe(takeUntil(this.subscriptions)).subscribe(value => {
       this.emailSection = value ? 'expanded' : 'collapsed';
     });
+    
     this.parentFormGroup.get('taskManager.taskType').valueChanges.pipe(takeUntil(this.taskTypeSubscriptions)).subscribe(value => {
       let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == value) : [];
       this.onTaskTypeChange(selectedRecord);
@@ -98,6 +99,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.isFormLoaded && (changes.isFormLoaded.currentValue !== changes.isFormLoaded.previousValue)) {
       this.taskList = this.helper.getTaskType;
+
       this.subTaskList = this.helper.getSubTask;
       this.sendEmailOptionsList = this.helper.getEmailOptions;
       var options = this.helper.options;
@@ -132,7 +134,6 @@ export class SchedulerComponent implements OnInit, OnChanges {
       this.hideToolbarButton("SAVE", true);
     }
     else{
-      this.hideToolbarButton("ADD", false);
       this.hideToolbarButton("SAVE", false);
     }
   }
@@ -145,9 +146,10 @@ export class SchedulerComponent implements OnInit, OnChanges {
     switch (action.rel) {
       case "SAVE":
         let selectedTaskType = this.parentFormGroup.get('taskManager.taskType').value;
-        let selectedRecord = this.taskList ? this.taskList.filter(task => task.value === selectedTaskType) : [];
+        let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == selectedTaskType) : [];
         this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
-        if (selectedRecord.length > 0) {
+        this.taskProvider.taskName = selectedRecord[0].label.split(' ').join('');
+        if (selectedRecord.length > 0 && this.jobParameterHeading.toLowerCase() !='none') {
           ServiceProvider.pipe(take(1)).subscribe((service => {
             service.save({ data: this.parentFormGroup.getRawValue(), action: action, taskName: selectedRecord[0].label }).subscribe((response) => {
               this.cronType ='expression'

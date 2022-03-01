@@ -94,6 +94,7 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendEmailNotification = taskManagerSettings.Document.Details.SendEmailNotification.Equals(1);
                 taskManagers.SendEmailOptions = taskManagerSettings.Document.Details.SendEmailOptions;
                 taskManagers.SendJobFilesInEmail = taskManagerSettings.Document.Details.SendJobFilesInEmail.Equals(1);
+                taskManagers.TaskType = -1;
             }
 
             return taskManagers;
