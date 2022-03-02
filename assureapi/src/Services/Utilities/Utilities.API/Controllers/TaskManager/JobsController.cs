@@ -388,7 +388,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// </summary>
         /// <param name="bESSchedular">the bESSchedular.</param>
         /// <returns>model of BESSchedular.</returns>
-        [Route("besscheduler", Name = "CreateJobBESScheduler")]
+        [Route("besscheduler", Name = "BESScheduler_Create")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult CreateJobBESScheduler(BesSchedular bESSchedular)
@@ -407,7 +407,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// </summary>
         /// <param name="bESSchedular">the bESSchedular.</param>
         /// <returns>model of BESSchedular.</returns>
-        [Route("besscheduler", Name = "SaveJobBESScheduler")]
+        [Route("besscheduler", Name = "BESScheduler_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult SaveJobBESScheduler(BesSchedular bESSchedular)

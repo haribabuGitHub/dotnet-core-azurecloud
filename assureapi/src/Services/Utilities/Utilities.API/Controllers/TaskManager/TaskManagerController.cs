@@ -181,7 +181,7 @@ namespace Utilities.API.Controllers.Taskmanager
                         StringWriter sw = new StringWriter();
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                         Scheduler<BesSchedular> scheduler = new Scheduler<BesSchedular>(new BesSchedular());
-                        scheduler.Models.Options.Links = this.UpdateLinks("CreateJobBESScheduler");
+                        scheduler.Models.Options.Links = this.UpdateLinks("BESScheduler");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                         return this.Ok(scheduler);
@@ -205,7 +205,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                                         RM1099 rM1099 = new RM1099();
                                         DataIntegratorScheduler<RM1099> scheduler = new DataIntegratorScheduler<RM1099>(rM1099);
-                                        scheduler.Models.Options.Links = this.UpdateLinks("tenmisc_save");
+                                        scheduler.Models.Options.Links = this.UpdateLinks("tenmisc");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                                         return this.Ok(scheduler);
@@ -261,10 +261,18 @@ namespace Utilities.API.Controllers.Taskmanager
             {
                 Link link = new Link()
                 {
-                    Href = CommonFunctions.FormatHref(this.Url.Link(url, null), this.Configuration, this.IsHttps),
+                    Href = CommonFunctions.FormatHref(this.Url.Link($"{url}_Create", null), this.Configuration, this.IsHttps),
                     Method = HttpMethod.Post.Method,
                     Rel = "Save",
                     Title = "Save Task",
+                };
+                lstLink.Add(link);
+                link = new Link()
+                {
+                    Href = CommonFunctions.FormatHref(this.Url.Link($"{url}_Save", null), this.Configuration, this.IsHttps),
+                    Method = HttpMethod.Put.Method,
+                    Rel = "Update",
+                    Title = "Update Task",
                 };
                 lstLink.Add(link);
             }
