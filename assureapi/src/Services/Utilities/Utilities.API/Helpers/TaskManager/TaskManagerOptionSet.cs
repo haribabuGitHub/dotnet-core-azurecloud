@@ -96,7 +96,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(rM1099.TransactionTypeBox13);
             sXml = sXml.Append("</Transaction_Type_Box13><Transaction_Type_Box14>");
             sXml = sXml.Append(rM1099.TransactionTypeBox14);
-            sXml = sXml.Append("</Transaction_Type_Box14>Medical_Reserve_Type_Box6>");
+            sXml = sXml.Append("</Transaction_Type_Box14><Medical_Reserve_Type_Box6>");
             sXml = sXml.Append(rM1099.MedicalReserveTypeBox6);
             sXml = sXml.Append("</Medical_Reserve_Type_Box6><Use_Double_Quotes>");
             sXml = sXml.Append(rM1099.UseDoubleQuotes ? 1 : 0);
