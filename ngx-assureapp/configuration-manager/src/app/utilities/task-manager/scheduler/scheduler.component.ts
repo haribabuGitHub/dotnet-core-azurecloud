@@ -183,7 +183,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     let selectedTaskType = this.parentFormGroup.get('taskManager.taskType').value;
     let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == selectedTaskType) : [];
     this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
-    if (selectedRecord.length > 0 && selectedRecord[0].value != "")
+    if (selectedRecord.length > 0 && selectedRecord[0].value != "" && this.jobParameterHeading.toLowerCase() !='none')
       this.gettaskDetails(selectedRecord[0].label, stepper);
     else
       this.messageService.Error("Please Select Task Type");
