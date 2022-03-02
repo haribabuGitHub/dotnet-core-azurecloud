@@ -13,6 +13,14 @@ namespace Utilities.Application.Models.TaskManager
     public class TaskManagerCommonModel
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="TaskManagerCommonModel"/> class.
+        /// </summary>
+        public TaskManagerCommonModel()
+        {
+            this.TaskManager = new TaskManagers();
+        }
+
+        /// <summary>
         /// Gets or sets the view.
         /// </summary>
         /// <value>
