@@ -72,14 +72,14 @@
       <div class="h-100 p-2"> 
         <div class="w-100 d-inline-block h-7">
           <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resources.closes?.description"
-            target="_self" class="float-left d-block d-sm-none d-md-block d-lg-none" matTooltip="config.configservice.Resources.closes?.description"
+            target="_self" class="float-left d-block d-sm-none d-md-block d-lg-none" [matTooltip]="config.configservice.Resources.closes?.description"
             (click)="openSideNav()">
             <mat-icon class="mat-icon material-icons mat-icon-no-color">
               menu
             </mat-icon>
           </a>
           <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resources.closes?.description"
-            target="_self" class="float-right" matTooltip="config.configservice.Resources.closes?.description"
+            target="_self" class="float-right" [matTooltip]="config.configservice.Resources.closes?.description"
             (click)="closeMenu()">
             <mat-icon class="mat-icon material-icons mat-icon-no-color">
               close
