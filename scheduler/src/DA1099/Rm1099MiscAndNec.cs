@@ -37,6 +37,7 @@
         /// <param name="connectionStrings"></param>
         public int Execute()
         {
+            this.jobLogger.LogInformation("1099 job started.");
             int returnStatus;
             DIMaintenance DILog;
             Da1099Job DA1099_JOB;
