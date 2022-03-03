@@ -23,13 +23,13 @@
             <mat-icon class="mr-1 mt-1">
               payments</mat-icon> {{resources | resource: 'lblReserveOptionsTab'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-block d-lg-none d-xl-none">keyboard_arrow_down
                 ` </mat-icon>
 
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -37,7 +37,7 @@
                    (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'autoAdjustReserve'">
@@ -65,13 +65,13 @@
           <ng-template mat-tab-label>
             <mat-icon class="mr-1 mt-1">article</mat-icon> {{resources | resource: 'lblTABSClaimOptions'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">
+              <mat-icon class="mr-1 mt-1 d-xs-block d-sm-block d-md-block d-lg-none d-xl-none">
                 keyboard_arrow_down
               </mat-icon>
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -79,7 +79,7 @@
                   (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'claimOptions'">
@@ -115,12 +115,12 @@
           <ng-template mat-tab-label>
             <mat-icon class="form-margin-right">account_balance_wallet</mat-icon> {{resources | resource: 'lblTabsTransaction'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                ` </mat-icon>
+              <mat-icon class="d-xs-block d-sm-block d-md-block d-lg-none d-xl-none form-margin-right">keyboard_arrow_down
+                 </mat-icon>
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -128,7 +128,7 @@
                   (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'paymentOptions'">
@@ -144,12 +144,12 @@
           <ng-template mat-tab-label>
             <mat-icon class="mr-1 mt-1">pages</mat-icon>{{resources | resource: 'lblTABSPolicyOptions'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
-                ` </mat-icon>
+              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-block d-lg-none d-xl-none">keyboard_arrow_down
+                </mat-icon>
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -157,7 +157,7 @@
                   (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card claims-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'policyManagement'">
@@ -173,12 +173,12 @@
           <ng-template mat-tab-label>
             <mat-icon class="mr-1 mt-1">payment</mat-icon> {{resources | resource: 'lblTABSDeductibleOptions'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-none">keyboard_arrow_down
-                ` </mat-icon>
+              <mat-icon  class="mr-1 mt-1 d-xs-block d-sm-block d-md-block d-lg-none d-xl-none">keyboard_arrow_down
+                 </mat-icon>
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -186,7 +186,7 @@
                    (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'deductibleSettings'">
@@ -207,12 +207,12 @@
           <ng-template mat-tab-label>
             <mat-icon class="form-margin-right">policy</mat-icon> {{resources | resource: 'lblTabsThirdPartyModule'}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                ` </mat-icon>
+              <mat-icon class="d-xs-block d-sm-block d-md-block d-lg-none d-xl-none form-margin-right">keyboard_arrow_down
+                </mat-icon>
             </a>
           </ng-template>
           <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
@@ -220,7 +220,7 @@
                   (selectEvent)="selectedSection($event)"></dxc-list>
               </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'automatedWorkDist'">

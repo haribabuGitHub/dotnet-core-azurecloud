@@ -14,7 +14,7 @@
                           </dxc-select-option>
                         </dxc-select>
                         <a target="_self" (click)="changedisplay()">
-                            <mat-icon class="d-xs-block d-sm-block d-md-none mr-10 mob-icon-globle">keyboard_arrow_down</mat-icon>
+                            <mat-icon class="d-xs-block d-sm-block d-md-block d-lg-none d-xl-none mr-10 mob-icon-globle">keyboard_arrow_down</mat-icon>
                         </a>
                     </div>
                     <dxc-toolbar class="d-inline float-right" (searchClick)="searchClick($event)">
@@ -23,7 +23,7 @@
             </div>
         </div>
         <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-2 col-sm-12 col-xs-12 card-body-left-content" [class.device-section]="hideSection"
+            <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content" [class.device-section]="hideSection"
                 [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
                 [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
                 <div class="card h-100 card-body-padding">
@@ -32,7 +32,7 @@
                     </dxc-list>
                 </div>
             </div>
-            <div class="col-md-10 col-xl-10 card-body-right-content">
+            <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
                 <div class="card sys-content-section card-content-align h-100">
                     <div class="card-body">
                         <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">

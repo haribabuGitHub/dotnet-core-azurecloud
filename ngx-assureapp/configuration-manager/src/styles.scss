@@ -1397,6 +1397,7 @@ dxc-input-text .mat-form-field-wrapper {
 @-moz-document url-prefix() {
   .osha-grid {
     display: grid !important;
+    overflow: auto;
   }
   }
 
