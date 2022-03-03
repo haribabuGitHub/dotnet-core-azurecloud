@@ -228,6 +228,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.ignoreDynamiSearchSsnMask = objSearchRun.IgnoreDynamiSearchSsnMask;
                 objParm.viewId = objSearchRun.ViewId;
                 objParm.donotFormatDate = objSearchRun.DonotFormatDate;
+                objParm.DoNotFormatCurrencyAmount = objSearchRun.DoNotFormatCurrencyAmount;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
 
                 lstResponse.Add(objResponseJson);
@@ -622,7 +623,7 @@ namespace Search.Infrastructure.Helpers
                     tmp = "No Data";
                 }
 
-                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY)
+                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
                 {
                     objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
                 }

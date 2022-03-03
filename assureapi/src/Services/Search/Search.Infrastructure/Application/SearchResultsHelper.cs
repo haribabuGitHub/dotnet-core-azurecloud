@@ -544,7 +544,7 @@ namespace Search.Infrastructure.Helpers
 
                         break;
                     case GlobalConstants.CURRENCY:
-                        result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.CaseCURRENCY(moduleSpecificData) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, Conversion.ConvertStrToDouble(moduleSpecificData), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
+                        result = this.SetCurrency(objParm, moduleSpecificData);
                         break;
                     case GlobalConstants.NUMERIC:
                         result = moduleSpecificData;
@@ -729,6 +729,30 @@ namespace Search.Infrastructure.Helpers
             return result;
         }
 
+        /// <summary>
+        /// SetCurrencyNotFormatted.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>result.</returns>
+        internal string SetCurrencyNotFormatted(string moduleSpecificData)
+        {
+            string result = string.Empty;
+            if (string.Equals(moduleSpecificData.Trim(), "_"))
+            {
+                result = "0";
+            }
+            else
+            {
+                string[] arrCurrency = moduleSpecificData.Split('_');
+                if (arrCurrency != null)
+                {
+                    result = arrCurrency[0].Trim().ToString();
+                }
+            }
+
+            return result;
+        }
+
         private void SetDatabasetype(DbConnection dbConnection)
         {
             if (dbConnection.State == ConnectionState.Open)
@@ -753,6 +777,21 @@ namespace Search.Infrastructure.Helpers
         private string SetSSNMask(dynamic objParm, string moduleSpecificData)
         {
             string result = (Convert.ToBoolean(objParm.ignoreDynamiSearchSsnMask) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : this.CaseSSN(moduleSpecificData);
+            return result;
+        }
+
+        private string SetCurrency(dynamic objParm, string moduleSpecificData)
+        {
+            string result;
+            if (Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
+            {
+                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.SetCurrencyNotFormatted(moduleSpecificData) : moduleSpecificData;
+            }
+            else
+            {
+                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.CaseCURRENCY(moduleSpecificData) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, Conversion.ConvertStrToDouble(moduleSpecificData), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
+            }
+
             return result;
         }
 

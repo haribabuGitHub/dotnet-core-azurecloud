@@ -549,5 +549,13 @@ namespace Search.Application.Models
         /// The Donot FormatDate.
         /// </value>
         public bool DonotFormatDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Donot FormatCurrency.
+        /// </summary>
+        /// <value>
+        /// The Donot FormatCurrency.
+        /// </value>
+        public bool DoNotFormatCurrencyAmount { get; set; }
     }
 }
