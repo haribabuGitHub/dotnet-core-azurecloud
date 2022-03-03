@@ -56,7 +56,7 @@
             this.connectionStringKeys = connectionStrings;
             this.jobLogger = logger;
         }
-        public string Execute()
+        public int Execute()
         {
             GetParameters();
             if (this.parms.Count > 0)
@@ -89,7 +89,7 @@
             GetBesConfAndDeffFlag(Conversion.CastToType<int>(m_sDSNID, out _), ref m_iBES, ref m_iDeffered, ref m_iConfRec);
             ProcessBESGroups();
             jobLogger.LogInformation("Process Completed. ");
-            return "success";
+            return 0;
         }
 
         private string GetBaseConnectionString(string strConnectionString)
