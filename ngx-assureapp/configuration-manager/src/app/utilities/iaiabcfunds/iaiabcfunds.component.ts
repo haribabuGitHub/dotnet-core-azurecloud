@@ -114,7 +114,9 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
         });
       }
     });
-
+    this.populateGrid();
+  }
+    populateGrid(): void{
     this.getDropdownOptionsSubscription = this.helper.GetIAIABC().pipe(take(1)).subscribe((response: any) => {
       this.iaiabcfundsmappingForm.get('iaiabcBenefitType').setValue(response.benefitsType);
       this.iaiabcfundsmappingForm.get('iaiabcTransactionType').setValue(response.transactionType);
@@ -141,7 +143,6 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
       this.iaiabcfundsmappingForm.get('iaiabcBenifits').setValue(this.dataIaiabcFunds);
       this.iaiabcptdmappingForm.get('iaiabcptd').setValue(this.dataPaidToDate);
     });
-
   }
 
   ngOnDestroy(): void {
@@ -245,6 +246,7 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
+        this.populateGrid();                
         this.messageService.Success(this.resources.lblsaveSuccess.description);
       case EAction.ONLOAD:
         this.iaiabcfundsmappingForm.markAsPristine();
@@ -260,6 +262,7 @@ export class IaiabcfundsComponent implements OnInit, OnDestroy {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
+        this.populateGrid();        
         this.messageService.Success(this.resources.lblsaveSuccess.description);
       case EAction.ONLOAD:
         this.iaiabcptdmappingForm.markAsPristine();
