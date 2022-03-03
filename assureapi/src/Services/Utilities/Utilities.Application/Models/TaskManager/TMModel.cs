@@ -25,7 +25,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the option set ID for the current job
         /// </summary>
-        public int OptionsetId { get; set; }
+        public int OptionSetId { get; set; }
 
         /// <summary>
         /// Gets or sets the Task Manager XML
@@ -36,5 +36,10 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the option set Name
         /// </summary>
         public string OptionSetName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the module Name
+        /// </summary>
+        public string ModuleName { get; set; }
     }
 }

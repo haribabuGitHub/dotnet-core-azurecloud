@@ -43,11 +43,11 @@ namespace Utilities.API.Tests
         [SetUp]
         public void Setup()
         {
-            Dictionary<string, string> configuration = new ()
+            Dictionary<string, string> configuration = new Dictionary<string, string>()
             {
                 { "CloudDeployed", "false" },
             };
-            Mock<ICommonService> commonServiceMock = new ();
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.returnResponse);
             this.taskManager = new Mock<ITaskManager>();
             this.mockConfiguration = new ConfigurationBuilder().AddInMemoryCollection(configuration).Build();
@@ -58,7 +58,7 @@ namespace Utilities.API.Tests
             this.context.Request.Headers["clientId"] = "0";
 
             this.mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(this.context);
-            ConnectionStrings connectionStrings = new ()
+            ConnectionStrings connectionStrings = new ConnectionStrings()
             {
                 SessionDataSource = string.Empty,
                 RMXSecurity = string.Empty,
@@ -71,7 +71,7 @@ namespace Utilities.API.Tests
             this.hostingEnv = new Mock<IWebHostEnvironment>();
             this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
-            List<ActionDescriptor> actionDescriptors = new ();
+            List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "taskmanager" };
             actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
             {
@@ -80,15 +80,15 @@ namespace Utilities.API.Tests
             actionDescriptors.Add(actionDescriptor);
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
-            UserLogin userLoginMock = new (0, this.mockConfiguration, connectionStrings);
+            UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration, connectionStrings);
             this.context.Items.Add("UserLogin", userLoginMock);
-            Mock<ISharedServices> mockSharedservices = new ();
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
             mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration);
             mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
             mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
-            List<TaskTypeOption> taskTypeOptions = new ();
+            List<TaskTypeOption> taskTypeOptions = new List<TaskTypeOption>();
             this.taskManager.Setup(a => a.GetTaskList(It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>(), false)).Returns(taskTypeOptions);
             this.controller = new TaskManagerController(
                 this.taskManager.Object,
@@ -107,11 +107,11 @@ namespace Utilities.API.Tests
                 HttpContext = this.context,
                 ActionDescriptor = new ControllerActionDescriptor { ControllerName = "taskmanager" },
             };
-            Microsoft.AspNetCore.Routing.RouteData routeData = new ();
+            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
             routeData.Values.Add("action", "scheduler");
             routeData.Values.Add("controller", "taskmanager");
             actionContext.RouteData = routeData;
-            Mock<IUrlHelper> urlHelper = new ();
+            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
             urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
             urlHelper.Setup(x => x.Link("TaskManagerSettings", null)).Returns("http://localhost/taskmanager/scheduler");
             this.controller.Url = urlHelper.Object;

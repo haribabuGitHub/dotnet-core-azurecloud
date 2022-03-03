@@ -101,6 +101,7 @@ namespace Utilities.API
             services.AddTransient<IIaIabcFunds, IaiabcFundsTransMappingAdaptor>();
             services.AddTransient<ITaskManager, TaskManagerImplementation>();
             services.AddTransient<IAutoAssignAdjusterCustomization, AutoAssignAdjusterCustomizationAdaptor>();
+            services.AddTransient<ITenMisc, DataAnalyticsImplementation>();
         }
 
         /// <summary>

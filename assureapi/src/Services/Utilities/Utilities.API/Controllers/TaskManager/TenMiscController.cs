@@ -6,14 +6,13 @@ namespace Utilities.API.Controllers.Taskmanager
 {
     using System.Collections.Generic;
     using System.Linq;
-    using System.Xml;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers.TaskManager;
+    using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -31,13 +30,20 @@ namespace Utilities.API.Controllers.Taskmanager
         private const string MiscAndNecUxJobName = "1099-MISC_UX";
 
         /// <summary>
+        /// The ten misc.
+        /// </summary>
+        private readonly ITenMisc tenMisc;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="TenMiscController"/> class.
         /// </summary>
+        /// <param name="tenMisc">The tenMisc.</param>
         /// <param name="sharedServices">The sharedServices.</param>
         /// <param name="commonService">The commonService.</param>
-        public TenMiscController(ISharedServices sharedServices, ICommonService commonService)
+        public TenMiscController(ITenMisc tenMisc, ISharedServices sharedServices, ICommonService commonService)
             : base(sharedServices, commonService)
         {
+            this.tenMisc = tenMisc;
         }
 
         /// <summary>
@@ -50,13 +56,21 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult TenMiscData(int optionsetId)
         {
-            XmlDocument doc = new XmlDocument();
-            TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
-            string xml = taskManagerHelper.GetSettingXML(optionsetId, MiscAndNecUxJobName, this.UserLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
-            doc.LoadXml(xml);
-            RM1099 rM1099 = (RM1099)taskManagerHelper.ObjectToXML(xml, typeof(RM1099));
-            new Ten99Helper().GetXMLData(ref rM1099, doc, this.UserLogin, this.Url, this.Configuration, this.IsHttps);
-            rM1099.OptionSetName = optionSetName;
+            RM1099 rM1099 = new TaskManagerHelper().Get1099Data(optionsetId, this.UserLogin, this.Configuration, this.Url, this.IsHttps, MiscAndNecUxJobName);
+            return this.Ok(rM1099);
+        }
+
+        /// <summary>
+        /// Create rM1099 data.
+        /// </summary>
+        /// <param name="rM1099">rM1099.</param>
+        /// <returns>model of RM1099 class.</returns>
+        [Route("1099-MISCAndNEC", Name = "tenmisc_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateTenMisc(RM1099 rM1099)
+        {
+            _ = new TaskManagerHelper().SaveMiscData(ref rM1099, this.UserLogin, this.tenMisc, this.Configuration, this.ConnectionStrings, MiscAndNecUxJobName);
             return this.Ok(rM1099);
         }
 
@@ -65,51 +79,12 @@ namespace Utilities.API.Controllers.Taskmanager
         /// </summary>
         /// <param name="rM1099">rM1099.</param>
         /// <returns>model of RM1099 class.</returns>
-        [Route("1099-MISCAndNEC", Name = "tenmisc_save")]
-        [HttpPost]
+        [Route("1099-MISCAndNEC", Name = "tenmisc_Save")]
+        [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult TenMisc(RM1099 rM1099)
+        public IActionResult TenMiscUpdate(RM1099 rM1099)
         {
-            List<int> entityIDLst = new List<int>();
-            TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
-            string message = string.Empty;
-
-            if (rM1099.PayersToExportA != null)
-            {
-                int count = 0;
-
-                foreach (var items in rM1099.PayersToExportA)
-                {
-                    entityIDLst.Add(items.Id);
-                    count++;
-                }
-
-                message = taskManagerHelper.TaxIDExists(this.UserLogin, entityIDLst);
-            }
-
-            List<ApiMessage> lstMessages;
-            if (!string.IsNullOrEmpty(message))
-            {
-                throw new RMAppException(message);
-            }
-            else
-            {
-                new Ten99Helper().ProcessSavedata(ref rM1099);
-                TMModel objTMModel = new TMModel
-                {
-                    XmlSettingsName = MiscAndNecUxJobName,
-                    OptionSetXml = taskManagerHelper.Get1099XML(rM1099),
-                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForOptionSet(rM1099.TaskManager, this.UserLogin),
-                    OptionSetName = rM1099.OptionSetName,
-                };
-                lstMessages = taskManagerHelper.ProcessRequest(ref objTMModel, "RM1099", rM1099.TaskManager.CronExpression, this.UserLogin, this.Configuration, this.ConnectionStrings);
-            }
-
-            if (lstMessages.Count > 0)
-            {
-                return this.Ok(new ApiMessage() { Message = lstMessages.FirstOrDefault().Message, Type = MessageType.ERROR });
-            }
-
+            new TaskManagerHelper().SaveMiscData(ref rM1099, this.UserLogin, this.tenMisc, this.Configuration, this.ConnectionStrings, MiscAndNecUxJobName);
             return this.Ok(rM1099);
         }
 

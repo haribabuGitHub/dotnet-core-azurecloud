@@ -50,7 +50,7 @@ namespace Utilities.API.Tests
         [SetUp]
         public void Setup()
         {
-            Dictionary<string, string> configuration = new ()
+            Dictionary<string, string> configuration = new Dictionary<string, string>()
             {
                 { "CloudDeployed", "false" },
             };
@@ -63,7 +63,7 @@ namespace Utilities.API.Tests
             this.context.Request.Headers["clientId"] = "0";
 
             this.mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(this.context);
-            ConnectionStrings connectionStrings = new ()
+            ConnectionStrings connectionStrings = new ConnectionStrings()
             {
                 SessionDataSource = string.Empty,
                 RMXSecurity = string.Empty,
@@ -76,24 +76,24 @@ namespace Utilities.API.Tests
             this.hostingEnv = new Mock<IWebHostEnvironment>();
             this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
-            List<ActionDescriptor> actionDescriptors = new ();
+            List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "jobs" };
             actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
             {
                 Name = "jobs_view",
             };
             actionDescriptors.Add(actionDescriptor);
-            this.commonServiceMock = new ();
+            this.commonServiceMock = new Mock<ICommonService>();
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
-            UserLogin userLoginMock = new (0, this.mockConfiguration, connectionStrings);
+            UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration, connectionStrings);
             this.context.Items.Add("UserLogin", userLoginMock);
-            Mock<ISharedServices> mockSharedservices = new ();
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
             mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration);
             mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
             mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
-            List<TaskTypeOption> taskTypeOptions = new ();
+            List<TaskTypeOption> taskTypeOptions = new List<TaskTypeOption>();
             this.taskUtilities.Setup(a => a.GetTaskList(It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>(), false)).Returns(taskTypeOptions);
             this.controller = new JobsController(
                 this.taskUtilities.Object,
@@ -112,11 +112,11 @@ namespace Utilities.API.Tests
                 HttpContext = this.context,
                 ActionDescriptor = new ControllerActionDescriptor { ControllerName = "jobs" },
             };
-            Microsoft.AspNetCore.Routing.RouteData routeData = new ();
+            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
             routeData.Values.Add("action", "jobs");
             routeData.Values.Add("controller", "jobs");
             actionContext.RouteData = routeData;
-            Mock<IUrlHelper> urlHelper = new ();
+            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
             urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
             urlHelper.Setup(x => x.Link("jobsview", null)).Returns("http://localhost/jobs");
             this.controller.Url = urlHelper.Object;
@@ -218,9 +218,11 @@ namespace Utilities.API.Tests
         public void Test_CreateJobBESScheduler_NullResponse()
         {
             this.SetUpMockJob();
-            BesSchedular bESSchedular = new ();
-            bESSchedular.AdminLogin = "test";
-            bESSchedular.AdminPassword = "password";
+            BesSchedular bESSchedular = new BesSchedular
+            {
+                AdminLogin = "test",
+                AdminPassword = "password",
+            };
             OkObjectResult result = this.controller.CreateJobBESScheduler(bESSchedular) as OkObjectResult;
             BesSchedular listResponse = result.Value as BesSchedular;
             Assert.AreEqual(200, result.StatusCode);
@@ -237,9 +239,11 @@ namespace Utilities.API.Tests
         public void Test_SaveJobBESScheduler_NullResponse()
         {
             this.SetUpMockJob();
-            BesSchedular bESSchedular = new ();
-            bESSchedular.AdminLogin = "test";
-            bESSchedular.AdminPassword = "password";
+            BesSchedular bESSchedular = new BesSchedular
+            {
+                AdminLogin = "test",
+                AdminPassword = "password",
+            };
             OkObjectResult result = this.controller.SaveJobBESScheduler(bESSchedular) as OkObjectResult;
             BesSchedular listResponse = result.Value as BesSchedular;
             Assert.AreEqual(200, result.StatusCode);
@@ -285,7 +289,7 @@ namespace Utilities.API.Tests
         /// </summary>
         private void SetUpMockDownloadJob()
         {
-            JobFile objJobFile = new ();
+            JobFile objJobFile = new JobFile();
             this.taskUtilities.Setup(x => x.RetrieveJobFile(0, string.Empty, 0)).Returns(objJobFile);
         }
     }

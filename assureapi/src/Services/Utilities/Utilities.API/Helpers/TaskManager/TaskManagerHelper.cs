@@ -6,7 +6,6 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
-    using System.Data;
     using System.Dynamic;
     using System.IO;
     using System.Linq;
@@ -28,7 +27,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
     using NJsonSchema;
-    using Quartz;
+    using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -40,6 +39,27 @@ namespace Utilities.API.Helpers.TaskManager
         /// page Identifier.
         /// </summary>
         private const int PageIdentifier = 650;
+
+        /// <summary>
+        /// Get 1099 Data.
+        /// </summary>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="urlHelper">urlHelper.</param>
+        /// <param name="isHttps">isHttps.</param>
+        /// <param name="miscAndNecUxJobName">miscAndNecUxJobName.</param>
+        /// <returns>oject of RM1099 class.</returns>
+        public RM1099 Get1099Data(int optionsetId, UserLogin userLogin, IConfiguration configuration, IUrlHelper urlHelper, bool isHttps, string miscAndNecUxJobName)
+        {
+            XmlDocument doc = new XmlDocument();
+            string xml = this.GetSettingXML(optionsetId, miscAndNecUxJobName, userLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
+            doc.LoadXml(xml);
+            RM1099 rM1099 = (RM1099)this.ObjectToXML(xml, typeof(RM1099));
+            new Ten99Helper().GetXMLData(ref rM1099, doc, userLogin, urlHelper, configuration, isHttps);
+            rM1099.OptionSetName = optionSetName;
+            return rM1099;
+        }
 
         /// <summary>
         /// BindSubTaskListData.
@@ -201,85 +221,53 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Processes the incoming Requests for DA jobs.
+        /// Save Misc Data.
         /// </summary>
-        /// <param name="objPreferences">Request Model.</param>
-        /// <param name="moduleName">moduleName.</param>
-        /// <param name="cronExpressionString">the cronExpressionString.</param>
-        /// <param name="objUser">User Information.</param>
-        /// <param name="configKeys">configKeys.</param>
+        /// <param name="rM1099">rM1099.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="tenMisc">tenMisc.</param>
+        /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
-        /// <returns>List of Errors while processing Request.</returns>
-        public List<ApiMessage> ProcessRequest(ref TMModel objPreferences, string moduleName, string cronExpressionString, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings)
+        /// <param name="miscAndNecUxJobName">miscAndNecUxJobName.</param>
+        /// <returns>true or false.</returns>
+        public bool SaveMiscData(ref RM1099 rM1099, UserLogin userLogin, ITenMisc tenMisc, IConfiguration configuration, ConnectionStrings connectionStrings, string miscAndNecUxJobName)
         {
-            List<ApiMessage> listAPIMessage = new List<ApiMessage>();
-            Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-            string dateTime = Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortTimeString();
-            if (!string.IsNullOrEmpty(cronExpressionString))
+            bool success;
+            List<int> entityIDLst = new List<int>();
+            string message = string.Empty;
+            if (rM1099.PayersToExportA.Count > 0)
             {
-                try
+                int count = 0;
+                foreach (var items in rM1099.PayersToExportA)
                 {
-                    _ = new CronExpression(cronExpressionString).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                    entityIDLst.Add(items.Id);
+                    count++;
                 }
-                catch
-                {
-                    throw new RMAppException(Globalization.GetString("invalidCronExpression", objUser.ClientId));
-                }
+
+                message = this.TaxIDExists(userLogin, entityIDLst);
             }
 
-            if (objPreferences.OptionsetId == 0 && this.CheckIfEntryExists("DATA_INTEGRATOR", objUser.objRiskmasterDatabase.ConnectionString, string.Format(" IS_UX_JOB =1 AND UPPER(OPTIONSET_NAME) = '{0}'", objPreferences.OptionSetName.ToUpper())))
+            if (!string.IsNullOrEmpty(message))
             {
-                throw new RMAppException(Globalization.GetString("ValidOptionsetExist", objUser.ClientId));
-            }
-
-            if (!string.IsNullOrEmpty(objPreferences.XmlSettingsName))
-            {
-                if (this.CheckIfEntryExists("PARMS_NAME_VALUE", objUser.objRiskmasterDatabase.ConnectionString, "PARM_NAME = '" + objPreferences.XmlSettingsName + "'"))
-                {
-                    string sqlins = string.Format("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE_LARGE_TEXT=~XMLSETTINGS~  WHERE PARM_NAME ='" + objPreferences.XmlSettingsName + "'");
-                    dictParam.Add("XMLSETTINGS", objPreferences.OptionSetXml);
-                    DbFactory.ExecuteNonQuery(objUser.objRiskmasterDatabase.ConnectionString, sqlins, dictParam);
-                }
-                else
-                {
-                    string sqlins = "INSERT INTO PARMS_NAME_VALUE (PARM_CATEGORY,PARM_NAME,PARM_DESC, STR_PARM_VALUE_LARGE_TEXT, ROW_ID, PARM_DATA_TYPE)  VALUES(~XMLCAT~, ~XMLNAME~, ~XMLDESC~, ~XMLSETTINGS~, ~XMLID~, ~XMLTYPE~)";
-                    string sqlmaxid = "(Select(MAX(ROW_ID) + 1) from PARMS_NAME_VALUE)";
-                    int maxid = Convert.ToInt32(DbFactory.ExecuteScalar(objUser.objRiskmasterDatabase.ConnectionString, sqlmaxid));
-                    int val = 0;
-                    dictParam.Add("XMLCAT", val.ToString());
-                    dictParam.Add("XMLNAME", objPreferences.XmlSettingsName);
-                    dictParam.Add("XMLDESC", objPreferences.XmlSettingsName + "Settings");
-                    dictParam.Add("XMLSETTINGS", objPreferences.OptionSetXml);
-                    dictParam.Add("XMLID", maxid.ToString());
-                    dictParam.Add("XMLTYPE", "STRING");
-                    DbFactory.ExecuteNonQuery(objUser.objRiskmasterDatabase.ConnectionString, sqlins, dictParam);
-                }
-            }
-
-            if (objPreferences.OptionsetId <= 0)
-            {
-                if (objPreferences.XmlSettingsName == "DVSettings")
-                {
-                    objPreferences.OptionSetName = "Date Validation";
-                }
-                else if (objPreferences.XmlSettingsName == "CDSettings")
-                {
-                    objPreferences.OptionSetName = "Claim Deletion";
-                }
-                else if (objPreferences.XmlSettingsName == "WMSettings")
-                {
-                    objPreferences.OptionSetName = "WordMergeDocToDocx";
-                }
-
-                objPreferences.OptionsetId = this.InsertSettings(objUser.UserId, moduleName, objPreferences.OptionSetName, objPreferences.OptionSetXml, objUser.objRiskmasterDatabase.ConnectionString);
+                throw new RMAppException(message);
             }
             else
             {
-                this.UpdateTaskManagerXML(objPreferences, objUser, moduleName);
+                new Ten99Helper().ProcessSavedata(ref rM1099);
+                TMModel objTMModel = new TMModel
+                {
+                    XmlSettingsName = miscAndNecUxJobName,
+                    OptionSetXml = this.Get1099XML(rM1099),
+                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForOptionSet(rM1099.TaskManager, userLogin),
+                    OptionSetName = rM1099.OptionSetName,
+                    OptionSetId = rM1099.TaskManager.OptionSetId,
+                    ModuleName = "RM1099",
+                };
+
+                success = tenMisc.ProcessRequest(ref objTMModel, rM1099.TaskManager.CronExpression, userLogin, configuration, connectionStrings);
             }
 
-            this.SaveTaskmanagerXML(objPreferences, objUser, configKeys, connectionStrings);
-            return listAPIMessage;
+            return success;
         }
 
         /// <summary>
@@ -295,40 +283,6 @@ namespace Utilities.API.Helpers.TaskManager
             };
 
             return lstOption;
-        }
-
-        /// <summary>
-        /// Object To XML.
-        /// </summary>
-        /// <param name="xml">"The xml".</param>
-        /// /// <param name="objectType">"The object".</param>
-        /// <returns>"Returns data".</returns>
-        public object ObjectToXML(string xml, Type objectType)
-        {
-            StringReader strReader = null;
-            XmlTextReader xmlReader = null;
-            object obj = null;
-            try
-            {
-                strReader = new StringReader(xml);
-                XmlSerializer serializer = new XmlSerializer(objectType);
-                xmlReader = new XmlTextReader(strReader);
-                obj = serializer.Deserialize(xmlReader);
-            }
-            finally
-            {
-                if (xmlReader != null)
-                {
-                    xmlReader.Close();
-                }
-
-                if (strReader != null)
-                {
-                    strReader.Close();
-                }
-            }
-
-            return obj;
         }
 
         /// <summary>
@@ -354,110 +308,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return sql.ToString();
-        }
-
-        /// <summary>
-        /// Check if entry exists in the Database as per the values specified.
-        /// </summary>
-        /// <param name="tableName">Table Name.</param>
-        /// <param name="connectionString">RMA ConnectionString.</param>
-        /// <param name="whereClause">Where Condition.</param>
-        /// <returns>Status of the table or row existence.</returns>
-        public bool CheckIfEntryExists(string tableName, string connectionString, string whereClause = "")
-        {
-            StringBuilder sql = new StringBuilder();
-            sql.AppendFormat(@"SELECT COUNT(1) FROM {0}", tableName);
-
-            if (!string.IsNullOrEmpty(whereClause))
-            {
-                sql.AppendFormat(" WHERE {0}", whereClause);
-            }
-
-            try
-            {
-                if (Convert.ToInt32(DbFactory.ExecuteScalar(connectionString, sql.ToString())) <= 0)
-                {
-                    return string.IsNullOrEmpty(whereClause);
-                }
-                else
-                {
-                    return true;
-                }
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Update the Task Manager XML when editing the option set settings.
-        /// </summary>
-        /// <param name="objPreferences">Option Set Preferences.</param>
-        /// <param name="objUser">User Information.</param>
-        /// <param name="moduleName">the module name.</param>
-        public void UpdateTaskManagerXML(TMModel objPreferences, UserLogin objUser, string moduleName)
-        {
-            this.SaveXML2DB(objUser.UserId, objPreferences.OptionSetName, objPreferences.OptionSetXml, objUser.objRiskmasterDatabase.ConnectionString, moduleName);
-        }
-
-        /// <summary>
-        /// Get Setting XML.
-        /// </summary>
-        /// <param name="optionsetId">optionsetId.</param>
-        /// <param name="parmName">parmName.</param>
-        /// <param name="connectionString">connectionString.</param>
-        /// <param name="optionSetName">optionSetName.</param>
-        /// <returns>string value.</returns>
-        public string GetSettingXML(int optionsetId, string parmName, string connectionString, out string optionSetName)
-        {
-            optionSetName = string.Empty;
-            string xml = string.Empty;
-            string sql = this.GetSQLforSavedXML(optionsetId, parmName);
-
-            using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
-            {
-                if (reader.Read())
-                {
-                    xml = Conversion.ConvertObjToStr(reader.GetValue("SETTINGS_XML"));
-                    if (optionsetId > 0)
-                    {
-                        optionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
-                    }
-                }
-            }
-
-            return xml;
-        }
-
-        /// <summary>
-        /// Save Settings to Task Manager Database.
-        /// </summary>
-        /// <param name="objJobPreferences">objJobPreferences.</param>
-        /// <param name="objUser">objUser.</param>
-        /// <param name="configKeys">configKeys.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        public void SaveTaskmanagerXML(TMModel objJobPreferences, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings)
-        {
-            Infrastructure.UtilitiesAdaptor.TaskManager objTaskManager = new Infrastructure.UtilitiesAdaptor.TaskManager(objUser, objUser.ClientId, configKeys, connectionStrings);
-            XmlDocument objXmlIn = new XmlDocument();
-            string taskManagerXml = objJobPreferences.TaskManagerXml;
-
-            if (!string.IsNullOrEmpty(taskManagerXml))
-            {
-                objXmlIn.LoadXml(taskManagerXml);
-                if (objXmlIn.SelectSingleNode("//OptionsetId") != null)
-                {
-                    objXmlIn.SelectSingleNode("//OptionsetId").InnerText = objJobPreferences.OptionsetId.ToString();
-                    XmlNode xmlnode1 = objXmlIn.SelectSingleNode("//TaskName");
-                    if (xmlnode1 != null && !xmlnode1.InnerText.Contains("-OP-"))
-                    {
-                        xmlnode1.InnerText = xmlnode1.InnerText + "-OP-" + objJobPreferences.OptionsetId.ToString();
-                    }
-                }
-
-                objTaskManager.SaveSettings(objXmlIn);
-            }
         }
 
         /// <summary>
@@ -734,6 +584,69 @@ namespace Utilities.API.Helpers.TaskManager
             return lstJobs;
         }
 
+        /// <summary>
+        /// Get Setting XML.
+        /// </summary>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="parmName">parmName.</param>
+        /// <param name="connectionString">connectionString.</param>
+        /// <param name="optionSetName">optionSetName.</param>
+        /// <returns>string value.</returns>
+        private string GetSettingXML(int optionsetId, string parmName, string connectionString, out string optionSetName)
+        {
+            optionSetName = string.Empty;
+            string xml = string.Empty;
+            string sql = this.GetSQLforSavedXML(optionsetId, parmName);
+
+            using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
+            {
+                if (reader.Read())
+                {
+                    xml = Conversion.ConvertObjToStr(reader.GetValue("SETTINGS_XML"));
+                    if (optionsetId > 0)
+                    {
+                        optionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
+                    }
+                }
+            }
+
+            return xml;
+        }
+
+        /// <summary>
+        /// Object To XML.
+        /// </summary>
+        /// <param name="xml">"The xml".</param>
+        /// /// <param name="objectType">"The object".</param>
+        /// <returns>"Returns data".</returns>
+        private object ObjectToXML(string xml, Type objectType)
+        {
+            StringReader strReader = null;
+            XmlTextReader xmlReader = null;
+            object obj = null;
+            try
+            {
+                strReader = new StringReader(xml);
+                XmlSerializer serializer = new XmlSerializer(objectType);
+                xmlReader = new XmlTextReader(strReader);
+                obj = serializer.Deserialize(xmlReader);
+            }
+            finally
+            {
+                if (xmlReader != null)
+                {
+                    xmlReader.Close();
+                }
+
+                if (strReader != null)
+                {
+                    strReader.Close();
+                }
+            }
+
+            return obj;
+        }
+
         private void GetTaxIdAndLastName(UserLogin userlogin, ref string taxId, ref string lastName, string sql)
         {
             using DbReader reader = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, sql);
@@ -778,193 +691,6 @@ namespace Utilities.API.Helpers.TaskManager
             xslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
             dynamic view = JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
             return view;
-        }
-
-        /// <summary>
-        /// Gets or sets the fields.
-        /// </summary>
-        /// <param name="userId">"The user".</param>
-        /// <param name="optionSetName">"The name".</param>
-        /// <param name="xml">"The xml".</param>
-        /// <param name="connectionString">"The connection".</param>
-        /// <returns>The optimistic lock fields.</returns>
-        private int InsertSettings(int userId, string moduleName, string optionSetName, string xml, string connectionString)
-        {
-            int optionSetId = this.GetMaxOptionSetId(connectionString) + 1;
-            this.InsertIntoDB(optionSetId, userId, optionSetName, xml, connectionString, moduleName);
-            return optionSetId;
-        }
-
-        /// <summary>
-        /// Gets or sets the fields.
-        /// </summary>
-        /// <param name="optionSetId">"The option".</param>
-        /// <param name="userId">"The user".</param>
-        /// <param name="optionSetName">"The name".</param>
-        /// <param name="xmlString">"The xml".</param>
-        /// <param name="connectionString">"The connection".</param>
-        /// <param name="modulename">"The module".</param>
-        private void InsertIntoDB(int optionSetId, int userId, string optionSetName, string xmlString, string connectionString, string modulename)
-        {
-            using DbConnection objConn = DbFactory.GetDbConnection(connectionString);
-            if (DbFactory.IsOracleDatabase(connectionString))
-            {
-                try
-                {
-                    objConn.Open();
-                    using DbCommand odbCommand = objConn.CreateCommand();
-                    odbCommand.CommandText = "USP_INS_DATA_INTEGRATOR_ORACLE";
-                    odbCommand.Connection = objConn;
-                    odbCommand.CommandType = CommandType.StoredProcedure;
-                    DbParameter oparam = odbCommand.CreateParameter();
-                    oparam.SourceColumn = "P_OPTIONSET_ID";
-                    oparam.Value = optionSetId;
-                    oparam.Direction = ParameterDirection.Input;
-                    DbParameter oparam1 = odbCommand.CreateParameter();
-                    oparam1.SourceColumn = "P_USER_ID";
-                    oparam1.Value = userId;
-                    oparam1.Direction = ParameterDirection.Input;
-                    DbParameter oparam2 = odbCommand.CreateParameter();
-                    oparam2.SourceColumn = "P_MODULE_NAME";
-                    oparam2.Value = modulename;
-                    oparam2.Direction = ParameterDirection.Input;
-                    DbParameter oparam3 = odbCommand.CreateParameter();
-                    oparam3.SourceColumn = "P_OPTIONSET_NAME";
-                    oparam3.Value = optionSetName;
-                    oparam3.Direction = ParameterDirection.Input;
-                    DbParameter oparam4 = odbCommand.CreateParameter();
-                    oparam4.SourceColumn = "P_XML_STRING";
-                    oparam4.Value = xmlString;
-                    oparam4.Direction = ParameterDirection.Input;
-                    DbParameter oparam5 = odbCommand.CreateParameter();
-                    oparam5.SourceColumn = "P_INPUT_TYPE";
-                    oparam5.Value = 'I';
-                    oparam5.Direction = ParameterDirection.Input;
-                    DbParameter oparam6 = odbCommand.CreateParameter();
-                    oparam6.SourceColumn = "P_IS_UX";
-                    oparam6.Value = 1;
-                    oparam6.Direction = ParameterDirection.Input;
-                    odbCommand.Parameters.Add(oparam);
-                    odbCommand.Parameters.Add(oparam1);
-                    odbCommand.Parameters.Add(oparam2);
-                    odbCommand.Parameters.Add(oparam3);
-                    odbCommand.Parameters.Add(oparam4);
-                    odbCommand.Parameters.Add(oparam5);
-                    odbCommand.Parameters.Add(oparam6);
-                    odbCommand.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    System.Console.WriteLine("Exception: {0}", ex.ToString());
-                }
-            }
-            else
-            {
-                Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                StringBuilder sql = new StringBuilder();
-                sql.Append("INSERT INTO DATA_INTEGRATOR (OPTIONSET_ID, USER_ID, MODULE_NAME, OPTIONSET_NAME,XML_STRING,IS_UX_JOB)");
-                sql.Append(string.Format("VALUES ({0}, {1}, {2}, {3}, {4}, {5})", "~optionSetId~", "~userId~", "~m_moduleName~", "~optionSetName~", "~xmlString~", "~isux~"));
-                dictParams.Add("optionSetId", optionSetId);
-                dictParams.Add("userId", userId);
-                dictParams.Add("m_moduleName", modulename);
-                dictParams.Add("optionSetName", optionSetName);
-                dictParams.Add("xmlString", xmlString);
-                dictParams.Add("isux", 1);
-                DbFactory.ExecuteNonQuery(connectionString, sql.ToString(), dictParams);
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets the fields.
-        /// </summary>
-        /// <param name="connectionString">"The user".</param>
-        /// <returns>The optimistic lock fields.</returns>
-        private int GetMaxOptionSetId(string connectionString)
-        {
-            string sql = "SELECT MAX(OPTIONSET_ID) FROM DATA_INTEGRATOR";
-            DbReader objReader = DbFactory.GetDbReader(connectionString, sql);
-            objReader.Read();
-            int id = objReader.GetInt32(0);
-            return id;
-        }
-
-        /// <summary>
-        /// Gets or sets the fields.
-        /// </summary>
-        /// <param name="userId">"The user".</param>
-        /// <param name="optionSetName">"The name".</param>
-        /// <param name="xmlString">"The xml".</param>
-        /// <param name="connectionString">"The connection".</param>
-        /// <param name="modulename">"The module".</param>
-        private void SaveXML2DB(int userId, string optionSetName, string xmlString, string connectionString, string modulename)
-        {
-            using DbConnection objConn = DbFactory.GetDbConnection(connectionString);
-            if (DbFactory.IsOracleDatabase(connectionString))
-            {
-                try
-                {
-                    objConn.Open();
-                    using DbCommand odbCommand = objConn.CreateCommand();
-                    odbCommand.CommandText = "USP_INS_DATA_INTEGRATOR_ORACLE";
-                    odbCommand.Connection = objConn;
-                    odbCommand.CommandType = CommandType.StoredProcedure;
-                    DbParameter oparam = odbCommand.CreateParameter();
-                    oparam.SourceColumn = "P_OPTIONSET_ID";
-                    oparam.Value = string.Empty;
-                    oparam.Direction = ParameterDirection.Input;
-                    DbParameter oparam1 = odbCommand.CreateParameter();
-                    oparam1.SourceColumn = "P_USER_ID";
-                    oparam1.Value = userId;
-                    oparam1.Direction = ParameterDirection.Input;
-                    DbParameter oparam2 = odbCommand.CreateParameter();
-                    oparam2.SourceColumn = "P_MODULE_NAME";
-                    oparam2.Value = modulename;
-                    oparam2.Direction = ParameterDirection.Input;
-                    DbParameter oparam3 = odbCommand.CreateParameter();
-                    oparam3.SourceColumn = "P_OPTIONSET_NAME";
-                    oparam3.Value = optionSetName;
-                    oparam3.Direction = ParameterDirection.Input;
-                    DbParameter oparam4 = odbCommand.CreateParameter();
-                    oparam4.SourceColumn = "P_XML_STRING";
-                    oparam4.Value = xmlString;
-                    oparam4.Direction = ParameterDirection.Input;
-                    DbParameter oparam5 = odbCommand.CreateParameter();
-                    oparam5.SourceColumn = "P_INPUT_TYPE";
-                    oparam5.Value = 'U';
-                    oparam5.Direction = ParameterDirection.Input;
-                    DbParameter oparam6 = odbCommand.CreateParameter();
-                    oparam6.SourceColumn = "P_IS_UX";
-                    oparam6.Value = 1;
-                    oparam6.Direction = ParameterDirection.Input;
-                    odbCommand.Parameters.Add(oparam);
-                    odbCommand.Parameters.Add(oparam1);
-                    odbCommand.Parameters.Add(oparam2);
-                    odbCommand.Parameters.Add(oparam3);
-                    odbCommand.Parameters.Add(oparam4);
-                    odbCommand.Parameters.Add(oparam5);
-                    odbCommand.Parameters.Add(oparam6);
-                    odbCommand.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    System.Console.WriteLine("Exception: {0}", ex.ToString());
-                }
-            }
-            else
-            {
-                StringBuilder sql = new StringBuilder();
-                Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-                sql.Append("UPDATE DATA_INTEGRATOR SET XML_STRING=~xmlstring~");
-                dictParam.Add("xmlstring", xmlString);
-                sql.Append(" where USER_ID=~userId~");
-                dictParam.Add("userId", userId);
-                sql.Append(" AND MODULE_NAME=~m_moduleName~");
-                dictParam.Add("m_moduleName", modulename);
-                sql.Append(" AND OPTIONSET_NAME=~optionSetName~");
-                dictParam.Add("optionSetName", optionSetName);
-                sql.Append(" AND IS_UX_JOB=1");
-                DbFactory.ExecuteNonQuery(connectionString, sql.ToString(), dictParam);
-            }
         }
 
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
