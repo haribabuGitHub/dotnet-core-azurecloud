@@ -228,7 +228,7 @@ namespace Search.Infrastructure.Helpers
                 objParm.ignoreDynamiSearchSsnMask = objSearchRun.IgnoreDynamiSearchSsnMask;
                 objParm.viewId = objSearchRun.ViewId;
                 objParm.donotFormatDate = objSearchRun.DonotFormatDate;
-                objParm.donotFormatDate = objSearchRun.DoNotFormatCurrencyAmount;
+                objParm.DoNotFormatCurrencyAmount = objSearchRun.DoNotFormatCurrencyAmount;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
 
                 lstResponse.Add(objResponseJson);

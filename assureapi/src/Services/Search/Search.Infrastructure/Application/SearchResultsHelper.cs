@@ -730,11 +730,11 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// SetRRENCYNotFormatted.
+        /// SetCurrencyNotFormatted.
         /// </summary>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
         /// <returns>result.</returns>
-        internal string SetRRENCYNotFormatted(string moduleSpecificData)
+        internal string SetCurrencyNotFormatted(string moduleSpecificData)
         {
             string result = string.Empty;
             if (string.Equals(moduleSpecificData.Trim(), "_"))
@@ -785,7 +785,7 @@ namespace Search.Infrastructure.Helpers
             string result;
             if (Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
             {
-                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.SetRRENCYNotFormatted(moduleSpecificData) : moduleSpecificData;
+                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.SetCurrencyNotFormatted(moduleSpecificData) : moduleSpecificData;
             }
             else
             {
