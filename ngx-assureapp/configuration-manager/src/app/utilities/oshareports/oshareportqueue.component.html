@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="oshareportqueueForm" [ariaLabel]="resources | resource: 'lblmainHeader'" novalidate>
+<dxc-modal-form [formName]="oshareportqueueForm" [ariaLabel]="resources | resource: 'lblmainHeader'" ariaDescribedBy="notemessage" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
@@ -29,7 +29,7 @@
                   [resource]="message" >
                 </dxc-crud-table>
               </div>
-              <div class="row text-muted my-4 mx-4">
+              <div id="notemessage" class="row text-muted my-4 mx-4">
                 <p>{{resources | resource: 'lblnote1'}}</p>
                 <p>{{resources | resource: 'lblnote2'}}</p>
                 <p>{{resources | resource: 'lblnote3'}}</p>
