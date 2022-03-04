@@ -30,15 +30,15 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The Configuration Keys.</param>
         /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="workersCompTransMappingAdaptor">The workersCompTransMappingAdaptor.</param>
-        /// <param name="selectedJurisdiction">The selectedJurisdiction.</param>
+        /// <param name="jurisId">The Juris Id.</param>
         /// <returns>The Workers Comp List.</returns>
-        internal static WorkersCompTransMapping GetWorkersCompTransList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkersCompTransMappingAdaptor workersCompTransMappingAdaptor, string selectedJurisdiction)
+        internal static WorkersCompTransMapping GetWorkersCompTransList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IWorkersCompTransMappingAdaptor workersCompTransMappingAdaptor, int jurisId)
         {
             WorkersCompTransMapping objWorkersCompTransMapping = new WorkersCompTransMapping();
 
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = GetMessageTemplate(selectedJurisdiction);
+            XmlDocument xmlTemplate = GetMessageTemplate(jurisId);
             workersCompTransMappingAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, configKeys, connectionStringKeys);
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
@@ -125,12 +125,16 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// /// <param name="selectedValue">SelectedValue.</param>
         /// <returns>xml template.</returns>
-        internal static XmlDocument GetMessageTemplate(string selectedValue)
+        internal static XmlDocument GetMessageTemplate(int selectedValue)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<form>");
             sXml.Append("<control name='WCJurisdictions'>");
-            sXml.Append(selectedValue);
+            if (selectedValue > 0)
+            {
+                sXml.Append(selectedValue);
+            }
+
             sXml.Append("</control>");
             sXml.Append("<control name='WCBenefits'></control>");
             sXml.Append("<control name='WCTransactionType'></control>");
