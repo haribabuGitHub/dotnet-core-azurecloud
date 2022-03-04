@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="workersCompTransMappingForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+<dxc-modal-form [formName]="workersCompTransMappingForm" [ariaLabel]="resources | resource: 'lblHeader'" ariaDescribedBy="notemessage" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
@@ -7,7 +7,7 @@
     </div>
     <div class="card-body card-body-display card-body-main-content h-100" [formGroup]="workersCompTransMappingForm">
       <div class="col-md-12 col-xl-12 mb-4 card card-body-right-content">
-        <div class="alert" role="note">{{resources | resource: 'lblnote'}}</div>
+        <div id="notemessage" class="alert" role="note">{{resources | resource: 'lblnote'}}</div>
         <div class="col-md-3">
           <dxc-label [text]="resources | resource: 'lblJurisdiction'" id="lbl_JurisdictionDropDown">
           </dxc-label>
