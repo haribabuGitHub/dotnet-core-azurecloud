@@ -68,7 +68,7 @@ export class LobparametersetupComponent implements OnInit {
       .pipe(delay(0))
       .subscribe(x => {
         this.size = x;
-        if (x >= 2) {
+        if (x > 2) {
           this.hideSection = false;
         } else {
           this.hideSection = true;
@@ -225,7 +225,7 @@ export class LobparametersetupComponent implements OnInit {
         }
       });
     }
-    if (this.size < 2) { this.hideSection = true; }
+    if (this.size <= 2) { this.hideSection = true; }
   }
 
   tabSelection = (currentTab) => {
