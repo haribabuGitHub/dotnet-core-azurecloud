@@ -719,6 +719,7 @@ namespace Utilities.API.Helpers.TaskManager
             data.TaskManager.TaskType = commonJobDocumentResultMessage.Document.Details.TaskType;
             data.TaskManager.TaskTypeText = commonJobDocumentResultMessage.Document.Details.TaskTypeText;
             data.TaskManager.SystemModuleName = commonJobDocumentResultMessage.Document.Details.SystemModuleName;
+            data.TaskManager.SystemTimeZone = commonJobDocumentResultMessage.Document.Details.SystemTimeZone;
         }
 
         private int GetInterval(string type)

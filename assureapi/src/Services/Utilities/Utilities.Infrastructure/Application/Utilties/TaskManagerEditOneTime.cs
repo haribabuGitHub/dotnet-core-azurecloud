@@ -70,6 +70,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             break;
                     }
                 }
+
+                this.AddTimeZoneDetails(xmlDoc);
             }
             catch (RMAppException p_objRMExp)
             {
