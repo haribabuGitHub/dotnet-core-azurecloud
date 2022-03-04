@@ -25,7 +25,7 @@ export class WorkersCompTransMappingService {
 
   getWorkersCompDetails(): Observable<any> {
     const _request: IRequest = {
-        url: 'workerscomptransmapping',
+        url: 'workerscomptransmapping/0',
         methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
@@ -33,7 +33,7 @@ export class WorkersCompTransMappingService {
   
   getJurisdictionDetails(selectedJurisdiction): Observable<any> {
     const _request: IRequest = {
-        url: 'workerscomptransmapping?selectedJurisdiction='+ selectedJurisdiction,
+        url: 'workerscomptransmapping/'+ selectedJurisdiction,
         methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);

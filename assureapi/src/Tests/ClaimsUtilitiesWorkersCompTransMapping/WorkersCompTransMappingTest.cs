@@ -114,18 +114,7 @@ namespace ClaimsUtilitiesWorkersCompTransMapping
         [Test]
         public void Test_GetAllJurisdiction()
         {
-            OkObjectResult result = this.controller.GetWorkersCompTrans(string.Empty) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result, "the response is not null.");
-        }
-
-        /// <summary>
-        /// Get Workers Comp Trans.
-        /// </summary>
-        [Test]
-        public void Test_GetWorkersCompTrans()
-        {
-            OkObjectResult result = this.controller.GetWorkersCompTrans("0") as OkObjectResult;
+            OkObjectResult result = this.controller.GetWorkersCompTrans(0) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
@@ -136,7 +125,7 @@ namespace ClaimsUtilitiesWorkersCompTransMapping
         [Test]
         public void Test_GetWorkersCompTransForJurisdiction()
         {
-            OkObjectResult result = this.controller.GetWorkersCompTrans("2") as OkObjectResult;
+            OkObjectResult result = this.controller.GetWorkersCompTrans(1) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

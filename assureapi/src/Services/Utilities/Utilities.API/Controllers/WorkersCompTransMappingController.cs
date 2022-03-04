@@ -39,14 +39,14 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Gets the Workers Comp Trans Mapping.
         /// </summary>
-        /// <param name="selectedJurisdiction">The Selected Jurisdiction.</param>
+        /// <param name="jurisId">Jursi Id.</param>
         /// <returns>Workers Comp Trans Mapping.</returns>
-        [Route("", Name = "workerscomptransmapping_view")]
+        [Route("{jurisId}", Name = "workerscomptransmapping_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetWorkersCompTrans([FromQuery] string selectedJurisdiction)
+        public IActionResult GetWorkersCompTrans([FromRoute] int jurisId)
         {
-            WorkersCompTransMapping workersCompTransMapping = WorkersCompTransMappingHelper.GetWorkersCompTransList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workersCompTransMappingAdaptor, selectedJurisdiction);
+            WorkersCompTransMapping workersCompTransMapping = WorkersCompTransMappingHelper.GetWorkersCompTransList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.workersCompTransMappingAdaptor, jurisId);
             workersCompTransMapping.Options = this.CreateAccessLinks("WorkersCompTransMapping");
             if (workersCompTransMapping != null && workersCompTransMapping.Embedded != null && workersCompTransMapping.Embedded.BenefitsList != null)
             {
