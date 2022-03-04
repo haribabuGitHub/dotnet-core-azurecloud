@@ -46,7 +46,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
       .pipe(delay(0))
       .subscribe(x => {
         this.size = x;
-        if (x >= 2) {
+        if (x > 2) {
           this.hideSection = false;
         } else {
           this.hideSection = true;
@@ -81,7 +81,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   }
 
   tabSelection = (currentTab) => {
-    if (this.size < 2) { this.hideSection = true; }
+    if (this.size == 2) { this.hideSection = true; }
     this.selectedTabIndex = currentTab.index;
     if (this.sectionInfo && this.sectionInfo.length > 0) {
       switch (currentTab.index) {
@@ -122,7 +122,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       this.selectedSectionName = section.name;
     }, 100);
-    if (this.size < 2) { this.hideSection = true; }
+    if (this.size <= 2) { this.hideSection = true; }
   }
 
   afterSave = ($event) => {

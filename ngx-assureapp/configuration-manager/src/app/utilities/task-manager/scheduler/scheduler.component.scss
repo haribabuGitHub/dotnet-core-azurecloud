@@ -89,6 +89,10 @@
   line-height: 40px;
 }
 
+::ng-deep .cron-editor-tab-content-padding {
+padding-right: 1.1rem !important;
+}
+
 @-moz-document url-prefix() {
   .container-fluid .mat-horizontal-content-container .mat-horizontal-stepper-content {
     overflow: auto !important;

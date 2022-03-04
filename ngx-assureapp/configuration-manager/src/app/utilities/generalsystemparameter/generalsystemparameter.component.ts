@@ -72,7 +72,7 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
       .pipe(delay(0))
       .subscribe(x => {
         this.size = x;
-        if (x >= 2) {
+        if (x > 2) {
           this.hideSection = false;
         } else {
           this.hideSection = true;
@@ -250,7 +250,7 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
         }
       });
     }
-    if (this.size < 2) { this.hideSection = true; }
+    if (this.size <= 2) { this.hideSection = true; }
     // const value = this.searchTerm;
     // this.searchTerm = '';
     // setTimeout(() => {
