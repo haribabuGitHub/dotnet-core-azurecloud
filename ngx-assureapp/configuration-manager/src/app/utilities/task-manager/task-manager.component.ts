@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { DxcResizeService } from '@dxc-technology/halstack-angular';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { ConfigurationsetupService, DxcResizeService } from '@dxc-technology/halstack-angular';
 import { delay } from 'rxjs/operators';
 import { TaskManagerHelperService } from './helper.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -16,7 +16,7 @@ enum Tab {
   templateUrl: './task-manager.component.html',
   styleUrls: ['./task-manager.component.scss']
 })
-export class TaskManagerComponent implements OnInit, AfterViewInit {
+export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   size;
   hideSection = false;
   tabList = Tab;
@@ -36,13 +36,16 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   editJobId: number = -1;
   invSubscription: Subject<boolean> = new Subject();
   intervalTime = 3000;
+  taskRefreshDuration = 9000;
   intervalStopper = new Subject();
+  periodicStopper = new Subject();
   dataSubscription: Subscription;
-  isPermissionEnabled:boolean=false;
+  isPermissionEnabled: boolean = false;
   public claimsForm: FormGroup;
 
   constructor(private resizeSvc: DxcResizeService,
-    private helper: TaskManagerHelperService, private fb: FormBuilder) {
+    private helper: TaskManagerHelperService, private fb: FormBuilder,
+    private config: ConfigurationsetupService) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -53,20 +56,30 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
           this.hideSection = true;
         }
       });
-      this.claimsForm = this.helper.createFormBuilder();
-      this.helper.getResource().subscribe((response) => {
-        this.resources = response._embedded.pageResources; 
-        this.claimsForm.markAsUntouched();
-        this.claimsForm.markAsPristine();     
-      });
-      this.dataSubscription = this.helper.GetjobsPermission().pipe(take(1)).subscribe((response: any) => {
-        if (response !=null && response.taskmanager_update && response.taskmanager_update==true) {
-        this.isPermissionEnabled=true;
-       }
-     });
-      this.getSectionInfoData();
-      this.getSchedulerData();
-     
+    if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.taskRefreshDuration) {
+      this.taskRefreshDuration = this.config.configservice.Settings.taskRefreshDuration;
+    }
+    this.claimsForm = this.helper.createFormBuilder();
+    this.helper.getResource().subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+      this.claimsForm.markAsUntouched();
+      this.claimsForm.markAsPristine();
+    });
+    this.dataSubscription = this.helper.GetjobsPermission().pipe(take(1)).subscribe((response: any) => {
+      if (response != null && response.taskmanager_update && response.taskmanager_update == true) {
+        this.isPermissionEnabled = true;
+      }
+    });
+    this.getSectionInfoData();
+    this.getSchedulerData();
+    this.getPeriodicDashboardData();
+  }
+
+  ngOnDestroy(): void {
+    if (this.periodicStopper) {
+      this.periodicStopper.next();
+      this.periodicStopper.unsubscribe();
+    }
   }
 
   ngAfterViewInit(): void {
@@ -74,7 +87,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    
+
   }
 
   changedisplay = () => {
@@ -86,14 +99,10 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     this.selectedTabIndex = currentTab.index;
     if (this.sectionInfo && this.sectionInfo.length > 0) {
       switch (currentTab.index) {
-        case this.tabList.jobs:          
-          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = this.resources.lblScheduledTask.description;
+        case this.tabList.jobs:
           if (this.currentSelectionSection == null) {
             this.currentSelectionSection = this.sectionInfo.filter(job => job.name == 'scheduledtorun').length > 0 ? this.sectionInfo.filter(job => job.name == 'scheduledtorun')[0] : null;
           }
-          break;
-        case this.tabList.dashboard:
-          this.jobsMenu.find(job => job.name == 'scheduledtorun').title = this.resources.lblScheduledTaskToday.description;
           break;
         default:
           break;
@@ -112,7 +121,6 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
       this.editJobId = currentTab?.data?.scheduleId == null || currentTab?.data?.scheduleId == '' ? -1 : currentTab?.data?.scheduleId;
     }, 100);
     this.isFormDataLoaded = true;
-    // this.getEditSchedulerData(currentTab);
   }
 
   selectedSection = (section, changeTab = false) => {
@@ -132,16 +140,17 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     this.selectedSection({ name: 'scheduledtorun' }, true);
   }
 
-  private getSectionInfoData = () => {
-    this.helper.getSectionInfo().pipe(take(1)).subscribe((data: any) => {
+  private getSectionInfoData = (enableLoader = false) => {
+    this.helper.getSectionInfo(enableLoader).pipe(take(1)).subscribe((data: any) => {
       this.sectionInfo = data;
       this.jobsMenu = data;
-      if (this.jobsMenu.find(job => job.name == 'scheduledtorun').length > 0) {
-        this.jobsMenu.find(job => job.name == 'scheduledtorun')[0].title = this.resources.lblScheduledTask.description;
-      }
       this.claimsForm.markAsUntouched();
       this.claimsForm.markAsPristine();
     });
+  }
+
+  private updateSectionInfoData(data) {
+    this.jobsMenu.find(job => job.name == 'scheduledtorun')[0].badgeTypeNode = '';
   }
 
   private getSchedulerData = () => {
@@ -162,6 +171,13 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
       this.intervalStopper.unsubscribe();
       this.intervalStopper = new Subject();
     }
+  }
+
+  getPeriodicDashboardData() {
+    const slow$ = interval(this.taskRefreshDuration);
+    slow$.pipe(takeUntil(this.periodicStopper)).subscribe(value => {
+      this.getSectionInfoData(true);
+    }, error => { console.error('error') });
   }
 
   showStatusClick = (ev) => {

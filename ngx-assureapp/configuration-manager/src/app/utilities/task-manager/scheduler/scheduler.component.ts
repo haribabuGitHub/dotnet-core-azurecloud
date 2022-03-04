@@ -36,7 +36,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() isFormLoaded: boolean = false;
   @Input() editRecordId: number = -1;
-  @Input() isPermissionEnabled: boolean ;
+  @Input() isPermissionEnabled: boolean;
   @Output() afterSave = new EventEmitter<any>();
   taskList: any = [];
   subTaskList: any = [];
@@ -61,7 +61,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
   cronDescription = '';
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
   gridwidth = '';
-  cronType ='expression';
+  cronType = 'expression';
   public cronOptions: CronOptions = null;
 
   constructor(private helper: TaskManagerHelperService,
@@ -80,7 +80,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     this.parentFormGroup.get('taskManager.sendEmailNotification').valueChanges.pipe(takeUntil(this.subscriptions)).subscribe(value => {
       this.emailSection = value ? 'expanded' : 'collapsed';
     });
-    
+
     this.parentFormGroup.get('taskManager.taskType').valueChanges.pipe(takeUntil(this.taskTypeSubscriptions)).subscribe(value => {
       let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == value) : [];
       this.onTaskTypeChange(selectedRecord);
@@ -93,7 +93,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
       this.showParameter = false;
       this.showOptionSet = false;
     });
-    
+
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -119,7 +119,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
       }
     }
     if (changes?.editRecordId?.currentValue !== changes?.editRecordId?.previousValue) {
-      if(changes?.editRecordId?.currentValue!=null) {
+      if (changes?.editRecordId?.currentValue != null) {
         if (changes?.editRecordId?.currentValue > -1) {
           this.getEditSchedulerData();
           this.hideToolbarButton("ADD", false);
@@ -129,11 +129,11 @@ export class SchedulerComponent implements OnInit, OnChanges {
         }
       }
     }
-    if(this.isPermissionEnabled==false){
+    if (this.isPermissionEnabled == false) {
       this.hideToolbarButton("ADD", true);
       this.hideToolbarButton("SAVE", true);
     }
-    else{
+    else {
       this.hideToolbarButton("SAVE", false);
     }
   }
@@ -149,10 +149,10 @@ export class SchedulerComponent implements OnInit, OnChanges {
         let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == selectedTaskType) : [];
         this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
         this.taskProvider.taskName = selectedRecord[0].label.split(' ').join('');
-        if (selectedRecord.length > 0 && this.jobParameterHeading.toLowerCase() !='none') {
+        if (selectedRecord.length > 0 && this.jobParameterHeading.toLowerCase() != 'none') {
           ServiceProvider.pipe(take(1)).subscribe((service => {
             service.save({ data: this.parentFormGroup.getRawValue(), action: action, taskName: selectedRecord[0].label }).subscribe((response) => {
-              this.cronType ='expression'
+              this.cronType = 'expression'
               this.messageService.Success(this.resources.saveSuccessMsg?.description);
               this.afterSave.emit();
             });
@@ -164,14 +164,14 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.hideToolbarButton("ADD", true);
         this.editRecordId = -1;
         this.cronDescription = "";
-        if(this.cronType ==='expression'){
-          this.cronType ='cust';
+        if (this.cronType === 'expression') {
+          this.cronType = 'cust';
           setTimeout(() => {
-            this.cronType ='expression';
+            this.cronType = 'expression';
           }, 100);
         }
-        else{
-          this.cronType ='expression'
+        else {
+          this.cronType = 'expression'
         }
         break;
       default:
@@ -183,17 +183,17 @@ export class SchedulerComponent implements OnInit, OnChanges {
     let selectedTaskType = this.parentFormGroup.get('taskManager.taskType').value;
     let selectedRecord = this.taskList ? this.taskList.filter(task => task.value == selectedTaskType) : [];
     this.jobParameterHeading = selectedRecord.length > 0 ? selectedRecord[0].label : "";
-    if (selectedRecord.length > 0 && selectedRecord[0].value != "" && this.jobParameterHeading.toLowerCase() !='none')
+    if (selectedRecord.length > 0 && selectedRecord[0].value != "" && this.jobParameterHeading.toLowerCase() != 'none')
       this.gettaskDetails(selectedRecord[0].label, stepper);
     else
-      this.messageService.Error("Please Select Task Type");
+      this.messageService.Error(this.resources.selectTaskType?.description);
   }
 
   searchClick = (value) => {
     this.searchTerm = value;
   }
   onCronChange = (data) => {
-    if (data !== '' && data !=='0 0 0 1 1 ? *' && data !=='0 15 10 L-2 * ? *') {
+    if (data !== '' && data !== '0 0 0 1 1 ? *' && data !== '0 15 10 L-2 * ? *') {
       this.getDescription(data);
     }
   }
@@ -280,7 +280,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.helper.options = response._options;
         this.childView = response.view?.form;
         this.getDescription(taskManager.cronExpression);
-        this.cronType ='expression';
+        this.cronType = 'expression';
         if (taskManager?.optionSetId > 0) {
           this.helper.getJobOptionSet(taskManager?.optionSetId, selectedRecord[0].label.split(' ').join('')).pipe(take(1)).subscribe((optionSetResponse) => {
             this.childViewModel = optionSetResponse;

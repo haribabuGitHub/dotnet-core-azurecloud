@@ -63,6 +63,14 @@ namespace Utilities.Application.Models.TaskManager
         public string Title { get; set; }
 
         /// <summary>
+        /// Gets or sets the Dashboard title.
+        /// </summary>
+        /// <value>
+        /// The title.
+        /// </value>
+        public string DashboardTitle { get; set; }
+
+        /// <summary>
         /// Gets or sets the GraphData.
         /// </summary>
         /// <value>
