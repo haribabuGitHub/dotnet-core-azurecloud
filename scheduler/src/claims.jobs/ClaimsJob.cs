@@ -227,6 +227,8 @@ namespace Claims.Scheduler
                         Type type;
                         MethodInfo method;
                         jobConfiguration = jobConfigurations.FirstOrDefault(x => x.Name.Equals(sJobName));
+                        bool isDataAnalyticJob = default;
+                        int returnValue = 3;
                         if (jobConfiguration == null)
                         {
                             string assemblyName = sJobName.Replace(" ", "");
@@ -243,6 +245,7 @@ namespace Claims.Scheduler
 #pragma warning restore S3885 // "Assembly.Load" should be used
                             type = assembly.GetType(jobConfiguration.Class, true);
                             method = type.GetMethod(jobConfiguration.Method);
+                            isDataAnalyticJob = true;
                         }
 
                         if (!args.ContainsKey("jobid"))
@@ -252,8 +255,16 @@ namespace Claims.Scheduler
 
                         object[] parms = { args, configuration, connectionStrings, jobLogger };
                         object classObject = Activator.CreateInstance(type, parms);
-                        method.Invoke(classObject, new object[] { });
-                        ArchiveJob(jobID, 3, configuration, connectionStrings, logger, clientId);
+                        if (isDataAnalyticJob)
+                        {
+                            returnValue = (int)method.Invoke(classObject, new object[] { });
+                        }
+                        else
+                        {
+                            method.Invoke(classObject, new object[] { });
+                        }
+
+                        ArchiveJob(jobID, returnValue, configuration, connectionStrings, logger, clientId);
                     }
                 }
                 catch (Exception e)
@@ -445,9 +456,6 @@ namespace Claims.Scheduler
 
                             if (iCount >= 1)
                             {
-                                // Process proc = Process.GetProcessById((int)ProcessManager.m_StaticColProcessByJobId[iClientId + "_" + iJobId]);//Change by kuladeep for cloud.
-                                // proc.Kill();
-                                // ProcessManager.m_StaticColProcessByJobId.Remove(iClientId + "_" + iJobId);//Change by kuladeep for cloud.
                                 bRepeat = false;
                             }
                             else
@@ -999,10 +1007,18 @@ namespace Claims.Scheduler
             string sJobDataSourceName = string.Empty;
             try
             {
+                string sEntryNotes;
                 string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
-                string sEntryNotes = bArchiveJob
-                    ? "Error occured while executing the task. (Click on the attached record to view details) "
-                    : "Some hardware failure occured while executing the task. Task has been rescheduled.";
+                if (p_iJobStateId.Equals(3))
+                {
+                    sEntryNotes = "Task Completed Successfully.";
+                }
+                else
+                {
+                    sEntryNotes = bArchiveJob ?
+                        "Error occured while executing the task. (Click on the attached record to view details) " : "Some hardware failure occured while executing the task. Task has been rescheduled.";
+                }
+
                 DbConnection objConn = DbFactory.GetDbConnection(sConnectionString);
                 objConn.Open();
                 DbReader objReader = objConn.ExecuteReader("SELECT JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB=1 AND JOB_ID = " + p_iJobId);
@@ -1024,7 +1040,7 @@ namespace Claims.Scheduler
                     int taskMgrDiaryNotification = objSettings.TaskMgrDiaryNotification;
                     if (taskMgrDiaryNotification > 0 && bTaskMgrDiaryFlag)
                     {
-                        if(taskMgrDiaryNotification.Equals(1) && !p_iJobStateId.Equals(4))
+                        if (taskMgrDiaryNotification.Equals(1) && !p_iJobStateId.Equals(4))
                         {
                             return;
                         }
