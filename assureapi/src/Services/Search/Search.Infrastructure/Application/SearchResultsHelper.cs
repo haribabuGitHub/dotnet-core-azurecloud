@@ -560,7 +560,7 @@ namespace Search.Infrastructure.Helpers
                         result = this.SetSSNMask(objParm, moduleSpecificData);
                         break;
                     case GlobalConstants.DATE:
-                        result = this.SetDateValue(objParm, moduleSpecificData, langCode);
+                        result = this.SetDateValue(moduleSpecificData);
                         break;
                     case GlobalConstants.TIME:
                         result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");
@@ -798,13 +798,11 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// SetDateValue.
         /// </summary>
-        /// <param name="objParm">objParm.</param>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <param name="langCode">langCode.</param>
         /// <returns>string.</returns>
-        private string SetDateValue(dynamic objParm, string moduleSpecificData, string langCode)
+        private string SetDateValue(string moduleSpecificData)
         {
-            string result = (Convert.ToBoolean(objParm.donotFormatDate) && Convert.ToInt32(objParm.viewId) == 0) ? moduleSpecificData : Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+            string result = moduleSpecificData;
             return result;
         }
     }

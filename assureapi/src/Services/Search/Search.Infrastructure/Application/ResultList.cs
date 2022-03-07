@@ -665,7 +665,7 @@ namespace Search.Infrastructure.Helpers
                 searchValueEnd = objField.EndDate.Trim();
             }
 
-            if (searchValue != string.Empty && objResultListHelper.IsDate(searchValue, Conversion.GetDateFormatForLanguageCode(this.objUserLogin.objUser.NlsCode.ToString(), this.objUserLogin.ClientId, this.configuration, this.connectionStrings)))
+            if (searchValue != string.Empty)
             {
                 if (criteria != string.Empty)
                 {
