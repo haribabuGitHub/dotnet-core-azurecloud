@@ -27,28 +27,29 @@ namespace Claims.Common.RuleEngineHelper
 {
     public class RuleEngineHelper
     {
-        int m_ClientId = 0;
-        UserLogin userlogin = null;
+        readonly int m_ClientId = 0;
+        readonly UserLogin userlogin = null;
         private const string m_assemblyNameOfModel = "Riskmaster.BusinessRule.DataModel";
-        private const string m_assemblyNameOfMethod = "Riskmaster.Common.rmARuleEngine";
-        private string m_businessRuleTableName = "VBS_BUSINESS_RULE_SCRIPTS";
-        private string m_businessRuleDllName = "RMXBusinessRuleCustomScripts.dll";
+        private readonly string m_businessRuleTableName = "VBS_BUSINESS_RULE_SCRIPTS";
+        private readonly string m_businessRuleDllName = "RMXBusinessRuleCustomScripts.dll";
         private string m_vpmsApiToken = string.Empty;
-        public bool CheckPackageImport = false;
-        public List<BusinessRuleMethodModelMap> LstBusinessRuleMethodModelMap { get; set; }
-        public RuleEngineObject objRuleEngine = null;
 
-        public Hashtable ScriptWarningErrors;
-        public Hashtable ScriptValidationErrors;
+        public List<BusinessRuleMethodModelMap> LstBusinessRuleMethodModelMap { get; set; }
+        public bool CheckPackageImport { get; set; } = false;
+        public Hashtable ScriptWarningErrors { get; set; }
+        public RuleEngineObject ObjRuleEngine { get; set; } = null;
+        public Hashtable ScriptValidationErrors { get; set; }
+
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+        
         public RuleEngineHelper(string sUserName, string sDSNName, int iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
             m_ClientId = iClientId;
             userlogin = new UserLogin(sUserName, sDSNName, iClientId, configuration, connectionStrings);
-            objRuleEngine = new RuleEngineObject();
+            ObjRuleEngine = new RuleEngineObject();
             ScriptWarningErrors = new Hashtable();
             ScriptValidationErrors = new Hashtable();
         }
@@ -58,7 +59,7 @@ namespace Claims.Common.RuleEngineHelper
             userlogin = p_userLogin;
             this.configuration = userlogin.Configuration;
             this.connectionStrings = userlogin.ConnectionStrings;
-            objRuleEngine = new RuleEngineObject();
+            ObjRuleEngine = new RuleEngineObject();
             ScriptWarningErrors = new Hashtable();
             ScriptValidationErrors = new Hashtable();
         }
@@ -79,15 +80,16 @@ namespace Claims.Common.RuleEngineHelper
             }
             return false;
         }
+
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public dynamic PostRequestToRuleEngine(RuleEngineObject objRuleEngineobject)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             dynamic obj = null;
             try
             {
                 LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId, this.configuration, this.connectionStrings);
                 object modelClassInstance;
-                //string sRuleengine = "RULEEDITOR";
-                //switch (sRuleengine)
                 SysSettings oSettings = new SysSettings(userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId, this.configuration, this.connectionStrings);
                 if (objRuleEngineobject.RuleEngineId == 0)
                 {
@@ -102,84 +104,65 @@ namespace Claims.Common.RuleEngineHelper
                             {
                                 if (CheckPackageImport && !IsPackageSuccessfullyImported(objCache.GetCodeId(objRuleEngineobject.FunctionalityName, "BUSSINESS_FUNCTIONS")))
                                 {
-                                    throw new Exception(Globalization.GetString("RuleEngineHelper.PackageNotImportedSuccessfully", m_ClientId));
+                                    throw new RMAppException(Globalization.GetString("RuleEngineHelper.PackageNotImportedSuccessfully", m_ClientId));
                                 }
-                                
+
                                 modelClassInstance = objRuleEngineobject.ParameterObject;
                                 (modelClassInstance as RuleEngineBaseModel).ClientId = m_ClientId;
                                 (modelClassInstance as RuleEngineBaseModel).UserLogin = userlogin;
                                 BusinessRuleScriptEngine objBRSEobject = new BusinessRuleScriptEngine(userlogin, userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId);
-
-                                ScriptEngine objScriptEngine=objBRSEobject.InitilizeBusinessRuleScriptEngine(m_businessRuleTableName, m_businessRuleDllName);
-
-                            obj = ExecuteScriptEditor(objRuleEngineobject.BusinessRuleMethodModelMapObject.MethodName, modelClassInstance, objScriptEngine, objBRSEobject);
-
-                            //ScriptWarningErrors = new Hashtable();
-                            ScriptWarningErrors = objBRSEobject.ScriptWarningErrors;
-
-                                //ScriptValidationErrors = new Hashtable();
+                                ScriptEngine objScriptEngine = objBRSEobject.InitilizeBusinessRuleScriptEngine(m_businessRuleTableName, m_businessRuleDllName);
+                                obj = ExecuteScriptEditor(objRuleEngineobject.BusinessRuleMethodModelMapObject.MethodName, modelClassInstance, objScriptEngine, objBRSEobject);
+                                ScriptWarningErrors = objBRSEobject.ScriptWarningErrors;
                                 ScriptValidationErrors = objBRSEobject.ScriptValidationErrors;
                             }
                             catch (Exception e)
                             {
-                                
                                 if (e.Message == "METHODNOTFOUND")
                                 {
                                     throw new ExceptionTypes.ScriptException(Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart1", m_ClientId) + " " + objRuleEngineobject.FunctionalityName + " " + Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart2", m_ClientId) + " " + objCache.GetShortCode(RuleEngineType(objRuleEngineobject.RuleEngineId)) + " " + Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart3", m_ClientId));
                                 }
                                 else
                                 {
-                                    throw new Exception(Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart1", m_ClientId) + " " + objRuleEngineobject.FunctionalityName + " " + Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart2", m_ClientId) + " " + objCache.GetShortCode(RuleEngineType(objRuleEngineobject.RuleEngineId)) + " , " + e.Message);
+                                    throw new RMAppException(Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart1", m_ClientId) + " " + objRuleEngineobject.FunctionalityName + " " + Globalization.GetString("RuleEngineHelper.RuleEditor.ScriptErrorPart2", m_ClientId) + " " + objCache.GetShortCode(RuleEngineType(objRuleEngineobject.RuleEngineId)) + " , " + e.Message);
                                 }
                             }
 
-                        break;
-                    case "VPMS":
+                            break;
+                        case "VPMS":
                             var objRuleEngineDoc = XDocument.Load(RMConfigurationManager.GetAppSetting(this.configuration, "BasePath") + @"\appfiles\RuleEngine\RuleEngine.xml");
-                        XElement objele = objRuleEngineDoc.XPathSelectElement("./RuleEngine//" + objRuleEngineobject.FunctionalityName + "//" + objRuleEngineobject.FunctionName);
-                        Object objClassObject = objRuleEngineobject.ParameterObject;
-                        VPMSInputModel objVpmsInputModel = new VPMSInputModel();
-                        if (objele != null)
-                        {
-                            IEnumerable<XElement> objArgList = objele.Descendants();
-                            var xVpmFileName = objele.Attribute("VPMFileName");
-                            if (xVpmFileName != null)
+                            XElement objele = objRuleEngineDoc.XPathSelectElement("./RuleEngine//" + objRuleEngineobject.FunctionalityName + "//" + objRuleEngineobject.FunctionName);
+                            Object objClassObject = objRuleEngineobject.ParameterObject;
+                            VPMSInputModel objVpmsInputModel = new VPMSInputModel();
+                            if (objele != null)
                             {
-                                objVpmsInputModel.VPMFileName = xVpmFileName.Value;
-                            }
-                            var xVpmFunctionName = objele.Attribute("VPMFunctionName");
-                            if (xVpmFunctionName != null)
-                            {
-                                objVpmsInputModel.FunctionToCall = xVpmFunctionName.Value;
-                            }
-                            objVpmsInputModel.Inputobject = new List<VPMSInputobject>();
-                            foreach (var prop in objClassObject.GetType().GetProperties())
-                            {
-                                XElement objTempEle = objArgList.FirstOrDefault(node => node.Attribute("rmAArgumentName") != null && (prop.Name).Equals((string)node.Attribute("rmAArgumentName")));
-                                if (objTempEle != null)
+                                IEnumerable<XElement> objArgList = objele.Descendants();
+                                var xVpmFileName = objele.Attribute("VPMFileName");
+                                objVpmsInputModel.VPMFileName = xVpmFileName?.Value;
+                                var xVpmFunctionName = objele.Attribute("VPMFunctionName");
+                                objVpmsInputModel.FunctionToCall = xVpmFunctionName?.Value;
+
+                                objVpmsInputModel.Inputobject = new List<VPMSInputobject>();
+                                foreach (var prop in objClassObject.GetType().GetProperties())
                                 {
-                                    VPMSInputobject objVpmsInputobject = new VPMSInputobject();
-                                    XAttribute xAttribute = objTempEle.Attribute("VPMArgumentName");
-                                    if (xAttribute != null)
+                                    XElement objTempEle = objArgList.FirstOrDefault(node => node.Attribute("rmAArgumentName") != null && (prop.Name).Equals((string)node.Attribute("rmAArgumentName")));
+                                    if (objTempEle != null)
                                     {
-                                        objVpmsInputobject.InputObjectName = xAttribute.Value;
-
-                                        if ((objTempEle.Attribute("rmAType") != null) && (objTempEle.Attribute("rmAType").Value == "bool"))
+                                        VPMSInputobject objVpmsInputobject = new VPMSInputobject();
+                                        XAttribute xAttribute = objTempEle.Attribute("VPMArgumentName");
+                                        if (xAttribute != null)
                                         {
-                                            if (Conversion.ConvertStrToBool(prop.GetValue(objClassObject, null).ToString()))
-                                            {
+                                            objVpmsInputobject.InputObjectName = xAttribute.Value;
 
-                                                    objVpmsInputobject.InputObjectValue = "1";
-                                                }
-                                                else
-                                                {
-                                                    objVpmsInputobject.InputObjectValue = "0";
-                                                }
+                                            if ((objTempEle.Attribute("rmAType") != null) && (objTempEle.Attribute("rmAType").Value == "bool"))
+                                            {
+                                                objVpmsInputobject.InputObjectValue = Conversion.ConvertStrToBool(prop.GetValue(objClassObject, null).ToString()) ? "1" : "0";
                                             }
                                             else
                                             {
                                                 objVpmsInputobject.InputObjectValue = prop.GetValue(objClassObject, null).ToString();
                                             }
+
                                             objVpmsInputModel.Inputobject.Add(objVpmsInputobject);
                                         }
                                     }
@@ -187,7 +170,7 @@ namespace Claims.Common.RuleEngineHelper
                             }
                             else
                             {
-                                throw new ExceptionTypes.ScriptException(Globalization.GetString("RuleEngineHelper.VPMS.RuleEngineXmlNotFoundPart1", m_ClientId) +" " + objRuleEngineobject.FunctionalityName +" , " + Globalization.GetString("RuleEngineHelper.VPMS.RuleEngineXmlNotFoundPart2", m_ClientId));
+                                throw new ExceptionTypes.ScriptException(Globalization.GetString("RuleEngineHelper.VPMS.RuleEngineXmlNotFoundPart1", m_ClientId) + " " + objRuleEngineobject.FunctionalityName + " , " + Globalization.GetString("RuleEngineHelper.VPMS.RuleEngineXmlNotFoundPart2", m_ClientId));
                             }
 
                             if (string.IsNullOrEmpty(m_vpmsApiToken))
@@ -195,69 +178,36 @@ namespace Claims.Common.RuleEngineHelper
                                 m_vpmsApiToken = AuthorizeVpmsApi(RuleEngineDomain(objRuleEngineobject.RuleEngineId), objRuleEngineobject.FunctionalityName);
                             }
 
-                            var vpmsResponse = PostRequestToVPMSAPI(objVpmsInputModel, RuleEngineDomain(objRuleEngineobject.RuleEngineId) , objRuleEngineobject.FunctionalityName);
-
-                        var objClassInstant = CreateClassInstance(m_assemblyNameOfModel, objRuleEngineobject.BusinessRuleMethodModelMapObject.ModelClassName);
-                        var objPropColl = objClassInstant.GetType().GetProperties();
-                        var myProp = objPropColl.FirstOrDefault(p => p.Name == "BusinessRuleModelOut");
-                        if (myProp != null)
-                        {
-                            myProp.SetValue(objClassInstant, vpmsResponse);
-                        }
-                        obj = objClassInstant;
+                            var vpmsResponse = PostRequestToVPMSAPI(objVpmsInputModel, RuleEngineDomain(objRuleEngineobject.RuleEngineId), objRuleEngineobject.FunctionalityName);
+                            var objClassInstant = CreateClassInstance(m_assemblyNameOfModel, objRuleEngineobject.BusinessRuleMethodModelMapObject.ModelClassName);
+                            var objPropColl = objClassInstant.GetType().GetProperties();
+                            var myProp = objPropColl.FirstOrDefault(p => p.Name == "BusinessRuleModelOut");
+                            if (myProp != null)
+                            {
+                                myProp.SetValue(objClassInstant, vpmsResponse);
+                            }
+                            obj = objClassInstant;
 
                             break;
-                            //case "RMA":
-                            //default:
-                            //modelClassInstance = objRuleEngineobject.ParameterObject;
-                            //var methodClassInstance = CreateClassInstance(m_assemblyNameOfMethod, objRuleEngineobject.BusinessRuleMethodModelMapObject.MethodClassName);
-                            //var type = methodClassInstance.GetType();
-                            //var methodInfo = type.GetMethod(objRuleEngineobject.BusinessRuleMethodModelMapObject.MethodName);
-                            //if (methodInfo != null)
-                            //{
-                            //    obj = methodInfo.Invoke(methodClassInstance, new object[] { modelClassInstance });
-                            //    if (obj == null)
-                            //    {
-                            //        obj = modelClassInstance;
-                            //    }
-                            //}
-                            //break;
                     }
                 }
                 else
                 {
-                    throw new Exception(objRuleEngineobject.FunctionalityName + " " +Globalization.GetString("RuleEngineHelper.RuleEngineSettingDisabledPart1", m_ClientId) + ", " + Globalization.GetString("RuleEngineHelper.RuleEngineSettingDisabledPart2", m_ClientId));
+                    throw new RMAppException(objRuleEngineobject.FunctionalityName + " " + Globalization.GetString("RuleEngineHelper.RuleEngineSettingDisabledPart1", m_ClientId) + ", " + Globalization.GetString("RuleEngineHelper.RuleEngineSettingDisabledPart2", m_ClientId));
                 }
             }
-            catch (RMAppException e)
+            catch (RMAppException)
             {
                 m_vpmsApiToken = string.Empty;
-                throw e;
+                throw;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 m_vpmsApiToken = string.Empty;
-                throw e;
+                throw;
             }
             return obj;
         }
-
-        private object GetInstantiatedClass(RuleEngineObject objRuleEngineobject)
-        {
-            var objClassInstant = CreateClassInstance(m_assemblyNameOfModel, objRuleEngineobject.BusinessRuleMethodModelMapObject.ModelClassName);
-            var objPropColl = objClassInstant.GetType().GetProperties();
-            foreach (var dicnObj in objRuleEngineobject.InputObject)
-            {
-                string dicnKey = dicnObj.Key;
-                var myProp = objPropColl.FirstOrDefault(p => p.Name == dicnKey);
-                if (myProp != null)
-                {
-                    myProp.SetValue(objClassInstant, dicnObj.Value);
-                }
-            }
-            return objClassInstant;
-        }
-
         public object CreateClassInstance(string assemblyName, string classNameToBeInstantiated)
         {
             Assembly assembly;
@@ -283,21 +233,20 @@ namespace Claims.Common.RuleEngineHelper
             return retVal;
         }
 
-        public dynamic PostRequestToVPMSAPI(VPMSInputModel objInputModel, string sMachineIP , string functionalityName)
+        public dynamic PostRequestToVPMSAPI(VPMSInputModel objInputModel, string sMachineIP, string functionalityName)
         {
             HttpClient client = new HttpClient();
-            string sJsonString = string.Empty;
             try
             {
                 client.BaseAddress = new Uri(sMachineIP + "/VPMSAPI/VPMS");
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", m_vpmsApiToken);
-                sJsonString = Serialize(objInputModel);
+                string sJsonString = Serialize(objInputModel);
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                 if (response.StatusCode != HttpStatusCode.OK)
                 {
-                    throw new RMAppException(Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart1", m_ClientId)+ " " + functionalityName + ", "+ Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart2", m_ClientId));
+                    throw new RMAppException(Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart1", m_ClientId) + " " + functionalityName + ", " + Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart2", m_ClientId));
                 }
                 Dictionary<string, string> result = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Content.ReadAsStringAsync().Result);
 
@@ -323,9 +272,9 @@ namespace Claims.Common.RuleEngineHelper
 
                 return null;
             }
-            catch (RMAppException e)
+            catch (RMAppException)
             {
-                throw e;
+                throw;
             }
             catch (Exception e)
             {
@@ -335,16 +284,13 @@ namespace Claims.Common.RuleEngineHelper
         }
 
         // Authorization Call for VPMS Service
-        public dynamic AuthorizeVpmsApi(string sMachineIP,string functionalityName)
+        public dynamic AuthorizeVpmsApi(string sMachineIP, string functionalityName)
         {
             HttpClient client = new HttpClient();
-            string sJsonString = string.Empty;
-            string licenseKey = string.Empty;
-            string encryptedLicenseKey = string.Empty;
             try
             {
-                licenseKey = ReadLicenseFile();
-                encryptedLicenseKey = EncryptionHelper.Encrypt(licenseKey);
+                string licenseKey = ReadLicenseFile();
+                string encryptedLicenseKey = EncryptionHelper.Encrypt(licenseKey);
                 LoginRequest objLoginnRequest = new LoginRequest()
                 {
                     EncryptedLicenseKey = encryptedLicenseKey
@@ -352,15 +298,15 @@ namespace Claims.Common.RuleEngineHelper
 
                 client.BaseAddress = new Uri(sMachineIP + "/VPMSAPI/AUTHENTICATE");
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                sJsonString = Serialize(objLoginnRequest);
+                string sJsonString = Serialize(objLoginnRequest);
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
-                if(response.StatusCode != HttpStatusCode.OK)
+                if (response.StatusCode != HttpStatusCode.OK)
                 {
-                    throw new RMAppException(HttpStatusCode.Unauthorized.ToString() + ", " + Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart1", m_ClientId) + " "+ functionalityName + ", "+ Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart2", m_ClientId));
+                    throw new RMAppException(HttpStatusCode.Unauthorized.ToString() + ", " + Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart1", m_ClientId) + " " + functionalityName + ", " + Globalization.GetString("RuleEngineHelper.AuthorizeVpmsApi.ErrorPart2", m_ClientId));
                 }
-                LoginResponse objLoginResponse = new LoginResponse();
-                objLoginResponse = JsonConvert.DeserializeObject<LoginResponse>(response.Content.ReadAsStringAsync().Result);
+
+                LoginResponse objLoginResponse = JsonConvert.DeserializeObject<LoginResponse>(response.Content.ReadAsStringAsync().Result);
                 if (objLoginResponse.responseMsg.StatusCode == HttpStatusCode.OK)
                 {
                     return objLoginResponse.Token;
@@ -370,9 +316,9 @@ namespace Claims.Common.RuleEngineHelper
                     throw new RMAppException(HttpStatusCode.Unauthorized.ToString());
                 }
             }
-            catch (RMAppException e)
+            catch (RMAppException)
             {
-                throw e;
+                throw;
             }
             catch (Exception e)
             {
@@ -382,87 +328,46 @@ namespace Claims.Common.RuleEngineHelper
 
         public void RuleEngineforFunctionality(string functionalityName, ref int iRuleEngineType, ref int iRuleEngineID, ref int iFunctionalityId)
         {
-            LocalCache localCache = null;
-            try
+            LocalCache localCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId, configuration, connectionStrings);
+            using DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT FRM.FUNCTIONALITY_ID, RES.ROW_ID,RES.RULE_ENGINE_TYPE FROM FUNC_RULE_ENGINE_MAPPING FRM INNER JOIN RULE_ENGINE_SETUP RES ON RES.ROW_ID=FRM.RULE_ENGINE_ID WHERE FRM.FUNCTIONALITY_ID = " + localCache.GetCodeId(functionalityName, "BUSSINESS_FUNCTIONS"));
+            if (objRdr.Read())
             {
-                localCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId, this.configuration, this.connectionStrings);
-
-                using (DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT FRM.FUNCTIONALITY_ID, RES.ROW_ID,RES.RULE_ENGINE_TYPE FROM FUNC_RULE_ENGINE_MAPPING FRM INNER JOIN RULE_ENGINE_SETUP RES ON RES.ROW_ID=FRM.RULE_ENGINE_ID WHERE FRM.FUNCTIONALITY_ID = "+ localCache.GetCodeId(functionalityName, "BUSSINESS_FUNCTIONS")))
-                {
-                    if (objRdr.Read())
-                    {
-                        iRuleEngineID = Conversion.ConvertObjToInt(objRdr.GetValue("ROW_ID"), m_ClientId);
-                        iRuleEngineType = Conversion.ConvertObjToInt(objRdr.GetValue("RULE_ENGINE_TYPE"), m_ClientId);
-                        iFunctionalityId = localCache.GetCodeId(functionalityName, "BUSSINESS_FUNCTIONS");
-
-                    }
-                }
-
-                //if (iRuleEngineType == 0)
-                //{
-                //    localCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, m_ClientId);
-
-                //    iRuleEngineType = localCache.GetCodeId("RMA", "RULE_ENGINE_TYPE");
-                //}
+                iRuleEngineID = Conversion.ConvertObjToInt(objRdr.GetValue("ROW_ID"), m_ClientId);
+                iRuleEngineType = Conversion.ConvertObjToInt(objRdr.GetValue("RULE_ENGINE_TYPE"), m_ClientId);
+                iFunctionalityId = localCache.GetCodeId(functionalityName, "BUSSINESS_FUNCTIONS");
             }
-            catch (Exception e)
-            {
-                throw e;
-            }
-
-
         }
 
         public int RuleEngineType(int iRuleEngineID)
         {
-            try
-            {
-                int iRuleEngineType = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT RULE_ENGINE_TYPE FROM RULE_ENGINE_SETUP WHERE ROW_ID=" + iRuleEngineID), m_ClientId);
-                return iRuleEngineType;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
+            int iRuleEngineType = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT RULE_ENGINE_TYPE FROM RULE_ENGINE_SETUP WHERE ROW_ID=" + iRuleEngineID), m_ClientId);
+            return iRuleEngineType;
         }
 
         public string RuleEngineDomain(int iRuleEngineID)
         {
             string sRuleEngineIP = string.Empty;
-            try
+            using (DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT RULE_ENGINE_IP,IS_HTTPS FROM RULE_ENGINE_SETUP WHERE ROW_ID=" + iRuleEngineID))
             {
-                using (DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT RULE_ENGINE_IP,IS_HTTPS FROM RULE_ENGINE_SETUP WHERE ROW_ID=" + iRuleEngineID))
+                if (objRdr.Read())
                 {
-                    if (objRdr.Read())
-                    {
-                        if (Conversion.ConvertObjToBool(objRdr.GetValue("IS_HTTPS"), m_ClientId))
-                        {
-                            sRuleEngineIP = "https://" + Conversion.ConvertObjToStr(objRdr.GetValue("RULE_ENGINE_IP"));
-                        }
-                        else
-                        {
-                            sRuleEngineIP = "http://" + Conversion.ConvertObjToStr(objRdr.GetValue("RULE_ENGINE_IP"));
-                        }
-                    }
+                    sRuleEngineIP = Conversion.ConvertObjToBool(objRdr.GetValue("IS_HTTPS"), m_ClientId)
+                        ? "https://" + Conversion.ConvertObjToStr(objRdr.GetValue("RULE_ENGINE_IP"))
+                        : "http://" + Conversion.ConvertObjToStr(objRdr.GetValue("RULE_ENGINE_IP"));
                 }
-                return sRuleEngineIP;
-            }
-            catch (Exception e)
-            {
-                throw e;
             }
 
-
+            return sRuleEngineIP;
         }
 
-       public  dynamic ExecuteScriptEditor(string scriptEngineFunctionName, object classInstance, ScriptEngine objScriptEngine,BusinessRuleScriptEngine objBRSEobject)
+        public dynamic ExecuteScriptEditor(string scriptEngineFunctionName, object classInstance, ScriptEngine objScriptEngine, BusinessRuleScriptEngine objBRSEobject)
         {
             if (!string.IsNullOrWhiteSpace(scriptEngineFunctionName))
             {
-               object value = objScriptEngine.RunScriptMethod(scriptEngineFunctionName, classInstance);
-                if ((value == null && (classInstance as RuleEngineBaseModel).BusinessRuleModelOut == null)  && (objBRSEobject.ScriptValidationErrors.Count == 0) && (objBRSEobject.ScriptWarningErrors.Count ==0))
+                object value = objScriptEngine.RunScriptMethod(scriptEngineFunctionName, classInstance);
+                if ((value == null && (classInstance as RuleEngineBaseModel).BusinessRuleModelOut == null) && (objBRSEobject.ScriptValidationErrors.Count == 0) && (objBRSEobject.ScriptWarningErrors.Count == 0))
                 {
-                    throw new Exception("METHODNOTFOUND");
+                    throw new RMAppException("METHODNOTFOUND");
                 }
             }
             return classInstance;
@@ -506,104 +411,81 @@ namespace Claims.Common.RuleEngineHelper
                 foreach (XmlNode node in nodeList)
                 {
                     XmlNode mainNode = node.SelectSingleNode("content/group/license");
-                    if (mainNode != null)
+                    if (mainNode != null && mainNode.Attributes["id"].InnerText == "com.csc.dip.wb")
                     {
-                        if (mainNode.Attributes["id"].InnerText == "com.csc.dip.wb")
+                        var selectSingleNode = node.SelectSingleNode("signature");
+                        if (selectSingleNode != null)
                         {
-                            var selectSingleNode = node.SelectSingleNode("signature");
-                            if (selectSingleNode != null)
-                            {
-                                licenseKey = selectSingleNode.InnerText;
-                            }
-                            break;
+                            licenseKey = selectSingleNode.InnerText;
                         }
+                        break;
                     }
                 }
             }
+
             return licenseKey;
         }
 
         public void InitializeParameters(dynamic oDataModel, int iRuleEngineId, string methodIdentifier, string m_functionalityName)
         {
-            try
+            this.ObjRuleEngine.ParameterObject = oDataModel;
+            this.ObjRuleEngine.FunctionName = methodIdentifier;
+            this.ObjRuleEngine.RuleEngineId = iRuleEngineId;
+            this.ObjRuleEngine.FunctionalityName = m_functionalityName;
+
+            if (LstBusinessRuleMethodModelMap == null)
             {
-                
-                //  RuleEngineObject objRuleengine = new RuleEngineObject();
-               this.objRuleEngine.ParameterObject = oDataModel;
-                this.objRuleEngine.FunctionName = methodIdentifier;
-                this.objRuleEngine.RuleEngineId = iRuleEngineId;
-                this.objRuleEngine.FunctionalityName = m_functionalityName;
-
-                if (LstBusinessRuleMethodModelMap == null)
-                {
-                    LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
-                }
-
-                var objBusinessRuleMethodModelMap = LstBusinessRuleMethodModelMap.FirstOrDefault(x => String.Equals(x.MethodIdentifier.ToUpper(), methodIdentifier.ToUpper(), StringComparison.InvariantCultureIgnoreCase));
-
-                if (objBusinessRuleMethodModelMap != null)
-                {
-                    this.objRuleEngine.BusinessRuleMethodModelMapObject = new BusinessRuleMethodModelMap()
-                    {
-                        FunctionalityId = objBusinessRuleMethodModelMap.FunctionalityId,
-                        MethodClassName = objBusinessRuleMethodModelMap.MethodClassName,
-                        MethodName = objBusinessRuleMethodModelMap.MethodName,
-                        ModelClassName = objBusinessRuleMethodModelMap.ModelClassName
-                    };
-                }
-
-                
-
+                LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
             }
-            catch (Exception e)
+
+            var objBusinessRuleMethodModelMap = LstBusinessRuleMethodModelMap.FirstOrDefault(x => String.Equals(x.MethodIdentifier.ToUpper(), methodIdentifier.ToUpper(), StringComparison.InvariantCultureIgnoreCase));
+
+            if (objBusinessRuleMethodModelMap != null)
             {
-                throw e;
+                this.ObjRuleEngine.BusinessRuleMethodModelMapObject = new BusinessRuleMethodModelMap()
+                {
+                    FunctionalityId = objBusinessRuleMethodModelMap.FunctionalityId,
+                    MethodClassName = objBusinessRuleMethodModelMap.MethodClassName,
+                    MethodName = objBusinessRuleMethodModelMap.MethodName,
+                    ModelClassName = objBusinessRuleMethodModelMap.ModelClassName
+                };
             }
         }
         #region -- Web API Calls--
 
-     
+
 
         // Creates text for new script
         public string CreateScript(string modelClassName, string methodName, string methodClassName)
         {
-            try
+            StringBuilder script = new StringBuilder();
+            script.Append("Public Sub ");
+            script.Append(methodName);
+            script.Append("(ByVal obj" + modelClassName + " As " + modelClassName + ")\n");
+            object modelClassInstance = CreateClassInstance(m_assemblyNameOfModel, modelClassName);
+
+            foreach (var prop in modelClassInstance.GetType().GetProperties().Select(prop => prop.Name))
             {
-                StringBuilder script = new StringBuilder();
-
-                script.Append("Public Sub ");
-                script.Append(methodName);
-                script.Append("(ByVal obj" + modelClassName + " As " + modelClassName + ")\n");
-
-                object modelClassInstance = CreateClassInstance(m_assemblyNameOfModel, modelClassName);
-
-                foreach (var prop in modelClassInstance.GetType().GetProperties())
-                {
-                    script.Append("\tDim " + prop.Name.ToLower() + " = " + "obj" + modelClassName + "." + prop.Name + "\n");
-                }
-                script.Append("\tDim finalOutput As Object\n\n");
-                script.Append("\t'Start User Code\n\n\n\n");
-                script.Append("\t'End User Code\n\n");
-                if (!string.IsNullOrEmpty(methodClassName))
-                {
-                    script.Append("\t'Dim " + "obj" + methodClassName + " As " + methodClassName + " = New " + methodClassName + "()\n");
-                    script.Append("\t'obj" + methodClassName + "." + methodName + "(" + "obj" + modelClassName + ")" + "\n\n");
-                }
-                    script.Append("\tobj" + modelClassName + "." + "BusinessRuleModelOut =  finalOutput\n");
-                
-                script.Append("End Sub\n\n");
-                return script.ToString();
+                script.Append("\tDim " + prop.ToLower() + " = " + "obj" + modelClassName + "." + prop + "\n");
             }
-            catch (Exception e)
+            script.Append("\tDim finalOutput As Object\n\n");
+            script.Append("\t'Start User Code\n\n\n\n");
+            script.Append("\t'End User Code\n\n");
+            if (!string.IsNullOrEmpty(methodClassName))
             {
-                throw e;
+                script.Append("\t'Dim " + "obj" + methodClassName + " As " + methodClassName + " = New " + methodClassName + "()\n");
+                script.Append("\t'obj" + methodClassName + "." + methodName + "(" + "obj" + modelClassName + ")" + "\n\n");
             }
+            script.Append("\tobj" + modelClassName + "." + "BusinessRuleModelOut =  finalOutput\n");
+
+            script.Append("End Sub\n\n");
+            return script.ToString();
         }
 
-        
+
 
         // Saves and Compiles the script in DB
-      
+
         public void SaveScriptInDb(string scriptText, int functionId, string author, string createdOn, string modifiedBy, string modifiedOn)
         {
             DbConnection objConn = null;
@@ -612,14 +494,10 @@ namespace Claims.Common.RuleEngineHelper
             {
                 var sScriptText = scriptText;
                 var functionalityId = functionId;
-                //var sAuthor = author;
-                //var sCreatedOn = createdOn;
-                //var sModifiedBy = modifiedBy;
-                //var sModifiedOn = modifiedOn;
                 var sAuthor = string.Empty;
                 var sCreatedOn = string.Empty;
                 var sModifiedBy = string.Empty;
-                var sModifiedOn = string.Empty; ;
+                var sModifiedOn = string.Empty; 
                 var sObjectName = "String";
                 if (!GetExistingFunctionalityId(m_businessRuleTableName, functionalityId))
                 {
@@ -630,9 +508,8 @@ namespace Claims.Common.RuleEngineHelper
                 {
                     sModifiedBy = modifiedBy;
                     sModifiedOn = modifiedOn;
-                   string description = string.Empty;
-                using (DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM " + m_businessRuleTableName + " Where FUNCTIONALITY_ID = " + functionalityId))
-                {
+                    string description = string.Empty;
+                    using DbReader objRdr = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM " + m_businessRuleTableName + " Where FUNCTIONALITY_ID = " + functionalityId);
                     if (objRdr.Read())
                     {
                         description = Conversion.ConvertObjToStr(objRdr.GetValue("DESCRIPTION"));
@@ -643,11 +520,9 @@ namespace Claims.Common.RuleEngineHelper
                     {
                         sAuthor = descArray[0];
                         sCreatedOn = descArray[1];
-                       
+
                     }
                 }
-                }
-
 
                 var sDescription = sAuthor + "|" + sCreatedOn + "|" + sModifiedBy + "|" + sModifiedOn;
                 var arrByte = new byte[1];
@@ -675,10 +550,6 @@ namespace Claims.Common.RuleEngineHelper
                 objWriter.Execute();
                 objConn.Close();
             }
-            catch (Exception e)
-            {
-                throw e;
-            }
             finally
             {
                 if (objConn != null) objConn.Close();
@@ -688,21 +559,14 @@ namespace Claims.Common.RuleEngineHelper
         private bool GetExistingFunctionalityId(string tableName, int functionalityId)
         {
             bool blnFunctionalityIdExists = false;
-            try
+            int iRmUserId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT FUNCTIONALITY_ID FROM " + tableName + " Where FUNCTIONALITY_ID = " + functionalityId), m_ClientId);
+            if (iRmUserId > 0)
             {
-                int iRmUserId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userlogin.objRiskmasterDatabase.ConnectionString, "SELECT FUNCTIONALITY_ID FROM " + tableName + " Where FUNCTIONALITY_ID = " + functionalityId), m_ClientId);
-                if (iRmUserId > 0)
-                {
-                    blnFunctionalityIdExists = true;
-                }
+                blnFunctionalityIdExists = true;
+            }
 
-                return blnFunctionalityIdExists;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-        }        
+            return blnFunctionalityIdExists;
+        }
 
         #endregion
     }

@@ -23,7 +23,7 @@
             double retVal = 0.0;
             base.CheckPackageImport = false;
             this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            this.PostRequestToRuleEngine(this.objRuleEngine);
+            this.PostRequestToRuleEngine(this.ObjRuleEngine);
             return retVal;
         }
 
@@ -33,7 +33,7 @@
             double retVal = 0.0;
             base.CheckPackageImport = false;
             this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            this.PostRequestToRuleEngine(this.objRuleEngine);
+            this.PostRequestToRuleEngine(this.ObjRuleEngine);
             return retVal;
         }
     }

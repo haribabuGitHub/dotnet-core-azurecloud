@@ -23,7 +23,7 @@
             string methodIdentifier = "CalcSuperFund";
             double retVal = 0.0;
             this.InitializeParameters(oSupFundDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((SuperFundModel)oPaygmodelReturn).BusinessRuleModelOut), out _);

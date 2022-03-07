@@ -9057,7 +9057,7 @@ namespace Claims.DataModel
                 bUdpateGSTExchangeRate = true;
             }
             int iClaimCountryCode = 0;
-            RuleEngineForGst objRuleengine = new RuleEngineForGst(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.RMUser.objRiskmasterDatabase.ConnectionString, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
+            RuleEngineForGst objRuleengine = new RuleEngineForGst(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
             if (this.GSTCategory == this.Context.LocalCache.GetCodeId("A", "GST_CATEGORY"))
             {
                 if (this.ClaimId > 0)

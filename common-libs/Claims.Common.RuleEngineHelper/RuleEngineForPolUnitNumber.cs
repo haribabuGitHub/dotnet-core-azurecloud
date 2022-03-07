@@ -25,7 +25,7 @@
             string methodIdentifier = "PolUnitText";
             IDictionary<string, string> retVal = null;
             this.InitializeParameters(objPolUnitNum, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPolUnitTextReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPolUnitTextReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPolUnitTextReturn != null)
             {
                 retVal = (IDictionary<string, string>)((PolUnitDataModel)oPolUnitTextReturn).BusinessRuleModelOut;

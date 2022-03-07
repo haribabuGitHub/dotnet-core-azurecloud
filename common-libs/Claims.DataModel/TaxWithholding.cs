@@ -221,7 +221,7 @@ namespace Claims.DataModel
                         ClaimCurrCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                     }
 
-                    PolicyCurrCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, Context.DbConn.ConnectionString, Context.ClientId);
+                    PolicyCurrCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, Context.DbConn.ConnectionString);
                 }
                 if (PolicyCurrCode <= 0)
                 {

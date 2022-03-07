@@ -24,7 +24,7 @@
             double retVal = 0.0;
             objCalculateInsurerItcModel.GSTAmt = CalculateGSTAmount(objCalculateInsurerItcModel);
             this.InitializeParameters(objCalculateInsurerItcModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -43,7 +43,7 @@
             string methodIdentifier = "DecreasingAdj";
             double retVal = 0.0;
             this.InitializeParameters(objCalculateDecreasingAdjModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -56,7 +56,7 @@
             string methodIdentifier = "GSTAmount";
             double retVal = 0.0;
             this.InitializeParameters(objCalculateGstModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -75,7 +75,7 @@
             double retVal = 0.0;
             objCalculateFundAmtExcGstModel.GSTAmt = CalculateGSTAmount(objCalculateFundAmtExcGstModel);
             this.InitializeParameters(objCalculateFundAmtExcGstModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -89,7 +89,7 @@
             double retVal = 0.0;
             objCalculateFundsAmtIncGstModel.GSTAmt = CalculateGSTAmount(objCalculateFundsAmtIncGstModel);
             this.InitializeParameters(objCalculateFundsAmtIncGstModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -105,7 +105,7 @@
             objCalculatePayeeItcModel.GSTAmt = CalculateGSTAmount(objCalculatePayeeItcModel);
 
             this.InitializeParameters(objCalculatePayeeItcModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((CalculateGstModel)oPaygmodelReturn).BusinessRuleModelOut), out _);

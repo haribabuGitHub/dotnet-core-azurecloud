@@ -2,7 +2,7 @@
 {
     using System.Net.Mail;
 
-    internal interface IAPIProvider
+    internal interface IApiProvider
     {
         void SendEmailWithAPIProvider(MailMessage objMailMessage, string sApiURL, string sApiDomain, string sApiKey);
     }

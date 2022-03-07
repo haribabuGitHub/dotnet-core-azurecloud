@@ -360,7 +360,7 @@
                         ClaimCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                     }
 
-                    PolicyCurrencyCode = CommonFunctions.GetPolicyCurrencyCode(ClaimId, Context.DbConn.ConnectionString, Context.ClientId);
+                    PolicyCurrencyCode = CommonFunctions.GetPolicyCurrencyCode(ClaimId, Context.DbConn.ConnectionString);
 
                     if (PolicyCurrencyCode <= 0)
                     {

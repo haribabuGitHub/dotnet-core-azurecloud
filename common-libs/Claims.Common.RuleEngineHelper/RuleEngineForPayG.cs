@@ -24,7 +24,7 @@
             double retVal = 0.0;
             base.CheckPackageImport = true;
             this.InitializeParameters(oPaygDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((PaygDataModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -39,7 +39,7 @@
             double retVal = 0.0;
             base.CheckPackageImport = true;
             this.InitializeParameters(oPaygDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((PaygDataModel)oPaygmodelReturn).BusinessRuleModelOut), out _);
@@ -54,7 +54,7 @@
             double retVal = 0.0;
             base.CheckPackageImport = true;
             this.InitializeParameters(oPaygDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPaygmodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPaygmodelReturn != null)
             {
                 retVal = Conversion.CastToType<double>(Conversion.ConvertObjToStr(((PaygDataModel)oPaygmodelReturn).BusinessRuleModelOut), out _);

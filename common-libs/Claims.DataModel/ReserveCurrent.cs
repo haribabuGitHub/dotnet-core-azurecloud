@@ -1266,7 +1266,7 @@ namespace Claims.DataModel
                     ClaimCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                 }
 
-                iPolicyCurrCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, sConnectionString, this.Context.ClientId);
+                iPolicyCurrCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, sConnectionString);
 
                 if (Conversion.ConvertStrToBool(objClaim.Context.InternalSettings.SysSettings.UseMultiCurrency.ToString()) && iPolicyCurrCode > 0)
                 {

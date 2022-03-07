@@ -1,58 +1,45 @@
 ﻿using System;
 namespace Claims.Common
 {
-    internal class APIProviderFactory
+    internal static class ApiProviderFactory
     {
-        public static IAPIProvider CreateAPIProviderFactory(APIProviderTypeEnumeration.eAPIProviderType APIProviderType)
+        public static IApiProvider CreateAPIProviderFactory(ApiProviderTypeEnumeration.ApiProviderType APIProviderType)
         {
-            IAPIProvider objIAPIProvider = null;
-            try
+            IApiProvider objIAPIProvider = null;
+            switch (APIProviderType)
             {
-                switch (APIProviderType)
-                {
-                    case APIProviderTypeEnumeration.eAPIProviderType.Mailgun:
-                        objIAPIProvider = new MailgunAPIProvider();
-                        break;
-                    case APIProviderTypeEnumeration.eAPIProviderType.Sendgrid:
-                        objIAPIProvider = new SendgridAPIProvider();
-                        break;
-                    default:
-                        break;
-                }
+                case ApiProviderTypeEnumeration.ApiProviderType.Mailgun:
+                    objIAPIProvider = new MailgunApiProvider();
+                    break;
+                case ApiProviderTypeEnumeration.ApiProviderType.Sendgrid:
+                    objIAPIProvider = new SendgridApiProvider();
+                    break;
+                default:
+                    break;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+
             return objIAPIProvider;
         }
     }
 
-    internal class APIProviderTypeEnumeration
+    internal class ApiProviderTypeEnumeration
     {
         /// <summary>
         /// Enumeration for APIProvider Type. It will be used to Instantiate appropriate Class.
         /// </summary>
-        public enum eAPIProviderType
+        public enum ApiProviderType
         {
             Mailgun = 1,
             Sendgrid = 2,
         }
     }
 
-    public class APIProviderCommonFunctions
+    public static class ApiProviderCommonFunctions
     {
-        internal static APIProviderTypeEnumeration.eAPIProviderType APIProviderType(string sAPIProvider)
+        internal static ApiProviderTypeEnumeration.ApiProviderType APIProviderType(string sAPIProvider)
         {
-            APIProviderTypeEnumeration.eAPIProviderType enumAPIProviderType;
-            try
-            {
-                enumAPIProviderType = (APIProviderTypeEnumeration.eAPIProviderType)Enum.Parse(typeof(APIProviderTypeEnumeration.eAPIProviderType), sAPIProvider);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            ApiProviderTypeEnumeration.ApiProviderType enumAPIProviderType;
+            enumAPIProviderType = (ApiProviderTypeEnumeration.ApiProviderType)Enum.Parse(typeof(ApiProviderTypeEnumeration.ApiProviderType), sAPIProvider);
             return enumAPIProviderType;
         }
     }

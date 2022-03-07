@@ -54,7 +54,7 @@
             string methodIdentifier = "PolicyValidate";
             bool retVal = default;
             this.InitializeParameters(objPolicyValidationModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPolicymodelReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPolicymodelReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPolicymodelReturn != null)
             {
                 retVal = Conversion.CastToType<bool>(Conversion.ConvertObjToStr(((PolicyValidationModel)oPolicymodelReturn).BusinessRuleModelOut), out _);

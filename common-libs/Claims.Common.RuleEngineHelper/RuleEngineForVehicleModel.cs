@@ -23,7 +23,7 @@
             string methodIdentifier = "VehicleModelText";
             string retVal = "";
             this.InitializeParameters(objVehicleUnitModelDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oVehicleModelDataModel = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oVehicleModelDataModel = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oVehicleModelDataModel != null)
             {
                 retVal = Conversion.ConvertObjToStr(((VehicleUnitDataModel)oVehicleModelDataModel).BusinessRuleModelOut);

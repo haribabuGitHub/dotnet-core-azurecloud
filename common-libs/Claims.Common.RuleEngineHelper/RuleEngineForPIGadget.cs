@@ -25,7 +25,7 @@
             string methodIdentifier = "PIGadtText";
             string retVal = "";
             this.InitializeParameters(objPIGadgetModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-            object oPIGadgetTextReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
+            object oPIGadgetTextReturn = this.PostRequestToRuleEngine(this.ObjRuleEngine);
             if (oPIGadgetTextReturn != null)
             {
                 retVal = Conversion.ConvertObjToStr(((PIGadgetModel)oPIGadgetTextReturn).BusinessRuleModelOut);

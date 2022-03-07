@@ -272,7 +272,7 @@ namespace Claims.DataModel
                         ClaimCurrencyCode = Context.InternalSettings.SysSettings.BaseCurrencyType;
                     }
 
-                    PolicyCurrencyCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, sConnectionString, this.Context.ClientId);
+                    PolicyCurrencyCode = CommonFunctions.GetPolicyCurrencyCode(objClaim.ClaimId, sConnectionString);
 
                     if (PolicyCurrencyCode <= 0)
                     {

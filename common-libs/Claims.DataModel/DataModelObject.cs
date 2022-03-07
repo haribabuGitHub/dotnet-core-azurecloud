@@ -2585,7 +2585,7 @@ namespace Claims.DataModel
                     {
                         iTableId = this.Context.LocalCache.GetTableId(sTable);
                         iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
-                        bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+                        bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
                         if (bAllowLog)
                         {
                             sbText = new StringBuilder();
@@ -3909,7 +3909,7 @@ namespace Claims.DataModel
             {
                 int iTableId = this.Context.LocalCache.GetTableId("CLAIM_X_POLICY");
                 int iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
-                bool bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+                bool bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
                 string sTable = "POLICY_X_CVG_TYPE";
                 DbReader oReader;
                 if (bAllowLog)
@@ -3979,8 +3979,8 @@ namespace Claims.DataModel
             int iActType = 0;
             int iTempActType = 0;
             bool bAllowLog;
-            bool bAllowUnit = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId("POLICY_X_UNIT"), iOptType, ref sTempLog, ref iTempActType, this.Context.ClientId);
-            bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId(sTable), iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+            bool bAllowUnit = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId("POLICY_X_UNIT"), iOptType, ref sTempLog, ref iTempActType, this.Context.ClientId);
+            bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId(sTable), iOptType, ref sLogText, ref iActType, this.Context.ClientId);
             int iLastUnit = 0;
             if (bAllowLog || bAllowUnit)
             {

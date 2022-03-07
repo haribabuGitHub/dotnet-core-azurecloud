@@ -24,7 +24,7 @@ namespace Claims.Common.RuleEngineHelper
             double retVal = 0.0;
             base.CheckPackageImport = false;
             this.InitializeParameters(digital360model, iRuleEngineId, methodIdentifier, m_functionalityName);
-            this.PostRequestToRuleEngine(this.objRuleEngine);
+            this.PostRequestToRuleEngine(this.ObjRuleEngine);
             return retVal;
         }
         public double Digital360PostSave(Digital360RulEngine digital360model)
@@ -35,7 +35,7 @@ namespace Claims.Common.RuleEngineHelper
             {
                 base.CheckPackageImport = false;
                 this.InitializeParameters(digital360model, iRuleEngineId, methodIdentifier, m_functionalityName);
-                this.PostRequestToRuleEngine(this.objRuleEngine);
+                this.PostRequestToRuleEngine(this.ObjRuleEngine);
 
                 return retVal;
 
