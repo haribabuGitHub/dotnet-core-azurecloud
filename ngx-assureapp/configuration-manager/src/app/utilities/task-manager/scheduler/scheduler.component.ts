@@ -201,9 +201,13 @@ export class SchedulerComponent implements OnInit, OnChanges {
     this.getDescription(this.parentFormGroup.get('taskManager.cronExpression').value);
   }
   private getDescription(expression) {
-    this.helper.getCronDescription(expression).pipe(take(1)).subscribe((response) => {
-      this.cronDescription = "[" + response + " ]";
-    })
+    if (expression === '-1') {
+      this.cronDescription = this.resources.lblRunImmediately?.description;;
+    } else {
+      this.helper.getCronDescription(expression).pipe(take(1)).subscribe((response) => {
+        this.cronDescription = "[" + response + " ]";
+      })
+    }
   }
   private gettaskDetails(selectedTask, stepper: MatStepper) {
     if (this.editRecordId <= -1) {

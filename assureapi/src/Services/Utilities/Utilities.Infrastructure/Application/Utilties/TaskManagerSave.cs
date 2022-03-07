@@ -410,6 +410,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string cronExpressionString = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
             if (!string.IsNullOrEmpty(cronExpressionString))
             {
+                if (cronExpressionString.Equals("-1"))
+                {
+                    DateTime date = Convert.ToDateTime(dateTime).AddMinutes(2);
+                    cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
+                    xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
+                }
+
                 CronExpression cronExpression = new CronExpression(cronExpressionString);
                 try
                 {
