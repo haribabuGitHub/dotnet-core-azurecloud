@@ -59,7 +59,7 @@ export class OshaAvailableReportComponent implements OnInit, OnDestroy {
     this.oshaavailablereportsGetReq.url = this.helper.getUtilityPath('oshaavailablereports')
     this.formatColumns = {
       'reportName': {
-        'type': 'button'
+        'type': 'link'
       }
     };
     this.styleColumns = {
