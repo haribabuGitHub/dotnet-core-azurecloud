@@ -2772,3 +2772,7 @@ dxc-baselookup {
 .mat-form-field .disabled {
   opacity: .7;
 }
+input:-webkit-autofill {
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: var(--mat-input-element-color) !important;
+}
