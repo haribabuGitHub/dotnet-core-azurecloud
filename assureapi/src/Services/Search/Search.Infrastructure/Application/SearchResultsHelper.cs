@@ -560,7 +560,7 @@ namespace Search.Infrastructure.Helpers
                         result = this.SetSSNMask(objParm, moduleSpecificData);
                         break;
                     case GlobalConstants.DATE:
-                        result = this.SetDateValue(moduleSpecificData);
+                        result = moduleSpecificData;
                         break;
                     case GlobalConstants.TIME:
                         result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");
@@ -793,17 +793,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// SetDateValue.
-        /// </summary>
-        /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <returns>string.</returns>
-        private string SetDateValue(string moduleSpecificData)
-        {
-            string result = moduleSpecificData;
-            return result;
-        }
+       }
     }
 }
