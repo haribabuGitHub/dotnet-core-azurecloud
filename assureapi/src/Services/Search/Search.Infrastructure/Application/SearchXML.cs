@@ -453,7 +453,7 @@ namespace Search.Infrastructure.Helpers
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     displayheader = resourceVal ?? catName;
                     displayheader = displayField.Text ?? displayheader;
-                    field.FileID = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.FieldId = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
                     field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
                     field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
                     field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));
@@ -488,7 +488,7 @@ namespace Search.Infrastructure.Helpers
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     displayheader = resourceVal ?? catName;
                     displayheader = searchField.Text ?? displayheader;
-                    field.FileID = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
+                    field.FieldId = Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
                     field.Id = "FLDSP" + Convert.ToString(objReaderSupp.GetValue("FIELD_ID"));
                     field.Table = Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME"));
                     field.Name = Convert.ToString(objReaderSupp.GetValue("SYS_FIELD_NAME"));

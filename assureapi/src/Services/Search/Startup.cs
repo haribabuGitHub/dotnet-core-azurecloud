@@ -5,6 +5,7 @@
 namespace Search.API
 {
     using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -41,6 +42,7 @@ namespace Search.API
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddTransient<ISearchHelper, SearchHelper>();
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddControllers();
         }
 
