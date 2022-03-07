@@ -9057,7 +9057,7 @@ namespace Claims.DataModel
                 bUdpateGSTExchangeRate = true;
             }
             int iClaimCountryCode = 0;
-            RuleEngineForGST objRuleengine = new RuleEngineForGST(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.RMUser.objRiskmasterDatabase.ConnectionString, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
+            RuleEngineForGst objRuleengine = new RuleEngineForGst(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.RMUser.objRiskmasterDatabase.ConnectionString, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
             if (this.GSTCategory == this.Context.LocalCache.GetCodeId("A", "GST_CATEGORY"))
             {
                 if (this.ClaimId > 0)
@@ -9106,7 +9106,7 @@ namespace Claims.DataModel
                     this.FundsGST.ITCPayee = 0;
                 }
 
-                CalculateGSTModel objCalculateGSTModel = new CalculateGSTModel()
+                CalculateGstModel objCalculateGSTModel = new CalculateGstModel()
                 {
                     FundsAmt = this.FundsAmountForGST,
                     GSTRate = this.FundsGST.GSTRate,

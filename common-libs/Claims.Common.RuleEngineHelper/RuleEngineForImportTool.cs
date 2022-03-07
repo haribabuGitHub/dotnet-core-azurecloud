@@ -1,68 +1,40 @@
-﻿using Claims.BusinessRule.DataModel;
-using System;
-using Claims.Security;
-
-namespace Claims.Common.RuleEngineHelper
+﻿namespace Claims.Common.RuleEngineHelper
 {
+    using Claims.BusinessRule.DataModel;
+    using Claims.Security;
+
     public class RuleEngineForImportTool : RuleEngineHelper
     {
-        private int m_ClientId = 0;
-        private string m_sConnStr = string.Empty;
-        private string m_functionalityName = "IMPORTTOOL";
-        private int iRuleEngineType = 0;
-        private int iRuleEngineId = 0;
-        private int iFunctionalityId = 0;
+        private readonly string m_functionalityName = "IMPORTTOOL";
+        private readonly int iRuleEngineType = 0;
+        private readonly int iRuleEngineId = 0;
+        private readonly int iFunctionalityId = 0;
 
-        public RuleEngineForImportTool(UserLogin userLogin, string sConnstr, int iClientId) : base(userLogin, iClientId)
+        public RuleEngineForImportTool(UserLogin userLogin, int iClientId) : base(userLogin, iClientId)
         {
-            m_ClientId = iClientId;
-            m_sConnStr = sConnstr;
             LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
             this.RuleEngineforFunctionality(m_functionalityName, ref iRuleEngineType, ref iRuleEngineId, ref iFunctionalityId);
-
         }
-
 
         public double ImportToolValidation(ImportToolDataModel oImpTpoolDataModel)
         {
 
             string methodIdentifier = "ImportToolValidation";
             double retVal = 0.0;
-            try
-            {
-                
-                base.CheckPackageImport = false;
-                this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-                object oImpToolReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
-               
-                return retVal;
-
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
+            base.CheckPackageImport = false;
+            this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
+            this.PostRequestToRuleEngine(this.objRuleEngine);
+            return retVal;
         }
+
         public double ImportToolImportData(ImportToolDataModel oImpTpoolDataModel)
         {
-
             string methodIdentifier = "ImportToolImportData";
             double retVal = 0.0;
-            try
-            {
-
-                base.CheckPackageImport = false;
-                this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
-                object oImpToolReturn = this.PostRequestToRuleEngine(this.objRuleEngine);
-
-                return retVal;
-
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
+            base.CheckPackageImport = false;
+            this.InitializeParameters(oImpTpoolDataModel, iRuleEngineId, methodIdentifier, m_functionalityName);
+            this.PostRequestToRuleEngine(this.objRuleEngine);
+            return retVal;
         }
-
     }
 }

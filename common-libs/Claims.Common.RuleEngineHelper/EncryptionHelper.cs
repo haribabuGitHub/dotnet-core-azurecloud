@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Claims.Common.RuleEngineHelper
+﻿namespace Claims.Common.RuleEngineHelper
 {
+    using System;
+    using System.Security.Cryptography;
+
     public static class EncryptionHelper
     {
         public static string Encrypt(string input)
         {
-            byte[] salt;
-            new RNGCryptoServiceProvider().GetBytes(salt = new byte[16]);
+            byte[] salt = new byte[16];
+            new RNGCryptoServiceProvider().GetBytes(salt);
             var pbkdf2 = new Rfc2898DeriveBytes(input, salt, 10000);
             byte[] hash = pbkdf2.GetBytes(20);
             byte[] hashBytes = new byte[36];
@@ -30,7 +26,9 @@ namespace Claims.Common.RuleEngineHelper
             byte[] salt = new byte[16];
             Array.Copy(hashBytes, 0, salt, 0, 16);
             /* Compute the hash on the password the user entered */
+#pragma warning disable S2053 // Hashes should include an unpredictable salt
             var pbkdf2 = new Rfc2898DeriveBytes(key, salt, 10000);
+#pragma warning restore S2053 // Hashes should include an unpredictable salt
             byte[] hash = pbkdf2.GetBytes(20);
             /* Compare the results */
             for (int i = 0; i < 20; i++)

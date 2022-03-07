@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Claims.BusinessRule.DataModel
+﻿namespace Claims.BusinessRule.DataModel
 {
-    public class CalculateGSTModel : RuleEngineBaseModel
+    public class CalculateGstModel : RuleEngineBaseModel
     {
         public double FundsAmt { get; set; }
         public bool GSTIncluded { get; set; }
