@@ -151,8 +151,13 @@ namespace Search.Infrastructure.Helpers
 
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT"))
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "RESERVE_CURRENT"))
             {
+                if (!objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT"))
+                {
+                    objSearchResults.CreateInnerJoin("FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+                }
+
                 objSearchResults.CreateInnerJoin("FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
             }
 
