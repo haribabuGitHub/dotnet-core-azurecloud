@@ -563,24 +563,57 @@ namespace Search.Infrastructure.Helpers
             string fieldType;
             while (objRdr.Read())
             {
+                fieldType = objRdr.GetInt32("FIELD_TYPE").ToString();
                 sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
                 fieldname = objRdr.GetString("FIELD_NAME").ToString();
-                fieldType = objRdr.GetInt32("FIELD_TYPE").ToString();
                 sFieldTable = objRdr.GetString("FIELD_TABLE").ToString();
-
-                int useMultiCurrency = this.SysSettingsGlobal.UseMultiCurrency;
-                if ((sCatName == "Liability Info") || (useMultiCurrency == 0 && (multCurrFields.IndexOf(fieldname) >= 0)))
+                if (!this.IgnoreFields(multCurrFields, sCatName, fieldname, sFieldTable, iCatId))
                 {
-                    continue;
+                    this.SetFields(objRdr, fieldType, formname, iCatId, searchFields);
                 }
-
-                if (this.SysSettingsGlobal != null && !this.SysSettingsGlobal.UseEntityRole && sFieldTable == "ENTITY_X_CATEGORY")
-                {
-                    continue;
-                }
-
-                this.SetFields(objRdr, fieldType, formname, iCatId, searchFields);
             }
+        }
+
+        private bool IgnoreFields(List<string> multCurrFields, string sCatName, string fieldname, string sFieldTable, int iCatId)
+        {
+            bool ignoreFields = false;
+            int useMultiCurrency = this.SysSettingsGlobal.UseMultiCurrency;
+            if ((sCatName == "Liability Info") || (useMultiCurrency == 0 && (multCurrFields.IndexOf(fieldname) >= 0)))
+            {
+                ignoreFields = true;
+            }
+
+            if (this.SysSettingsGlobal != null && !this.SysSettingsGlobal.UseEntityRole && sFieldTable == "ENTITY_X_CATEGORY")
+            {
+                ignoreFields = true;
+            }
+
+            if (iCatId == 7 && fieldname == "IS_FIRST_FINAL")
+            {
+                ignoreFields = true;
+            }
+
+            if (fieldname.ToUpper() == "ENTITY_APPROVAL_STATUS" && !this.SysSettingsGlobal.UseEntityApproval)
+            {
+                ignoreFields = true;
+            }
+
+            if ((string.Compare(sFieldTable, "entity_x_addresses", true) == 0 || string.Compare(sFieldTable, "address", true) == 0) && !this.SysSettingsGlobal.UseMultipleAddresses)
+            {
+                switch (iCatId)
+                {
+                    case 3:
+                    case 4:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 27:
+                        ignoreFields = true;
+                        break;
+                }
+            }
+
+            return ignoreFields;
         }
 
         /// <summary>
