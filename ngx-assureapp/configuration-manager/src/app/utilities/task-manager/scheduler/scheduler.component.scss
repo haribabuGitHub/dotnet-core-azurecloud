@@ -90,7 +90,11 @@
 }
 
 ::ng-deep .cron-editor-tab-content-padding {
-padding-right: 1.1rem !important;
+  padding-right: 1.1rem !important;
+}
+
+::ng-deep button span.mat-button-wrapper mat-icon {
+  margin-top: -1rem !important
 }
 
 @-moz-document url-prefix() {
