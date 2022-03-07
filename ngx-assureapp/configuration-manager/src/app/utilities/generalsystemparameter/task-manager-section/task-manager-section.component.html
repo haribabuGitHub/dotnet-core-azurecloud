@@ -39,7 +39,7 @@
   <div class="row">
     <div class="col-md-4">
       <dxc-label #lbl_tmDiaryNotification id="lbl_tmDiaryNotification" [text]="resources | resource: 'lblSndTskMgrDiary'" infotooltip="true"
-        [infotooltiptext]="resources | resource: 'lblSndTskMgrDiary'"></dxc-label>
+        [infotooltiptext]="resources | resource: 'ttlSndTskMgrDiary'"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_tmDiaryNotification" labelPosition="after" id="taskManagerDiaryNotification"
           formControlName="taskManagerDiaryNotification" (onChange)="taskManagerDiaryOptionsChange($event)">
