@@ -30,9 +30,9 @@ export class MiscNecService implements IEvent {
       methodtype: data?.data?.taskManager?.scheduleId == 0 ? EMethod.POST : EMethod.PUT,
       body: data.data
     };
-
-    return this.helper.save(request);
+      return this.helper.save(request);
   };
+
 
   private eventInitializer() {
     this.valueChange.pipe(takeUntil(this.valueChangeSubscription)).subscribe((response: ValueChangedResponse) => {
@@ -75,6 +75,8 @@ export class MiscNecService implements IEvent {
     else {
       response.form.get('dateFrom').disable();
       response.form.get('dateTo').disable();
+      response.form.get('dateFrom').setValue('');
+      response.form.get('dateTo').setValue('');
       response.form.get('weeklyExtract').enable();
       response.form.get('monthlyExtract').enable();
       response.form.get('fiscalYear').enable();
