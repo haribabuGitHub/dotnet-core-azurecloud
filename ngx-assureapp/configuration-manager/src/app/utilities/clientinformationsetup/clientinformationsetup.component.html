@@ -11,13 +11,13 @@
       </div>
     </div>
     <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsForm">
-      <div class="col-md-12 col-lg-4 col-xl-2 col-sm-12 col-xs-12 card-body-left-content">
+      <div class="col-md-12 col-lg-2 col-xl-2 col-sm-12 col-xs-12 card-body-left-content">
         <div class="card h-100 dd-cr-wdh">
           <dxc-list [(currentselection)]="currentSelectionSection" [list]="clientInformationList"
             (selectEvent)="selectedSection($event)"></dxc-list>
         </div>
       </div>
-      <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
+      <div class="col-md-12 col-lg-10 col-xl-10 col-sm-12 col-xs-12 card-body-right-content">
         <div class="card sys-content-section card-content-align h-100">
           <div class="card-body">
             <ng-container *ngIf="selectedSectionName === 'clientInformation'">
