@@ -27,7 +27,7 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_ValMsg = string.Empty;
         private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
-        private readonly ILogger jobLogger;
+        protected ILogger jobLogger;
         protected ConnectionStrings ConnectionStrings => this.connectionStrings;
         protected IConfiguration Configuration => this.configuration;
 

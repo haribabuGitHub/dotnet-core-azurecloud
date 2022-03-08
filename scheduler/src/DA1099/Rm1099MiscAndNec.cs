@@ -42,7 +42,7 @@
             DIMaintenance DILog;
             Da1099Job DA1099_JOB;
             int iRunTime = 0;
-            DA1099_JOB = new Da1099Job("RM1099");
+            DA1099_JOB = new Da1099Job("RM1099", this.jobLogger);
             DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings, this.jobLogger)
             {
                 ClientId = Conversion.ConvertStrToInteger(this.parms["clientid"]),
