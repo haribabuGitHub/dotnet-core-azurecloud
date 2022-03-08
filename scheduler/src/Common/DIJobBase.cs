@@ -29,8 +29,9 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <summary>
         /// Call the init method.
         /// </summary>
-        protected DIJobBase(string moduleName)
+        protected DIJobBase(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
+            this.jobLogger = jobLogger;
             this.ModuleName = moduleName;
             if (this.ModuleName.ToUpper() != "EDI" && this.ModuleName.ToUpper() != "MMSEAFRANCO")
             {
