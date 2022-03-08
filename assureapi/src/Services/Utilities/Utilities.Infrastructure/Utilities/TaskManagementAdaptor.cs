@@ -333,6 +333,13 @@ namespace Utilities.Infrastructure
                     searchFilter = objNode.InnerText;
                 }
 
+                objNode = p_objXmlIn.SelectSingleNode("//JobStateId");
+
+                if (objNode != null)
+                {
+                    FilterTaskTypeId = Conversion.ConvertObjToInt(objNode.InnerText, base.ClientId);
+                }
+
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
 
                 p_objXmlOut = objTaskManagement.GetJobs(iPageSize, iPageNumber, sLangCode, FilterTaskTypeId, searchFilter, sortExpression, authenticationToken);

@@ -19,6 +19,7 @@ namespace Utilities.Application.Models.TaskManager
             this.Name = string.Empty;
             this.Count = default;
             this.IsVisibleInDashboard = false;
+            this.Id = default;
         }
 
         /// <summary>
@@ -76,6 +77,11 @@ namespace Utilities.Application.Models.TaskManager
         /// The graphLabel.
         /// </value>
         public List<string> GraphLabel { get; set; }
+
+        /// <summary>
+        /// Gets or set Job Id
+        /// </summary>
+        public int Id { get; set; }
     }
 
     public class DashboardJobData

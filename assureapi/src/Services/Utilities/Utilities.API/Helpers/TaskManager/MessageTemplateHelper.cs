@@ -110,8 +110,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="lookupSearchFilter">the lookupsearch filter.</param>
         /// <param name="sortExpression">the sort expression.</param>
         /// <param name="authenticationToken">the authentication Token.</param>
+        /// <param name="jobStateId">Job State Id.</param>
         /// <returns>object of XElement.</returns>
-        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "")
+        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "", string jobStateId = "")
         {
             StringBuilder sXml = new StringBuilder("<Message><Authorization></Authorization><Call><Function></Function></Call><Document><Status><SelectedRow>");
             sXml = sXml.Append(jobId);
@@ -127,7 +128,9 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(lookupSearchFilter);
             sXml = sXml.Append("</SearchFilter><PageSize>");
             sXml = sXml.Append(pageSize);
-            sXml = sXml.Append("</PageSize></Status></Document></Message>");
+            sXml = sXml.Append("</PageSize><JobStateId>");
+            sXml = sXml.Append(jobStateId);
+            sXml = sXml.Append("</JobStateId></Status></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
         }

@@ -41,7 +41,7 @@
           <div class="col-md-12 col-lg-4 col-xl-10 col-sm-12 col-xs-12 mb-4 card-body-right-content">
             <div class="card sys-content-section card-content-align h-100">
               <div class="card-body p-0">
-                <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [isPermissionEnabled]="isPermissionEnabled" [sectionName]="selectedSectionName" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>
+                <app-jobs [resources]="resources" [isFormLoaded]="isFormDataLoaded" (onViewStatusClick)="showStatusClick($event)" [isPermissionEnabled]="isPermissionEnabled" [sectionName]="selectedSectionName" [sectionId]="selectedSectionId" (onSectionClick)="onJobsRowEdit($event)"></app-jobs>
               </div>
             </div>
           </div>
