@@ -356,12 +356,10 @@ namespace Search.Infrastructure.Helpers
             string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
             orderBy = this.UpdateOrderBy(orderBy, objSearchRun.CatId);
             orderBy = this.UpdateOrderByPrimaryColumn(orderBy, hipaaColumn);
-
-            fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
             string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, this.PrintSearch);
 
             StringBuilder objSB = new StringBuilder();
-
+            string sepatrator = "~*~";
             using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
                 using DbReader objReader = this.DbConnection.ExecuteReader(sqlQuery1, dictParamsQuery);
@@ -369,8 +367,19 @@ namespace Search.Infrastructure.Helpers
                 {
                     for (int j = 0; j < objReader.FieldCount - countExtra; j++)
                     {
-                        objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
-                        objSB.Append("~*~");
+                        if (objSearchRun.MultiCurrencyCodeFields.Count > 0 && objSearchRun.MultiCurrencyCodeFields.Where(x => x.Equals(objReader.GetName(j))).ToList().Count > 0)
+                        {
+                            int index = objSB.ToString().LastIndexOf(sepatrator);
+                            objSB.Remove(index, sepatrator.Length);
+                            objSB.Append("_");
+                            objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
+                            objSB.Append(sepatrator);
+                        }
+                        else
+                        {
+                            objSB.Append(Conversion.ConvertObjToStr(objReader.GetValue(j)));
+                            objSB.Append(sepatrator);
+                        }
                     }
 
                     objSB.Append("|^|");
