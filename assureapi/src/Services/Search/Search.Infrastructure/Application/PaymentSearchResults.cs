@@ -150,10 +150,21 @@ namespace Search.Infrastructure.Helpers
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT"))
+
+            bool bfundsSplitAdded = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+
+            if (bfundsSplitAdded)
             {
                 objSearchResults.CreateInnerJoin("FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+            }
+            else
+            {
+                if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "RESERVE_CURRENT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "RESERVE_CURRENT"))
+                {
+                    objSearchResults.CreateInnerJoin("FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
+                    objSearchResults.Tablelist.Add("RESERVE_CURRENT");
+                    objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+                }
             }
 
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");

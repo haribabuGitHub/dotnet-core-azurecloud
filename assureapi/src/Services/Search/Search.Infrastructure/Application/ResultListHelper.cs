@@ -452,13 +452,13 @@ namespace Search.Infrastructure.Helpers
             string searchName = objField.Name + cntcriteria;
             if (string.Compare(searchOperator, "=", true) == 0 && ((string.Compare(objField.Name, "DTTM_RCD_ADDED", true) == 0) || (string.Compare(objField.Name, "DTTM_RCD_LAST_UPD", true) == 0)))
             {
-                dictParamsQuery.Add(searchName, Conversion.ToDbDate(DateTime.Parse(searchValue)));
+                dictParamsQuery.Add(searchName, searchValue);
 
                 criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + "~" + searchName + "~" + "%" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + "~" + searchName + "~" + "%";
             }
             else
             {
-                dictParamsQuery.Add(searchName, Conversion.ToDbDate(DateTime.Parse(searchValue)));
+                dictParamsQuery.Add(searchName, searchValue);
 
                 criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + "~" + searchName + "~" : criteria + objField.Table + "." + objField.Name + " " + searchOperator + "~" + searchName + "~";
             }
@@ -478,8 +478,8 @@ namespace Search.Infrastructure.Helpers
         {
             string searchName1 = "value1" + cntcriteria;
             string searchName2 = "value2" + cntcriteria;
-            dictParamsQuery.Add(searchName1, Conversion.ToDbDate(DateTime.Parse(searchValue)));
-            dictParamsQuery.Add(searchName2, Conversion.ToDbDate(DateTime.Parse(searchValueEnd)));
+            dictParamsQuery.Add(searchName1, searchValue);
+            dictParamsQuery.Add(searchName2, searchValueEnd);
 
             if (searchValueEnd != string.Empty)
             {
