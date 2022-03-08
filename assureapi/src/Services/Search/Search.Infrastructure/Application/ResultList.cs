@@ -231,7 +231,7 @@ namespace Search.Infrastructure.Helpers
                 string searchQueryFields = string.Empty;
                 List<Tuple<string, string>> orderbylist = null;
                 orderbylist = new List<Tuple<string, string>>();
-
+                objSearchRun.MultiCurrencyCodeFields = new List<string>();
                 objGetSearchJSON.DisplayFields.ForEach(displayproperty =>
                 {
                     objField = displayproperty;
@@ -242,7 +242,7 @@ namespace Search.Infrastructure.Helpers
                         return;
                     }
 
-                    searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues, dTempTables);
+                    searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues, dTempTables, objSearchRun);
                     arrlstColumnHeaders.Add(objField.Text);
                     objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
                     searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);

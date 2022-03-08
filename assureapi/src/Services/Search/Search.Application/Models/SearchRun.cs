@@ -549,5 +549,14 @@ namespace Search.Application.Models
         /// The Donot FormatCurrency.
         /// </value>
         public bool DoNotFormatCurrencyAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the list containg column alias for currency code fields for respective currency amounts fields in serach.
+        /// </summary>
+        /// <value>
+        /// The Donot FormatCurrency.
+        /// </value>
+        [JsonIgnore]
+        public List<string> MultiCurrencyCodeFields { get; set; }
     }
 }
