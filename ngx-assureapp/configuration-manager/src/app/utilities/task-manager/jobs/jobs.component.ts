@@ -15,6 +15,7 @@ const TaskDeleteRequest: IRequest = {
 })
 export class JobsComponent implements OnInit, OnChanges {
   @Input() sectionName: string = '';
+  @Input() sectionId: string = '';
   @Input() resources: any;
   @Input() isFormLoaded: boolean = false;
   @Input() isPermissionEnabled: boolean;
@@ -24,6 +25,7 @@ export class JobsComponent implements OnInit, OnChanges {
   lookupTypeValues = ELookupType;
   rowSelectionType = RowSelectionType;
   jobType: string;
+  jobId:string;
   selectedRow: any;
   gridInfo: any;
   showGrid: boolean = false;
@@ -37,6 +39,7 @@ export class JobsComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.sectionName && (changes.sectionName.currentValue !== changes.sectionName.previousValue) && changes.sectionName.currentValue && changes.sectionName.currentValue != "") {
       this.jobType = changes.sectionName.currentValue;
+      this.jobId = this.sectionId;
       this.loadGridInfo();
     }
     if(this.isPermissionEnabled==true){
@@ -170,7 +173,7 @@ export class JobsComponent implements OnInit, OnChanges {
   }
 
   private loadGridInfo() {
-    this.gridInfo = this.helper.getGridRequest(this.sectionName);
+    this.gridInfo = this.helper.getGridRequest(this.sectionName,this.sectionId);
     this.showGrid = false;
 
     setTimeout(() => {

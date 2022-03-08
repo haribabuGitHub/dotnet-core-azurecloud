@@ -270,7 +270,7 @@ export class TaskManagerHelperService {
 
   // Functions used in jobs component
 
-  getGridRequest(gridName: string) {
+  getGridRequest(gridName: string,jobid:string) {
     gridName = gridName ? gridName : "";
     let retrunValue = {
       stateRequest: {
@@ -283,7 +283,7 @@ export class TaskManagerHelperService {
       },
       dataRequest: {
         methodtype: EMethod.GET,
-        url: this._reqResource.createUtiltyPath("jobs?type=" + gridName)
+        url: this._reqResource.createUtiltyPath("jobs?type=" + gridName+"&jobstateid=" + jobid)
       },
       serverFilter: true,
       serverSort: true,

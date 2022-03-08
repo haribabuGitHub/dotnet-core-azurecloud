@@ -22,6 +22,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
   tabList = Tab;
   resources: any;
   selectedSectionName: string = '';
+  selectedSectionId: string = '';
   currentSelectionSection;
   sectionInfo: any;
   jobsMenu: any;
@@ -98,6 +99,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
           break;
       }
       this.selectedSectionName = this.currentSelectionSection?.name;
+      this.selectedSectionId= this.currentSelectionSection?.id;
     }
 
     this.getSchedulerData();
@@ -121,6 +123,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit {
     }
     setTimeout(() => {
       this.selectedSectionName = section.name;
+      this.selectedSectionId=section.id;
     }, 100);
     if (this.size <= 2) { this.hideSection = true; }
   }

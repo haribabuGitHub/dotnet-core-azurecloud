@@ -191,11 +191,12 @@ namespace Utilities.API.Controllers.Taskmanager
             }
 
             string filter = CommonFunctions.GetQueryString(this.Request, "type") ?? string.Empty;
+            string jobStateId = CommonFunctions.GetQueryString(this.Request, "jobstateid");
             RequestParmaHelper.ProcessQueryData(this.Request, this.recordPerPage, out string format, out int pageSize, out int start);
             string lookupSearchFilter = TaskRequestParamHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin, this.Configuration, this.ConnectionStrings);
             string returnValue;
             MessageTemplateHelper messageTemplateHelper = new MessageTemplateHelper(this.Configuration, this.Request, this.HttpContextAccessor, this.Url);
-            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression, this.AuthenticationToken);
+            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression, this.AuthenticationToken, jobStateId);
             switch (filter.ToLower())
             {
                 case "":

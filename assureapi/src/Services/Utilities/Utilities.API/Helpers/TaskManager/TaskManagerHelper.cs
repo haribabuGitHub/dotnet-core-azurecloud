@@ -159,6 +159,7 @@ namespace Utilities.API.Helpers.TaskManager
                         GraphData = lstJobData,
                         Description = graphDescription[count],
                         GraphLabel = graphLabel.ToList(),
+                        Id = objDbReader.GetInt32("JOB_STATE_ID"),
                     };
                     lstBindList.Add(objBindList);
                     count++;
