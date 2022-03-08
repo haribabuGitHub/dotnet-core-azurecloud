@@ -37,7 +37,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
             string dateTime = Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortTimeString();
-            if (!string.IsNullOrEmpty(cronExpressionString))
+            if (!string.IsNullOrEmpty(cronExpressionString) && !cronExpressionString.Equals("-1"))
             {
                 try
                 {
