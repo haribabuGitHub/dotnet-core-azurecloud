@@ -703,26 +703,24 @@ namespace Search.Infrastructure.Helpers
         /// <returns>string.</returns>
         internal string CaseCURRENCY(string moduleSpecificData)
         {
-            string result = string.Empty;
+            int currencyCode = 0;
+            double amount = 0;
+            string result;
             if (string.Equals(moduleSpecificData.Trim(), "_"))
             {
                 result = CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, 0, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
             }
             else
             {
-                string[] arrCurrency = moduleSpecificData.Split('_');
-                if (arrCurrency != null)
-                {
-                    if (arrCurrency.Length > 1)
-                    {
-                        int iD = int.Parse(arrCurrency[1].Trim());
+                this.GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
 
-                        result = (iD > 0) ? CommonFunctions.ConvertByCurrencyCode(int.Parse(arrCurrency[1].Trim()), Conversion.ConvertStrToDouble(arrCurrency[0].Trim()), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, Conversion.ConvertStrToDouble(arrCurrency[0].Trim()), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
-                    }
-                    else
-                    {
-                        result = CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, Conversion.ConvertStrToDouble(arrCurrency[0].Trim()), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
-                    }
+                if (currencyCode > 0)
+                {
+                    result = (amount > 0) ? CommonFunctions.ConvertByCurrencyCode(currencyCode, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
+                }
+                else
+                {
+                    result = CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
                 }
             }
 
@@ -730,27 +728,35 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
-        /// SetCurrencyNotFormatted.
+        /// GetCurrencyCodeAndAmount.
         /// </summary>
         /// <param name="moduleSpecificData">moduleSpecificData.</param>
-        /// <returns>result.</returns>
-        internal string SetCurrencyNotFormatted(string moduleSpecificData)
+        /// <param name="currencyCode">currencyCode.</param>
+        /// <param name="amount">amount.</param>
+        internal void GetCurrencyCodeAndAmount(string moduleSpecificData, ref int currencyCode, ref double amount)
         {
-            string result = string.Empty;
-            if (string.Equals(moduleSpecificData.Trim(), "_"))
-            {
-                result = "0";
-            }
-            else
+            if (!string.IsNullOrEmpty(moduleSpecificData))
             {
                 string[] arrCurrency = moduleSpecificData.Split('_');
-                if (arrCurrency != null)
+                if (string.Equals(moduleSpecificData.Trim(), "_"))
                 {
-                    result = arrCurrency[0].Trim().ToString();
+                    amount = 0;
+                    currencyCode = 0;
+                }
+                else if (arrCurrency != null)
+                {
+                    if (arrCurrency.Length > 1)
+                    {
+                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool success);
+                        currencyCode = int.Parse(arrCurrency[1].Trim());
+                    }
+                    else
+                    {
+                        amount = int.Parse(arrCurrency[0].Trim());
+                        currencyCode = 0;
+                    }
                 }
             }
-
-            return result;
         }
 
         private void SetDatabasetype(DbConnection dbConnection)
@@ -783,13 +789,17 @@ namespace Search.Infrastructure.Helpers
         private string SetCurrency(dynamic objParm, string moduleSpecificData)
         {
             string result;
+            int currencyCode = 0;
+            double amount = 0;
+
             if (Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
             {
-                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.SetCurrencyNotFormatted(moduleSpecificData) : moduleSpecificData;
+                this.GetCurrencyCodeAndAmount(moduleSpecificData, ref currencyCode, ref amount);
+                result = amount.ToString();
             }
             else
             {
-                result = this.SysSettingsGlobal.UseMultiCurrency != 0 ? this.CaseCURRENCY(moduleSpecificData) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, Conversion.ConvertStrToDouble(moduleSpecificData), this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
+                result = this.CaseCURRENCY(moduleSpecificData);
             }
 
             return result;
