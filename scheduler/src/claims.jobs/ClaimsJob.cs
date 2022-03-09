@@ -1002,6 +1002,7 @@ namespace Claims.Scheduler
         private void GenerateDiary(int p_iJobId, bool bArchiveJob, int clientId, ConnectionStrings connectionStrings, int p_iJobStateId)
         {
             ILogger jobLogger = new JobLogProvider(configuration, connectionStrings).GetJobLogger().GenerateJobLogger(p_iJobId);
+            jobLogger.LogInformation("Diary code started");
             string sJobName = string.Empty;
             string sJobUserLoginName = string.Empty;
             string sJobDataSourceName = string.Empty;
@@ -1028,7 +1029,7 @@ namespace Claims.Scheduler
                     sJobDataSourceName = Convert.ToString(objReader.GetString("TM_DSN"));
                     sJobName = Convert.ToString(objReader.GetString("JOB_NAME"));
                 }
-
+                jobLogger.LogInformation("Diary tm user and dsn find.");
                 objConn.Close();
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
@@ -1044,7 +1045,7 @@ namespace Claims.Scheduler
                         {
                             return;
                         }
-
+                        jobLogger.LogInformation("Diary user code started.");
                         DataModelFactory objDMF = new DataModelFactory(objLogin, clientId);
                         WpaDiaryEntry objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
                         objWPADiary.EntryId = 0;
@@ -1059,14 +1060,17 @@ namespace Claims.Scheduler
                         objWPADiary.AssigningUser = sJobUserLoginName;
                         objWPADiary.StatusOpen = true;
                         objWPADiary.Priority = 1;
+                        jobLogger.LogInformation("Diary user before save.");
                         objWPADiary.Save();
-
+                        jobLogger.LogInformation("Diary send to user successfully.");
                         if (sUsrMgrLoginName != "")
                         {
                             //Send Diary to the Manager
                             objWPADiary.EntryId = 0;
                             objWPADiary.AssignedUser = sUsrMgrLoginName;
+                            jobLogger.LogInformation("Diary manager before save.");
                             objWPADiary.Save();
+                            jobLogger.LogInformation("Diary send to manager successfully.");
                         }
                         else
                         {
