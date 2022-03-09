@@ -553,6 +553,10 @@ namespace Search.Infrastructure.Helpers
             {
                 arrlstFieldTypes.Add("state");
             }
+            else if (!string.IsNullOrEmpty(objField.CodeTable) && objField.CodeTable.ToUpper() == "ACCOUNT")
+            {
+                arrlstFieldTypes.Add("account");
+            }
             else if (!string.IsNullOrEmpty(objField.Type) && objField.Type.ToLower() == GlobalConstants.USER_LOOKUP)
             {
                 arrlstFieldTypes.Add(objField.Type + '|' + objField.UserGroups);
@@ -823,7 +827,7 @@ namespace Search.Infrastructure.Helpers
         /// <returns>Db Specific Temp Table Name for given table.</returns>
         internal string CheckForTempTable(string item, ref bool isTempTable)
         {
-            string returnVal = string.Empty;
+            string returnVal;
             switch (item.ToUpper())
             {
                 case "POLICY":

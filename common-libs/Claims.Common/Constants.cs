@@ -32,6 +32,9 @@
         /// <summary>Represents field type State.</summary>
         public const string STATE = "state";
 
+        /// <summary>Represents field type Account.</summary>
+        public const string ACCOUNT = "account";
+
         /// <summary>Represents field type Multi state.</summary>
         public const string MULTI_STATE = "multistate";
 
