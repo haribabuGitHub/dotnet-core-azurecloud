@@ -631,7 +631,7 @@ namespace Search.Infrastructure.Helpers
                     tmp = "No Data";
                 }
 
-                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
+                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && !Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
                 {
                     objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
                 }
