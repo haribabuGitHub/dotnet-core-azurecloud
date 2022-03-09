@@ -735,23 +735,26 @@ namespace Search.Infrastructure.Helpers
         /// <param name="amount">amount.</param>
         internal void GetCurrencyCodeAndAmount(string moduleSpecificData, ref int currencyCode, ref double amount)
         {
-            string[] arrCurrency = moduleSpecificData.Split('_');
-            if (string.Equals(moduleSpecificData.Trim(), "_"))
+            if (!string.IsNullOrEmpty(moduleSpecificData))
             {
-                amount = 0;
-                currencyCode = 0;
-            }
-            else if (arrCurrency != null)
-            {
-                if (arrCurrency.Length > 1)
+                string[] arrCurrency = moduleSpecificData.Split('_');
+                if (string.Equals(moduleSpecificData.Trim(), "_"))
                 {
-                    amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool success);
-                    currencyCode = int.Parse(arrCurrency[1].Trim());
-                }
-                else
-                {
-                    amount = int.Parse(arrCurrency[0].Trim());
+                    amount = 0;
                     currencyCode = 0;
+                }
+                else if (arrCurrency != null)
+                {
+                    if (arrCurrency.Length > 1)
+                    {
+                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool success);
+                        currencyCode = int.Parse(arrCurrency[1].Trim());
+                    }
+                    else
+                    {
+                        amount = int.Parse(arrCurrency[0].Trim());
+                        currencyCode = 0;
+                    }
                 }
             }
         }
