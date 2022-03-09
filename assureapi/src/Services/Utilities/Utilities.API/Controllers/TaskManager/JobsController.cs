@@ -182,6 +182,7 @@ namespace Utilities.API.Controllers.Taskmanager
         public IActionResult Jobs()
         {
             string sortExpression = string.Empty;
+            Dictionary<string, int> paging = new Dictionary<string, int>();
             if (!string.IsNullOrEmpty(CommonFunctions.GetQueryString(this.Request, "_sort")))
             {
                 JobsRequestParam p_objRequest = new JobsRequestParam();
@@ -195,8 +196,10 @@ namespace Utilities.API.Controllers.Taskmanager
             RequestParmaHelper.ProcessQueryData(this.Request, this.recordPerPage, out string format, out int pageSize, out int start);
             string lookupSearchFilter = TaskRequestParamHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin, this.Configuration, this.ConnectionStrings);
             string returnValue;
+            paging.Add("start", start);
+            paging.Add("pageSize", pageSize);
             MessageTemplateHelper messageTemplateHelper = new MessageTemplateHelper(this.Configuration, this.Request, this.HttpContextAccessor, this.Url);
-            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, start, pageSize, lookupSearchFilter, sortExpression, this.AuthenticationToken, jobStateId);
+            XElement xmlTemplate = messageTemplateHelper.GetMessageTemplate(default, this.UserLogin, paging, lookupSearchFilter, sortExpression, this.AuthenticationToken, jobStateId);
             switch (filter.ToLower())
             {
                 case "":

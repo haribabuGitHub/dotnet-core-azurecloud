@@ -105,15 +105,22 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="jobId">The job identifier.</param>
         /// <param name="userLogin">The userLogin.</param>
-        /// <param name="pageNumber">The page number.</param>
-        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="pageParm">The paging options.</param>
         /// <param name="lookupSearchFilter">the lookupsearch filter.</param>
         /// <param name="sortExpression">the sort expression.</param>
         /// <param name="authenticationToken">the authentication Token.</param>
         /// <param name="jobStateId">Job State Id.</param>
         /// <returns>object of XElement.</returns>
-        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, int pageNumber = 1, int pageSize = 50, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "", string jobStateId = "")
+        internal XElement GetMessageTemplate(long jobId, UserLogin userLogin, Dictionary<string, int> pageParm = null, string lookupSearchFilter = "", string sortExpression = "", string authenticationToken = "", string jobStateId = "")
         {
+            int pageNumber = 1;
+            int pageSize = 50;
+            if (pageParm != null)
+            {
+                pageNumber = pageParm["start"];
+                pageSize = pageParm["pageSize"];
+            }
+
             StringBuilder sXml = new StringBuilder("<Message><Authorization></Authorization><Call><Function></Function></Call><Document><Status><SelectedRow>");
             sXml = sXml.Append(jobId);
             sXml = sXml.Append("</SelectedRow><LangCodeID>");
