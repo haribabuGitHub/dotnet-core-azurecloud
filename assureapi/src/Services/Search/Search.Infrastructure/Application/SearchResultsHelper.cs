@@ -29,7 +29,6 @@ namespace Search.Infrastructure.Helpers
     {
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
-        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SearchResultsHelper"/> class.
@@ -40,7 +39,6 @@ namespace Search.Infrastructure.Helpers
         internal SearchResultsHelper(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             this.configuration = configuration;
-            this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
             this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
             this.DbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
@@ -57,7 +55,6 @@ namespace Search.Infrastructure.Helpers
         internal SearchResultsHelper(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, DbConnection objConnection)
         {
             this.configuration = configuration;
-            this.connectionStrings = connectionStrings;
             this.userLogin = userLogin;
             this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
             this.DbConnection = objConnection;
