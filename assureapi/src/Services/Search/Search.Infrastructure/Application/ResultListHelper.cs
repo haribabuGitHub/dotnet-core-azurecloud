@@ -244,6 +244,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="cnt">cnt.</param>
         /// <param name="multiValues">multiValues.</param>
         /// <param name="dTempTables">dTempTables.</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
         /// <returns>string.</returns>
         public string SetsearchJustFieldNames(string searchJustFieldNames, Field objField, List<string> arrlstTextSuppFields, int cnt, ref bool multiValues, Dictionary<string, string> dTempTables, SearchRun objSearchRun)
         {
@@ -264,25 +265,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 searchJustFieldNames = searchJustFieldNames + objField.Table + "." + objField.Name + "  FLD" + cnt;
-
-                if (objField.Table.ToUpper() == "FUNDS" && objField.Name.ToUpper() == "PMT_CURRENCY_AMOUNT")
-                {
-                    string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
-                    string pmtCurrencyCodeField = objField.Table + ".PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames = searchJustFieldNames + pmtCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
-                }
-
-                if (objField.Table.ToUpper() == "FUNDS" && objField.Name.ToUpper() == "CLAIM_CURRENCY_AMOUNT")
-                {
-                    string claimCurrencyCodeAlias = "FLD" + cnt + "_CLAIM_CURRENCY_CODE";
-                    string claimCurrencyCodeField = objField.Table + ".CLAIM_CURRENCY_CODE " + claimCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames = searchJustFieldNames + claimCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(claimCurrencyCodeAlias);
-                }
-
+                searchJustFieldNames = this.SetMultiCurrencyCodeFields(searchJustFieldNames, objField, cnt, objSearchRun);
                 if (bIsTempTable)
                 {
                     if (!dTempTables.ContainsKey(objField.Table))
@@ -1220,6 +1203,29 @@ namespace Search.Infrastructure.Helpers
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userlogin);
             return objSearchResultsHelper.PrepareTempSQL(tempTable);
+        }
+
+        private string SetMultiCurrencyCodeFields(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
+        {
+            if (objField.Table.ToUpper() == "FUNDS" && objField.Name.ToUpper() == "PMT_CURRENCY_AMOUNT")
+            {
+                string pmtCurrencyCodeAlias = "FLD" + cnt + "_PMT_CURRENCY_CODE";
+                string pmtCurrencyCodeField = objField.Table + ".PMT_CURRENCY_CODE " + pmtCurrencyCodeAlias;
+                searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                searchJustFieldNames += pmtCurrencyCodeField;
+                objSearchRun.MultiCurrencyCodeFields.Add(pmtCurrencyCodeAlias);
+            }
+
+            if (objField.Table.ToUpper() == "FUNDS" && objField.Name.ToUpper() == "CLAIM_CURRENCY_AMOUNT")
+            {
+                string claimCurrencyCodeAlias = "FLD" + cnt + "_CLAIM_CURRENCY_CODE";
+                string claimCurrencyCodeField = objField.Table + ".CLAIM_CURRENCY_CODE " + claimCurrencyCodeAlias;
+                searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                searchJustFieldNames += claimCurrencyCodeField;
+                objSearchRun.MultiCurrencyCodeFields.Add(claimCurrencyCodeAlias);
+            }
+
+            return searchJustFieldNames;
         }
     }
 }
