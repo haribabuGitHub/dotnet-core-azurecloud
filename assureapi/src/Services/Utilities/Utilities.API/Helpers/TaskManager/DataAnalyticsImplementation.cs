@@ -80,18 +80,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (tMModel.OptionSetId <= 0)
             {
-                if (tMModel.XmlSettingsName == "DVSettings")
-                {
-                    tMModel.OptionSetName = "Date Validation";
-                }
-                else if (tMModel.XmlSettingsName == "CDSettings")
-                {
-                    tMModel.OptionSetName = "Claim Deletion";
-                }
-                else if (tMModel.XmlSettingsName == "WMSettings")
-                {
-                    tMModel.OptionSetName = "WordMergeDocToDocx";
-                }
+                this.GetOptionSet(tMModel);
 
                 tMModel.OptionSetId = this.InsertSettings(objUser.UserId, tMModel.ModuleName, tMModel.OptionSetName, tMModel.OptionSetXml, objUser.objRiskmasterDatabase.ConnectionString);
             }
@@ -102,6 +91,26 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.SaveTaskmanagerXML(tMModel, objUser, configKeys, connectionStrings);
             return true;
+        }
+
+        /// <summary>
+        /// Gets The option set Name.
+        /// </summary>
+        /// <param name="tMModel">input Model.</param>
+        private void GetOptionSet(TMModel tMModel)
+        {
+            if (tMModel.XmlSettingsName == "DVSettings")
+            {
+                tMModel.OptionSetName = "Date Validation";
+            }
+            else if (tMModel.XmlSettingsName == "CDSettings")
+            {
+                tMModel.OptionSetName = "Claim Deletion";
+            }
+            else if (tMModel.XmlSettingsName == "WMSettings")
+            {
+                tMModel.OptionSetName = "WordMergeDocToDocx";
+            }
         }
 
         /// <summary>
