@@ -60,7 +60,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
       this.taskRefreshDuration = this.config.configservice.Settings.taskRefreshDuration;
     }
     this.claimsForm = this.helper.createFormBuilder();
-    this.helper.getResource().subscribe((response) => {
+    this.helper.getResource().pipe(take(1)).subscribe((response) => {
       this.resources = response._embedded.pageResources;
       this.claimsForm.markAsUntouched();
       this.claimsForm.markAsPristine();
