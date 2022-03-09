@@ -1,0 +1,18 @@
+ @-moz-document url-prefix() {
+    .card-content-align {
+      overflow: hidden !important;
+    }
+    .card-body-main-content {
+      overflow: hidden !important;
+    }
+    .card-body-right-content {
+      overflow: auto !important;
+    }
+    .crud-scroll {
+      overflow: auto !important;
+    }
+  
+  }
+   ::ng-deep .card {
+    overflow: hidden !important;
+}
