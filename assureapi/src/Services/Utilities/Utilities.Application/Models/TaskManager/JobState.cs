@@ -63,6 +63,14 @@ namespace Utilities.Application.Models.TaskManager
         public string Title { get; set; }
 
         /// <summary>
+        /// Gets or sets the Dashboard title.
+        /// </summary>
+        /// <value>
+        /// The title.
+        /// </value>
+        public string DashboardTitle { get; set; }
+
+        /// <summary>
         /// Gets or sets the GraphData.
         /// </summary>
         /// <value>
@@ -77,6 +85,14 @@ namespace Utilities.Application.Models.TaskManager
         /// The graphLabel.
         /// </value>
         public List<string> GraphLabel { get; set; }
+
+        /// <summary>
+        /// Gets or sets the count.
+        /// </summary>
+        /// <value>
+        /// The count.
+        /// </value>        
+        public int TodayJobCount { get; set; }
 
         /// <summary>
         /// Gets or set Job Id

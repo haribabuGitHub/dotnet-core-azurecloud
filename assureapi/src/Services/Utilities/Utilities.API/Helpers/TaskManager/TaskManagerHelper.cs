@@ -128,12 +128,15 @@ namespace Utilities.API.Helpers.TaskManager
 
             DateTime startDateTime = DateTime.Today;
             DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1);
+            List<DateTime> dateTimes = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration);
             lstBindList.Add(new JobState()
             {
                 IsVisibleInDashboard = true,
                 Name = "scheduledtorun",
-                Title = this.GetMLText("lblScheduledTaskToday", PageIdentifier, connectionStrings, configuration, userLogin),
-                Count = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration).Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
+                DashboardTitle = this.GetMLText("lblScheduledTaskToday", PageIdentifier, connectionStrings, configuration, userLogin),
+                Title = this.GetMLText("lblScheduledTask", PageIdentifier, connectionStrings, configuration, userLogin),
+                TodayJobCount = dateTimes.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
+                Count = dateTimes.Count,
             });
 
             using (DbReader objDbReader = DbFactory.GetDbReader(connectionStrings.TaskManagerDataSource, sSQL))

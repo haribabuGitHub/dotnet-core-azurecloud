@@ -197,7 +197,10 @@ export class TaskManagerHelperService {
     return this._reqResource.multiLingualResource(_request);
   }
 
-  getSectionInfo(): Observable<any> {
+  getSectionInfo(enableLoader = false): Observable<any> {
+    if(enableLoader){
+      this.config.enableLoader = false;
+    }
     const _request: IRequest = {
       url: 'jobs/dashboard',
       methodtype: EMethod.GET

@@ -19,8 +19,6 @@ export class MiscNecService implements IEvent {
 
   constructor(private helper: TaskManagerHelperService) {
     this.valueChange = new BehaviorSubject<any>({});
-    //this.controlEvents = new BehaviorSubject<any>({});
-    //this.rendererHooks = new BehaviorSubject<any>({});
     this.eventInitializer();
   }
 

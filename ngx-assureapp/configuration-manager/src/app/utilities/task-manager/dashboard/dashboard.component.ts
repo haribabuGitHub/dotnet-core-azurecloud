@@ -83,10 +83,7 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.sectionInfo && (changes.sectionInfo.currentValue !== changes.sectionInfo.previousValue)) {
-      this.autoCollapsInfoAfter(10000);
-    }
+  ngOnChanges(changes: SimpleChanges): void {    
     if (changes.isFormLoaded && (changes.isFormLoaded.currentValue !== changes.isFormLoaded.previousValue) && changes.isFormLoaded.currentValue == true) {
       this.taskList = this.helper.getTaskTypeFilteredList;
       if (this.taskList != null && this.taskList?.length > 0) {

@@ -79,5 +79,13 @@ namespace Claims.ResourceAPI.Models.Formats
         /// The Background Id.
         /// </value>
         public string BackgroundId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TaskRefreshDuration.
+        /// </summary>
+        /// <value>
+        /// The TaskRefreshDuration.
+        /// </value>
+        public int TaskRefreshDuration { get; set; }
     }
 }

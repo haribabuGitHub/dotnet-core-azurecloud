@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { EventsService } from '../../services/events.service';
-import { ControlResponse, ValueChangedResponse, HookResponse} from '../../models/app-models';
+import { HookResponse} from '../../models/app-models';
 
 @Component({
   selector: 'app-accordion-layout',
