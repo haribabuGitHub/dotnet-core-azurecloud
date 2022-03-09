@@ -6,7 +6,7 @@
         <mat-card *ngIf="job.isVisibleInDashboard" tabindex="0" [attr.aria-label]="job.title"
           attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" 
           [ngClass]="{'mat-card-center':itemIndex==0}" class="dashboard-card">
-          <mat-card-header>
+          <mat-card-header class="justify-content-center align-items-center">
             <mat-card-title role="contentinfo" class="dashboard-card-title truncate text-center m-1 p-1">
               <b class="truncate-title" *ngIf="job.name =='scheduledtorun'">{{job.dashboardTitle}}</b>
               <b class="truncate-title" *ngIf="job.name !='scheduledtorun'">{{job.title}}</b>
@@ -26,8 +26,8 @@
             </mat-divider>
             <div class="dashboard-left-panel pl-1" *ngIf="job.name =='scheduledtorun'">
               <div class="dashboard-count-schedule-box ml-5 mr-5">
-                <b tabindex="0" attr.aria-label="{{job.dashboardTitle +' - ' +  job.count" (click)="navigateToJobs(job)"
-                  [matTooltip]="job.count">{{job.count > 999 ? '999+' : job.count}}</b>
+                <b tabindex="0" attr.aria-label="{{job.dashboardTitle +' - ' +  job.todayJobCount" (click)="navigateToJobs(job)"
+                  [matTooltip]="job.todayJobCount">{{job.todayJobCount > 999 ? '999+' : job.todayJobCount}}</b>
               </div>
             </div>
             <div class=" float-left dashboard-left-panel pl-1" *ngIf="job.name !='scheduledtorun'">

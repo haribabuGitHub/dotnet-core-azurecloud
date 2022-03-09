@@ -87,6 +87,14 @@ namespace Utilities.Application.Models.TaskManager
         public List<string> GraphLabel { get; set; }
 
         /// <summary>
+        /// Gets or sets the count.
+        /// </summary>
+        /// <value>
+        /// The count.
+        /// </value>        
+        public int TodayJobCount { get; set; }
+
+        /// <summary>
         /// Gets or set Job Id
         /// </summary>
         public int Id { get; set; }
