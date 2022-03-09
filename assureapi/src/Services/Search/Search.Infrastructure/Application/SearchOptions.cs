@@ -629,10 +629,10 @@ namespace Search.Infrastructure.Helpers
             string userPrompt;
             string sSQL;
             string sTableName = string.Empty;
-            string sCategoryname = string.Empty;
-            string sDisplayname = string.Empty;
-            string sFielddesc = string.Empty;
-            string p_Description = string.Empty;
+            string sCategoryname;
+            string sDisplayname;
+            string sFielddesc;
+            string p_Description;
             if (fieldType != "8")
             {
                 if (!string.IsNullOrEmpty(objRdr.GetString("TABLE_NAME").ToString()))
@@ -724,11 +724,11 @@ namespace Search.Infrastructure.Helpers
 
         private void GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
         {
-            string userPrompt = string.Empty;
+            string userPrompt;
             string sTableName = string.Empty;
-            string sCategoryname = string.Empty;
-            string sDisplayname = string.Empty;
-            string p_Description = string.Empty;
+            string sCategoryname;
+            string sDisplayname;
+            string p_Description;
 
             while (objRdrSupp.Read())
             {

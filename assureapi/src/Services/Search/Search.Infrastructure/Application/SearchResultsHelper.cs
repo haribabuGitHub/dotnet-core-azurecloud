@@ -525,6 +525,9 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.ORGH_LOOKUP:
                         result = this.CaseORGH_LOOKUP(moduleSpecificData, objCache);
                         break;
+                    case GlobalConstants.ACCOUNT:
+                        result = objCache.GetBankAccountName(Conversion.ConvertStrToInteger(moduleSpecificData));
+                        break;
                     case GlobalConstants.STATE:
                     case GlobalConstants.MULTI_STATE:
                         objCache.GetStateInfo(Conversion.ConvertStrToInteger(moduleSpecificData), ref tmp, ref tmpResult);

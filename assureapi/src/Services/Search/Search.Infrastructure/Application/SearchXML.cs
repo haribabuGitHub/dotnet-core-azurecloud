@@ -225,7 +225,14 @@ namespace Search.Infrastructure.Helpers
             if (!string.IsNullOrEmpty(shortCode))
             {
                 sCodeID = codeTable == "STATES" ? objCache.GetStateRowID(shortCode).ToString() : objCache.GetCodeId(shortCode, codeTable).ToString();
-                return sCodeID == "0" ? throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + fieldText) : sCodeID;
+                if (codeTable == "ACCOUNT")
+                {
+                    throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.Account", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration));
+                }
+                else
+                {
+                    return sCodeID == "0" ? throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultListHelper.GetCodeIdFromShortCode.FieldError", this.userlogin.ClientId), this.userlogin.objUser.NlsCode.ToString(), this.configuration) + fieldText) : sCodeID;
+                }
             }
             else
             {
