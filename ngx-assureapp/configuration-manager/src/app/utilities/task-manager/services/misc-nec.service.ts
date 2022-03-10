@@ -67,7 +67,8 @@ export class MiscNecService implements IEvent {
               }
           }
       }
-    }    
+    }
+    return true;    
   }
 
   private eventInitializer() {
