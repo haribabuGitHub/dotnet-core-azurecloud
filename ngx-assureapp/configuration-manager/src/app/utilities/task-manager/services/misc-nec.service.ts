@@ -40,13 +40,33 @@ export class MiscNecService implements IEvent {
       this.messageService.Error(resources.optsetvalidation?.description);
       return false;
     }
-    else if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
-      if (data.fiscalYear < 1900 || !regex.test(data.fiscalYear)) {
-        this.messageService.Error(resources.taxyearvalidation?.description);
-        return false;  
-      }
+    else if (((data.dateFrom == "" || data.dateFrom == null) && data.dateRange == true)) {              
+      this.messageService.Error(resources.fromdatevalidation?.description);
+      return false;
     }
-    
+    else if (((data.dateTo == "" || data.dateTo == null) && data.dateRange == true)) {              
+      this.messageService.Error(resources.todatevalidation?.description);
+      return false;
+    }
+    else{
+      if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
+          if (data.fiscalYear < 1900 || !regex.test(data.fiscalYear)) {
+            this.messageService.Error(resources.taxyearvalidation?.description);
+            return false;  
+          }   
+        }
+        else {
+          if (data.dateRange == true) {
+               let fromDate=new Date(data.dateFrom.substr(0,4),data.dateFrom.substr(4,2)-1,data.dateFrom.substr(6,2));
+               let toDate = new Date(data.dateTo.substr(0,4),data.dateTo.substr(4,2)-1,data.dateTo.substr(6,2));
+
+              if (fromDate > toDate) {
+                this.messageService.Error(resources.datecompvalidation?.description);
+                return false;
+              }
+          }
+      }
+    }    
   }
 
   private eventInitializer() {
