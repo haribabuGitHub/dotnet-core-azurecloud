@@ -716,7 +716,7 @@ namespace Search.Infrastructure.Helpers
 
                 if (currencyCode > 0)
                 {
-                    result = (amount > 0) ? CommonFunctions.ConvertByCurrencyCode(currencyCode, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration) : CommonFunctions.ConvertByCurrencyCode(this.SysSettingsGlobal.BaseCurrencyType, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
+                    result = CommonFunctions.ConvertByCurrencyCode(currencyCode, amount, this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration);
                 }
                 else
                 {
@@ -752,7 +752,7 @@ namespace Search.Infrastructure.Helpers
                     }
                     else
                     {
-                        amount = int.Parse(arrCurrency[0].Trim());
+                        amount = Conversion.CastToType<double>(arrCurrency[0].Trim(), out bool sucess);
                         currencyCode = 0;
                     }
                 }
