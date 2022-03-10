@@ -90,8 +90,9 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="outSearchJson">The out search.</param>
         /// <param name="objSearchRun">Search fields.</param>
+        /// <param name="caseSen">caseSen.</param>
         /// <param name="isPayAdvanceSearch">The is from payment advance search.</param>
-        public void GetSearchJson(SearchRender outSearchJson, SearchRun objSearchRun, bool isPayAdvanceSearch = false)
+        public void GetSearchJson(SearchRender outSearchJson, SearchRun objSearchRun, int caseSen, bool isPayAdvanceSearch = false)
         {
             bool bestSearchDone = false;
             int viewId = 0;
@@ -201,8 +202,8 @@ namespace Search.Infrastructure.Helpers
             objExp.viewId = viewId;
             objExp.catId = catId;
             List<Field> lstSearchDisplayFields = new List<Field>();
-            this.PrepareSearchandDisplayField(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields);
-            this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields);
+            this.PrepareSearchandDisplayField(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields, caseSen);
+            this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields, caseSen);
             this.GetSearchDisplayFieldsData(objExp, outSearchJson, objSearchRun, lstSearchDisplayFields);
 
             outSearchJson.Soundex = "0";
@@ -240,12 +241,12 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void PrepareSearchandDisplayField(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
+        private void PrepareSearchandDisplayField(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, int caseSen)
         {
             if (bisDynamicSearch)
             {
-                this.BindDynamicSearchQueryFields(objSearchRun, lstSearchDisplayFields, objExp);
-                this.BindDynamicSearchDisplayFields(objSearchRun, lstSearchDisplayFields, objExp);
+                this.BindDynamicSearchQueryFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
+                this.BindDynamicSearchDisplayFields(objSearchRun, lstSearchDisplayFields, objExp, caseSen);
             }
             else
             {
@@ -327,14 +328,14 @@ namespace Search.Infrastructure.Helpers
             return viewId;
         }
 
-        private void GetSuppleCollection(bool bisSystemSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields)
+        private void GetSuppleCollection(bool bisSystemSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, int caseSen)
         {
             string query;
             Dictionary<string, object> dictParams;
 
             if (bisSystemSearch)
             {
-                this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues, lstSearchDisplayFields, bisSystemSearch);
+                this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues, lstSearchDisplayFields, bisSystemSearch, caseSen);
             }
             else
             {
@@ -398,17 +399,26 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, bool isDynamicSearch)
+        private void BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, List<Field> lstSearchDisplayFields, bool isDynamicSearch, int caseSen)
         {
-            string query;
+            StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams;
             List<Field> searchfields = objSearchRun.SearchFields;
-            query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
-                " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, SUPP_DICTIONARY.IS_PATTERNED, SUPP_DICTIONARY.PATTERN," +
-                " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
-                " SUPP_DICTIONARY.DELETE_FLAG <> -1 " +
-                " AND  SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FTABLE~" +
-                " AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FNAME~";
+            query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,");
+            query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE, SUPP_DICTIONARY.IS_PATTERNED, SUPP_DICTIONARY.PATTERN,");
+            query.Append(" SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE ");
+            query.Append(" SUPP_DICTIONARY.DELETE_FLAG <> -1 ");
+            if (caseSen == 1)
+            {
+                query.Append(" AND UPPER( SUPP_DICTIONARY.SUPP_TABLE_NAME) = ~FTABLE~");
+                query.Append(" AND  UPPER(SUPP_DICTIONARY.SYS_FIELD_NAME) =~FNAME~");
+            }
+            else
+            {
+                query.Append(" AND  SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FTABLE~");
+                query.Append(" AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FNAME~");
+            }
+
             if (objSearchRun.ViewId == 0 || isDynamicSearch)
             {
                 foreach (Field searchfield in searchfields)
@@ -424,7 +434,7 @@ namespace Search.Infrastructure.Helpers
                     { "FNAME", searchfield.Name.ToString() },
                 };
 
-                    this.GetSuppleResourceSearchfield(query, strDictResourceValues, dictParams,  searchfield, lstSearchDisplayFields);
+                    this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams,  searchfield, lstSearchDisplayFields);
                 }
 
                 foreach (DisplayField displayfield in objSearchRun.DisplayFields)
@@ -439,7 +449,7 @@ namespace Search.Infrastructure.Helpers
                     { "FNAME", displayfield.Name.ToString() },
                     { "FTABLE", displayfield.Table.ToString() },
                 };
-                    this.GetSuppleResourceDisplayField(query, strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
+                    this.GetSuppleResourceDisplayField(query.ToString(), strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
                 }
             }
         }
@@ -987,7 +997,7 @@ namespace Search.Infrastructure.Helpers
             return query;
         }
 
-        private void BindDynamicSearchQueryFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp)
+        private void BindDynamicSearchQueryFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)
         {
             int iseq = 1;
             Dictionary<string, object> dictParams;
@@ -1021,8 +1031,17 @@ namespace Search.Infrastructure.Helpers
                 query.Append(" WHERE ");
                 query.Append("  SEARCH_DICTIONARY.FIELD_TYPE <> 8");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.CAT_ID = {0} ", "~CATID~");
-                query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
-                query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
+                if (caseSen == 1)
+                {
+                    query.AppendFormat(" AND  UPPER(SEARCH_DICTIONARY.FIELD_NAME) = {0} ", "~FNAME~");
+                    query.AppendFormat(" AND  UPPER(SEARCH_DICTIONARY.FIELD_TABLE) = {0} ", "~FTABLE~");
+                }
+                else
+                {
+                    query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
+                    query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
+                }
+
                 dictParams.Add("CATID", objExp.catId.ToString());
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
@@ -1102,7 +1121,7 @@ namespace Search.Infrastructure.Helpers
             return string.IsNullOrEmpty(code.CodeId) ? this.GetCodeIdFromShortCode(code.ShortCode, codeTable, fieldText) : code.CodeId;
         }
 
-        private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp)
+        private void BindDynamicSearchDisplayFields(SearchRun objSearchRun, List<Field> lstSearchDisplayFields, dynamic objExp, int caseSen)
         {
             int iseq = 1;
             StringBuilder query = new StringBuilder();
@@ -1135,9 +1154,10 @@ namespace Search.Infrastructure.Helpers
                 query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_DICTIONARY");
                 query.Append(" WHERE ");
                 query.Append("  SEARCH_DICTIONARY.FIELD_TYPE <> 8");
-                query.AppendFormat(" AND  SEARCH_DICTIONARY.CAT_ID = {0} ", "~CATID~");
-                query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
-                query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
+                query.Append(" AND  SEARCH_DICTIONARY.CAT_ID = ~CATID~");
+
+                query = (caseSen == 1) ? query.Append(" AND  UPPER(SEARCH_DICTIONARY.FIELD_NAME)  = ~FNAME~  AND  UPPER(SEARCH_DICTIONARY.FIELD_TABLE) =  ~FTABLE~") : query.Append(" AND  SEARCH_DICTIONARY.FIELD_NAME = ~FNAME~  AND  SEARCH_DICTIONARY.FIELD_TABLE =  ~FTABLE~");
+
                 dictParams.Add("CATID", objExp.catId.ToString());
                 dictParams.Add("FNAME", displayfield.Name.ToString());
                 dictParams.Add("FTABLE", displayfield.Table.ToString());
