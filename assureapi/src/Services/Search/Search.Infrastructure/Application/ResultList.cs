@@ -735,7 +735,7 @@ namespace Search.Infrastructure.Helpers
         {
             if (objField.CodeValues != null)
             {
-                if (objField.CodeValues.Count == 1)
+                if (objField.CodeValues.Count == 1 && objField.Type == GlobalConstants.CODE_LOOKUP)
                 {
                     this.GetCriteriaOnLookUpType(objField, ref criteria, arrlstQueryTables);
                 }
