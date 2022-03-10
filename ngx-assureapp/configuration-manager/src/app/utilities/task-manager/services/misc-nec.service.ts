@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EMethod, IRequest } from '@dxc-technology/halstack-angular';
+import { EMethod, IRequest, MessageService } from '@dxc-technology/halstack-angular';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { HookResponse, ValueChangedResponse, IEvent, ControlResponse } from 'src/app/shared/models/app-models';
@@ -17,7 +17,7 @@ export class MiscNecService implements IEvent {
   fieldHooks: BehaviorSubject<HookResponse>;
   controlEvents: BehaviorSubject<ControlResponse>;
 
-  constructor(private helper: TaskManagerHelperService) {
+  constructor(private helper: TaskManagerHelperService ,private messageService: MessageService) {
     this.valueChange = new BehaviorSubject<any>({});
     this.eventInitializer();
   }
@@ -28,9 +28,17 @@ export class MiscNecService implements IEvent {
       methodtype: data?.data?.taskManager?.scheduleId == 0 ? EMethod.POST : EMethod.PUT,
       body: data.data
     };
-      return this.helper.save(request);
+       if(this.OnbeforeSaveValidation(data.data,data.resources)){
+        return this.helper.save(request);
+       }
   };
 
+  private OnbeforeSaveValidation(data,resources){
+    if(data.optionSetName =="" || data.optionSetName==null){
+      this.messageService.Error(resources.optsetvalidation?.description);
+      return false;
+    }
+  }
 
   private eventInitializer() {
     this.valueChange.pipe(takeUntil(this.valueChangeSubscription)).subscribe((response: ValueChangedResponse) => {
