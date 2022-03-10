@@ -34,10 +34,19 @@ export class MiscNecService implements IEvent {
   };
 
   private OnbeforeSaveValidation(data,resources){
+    var regex = /^[0-9\.]*$/;
+    var regex2 = /^[a-zA-Z0-9\_\- ]*$/;
     if(data.optionSetName =="" || data.optionSetName==null){
       this.messageService.Error(resources.optsetvalidation?.description);
       return false;
     }
+    else if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
+      if (data.fiscalYear < 1900 || !regex.test(data.fiscalYear)) {
+        this.messageService.Error(resources.taxyearvalidation?.description);
+        return false;  
+      }
+    }
+    
   }
 
   private eventInitializer() {
@@ -76,6 +85,7 @@ export class MiscNecService implements IEvent {
       response.form.get('dateTo').enable();
       response.form.get('weeklyExtract').disable();
       response.form.get('monthlyExtract').disable();
+      response.form.get('fiscalYear').setValue('');
       response.form.get('fiscalYear').disable();
     }
     else {
