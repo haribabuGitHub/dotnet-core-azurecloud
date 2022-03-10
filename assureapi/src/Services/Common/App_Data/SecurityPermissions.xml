@@ -2152,6 +2152,10 @@
 		<item id="view" funcid="724501" />
 		<item id="update" funcid="724502" />
 	</exchangeratesetup>
+  <fundsdormancy funcid="797200">
+    <item id="view" funcid="797201" />
+    <item id="update" funcid="797202" />
+  </fundsdormancy>
 		<worklossrestrictions funcid="79540">
 		<item id="view" funcid="79541" />
 		<item id="update" funcid="79542" />

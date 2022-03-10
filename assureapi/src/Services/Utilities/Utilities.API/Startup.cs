@@ -102,6 +102,7 @@ namespace Utilities.API
             services.AddTransient<ITaskManager, TaskManagerImplementation>();
             services.AddTransient<IAutoAssignAdjusterCustomization, AutoAssignAdjusterCustomizationAdaptor>();
             services.AddTransient<ITenMisc, DataAnalyticsImplementation>();
+            services.AddTransient<IFundsDormancySetup, FundsDormancyAdaptor>();
         }
 
         /// <summary>
