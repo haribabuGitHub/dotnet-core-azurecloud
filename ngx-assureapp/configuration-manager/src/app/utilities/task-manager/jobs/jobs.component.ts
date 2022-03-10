@@ -16,7 +16,7 @@ const TaskDeleteRequest: IRequest = {
 export class JobsComponent implements OnInit, OnChanges {
   @Input() sectionName: string = '';
   @Input() sectionId: string = '';
-  @Input() resources: any;
+  resources: any;
   @Input() isFormLoaded: boolean = false;
   @Input() isPermissionEnabled: boolean;
   @Output() onViewStatusClick = new EventEmitter<any>();
@@ -48,6 +48,7 @@ export class JobsComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.resources = this.helper.resources;
     this.setGridToolbar();
   }
 

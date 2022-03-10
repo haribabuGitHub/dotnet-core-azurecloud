@@ -28,30 +28,31 @@ export class MiscNecService implements IEvent {
       methodtype: data?.data?.taskManager?.scheduleId == 0 ? EMethod.POST : EMethod.PUT,
       body: data.data
     };
-       if(this.OnbeforeSaveValidation(data.data,data.resources)){
+       if(this.OnbeforeSaveValidation(data.data)){
         return this.helper.save(request);
        }
   };
 
-  private OnbeforeSaveValidation(data,resources){
+  private OnbeforeSaveValidation(data){
+    let resourses = this.helper.resources;
     var regex = /^[0-9\.]*$/;
     var regex2 = /^[a-zA-Z0-9\_\- ]*$/;
     if(data.optionSetName =="" || data.optionSetName==null){
-      this.messageService.Error(resources.optsetvalidation?.description);
+      this.messageService.Error(resourses.optsetvalidation?.description);
       return false;
     }
     else if (((data.dateFrom == "" || data.dateFrom == null) && data.dateRange == true)) {              
-      this.messageService.Error(resources.fromdatevalidation?.description);
+      this.messageService.Error(resourses.fromdatevalidation?.description);
       return false;
     }
     else if (((data.dateTo == "" || data.dateTo == null) && data.dateRange == true)) {              
-      this.messageService.Error(resources.todatevalidation?.description);
+      this.messageService.Error(resourses.todatevalidation?.description);
       return false;
     }
     else{
       if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
           if (data.fiscalYear < 1900 || !regex.test(data.fiscalYear)) {
-            this.messageService.Error(resources.taxyearvalidation?.description);
+            this.messageService.Error(resourses.taxyearvalidation?.description);
             return false;  
           }   
         }
@@ -61,7 +62,7 @@ export class MiscNecService implements IEvent {
                let toDate = new Date(data.dateTo.substr(0,4),data.dateTo.substr(4,2)-1,data.dateTo.substr(6,2));
 
               if (fromDate > toDate) {
-                this.messageService.Error(resources.datecompvalidation?.description);
+                this.messageService.Error(resourses.datecompvalidation?.description);
                 return false;
               }
           }
@@ -71,6 +72,7 @@ export class MiscNecService implements IEvent {
 
   private eventInitializer() {
     this.valueChange.pipe(takeUntil(this.valueChangeSubscription)).subscribe((response: ValueChangedResponse) => {
+      let resourses = this.helper.resources;
       switch (response.control?.name) {
         case 'dateRange':
           this.onDateRangeChange(response);
@@ -82,9 +84,7 @@ export class MiscNecService implements IEvent {
           this.onBankAccountChange(response);
           break;
         case 'ignoreTaxIDErrors':
-          let resourses = this.helper.resources;
-          this.messageService.Warning(resourses.ignoretaxvalidation?.description);
-          
+          this.messageService.Warning(resourses.ignoretaxvalidation?.description);      
       }
     });
   }
