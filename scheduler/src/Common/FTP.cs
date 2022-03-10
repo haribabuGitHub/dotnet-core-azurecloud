@@ -3,16 +3,15 @@ namespace Claims.Schduler.DaLegacyCommon
 {
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel;
     using System.IO;
     using System.Linq;
     using System.Net;
     using System.Text;
     using Renci.SshNet;
 
-    class FTP
+    class Ftp
     {
-        enum eFTPfunction
+        enum FTPfunction
         {
             NONE,
             PULL,
@@ -34,26 +33,18 @@ namespace Claims.Schduler.DaLegacyCommon
             TEST
         };
 
-
-        string ftpServer;       // <add key="ftpSite"  value="(ftpsite.com)"/>
-        string ftpUserID;       // <add key="ftpLogin" value="(username)"/>
-        string ftpPassword;     // <add key="ftpPass"  value="(encrypted password)"/>
-        string ftpFolderPath;   // <add key="ftpPath"  value="(ftp root folder)"/>
-        string sftpkey;         // </>//asharma590
-        string sftp;
         public Boolean success2 = false;
 
-        public string ftpSite { get { return ftpServer; } set { ftpServer = value; } }
-        public string ftpLogin { get { return ftpUserID; } set { ftpUserID = value; } }
-        public string ftpPass { get { return ftpPassword; } set { ftpPassword = value; } }
-        public string ftpPath { get { return ftpFolderPath; } set { ftpFolderPath = value; } }
-        public string sftpval { get { return sftp; } set { sftp = value; } }
-        public string sftpkeys { get { return sftpkey; } set { sftpkey = value; } }
+        public string FtpSite { get; set; }
+        public string FtpLogin { get; set; }
+        public string FtpPass { get; set; }
+        public string FtpPath { get; set; }
+        public string Sftpval { get; set; }
+        public string Sftpkeys { get; set; }
 
         public string keyfile = string.Empty;
         public string sshkey = string.Empty;
         public string fname = string.Empty;
-        string uri = string.Empty;
         public string[] alllist = null;
         public string allfiles = string.Empty;
         public bool flag = false;
@@ -79,17 +70,17 @@ namespace Claims.Schduler.DaLegacyCommon
             {
                 var methods = new List<AuthenticationMethod>();
                 FileInfo fileInf = null;
-                string host = ftpServer.ToString();
-                string username = ftpUserID.ToString().Trim();
-                if (!string.IsNullOrEmpty(sftpkey))
+                string host = FtpSite.ToString();
+                string username = FtpLogin.ToString().Trim();
+                if (!string.IsNullOrEmpty(Sftpkeys))
                 {
-                    PrivateKeyFile keyFile = new PrivateKeyFile(sftpkey);
+                    PrivateKeyFile keyFile = new PrivateKeyFile(Sftpkeys);
                     var keyFiles = new[] { keyFile };
                     methods.Add(new PrivateKeyAuthenticationMethod(username, keyFiles));
                 }
-                if (!string.IsNullOrEmpty(ftpPassword))
+                if (!string.IsNullOrEmpty(FtpPass))
                 {
-                    methods.Add(new PasswordAuthenticationMethod(username, ftpPassword));
+                    methods.Add(new PasswordAuthenticationMethod(username, FtpPass));
                 }
 
                 ConnectionInfo con = new ConnectionInfo(host, 22, username, methods.ToArray());
@@ -101,12 +92,11 @@ namespace Claims.Schduler.DaLegacyCommon
                     string remoteFilePath;
                     string localFilePath;
                     localFilePath = filename;
-                    remoteFilePath = ftpFolderPath + "/" + fileInf.Name;
-                    string localFileHandle = String.Empty;
-                    eFTPfunction eFunction = (eFTPfunction)inEnum;
+                    remoteFilePath = FtpPath + "/" + fileInf.Name;
+                    FTPfunction eFunction = (FTPfunction)inEnum;
                     switch (eFunction)
                     {
-                        case eFTPfunction.PUSH:
+                        case FTPfunction.PUSH:
                             {
                                 try
                                 {
@@ -119,7 +109,7 @@ namespace Claims.Schduler.DaLegacyCommon
                                 }
                             }
                             break;
-                        case eFTPfunction.PULL:
+                        case FTPfunction.PULL:
                             {
                                 try
                                 {
@@ -139,23 +129,20 @@ namespace Claims.Schduler.DaLegacyCommon
                 catch (Renci.SshNet.Common.SftpPathNotFoundException)
                 {
                     sftpSuccess = false;
-                    //DIBase.InfoMessage = "Remote directory does not exists.";
                 }
                 catch (Renci.SshNet.Common.SshConnectionException)
                 {
                     sftpSuccess = false;
-                    //DIBase.InfoMessage = "Unable to establish the socket connection.";
                 }
                 catch (Renci.SshNet.Common.SshAuthenticationException)
                 {
                     sftpSuccess = false;
-                    //DIBase.InfoMessage = "Authentication with SFTP server failed";
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 sftpSuccess = false;
-                //DIBase.InfoMessage = "SFTP file transfer failed. ";
+                throw;
             }
             return sftpSuccess;
         }
@@ -171,60 +158,33 @@ namespace Claims.Schduler.DaLegacyCommon
 
         public string[] ExecuteSFtpFunctionGet(Enum inEnum, string filename = "", string path = "", bool bWildCard = false)
         {
-            try
-            {
-                var methods = new List<AuthenticationMethod>();
-                string host = ftpServer.ToString();
-                string username = ftpUserID.ToString().Trim();
-                AddSftpAuthenticationMethods(methods, username);
+            var methods = new List<AuthenticationMethod>();
+            string host = FtpSite.ToString();
+            string username = FtpLogin.ToString().Trim();
+            AddSftpAuthenticationMethods(methods, username);
 
-                ConnectionInfo con = new ConnectionInfo(host, 22, username, methods.ToArray());
-                using var client = new SftpClient(con);
-                try
-                {
-                    client.Connect();
-                    eFTPfunction eFunction = (eFTPfunction)inEnum;
-                    switch (eFunction)
-                    {
-                        case eFTPfunction.FILELIST:
-                            {
-                                var ftpFolderPaths = client.ListDirectory(ftpFolderPath).ToList();
-                                if (ftpFolderPaths.Count == 2)
-                                {
-                                    alllist = null;
-                                    //DIBase.InfoMessage = "No files found";
-                                }
-                                else
-                                {
-                                    GetAllFileList(bWildCard, ftpFolderPaths);
-                                    alllist = allfiles.Split(',');
-                                }
-                            }
-                            break;
-                    }
-                    client.Disconnect();
-                }
-                catch (Renci.SshNet.Common.SftpPathNotFoundException)
-                {
-                    alllist = null;
-                    //DIBase.InfoMessage = "Remote directory does not exists.";
-                }
-                catch (Renci.SshNet.Common.SshConnectionException)
-                {
-                    alllist = null;
-                    //DIBase.InfoMessage = "Unable to establish the socket connection.";
-                }
-                catch (Renci.SshNet.Common.SshAuthenticationException)
-                {
-                    alllist = null;
-                    //DIBase.InfoMessage = "Authentication with SFTP server failed";
-                }
-            }
-            catch (Exception ex)
+            ConnectionInfo con = new ConnectionInfo(host, 22, username, methods.ToArray());
+            using var client = new SftpClient(con);
+            client.Connect();
+            FTPfunction eFunction = (FTPfunction)inEnum;
+            switch (eFunction)
             {
-                alllist = null;
-                //DIBase.InfoMessage = "SFTP file transfer failed. ";
+                case FTPfunction.FILELIST:
+                    {
+                        var ftpFolderPaths = client.ListDirectory(FtpPath).ToList();
+                        if (ftpFolderPaths.Count == 2)
+                        {
+                            alllist = null;
+                        }
+                        else
+                        {
+                            GetAllFileList(bWildCard, ftpFolderPaths);
+                            alllist = allfiles.Split(',');
+                        }
+                    }
+                    break;
             }
+            client.Disconnect();
             return alllist;
         }
 
@@ -257,15 +217,15 @@ namespace Claims.Schduler.DaLegacyCommon
 
         private void AddSftpAuthenticationMethods(List<AuthenticationMethod> methods, string username)
         {
-            if (!string.IsNullOrEmpty(sftpkey))
+            if (!string.IsNullOrEmpty(Sftpkeys))
             {
-                PrivateKeyFile keyFile = new PrivateKeyFile(sftpkey);
+                PrivateKeyFile keyFile = new PrivateKeyFile(Sftpkeys);
                 var keyFiles = new[] { keyFile };
                 methods.Add(new PrivateKeyAuthenticationMethod(username, keyFiles));
             }
-            if (!string.IsNullOrEmpty(ftpPassword))
+            if (!string.IsNullOrEmpty(FtpPass))
             {
-                methods.Add(new PasswordAuthenticationMethod(username, ftpPassword));
+                methods.Add(new PasswordAuthenticationMethod(username, FtpPass));
             }
         }
 
@@ -276,7 +236,7 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <param name="filename"></param>
         /// <param name="path"></param>
         /// <returns></returns>
-        public bool ExecuteFtpFunction(Enum inEnum, string filename = "", string path = "")
+        public bool ExecuteFtpFunction(Enum inEnum, DIMaintenance maintenance ,string filename = "", string path = "")
         {
             //Buffer size is set to 2kb
             int bufferSize = (2 * 1024);
@@ -289,34 +249,35 @@ namespace Claims.Schduler.DaLegacyCommon
             StreamReader readStream = null;
             FileStream outputStream = null;
             FileInfo fileInf = null;
-            eFTPfunction eFunction = (eFTPfunction)inEnum;
+            FTPfunction eFunction = (FTPfunction)inEnum;
+            string uri;
             switch (eFunction)
             {
-                case eFTPfunction.DELETE:
-                    uri = String.Format("ftp://{0}/{1}/{2}", ftpServer, ftpFolderPath, filename);
+                case FTPfunction.DELETE:
+                    uri = String.Format("ftp://{0}/{1}/{2}", FtpSite, FtpPath, filename);
                     reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
-                    reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                    reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                     reqFTP.Method = WebRequestMethods.Ftp.DeleteFile;
                     reqFTP.KeepAlive = false;
                     break;
-                case eFTPfunction.PULL:
+                case FTPfunction.PULL:
                     localFileHandle = String.Format("{0}{1}", path, filename);
-                    uri = String.Format("ftp://{0}/{1}//{2}", ftpServer, ftpFolderPath, filename);
+                    uri = String.Format("ftp://{0}/{1}//{2}", FtpSite, FtpPath, filename);
                     reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
-                    reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                    reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                     reqFTP.Method = WebRequestMethods.Ftp.DownloadFile;
                     reqFTP.UseBinary = true;
                     break;
-                case eFTPfunction.PUSH:
+                case FTPfunction.PUSH:
                     {
                         if (!File.Exists(filename))
                         {
                             return false;
                         }
                         fileInf = new FileInfo(filename);
-                        uri = String.Format("ftp://{0}/{1}/{2}", ftpServer, ftpFolderPath, fileInf.Name);
+                        uri = String.Format("ftp://{0}/{1}/{2}", FtpSite, FtpPath, fileInf.Name);
                         reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));         //Create FtpWebRequest object from the Uri provided
-                        reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword); //Provide the WebPermission Credentials
+                        reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass); //Provide the WebPermission Credentials
                         reqFTP.Method = WebRequestMethods.Ftp.UploadFile;                   //Specify the command to be executed.
                         reqFTP.UseBinary = true;                                            //Specify the data transfer type.
                         reqFTP.ReadWriteTimeout = -1;
@@ -326,32 +287,32 @@ namespace Claims.Schduler.DaLegacyCommon
                         reqFTP.KeepAlive = true;
                         break;
                     }
-                case eFTPfunction.RENAME:
+                case FTPfunction.RENAME:
                     {
                         string currentFilename = filename;
                         string newFilename = path;
 
-                        uri = String.Format("ftp://{0}/{1}/{2}", ftpServer, ftpFolderPath, currentFilename);
+                        uri = String.Format("ftp://{0}/{1}/{2}", FtpSite, FtpPath, currentFilename);
 
                         IEnumerable<char> invalidChars = Enumerable.Concat(Path.GetInvalidFileNameChars(), Path.GetInvalidPathChars());
                         newFilename = ReplaceInvalids(newFilename, invalidChars);
 
                         reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
-                        reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                        reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                         reqFTP.Method = WebRequestMethods.Ftp.Rename;
                         reqFTP.UseBinary = true;
                         reqFTP.RenameTo = newFilename;
 
                         break;
                     }
-                case eFTPfunction.MAKEDIR:
+                case FTPfunction.MAKEDIR:
                     {
                         string dirName = path;
                         IEnumerable<char> invalidChars = Enumerable.Concat(Path.GetInvalidFileNameChars(), Path.GetInvalidPathChars());
                         dirName = ReplaceInvalids(dirName, invalidChars);
-                        uri = String.Format("ftp://{0}/{1}/{2}/", ftpServer, ftpFolderPath, dirName);
+                        uri = String.Format("ftp://{0}/{1}/{2}/", FtpSite, FtpPath, dirName);
                         reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
-                        reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                        reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                         reqFTP.Method = WebRequestMethods.Ftp.MakeDirectory;
                         reqFTP.UseBinary = true;
                     }
@@ -367,27 +328,25 @@ namespace Claims.Schduler.DaLegacyCommon
             {
                 switch (eFunction)
                 {
-                    case eFTPfunction.DELETE:
+                    case FTPfunction.DELETE:
                         {
                             using (response = (FtpWebResponse)reqFTP.GetResponse())
                             {
-                                long size = response.ContentLength;
                                 ftpStream = response.GetResponseStream();
                                 readStream = new StreamReader(ftpStream);
                                 result = readStream.ReadToEnd();
                             }
 
-                            string slogMessage = String.Format("{0} was deleted from the FTP server.", filename);
+                            maintenance.InfoMessage = $"{filename} was deleted from the FTP server.";
                             break;
                         }
-                    case eFTPfunction.PULL:
+                    case FTPfunction.PULL:
                         {
                             using (response = (FtpWebResponse)reqFTP?.GetResponse())
                             {
                                 outputStream = new FileStream(localFileHandle, FileMode.Create, FileAccess.Write);
                                 ftpStream = response.GetResponseStream();
 
-                                long cl = response.ContentLength;
                                 byte[] buffer = new byte[bufferSize];
                                 int bytesRead = ftpStream.Read(buffer, 0, bufferSize);
 
@@ -399,28 +358,29 @@ namespace Claims.Schduler.DaLegacyCommon
                             }
                             break;
                         }
-                    case eFTPfunction.PUSH:
+                    case FTPfunction.PUSH:
                         {
                             using (response = (FtpWebResponse)reqFTP.GetResponse())
                             {
                                 byte[] buff = new byte[bufferSize];
-                                outputStream = fileInf.OpenRead();                          //Opens a file stream to read the file to be uploaded
+                                outputStream = fileInf?.OpenRead();                          //Opens a file stream to read the file to be uploaded
 
                                 ftpStream = reqFTP.GetRequestStream();                      //Stream to which the file to be upload is written
-                                contentLen = outputStream.Read(buff, 0, bufferSize);        //Read from the file stream 2kb at a time
-
-                                while (contentLen != 0)                                     //Until Stream content ends
+                                if (outputStream != null)
                                 {
-                                    ftpStream.Write(buff, 0, contentLen);                   //Write Content from the file stream to the FTP Upload Stream
-                                    contentLen = outputStream.Read(buff, 0, bufferSize);
+                                    contentLen = outputStream.Read(buff, 0, bufferSize);        //Read from the file stream 2kb at a time
+                                    while (contentLen != 0)                                     //Until Stream content ends
+                                    {
+                                        ftpStream.Write(buff, 0, contentLen);                   //Write Content from the file stream to the FTP Upload Stream
+                                        contentLen = outputStream.Read(buff, 0, bufferSize);
+                                    }
                                 }
-
                                 reqFTP.GetResponse().Close();
                             }
                             break;
                         }
-                    case eFTPfunction.MAKEDIR:
-                    case eFTPfunction.RENAME:
+                    case FTPfunction.MAKEDIR:
+                    case FTPfunction.RENAME:
                         {
                             using (response = (FtpWebResponse)reqFTP.GetResponse())
                             {
@@ -432,12 +392,9 @@ namespace Claims.Schduler.DaLegacyCommon
                         break;
                 }
             }
-            catch (WebException webex)
+            catch (WebException)
             {
-
-                ErrorStatusMessage((FtpWebResponse)webex.Response, webex);
-
-                return false;
+                throw;
             }
             catch (UnauthorizedAccessException)
             {
@@ -458,60 +415,57 @@ namespace Claims.Schduler.DaLegacyCommon
             return true;
         }
 
-        public string[] ExecuteFtpFunction(Enum inEnum, string filename = "", string path = "", bool bWildCard = false)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        public string[] ExecuteFtpFunction(Enum inEnum, bool bWildCard, string filename = "", string path = "")
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int ch = 0;
             string ReturnStr = String.Empty;
             string line = String.Empty;
             string[] downloadFiles;
             StringBuilder result = new StringBuilder();
-
             FtpWebRequest reqFTP = null;
             FtpWebResponse webResponse = null;
             WebResponse response = null;
             Stream responseStream = null;
             StreamReader reader = null;
-
-            eFTPfunction eFunction = (eFTPfunction)inEnum;
-
+            FTPfunction eFunction = (FTPfunction)inEnum;
+            string uri;
             switch (eFunction)
             {
-                case eFTPfunction.DETAILEDLIST:
+                case FTPfunction.DETAILEDLIST:
                     {
-                        uri = String.Format("ftp://{0}/{1}/", ftpServer, ftpFolderPath);
+                        uri = String.Format("ftp://{0}/{1}/", FtpSite, FtpPath);
                         reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
-                        reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                        reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                         reqFTP.Method = WebRequestMethods.Ftp.ListDirectoryDetails;
                         break;
                     }
-                case eFTPfunction.FILELIST:
+                case FTPfunction.FILELIST:
                     {
                         if (bWildCard)
                         {
                             string WildCard = filename;
-
-                            uri = String.Format("ftp://{0}/{1}/{2}", ftpServer, ftpFolderPath, WildCard);
-
+                            uri = String.Format("ftp://{0}/{1}/{2}", FtpSite, FtpPath, WildCard);
                             reqFTP = WebRequest.Create(uri) as FtpWebRequest;
                         }
                         else
                         {
-                            uri = String.Format("ftp://{0}/{1}/", ftpServer, ftpFolderPath);
-
+                            uri = String.Format("ftp://{0}/{1}/", FtpSite, FtpPath);
                             reqFTP = (FtpWebRequest)FtpWebRequest.Create(new Uri(uri));
                         }
-
-                        reqFTP.Credentials = new NetworkCredential(ftpUserID, ftpPassword);
+                        reqFTP.Credentials = new NetworkCredential(FtpLogin, FtpPass);
                         reqFTP.Method = WebRequestMethods.Ftp.ListDirectory;                        //Specify we're listing a directory
                         reqFTP.UseBinary = true;
-
                         break;
                     }
             }
 
             if (reqFTP == null)
             {
+#pragma warning disable S1168 // Empty arrays and collections should be returned instead of null
                 return null;
+#pragma warning restore S1168 // Empty arrays and collections should be returned instead of null
             }
 
             try
@@ -523,7 +477,7 @@ namespace Claims.Schduler.DaLegacyCommon
                         responseStream = webResponse.GetResponseStream();
 
                         while ((ch = responseStream.ReadByte()) != -1)
-                            ReturnStr = ReturnStr + Convert.ToChar(ch);                             //Convert the response to a string
+                            ReturnStr = $"{ReturnStr}{Convert.ToChar(ch)}";                             //Convert the response to a string
                     }
                 }
                 else
@@ -543,41 +497,22 @@ namespace Claims.Schduler.DaLegacyCommon
                     }
                 }
             }
-            catch (WebException webex)
+            catch (Exception)
             {
-                ErrorStatusMessage((FtpWebResponse)webex.Response, webex);
-                //DIBase.bFtpConnTest = false;
-                downloadFiles = null;
-                return downloadFiles;
-            }
-            catch (Exception ex)
-            {
-                //DIBase.ErrorMessage = ex.Message + " at line " + DIBase.GetLineNumber(ex);//akumar523
-                //DIBase.bFtpConnTest = false;
                 downloadFiles = null;
                 return downloadFiles;
             }
             finally
             {
-                //clean up
-                if (reader != null)
-                    reader.Close();
-
-                if (response != null)
-                    response.Close();
-
-                if (webResponse != null)
-                    webResponse.Close();
-
-                if (responseStream != null)
-                    responseStream.Close();
+                reader?.Close();
+                response?.Close();
+                webResponse?.Close();
+                responseStream?.Close();
             }
-
             if (bWildCard)
             {
                 string[] sep = { "\r\n" };
                 downloadFiles = ReturnStr.Split(sep, StringSplitOptions.RemoveEmptyEntries);            //Split the string by new line
-
                 return downloadFiles;
             }
             else
@@ -585,110 +520,15 @@ namespace Claims.Schduler.DaLegacyCommon
                 if (result.Length == 0)
                 {
                     downloadFiles = null;
-
                     return downloadFiles;
                 }
                 else
                 {
                     result.Remove(result.ToString().LastIndexOf('\n'), 1);
-
                     return result.ToString().Split('\n');
                 }
             }
         }
-
-        /// <summary>
-        /// Error Handler
-        /// </summary>
-        /// <param name="statusCode"></param>
-        /// <returns></returns>
-        public void ErrorStatusMessage(FtpWebResponse retResponse, WebException webex)
-        {
-            string StatusDesc = String.Empty;
-            string sLogMessage = String.Empty;
-            FtpStatusCode statusCode = retResponse.StatusCode;
-            WebExceptionStatus webexStatus = webex.Status;
-            switch (statusCode)
-            {
-                case FtpStatusCode.AccountNeeded:
-                case FtpStatusCode.ActionAbortedLocalProcessingError:
-                case FtpStatusCode.ActionAbortedUnknownPageType:
-                case FtpStatusCode.ActionNotTakenFilenameNotAllowed:
-                case FtpStatusCode.ActionNotTakenFileUnavailable:
-                case FtpStatusCode.ActionNotTakenFileUnavailableOrBusy:
-                case FtpStatusCode.ActionNotTakenInsufficientSpace:
-                case FtpStatusCode.ArgumentSyntaxError:
-                case FtpStatusCode.BadCommandSequence:
-                case FtpStatusCode.CantOpenData:
-                case FtpStatusCode.ClosingControl:
-                case FtpStatusCode.ClosingData:
-                case FtpStatusCode.CommandExtraneous:
-                case FtpStatusCode.CommandNotImplemented:
-                case FtpStatusCode.CommandOK:
-                case FtpStatusCode.CommandSyntaxError:
-                case FtpStatusCode.ConnectionClosed:
-                case FtpStatusCode.DataAlreadyOpen:
-                case FtpStatusCode.DirectoryStatus:
-                case FtpStatusCode.EnteringPassive:
-                case FtpStatusCode.FileActionAborted:
-                case FtpStatusCode.FileActionOK:
-                case FtpStatusCode.FileCommandPending:
-                case FtpStatusCode.FileStatus:
-                case FtpStatusCode.LoggedInProceed:
-                case FtpStatusCode.NeedLoginAccount:
-                case FtpStatusCode.NotLoggedIn:
-                case FtpStatusCode.OpeningData:
-                case FtpStatusCode.PathnameCreated:
-                case FtpStatusCode.RestartMarker:
-                case FtpStatusCode.SendPasswordCommand:
-                case FtpStatusCode.SendUserCommand:
-                case FtpStatusCode.ServerWantsSecureSession:
-                case FtpStatusCode.ServiceNotAvailable:
-                case FtpStatusCode.ServiceTemporarilyNotAvailable:
-                case FtpStatusCode.SystemType:
-                    StatusDesc = retResponse.StatusDescription;
-                    sLogMessage = String.Format("{0}: {1}", retResponse.StatusCode, StatusDesc);
-                    break;
-                case FtpStatusCode.Undefined:
-                default:
-                    switch (webexStatus)
-                    {
-                        case WebExceptionStatus.CacheEntryNotFound:
-                        case WebExceptionStatus.ConnectFailure:
-                        case WebExceptionStatus.ConnectionClosed:
-                        case WebExceptionStatus.KeepAliveFailure:
-                        case WebExceptionStatus.MessageLengthLimitExceeded:
-                        case WebExceptionStatus.NameResolutionFailure:
-                        case WebExceptionStatus.Pending:
-                        case WebExceptionStatus.PipelineFailure:
-                        case WebExceptionStatus.ProtocolError:
-                        case WebExceptionStatus.ProxyNameResolutionFailure:
-                        case WebExceptionStatus.ReceiveFailure:
-                        case WebExceptionStatus.RequestCanceled:
-                        case WebExceptionStatus.RequestProhibitedByCachePolicy:
-                        case WebExceptionStatus.RequestProhibitedByProxy:
-                        case WebExceptionStatus.SecureChannelFailure:
-                        case WebExceptionStatus.SendFailure:
-                        case WebExceptionStatus.ServerProtocolViolation:
-                        case WebExceptionStatus.Success:
-                        case WebExceptionStatus.Timeout:
-                        case WebExceptionStatus.TrustFailure:
-                        case WebExceptionStatus.UnknownError:
-                            StatusDesc = retResponse.StatusDescription;
-                            if (String.IsNullOrEmpty(StatusDesc))
-                                StatusDesc = webex.Message;
-
-                            sLogMessage = String.Format("{0}: {1}", webexStatus, StatusDesc);
-                            break;
-                        default:
-                            break;
-                    }
-                    break;
-            }
-
-            sLogMessage = sLogMessage.ToString().TrimEnd(Environment.NewLine.ToCharArray());
-        }
-
 
         /// <summary>
         /// 

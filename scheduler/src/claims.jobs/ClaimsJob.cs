@@ -248,10 +248,7 @@ namespace Claims.Scheduler
                             isDataAnalyticJob = true;
                         }
 
-                        if (!args.ContainsKey("jobid"))
-                        {
-                            args.Add("jobid", jobID.ToString());
-                        }
+                        AddJobId(jobID, args);
 
                         object[] parms = { args, configuration, connectionStrings, jobLogger };
                         object classObject = Activator.CreateInstance(type, parms);
@@ -275,6 +272,14 @@ namespace Claims.Scheduler
             }, TaskCreationOptions.LongRunning));
 
             taskInQueue.Remove($"{sJobName}_{clientId}");
+        }
+
+        private void AddJobId(int jobID, Dictionary<string, string> args)
+        {
+            if (!args.ContainsKey("jobid"))
+            {
+                args.Add("jobid", jobID.ToString());
+            }
         }
 
         private string GetTaskName(XmlDocument xmlJob)
@@ -1010,27 +1015,9 @@ namespace Claims.Scheduler
             {
                 string sEntryNotes;
                 string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
-                if (p_iJobStateId.Equals(3))
-                {
-                    sEntryNotes = "Task Completed Successfully.";
-                }
-                else
-                {
-                    sEntryNotes = bArchiveJob ?
-                        "Error occured while executing the task. (Click on the attached record to view details) " : "Some hardware failure occured while executing the task. Task has been rescheduled.";
-                }
-
-                DbConnection objConn = DbFactory.GetDbConnection(sConnectionString);
-                objConn.Open();
-                DbReader objReader = objConn.ExecuteReader("SELECT JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB=1 AND JOB_ID = " + p_iJobId);
-                if (objReader.Read())
-                {
-                    sJobUserLoginName = Convert.ToString(objReader.GetValue("TM_USER"));
-                    sJobDataSourceName = Convert.ToString(objReader.GetString("TM_DSN"));
-                    sJobName = Convert.ToString(objReader.GetString("JOB_NAME"));
-                }
+                sEntryNotes = GetEntryNotes(bArchiveJob, p_iJobStateId);
+                GetTaskDiaryDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
                 jobLogger.LogInformation("Diary tm user and dsn find.");
-                objConn.Close();
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
@@ -1065,7 +1052,6 @@ namespace Claims.Scheduler
                         jobLogger.LogInformation("Diary send to user successfully.");
                         if (sUsrMgrLoginName != "")
                         {
-                            //Send Diary to the Manager
                             objWPADiary.EntryId = 0;
                             objWPADiary.AssignedUser = sUsrMgrLoginName;
                             jobLogger.LogInformation("Diary manager before save.");
@@ -1087,6 +1073,35 @@ namespace Claims.Scheduler
             {
                 jobLogger.LogError(ex.Message);
             }
+        }
+
+        private static void GetTaskDiaryDetails(int p_iJobId, ref string sJobName, ref string sJobUserLoginName, ref string sJobDataSourceName, string sConnectionString)
+        {
+            using DbConnection objConn = DbFactory.GetDbConnection(sConnectionString);
+            objConn.Open();
+            DbReader objReader = objConn.ExecuteReader("SELECT JOB_NAME,TM_USER,TM_DSN FROM TM_JOBS WHERE IS_UX_JOB=1 AND JOB_ID = " + p_iJobId);
+            if (objReader.Read())
+            {
+                sJobUserLoginName = Convert.ToString(objReader.GetValue("TM_USER"));
+                sJobDataSourceName = Convert.ToString(objReader.GetString("TM_DSN"));
+                sJobName = Convert.ToString(objReader.GetString("JOB_NAME"));
+            }
+        }
+
+        private string GetEntryNotes(bool bArchiveJob, int p_iJobStateId)
+        {
+            string sEntryNotes;
+            if (p_iJobStateId.Equals(3))
+            {
+                sEntryNotes = "Task Completed Successfully.";
+            }
+            else
+            {
+                sEntryNotes = bArchiveJob ?
+                    "Error occured while executing the task. (Click on the attached record to view details) " : "Some hardware failure occured while executing the task. Task has been rescheduled.";
+            }
+
+            return sEntryNotes;
         }
     }
 }

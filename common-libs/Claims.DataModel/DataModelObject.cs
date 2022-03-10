@@ -2559,7 +2559,6 @@ namespace Claims.DataModel
             StringBuilder sbText = null;
             DbReader oReader = null;
             string sTable = string.Empty;
-            int iPrimaryPolicyId = 0;
             int baseCurrencyCode = this.Context.InternalSettings.SysSettings.BaseCurrencyType;
             try
             {
@@ -3205,8 +3204,7 @@ namespace Claims.DataModel
 
         private void AppendSalvage(out string recordId, out string sSql, out StringBuilder sbClaimIds, StringBuilder sbText, out DbReader oReader)
         {
-            string sParentname = string.Empty;
-            sParentname = ((Salvage)(this)).ParentName;
+            string sParentname = ((Salvage)this).ParentName;
             sSql = sParentname == "UnitXClaim"
                 ? "SELECT CLAIM.CLAIM_ID, VEHICLE.VEHICLE_MODEL, VEHICLE.VEHICLE_MAKE FROM CLAIM, UNIT_X_CLAIM, VEHICLE WHERE CLAIM.CLAIM_ID = UNIT_X_CLAIM.CLAIM_ID AND VEHICLE.UNIT_ID = UNIT_X_CLAIM.UNIT_ID AND UNIT_X_CLAIM.UNIT_ROW_ID =" + ((Salvage)(this)).ParentId
                 : "SELECT CLAIM.CLAIM_ID, CLAIM_X_PROPERTYLOSS.PROPERTYTYPE FROM CLAIM, CLAIM_X_PROPERTYLOSS WHERE CLAIM.CLAIM_ID = CLAIM_X_PROPERTYLOSS.CLAIM_ID and CLAIM_X_PROPERTYLOSS.ROW_ID= " + ((Salvage)(this)).ParentId;
@@ -3332,12 +3330,10 @@ namespace Claims.DataModel
             {
                 sbText.Append(", " + CommonFunctions.FilterBusinessMessage(Globalization.GetString("ClmActivityLog.Policy", this.Context.ClientId), this.Context.Configuration) + ": ");
                 string sSql = "select POLICY_NAME,POLICY_NUMBER from COVERAGE_X_LOSS inner join POLICY_X_CVG_TYPE on COVERAGE_X_LOSS.POLCVG_ROW_ID=POLICY_X_CVG_TYPE.POLCVG_ROW_ID inner join POLICY_X_UNIT on POLICY_X_UNIT.POLICY_UNIT_ROW_ID = POLICY_X_CVG_TYPE.POLICY_UNIT_ROW_ID inner join POLICY on POLICY.POLICY_ID=POLICY_X_UNIT.POLICY_ID where COVERAGE_X_LOSS.CVG_LOSS_ROW_ID=" + ((ReserveCurrent)(this)).CoverageLossId;
-                using (DbReader oReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSql))
+                using DbReader oReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSql);
+                while (oReader.Read())
                 {
-                    while (oReader.Read())
-                    {
-                        sbText.Append(oReader.GetString("POLICY_NAME"));
-                    }
+                    sbText.Append(oReader.GetString("POLICY_NAME"));
                 }
             }
         }
@@ -4336,7 +4332,7 @@ namespace Claims.DataModel
 
             if (ret == null)
                 return false;
-            if (!(ret is bool))
+            if (!(ret is bool returnValue))
             {
                 if (Conversion.IsNumeric(ret))
                     return (ret.ToString() != "0");
@@ -4345,7 +4341,7 @@ namespace Claims.DataModel
             }
             else
             {
-                return (bool)ret;
+                return returnValue;
             }
         }
 
@@ -4357,7 +4353,7 @@ namespace Claims.DataModel
         internal double GetFieldDouble(string fieldName)
         {
             object ret = this.m_Fields[fieldName];
-            return !(ret is double) ? 0 : (double)ret;
+            return !(ret is double returnValue) ? 0 : returnValue;
         }
 
         #endregion

@@ -14,11 +14,6 @@ namespace Claims.Scheduler
     public static class Program
     {
         /// <summary>
-        /// 
-        /// </summary>
-        public static IConfiguration Configuration;
-
-        /// <summary>
         /// Defines the entry point of the application.
         /// </summary>
         /// <param name="args">The arguments.</param>

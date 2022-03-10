@@ -13,17 +13,8 @@
 
         public override void ExecuteJob(IConfiguration configuration)
         {
-            try
-            {
-                // Create the Soap Request
-                string sSoapRequest = CreateSoapRequest();
-                JobResponse = DIServiceWrapper.CallService(sSoapRequest, Jobname, JobTypes.Ten99, configuration);
-            }
-            catch (Exception)
-            {
-                //DIBase.ErrorMessage = "Failed to execute Job. (" + e.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(e);
-                //DIBase.ExitCode = JobStatus.JOB_FAILED;
-            }
+            string sSoapRequest = CreateSoapRequest();
+            JobResponse = DIServiceWrapper.CallService(sSoapRequest, Jobname, JobTypes.Ten99, configuration);
         }
 
         /// <summary>

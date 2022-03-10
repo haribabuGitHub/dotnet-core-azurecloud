@@ -2636,7 +2636,6 @@ namespace Claims.Common
                 // If there is no manager assigned   
                 if (iThisManagerID > 0)
                 {
-                    iApproverID = iThisManagerID;
                     iThisManagerID = GetManagerID(iThisManagerID, iDataSourceId, p_iClientId);
 
                     // If there is no manager assigned

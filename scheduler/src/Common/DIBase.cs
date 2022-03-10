@@ -3,6 +3,7 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Claims.Common;
 using Claims.Db;
+using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
@@ -22,8 +23,6 @@ namespace Claims.Schduler.DaLegacyCommon
     /// </summary>
     public abstract class DIBase
     {
-        private string sAPImportPathFile = string.Empty;
-        private string sEmployeeInputFilePathName = string.Empty;
         protected string m_ValMsg = string.Empty;
         private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
@@ -35,16 +34,10 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string VALIDATION_OUTPUT_FILE_NAME = "ErrorLog.txt";
         protected string m_ConnectionString = string.Empty;
         protected string m_OptionsetId = string.Empty;
-        protected string m_NewJobId = string.Empty;		//ipuri User Verification
-        private string filePath1 = string.Empty;
+        protected string m_NewJobId = string.Empty;     //ipuri User Verification
         protected string m_OptionSet = string.Empty;
         protected string m_FromDate = string.Empty;
-        private int ind_ISO = 0;
         protected string m_FilePathUNC = string.Empty;
-        private string jobname = string.Empty;
-        private string fileLocation = string.Empty;
-        private string stagingDBSourceName = "StagingDataSource";
-        private string stagingDBCon = string.Empty;
         protected bool m_StagingDBIsGood = false;
         protected string sGUser = string.Empty;
         protected string sGDSN = string.Empty;
@@ -54,43 +47,25 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_TaskManDBCon = string.Empty;
         protected bool m_TaskManDBIsGood = false;
         protected bool m_UseTaskMan = false;
-        public int doc_path_type = 0;
         protected string m_RMXSecurityDBSourceName = "RMXSecurity";//sdesai31 for s3
         protected string m_RMXSecurityDBCon = string.Empty;
         protected bool m_RMXSecurityDBIsGood = false;
-        protected bool m_KeepJobFiles = false;
         protected string[] m_ClearedTables;
         protected string[] m_ClearedTablesAccess; // makur24 30/06/2015 Clean Access staging MITS 38234 
-        public string sRegion = string.Empty;
         protected string m_ErrMsg = string.Empty;
         protected string m_ProcessMsg = string.Empty;  //nkhetan -PUS - 21 Nov 2017
         protected bool m_CriticalError;
         protected string m_InfoMsg = string.Empty;
         protected bool m_Logging;
         protected string m_WarnMsg = string.Empty;
-        protected bool m_DocumentManagementEnabled = false;
         protected string m_RMXDataSourceName = string.Empty;
         protected string m_rmADocumentPoolPath = string.Empty;
         protected bool m_UseUnsecureSSL = false;
         protected JobStatus m_ExitCode = JobStatus.NO_STATUS_SET;
-        public string sdbtype = string.Empty;  //avats2 JIRA 41296
-        public string s_2gb = string.Empty;
-        public string sImportArea = string.Empty;
-        public bool bSuppflag = false;
-        public string aTrack = string.Empty;
-        public string sDSN = string.Empty;
-        public string sUser = string.Empty;
-        public string sVersion = "Version:CMD.2021.09";
-        public string Ui_Release = string.Empty;
-        public int i_StatusID = 0;
-        public string singleClaimNumber = string.Empty;
-        public bool hexitNA = true;
         protected string ediormedi = string.Empty;
-        public int batch_id = 0;
         private int iDSNID = 0;
         protected string a_FilePath = string.Empty;
         protected string S3BucketOnCloud = string.Empty;
-        public int iRun = 0;
         protected string xmlFilename = string.Empty;
         protected string xmlTinfilename = string.Empty;
         protected string claimfile = string.Empty;
@@ -101,11 +76,7 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string enhfile = string.Empty;
         protected int count = 0;
         protected string type = string.Empty;
-        public string Isexportimport = string.Empty;
-        public string ExportType = string.Empty;
         protected string sTableList = "";
-        public string AttachSeprtr = string.Empty;
-        public string typeoffile = string.Empty;
         protected bool boolRMExress = false;
         protected bool m_SendDiaryToAdjusters = false;
         protected bool m_SendDiaryToOtherUsers = false;
@@ -116,33 +87,19 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_InitialDiaryEntryID = string.Empty;
         protected string m_InitialDiaryActivityID = string.Empty;
         protected string m_AllDiaryEntryIDs = string.Empty;
-        public bool bFtpConnTest = true;
-        public int iScheduleType = 1;
-        public string sImportFileNameConcatCSV = string.Empty;
-        public string sImportFileNameConcatCSVToArchive = string.Empty;
-        public bool ftpconfigexist;
-        public int intEDIExtractStatesSeparateFiles = 0;
-        public bool bFileExistsAtFTP = false;
-        public bool bFileExistsAtFilePath = false;
-        public string sTprod = string.Empty;
-        public int iRunCount = 0;
-        public int iRecCountEDI = 0;
-        public int iPayeeEIDInFile = 0;
-        public string sUseDoubleQuotes1099 = string.Empty;
 
-        protected struct structFTPConfig
+        protected struct StructFtpConfig
         {
-            public string ftpserver;
-            public string ftppath;
-            public string ftplogin;
-            public string ftppass;
-            public string sftp;
-            public string sftpkey;
-            public bool bImportArchive;
-            public string importRenameTo;
-            public List<string> PushFileList;
-        };
-
+            public string Ftpserver { get; set; }
+            public string Ftppath { get; set; }
+            public string Ftplogin { get; set; }
+            public string Ftppass { get; set; }
+            public string Sftp { get; set; }
+            public string Sftpkey { get; set; }
+            public bool BImportArchive { get; set; }
+            public string ImportRenameTo { get; set; }
+            public List<string> PushFileList { get; set; }
+        }
         protected DIBase(IConfiguration configuration, ConnectionStrings connectionStrings, ILogger jobLogger)
         {
             this.jobLogger = jobLogger;
@@ -155,7 +112,7 @@ namespace Claims.Schduler.DaLegacyCommon
 
         }
 
-        protected structFTPConfig ftpconfig;
+        protected StructFtpConfig ftpconfig;
 
         public static int GetLineNumber(Exception e)
         {
@@ -196,19 +153,19 @@ namespace Claims.Schduler.DaLegacyCommon
                 m_UseTaskMan = true;
                 m_TaskManDBIsGood = true;
                 InfoMessage = "Task Manager connection string found.";
-                object[] oArr = new object[] { iDSNID, TaskId, sDSN, sUser };
+                object[] oArr = new object[] { iDSNID, TaskId, SDSN, SUser };
                 QueryFetchmuldata(string.Format("SELECT TM_DSNID,TASK_TYPE_ID, TM_DSN, TM_USER,OPTIONSET_ID from TM_JOBS where JOB_ID = {0}", JobId), ref oArr, TaskDatabase);
                 iDSNID = Convert.ToInt32(oArr[0]);
                 TaskId = Convert.ToInt32(oArr[1]);
-                sDSN = oArr[2].ToString();
-                sUser = oArr[3].ToString();
-                sGDSN = sDSN;
-                sGUser = sUser;
+                SDSN = oArr[2].ToString();
+                SUser = oArr[3].ToString();
+                sGDSN = SDSN;
+                sGUser = SUser;
 
                 using DbConnection objConn = DbFactory.GetDbConnection(TaskDatabase);
                 objConn.Open();
                 string sSQL = string.Empty;
-                iScheduleType = Optionset != string.Empty
+                IScheduleType = Optionset != string.Empty
                     ? Convert.ToInt32(objConn.ExecuteScalar(string.Format("SELECT SCHEDULE_TYPE_ID from TM_SCHEDULE where OPTIONSET_ID = {0}", Optionset)))
                     : 1;
 
@@ -230,13 +187,14 @@ namespace Claims.Schduler.DaLegacyCommon
                         InfoMessage = "Staging database connection string found under key \"" + StagingDBSourceName + "\".";
                     }
 
-                    object[] oArr2 = new object[] { Jobname, m_DocumentManagementEnabled, DocumentPoolPath, m_KeepJobFiles };
+                    object[] oArr2 = new object[] { Jobname, DocumentManagementEnabled, DocumentPoolPath, KeepJobFiles };
                     QueryFetchmuldata(string.Format("SELECT JOB_NAME,DocumentManagementEnabled,rmADocumentPoolPath,KeepJobFilesOnSuccess from DA_JOB_NAMES where DSNID = {0} AND TASK_TYPE_ID = {1}", iDSNID, TaskId), ref oArr2, TaskDatabase);
                     Jobname = oArr2[0].ToString();
-                    bool.TryParse(oArr2[1].ToString(), out m_DocumentManagementEnabled);
+                    bool.TryParse(oArr2[1].ToString(), out bool documentManagementEnabled);
+                    DocumentManagementEnabled = documentManagementEnabled;
                     DocumentPoolPath = oArr2[2].ToString();
-
-                    bool.TryParse(oArr2[3].ToString(), out m_KeepJobFiles);
+                    bool.TryParse(oArr2[3].ToString(), out bool keepJobFiles);
+                    KeepJobFiles = keepJobFiles;
                     InfoMessage = "Retrieving file storage path...";
                     InfoMessage = "Using Riskmaster X temp folder.";
                     FilePath = rMConfigurator.TempPath;
@@ -264,16 +222,17 @@ namespace Claims.Schduler.DaLegacyCommon
                     {
                         ErrorMessage = "FilePath not found in DataIntegrator.config file.";
                     }
-                    bool.TryParse(configuration.GetValue<string>("KeepJobFilesOnSuccess"), out m_KeepJobFiles); // Kapil- Modifying the addition of keepjobfilesonsuccess as it is appeneding the module name and keepjobfilesonsuccess functionality is not working fine.
-                    InfoMessage = "Temporary files will " + (m_KeepJobFiles ? "" : "not ") + "be retained on job success.";
+                    bool.TryParse(configuration.GetValue<string>("KeepJobFilesOnSuccess"), out bool keepJobFiles);
+                    KeepJobFiles = keepJobFiles;
+                    InfoMessage = "Temporary files will " + (KeepJobFiles ? "" : "not ") + "be retained on job success.";
                 }
 
                 sTableList = configuration.GetValue<string>("ClearedTables");
                 ImportStagingTables(delimiters);
                 bool.TryParse(configuration.GetValue<string>("UseUnsecureSSL"), out m_UseUnsecureSSL);
-                Fileinfo(sDSN, sUser);
-                sRegion = configuration.GetValue<string>("Region");
-                doc_path_type = this.DocPathType();
+                Fileinfo(SDSN, SUser);
+                SRegion = configuration.GetValue<string>("Region");
+                Doc_path_type = this.DocPathType();
                 FileLocation = !string.IsNullOrEmpty(S3BucketOnCloud) && S3BucketOnCloud != "%s3bucketname%" ? "1" : "0";
                 CheckAWS();
             }
@@ -490,36 +449,61 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <summary>
         /// Status of RMX Document management operations.
         /// </summary>
-        public bool DocumentManagementEnabled
-        {
-            get { return m_DocumentManagementEnabled; }
-            set { m_DocumentManagementEnabled = value; }
-        }
+        public bool DocumentManagementEnabled { get; set; }
 
         /// <summary>
         /// Path of working directory for unprocessed documents.
         /// </summary>
         public string DocumentPoolPath { get; set; }
 
-        public bool KeepJobFiles
-        {
-            get { return m_KeepJobFiles; }
-            set { m_KeepJobFiles = value; }
-        }
+        public bool KeepJobFiles { get; set; }
 
         /// <summary>
         /// Client Id for the Application. 0 for base deployment
         /// </summary>
         public int ClientId { get; set; }
 
-        public string SAPImportPathFile { get => sAPImportPathFile; set => sAPImportPathFile = value; }
-        public string SEmployeeInputFilePathName { get => sEmployeeInputFilePathName; set => sEmployeeInputFilePathName = value; }
-        public string FilePath1 { get => filePath1; set => filePath1 = value; }
-        public int Ind_ISO { get => ind_ISO; set => ind_ISO = value; }
-        public string Jobname { get => jobname; set => jobname = value; }
-        public string FileLocation { get => fileLocation; set => fileLocation = value; }
-        protected string StagingDBSourceName { get => stagingDBSourceName; set => stagingDBSourceName = value; }
-        protected string StagingDBCon { get => stagingDBCon; set => stagingDBCon = value; }
+        public string SAPImportPathFile { get; set; } = string.Empty;
+        public string SEmployeeInputFilePathName { get; set; } = string.Empty;
+        public string FilePath1 { get; set; } = string.Empty;
+        public int Ind_ISO { get; set; } = 0;
+        public string Jobname { get; set; } = string.Empty;
+        public string FileLocation { get; set; } = string.Empty;
+        protected string StagingDBSourceName { get; set; } = "StagingDataSource";
+        protected string StagingDBCon { get; set; } = string.Empty;
+        public int Doc_path_type { get; set; } = 0;
+        public string SRegion { get; set; } = string.Empty;
+        public string Sdbtype { get; set; } = string.Empty;
+        public string STwoGb { get; set; } = string.Empty;
+        public string SImportArea { get; set; } = string.Empty;
+        public bool BSuppflag { get; set; } = false;
+        public string ATrack { get; set; } = string.Empty;
+        public string SDSN { get; set; } = string.Empty;
+        public string SUser { get; set; } = string.Empty;
+        public string SVersion { get; set; } = "Version:CMD.2021.09";
+        public string SingleClaimNumber { get; set; } = string.Empty;
+        public string Ui_Release { get; set; } = string.Empty;
+        public int I_StatusID { get; set; } = 0;
+        public bool HexitNA { get; set; } = true;
+        public int Batch_id { get; set; } = 0;
+        public int IRun { get; set; } = 0;
+        public string Isexportimport { get; set; } = string.Empty;
+        public string ExportType { get; set; } = string.Empty;
+        public string AttachSeprtr { get; set; } = string.Empty;
+        public string Typeoffile { get; set; } = string.Empty;
+        public bool BFtpConnTest { get; set; } = true;
+        public int IScheduleType { get; set; } = 1;
+        public string SImportFileNameConcatCSV { get; set; } = string.Empty;
+        public string SImportFileNameConcatCSVToArchive { get; set; } = string.Empty;
+        public bool Ftpconfigexist { get; set; }
+        public int IntEDIExtractStatesSeparateFiles { get; set; } = 0;
+        public bool BFileExistsAtFTP { get; set; } = false;
+        public bool BFileExistsAtFilePath { get; set; } = false;
+        public string STprod { get; set; } = string.Empty;
+        public int IRecCountEDI { get; set; } = 0;
+        public int IRunCount { get; set; } = 0;
+        public int IPayeeEIDInFile { get; set; } = 0;
+        public string SUseDoubleQuotes1099 { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets the complete working directory for the job's execution.
@@ -594,56 +578,56 @@ namespace Claims.Schduler.DaLegacyCommon
                 if (ModuleName == "RM1099")
                 {
                     Isexportimport = "Export";
-                    iPayeeEIDInFile = Convert.ToInt32(XmlDoc.SelectSingleNode("//Include_EID_In_Payee_File").InnerText.ToString());
-                    sUseDoubleQuotes1099 = XmlDoc.SelectSingleNode("//Use_Double_Quotes").InnerText.ToString();
+                    IPayeeEIDInFile = Convert.ToInt32(XmlDoc.SelectSingleNode("//Include_EID_In_Payee_File").InnerText.ToString());
+                    SUseDoubleQuotes1099 = XmlDoc.SelectSingleNode("//Use_Double_Quotes").InnerText.ToString();
                 }
 
                 if (xmlFilename != string.Empty)
                 {
-                    sImportFileNameConcatCSV = xmlFilename;
+                    SImportFileNameConcatCSV = xmlFilename;
                 }
 
                 if (xmlTinfilename != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + xmlTinfilename;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + xmlTinfilename;
                 }
 
                 if (claimfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + claimfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + claimfile;
                 }
 
                 if (stdplfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + stdplfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + stdplfile;
                 }
 
                 if (stdclfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + stdclfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + stdclfile;
                 }
                 if (adjfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + adjfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + adjfile;
                 }
                 if (payfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + payfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + payfile;
                 }
                 if (SEmployeeInputFilePathName != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + SEmployeeInputFilePathName;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + SEmployeeInputFilePathName;
                 }
                 if (SAPImportPathFile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + SAPImportPathFile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + SAPImportPathFile;
                 }
                 if (enhfile != string.Empty)
                 {
-                    sImportFileNameConcatCSV = sImportFileNameConcatCSV + ',' + enhfile;
+                    SImportFileNameConcatCSV = SImportFileNameConcatCSV + ',' + enhfile;
                 }                                                                           //mpandey24 Automation end.
 
-                sImportFileNameConcatCSVToArchive = sImportFileNameConcatCSV;   //mpandey24 sImportFileNameConcatCSVToArchive will be used to archive import file at end of JOB execution 
+                SImportFileNameConcatCSVToArchive = SImportFileNameConcatCSV;   //mpandey24 sImportFileNameConcatCSVToArchive will be used to archive import file at end of JOB execution 
             }
             catch (Exception e)
             {
@@ -665,17 +649,17 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             try
             {
-                if (doc_path_type == 2 || (!string.IsNullOrEmpty(S3BucketOnCloud) && S3BucketOnCloud != "%s3bucketname%"))
+                if (Doc_path_type == 2 || (!string.IsNullOrEmpty(S3BucketOnCloud) && S3BucketOnCloud != "%s3bucketname%"))
                 {
                     string accessKey = configuration.GetValue<string>("AWSAccessKey");
                     string secretKey = configuration.GetValue<string>("AWSSecretKey");
-                    using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(sRegion));
+                    using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(SRegion));
                     S3Bucket objS3bk = new S3Bucket();
-                    objS3bk.BucketName = this.doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
+                    objS3bk.BucketName = this.Doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
                     ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
                     if (!responsebucket.Buckets.Any(x => x.BucketName.Equals(this.S3BucketOnCloud)))
                     {
-                        // ErrorMessage = "Bucket name not found";
+                        throw new RMAppException("Bucket name not found");
                     }
                 }
             }
@@ -742,20 +726,20 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <param name="state"></param>
         public void GetFTPConfig(string state = "0")
         {
-            ftpconfigexist = true;
+            Ftpconfigexist = true;
             bool bSftpTableExists = false;
             int iStateRowID = GetStateRowID(state);
-            ftpconfig.ftpserver = string.Empty;
-            ftpconfig.ftppath = string.Empty;
-            ftpconfig.ftplogin = string.Empty;
-            ftpconfig.ftppass = string.Empty;
-            ftpconfig.sftp = string.Empty; //asharma590
-            ftpconfig.sftpkey = string.Empty; //asharma590
+            ftpconfig.Ftpserver = string.Empty;
+            ftpconfig.Ftppath = string.Empty;
+            ftpconfig.Ftplogin = string.Empty;
+            ftpconfig.Ftppass = string.Empty;
+            ftpconfig.Sftp = string.Empty; //asharma590
+            ftpconfig.Sftpkey = string.Empty; //asharma590
             string sTestProdInd = string.Empty;
 
-            object[] oArr = new object[] { ftpconfig.ftpserver, ftpconfig.ftppath, ftpconfig.ftplogin, ftpconfig.ftppass, ftpconfig.sftp, ftpconfig.sftpkey };  //asharma590
+            object[] oArr = new object[] { ftpconfig.Ftpserver, ftpconfig.Ftppath, ftpconfig.Ftplogin, ftpconfig.Ftppass, ftpconfig.Sftp, ftpconfig.Sftpkey };  //asharma590
 
-            switch (sTprod)
+            switch (STprod)
             {
                 case "1":
                     sTestProdInd = "Test";
@@ -786,14 +770,14 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             GetFtpConfiguration(oArr);
 
-            if (ftpconfigexist)
+            if (Ftpconfigexist)
             {
                 ValidateServer();
                 ValidatePath();
                 ValidateLogin();
                 ValidatePassword();
 
-                if (string.IsNullOrEmpty(ftpconfig.sftpkey) && string.IsNullOrEmpty(ftpconfig.ftppass) && ftpconfig.sftp == "True")
+                if (string.IsNullOrEmpty(ftpconfig.Sftpkey) && string.IsNullOrEmpty(ftpconfig.Ftppass) && ftpconfig.Sftp == "True")
                 {
                     InfoMessage = "SSH Key not provided";
                 }
@@ -802,13 +786,13 @@ namespace Claims.Schduler.DaLegacyCommon
 
         private void ValidatePassword()
         {
-            if (string.IsNullOrEmpty(ftpconfig.ftppass))
+            if (string.IsNullOrEmpty(ftpconfig.Ftppass))
             {
-                if (ftpconfig.sftp == "False")
+                if (ftpconfig.Sftp == "False")
                 {
                     InfoMessage = "FTP password not provided";
                 }
-                else if (string.IsNullOrEmpty(ftpconfig.sftpkey) && ftpconfig.sftp == "True")
+                else if (string.IsNullOrEmpty(ftpconfig.Sftpkey) && ftpconfig.Sftp == "True")
                 {
                     InfoMessage = "SFTP password not provided";
                 }
@@ -817,25 +801,25 @@ namespace Claims.Schduler.DaLegacyCommon
 
         private void ValidateLogin()
         {
-            if (string.IsNullOrEmpty(ftpconfig.ftplogin))
+            if (string.IsNullOrEmpty(ftpconfig.Ftplogin))
             {
-                InfoMessage = ftpconfig.sftp == "True" ? "SFTP login info not provided" : "FTP login info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP login info not provided" : "FTP login info not provided";
             }
         }
 
         private void ValidatePath()
         {
-            if (string.IsNullOrEmpty(ftpconfig.ftppath))
+            if (string.IsNullOrEmpty(ftpconfig.Ftppath))
             {
-                InfoMessage = ftpconfig.sftp == "True" ? "SFTP path info not provided" : "FTP path info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP path info not provided" : "FTP path info not provided";
             }
         }
 
         private void ValidateServer()
         {
-            if (string.IsNullOrEmpty(ftpconfig.ftpserver))
+            if (string.IsNullOrEmpty(ftpconfig.Ftpserver))
             {
-                InfoMessage = ftpconfig.sftp == "True" ? "SFTP Server info not provided" : "FTP Server info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP Server info not provided" : "FTP Server info not provided";
             }
         }
 
@@ -843,18 +827,18 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (oArr != null && oArr.Any(x => x.ToString() != string.Empty))
             {
-                ftpconfig.ftpserver = oArr[0].ToString();
-                ftpconfig.ftppath = oArr[1].ToString();
-                ftpconfig.ftplogin = oArr[2].ToString();
-                ftpconfig.ftppass = oArr[3].ToString();
-                ftpconfig.sftp = oArr[4].ToString();
-                ftpconfig.sftpkey = oArr[5].ToString();
-                ftpconfig.bImportArchive = true;
+                ftpconfig.Ftpserver = oArr[0].ToString();
+                ftpconfig.Ftppath = oArr[1].ToString();
+                ftpconfig.Ftplogin = oArr[2].ToString();
+                ftpconfig.Ftppass = oArr[3].ToString();
+                ftpconfig.Sftp = oArr[4].ToString();
+                ftpconfig.Sftpkey = oArr[5].ToString();
+                ftpconfig.BImportArchive = true;
             }
             else if (oArr.All(x => x.ToString() == string.Empty))
             {
-                ftpconfigexist = false;
-                bFtpConnTest = false;
+                Ftpconfigexist = false;
+                BFtpConnTest = false;
             }
         }
 

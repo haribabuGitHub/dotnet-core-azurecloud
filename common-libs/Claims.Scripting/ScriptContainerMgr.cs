@@ -56,7 +56,7 @@ namespace Claims.Scripting
         }
 
         //Return null if there is no compiled Assembly to work with.
-        internal object GetCurrentScriptContainer(IRMXScriptEngineHost host, ScriptEngine.CompileKey key)
+        internal object GetCurrentScriptContainer(IRmxScriptEngineHost host, ScriptEngine.CompileKey key)
         {
 
             AssemblyCacheItem objItem;
@@ -79,7 +79,7 @@ namespace Claims.Scripting
             //Initialize the Container class instance with a reference back to us - used for global value lookups.
             Object objContainer = System.Activator.CreateInstance(objItem.ContainerType);
             MethodInfo InitMethod = objItem.ContainerType.GetMethod("SetScriptEngineHost");
-            InitMethod.Invoke(objContainer, new object[] { host as IRMXScriptEngineHost });
+            InitMethod.Invoke(objContainer, new object[] { host as IRmxScriptEngineHost });
 
             //Return Fully Primed Script Container
             return objContainer;

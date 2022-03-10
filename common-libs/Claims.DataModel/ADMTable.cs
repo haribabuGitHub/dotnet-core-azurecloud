@@ -649,8 +649,6 @@ namespace Claims.DataModel
                     objReader.Close();
             }
         }
-        //		public bool UsesAssociation{get{return m_UsesAssociation;}}
-
         public void Delete()
         {
             string sWhere = "";
@@ -1376,10 +1374,10 @@ namespace Claims.DataModel
                                         Convert.ToInt64(((DictionaryEntry)val).Value),
                                         ref firstName,
                                         ref lastName);
-                                    returnValue += lastName + " " + firstName;
+                                    returnValue = $"{returnValue}{lastName} {firstName}";
                                     if (!string.IsNullOrEmpty(returnValue))
                                     {
-                                        returnValue += ";";
+                                        returnValue = $"{returnValue};";
                                     }
                                 }
                             }
@@ -1392,10 +1390,10 @@ namespace Claims.DataModel
                                 split = Conversion.ConvertObjToStr(objSupp.Value).Split('\n');
                                 for (int strLength = 0; strLength < split.Length - 1; strLength++)
                                 {
-                                    returnValue += split[strLength];
+                                    returnValue = $"{returnValue}{split[strLength]}";
                                     if (!string.IsNullOrEmpty(returnValue.Trim()))
                                     {
-                                        returnValue += ";";
+                                        returnValue = $"{returnValue};";
                                     }
                                 }
                             }
@@ -1824,7 +1822,7 @@ namespace Claims.DataModel
 
             foreach (SupplementalField o in this)
             {
-                s += o.SerializeObject();
+                s = $"{s}{o.SerializeObject()}";
             }
             s = String.Format("<{0} RECORD_ID=\"{2}\">{1}</{0}>", objContext.ElementTag, s, this.KeyValue);
 

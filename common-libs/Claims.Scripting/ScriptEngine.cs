@@ -13,7 +13,7 @@ using System.Reflection;
 namespace Claims.Scripting
 {
     // ID's for scripts in database
-    public enum ScriptTypes : int
+    public enum ScriptTypes
     {
         SCRIPTID_VALIDATE = 1,
         SCRIPTID_CALCULATE = 2,
@@ -23,7 +23,7 @@ namespace Claims.Scripting
         SCRIPTID_BEFOREDELETE = 6,
         SCRIPTID_SYSSCRIPT = 11
     }
-    public interface IRMXScriptEngineHost
+    public interface IRmxScriptEngineHost
     {
         Object GetGlobalInstance(string sName);
     }
@@ -33,7 +33,10 @@ namespace Claims.Scripting
     /// </summary>
     public class ScriptEngineCompilationStub : MarshalByRefObject
     {
-        public ScriptEngineCompilationStub() { ;}
+        public ScriptEngineCompilationStub()
+        {
+            // Don't do any thing.
+        }
         public CodeDomProvider GetVBCompiler()
         {
             CodeDomProvider compiler = CodeDomProvider.CreateProvider("VB");
@@ -47,7 +50,7 @@ namespace Claims.Scripting
             System.CodeDom.Compiler.CompilerResults results = compiler.CompileAssemblyFromSource(p, src);
             foreach (System.CodeDom.Compiler.CompilerError err in results.Errors)
             {
-                sReturnErrMsg += String.Format("\r\nSrc Line: {0}\r\nSrc Column:{1}\r\nSrc Code:{2}\r\nErr Severity:{3}\r\nErr Number:{4}\r\nErr Desc:{5}\r\n", err.Line, err.Column, err.ErrorText, err.IsWarning, err.ErrorNumber, err.ToString());
+                sReturnErrMsg = $"{sReturnErrMsg}\r\nSrc Line: {err.Line}\r\nSrc Column:{err.Column}\r\nSrc Code:{err.ErrorText}\r\nErr Severity:{err.IsWarning}\r\nErr Number:{err.ErrorNumber}\r\nErr Desc:{err}\r\n";
                 Debug.WriteLine(sReturnErrMsg);
             }
             if (results.Errors.Count == 0)
@@ -59,10 +62,12 @@ namespace Claims.Scripting
 
     }
 
-    public class ScriptEngine : IRMXScriptEngineHost
+    public class ScriptEngine : IRmxScriptEngineHost
     {
 
+#pragma warning disable S1210 // "Equals" and the comparison operators should be overridden when implementing "IComparable"
         public class CompileKey : IComparable, IEqualityComparer
+#pragma warning restore S1210 // "Equals" and the comparison operators should be overridden when implementing "IComparable"
         {
             DateTime m_objDateTime;
 
@@ -76,7 +81,7 @@ namespace Claims.Scripting
             {
                 get { return m_sDataSourceKey; }
             }
-            
+
 
             internal CompileKey(string sConnectionString) { Init(sConnectionString, DateTime.Now); }
             internal CompileKey(string sConnectionString, DateTime objDateTime) { Init(sConnectionString, objDateTime); }
@@ -154,7 +159,7 @@ namespace Claims.Scripting
 
             int IEqualityComparer.GetHashCode(object obj)
             {
-                throw new Exception("The method or operation is not implemented.");
+                throw new RMAppException("The method or operation is not implemented.");
             }
 
             #endregion
@@ -167,9 +172,6 @@ namespace Claims.Scripting
         public const string SCR_CACHE_OBJ = "g_CacheFunctions";
         public const string SCR_STORE_OBJ = "g_Storage";
         public const string SCR_ENV_OBJ = "g_ScriptEnv";
-     //   private const string dataModelFactoryKey = "DataModelFactory";
-
-
         private const string m_RMGlobalPropertySrc =
             @"
 Private ReadOnly Property %GLOBALNAME%() as %GLOBALTYPE%
@@ -210,32 +212,23 @@ End Class";
         //Engine Book-Keeping
         private byte[] m_pe = null;
         private byte[] m_pdb = null;
-        private Hashtable m_colScriptGlobals = new Hashtable();
+        private readonly Hashtable m_colScriptGlobals = new Hashtable();
         private Hashtable m_colGlobalValues = new Hashtable(StringComparer.OrdinalIgnoreCase);
         private Hashtable m_colImports = new Hashtable();
         private Hashtable m_colReferences = new Hashtable();
-        private Hashtable m_colScriptRoutines = new Hashtable();
+        private readonly Hashtable m_colScriptRoutines = new Hashtable();
 
         private object m_objScriptContainer = null;
 
         //Class Book-keeping
-        private string m_connectionString = "";
-        private string m_compileDetails = "";
+        private readonly string m_connectionString;
         private bool m_bConfigChangedSinceLastCompile = false;
         private CompileKey m_LastCompileKey;
         public UserLogin m_userLogin { get; set; }
-        private string m_LastFullVBSource; //Added only for ability to aid in debugging.
+        private readonly int m_iClientId = 0;
+        private readonly string ruleEngineTableNameLocal;
 
-        //BSB Engine State is a one way counter that is incremented each time an
-        // operation occurrs that would cause a re-compilation.
-        // This is built into the the LastCompileKey so that the engine can tell
-        // whether or not to recompile the dynamic script assembly based on client code interaction.
-
-        private int m_iClientId = 0;
-        // private bool useVbsBusinessRuleLocal = false;
-        private string ruleEngineTableNameLocal = "";
-
-        public ScriptEngine(string connectionString, int p_iClientId, string ruleEngineTableName = "", UserLogin userLogin = null )
+        public ScriptEngine(string connectionString, int p_iClientId, string ruleEngineTableName = "", UserLogin userLogin = null)
         {
             m_connectionString = connectionString;
             m_iClientId = p_iClientId;
@@ -271,7 +264,9 @@ End Class";
                 m_bConfigChangedSinceLastCompile = false;
 
         }
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public void StartEngine(bool forceCompile = false, string ruleEngineTableName = "", string dllName = "RMXCustomScripts.dll")
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             if (!string.IsNullOrWhiteSpace(ruleEngineTableName))
             {
@@ -476,10 +471,10 @@ End Class";
         #region Script Engine Runtime Callback Methods
         // BSB Used by the "Script" implementation to provide access 
         // to Runtime RMX Objects as Global Properties.
-        object IRMXScriptEngineHost.GetGlobalInstance(string name)
+        object IRmxScriptEngineHost.GetGlobalInstance(string sName)
         {
-            if (m_colGlobalValues.ContainsKey(name))
-                return m_colGlobalValues[name];
+            if (m_colGlobalValues.ContainsKey(sName))
+                return m_colGlobalValues[sName];
             else
                 return (object)null;
         }
@@ -489,20 +484,7 @@ End Class";
 
         public void StoreBinary(string ruleEnginetableName = "", string dllName = "RMXCustomScripts.dll")
         {
-            if (!this.IsReady)	// BSB 03.06.2006
-            {
-                ForceLoad();// BSB 03.06.2006
-                if (string.IsNullOrWhiteSpace(ruleEnginetableName))
-                {
-                    if (!this.Compile())
-                        throw new RMAppException(Globalization.GetString("ScriptEngine.StoreBinary.Exception.CompilationFailed", m_iClientId));
-                }
-                else
-                {
-                    if (!this.Compile(ruleEnginetableName, dllName))
-                        throw new RMAppException(Globalization.GetString("ScriptEngine.StoreBinary.Exception.CompilationFailed", m_iClientId));
-                }
-            }
+            ValidateStoreBinary(ruleEnginetableName, dllName);
 
             DbConnection objConn = DbFactory.GetDbConnection(m_connectionString);
             objConn.Open();
@@ -547,12 +529,28 @@ End Class";
                 objConn.Close();
             }
         }
+
+        private void ValidateStoreBinary(string ruleEnginetableName, string dllName)
+        {
+            if (!this.IsReady)	// BSB 03.06.2006
+            {
+                ForceLoad();// BSB 03.06.2006
+                if (string.IsNullOrWhiteSpace(ruleEnginetableName))
+                {
+                    if (!this.Compile())
+                        throw new RMAppException(Globalization.GetString("ScriptEngine.StoreBinary.Exception.CompilationFailed", m_iClientId));
+                }
+                else
+                {
+                    if (!this.Compile(ruleEnginetableName, dllName))
+                        throw new RMAppException(Globalization.GetString("ScriptEngine.StoreBinary.Exception.CompilationFailed", m_iClientId));
+                }
+            }
+        }
         #endregion
         #region Compilation specific Routines
-        private void PrepareForScriptCode(bool useVbsBusinessRules = false)
+        private void PrepareForScriptCode()
         {
-            //Add References
-            // Allows adding custom assemblies (and interop assemblies back to old COM logic)
             // TODO: Need to Fix.
             ////m_colReferences = RMConfigurationManager.GetDictionarySectionSettings("ScriptingAssemblies", m_connectionString, 0);
             m_colReferences = new Hashtable();
@@ -571,20 +569,13 @@ End Class";
                 m_colImports.Add("Riskmaster.BusinessRule.DataModel", "Riskmaster.BusinessRule.DataModel");
             }
 
-
-            // Plug in Helper Objectss
             this.AddGlobal(SCR_VAL_OBJ, "System.Collections.Hashtable", "system.dll", "System.Collections");
             this.AddGlobal(SCR_WAR_OBJ, "System.Collections.Hashtable", "system.dll", "System.Collections");
             this.AddGlobal(SCR_UTIL_OBJ, "Riskmaster.Settings.SysParms", "Riskmaster.Settings.dll", "Riskmaster.Settings");
             this.AddGlobal(SCR_USER_OBJ, "Riskmaster.Security.UserLogin", "Riskmaster.Security.dll", "Riskmaster.Security");
             this.AddGlobal(SCR_CACHE_OBJ, "Riskmaster.Common.LocalCache", "Riskmaster.Common.Cache.dll", "Riskmaster.Common");
             this.AddGlobal(SCR_STORE_OBJ, "Riskmaster.DataModel.DataStorage", "Riskmaster.DataModel.dll", "Riskmaster.DataModel");
-            //Many of the legacy functions of ScriptEnvironment are now redundant.
             this.AddGlobal(SCR_ENV_OBJ, "Riskmaster.DataModel.ScriptEnvironment", "Riskmaster.DataModel.dll", "Riskmaster.DataModel");
-            //g_Func was a legacy hack allowing access to secondary interfaces on rmobjlib classes.
-            // No longer necessary since VB.Net can use these interfaces directly.
-            //this.AddGlobal("g_Func","DataStorage","Riskmaster.DataModel.dll","Riskmaster.DataModel");
-            //objScript.RegisterGlobalObject "scriptEnv", g_ScriptEnvironment, True                        ' JP 3/30/2001   Extra functions useful in scripts like FormatValue, etc.
         }
 
         private void SerializeAssembly(string sAssemblyFilePath, string dllName)
@@ -609,7 +600,7 @@ End Class";
                     using (System.IO.FileStream stmReader = new System.IO.FileStream(sAssemblyPDBFilePath, System.IO.FileMode.Open, System.IO.FileAccess.Read))
                     {
                         m_pdb = new byte[stmReader.Length];
-                        stmReader.Read(m_pdb, 0, (int) stmReader.Length);
+                        stmReader.Read(m_pdb, 0, (int)stmReader.Length);
                         stmReader.Close();
                     }
                     System.IO.File.Delete(sAssemblyPDBFilePath);
@@ -623,26 +614,7 @@ End Class";
             {
                 m_pdb = m_pe;
             }
-            //Method A
-            //BinaryFormatter formatter = new BinaryFormatter();
-            //System.IO.MemoryStream stm = new System.IO.MemoryStream(128 * 1024);
-            //formatter.Serialize(stm, objAssembly);
-
-            //// Method B
-            //SerializationInfo info = new SerializationInfo(objAssembly.GetType(),new FormatterConverter());
-            //StreamingContext stmCtx = new StreamingContext(StreamingContextStates.Persistence);
-            //System.Reflection.Emit.AssemblyBuilder builder = objAssembly as System.Reflection.Emit.AssemblyBuilder;
-            //objAssembly.GetObjectData(info, stmCtx);
-
-            //formatter.Serialize(stm, objAssembly);
-            //using (System.IO.FileStream stmWriter = new System.IO.FileStream(AppDomain.CurrentDomain.BaseDirectory + "\\BinSerialize.dll", System.IO.FileMode.Create, System.IO.FileAccess.Write))
-            //{
-            //    stmWriter.Write(stm.ToArray(), 0, (int)stm.Length);
-            //    stmWriter.Close();
-            //    //return stm.ToArray();
-            //}
         }
-
 
         /// <summary>
         /// This function rebuilds the single modMain containing ALL "script" source code.
@@ -650,36 +622,22 @@ End Class";
         /// collections of this object.
         /// </summary>
         /// <returns>Boolean repesenting the compilation result.</returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public bool Compile(string ruleEngineTableName = "", string dllName = "RMXCustomScripts.dll")
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-
-            m_compileDetails = string.Empty;
-
-            //Add global variables, imports and references to script assembly code.
-            if (string.IsNullOrWhiteSpace(ruleEngineTableName))
-            {
-                PrepareForScriptCode();
-            }
-            else
-            {
-                PrepareForScriptCode(true);
-            }
-
-
-            //Create desired Import lines for modMain.
+            string m_compileDetails = string.Empty;
+            PrepareForScriptCode();
             string sImports = string.Empty;
             foreach (object import in m_colImports.Values)
             {
-                sImports += String.Format("Imports {0}\r\n", import);
-            } // foreach
+                sImports = $"{sImports}Imports {import}\r\n";
+            }
 
-
-            //Create desired Global Properties for modMain.
             string sGlobals = string.Empty;
             foreach (object global in m_colScriptGlobals.Keys)
-                sGlobals += String.Format("{0}\r\n", m_RMGlobalPropertySrc.Replace("%GLOBALNAME%", global.ToString()).Replace("%GLOBALTYPE%", m_colScriptGlobals[global].ToString()));
+                sGlobals = $"{sGlobals}{m_RMGlobalPropertySrc.Replace("%GLOBALNAME%", global.ToString()).Replace("%GLOBALTYPE%", m_colScriptGlobals[global].ToString())}\r\n";
 
-            //Load All Script Source Code (not already loaded)  from DB.
             //TODO: Better determining could be done for when to re-load an individual script.
             string sScriptKey = string.Empty;
 
@@ -694,19 +652,6 @@ End Class";
                             m_colScriptRoutines.Add(sScriptKey, objReader.GetString("SCRIPT"));
                     }
                 }
-
-                // Add Constructor And initialize Data Model Factory
-                //if (!m_colScriptRoutines.ContainsKey(dataModelFactoryKey))
-                //{
-                //    m_colScriptRoutines.Add(dataModelFactoryKey,
-                //        "\tPublic m_objDataModelFactory As DataModelFactory = Nothing\n\n\tPublic Sub New()\n\t\tm_objDataModelFactory = New DataModelFactory(\"" +
-                //        m_userLogin.objRiskmasterDatabase.DataSourceName + "\",\"" + m_userLogin.LoginName + "\", \" " +
-                //        m_userLogin.Password + "\", \" " +
-                //        m_userLogin.ClientId + "\", \" " +
-                //        0 + "\", \" " +
-                //        String.Empty + "\", \" " +
-                //        0 + " \")\n\tEnd Sub");   
-                //}
             }
             else
             {
@@ -720,10 +665,9 @@ End Class";
                     }
                 }
             }
-            //Glob together desired Script routines
             string sRoutines = string.Empty;
             foreach (string routine in m_colScriptRoutines.Values)
-                sRoutines += String.Format("{0}\r\n\r\n", routine);
+                sRoutines = $"{sRoutines}{routine}\r\n\r\n";
 
             //Always build modMain from scratch. (Remove it if it's already here)
             //TODO BSB Determine how to make each modMain (for different DSN's) unique.
@@ -748,15 +692,13 @@ End Class";
                 //An error has occurred populating the path information
                 if (string.IsNullOrEmpty(sApplicationBase))
                 {
-                    throw new ApplicationException("Could not populate the current path to the Application Directory.");
+                    throw new RMAppException("Could not populate the current path to the Application Directory.");
                 }
 
-                // TODO: Remove hardcoading.
-                ////string sOutputAssemblyPath = RMConfigurator.UserDataPath;
-                string sOutputAssemblyPath = @"C:\claims\Riskmaster\UI\riskmaster\userdata";
+                string sOutputAssemblyPath = string.Empty;
                 if (string.IsNullOrEmpty(sOutputAssemblyPath))
                 {
-                    throw new ApplicationException("Could not find UserDataPath in Riskmaster.config file.");
+                    throw new RMAppException("Could not find UserDataPath in Riskmaster.config file.");
                 }
 
                 compilationDomain = AppDomain.CreateDomain("compilationDomain");
@@ -767,26 +709,11 @@ End Class";
 
                 CompilerParameters parameters = new CompilerParameters();
                 parameters.CompilerOptions = string.Format("/t:library /libpath:\"{0}\"", sApplicationBase);
-
-                // BSB Let's let the file dump to disk so we can pick up the bytes and throw them 
-                // at the db for next time...
-                //parameters.GenerateInMemory = true;
                 parameters.GenerateInMemory = false;
 
                 parameters.OutputAssembly = Path.Combine(sOutputAssemblyPath, @"RMXScripting\" + dllName);
+                parameters.IncludeDebugInformation = dllName == "RMXCustomScripts.dll";
 
-
-                // Do not generate pdb file for any dll except for original script editor dll
-                if (dllName == "RMXCustomScripts.dll")
-                {
-                    parameters.IncludeDebugInformation = true;
-                }
-                else
-                {
-                    parameters.IncludeDebugInformation = false;
-                }
-
-                //Add all desired References
                 foreach (string reference in m_colReferences.Values)
                 {
                     try { parameters.ReferencedAssemblies.Add(reference); }
@@ -795,10 +722,6 @@ End Class";
                         this.LogScriptError("ScriptEngine.Compile", 0, e.Source, String.Format(Globalization.GetString("ScriptEngine.Compile.ReferenceException", m_iClientId), sApplicationBase + reference) + e.Message);
                     }
                 }
-
-                //Track for potential debugging value.
-                m_LastFullVBSource = VBSource;
-
                 //Invoke the Compiler
                 m_compileDetails = objStub.DoCompilation(VBSource, parameters, out sFullGeneratedAssemblyFile);
 
@@ -849,7 +772,6 @@ End Class";
         public void LogScriptError(string sProcedure, int ErrNum, string ErrSrc, string ErrDesc)
         {
             string msg = String.Format("\"{0}\" ,\"{1}\", \"{2}\", \"{3}\", \"{4}\"", Conversion.ToDbDateTime(DateTime.Now), sProcedure, ErrNum, ErrSrc, ErrDesc);
-            //Log.Write(msg, Log.LOG_CATEGORY_SCRIPT, m_iClientId);
             System.Diagnostics.Trace.WriteLine(msg);
         }
         #endregion

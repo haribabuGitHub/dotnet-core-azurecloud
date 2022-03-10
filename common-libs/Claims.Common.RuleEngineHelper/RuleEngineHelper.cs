@@ -133,7 +133,7 @@ namespace Claims.Common.RuleEngineHelper
                             var objRuleEngineDoc = XDocument.Load(RMConfigurationManager.GetAppSetting(this.configuration, "BasePath") + @"\appfiles\RuleEngine\RuleEngine.xml");
                             XElement objele = objRuleEngineDoc.XPathSelectElement("./RuleEngine//" + objRuleEngineobject.FunctionalityName + "//" + objRuleEngineobject.FunctionName);
                             Object objClassObject = objRuleEngineobject.ParameterObject;
-                            VPMSInputModel objVpmsInputModel = new VPMSInputModel();
+                            VpmsInputModel objVpmsInputModel = new VpmsInputModel();
                             if (objele != null)
                             {
                                 IEnumerable<XElement> objArgList = objele.Descendants();
@@ -142,13 +142,13 @@ namespace Claims.Common.RuleEngineHelper
                                 var xVpmFunctionName = objele.Attribute("VPMFunctionName");
                                 objVpmsInputModel.FunctionToCall = xVpmFunctionName?.Value;
 
-                                objVpmsInputModel.Inputobject = new List<VPMSInputobject>();
+                                objVpmsInputModel.Inputobject = new List<VpmsInputobject>();
                                 foreach (var prop in objClassObject.GetType().GetProperties())
                                 {
                                     XElement objTempEle = objArgList.FirstOrDefault(node => node.Attribute("rmAArgumentName") != null && (prop.Name).Equals((string)node.Attribute("rmAArgumentName")));
                                     if (objTempEle != null)
                                     {
-                                        VPMSInputobject objVpmsInputobject = new VPMSInputobject();
+                                        VpmsInputobject objVpmsInputobject = new VpmsInputobject();
                                         XAttribute xAttribute = objTempEle.Attribute("VPMArgumentName");
                                         if (xAttribute != null)
                                         {
@@ -233,7 +233,7 @@ namespace Claims.Common.RuleEngineHelper
             return retVal;
         }
 
-        public dynamic PostRequestToVPMSAPI(VPMSInputModel objInputModel, string sMachineIP, string functionalityName)
+        public dynamic PostRequestToVPMSAPI(VpmsInputModel objInputModel, string sMachineIP, string functionalityName)
         {
             HttpClient client = new HttpClient();
             try
@@ -307,7 +307,7 @@ namespace Claims.Common.RuleEngineHelper
                 }
 
                 LoginResponse objLoginResponse = JsonConvert.DeserializeObject<LoginResponse>(response.Content.ReadAsStringAsync().Result);
-                if (objLoginResponse.responseMsg.StatusCode == HttpStatusCode.OK)
+                if (objLoginResponse.ResponseMsg.StatusCode == HttpStatusCode.OK)
                 {
                     return objLoginResponse.Token;
                 }

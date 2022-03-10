@@ -21,13 +21,8 @@ namespace Claims.DataModel
                                                         {"DurCalcOption", "DUR_CALC_OPTION"},
                                                         {"AwwFormOption", "AWW_FORM_OPTION"},
                                                         {"FroiCopies", "FROI_COPIES"},
-														//Rparashar2 start
 														{"EOBAppealTextDesc", "EOB_APPEAL_TEXT_DESC"},
-                                                        //Beg rgupta221 JIRA RMA-27953 Aug4,2016
-														//{"EOBAppealTextDesc_HTMLComments", "EOB_APPEAL_TEXT_DESC_HTMCOMMENTS"}
                                                         {"EOBAppealTextDesc_HTMLComments", "EOB_APP_TXT_DESC_HTMCOMMENTS"}
-														//End rgupta221 JIRA RMA-27953 Aug4,2016
-                                                        //Rparashar2 end
 		};
 
         public int StateRowId { get { return GetFieldInt("STATE_ROW_ID"); } set { SetField("STATE_ROW_ID", value); } }
@@ -45,11 +40,7 @@ namespace Claims.DataModel
         public int FroiCopies { get { return GetFieldInt("FROI_COPIES"); } set { SetField("FROI_COPIES", value); } }
         //Rparashar2 start
         public string EOBAppealTextDesc { get { return GetFieldString("EOB_APPEAL_TEXT_DESC"); } set { SetField("EOB_APPEAL_TEXT_DESC", value); } }
-        //Beg rgupta221 JIRA RMA-27953 Aug4,2016
-        // public string EOBAppealTextDesc_HTMLComments { get { return GetFieldStringFallback("EOB_APPEAL_TEXT_DESC_HTMCOMMENTS", "EOB_APPEAL_TEXT_DESC"); } set { SetField("EOB_APPEAL_TEXT_DESC_HTMCOMMENTS", value); } }
         public string EOBAppealTextDesc_HTMLComments { get { return GetFieldStringFallback("EOB_APP_TXT_DESC_HTMCOMMENTS", "EOB_APPEAL_TEXT_DESC"); } set { SetField("EOB_APP_TXT_DESC_HTMCOMMENTS", value); } }
-        //End rgupta221 JIRA RMA-27953 Aug4,2016
-        //Rparashar2 start
         #endregion
 
 
