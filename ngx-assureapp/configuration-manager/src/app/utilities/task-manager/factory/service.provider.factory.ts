@@ -4,11 +4,11 @@ import { TaskManagerHelperService } from "../helper.service";
 import { BesSchedulerService } from "../services/bes-scheduler.service";
 import { ClaimDeletionService } from "../services/claim-deletion.service";
 import { MiscNecService } from "../services/misc-nec.service";
-
+import {MessageService } from '@dxc-technology/halstack-angular';
 export const ServiceProvider = new BehaviorSubject<IEvent>(null);
 
 export class ServiceBuilder {
-    constructor(private helper: TaskManagerHelperService){
+    constructor(private helper: TaskManagerHelperService,private messageService:MessageService){
 
     }
     public _taskName = new BehaviorSubject<string>('');
@@ -18,7 +18,7 @@ export class ServiceBuilder {
         let serviceObject = null;
         switch (value.toLowerCase()) {
             case '1099-miscandnec':
-                serviceObject = new MiscNecService(this.helper);
+                serviceObject = new MiscNecService(this.helper,this.messageService);
                 break;
             case 'claimdeletiontool':
                 serviceObject = new ClaimDeletionService();
