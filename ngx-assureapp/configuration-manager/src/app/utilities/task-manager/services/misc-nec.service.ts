@@ -57,8 +57,8 @@ export class MiscNecService implements IEvent {
         }
         else {
           if (data.dateRange == true) {
-               var fromDate=new Date(data.dateFrom.substr(0,4),data.dateFrom.substr(4,2)-1,data.dateFrom.substr(6,2));
-               var toDate = new Date(data.dateTo.substr(0,4),data.dateTo.substr(4,2)-1,data.dateTo.substr(6,2));
+               let fromDate=new Date(data.dateFrom.substr(0,4),data.dateFrom.substr(4,2)-1,data.dateFrom.substr(6,2));
+               let toDate = new Date(data.dateTo.substr(0,4),data.dateTo.substr(4,2)-1,data.dateTo.substr(6,2));
 
               if (fromDate > toDate) {
                 this.messageService.Error(resources.datecompvalidation?.description);
