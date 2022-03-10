@@ -49,6 +49,22 @@ export class MiscNecService implements IEvent {
       this.messageService.Error(resourses.todatevalidation?.description);
       return false;
     }
+    else if(data.transactionTypeBox13A.length >0 && data.transactionTypeBox14A.length){
+      let isDuplicate=false;
+      data.transactionTypeBox13A.forEach( function (value) {
+        if(!isDuplicate){
+          data.transactionTypeBox14A.forEach(function (value1) {
+              if (value1.shortCode == value.shortCode) {
+                isDuplicate = true;         
+              }           
+          })
+        }
+      });
+      if(isDuplicate){
+        this.messageService.Error(resourses.transtypevalidation?.description);
+        return false;
+      }
+    }
     else{
       if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
           if (data.fiscalYear < 1900 || !regex.test(data.fiscalYear)) {
