@@ -21,10 +21,7 @@ namespace Claims.DataModel
 		public int LobCode{get{return GetFieldInt("LOB_CODE");}set{SetField("LOB_CODE",value);}}
 		public int ReserveTypeCode{get{return GetFieldInt("RESERVE_TYPE_CODE");}set{SetField("RESERVE_TYPE_CODE",value);}}
 		public int PaymentFlag{get{return GetFieldInt("PAYMENT_FLAG");}set{SetField("PAYMENT_FLAG",value);}}
-        //Start MITS ID 31950 6/13/2013 psaiteja@csc.com
-		//  public int MaxAmount{get{return GetFieldInt("MAX_AMOUNT");}set{SetField("MAX_AMOUNT",value);}}
         public double MaxAmount { get { return GetFieldDouble("MAX_AMOUNT"); } set { SetField("MAX_AMOUNT", value); } }
-        //End MITS ID 31950 6/13/2013 psaiteja@csc.com
 		public int ClientLimitsRowId{get{return GetFieldInt("CLIENT_LIMITS_ROWID");}set{SetField("CLIENT_LIMITS_ROWID",value);}}
 		
 		#endregion

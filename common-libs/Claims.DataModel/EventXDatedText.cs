@@ -32,7 +32,6 @@ namespace Claims.DataModel
         public string DttmRcdLastUpd { get { return GetFieldString("DTTM_RCD_LAST_UPD"); } set { SetField("DTTM_RCD_LAST_UPD", value); } }
         public string UpdatedByUser { get { return GetFieldString("UPDATED_BY_USER"); } set { SetField("UPDATED_BY_USER", value); } }
         public string AddedByUser { get { return GetFieldString("ADDED_BY_USER"); } set { SetField("ADDED_BY_USER", value); } }
-        //public string DatedText_HTMLComments{get{return GetFieldString("DATED_TEXT_HTMLCOMMENTS");}set{SetField("DATED_TEXT_HTMLCOMMENTS",value);}}
         public string DatedText_HTMLComments { get { return GetFieldStringFallback("DATED_TEXT_HTMLCOMMENTS", "DATED_TEXT"); } set { SetField("DATED_TEXT_HTMLCOMMENTS", value); } }
         #endregion
         internal EventXDatedText(bool isLocked, Context context) : base(isLocked, context)

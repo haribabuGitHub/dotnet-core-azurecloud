@@ -24,7 +24,6 @@
 
          public int RowId { get { return GetFieldInt("ROW_ID"); } set { SetField("ROW_ID", value); } }
         public int ClaimId { get { return GetFieldInt("CLAIM_ID"); } set { SetField("CLAIM_ID", value); } }
-        //public int InsuredUnitId { get { return GetFieldInt("INSURED_UNIT_ID"); } set { SetField("INSURED_UNIT_ID", value); } }
         public int InsuredUnitId
         {
             get { return GetFieldInt("INSURED_UNIT_ID"); }

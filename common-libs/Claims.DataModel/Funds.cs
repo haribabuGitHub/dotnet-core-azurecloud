@@ -596,7 +596,9 @@ namespace Claims.DataModel
         //asingh263 mits 35312  ENDS
 
         //Handle any sub-object(s) for which we need the key in our own table.
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         internal override void OnChildPreSave(string childName, IDataModel childValue)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             //AA 7199
             switch (childName)
@@ -670,10 +672,6 @@ namespace Claims.DataModel
                     this.PmtCurrencyAmount = 0;
                     //Deb Multi Currency
                     this.PolicyCurrencyAmount = 0; //Payal RMA:17184
-                    //start - added by nikhil on 07/22/14 for adjust recovery amount
-                    int iRecoveryMaster = 0;
-                    iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
-                    //end - added by nikhil on 07/22/14 for adjust recovery amount
                     foreach (FundsTransSplit item in (childValue as FundsTransSplitList))
                     {
                         this.Amount += item.Amount;
@@ -683,18 +681,13 @@ namespace Claims.DataModel
                         //Deb Multi Currency
                         this.PolicyCurrencyAmount += item.PolicyCurrencyAmount; //Payal RMA:17184
 
-                        if (item.AmountChangedFlag)
-                        {
-                            bUpdateGSTExhRate = true;
-
-                            if (((!this.ReadyToPrint && (this.TransId > 0))
+                        if (item.AmountChangedFlag && ((!this.ReadyToPrint && (this.TransId > 0))
                                 || ((this.TransId == 0) && !this.WithholdingPMTFlag)) && item.RCRowId > 0 && (!item.IsFirstFinal || (item.IsFirstFinal && item.SplitRowId > 0)))
+                        {
+                            bool isResLocked = CommonFunctions.IsReserveLocked(item.RCRowId, Context.DbConnLookup, Context.ClientId);
+                            if (isResLocked)
                             {
-                                bool isResLocked = CommonFunctions.IsReserveLocked(item.RCRowId, Context.DbConnLookup, Context.ClientId);
-                                if (isResLocked)
-                                {
-                                    throw new DataModelException(Globalization.GetString("Funds.paylockedreserve.Exception", this.Context.ClientId));
-                                }
+                                throw new DataModelException(Globalization.GetString("Funds.paylockedreserve.Exception", this.Context.ClientId));
                             }
                         }
                     }
@@ -734,7 +727,9 @@ namespace Claims.DataModel
 
         }
         //Handle child saves.  Set the current key into the children since this could be a new record.
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         override internal void OnChildPostSave(string childName, IDataModel childValue, bool isNew)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             bool bBRSRecord;
             switch (childName)
@@ -822,8 +817,27 @@ namespace Claims.DataModel
         {
             if (!this.Context.InternalSettings.SysSettings.IsBRSInstalled())
                 return;
-            if (this.BrsInvoice.FundsTransId == 0)
-                this.BrsInvoice.FundsTransId = this.TransId;
+            CopyDataToBrsInvoice();
+            if (this.BrsInvoice.Addr2Text == "")
+                this.BrsInvoice.Addr2Text = this.Addr2;
+            if (this.BrsInvoice.Addr3Text == "")
+                this.BrsInvoice.Addr3Text = this.Addr3;
+            if (this.BrsInvoice.Addr4Text == "")
+                this.BrsInvoice.Addr4Text = this.Addr4;
+            if (this.BrsInvoice.CityText == "")
+                this.BrsInvoice.CityText = this.City;
+            if (this.BrsInvoice.StateId == 0)
+                this.BrsInvoice.StateId = this.StateId;
+            if (this.BrsInvoice.PostalCodeText == "")
+                this.BrsInvoice.PostalCodeText = this.ZipCode;
+            if (this.BrsInvoice.CountryCode == 0)
+                this.BrsInvoice.CountryCode = this.CountryCode;
+            if (this.BrsInvoice.TransDateText == "")
+                this.BrsInvoice.TransDateText = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
+        }
+
+        private void CopyDataToBrsInvoice()
+        {
             if (this.BrsInvoice.ClaimId == 0)
                 this.BrsInvoice.ClaimId = this.ClaimId;
             if (this.BrsInvoice.PayeeTypeCode == 0)
@@ -842,23 +856,8 @@ namespace Claims.DataModel
                 this.BrsInvoice.FirstNameText = this.FirstName;
             if (this.BrsInvoice.Addr1Text == "")
                 this.BrsInvoice.Addr1Text = this.Addr1;
-            if (this.BrsInvoice.Addr2Text == "")
-                this.BrsInvoice.Addr2Text = this.Addr2;
-            if (this.BrsInvoice.Addr3Text == "")
-                this.BrsInvoice.Addr3Text = this.Addr3;
-            if (this.BrsInvoice.Addr4Text == "")
-                this.BrsInvoice.Addr4Text = this.Addr4;
-            if (this.BrsInvoice.CityText == "")
-                this.BrsInvoice.CityText = this.City;
-            if (this.BrsInvoice.StateId == 0)
-                this.BrsInvoice.StateId = this.StateId;
-            if (this.BrsInvoice.PostalCodeText == "")
-                this.BrsInvoice.PostalCodeText = this.ZipCode;
-            if (this.BrsInvoice.CountryCode == 0)
-                this.BrsInvoice.CountryCode = this.CountryCode;
-            if (this.BrsInvoice.TransDateText == "")
-                this.BrsInvoice.TransDateText = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
         }
+
         //Protect Entities that should not be deleted.
         internal override void OnChildDelete(string childName, IDataModel childValue)
         {
@@ -1028,7 +1027,7 @@ namespace Claims.DataModel
             }
 
             if (sExtendedFilterClause != "")
-                if (sSQL.IndexOf(" WHERE ") > 0)
+                if (sSQL.IndexOf(" WHERE ") > -1)
                     sSQL += " AND (" + sExtendedFilterClause + ")";
                 else
                     sSQL += " WHERE " + sExtendedFilterClause;
@@ -1060,7 +1059,9 @@ namespace Claims.DataModel
                 }
                 catch (Exception e)
                 {
+#pragma warning disable S2372 // Exceptions should not be thrown from property getters
                     throw new DataModelException(Globalization.GetString("Funds.LineOfBusCode.get.Exception", this.Context.ClientId), e);
+#pragma warning restore S2372 // Exceptions should not be thrown from property getters
                 }
             }
         }
@@ -1071,7 +1072,7 @@ namespace Claims.DataModel
             int iPolicyLOBCode = 0;
             int iClaimType = 0;
 
-            if (object.ReferenceEquals(this.FinancialData, null) && !object.ReferenceEquals((this.Parent as Claim), null))
+            if (this.FinancialData == null && this.Parent is Claim)
             {
                 this.FinancialData = (this.Parent as Claim).FinancialData;
             }
@@ -1176,8 +1177,7 @@ namespace Claims.DataModel
             }
         }
 
-        private bool bPaymentVoid = false; //Added by Charanpreet for MITS 12415
-        internal bool NewPaymentVoid { get { return bPaymentVoid; } set { bPaymentVoid = value; } } //Added by Charanpreet for MITS 12415
+        internal bool NewPaymentVoid { get; set; }
 
         //JIRA 7810 start 
         public bool IsExcPayAuth { get; set; }
@@ -1199,7 +1199,10 @@ namespace Claims.DataModel
         Funds oWithholdingFund = null;
         //RMA-34082 end
         public bool IsExcPerClmIncLmt { get; set; }
+        public Dictionary<int, double> DicRemainingAmt { get; set; } = new Dictionary<int, double>();
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public override void Save()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             PopulateFinancialKey();
             UpdateStopPayFlag();//pgupta93: RMa-34099
@@ -1357,14 +1360,11 @@ namespace Claims.DataModel
                     {
                         if (!oWithholdingFund.VoucherFlag)
                         {
-                            int nextCheckNumber = 0;
-                            string sSQL = string.Empty;
-                            sSQL = "SELECT NEXT_CHECK_NUMBER FROM ACCOUNT WHERE ACCOUNT_ID = " + oWithholdingFund.AccountId;
-                            nextCheckNumber = this.Context.DbConnLookup.ExecuteInt(sSQL.ToString());
+                            string sSQL = "SELECT NEXT_CHECK_NUMBER FROM ACCOUNT WHERE ACCOUNT_ID = " + oWithholdingFund.AccountId;
+                            int nextCheckNumber = this.Context.DbConnLookup.ExecuteInt(sSQL.ToString());
                             oWithholdingFund.TransNumber = nextCheckNumber;
                             oWithholdingFund.StatusCode = this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS");
-                            nextCheckNumber++; ;
-                            sSQL = string.Empty;
+                            nextCheckNumber++;
                             sSQL = "UPDATE ACCOUNT SET NEXT_CHECK_NUMBER = " + nextCheckNumber + " WHERE ACCOUNT_ID=" + oWithholdingFund.AccountId;
                             this.Context.DbConnLookup.ExecuteNonQuery(sSQL.ToString());
                         }
@@ -1379,10 +1379,10 @@ namespace Claims.DataModel
 
         }
         //smishra54:end
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void ValidateReserveAutoAdj()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iRcRowId = 0;
-
             if (this.LineOfBusCode > 0)
             {
 
@@ -1395,7 +1395,7 @@ namespace Claims.DataModel
                         if (objSplit.AmountChangedFlag && Context.LocalCache.GetRelatedShortCode(objSplit.ReserveTypeCode) != "R")
                         {
                             ReserveCurrent objRes = (ReserveCurrent)this.Context.Factory.GetDataModelObject("ReserveCurrent", false);
-                            iRcRowId = objSplit.RCRowId;
+                            int iRcRowId = objSplit.RCRowId;
                             double dblDBClaimCurrAmount = 0;
                             double dblDBPolicyCurrAmount = 0;
                             double dblDBBaseCurrAmount = 0;
@@ -1415,7 +1415,7 @@ namespace Claims.DataModel
 
                                 if (objReserveAmount.ContainsKey(iRcRowId))
                                 {
-                                    string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|".ToCharArray()[0]);
+                                    string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|"[0]);
                                     dblsplitAmountinPolicyCurr = Conversion.ConvertStrToDouble(sSplitAmount[2]) + objSplit.PolicyCurrencyAmount - dblDBPolicyCurrAmount;
                                     dblsplitAmountinClaimCurr = Conversion.ConvertStrToDouble(sSplitAmount[1]) + objSplit.ClaimCurrencyAmount - dblDBClaimCurrAmount;
                                     dblsplitAmountinBaseCurr = Conversion.ConvertStrToDouble(sSplitAmount[0]) + objSplit.Amount - dblDBBaseCurrAmount;
@@ -1444,7 +1444,7 @@ namespace Claims.DataModel
                                             {
                                                 if (objReserveAmount.ContainsKey(iRcRowId))
                                                 {
-                                                    string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|".ToCharArray()[0]);
+                                                    string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|"[0]);
 
                                                     dblsplitAmountinPolicyCurr = Conversion.ConvertStrToDouble(sSplitAmount[2]) + objSplit.PolicyCurrencyAmount;
                                                     dblsplitAmountinClaimCurr = Conversion.ConvertStrToDouble(sSplitAmount[1]) + objSplit.ClaimCurrencyAmount;
@@ -1462,7 +1462,7 @@ namespace Claims.DataModel
                                         {
                                             if (objReserveAmount.ContainsKey(iRcRowId))
                                             {
-                                                string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|".ToCharArray()[0]);
+                                                string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|"[0]);
                                                 dblsplitAmountinPolicyCurr = Conversion.ConvertStrToDouble(sSplitAmount[2]) + objSplit.PolicyCurrencyAmount;
                                                 dblsplitAmountinClaimCurr = Conversion.ConvertStrToDouble(sSplitAmount[1]) + objSplit.ClaimCurrencyAmount;
                                                 dblsplitAmountinBaseCurr = Conversion.ConvertStrToDouble(sSplitAmount[0]) + objSplit.Amount;
@@ -1479,7 +1479,7 @@ namespace Claims.DataModel
                                 {
                                     if (objReserveAmount.ContainsKey(iRcRowId))
                                     {
-                                        string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|".ToCharArray()[0]);
+                                        string[] sSplitAmount = objReserveAmount[iRcRowId].Split("|"[0]);
                                         dblsplitAmountinPolicyCurr = Conversion.ConvertStrToDouble(sSplitAmount[2]) + objSplit.PolicyCurrencyAmount;
                                         dblsplitAmountinClaimCurr = Conversion.ConvertStrToDouble(sSplitAmount[1]) + objSplit.ClaimCurrencyAmount;
                                         dblsplitAmountinBaseCurr = Conversion.ConvertStrToDouble(sSplitAmount[0]) + objSplit.Amount;
@@ -1498,349 +1498,345 @@ namespace Claims.DataModel
         }
 
         // JIRA 7810 start
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void UpdateHoldReason()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            try
+            List<string> lstHoldReason = new List<string>() { "IsExcPayAuth", "IsExcPayDetailAuth", "IsPayeeUnApproved", "IsExcPayClmLmt", "IsTransTypeApproval", "IsExcPolicyLmt", "IsLssPayHold", "IsExcPerClmIncLmt", "IsExcPerClmPerPolLmt", "IsExcPerClmPerCvgLmt" };//Jira 14835
+            HoldReason objHoldReason = null;
+            bool isOnHold = false;
+
+            foreach (var item in lstHoldReason)
             {
-                List<string> lstHoldReason = new List<string>() { "IsExcPayAuth", "IsExcPayDetailAuth", "IsPayeeUnApproved", "IsExcPayClmLmt", "IsTransTypeApproval", "IsExcPolicyLmt", "IsLssPayHold", "IsExcPerClmIncLmt", "IsExcPerClmPerPolLmt", "IsExcPerClmPerCvgLmt" };//Jira 14835
-                HoldReason objHoldReason = null;
-                bool isOnHold = false;
-
-                foreach (var item in lstHoldReason)
+                objHoldReason = (HoldReason)this.Context.Factory.GetDataModelObject("HoldReason", false);
+                switch (item)
                 {
-                    objHoldReason = (HoldReason)this.Context.Factory.GetDataModelObject("HoldReason", false);
-                    switch (item)
-                    {
-                        case "IsExcPayAuth":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                    case "IsExcPayAuth":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPayAuth)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                            this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
                             {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPayAuth)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
                                 {
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
+                                }
+                            }
+                            else { continue; }
+                        }
+                        break;
+                    case "IsExcPerClmIncLmt":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_INC_LIM", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPerClmIncLmt)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                            this.Context.LocalCache.GetCodeId("EXC_INC_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
+                            {
+                                //if (!this.VoidFlag)//RMA-20746 
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
+                                {
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
+                                }
+                                //JIRA 7810 end  fix RMA-13276
+                            }
+                            else { continue; }
+                        }
+                        break;
+                    case "IsExcPayDetailAuth":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPayDetailAuth)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
+                            {
+                                //if (!this.VoidFlag)//RMA-20746 
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
+                                {
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
+                                }
+                                //JIRA 7810 end  fix RMA-13276
+                            }
+                            else { continue; }
+                        }
+                        break;
+                    case "IsPayeeUnApproved":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsPayeeUnApproved)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                               this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                               this.Context.LocalCache.GetCodeId("PAYEE_REJECT", "HOLD_REASON_PARENT")), this.Context.ClientId))
+                        {
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            //check if entity is approved then only set entoty hold reaosn to approve case from trans screen or from approve trans screen.
+                            if (objHoldReason.RowId > 0 && this.PayeeEntity.EntityApprovalStatusCode == this.Context.LocalCache.GetCodeId("A", "ENTITY_APPRV_REJ")) // Set Entity  
+                            {
+                                if (!this.VoidFlag)//RMA-20746 
                                     objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                }
-                                else { continue; }
                             }
-                            break;
-                        case "IsExcPerClmIncLmt":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_INC_LIM", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                            else { continue; }
+                        }
+                        break;
+                    case "IsExcPayClmLmt":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPayClmLmt)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                  this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
                             {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPerClmIncLmt)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                this.Context.LocalCache.GetCodeId("EXC_INC_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
+                                //if (!this.VoidFlag)//RMA-20746 
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
                                 {
-                                    //if (!this.VoidFlag)//RMA-20746 
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
                                 }
-                                else { continue; }
+                                //JIRA 7810 end  fix RMA-13276
                             }
-                            break;
-                        case "IsExcPayDetailAuth":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                            else { continue; }
+                        }
+                        break;
+                    case "IsTransTypeApproval":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("TRANS_TYPE", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsTransTypeApproval)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                  this.Context.LocalCache.GetCodeId("TRANS_TYPE", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
                             {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPayDetailAuth)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                    this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
                                 {
-                                    //if (!this.VoidFlag)//RMA-20746 
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
                                 }
-                                else { continue; }
+                                //JIRA 7810 end  fix RMA-13276
                             }
-                            break;
-                        case "IsPayeeUnApproved":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
-                            {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsPayeeUnApproved)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                   this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                   this.Context.LocalCache.GetCodeId("PAYEE_REJECT", "HOLD_REASON_PARENT")), this.Context.ClientId))
-                            {
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                //check if entity is approved then only set entoty hold reaosn to approve case from trans screen or from approve trans screen.
-                                if (objHoldReason.RowId > 0 && this.PayeeEntity.EntityApprovalStatusCode == this.Context.LocalCache.GetCodeId("A", "ENTITY_APPRV_REJ")) // Set Entity  
-                                {
-                                    if (!this.VoidFlag)//RMA-20746 
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                }
-                                else { continue; }
-                            }
-                            break;
-                        case "IsExcPayClmLmt":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
-                            {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPayClmLmt)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                      this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
-                                {
-                                    //if (!this.VoidFlag)//RMA-20746 
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
-                                }
-                                else { continue; }
-                            }
-                            break;
-                        case "IsTransTypeApproval":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("TRANS_TYPE", "HOLD_REASON_PARENT")),
-                                    this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
-                            {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsTransTypeApproval)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                      this.Context.LocalCache.GetCodeId("TRANS_TYPE", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
-                                {
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
-                                }
-                                else { continue; }
-                            }
+                            else { continue; }
+                        }
 
-                            break;
-                        case "IsExcPolicyLmt":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_POLICY_LIMIT", "HOLD_REASON_PARENT")),
+                        break;
+                    case "IsExcPolicyLmt":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_POLICY_LIMIT", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPolicyLmt)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                  this.Context.LocalCache.GetCodeId("EXC_POLICY_LIMIT", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
+                            {
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
+                                {
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
+                                }
+                                //JIRA 7810 end  fix RMA-13276
+                            }
+                            else { continue; }
+                        }
+                        break;
+                    case "IsExcPerClmPerPolLmt":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")),
                                     this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPerClmPerPolLmt)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                  this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
                             {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPolicyLmt)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                      this.Context.LocalCache.GetCodeId("EXC_POLICY_LIMIT", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
                                 {
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
                                 }
-                                else { continue; }
                             }
-                            break;
-                        case "IsExcPerClmPerPolLmt":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                        this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")),
-                                        this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
-                            {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPerClmPerPolLmt)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                      this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
-                                {
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                }
-                                else { continue; }
-                            }
-                            break;
-                        case "IsExcPerClmPerCvgLmt":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                        this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")),
-                                        this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
-                            {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsExcPerClmPerCvgLmt)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                      this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
-                                {
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                }
-                                else { continue; }
-                            }
-                            break;
-                        ////sachin Jira 14835 starts
-                        case "IsLssPayHold":
-                            objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
-                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("LSS_PAY_HOLD", "HOLD_REASON_PARENT")),
+                            else { continue; }
+                        }
+                        break;
+                    case "IsExcPerClmPerCvgLmt":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                    this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")),
                                     this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
-                            if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsExcPerClmPerCvgLmt)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                                  this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
                             {
-                                objHoldReason = this.HoldReasonList[objHoldReason.RowId];
-                            }
-                            if (this.IsLssPayHold)
-                            {
-                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
-                                objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
-                                this.Context.LocalCache.GetCodeId("LSS_PAY_HOLD", "HOLD_REASON_PARENT")), this.Context.ClientId);
-                                isOnHold = true;
-                            }
-                            else
-                            {
-                                if (objHoldReason.RowId > 0)
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
                                 {
-                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                                    //JIRA 7810 start  fix RMA-13276
-                                    if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
-                                    {
-                                        objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
-                                    }
-                                    //JIRA 7810 end  fix RMA-13276
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
                                 }
-                                else { continue; }
                             }
+                            else { continue; }
+                        }
+                        break;
+                    ////sachin Jira 14835 starts
+                    case "IsLssPayHold":
+                        objHoldReason.MoveToRcRowId(this.TransId, Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(
+                                this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("LSS_PAY_HOLD", "HOLD_REASON_PARENT")),
+                                this.Context.ClientId), this.Context.LocalCache.GetTableId("FUNDS"));
+                        if (objHoldReason.RowId > 0 && this.HoldReasonList.ContainsKey(objHoldReason.RowId))
+                        {
+                            objHoldReason = this.HoldReasonList[objHoldReason.RowId];
+                        }
+                        if (this.IsLssPayHold)
+                        {
+                            objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS");
+                            objHoldReason.HoldReasonCode = Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"),
+                            this.Context.LocalCache.GetCodeId("LSS_PAY_HOLD", "HOLD_REASON_PARENT")), this.Context.ClientId);
+                            isOnHold = true;
+                        }
+                        else
+                        {
+                            if (objHoldReason.RowId > 0)
+                            {
+                                objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+                                //JIRA 7810 start  fix RMA-13276
+                                if (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS"))
+                                {
+                                    objHoldReason.HoldStatusCode = this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS");
+                                }
+                                //JIRA 7810 end  fix RMA-13276
+                            }
+                            else { continue; }
+                        }
 
-                            break;
+                        break;
 
-                    }
-                    objHoldReason.HoldRowID = this.TransId;
-                    objHoldReason.TableID = this.Context.LocalCache.GetTableId("FUNDS");
-                    this.HoldReasonList.Add(objHoldReason);
                 }
-                int On_hold = 0;
-                On_hold = this.Context.DbConnLookup.ExecuteInt(string.Format("select on_hold_row_id from hold_reason,funds where hold_reason.on_hold_row_id =" + this.TransId + "and hold_reason.HOLD_STATUS_CODE=" + this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")));
-                if (!isOnHold && this.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") && On_hold > 0 && !this.VoidFlag)
+                objHoldReason.HoldRowID = this.TransId;
+                objHoldReason.TableID = this.Context.LocalCache.GetTableId("FUNDS");
+                this.HoldReasonList.Add(objHoldReason);
+            }
+            int On_hold = 0;
+            On_hold = this.Context.DbConnLookup.ExecuteInt(string.Format("select on_hold_row_id from hold_reason,funds where hold_reason.on_hold_row_id =" + this.TransId + "and hold_reason.HOLD_STATUS_CODE=" + this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")));
+            if (!isOnHold && this.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") && On_hold > 0 && !this.VoidFlag)
+            {
+                this.StatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
+            }
+
+            if (!isOnHold && this.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") && objHoldReason?.HoldReasonCode > 0)
+            {
+                if (!this.VoidFlag)
                 {
                     this.StatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
                 }
-
-                if (!isOnHold && this.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") && objHoldReason?.HoldReasonCode > 0)
-                {
-                    if (!this.VoidFlag)
-                    {
-                        this.StatusCode = this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
-                    }
-                }
-                else if (this.StatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS"))
-                {
-                    this.HoldReasonList.Cast<HoldReason>().Select(h => h.HoldStatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS"));
-                }
-
             }
-            catch (Exception exe)// no need to handle
+            else if (this.StatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS"))
             {
-                throw exe;
+#pragma warning disable S2201 // Return values from functions without side effects should not be ignored
+                this.HoldReasonList.Cast<HoldReason>().Select(h => h.HoldStatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS"));
+#pragma warning restore S2201 // Return values from functions without side effects should not be ignored
             }
         }
         //JIRA 7810 end
@@ -1865,7 +1861,7 @@ namespace Claims.DataModel
             }
             //start - Added by Nikhil.Update check total amount
 
-            updateCheckTotalAmount();
+            UpdateCheckTotalAmount();
 
             //end - Added by Nikhil.Update check total amount
             //tanwar2 - mits 30910 - end
@@ -1875,7 +1871,7 @@ namespace Claims.DataModel
 
             if (base.Context.InternalSettings.SysSettings.XybionMBREnable)
             {
-                bool buploadasync = true;
+                bool buploadasync;
                 try
                 {
                     buploadasync = !CommonFunctions.CheckCallingStack("SharedInterfaces");
@@ -1931,21 +1927,21 @@ namespace Claims.DataModel
             }
             foreach (int iTransId in hSetTransIdsToClear)
             {
-                objFunds.MoveTo(iTransId);
-                objFunds.ClearedFlag = true;
-                objFunds.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
-                objFunds.Save();
+                objFunds?.MoveTo(iTransId);
+                if (objFunds != null)
+                {
+                    objFunds.ClearedFlag = true;
+                    objFunds.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
+                    objFunds.Save();
+                }
             }
         }
         private void RemoveClearMarkFromFirstPartyDeductible()
         {
             HashSet<int> hSetTransIdsToClear = new HashSet<int>();
-            Funds objFunds = null;
             int iFPDeductible = this.Context.LocalCache.GetCodeId("FP", "DEDUCTIBLE_TYPE");
-            //Get all transids of deductible corresponding to this transid
             StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append(" SELECT F.TRANS_ID FROM FUNDS F ");
-
             sbSQL.Append(" INNER JOIN FUNDS_X_DED_COL_MAP FXDCM ON FXDCM.DED_COL_TRANS_ID = F.TRANS_ID ");
             sbSQL.Append(" INNER JOIN  FUNDS_TRANS_SPLIT FTS ON FTS.TRANS_ID=F.TRANS_ID");
             sbSQL.Append(" INNER JOIN  RESERVE_CURRENT  RC ON RC.RC_ROW_ID=FTS.RC_ROW_ID");
@@ -1966,22 +1962,16 @@ namespace Claims.DataModel
 
             if (hSetTransIdsToClear.Count > 0)
             {
-                objFunds = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
-            }
-            foreach (int iTransId in hSetTransIdsToClear)
-            {
-                objFunds.MoveTo(iTransId);
-                objFunds.ClearedFlag = false;
-                objFunds.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
-                objFunds.Save();
+                Funds objFunds = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
+                foreach (int iTransId in hSetTransIdsToClear)
+                {
+                    objFunds.MoveTo(iTransId);
+                    objFunds.ClearedFlag = false;
+                    objFunds.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
+                    objFunds.Save();
+                }
             }
         }
-
-        public override void Delete()
-        {
-            base.Delete();
-        }
-
 
         private string GetControlNumber()
         {
@@ -1997,11 +1987,7 @@ namespace Claims.DataModel
         }
         #region Reserves Update Logic
         //public void UpdateReserves(int unitId, int claimantEid)
-        public void UpdateReserves()
-        {
 
-            UpdateReserves(this.ClaimId, this.UnitId, this.ClaimantEid);
-        }
 
         public bool VerifyClosedClaimReserves(Claim objClaim, int unitId, int claimantEid)
         {
@@ -2043,17 +2029,13 @@ namespace Claims.DataModel
         {
 
             //Default by LOB
-            string SQL = String.Format(@"SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE 
-											LINE_OF_BUS_CODE = {0}  AND 
+            string SQL = $@"SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE 
+											LINE_OF_BUS_CODE = {objClaim.LineOfBusCode}  AND 
 											RESERVE_TYPE_CODE NOT IN 
 											(SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE
-											RESERVE_CURRENT.CLAIM_ID = {2} 
-											AND RESERVE_CURRENT.CLAIMANT_EID = {3}
-											AND RESERVE_CURRENT.UNIT_ID = {4})",
-                objClaim.LineOfBusCode,
-                objClaim.ClaimTypeCode,
-                objClaim.ClaimId,
-                claimantEid, unitId);
+											RESERVE_CURRENT.CLAIM_ID = {objClaim.ClaimId} 
+											AND RESERVE_CURRENT.CLAIMANT_EID = {claimantEid}
+											AND RESERVE_CURRENT.UNIT_ID = {unitId})";
 
             //If By ClaimType
             if (Context.InternalSettings.ColLobSettings[objClaim.LineOfBusCode].ResByClmType)
@@ -2112,24 +2094,25 @@ namespace Claims.DataModel
             }
             return true;
         }
-        // The purpose of UpdateReserves() is to apply the 
-        // current split amounts to the current reserve records associated with all of the reserves
-        // of the requested claim.
-        // TODO: This logic might be more usefull if it were isolated somewhere that custom web apps 
-        // could get it.
+
+        public void UpdateReserves()
+        {
+            UpdateReserves(this.ClaimId, this.UnitId, this.ClaimantEid);
+        }
+
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public void UpdateReserves(int claimId, int unitId, int claimantEid)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             if (IsNewPayment && this.AutoCheckFlag)
             {
                 return;
             }
 
-
             bool bClosed = false;
             bool bPmtOnClosedClaimLogged = false;
             int iClaimStatus = 0;
             bool bCurrentFundsReserve; //smishra54: MITS 34614
-            bool bResCurrSaved = false;
             Claim objClaim = this.Parent as Claim;
             if (objClaim == null && claimId != 0)
             {
@@ -2154,34 +2137,27 @@ namespace Claims.DataModel
             // Just bail out quietly.
             if (claimId == 0 || objClaim == null)
                 return;
-
-            double resChangeAmountinBaseCurrency = 0;
-            double resChangeAmountinClaimCurrency = 0;
-            double resChangeAmountinPolicyCurrency = 0;
-            bool bReserveStatusChange = false;
             int resStatus = CommonFunctions.GetChildIDFromParent(Context.LocalCache.GetTableId("RESERVE_STATUS"), Context.LocalCache.GetCodeId("C", "RESERVE_STATUS_PARENT"), Context.DbConn.ConnectionString, Context.ClientId);
             int resStatusOpen = CommonFunctions.GetChildIDFromParent(Context.LocalCache.GetTableId("RESERVE_STATUS"), Context.LocalCache.GetCodeId("R", "RESERVE_STATUS_PARENT"), Context.DbConn.ConnectionString, Context.ClientId); // RMA-34082
             LobSettings objLob = Context.InternalSettings.ColLobSettings[objClaim.LineOfBusCode];
 
             foreach (FundsTransSplit objFTS in this.TransSplitList)
             {
-                bReserveStatusChange = false;
+                bool bReserveStatusChange = false;
                 ReserveCurrent objRes = (ReserveCurrent)Context.Factory.GetDataModelObject("ReserveCurrent", false);
                 objRes.MoveTo(objFTS.RCRowId);
                 bool isDeductibleReserve = false;
 
                 bCurrentFundsReserve = false;
-                bResCurrSaved = false;
-                resChangeAmountinClaimCurrency = 0;
+                bool bResCurrSaved = false;
+                double resChangeAmountinClaimCurrency = 0;
                 objRes.PolicyCurrencyCode = this.PolicyCurrencyType; //Payal RMA:17184
                 objRes.ClaimCurrencyCode = this.ClaimCurrencyType;
                 objRes.ClaimToBaseCurrRate = CommonFunctions.ExchangeRateSrc2Dest(this.ClaimCurrencyType, this.Context.InternalSettings.SysSettings.BaseCurrencyType, Context.DbConn.ConnectionString, this.Context.ClientId, Context.Configuration);
                 objRes.ClaimToPolicyCurrRate = CommonFunctions.ExchangeRateSrc2Dest(this.ClaimCurrencyType, this.PolicyCurrencyType, Context.DbConn.ConnectionString, this.Context.ClientId, Context.Configuration);
                 objRes.UpdateType = "Funds";
                 objRes.ClaimId = claimId;
-                double dResAmtinBaseCurrency = 0;
                 double dResAmtinClaimCurrency = 0;
-                double dResAmtinPolicyCurrency = 0;
                 bool bResvRollbacked = false;
 
                 objRes.UpdateReserveFields(objRes.RcRowId);
@@ -2201,131 +2177,118 @@ namespace Claims.DataModel
                 }
 
 
+                double resChangeAmountinBaseCurrency;
+                double resChangeAmountinPolicyCurrency;
+                if (objFTS.RCRowId == objRes.RcRowId)
                 {
-                    if (objFTS.RCRowId == objRes.RcRowId)
+                    //smishra54: MITS 34164
+                    if (lstlockedreserve.Contains(objRes.RcRowId))
+                    {
+                        continue;
+                    }
+                    bCurrentFundsReserve = true;
+                    int ioriginalreservestatus = objRes.ResStatusCode;
+                    //rkoak rma 21204  mark the reserve close only if the final payment is in released or printed status
+                    if (this.FinalPaymentFlag)
+                    {
+                        objRes.Reason = "FINAL PAYMENT";
+
+
+                        if (!this.VoidFlag && !this.StopPayFlag)//stop pay base changes
+                        {
+                            if (m_FPclosereserve)
+                            {
+                                objRes.ResStatusCode = resStatus;
+                            }
+                        }
+                        //added a new clause to identify if reserve needs to be reopened
+                        else if (this.IsFinalPaymentVoidedOrDenied && !bClosed)
+                            objRes.ResStatusCode = resStatusOpen;
+                        //}//rma 21204 nds
+                        //RMA-34082: end
+
+                        if (ioriginalreservestatus != objRes.ResStatusCode)
+                        {
+                            bReserveStatusChange = true;
+                        }
+                    }
+
+
+                    if (objRes.IsLocked && (CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId) && (this.VoidFlag || (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS")))
+                        && (this.PreviousObjectState != null) && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") &&
+                       ((this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")) || (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS")))
+                        )
+                    {
+                        SetReserveStatusCodeOnReject(objRes);
+
+                        objRes.UpdateReserveFields(objRes.RcRowId);
+                        if (!lstlockedreserve.Contains(objRes.RcRowId))
+                        {
+                            lstlockedreserve.Add(objRes.RcRowId);
+                        }
+
+                        bResvRollbacked = true;
+                    }
+
+
+                    if ((this.StatusCode == this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS") || this.StatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS") || this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS")) && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") && (this.PreviousObjectState != null &&
+                       (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") || this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS"))) && (objRes.IsLocked && CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId))
                     {
 
-                        //smishra54: MITS 34164
-                        if (lstlockedreserve.Contains(objRes.RcRowId))
+                        objRes.IsLocked = false;
+                    }
+
+                    if (this.VoidFlag && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") && ((this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")) || (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS"))) && (objRes.IsLocked && CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId))
+                    {
+                        objRes.IsLocked = false;
+                    }
+
+                    dResAmtinClaimCurrency = objRes.ClaimCurrReserveAmt;
+
+                    //smishra54: end
+                    if (objRes.Context.LocalCache.GetShortCode(objRes.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode)).Trim() == "C")
+                    {
+                        if (this.FinancialData.FinancialKey.PolicyCvgRowId && CommonFunctions.GetReserveBalanceSettings(objRes.CoverageId, this.Context.DbConn.ConnectionString, this.Context.ClientId))
                         {
-                            continue;
-                        }
-                        bCurrentFundsReserve = true;
-                        int ioriginalreservestatus = objRes.ResStatusCode;
-                        //rkoak rma 21204  mark the reserve close only if the final payment is in released or printed status
-                        if (this.FinalPaymentFlag)
-                        {
-                            objRes.Reason = "FINAL PAYMENT";
+
+                            bool bVoidedFirstFinal = false;
+                            double dResBalinBaseCurrency = objRes.BalanceAmount;
+                            double dResBalinClaimCurrency = objRes.ClaimCurrBalanceAmt;
+                            double dResBalinPolicyCurrency = objRes.PolicyCurrBalAmt;
+
+                            objRes.ClaimCurrBalanceAmt = 0;
 
 
-                            if (!this.VoidFlag && !this.StopPayFlag)//stop pay base changes
+                            if (objFTS.IsFirstFinal && this.VoidFlag)
                             {
-                                if (m_FPclosereserve)
-                                {
-                                    objRes.ResStatusCode = resStatus;
-                                }
-                            }
-                            //added a new clause to identify if reserve needs to be reopened
-                            else if (this.IsFinalPaymentVoidedOrDenied && !bClosed)
-                                objRes.ResStatusCode = resStatusOpen;
-                            //}//rma 21204 nds
-                            //RMA-34082: end
-
-                            if (ioriginalreservestatus != objRes.ResStatusCode)
-                            {
-                                bReserveStatusChange = true;
-                            }
-                        }
-
-
-                        if (objRes.IsLocked && (CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId) && (this.VoidFlag || (this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS")))
-                            && (this.PreviousObjectState != null) && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") &&
-                           ((this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")) || (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS")))
-                            )
-                        {
-                            SetReserveStatusCodeOnReject(objRes);
-
-                            objRes.UpdateReserveFields(objRes.RcRowId);
-                            if (!lstlockedreserve.Contains(objRes.RcRowId))
-                            {
-                                lstlockedreserve.Add(objRes.RcRowId);
+                                bVoidedFirstFinal = true;
                             }
 
-                            bResvRollbacked = true;
-                        }
 
-
-                        if ((this.StatusCode == this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS") || this.StatusCode == this.Context.LocalCache.GetCodeId("R", "CHECK_STATUS") || this.StatusCode == this.Context.LocalCache.GetCodeId("RD", "CHECK_STATUS")) && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") && (this.PreviousObjectState != null &&
-                           (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS") || this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS"))) && (objRes.IsLocked && CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId))
-                        {
-
-                            objRes.IsLocked = false;
-                        }
-
-                        if (this.VoidFlag && CommonFunctions.PropertyExists(this.PreviousObjectState, "StatusCode") && ((this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS")) || (this.PreviousObjectState.StatusCode == this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS"))) && (objRes.IsLocked && CommonFunctions.GetReserveLockedPayment(objRes.RcRowId, this.Context.DbConnLookup) == this.TransId))
-                        {
-                            objRes.IsLocked = false;
-                        }
-
-                        dResAmtinBaseCurrency = objRes.ReserveAmount;
-                        dResAmtinClaimCurrency = objRes.ClaimCurrReserveAmt;
-                        dResAmtinPolicyCurrency = objRes.PolicyCurrRsvAmt;
-
-                        //smishra54: end
-                        if (objRes.Context.LocalCache.GetShortCode(objRes.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode)).Trim() == "C")
-                        {
-                            if (this.FinancialData.FinancialKey.PolicyCvgRowId && CommonFunctions.GetReserveBalanceSettings(objRes.CoverageId, this.Context.DbConn.ConnectionString, this.Context.ClientId))
+                            if (objFTS.IsFirstFinal && this.StopPayFlag)
                             {
+                                bVoidedFirstFinal = true;
+                            }
 
-                                bool bVoidedFirstFinal = false;
-                                double dResBalinBaseCurrency = objRes.BalanceAmount;
-                                double dResBalinClaimCurrency = objRes.ClaimCurrBalanceAmt;
-                                double dResBalinPolicyCurrency = objRes.PolicyCurrBalAmt;
-
-                                objRes.ClaimCurrBalanceAmt = 0;
-
-
-                                if (objFTS.IsFirstFinal && this.VoidFlag)
+                            if ((this.FinalPaymentFlag && this.VoidFlag) || (this.FinalPaymentFlag && this.StopPayFlag) || (bVoidedFirstFinal && StatusCode != this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS")))
+                            {
+                                if (!IsTransactionVoidedInDb)
                                 {
-                                    bVoidedFirstFinal = true;
-                                }
 
-
-                                if (objFTS.IsFirstFinal && this.StopPayFlag)
-                                {
-                                    bVoidedFirstFinal = true;
-                                }
-
-                                if ((this.FinalPaymentFlag && this.VoidFlag) || (this.FinalPaymentFlag && this.StopPayFlag) || (bVoidedFirstFinal && StatusCode != this.Context.LocalCache.GetCodeId("Q", "CHECK_STATUS")))
-                                {
-                                    if (!IsTransactionVoidedInDb)
+                                    if (this.CollectionFlag)
                                     {
+                                        resChangeAmountinBaseCurrency = -1 * objFTS.Amount;
+                                        resChangeAmountinClaimCurrency = -1 * objFTS.ClaimCurrencyAmount;
+                                        resChangeAmountinPolicyCurrency = -1 * objFTS.PolicyCurrencyAmount;
 
-                                        if (this.CollectionFlag)
-                                        {
-                                            resChangeAmountinBaseCurrency = -1 * objFTS.Amount;
-                                            resChangeAmountinClaimCurrency = -1 * objFTS.ClaimCurrencyAmount;
-                                            resChangeAmountinPolicyCurrency = -1 * objFTS.PolicyCurrencyAmount;
-
-
-                                        }
-                                        else
-                                        {
-
-                                            resChangeAmountinBaseCurrency = -1 * objFTS.SumAmount;
-                                            resChangeAmountinClaimCurrency = -1 * objFTS.ClaimCurrencyAmount;
-                                            resChangeAmountinPolicyCurrency = -1 * objFTS.PolicyCurrencyAmount;
-
-
-                                        }
 
                                     }
                                     else
                                     {
-                                        resChangeAmountinBaseCurrency = -1 * dResBalinBaseCurrency;
-                                        resChangeAmountinClaimCurrency = -1 * dResBalinClaimCurrency;
-                                        resChangeAmountinPolicyCurrency = -1 * dResBalinPolicyCurrency;
 
+                                        resChangeAmountinBaseCurrency = -1 * objFTS.SumAmount;
+                                        resChangeAmountinClaimCurrency = -1 * objFTS.ClaimCurrencyAmount;
+                                        resChangeAmountinPolicyCurrency = -1 * objFTS.PolicyCurrencyAmount;
 
 
                                     }
@@ -2336,75 +2299,85 @@ namespace Claims.DataModel
                                     resChangeAmountinBaseCurrency = -1 * dResBalinBaseCurrency;
                                     resChangeAmountinClaimCurrency = -1 * dResBalinClaimCurrency;
                                     resChangeAmountinPolicyCurrency = -1 * dResBalinPolicyCurrency;
-                                }
-                                objRes.ClaimCurrReserveAmt = dResAmtinClaimCurrency + resChangeAmountinClaimCurrency;
 
-                                objRes.ChangeAmountinBaseCurrency = resChangeAmountinBaseCurrency;
-                                objRes.ChangeAmountinclaimCurrency = resChangeAmountinClaimCurrency;
-                                objRes.ChangeAmountinPolicyCurrency = resChangeAmountinPolicyCurrency;
-                                objRes.UpdateReserveFields(objRes.RcRowId);
+
+
+                                }
+
+                            }
+                            else
+                            {
+                                resChangeAmountinBaseCurrency = -1 * dResBalinBaseCurrency;
+                                resChangeAmountinClaimCurrency = -1 * dResBalinClaimCurrency;
+                                resChangeAmountinPolicyCurrency = -1 * dResBalinPolicyCurrency;
+                            }
+                            objRes.ClaimCurrReserveAmt = dResAmtinClaimCurrency + resChangeAmountinClaimCurrency;
+
+                            objRes.ChangeAmountinBaseCurrency = resChangeAmountinBaseCurrency;
+                            objRes.ChangeAmountinclaimCurrency = resChangeAmountinClaimCurrency;
+                            objRes.ChangeAmountinPolicyCurrency = resChangeAmountinPolicyCurrency;
+                            objRes.UpdateReserveFields(objRes.RcRowId);
+                        }
+
+                        objRes.Save();
+                        bResCurrSaved = true;
+
+                        if (resChangeAmountinClaimCurrency != 0)
+                        {
+                            if (this.FinalPaymentFlag && !bClosed)
+                            {
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Final Payment", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
+                            }
+                            else if (this.FinalPaymentFlag && bClosed)
+                            {
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Final Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
+                                bPmtOnClosedClaimLogged = true;
+                            }
+                            else if (this.IsSupplementalPay && !bClosed)
+                            {
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Supplemental Transaction", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
                             }
 
-                            objRes.Save();
-                            bResCurrSaved = true;
-
-                            if (resChangeAmountinClaimCurrency != 0)
+                            else if (this.IsSupplementalPay && bClosed)
                             {
-                                if (this.FinalPaymentFlag && !bClosed)
-                                {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Final Payment", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
-                                }
-                                else if (this.FinalPaymentFlag && bClosed)
-                                {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Final Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
-                                    bPmtOnClosedClaimLogged = true;
-                                }
-                                else if (this.IsSupplementalPay && !bClosed)
-                                {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Supplemental Transaction", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency); //Payal RMA:17184
-                                }
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Supplemental Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184
+                                bPmtOnClosedClaimLogged = true;
 
-                                else if (this.IsSupplementalPay && bClosed)
-                                {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Supplemental Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184
-                                    bPmtOnClosedClaimLogged = true;
+                            }
+                            else if (objFTS.IsFirstFinal && !bClosed)
+                            {
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "First and Final Transaction", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
+                            }
 
-                                }
-                                else if (objFTS.IsFirstFinal && !bClosed)
+                            else if (objFTS.IsFirstFinal && bClosed)
+                            {
+                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "First and Final Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184                                            
+                                bPmtOnClosedClaimLogged = true;
+                            }
+                            else
+                            {
+                                if (bClosed)
                                 {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "First and Final Transaction", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
-                                }
-
-                                else if (objFTS.IsFirstFinal && bClosed)
-                                {
-                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "First and Final Transaction and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184                                            
+                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Adjustment due to Closed Reserve and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
                                     bPmtOnClosedClaimLogged = true;
                                 }
                                 else
                                 {
-                                    if (bClosed)
-                                    {
-                                        objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Adjustment due to Closed Reserve and PMT ON CLOSED CLAIM", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
-                                        bPmtOnClosedClaimLogged = true;
-                                    }
-                                    else
-                                    {
-                                        objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Adjustment due to Closed Reserve", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184                                            
-                                    }
+                                    objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Adjustment due to Closed Reserve", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);  //Payal RMA:17184                                            
                                 }
                             }
-                            else if (bReserveStatusChange)
-                            {
-                                objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "status changed", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
-                            }
                         }
-                        //RMA-34082: start
-                        else if (this.FinalPaymentFlag && objRes.ResStatusCode == Context.LocalCache.GetCodeId("O", "RESERVE_STATUS") && (this.IsFinalPaymentVoidedOrDenied || bResvRollbacked))
-                            objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Voided Final Payment", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
-
+                        else if (bReserveStatusChange)
+                        {
+                            objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "status changed", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
+                        }
                     }
+                    //RMA-34082: start
+                    else if (this.FinalPaymentFlag && objRes.ResStatusCode == Context.LocalCache.GetCodeId("O", "RESERVE_STATUS") && (this.IsFinalPaymentVoidedOrDenied || bResvRollbacked))
+                        objRes.ArchiveToResHist(objRes.ChangeAmountinBaseCurrency, "Voided Final Payment", false, true, objRes.ChangeAmountinclaimCurrency, objRes.ChangeAmountinPolicyCurrency);
 
                 }
+
                 //START Check if deductible reserve
 
                 if (!bResCurrSaved)
@@ -2467,7 +2440,7 @@ namespace Claims.DataModel
                         // add amount to reserve to get balance up to 0
 
                         resChangeAmountinClaimCurrency = -1 * objRes.ClaimCurrBalanceAmt;
-                        objRes.ClaimCurrReserveAmt = objRes.ClaimCurrReserveAmt + resChangeAmountinClaimCurrency;
+                        objRes.ClaimCurrReserveAmt += resChangeAmountinClaimCurrency;
 
                         objRes.UpdateType = "Funds";
                         objRes.ChangeAmountinclaimCurrency = resChangeAmountinClaimCurrency;
@@ -2492,7 +2465,7 @@ namespace Claims.DataModel
                     if (objLob.AdjRsvPerClaim && (objRes.BalanceAmount < -0.009 || objRes.ClaimCurrBalanceAmt < -0.009 || objRes.PolicyCurrBalAmt < -0.009) && objLob.AdjNegResTypesPerRsv.ContainsKey(objRes.ReserveTypeCode.ToString() + "0"))
                     {
                         resChangeAmountinClaimCurrency = -1 * objRes.ClaimCurrBalanceAmt;
-                        objRes.ClaimCurrReserveAmt = objRes.ClaimCurrReserveAmt + resChangeAmountinClaimCurrency;
+                        objRes.ClaimCurrReserveAmt += resChangeAmountinClaimCurrency;
                         objRes.ChangeAmountinBaseCurrency = -1 * objRes.BalanceAmount;
                         objRes.ChangeAmountinPolicyCurrency = -1 * objRes.PolicyCurrBalAmt;
                         objRes.ChangeAmountinclaimCurrency = -1 * objRes.ClaimCurrBalanceAmt;
@@ -2562,7 +2535,7 @@ namespace Claims.DataModel
                             objRes.ChangeAmountinclaimCurrency = resChangeAmountinClaimCurrency;
                             objRes.ChangeAmountinBaseCurrency = resChangeAmountinBaseCurrency;
                             objRes.ChangeAmountinPolicyCurrency = resChangeAmountinPolicyCurrency;
-                            objRes.ClaimCurrReserveAmt = objRes.ClaimCurrReserveAmt + objRes.ChangeAmountinclaimCurrency; //RMA-34987 : commented and moved out of if block
+                            objRes.ClaimCurrReserveAmt += objRes.ChangeAmountinclaimCurrency; //RMA-34987 : commented and moved out of if block
                             objRes.UpdateReserveFields(objRes.RcRowId);
                             objRes.ResStatusCode = resStatus;
                             objRes.UpdateType = "Funds";
@@ -2587,13 +2560,8 @@ namespace Claims.DataModel
                         }
                     }
                 }
-
-
             }
 
-            //   start - Added By Nikhil 08/13/2014,Adjust deductible reserve for override payment
-            string sSql = string.Empty;
-            //   foreach (ReserveCurrent objRes in objClaim.ReserveCurrentList)
             foreach (FundsTransSplit objFTS in this.TransSplitList)
             {
                 if (Context.LocalCache.GetRelatedShortCode(objFTS.ReserveTypeCode) == "R")
@@ -2628,12 +2596,11 @@ namespace Claims.DataModel
             double dOrigStatusClaimCurrAmount = 0;
             double dOrigStatusAmount = 0;
             double dOrigStatusPolicyCurrAmount = 0;
-            StringBuilder ssbSQL = null;
             if (objRes.IsLocked)
             {
                 if (objRes.RcRowId > 0)
                 {
-                    ssbSQL = new StringBuilder();
+                    StringBuilder ssbSQL = new StringBuilder();
                     ssbSQL.Append("SELECT RES_STATUS_CODE, RESERVE_AMOUNT, CLAIM_CURRENCY_RESERVE_AMOUNT, POLICY_CURR_RESERVE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + objRes.RcRowId);
 
                     using DbReader objReader = this.Context.DbConnLookup.ExecuteReader(ssbSQL.ToString());
@@ -2665,58 +2632,39 @@ namespace Claims.DataModel
             sql.AppendFormat("SELECT ORIGINAL_RES_STATUS_CODE,ORIGINAL_RESERVE_AMOUNT,ORIG_CLAIM_CURR_RESERVE_AMT,ORIG_POLICY_CURR_RESERVE_AMT FROM RSV_SUP_APPROVAL_HIST WHERE RC_ROW_ID = {0}", objRes.RcRowId)
             .AppendFormat("AND ORIGINAL_RES_STATUS_CODE NOT IN ({0},{1},{2}) ORDER BY RSV_HIST_ROW_ID DESC", this.Context.LocalCache.GetCodeId("A", "RESERVE_APPROVAL_STATUS")
                 , this.Context.LocalCache.GetCodeId("R", "RESERVE_APPROVAL_STATUS"), this.Context.LocalCache.GetCodeId("H", "RESERVE_APPROVAL_STATUS"));
-            using (DbReader objDbReader = this.Context.DbConnLookup.ExecuteReader(sql.ToString()))
+            using DbReader objDbReader = this.Context.DbConnLookup.ExecuteReader(sql.ToString());
+            if (objDbReader.Read())
             {
-                if (objDbReader.Read())
+                objRes.ResStatusCode = Conversion.ConvertObjToInt(objDbReader.GetValue("ORIGINAL_RES_STATUS_CODE"), this.Context.ClientId);
+                if (objRes.Context.LocalCache.GetShortCode(objRes.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode)).Trim() == "C" && this.FinancialData.FinancialKey.PolicyCvgRowId && CommonFunctions.GetReserveBalanceSettings(objRes.CoverageId, this.Context.DbConn.ConnectionString, this.Context.ClientId))
                 {
-                    objRes.ResStatusCode = Conversion.ConvertObjToInt(objDbReader.GetValue("ORIGINAL_RES_STATUS_CODE"), this.Context.ClientId);
-                    if (objRes.Context.LocalCache.GetShortCode(objRes.Context.LocalCache.GetRelatedCodeId(objRes.ResStatusCode)).Trim() == "C" && this.FinancialData.FinancialKey.PolicyCvgRowId && CommonFunctions.GetReserveBalanceSettings(objRes.CoverageId, this.Context.DbConn.ConnectionString, this.Context.ClientId))
-                    {
-                        return;
-                    }
-                    objRes.ChangeAmountinBaseCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIGINAL_RESERVE_AMOUNT"), this.Context.ClientId) - objRes.ReserveAmount;
-                    objRes.ChangeAmountinclaimCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_CLAIM_CURR_RESERVE_AMT"), this.Context.ClientId) - objRes.ClaimCurrReserveAmt;
-                    objRes.ClaimCurrReserveAmt = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_CLAIM_CURR_RESERVE_AMT"), this.Context.ClientId);
-                    objRes.ChangeAmountinPolicyCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_POLICY_CURR_RESERVE_AMT"), this.Context.ClientId) - objRes.PolicyCurrRsvAmt;
+                    return;
                 }
-
+                objRes.ChangeAmountinBaseCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIGINAL_RESERVE_AMOUNT"), this.Context.ClientId) - objRes.ReserveAmount;
+                objRes.ChangeAmountinclaimCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_CLAIM_CURR_RESERVE_AMT"), this.Context.ClientId) - objRes.ClaimCurrReserveAmt;
+                objRes.ClaimCurrReserveAmt = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_CLAIM_CURR_RESERVE_AMT"), this.Context.ClientId);
+                objRes.ChangeAmountinPolicyCurrency = Conversion.ConvertObjToDouble(objDbReader.GetValue("ORIG_POLICY_CURR_RESERVE_AMT"), this.Context.ClientId) - objRes.PolicyCurrRsvAmt;
             }
         }
 
-
-
-
-        ////Jira Start - 30115 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void EditRecoveryReserveForManualDed(int p_iClaimId, int p_iClaimantEID, int p_iCvgLossId, int iPolCvgRowId, int ReserveTypeCode, FundsTransSplit objSplit)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-
-
-            StringBuilder sbSQL = null;
             int iDedLossTypeCode = 0;
-            Claim objClaim = null;
-            int iClaimantEid = 0;
             int iRcRowId = 0;
-            int iTempRcRowId = 0;
             int iDedTransType = 0;
             int iDedRecoveryReserveType = 0;
-            int iPaymentReserveType = 0;
-            double dDedCollectionAmt = 0d;
-            double dDedBalanceOnCurrentDedReserve = 0d;
             double dAmountToDistribute = 0d;
-            double dDedReserveBalOnLossId = 0d;
-            bool bRedestributionComplete = false;
-            ReserveCurrent oReserveCurrent = null;
-            Dictionary<int, int> dictinRcRowClaimant = null;
-            double dSplitAmt = 0d;
-            dictinRcRowClaimant = new Dictionary<int, int>();
+            Dictionary<int, int> dictinRcRowClaimant = new Dictionary<int, int>();
             dictinRcRowClaimant.Clear();
-            oReserveCurrent = this.Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
-            objClaim = (Claim)this.Context.Factory.GetDataModelObject("Claim", false);
+            ReserveCurrent oReserveCurrent = Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
+            Claim objClaim = (Claim)Context.Factory.GetDataModelObject("Claim", false);
             objClaim.MoveTo(p_iClaimId);
             int iReserveSubTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_CATEGORY FROM RESERVE_CURRENT RC WHERE  RC.RC_ROW_ID={0}", iRcRowId));
-            iPaymentReserveType = CommonFunctions.GetPaymentReserveFromDedReserve(this.Context.DbConn.ConnectionString, ReserveTypeCode, LineOfBusCode, this.Context.ClientId);
+            int iPaymentReserveType = CommonFunctions.GetPaymentReserveFromDedReserve(Context.DbConn.ConnectionString, ReserveTypeCode, LineOfBusCode, Context.ClientId);
 
-            sbSQL = new StringBuilder();
+            StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append("SELECT RC_ROW_ID FROM RESERVE_CURRENT WHERE ");
             sbSQL.Append(" CLAIM_ID = " + p_iClaimId);
             sbSQL.Append(" AND CLAIMANT_EID = " + p_iClaimantEID);
@@ -2743,38 +2691,27 @@ namespace Claims.DataModel
             CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iDedRecoveryReserveType, ref iDedTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
             iRcRowId = GetRecoveryReserveId(iPolCvgRowId, iDedRecoveryReserveType, this.ClaimId, iDedLossTypeCode, this.ClaimantEid, iReserveSubTypeCode);
 
-            dDedBalanceOnCurrentDedReserve = this.Context.DbConnLookup.ExecuteDouble(" SELECT BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + iRcRowId);
-            bool isAdjustDedAmt = false;
-
+            double dDedBalanceOnCurrentDedReserve = Context.DbConnLookup.ExecuteDouble(" SELECT BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + iRcRowId);
             if (dDedBalanceOnCurrentDedReserve < 0)
             {
                 dDedBalanceOnCurrentDedReserve = 0;
-                isAdjustDedAmt = true;
-            }
-            else
-            {
-                isAdjustDedAmt = false;
-            }
-            if (objSplit.PmtCurrencyAmount > 0)
-            {
-                dSplitAmt = objSplit.PmtCurrencyAmount;
-            }
-            else
-            {
-                dSplitAmt = objSplit.Amount;
             }
 
-            dDedCollectionAmt = dSplitAmt;
+            bool isAdjustDedAmt = dDedBalanceOnCurrentDedReserve < 0;
+            double dSplitAmt = objSplit.PmtCurrencyAmount > 0 ? objSplit.PmtCurrencyAmount : objSplit.Amount;
+
+            double dDedCollectionAmt = dSplitAmt;
             //If collection amount is less than the deductible reserve balance - then no need to distribute
             if (isAdjustDedAmt)
             {
                 oReserveCurrent.MoveTo(iRcRowId);
                 dAmountToDistribute = dDedCollectionAmt - dDedBalanceOnCurrentDedReserve;
                 oReserveCurrent.UpdateType = "Reserves";
-                oReserveCurrent.ReserveAmount = oReserveCurrent.ReserveAmount + dAmountToDistribute;
+                oReserveCurrent.ReserveAmount += dAmountToDistribute;
                 oReserveCurrent.Save();
             }
 
+            int iTempRcRowId;
             if (dAmountToDistribute > 0d)
             {
                 sbSQL.Length = 0;
@@ -2794,15 +2731,13 @@ namespace Claims.DataModel
 
                 if (!string.IsNullOrEmpty(sbSQL.ToString()))
                 {
-                    using (DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
+                    using DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString());
+                    while (oDbReader.Read())
                     {
-                        while (oDbReader.Read())
+                        iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
+                        if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
                         {
-                            iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
-                            if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
-                            {
-                                dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
-                            }
+                            dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
                         }
                     }
                 }
@@ -2812,9 +2747,7 @@ namespace Claims.DataModel
             foreach (KeyValuePair<int, int> kValue in dictinRcRowClaimant)
             {
                 iTempRcRowId = kValue.Key;
-                iClaimantEid = kValue.Value;
-                dDedReserveBalOnLossId = 0d;
-
+                double dDedReserveBalOnLossId = 0d;
                 sbSQL.Length = 0;
                 sbSQL.Append("SELECT RESERVE_AMOUNT, BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iTempRcRowId);
                 using (DbReader oReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
@@ -2831,16 +2764,17 @@ namespace Claims.DataModel
                     oReserveCurrent.MoveTo(iTempRcRowId);
                     oReserveCurrent.UpdateType = "Reserves";
                     oReserveCurrent.Reason = string.Empty;
+                    bool bRedestributionComplete;
                     if (dAmountToDistribute <= dDedReserveBalOnLossId)
                     {
                         //Redistribution is complete.
-                        oReserveCurrent.ReserveAmount = oReserveCurrent.ReserveAmount - dAmountToDistribute;
+                        oReserveCurrent.ReserveAmount -= dAmountToDistribute;
                         bRedestributionComplete = true;
                     }
                     else
                     {
-                        dAmountToDistribute = dAmountToDistribute - dDedReserveBalOnLossId;
-                        oReserveCurrent.ReserveAmount = oReserveCurrent.ReserveAmount - dDedReserveBalOnLossId;
+                        dAmountToDistribute -= dDedReserveBalOnLossId;
+                        oReserveCurrent.ReserveAmount -= dDedReserveBalOnLossId;
                         bRedestributionComplete = false;
                     }
 
@@ -2929,13 +2863,13 @@ namespace Claims.DataModel
             }
             finally
             {
-                if (objReader != null)
-                    objReader.Close();
-                objReader = null;
+                objReader?.Close();
             }
         }
+#pragma warning disable S107 // Methods should not have too many parameters
         private void UpdatePolicyThreshold(string sUserName, string sCtlNumber, string sClaimNumber, string sEventNumber, string sPolicyName,
                                             double dPolicyAmt, float fPercent, double dApplyAmt, double dPayAmt)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
             GenerateDiary(sUserName,
                 String.Format(CommonFunctions.FilterBusinessMessage(Globalization.GetString("Funds.PolicyCvgUpdate.Threshold.Topic", this.Context.ClientId), this.Context.Configuration), (fPercent / 100).ToString("P")),
@@ -2985,27 +2919,29 @@ namespace Claims.DataModel
         /// <param name="CoverageId"></param>
         /// <param name="TransIdToExclude"></param>
         /// <returns>collection amount plus void payments</returns>
-        private double GetTotalCollectionForClaim(int ClaimId, int CoverageId )
+        private double GetTotalCollectionForClaim(int ClaimId, int CoverageId)
         {
-            string SQL = string.Empty;
-            double dColAmount = 0.0;
-            double dVoidPay = 0.0;
+            StringBuilder SQL = new StringBuilder();
+            double dColAmount;
+            double dVoidPay;
 
-            SQL = "SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS";
-            SQL = SQL + " WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId;
-            SQL = SQL + " AND FUNDS.CLAIM_ID = " + ClaimId;
-            SQL = SQL + " AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID";
-            SQL = SQL + " AND COL_X_FUNDS.COL_FLAG = -1 ";
+            SQL.Append("SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS")
+            .Append(" WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId)
+            .Append(" AND FUNDS.CLAIM_ID = " + ClaimId)
+            .Append(" AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID")
+            .Append(" AND COL_X_FUNDS.COL_FLAG = -1 ");
 
-            dColAmount = Context.DbConnLookup.ExecuteDouble(SQL);
+            dColAmount = Context.DbConnLookup.ExecuteDouble(SQL.ToString());
 
-            SQL = "SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS";
-            SQL = SQL + " WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId;
-            SQL = SQL + " AND FUNDS.CLAIM_ID = " + ClaimId;
-            SQL = SQL + " AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID";
-            SQL = SQL + " AND COL_X_FUNDS.VOID_FLAG = -1  ";
+            SQL.Clear();
 
-            dVoidPay = Context.DbConnLookup.ExecuteDouble(SQL);
+            SQL.Append("SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS")
+            .Append(" WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId)
+            .Append(" AND FUNDS.CLAIM_ID = " + ClaimId)
+            .Append(" AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID")
+            .Append(" AND COL_X_FUNDS.VOID_FLAG = -1  ");
+
+            dVoidPay = Context.DbConnLookup.ExecuteDouble(SQL.ToString());
 
             return (dColAmount + dVoidPay);
         }
@@ -3044,27 +2980,28 @@ namespace Claims.DataModel
         /// <param name="CoverageId"></param>
         /// <param name="TransIdToExclude"></param>
         /// <returns></returns>
-        private double GetTotalCollForEvent(int EventId, int CoverageId, int TransIdToExclude)
+        private double GetTotalCollForEvent(int EventId, int CoverageId)
         {
-            string SQL = string.Empty;
+            StringBuilder SQL = new StringBuilder();
             double dColAmount;
             double dVoidPay;
 
-            SQL = "SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS,CLAIM";
-            SQL = SQL + " WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId;
-            SQL = SQL + " AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID";
-            SQL = SQL + " AND CLAIM.CLAIM_ID = FUNDS.CLAIM_ID";
-            SQL = SQL + " AND CLAIM.EVENT_ID = " + EventId;
-            SQL = SQL + " AND COL_X_FUNDS.COL_FLAG = -1 ";
-            dColAmount = Context.DbConnLookup.ExecuteDouble(SQL);
+            SQL.Append("SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS,CLAIM")
+            .Append(" WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId)
+            .Append(" AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID")
+            .Append(" AND CLAIM.CLAIM_ID = FUNDS.CLAIM_ID")
+            .Append(" AND CLAIM.EVENT_ID = " + EventId)
+            .Append(" AND COL_X_FUNDS.COL_FLAG = -1 ");
+            dColAmount = Context.DbConnLookup.ExecuteDouble(SQL.ToString());
 
-            SQL = "SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS,CLAIM";
-            SQL = SQL + " WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId;
-            SQL = SQL + " AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID";
-            SQL = SQL + " AND CLAIM.CLAIM_ID = FUNDS.CLAIM_ID";
-            SQL = SQL + " AND CLAIM.EVENT_ID = " + EventId;
-            SQL = SQL + " AND COL_X_FUNDS.VOID_FLAG = -1  ";
-            dVoidPay = Context.DbConnLookup.ExecuteDouble(SQL);
+            SQL.Clear();
+            SQL.Append("SELECT SUM(COL_X_FUNDS.AMOUNT) FROM COL_X_FUNDS,FUNDS,CLAIM")
+            .Append(" WHERE COL_X_FUNDS.POLCVG_ROW_ID = " + CoverageId)
+            .Append(" AND COL_X_FUNDS.TRANS_ID = FUNDS.TRANS_ID")
+            .Append(" AND CLAIM.CLAIM_ID = FUNDS.CLAIM_ID")
+            .Append(" AND CLAIM.EVENT_ID = " + EventId)
+            .Append(" AND COL_X_FUNDS.VOID_FLAG = -1  ");
+            dVoidPay = Context.DbConnLookup.ExecuteDouble(SQL.ToString());
 
             return (dColAmount + dVoidPay);
         }
@@ -3081,11 +3018,15 @@ namespace Claims.DataModel
         '   Fix for error of writing same key again, DLW 7/6/95. Changed logic to add
         '   the current value to an existing record if a record exists already. This can occur
         '   if there is a deductible and if the payment exceeds the coverages.*/
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         private void ApplyAmountToCoverage(int TransId, int CoverageId, double dAmt, double dPaymentAmt,
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
                                             double dPolicyLimit, double dPreTotalPayments, int UserId,
                                             string sCtlNumber, string sClaimNumber, string sEventNumber, string sPolicyName)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
-            double dPostTotalPayments = 0;
+            double dPostTotalPayments;
             float fPrePercent;
             float fPostPercent;
             int[] PercentThresholds = new int[] { 50, 75, 80, 90, 95, 100 };
@@ -3099,14 +3040,9 @@ namespace Claims.DataModel
                 //Update Cvg Total Amt in Db
                 dPostTotalPayments = dPreTotalPayments + dAmt;
                 // Start Naresh Changes in funds for Enhanced Policy
-                if (m_bEnhPolUse)
-                {
-                    SQL = String.Format(@"UPDATE POLICY_X_CVG_ENH SET TOTAL_PAYMENTS={0} WHERE POLCVG_ROW_ID={1}", dPostTotalPayments, CoverageId);
-                }
-                else
-                {
-                    SQL = String.Format(@"UPDATE POLICY_X_CVG_TYPE SET TOTAL_PAYMENTS={0} WHERE POLCVG_ROW_ID={1}", dPostTotalPayments, CoverageId);
-                }
+                SQL = m_bEnhPolUse
+                    ? String.Format(@"UPDATE POLICY_X_CVG_ENH SET TOTAL_PAYMENTS={0} WHERE POLCVG_ROW_ID={1}", dPostTotalPayments, CoverageId)
+                    : String.Format(@"UPDATE POLICY_X_CVG_TYPE SET TOTAL_PAYMENTS={0} WHERE POLCVG_ROW_ID={1}", dPostTotalPayments, CoverageId);
                 // End Naresh Changes in funds for Enhanced Policy
                 Context.DbConnLookup.ExecuteNonQuery(SQL);
 
@@ -3130,10 +3066,9 @@ namespace Claims.DataModel
             //A zero for CoverageId indicates an "uncovered" check amount
             SQL = String.Format(@"SELECT AMOUNT FROM COVERAGE_X_FUNDS WHERE TRANS_ID={0} AND POLCVG_ROW_ID={1}", TransId, CoverageId);
             double dTmpAmt = Context.DbConnLookup.ExecuteDouble(SQL);
-            if (dTmpAmt != 0)
-                SQL = String.Format("UPDATE COVERAGE_X_FUNDS SET AMOUNT = {0} WHERE TRANS_ID={1} AND POLCVG_ROW_ID={2}", dTmpAmt + dAmt, TransId, CoverageId);
-            else
-                SQL = String.Format("INSERT INTO COVERAGE_X_FUNDS (TRANS_ID,POLCVG_ROW_ID,AMOUNT) VALUES({0},{1},{2})", TransId, CoverageId, dAmt);
+            SQL = dTmpAmt != 0
+                ? String.Format("UPDATE COVERAGE_X_FUNDS SET AMOUNT = {0} WHERE TRANS_ID={1} AND POLCVG_ROW_ID={2}", dTmpAmt + dAmt, TransId, CoverageId)
+                : String.Format("INSERT INTO COVERAGE_X_FUNDS (TRANS_ID,POLCVG_ROW_ID,AMOUNT) VALUES({0},{1},{2})", TransId, CoverageId, dAmt);
 
             Context.DbConnLookup.ExecuteNonQuery(SQL);
 
@@ -3143,53 +3078,23 @@ namespace Claims.DataModel
         //Requested by Vaibhav.
         public bool UpdatePolicyAmounts() { return UpdatePolicyAmounts(false); }
 
-        /// <summary>
-        /// Given a 'FUNDS' table record that is the current record in the
-        ///   dynaset, apply any necessary updating of the insurance policy
-        ///   coverages according to the effective 'insurance layers'; notify
-        ///    the user if the layers were not sufficient to satisfy the payment;
-        ///    propogate payment to higher layers if any of the three per policy
-        ///    limits were exceeded (per claim, per occurrence, total policy.)
-        /// 
-        ///    If bDelete is TRUE, delete the FUNDS record's policy amount information,
-        /// 														 '   IE, undo it from the policies to which it may be posted, and do not
-        ///    enter any policy updates for this FUNDS record. If FALSE, assumes
-        ///    that the FUNDS record is being added or updated.
-        /// 
-        ///    This is a 'heads down' function that is to be called 'mindlessly' when
-        ///    any FUNDS record is added, modified, or deleted. The only requirement is that
-        ///    this function must be called when the dynaset object contains the current
-        ///    FUNDS record pending the policy updating. The routine knows what to do.
-        /// </summary>
-        /// <returns>Returns FALSE if there was a critical error during record processing. A transaction
-        ///    surrounding this procedure should be rolled back if it returns FALSE, committed if
-        ///    it returns TRUE.</returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private bool UpdatePolicyAmounts(bool bDelete)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            List<double> dTransSplitAmount = new List<double>();
-            List<int> iPolCvgRowID = new List<int>();
-            bool bReturn = false;
-            if (!FinancialData.FinancialKey.PolicyCvgRowId)
+            if (FinancialData.FinancialKey.PolicyCvgRowId)
             {
-                bReturn = UpdatePolicyAmounts(bDelete, 0, 0);
+                return false;
             }
-            return bReturn;
-            //rupal:end            
-        }
-
-
-        private bool UpdatePolicyAmounts(bool bDelete, int iPolCvgRowId, double dTransSplitAmount)
-        {
             double dPayAmt;
             double dFundsRunningAmt;
             int CvgTypeId;
             string SQL;
             bool bFirstLayer = true;
-            bool bDropDownPolicy = false; // Mihika - MITS 8657
             // Start Naresh Changes in funds for Enhanced Policy
             PolicyEnh objPolicyEnh = null;
             // End Naresh Changes in funds for Enhanced Policy
-            Policy objPolicy = null;
+            Policy objPolicy;
             Claim objClaim = null;
             ArrayList colSQL = new ArrayList();
 
@@ -3213,12 +3118,12 @@ namespace Claims.DataModel
             m_bEnhPolUse = Context.InternalSettings.ColLobSettings[objClaim.LineOfBusCode].UseEnhPolFlag == -1;
             CvgTypeId = Context.InternalSettings.CacheFunctions.GetRelatedCodeID(objClaim.ClaimTypeCode);
 
-            bDropDownPolicy = Context.InternalSettings.SysSettings.PolicyDropDown;
+            bool bDropDownPolicy = Context.InternalSettings.SysSettings.PolicyDropDown;
             if (bDropDownPolicy)
             {
                 if ((this.CollectionFlag && !this.VoidFlag && !this.StopPayFlag) || (this.PaymentFlag && (this.VoidFlag || this.StopPayFlag))) // If it is a collection//Stop pay void IC changes
                 {
-                    UpdatePolicyCollectionAmounts(this.ClaimId, this.TransId, iPolCvgRowId, dTransSplitAmount);
+                    UpdatePolicyCollectionAmounts(this.ClaimId, this.TransId);
                     return true;
                 }
                 else if (this.CollectionFlag && NewPaymentVoid) // Added by Charanpreet for MITS 12415
@@ -3236,12 +3141,12 @@ namespace Claims.DataModel
 									WHERE COVERAGE_X_FUNDS.TRANS_ID={0}
 									AND POLICY_X_CVG_ENH.POLCVG_ROW_ID = COVERAGE_X_FUNDS.POLCVG_ROW_ID", this.TransId);
 
-                using (DbReader rdr = Context.DbConnLookup.ExecuteReader(SQL))
-                    while (rdr.Read())
-                        colSQL.Add(String.Format(@"UPDATE POLICY_X_CVG_ENH SET POLICY_X_CVG_ENH.TOTAL_PAYMENTS={0}
+                using DbReader rdr = Context.DbConnLookup.ExecuteReader(SQL);
+                while (rdr.Read())
+                    colSQL.Add(String.Format(@"UPDATE POLICY_X_CVG_ENH SET POLICY_X_CVG_ENH.TOTAL_PAYMENTS={0}
 												WHERE POLCVG_ROW_ID={1}",
-                                                    rdr.GetDouble("TOTAL_PAYMENTS") - rdr.GetDouble("AMOUNT"),
-                                                    rdr.GetInt("POLCVG_ROW_ID")));
+                                                rdr.GetDouble("TOTAL_PAYMENTS") - rdr.GetDouble("AMOUNT"),
+                                                rdr.GetInt("POLCVG_ROW_ID")));
             }
 
             if (!FinancialData.FinancialKey.PolicyCvgRowId)
@@ -3292,14 +3197,14 @@ namespace Claims.DataModel
 
             objPolicy = objClaim.PrimaryPolicy;
             PolicyXCvgType objCvg = null;
-            System.Collections.Generic.List<int> colExhaustedPolicies = new System.Collections.Generic.List<int>();
+            List<int> colExhaustedPolicies = new List<int>();
             PolicyXCvgEnh objCvgEnh = null;
             double dAmtFromPolicy = 0;
-            double dPolicyLeft = 0;
+            double dPolicyLeft;
             double dEventLeft = 0;
             double dClaimLeft = 0;
-            double dEventTotal = 0;
-            double dClaimTotal = 0;
+            double dEventTotal;
+            double dClaimTotal;
             double dCollectionTotal = 0.0; // Mihika - MITS 8657
             double dSIDeductible = 0.0;
             dFundsRunningAmt = this.Amount;
@@ -3317,7 +3222,6 @@ namespace Claims.DataModel
             }
             while (dFundsRunningAmt > 0 && (objPolicy != null || objPolicyEnh != null))
             {
-                dAmtFromPolicy = 0;
                 if (bIsNotFirstLoop)
                 {
                     if (m_bEnhPolUse && objPolicyEnh != null)
@@ -3339,10 +3243,14 @@ namespace Claims.DataModel
 
                 if (bFirstLayer)
                 {
-                    if (m_bEnhPolUse)
+                    if (m_bEnhPolUse && objCvgEnh != null)
+                    {
                         dSIDeductible = objCvgEnh.Deductible;
-                    else
+                    }
+                    else if (objCvg != null)
+                    {
                         dSIDeductible = objCvg.SelfInsureDeduct;
+                    }
 
                     if (dSIDeductible >= dFundsRunningAmt)
                     {
@@ -3352,17 +3260,16 @@ namespace Claims.DataModel
                         else
                             ApplyAmountToCoverage(this.TransId, 0, dFundsRunningAmt, dPayAmt, objCvg.PolicyLimit, objCvg.TotalPayments,
                             objCvg.NotificationUid, this.CtlNumber, objClaim.ClaimNumber, objClaim.EventNumber, objPolicy.PolicyName);
-                        dAmtFromPolicy = dFundsRunningAmt;
                         dFundsRunningAmt = 0;
                         break;
                     }
 
-                    if (m_bEnhPolUse)
+                    if (m_bEnhPolUse && objCvgEnh != null)
                         dAmtFromPolicy = objCvgEnh.Deductible;
-                    else
+                    else if (objCvg != null)
                         dAmtFromPolicy = objCvg.SelfInsureDeduct;
 
-                    dFundsRunningAmt = dFundsRunningAmt - dAmtFromPolicy;
+                    dFundsRunningAmt -= dAmtFromPolicy;
                     if (dAmtFromPolicy > 0)
                         if (m_bEnhPolUse && objPolicyEnh != null)
                             ApplyAmountToCoverage(this.TransId, 0, dFundsRunningAmt, dPayAmt, objCvgEnh.PolicyLimit, objCvgEnh.TotalPayments,
@@ -3383,9 +3290,9 @@ namespace Claims.DataModel
                         dEventTotal = GetTotalPaidForEvent(objClaim.EventId, objCvgEnh.PolcvgRowId, this.TransId);
 
                         if (bDropDownPolicy)
-                            dCollectionTotal = GetTotalCollForEvent(objClaim.EventId, objCvgEnh.PolcvgRowId, this.TransId);
+                            dCollectionTotal = GetTotalCollForEvent(objClaim.EventId, objCvgEnh.PolcvgRowId);
                         else
-                            dEventTotal = dEventTotal - dCollectionTotal;
+                            dEventTotal -= dCollectionTotal;
                         dEventLeft = objCvgEnh.OccurrenceLimit - dEventTotal;
 
                         if (dEventLeft > 0)
@@ -3394,7 +3301,7 @@ namespace Claims.DataModel
                             if (bDropDownPolicy) // Mihika - MITS 8657
                                 dCollectionTotal = GetTotalCollectionForClaim(objClaim.ClaimId, objCvgEnh.PolcvgRowId);
                             else
-                                dClaimTotal = dClaimTotal - dCollectionTotal;
+                                dClaimTotal -= dCollectionTotal;
                             dClaimLeft = objCvgEnh.ClaimLimit - dClaimTotal;
                         }
                     }
@@ -3403,9 +3310,9 @@ namespace Claims.DataModel
                         dEventTotal = GetTotalPaidForEvent(objClaim.EventId, objCvg.PolcvgRowId, this.TransId);
 
                         if (bDropDownPolicy) // Mihika - MITS 8657
-                            dCollectionTotal = GetTotalCollForEvent(objClaim.EventId, objCvg.PolcvgRowId, this.TransId);
+                            dCollectionTotal = GetTotalCollForEvent(objClaim.EventId, objCvg.PolcvgRowId);
                         else
-                            dEventTotal = dEventTotal - dCollectionTotal;
+                            dEventTotal -= dCollectionTotal;
                         dEventLeft = objCvg.OccurrenceLimit - dEventTotal;
 
                         if (dEventLeft > 0)
@@ -3414,7 +3321,7 @@ namespace Claims.DataModel
                             if (bDropDownPolicy) // Mihika - MITS 8657
                                 dCollectionTotal = GetTotalCollectionForClaim(objClaim.ClaimId, objCvg.PolcvgRowId);
                             else
-                                dClaimTotal = dClaimTotal - dCollectionTotal;
+                                dClaimTotal -= dCollectionTotal;
                             dClaimLeft = objCvg.ClaimLimit - dClaimTotal;
                         }
                     }
@@ -3435,7 +3342,7 @@ namespace Claims.DataModel
                         else
                             ApplyAmountToCoverage(this.TransId, objCvg.PolcvgRowId, dLeftForCoverage, dPayAmt, objCvg.PolicyLimit, objCvg.TotalPayments,
                             objCvg.NotificationUid, this.CtlNumber, objClaim.ClaimNumber, objClaim.EventNumber, objPolicy.PolicyName);
-                        dFundsRunningAmt = dFundsRunningAmt - dLeftForCoverage;
+                        dFundsRunningAmt -= dLeftForCoverage;
                     }
                     else
                     {
@@ -3495,7 +3402,7 @@ namespace Claims.DataModel
                 }
                 if (iNextPolicy != 0)
                     colExhaustedPolicies.Add(iNextPolicy);
-                else if (m_bEnhPolUse && objPolicyEnh == null && iNextPolicy.Equals(default(int)))
+                else if (m_bEnhPolUse && objPolicyEnh == null && iNextPolicy.Equals(default))
                 {
                     break;
                 }
@@ -3516,10 +3423,12 @@ namespace Claims.DataModel
             return true;
         }
 
-        private void UpdatePolicyCollectionAmounts(int p_iClaimId, int p_iTransId, int p_iPolCvgRowId, double dTransSplitAmount)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        private void UpdatePolicyCollectionAmounts(int p_iClaimId, int p_iTransId)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             Claim objClaim = null;
-            int iCvgTypeId;
+            int iCvgTypeId = 0;
             int iPolicyId = 0;
             double dFundsRunningAmt;
             bool bVoid;
@@ -3541,121 +3450,130 @@ namespace Claims.DataModel
                 return;
 
             if (this.LoadParent())
+            {
                 objClaim = this.Parent as Claim;
+            }
 
-            if (!NewPaymentVoid)      //Added by Charanpreet for MITS 12415 : start
-                if (m_bEnhPolUse)
-                    iPolicyId = objClaim.PrimaryPolicyIdEnh;
-                else//Added by Charanpreet for MITS 12415 : end
-                    iPolicyId = objClaim.PrimaryPolicyId;
+            if (!NewPaymentVoid && objClaim != null)
+            {
+                iPolicyId = m_bEnhPolUse ? objClaim.PrimaryPolicyIdEnh : objClaim.PrimaryPolicyId;
+            }
 
             if (iPolicyId == 0) // See if policy attached - if not, do not continue
                 return;
 
-            iCvgTypeId = Context.InternalSettings.CacheFunctions.GetRelatedCodeID(objClaim.ClaimTypeCode);
+            if (objClaim != null)
+            {
+                iCvgTypeId = Context.InternalSettings.CacheFunctions.GetRelatedCodeID(objClaim.ClaimTypeCode);
+            }
+
             if (bVoid && bCollection)
                 return;
 
-            if (objClaim.ClaimTypeCode == 0 || iCvgTypeId == 0)
+            if (objClaim?.ClaimTypeCode == 0 || iCvgTypeId == 0)
                 return;
 
-            if (m_bEnhPolUse)
-                objPolicyEnh = objClaim.PrimaryPolicyEnh;
-            else
-                objPolicy = objClaim.PrimaryPolicy;
-
-            int iNextPolicyId = iPolicyId;
-            int iPrevId = iPolicyId;
-            int iCurrentPolicyId = 0;
-            while (iNextPolicyId > 0)
+            if (objClaim != null)
             {
-                iPrevId = iCurrentPolicyId;
                 if (m_bEnhPolUse)
-                {
-                    objPolicyEnh.MoveTo(iNextPolicyId);
-                    objCvgEnh = objPolicyEnh.GetCvgByTypeCode(iCvgTypeId);
-                }
+                    objPolicyEnh = objClaim.PrimaryPolicyEnh;
                 else
+                    objPolicy = objClaim.PrimaryPolicy;
+
+
+                int iNextPolicyId = iPolicyId;
+                int iPrevId = iPolicyId;
+                int iCurrentPolicyId = 0;
+                while (iNextPolicyId > 0)
                 {
-                    objPolicy.MoveTo(iNextPolicyId);
-                    objCvg = objPolicy.GetCvgByTypeCode(iCvgTypeId);
-                }
-                if (objCvg != null || objCvgEnh != null)
-                {
-                    double dTotalPayment;
+                    iPrevId = iCurrentPolicyId;
                     if (m_bEnhPolUse)
                     {
-                        iPolicyId = objCvgEnh.NextPolicyId;
-                        dTotalPayment = objCvgEnh.TotalPayments;
-                        iNextPolicyId = iPolicyId;
-                        iCurrentPolicyId = objCvgEnh.PolicyId;
-                    }
-                    else
-                    {
-                        iPolicyId = objCvg.NextPolicyId;
-                        dTotalPayment = objCvg.TotalPayments;
-                        iNextPolicyId = iPolicyId;
-                        iCurrentPolicyId = objCvg.PolicyId;
-                    }
-
-                    if (iNextPolicyId == 0 && dTotalPayment > 0)
-                    {
-                        iPrevId = iCurrentPolicyId;
-                        break;
-                    }
-                    else if (iNextPolicyId > 0 && dTotalPayment == 0)
-                        break;
-                    else if (iNextPolicyId == 0 && dTotalPayment == 0)
-                        break;
-                }
-                else
-                {
-                    bCoverageAlive = false;
-                    break;
-                }
-            }
-
-            if (bCoverageAlive)
-            {
-                while (dFundsRunningAmt > 0)
-                {
-                    iPolicyId = iPrevId;
-                    int iCoverageRecId;
-                    double dPolicyTotal;
-                    if (m_bEnhPolUse)
-                    {
-                        objPolicyEnh.MoveTo(iPolicyId);
+                        objPolicyEnh.MoveTo(iNextPolicyId);
                         objCvgEnh = objPolicyEnh.GetCvgByTypeCode(iCvgTypeId);
-                        iCoverageRecId = objCvgEnh.PolcvgRowId;
-                        dPolicyTotal = objCvgEnh.TotalPayments;
                     }
                     else
                     {
-                        objPolicy.MoveTo(iPolicyId);
+                        objPolicy.MoveTo(iNextPolicyId);
                         objCvg = objPolicy.GetCvgByTypeCode(iCvgTypeId);
-                        iCoverageRecId = objCvg.PolcvgRowId;
-                        dPolicyTotal = objCvg.TotalPayments;
                     }
-
-                    double dPayAmount = GetTotalPaidForClaim(p_iClaimId, iCoverageRecId, p_iTransId);
-                    double dColAmount = GetTotalCollectionForClaim(p_iClaimId, iCoverageRecId);
-                    double dEffectivePay = dPayAmount - dColAmount;
-                    if (dEffectivePay <= 0)
+                    if (objCvg != null || objCvgEnh != null)
                     {
-                        dEffectivePay = 0;
+                        double dTotalPayment = 0;
+                        if (m_bEnhPolUse && objCvgEnh != null)
+                        {
+                            iPolicyId = objCvgEnh.NextPolicyId;
+                            dTotalPayment = objCvgEnh.TotalPayments;
+                            iNextPolicyId = iPolicyId;
+                            iCurrentPolicyId = objCvgEnh.PolicyId;
+                        }
+                        else if (objCvg != null)
+                        {
+                            iPolicyId = objCvg.NextPolicyId;
+                            dTotalPayment = objCvg.TotalPayments;
+                            iNextPolicyId = iPolicyId;
+                            iCurrentPolicyId = objCvg.PolicyId;
+                        }
+
+                        if (iNextPolicyId == 0 && dTotalPayment > 0)
+                        {
+                            iPrevId = iCurrentPolicyId;
+                            break;
+                        }
+                        else if (iNextPolicyId > 0 && dTotalPayment == 0)
+                            break;
+                        else if (iNextPolicyId == 0 && dTotalPayment == 0)
+                            break;
                     }
-
-                    double dAmountDeducted = dFundsRunningAmt > dEffectivePay && dEffectivePay > 0 ? dEffectivePay : dFundsRunningAmt;
-
-                    if (this.ApplyPayments2Cvg)
+                    else
                     {
-                        dAmountDeducted = dFundsRunningAmt;
-                        dPolicyTotal += dAmountDeducted;
+                        bCoverageAlive = false;
+                        break;
                     }
+                }
 
-                    ApplyCollectionAmountToCov(p_iTransId, iCoverageRecId, dAmountDeducted, dPolicyTotal, bVoid, bCollection);
-                    dFundsRunningAmt -= dAmountDeducted;
+                if (bCoverageAlive)
+                {
+                    while (dFundsRunningAmt > 0)
+                    {
+                        iPolicyId = iPrevId;
+                        int iCoverageRecId;
+                        double dPolicyTotal;
+                        if (m_bEnhPolUse)
+                        {
+                            objPolicyEnh.MoveTo(iPolicyId);
+                            objCvgEnh = objPolicyEnh.GetCvgByTypeCode(iCvgTypeId);
+                            iCoverageRecId = objCvgEnh.PolcvgRowId;
+                            dPolicyTotal = objCvgEnh.TotalPayments;
+                        }
+                        else
+                        {
+                            objPolicy.MoveTo(iPolicyId);
+                            objCvg = objPolicy.GetCvgByTypeCode(iCvgTypeId);
+                            iCoverageRecId = objCvg.PolcvgRowId;
+                            dPolicyTotal = objCvg.TotalPayments;
+                        }
 
+                        double dPayAmount = GetTotalPaidForClaim(p_iClaimId, iCoverageRecId, p_iTransId);
+                        double dColAmount = GetTotalCollectionForClaim(p_iClaimId, iCoverageRecId);
+                        double dEffectivePay = dPayAmount - dColAmount;
+                        if (dEffectivePay <= 0)
+                        {
+                            dEffectivePay = 0;
+                        }
+
+                        double dAmountDeducted = dFundsRunningAmt > dEffectivePay && dEffectivePay > 0 ? dEffectivePay : dFundsRunningAmt;
+
+                        if (this.ApplyPayments2Cvg)
+                        {
+                            dAmountDeducted = dFundsRunningAmt;
+                            dPolicyTotal += dAmountDeducted;
+                        }
+
+                        ApplyCollectionAmountToCov(p_iTransId, iCoverageRecId, dAmountDeducted, dPolicyTotal, bVoid, bCollection);
+                        dFundsRunningAmt -= dAmountDeducted;
+
+                    }
                 }
             }
         }
@@ -3663,12 +3581,12 @@ namespace Claims.DataModel
         private void ApplyCollectionAmountToCov(int p_iTransId, int iCoverageRecId, double dAmount,
             double dPreTotalPayments, bool bVoidFlag, bool bCollectionFlag)
         {
-            string SQL = string.Empty;
             double dPostTotalPayments;
             double dTotalAmount;
             int iVoidFlag = bVoidFlag ? -1 : 0;
             int iColFlag = bCollectionFlag ? -1 : 0;
 
+            string SQL;
             if (iCoverageRecId != 0)
             {
                 dPostTotalPayments = dPreTotalPayments - dAmount;
@@ -3703,9 +3621,9 @@ namespace Claims.DataModel
                     SQL = SQL + " WHERE TRANS_ID = " + p_iTransId + " AND POLCVG_ROW_ID = " + iCoverageRecId;
 
                     if (bVoidFlag)
-                        SQL = SQL + " AND VOID_FLAG = -1";
+                        SQL += " AND VOID_FLAG = -1";
                     else if (bCollectionFlag)
-                        SQL = SQL + " AND COL_FLAG = -1";
+                        SQL += " AND COL_FLAG = -1";
                 }
                 else
                 {
@@ -3741,17 +3659,17 @@ namespace Claims.DataModel
         /// <summary>
         /// Update Payment Approval History Table
         /// </summary>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void UpdatePmtApprovalHist()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string sSQL = string.Empty;
+            string sSQL;
             int iApprovalStatus = 0;
             int iApproverId = 0;
             bool bTempFlag = false;
-            PmtApprovalHist objPmtApprovalHist = null;
-
             try
             {
-                objPmtApprovalHist = (PmtApprovalHist)Context.Factory.GetDataModelObject("PmtApprovalHist", false);
+                PmtApprovalHist objPmtApprovalHist = (PmtApprovalHist)Context.Factory.GetDataModelObject("PmtApprovalHist", false);
                 sSQL = " SELECT PMT_APPROVAL_STATUS , APPROVER_ID FROM PMT_APPROVAL_HIST "
                        + " WHERE TRANS_ID = " + this.TransId + " AND PAH_ROW_ID IN (SELECT MAX(PAH_ROW_ID) FROM PMT_APPROVAL_HIST"
                        + " WHERE TRANS_ID = " + this.TransId + " )";
@@ -3838,18 +3756,17 @@ namespace Claims.DataModel
         /// <summary>
         /// To Generate Diary And Send Email
         /// </summary>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void SendDiaryEmail()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string sUserName = string.Empty;
-            string sSQL = string.Empty;
-            string sSenderLoginName = string.Empty;
             string sRecipientLoginName = string.Empty;
             int iRecipientUserId = 0;
             string sEntryName = string.Empty;
-            string sEntryNotes = string.Empty;
-            string sAttachTable = string.Empty;
-            long lAttachRecordID = 0;
-            string sRegarding = string.Empty;
+            string sEntryNotes;
+            string sAttachTable;
+            long lAttachRecordID;
+            string sRegarding;
             string sHoldText = string.Empty;
             string sFromEmail = string.Empty;
             string sToEmail = string.Empty;
@@ -3857,8 +3774,6 @@ namespace Claims.DataModel
             string sToUser = string.Empty;
             string sSubject = string.Empty;
             string sMessage = string.Empty;
-            string sAdditionalMsg = string.Empty;
-            string sTemp = string.Empty;
             string sReason = string.Empty;
             bool bDisableSendDiary = false;
             bool bDisableDiaryNotifyForUnapprovedEntity = false;//sachin 7810
@@ -3866,31 +3781,28 @@ namespace Claims.DataModel
             bool bEnableCRDiary = false;
             bool bEnableCREmail = false;
             bool bHoldTextAlreadyExists = false;
-            StringBuilder sbSQL = null;
-            Mailer objMailer = null;
+            StringBuilder sbSQL;
+            Mailer objMailer;
             bool bUseAdjusterChain = false;
             string sCurAdjUser = string.Empty;
-            int iAdjID = 0;
+            int iAdjID;
             string sCurAdjLogin = string.Empty;
             string sCurAdjEmail = string.Empty;
-            UserLogin objUserlogin = null;
+            UserLogin objUserlogin;
             try
             {
-                sSQL = "SELECT * FROM CHECK_OPTIONS ";
+                string sSQL = "SELECT * FROM CHECK_OPTIONS ";
                 using (DbReader objrd = Context.DbConnLookup.ExecuteReader(sSQL))
                 {
                     if (objrd != null && objrd.Read())
                     {
                         bDisableSendDiary = Conversion.ConvertObjToBool(objrd.GetValue("SH_DIARY"), this.Context.ClientId);
-                        //Start: rsushilaggar 30-Mar-2010 MITS-20153
                         bDisableEmailNotifyForPayment = Conversion.ConvertObjToBool(objrd.GetValue("DISABLE_EMAIL_NOTIFY_FOR_PYMT"), this.Context.ClientId);
-                        //End: rsushilaggar 
                         bUseAdjusterChain = Conversion.ConvertObjToBool(objrd.GetValue("USER_SPECIFIC_FLAG"), this.Context.ClientId);
                         bEnableCRDiary = Conversion.ConvertObjToBool(objrd.GetValue("ENABLE_DIARY_NOTIFY_FOR_CR"), this.Context.ClientId);
                         bEnableCREmail = Conversion.ConvertObjToBool(objrd.GetValue("ENABLE_EMAIL_NOTIFY_FOR_CR"), this.Context.ClientId);
                         bDisableDiaryNotifyForUnapprovedEntity = Conversion.ConvertObjToBool(objrd.GetValue("DISABLE_DIARY_NOTIFY_APPROVAL"), this.Context.ClientId); //sachin 7810
                     }
-                    objrd.Close();
                 }
 
                 if (!this.Reason.Trim().Equals(""))
@@ -3933,13 +3845,12 @@ namespace Claims.DataModel
                     }
                 }
 
-                sSenderLoginName = this.UpdatedByUser;
+                string sSenderLoginName = this.UpdatedByUser;
                 //pgupta93: RMA-34790 START
                 objUserlogin = new UserLogin(sSenderLoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
-                int iGroupId = 0;
                 int iUserId = 0;
                 int COLORCODE = 0;
-                iUserId = objUserlogin.GetUserIdAndGroupId(sSenderLoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, out iGroupId);
+                iUserId = objUserlogin.GetUserIdAndGroupId(sSenderLoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, out int iGroupId);
                 COLORCODE = CommonFunctions.GetColorCode(iUserId, iGroupId, Context.RMDatabase.ConnectionString, CommonFunctions.ColorCodeNotesDiary.Diary);
                 //pgupta93: RMA-34790 END
 
@@ -3948,8 +3859,6 @@ namespace Claims.DataModel
                     //Get User Details
                     GetUserDetails(sSenderLoginName, this.Context.ConnectionStrings.RMXSecurity, Context.RMDatabase.DataSourceId, ref sFromEmail, ref sFromUser);
                     GetUserDetails(sRecipientLoginName, this.Context.ConnectionStrings.RMXSecurity, Context.RMDatabase.DataSourceId, ref sToEmail, ref sToUser);
-
-                    sSQL = string.Empty;
                     if (this.StatusCode == this.Context.LocalCache.GetCodeId("H", "CHECK_STATUS"))
                     {
                         sEntryName = "Check On Hold - " + this.CtlNumber;
@@ -4066,29 +3975,29 @@ namespace Claims.DataModel
                                     bHoldTextAlreadyExists = true;
                                     if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
                                         if (!bDisableDiaryNotifyForUnapprovedEntity)
                                         {
-                                            sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                            sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                         }
                                         //Jira 16076
                                         else
@@ -4123,9 +4032,11 @@ namespace Claims.DataModel
 
                             if (sFromEmail.Trim() != "" && sCurAdjEmail.Trim() != "" && !bDisableEmailNotifyForPayment)
                             {
-                                objMailer = new Mailer(this.Context.ClientId, this.Context.ConnectionStrings);
-                                objMailer.From = sFromEmail;
-                                objMailer.To = sCurAdjEmail;
+                                objMailer = new Mailer(this.Context.ClientId, this.Context.ConnectionStrings)
+                                {
+                                    From = sFromEmail,
+                                    To = sCurAdjEmail,
+                                };
                                 //gmallick RMA- 26027 Start
                                 if (bUseAdjusterChain)
                                 {
@@ -4176,29 +4087,29 @@ namespace Claims.DataModel
                                 {
                                     if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_CLM_LIM", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PAY_DETAIL_AUTH", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_POL_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
-                                        sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                        sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("EXC_PER_CLM_PER_CVRG_LMT", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                     }
                                     else if (objHoldReason.HoldReasonCode == Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId))
                                     {
                                         if (!bDisableDiaryNotifyForUnapprovedEntity)
                                         {
-                                            sHoldText = sHoldText + this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId)) + ",";
+                                            sHoldText = $"{sHoldText}{this.Context.LocalCache.GetCodeDesc(Conversion.ConvertObjToInt(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("HOLD_REASON_CODE"), this.Context.LocalCache.GetCodeId("PAYEE_NOT_APPRV", "HOLD_REASON_PARENT")), this.Context.ClientId))},";
                                         }
                                         //Jira 16076
                                         else
@@ -4237,41 +4148,29 @@ namespace Claims.DataModel
                         //Send Email
                         if (sFromEmail.Trim() != "" && sToEmail.Trim() != "" && !bDisableEmailNotifyForPayment)//rsushilaggar 30-Mar-2010 MITS-20153
                         {
-                            objMailer = new Mailer(this.Context.ClientId, this.Context.ConnectionStrings);
-                            objMailer.From = sFromEmail;
-                            objMailer.To = sToEmail;
-                            objMailer.Body = sMessage;
-                            objMailer.Subject = sSubject;
+                            objMailer = new Mailer(this.Context.ClientId, this.Context.ConnectionStrings)
+                            {
+                                From = sFromEmail,
+                                To = sToEmail,
+                                Body = sMessage,
+                                Subject = sSubject,
+                            };
                             objMailer.SendMail();
                         }
                     }
-                    //zmohammad MITS 31664 end
-
                 }
             }
-            //Added by Amitosh for Mits 24446 (03/25/2011)
-            catch (RMAppException e)
+            catch (RMAppException)
             {
-                throw e;
+                throw;
             }
-            //end Amitosh
-            //rsharma220 MITS 36562
-            catch (SmtpException e)
+            catch (SmtpException)
             {
-                throw e;
+                throw;
             }
             catch (Exception e)
             {
                 throw new DataModelException(Globalization.GetString("Funds.SendDiaryEmail.Exception", this.Context.ClientId), e);
-            }
-            finally
-            {
-                sbSQL = null;
-                objMailer = null;
-                if (objUserlogin != null)
-                {
-                    objUserlogin = null;
-                }
             }
         }
 
@@ -4286,31 +4185,22 @@ namespace Claims.DataModel
         private void GetUserDetails(string p_sLogInName, string p_sSecConStr, int p_iDSNId, ref string p_sEmail,
             ref string p_sUserName)
         {
-            string sSQL = string.Empty;
-
-            try
+            string sSQL = "SELECT LAST_NAME, FIRST_NAME, EMAIL_ADDR FROM USER_TABLE, USER_DETAILS_TABLE WHERE "
+                + " USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.LOGIN_NAME = '"
+                + p_sLogInName
+                + "' AND DSNID = " + p_iDSNId;
+            using DbReader dbReader = DbFactory.GetDbReader(p_sSecConStr, sSQL);
+            if (dbReader != null && dbReader.Read())
             {
-                sSQL = "SELECT LAST_NAME, FIRST_NAME, EMAIL_ADDR FROM USER_TABLE, USER_DETAILS_TABLE WHERE "
-                    + " USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.LOGIN_NAME = '"
-                    + p_sLogInName
-                    + "' AND DSNID = " + p_iDSNId;
-                using (DbReader dbReader = DbFactory.GetDbReader(p_sSecConStr, sSQL))
-                {
-                    if (!object.ReferenceEquals(dbReader, null) && dbReader.Read())
-                    {
-                        p_sEmail = dbReader.GetString("EMAIL_ADDR");
-                        p_sUserName = string.Format("{0} {1}", dbReader.GetString("FIRST_NAME"), dbReader.GetString("LAST_NAME"));
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                p_sEmail = dbReader.GetString("EMAIL_ADDR");
+                p_sUserName = string.Format("{0} {1}", dbReader.GetString("FIRST_NAME"), dbReader.GetString("LAST_NAME"));
             }
         }
 
         //smishra54: R8 Withholding Enhancement, MITS 26019
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private Funds CreateWithholdingFund()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             Funds oWithholdingFunds = null;
             //29216 starts
@@ -4402,9 +4292,9 @@ namespace Claims.DataModel
                     double iDedAmtPaycurr = 0;
                     if ((dicPositiveNegativeSplitsCollection != null) && (dicPositiveNegativeSplitsCollection.Count > 0))
                     {
-                        foreach (var item in dicPositiveNegativeSplitsCollection)
+                        foreach (var item in dicPositiveNegativeSplitsCollection.Select(x => x.Value))
                         {
-                            PositiveNegativeSplits structPN = item.Value;
+                            PositiveNegativeSplits structPN = item;
 
                             if (oFundsTransSplit.SplitRowId == structPN.iSplitRowId)
                             {
@@ -4457,13 +4347,12 @@ namespace Claims.DataModel
         {
             if (oWithholdingFunds != null)
             {
-                FundsTransSplit oNewFundSplit = null;
                 this.WithholdingPMTFlag = true;
                 this.WithholdingType = this.Context.LocalCache.GetCodeId("BU", "WITHHOLDING_TYPE");
 
                 foreach (FundsTransSplit oSplit in oWithholdingFunds.TransSplitList)
                 {
-                    oNewFundSplit = this.TransSplitList.AddNew();
+                    FundsTransSplit oNewFundSplit = this.TransSplitList.AddNew();
                     foreach (string oDataKey in oSplit.m_Fields)
                     {
                         oNewFundSplit.m_Fields[oDataKey] = oSplit.m_Fields[oDataKey];
@@ -4481,7 +4370,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void AddITCSplitToFunds()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             FundsTransSplit oNewFundSplit = null;
             FundsTransSplit oFundSplit = null;
@@ -4507,14 +4398,12 @@ namespace Claims.DataModel
             }
             else
             {
-                using (DbReader objReader = Context.DbConnLookup.ExecuteReader(string.Format("SELECT PMT_CURRENCY_AMOUNT FROM FUNDS INNER JOIN FUNDS_X_DED_COL_MAP ON FUNDS.TRANS_ID=FUNDS_X_DED_COL_MAP.DED_COL_TRANS_ID WHERE DED_PAY_TRANS_ID = '{0}' ", this.TransId)))
+                using DbReader objReader = Context.DbConnLookup.ExecuteReader(string.Format("SELECT PMT_CURRENCY_AMOUNT FROM FUNDS INNER JOIN FUNDS_X_DED_COL_MAP ON FUNDS.TRANS_ID=FUNDS_X_DED_COL_MAP.DED_COL_TRANS_ID WHERE DED_PAY_TRANS_ID = '{0}' ", TransId));
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        bDedCollectionExists = true;
+                    bDedCollectionExists = true;
 
-                        dbldeductiblecolamt = Conversion.ConvertObjToDouble(objReader.GetValue("PMT_CURRENCY_AMOUNT"), Context.ClientId);
-                    }
+                    dbldeductiblecolamt = Conversion.ConvertObjToDouble(objReader.GetValue("PMT_CURRENCY_AMOUNT"), Context.ClientId);
                 }
             }
 
@@ -4537,18 +4426,15 @@ namespace Claims.DataModel
                     }
                     if (!bDedCollectionExists && dicPositiveNegativeSplitsCollection != null)
                     {
-                        PositiveNegativeSplits structPN = new PositiveNegativeSplits();
-                        foreach (var item in dicPositiveNegativeSplitsCollection)
+                        foreach (var item in dicPositiveNegativeSplitsCollection.Select(x => x.Value))
                         {
-                            structPN = item.Value;
-
+                            PositiveNegativeSplits structPN = item;
                             if (oSplit.SplitRowId == structPN.iSplitRowId)
                             {
-                                iDedAmt = iDedAmt + structPN.dNegativeSplitAmt;
-
-                                iDedAmtClaimCurr = iDedAmtClaimCurr + structPN.ClmCurrencyAmt;
-                                iDedAmtPaycurr = iDedAmtPaycurr + structPN.PmtCurrencyAmt;
-                                iDedAmtPoliyCurr = iDedAmtPoliyCurr + structPN.PolCurrencyAmt;
+                                iDedAmt += structPN.dNegativeSplitAmt;
+                                iDedAmtClaimCurr += structPN.ClmCurrencyAmt;
+                                iDedAmtPaycurr += structPN.PmtCurrencyAmt;
+                                iDedAmtPoliyCurr += structPN.PolCurrencyAmt;
                                 break;
 
                             }
@@ -4581,8 +4467,6 @@ namespace Claims.DataModel
 
                 if ((this.PmtCurrencyAmount > 0) && (this.FundsGST.ITCPayee > 0))
                 {
-
-
                     oNewFundSplit = this.TransSplitList.AddNew();
                     foreach (string oDataKey in oFundSplit.m_Fields)
                     {
@@ -4602,7 +4486,7 @@ namespace Claims.DataModel
         public bool IsGSTApplicable()
         {
             bool bIsGSTapplicable = false;
-            int iClaimCountryCode = 0;
+            int iClaimCountryCode;
             if (this.IsMigrationImport)
             {
                 return false;
@@ -4708,7 +4592,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void ProcessGroupedWithholdingOperation(bool VoidFlag, bool ClearedFlag, bool readytoprint)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             Funds oGroupedFund = null;
             bool bIsSave = false;
@@ -4764,7 +4650,9 @@ namespace Claims.DataModel
                         {
                             int iCoverageId = 0;
                             FundsTransSplit objSplit = this.TransSplitList.Cast<FundsTransSplit>().FirstOrDefault();
+#pragma warning disable CS0618 // Type or member is obsolete
                             iCoverageId = objSplit.CoverageId;
+#pragma warning restore CS0618 // Type or member is obsolete
                             int iPolicySystemId = 0;
                             if (iCoverageId > 0)
                             {
@@ -4800,34 +4688,33 @@ namespace Claims.DataModel
             }
             finally
             {
-                oGroupedFund.Dispose();
-                oGroupedFund = null;
+                oGroupedFund?.Dispose();
             }
         }
 
         public Funds GetGroupedWithholdingFund()
         {
-            Funds oWithholdingFund = null;
+            Funds withholdingFund = null;
             if (this.WithholdingPMTFlag)
             {
-                oWithholdingFund = (Funds)this.Context.Factory.GetDataModelObject("Funds", false);
+                withholdingFund = (Funds)this.Context.Factory.GetDataModelObject("Funds", false);
                 if (this.WithholdingChildFlag)
                 {
-                    (oWithholdingFund as INavigation).Filter = oWithholdingFund.PropertyNameToField("TransId") + "=" + this.ParentTransId;
-                    oWithholdingFund.MoveFirst();
-                    if (oWithholdingFund.TransId <= 0)
-                        oWithholdingFund = null;
+                    (withholdingFund as INavigation).Filter = withholdingFund.PropertyNameToField("TransId") + "=" + this.ParentTransId;
+                    withholdingFund.MoveFirst();
+                    if (withholdingFund.TransId <= 0)
+                        withholdingFund = null;
                 }
                 else
                 {
-                    (oWithholdingFund as INavigation).Filter = oWithholdingFund.PropertyNameToField("ParentTransId") + "=" + this.TransId;
-                    oWithholdingFund.MoveFirst();
-                    if (oWithholdingFund.TransId <= 0)
-                        oWithholdingFund = null;
+                    (withholdingFund as INavigation).Filter = withholdingFund.PropertyNameToField("ParentTransId") + "=" + this.TransId;
+                    withholdingFund.MoveFirst();
+                    if (withholdingFund.TransId <= 0)
+                        withholdingFund = null;
                 }
             }
 
-            return oWithholdingFund;
+            return withholdingFund;
         }
         //smishra54:end
         /// Name		: Update BRS invoice field with detail totals
@@ -4838,13 +4725,10 @@ namespace Claims.DataModel
         /// </summary>
         private void UpdateInvTotAmt(int iInvoiceId)
         {
-            string sSQL = string.Empty;
-            bool bIsSuccess = false;
-            BrsInvoice objBrsInvoice = null;
-
+            string sSQL;
             try
             {
-                objBrsInvoice = (BrsInvoice)Context.Factory.GetDataModelObject("BrsInvoice", false);
+                BrsInvoice objBrsInvoice = (BrsInvoice)Context.Factory.GetDataModelObject("BrsInvoice", false);
                 if (objBrsInvoice != null)
                 {
                     objBrsInvoice.MoveTo(iInvoiceId);
@@ -4856,7 +4740,7 @@ namespace Claims.DataModel
                     {
                         if (objReader != null && objReader.Read())
                         {
-                            objBrsInvoice.TotAmtBilled = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("AMOUNT_BILLED")), out bIsSuccess);
+                            objBrsInvoice.TotAmtBilled = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("AMOUNT_BILLED")), out bool bIsSuccess);
                             objBrsInvoice.TotScheduledAmt = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("SCHEDULED_AMOUNT")), out bIsSuccess);
                             objBrsInvoice.TotReductionAmt = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("AMOUNT_REDUCED")), out bIsSuccess);
                             objBrsInvoice.TotAmtToPay = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("AMOUNT_TO_PAY")), out bIsSuccess);
@@ -4880,7 +4764,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public Funds CreateFundsClone()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             Funds objFunds = Context.Factory.GetDataModelObject("Funds", true) as Funds;
             foreach (string sFieldName in this.m_Fields)
@@ -4951,24 +4837,12 @@ namespace Claims.DataModel
         #region LSSAfterSave
         private void LSSAfterSave()
         {
-
-
-
-            String sDTTM = String.Empty;
-            String sUser = String.Empty;
-            bool bVoidFlag = false;
-            bool bMarkedFlag = false;
-            bool bPrintedFlag = false;
-            bool bStopPayFlag = false; //pgupta93: RMA-48872 IC Retrofit
-
-            sDTTM = Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings).ToString("yyyyMMddHHmmss");
-
-            //Manoj - this will pick user who is being used for RMX LSS interface. Update done by this user won't trigger export process otherwise it will be a circular process between RMX and LSS
-
-            sUser = this.Context.DbConnLookup.ExecuteString("SELECT RMX_LSS_USER FROM SYS_PARMS");
-
-
-
+            bool bVoidFlag;
+            bool bMarkedFlag;
+            bool bStopPayFlag;
+            string sDTTM = Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings).ToString("yyyyMMddHHmmss");
+            string sUser = this.Context.DbConnLookup.ExecuteString("SELECT RMX_LSS_USER FROM SYS_PARMS");
+            
             if (sUser != this.Context.RMUser.LoginName)
             {
                 // Manoj - following  will mark the transaction to send diary to LSS
@@ -4993,31 +4867,29 @@ namespace Claims.DataModel
         /// <summary>
         /// Validates if  the recovery amount.
         /// </summary>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void ValidateRecoveryCollection()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int iNegativeTransType = 0;
             int iRecoveryReserveType = 0;
-            int iRecoveryMaster = 0;
-            int iMasterReserveType = 0;
-            StringBuilder sbSql = null;
-            double dDeductibleApplied = 0d;
+            int iRecoveryMaster;
+            int iMasterReserveType;
+            StringBuilder sbSql;
+            double dDeductibleApplied;
             int iEventId = 0;
             int iDedTypeCode = 0;
             int iCovGroupCode = 0;
-            bool bSuccess = false;
-            int iCount = 0;
+            bool bSuccess;
+            int iCount;
             int iOtherClaimId = 0;
-            int iLOB = 0;
-            int iTpDedTypeCode = 0;
-            int iSirDedTypeCode = 0;
+            int iLOB;
+            int iTpDedTypeCode;
+            int iSirDedTypeCode;
             int iCvgId = 0;
-            double dActualPaidOnCvg = 0d;
-            double dActualPaidOnCurrentCvg = 0d;
-            int iApplicableReserveType = -1;
-            int iCountMapReserveType = 0;
-            int iCovGroupId = 0;
-            Dictionary<int, double> dicSplitAmt = null;
-            int iDeductibleTypeCode = 0;
+            double dActualPaidOnCvg;
+            double dActualPaidOnCurrentCvg;
+            int iApplicableReserveType;
             if (this.ClaimId > 0 && FinancialData.FinancialKey.PolicyCvgRowId
                 && this.Context.InternalSettings.SysSettings.UsePolicyInterface
                 && this.CollectionFlag
@@ -5033,11 +4905,13 @@ namespace Claims.DataModel
                 sbSql.Remove(0, sbSql.Length);
                 sbSql.Append("SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID = ").Append(this.ClaimId);
                 iLOB = this.Context.DbConnLookup.ExecuteInt(sbSql.ToString());
-                dicSplitAmt = new Dictionary<int, double>();
+                Dictionary<int, double> dicSplitAmt = new Dictionary<int, double>();
                 sbSql = new StringBuilder();
                 foreach (FundsTransSplit oSplit in this.TransSplitList)
                 {
-                    iDeductibleTypeCode = CommonFunctions.GetDeductibleTypeCode(this.Context.DbConnLookup.ConnectionString, oSplit.CoverageId, this.ClaimId, this.Context.ClientId);//sachin Jira 19433
+#pragma warning disable CS0618 // Type or member is obsolete
+                    int iDeductibleTypeCode = CommonFunctions.GetDeductibleTypeCode(this.Context.DbConnLookup.ConnectionString, oSplit.CoverageId, this.ClaimId, this.Context.ClientId);
+#pragma warning restore CS0618 // Type or member is obsolete
                     if (oSplit.IsOverrideDedProcessing)
                     {
                         continue;
@@ -5062,12 +4936,14 @@ namespace Claims.DataModel
                     sbSql.Append(" FROM CLAIM_X_POL_DED CPD ");
                     sbSql.Append(" INNER JOIN CLAIM C ON CPD.CLAIM_ID = C.CLAIM_ID ");
                     sbSql.Append(" LEFT OUTER JOIN POLICY_X_INSLINE_GROUP PXG ON CPD.POLICY_X_INSLINE_GROUP_ID = PXG.POLICY_X_INSLINE_GROUP_ID ");
+#pragma warning disable CS0618 // Type or member is obsolete
                     sbSql.AppendFormat(" WHERE CPD.POLCVG_ROW_ID={0}", oSplit.CoverageId);
+#pragma warning restore CS0618 // Type or member is obsolete
                     sbSql.Append(" AND CPD.CLAIM_ID=").Append(this.ClaimId);
-                    iCovGroupId = this.Context.DbConnLookup.ExecuteInt(sbSql.ToString());
+                    int iCovGroupId = this.Context.DbConnLookup.ExecuteInt(sbSql.ToString());
                     if (iCovGroupId > 0)
                     {
-                        iCountMapReserveType = this.Context.DbConnLookup.ExecuteInt("SELECT COUNT(*) FROM COV_GROUP_RESERVES WHERE COVERAGE_GROUP_ID=" + iCovGroupId);
+                        int iCountMapReserveType = this.Context.DbConnLookup.ExecuteInt("SELECT COUNT(*) FROM COV_GROUP_RESERVES WHERE COVERAGE_GROUP_ID=" + iCovGroupId);
                         iApplicableReserveType = this.Context.DbConnLookup.ExecuteInt("SELECT COUNT(*) FROM COV_GROUP_RESERVES WHERE COVERAGE_GROUP_ID=" + iCovGroupId + " AND RESERVE_TYPE_CODE=" + oSplit.ReserveTypeCode);
                         if (iApplicableReserveType == 0 && iCountMapReserveType > 0)
                         {
@@ -5076,6 +4952,7 @@ namespace Claims.DataModel
                         }
                     }
 
+#pragma warning disable CS0618 // Type or member is obsolete
                     if (dicSplitAmt.ContainsKey(oSplit.CoverageId))
                     {
                         dicSplitAmt[oSplit.CoverageId] = dicSplitAmt[oSplit.CoverageId] + oSplit.Amount;
@@ -5084,6 +4961,7 @@ namespace Claims.DataModel
                     {
                         dicSplitAmt.Add(oSplit.CoverageId, oSplit.Amount);
                     }
+#pragma warning restore CS0618 // Type or member is obsolete
                 }
 
                 foreach (var item in dicSplitAmt)
@@ -5234,7 +5112,6 @@ namespace Claims.DataModel
             public int iClaimantEid;
             public int iCovGroupId;
         }
-        public Dictionary<int, double> dicRemainingAmt = new Dictionary<int, double>();
 
         /// <summary>
         /// Verifies whether Deductible is applicable
@@ -5243,7 +5120,6 @@ namespace Claims.DataModel
         /// <returns></returns>
         public bool IsDeductibleApplicable(bool p_bIgnoreStatus)
         {
-            bool bDedApplicable = false;
             double dSplitAmount = 0d;
             if (base.IsMigrationImport)
             {
@@ -5256,15 +5132,15 @@ namespace Claims.DataModel
             }
             foreach (FundsTransSplit item in this.TransSplitList)
             {
-                dSplitAmount = dSplitAmount + item.Amount;
+                dSplitAmount += item.Amount;
             }
-            bDedApplicable = this.ClaimId > 0 && FinancialData.FinancialKey.PolicyCvgRowId
-                && this.Context.InternalSettings.SysSettings.UsePolicyInterface
-                && this.PaymentFlag
-                && dSplitAmount > 0
-                && this.Context.InternalSettings.ColLobSettings[LineOfBusCode].ApplyDedToPaymentsFlag == -1
-                && (p_bIgnoreStatus || this.ReadyToPrint || m_IsDedAppliedOnResetCheck) && ((this.ClearedFlag && this.VoidFlag) || this.StopPayFlag || (this.ClearedFlag && this.IsEFTPayment)
-                || (!this.ClearedFlag && (this.TransId == 0 || this.Context.DbConnLookup.ExecuteInt("SELECT CLEARED_FLAG FROM FUNDS WHERE TRANS_ID=" + this.TransId) == 0))) && (p_bIgnoreStatus || this.ReadyToPrint);
+            bool bDedApplicable = ClaimId > 0 && FinancialData.FinancialKey.PolicyCvgRowId
+    && Context.InternalSettings.SysSettings.UsePolicyInterface
+    && PaymentFlag
+    && dSplitAmount > 0
+    && Context.InternalSettings.ColLobSettings[LineOfBusCode].ApplyDedToPaymentsFlag == -1
+    && (p_bIgnoreStatus || ReadyToPrint || m_IsDedAppliedOnResetCheck) && (ClearedFlag && VoidFlag || StopPayFlag || ClearedFlag && IsEFTPayment
+    || !ClearedFlag && (TransId == 0 || Context.DbConnLookup.ExecuteInt("SELECT CLEARED_FLAG FROM FUNDS WHERE TRANS_ID=" + TransId) == 0)) && (p_bIgnoreStatus || ReadyToPrint);
 
             return bDedApplicable;
         }
@@ -5275,13 +5151,11 @@ namespace Claims.DataModel
         /// <returns></returns>
         private bool CheckForDuplicateDeductible()
         {
-            StringBuilder sbSQL = null;
-            double dDeductibleAmount = 0d;
-            sbSQL = new StringBuilder();
+            StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append(" SELECT SUM(AMOUNT) from FUNDS WHERE TRANS_ID IN (SELECT DED_COL_TRANS_ID FROM FUNDS_X_DED_COL_MAP WHERE CLAIM_ID = ").Append(this.ClaimId);
             sbSQL.Append(" AND DED_PAY_TRANS_ID = ").Append(this.TransId);
             sbSQL.Append(" ) AND VOID_FLAG = 0 AND  (STOP_PAY_FLAG = 0 OR STOP_PAY_FLAG IS NULL)");//stop pay void IC changes
-            dDeductibleAmount = this.Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
+            double dDeductibleAmount = Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
             return (dDeductibleAmount < this.Amount);
         }
 
@@ -5307,34 +5181,28 @@ namespace Claims.DataModel
             return Conversion.ConvertObjToInt(Context.DbConnLookup.ExecuteScalar(string.Format("SELECT COUNT(*) FROM FUNDS_X_DED_COL_MAP WHERE DED_COL_TRANS_ID = '{0}' ", this.TransId)), Context.ClientId) > 0;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private Dictionary<string, PositiveNegativeSplits> CreateDeductibleSplits()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iMasterReserveType = 0;
-            double dRemainingAmt = 0d;
-            double dSirDedAmt = 0d;
-            int iDedTypeCode = 0;
-            bool bIsParent = false;
-            int iPolicyId = 0;
-            int iClaimantEid = 0;
-            int iCovGroupId = 0;
-
-            double dCarryoverAmt = 0d;
-            Dictionary<int, double> dicAutoCheckCarryoverAmt = null;
-            dicRemainingAmt = new Dictionary<int, double>();
+            double dCarryoverAmt;
+            Dictionary<int, double> dicAutoCheckCarryoverAmt;
+            DicRemainingAmt = new Dictionary<int, double>();
             dicAutoCheckCarryoverAmt = new Dictionary<int, double>();
             Dictionary<string, PositiveNegativeSplits> dicPN = new Dictionary<string, PositiveNegativeSplits>();
             PositiveNegativeSplits structPNSplits = new PositiveNegativeSplits();
-            int iApplicableReserveType = -1;
-            int iCountMapReserveType = 0;
+            int iApplicableReserveType;
+            int iCountMapReserveType;
             ClaimXPolDed objClaimXPolDed = null;
-            bool bExcludeRsv = false;
-            int iDeductibleTypeCode = 0;//sachin Jira 19433
+            bool bExcludeRsv;
             if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck || CheckForDuplicateDeductible())//stop pay void IC changes
             {
                 foreach (FundsTransSplit objSplit in this.TransSplitList)
                 {
                     bExcludeRsv = false;
-                    iDeductibleTypeCode = CommonFunctions.GetDeductibleTypeCode(this.Context.DbConnLookup.ConnectionString, objSplit.CoverageId, this.ClaimId, this.Context.ClientId);//sachin Jira 19433
+#pragma warning disable CS0618 // Type or member is obsolete
+                    int iDeductibleTypeCode = CommonFunctions.GetDeductibleTypeCode(this.Context.DbConnLookup.ConnectionString, objSplit.CoverageId, this.ClaimId, this.Context.ClientId);
+#pragma warning restore CS0618 // Type or member is obsolete
                     if (objSplit.IsOverrideDedProcessing)
                     {
                         continue;
@@ -5344,7 +5212,9 @@ namespace Claims.DataModel
                         objSplit.IsOverrideDedProcessing = true;
                         continue;
                     }
-                    dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, false, false, ref objClaimXPolDed);
+#pragma warning disable CS0618 // Type or member is obsolete
+                    double dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out double dSirDedAmt, out int iDedTypeCode, out bool bIsParent, out int iPolicyId, out int iClaimantEid, out int iCovGroupId, false, false, ref objClaimXPolDed);
+#pragma warning restore CS0618 // Type or member is obsolete
 
                     if (iCovGroupId > 0)
                     {
@@ -5391,15 +5261,21 @@ namespace Claims.DataModel
                         continue;
                     }
 
-                    if (!dicRemainingAmt.ContainsKey(objSplit.CoverageId))
+#pragma warning disable CS0618 // Type or member is obsolete
+                    if (!DicRemainingAmt.ContainsKey(objSplit.CoverageId))
+#pragma warning restore CS0618 // Type or member is obsolete
                     {
-                        dicRemainingAmt.Add(objSplit.CoverageId, dRemainingAmt);
+#pragma warning disable CS0618 // Type or member is obsolete
+                        DicRemainingAmt.Add(objSplit.CoverageId, dRemainingAmt);
+#pragma warning restore CS0618 // Type or member is obsolete
                         structPNSplits.dInitRemainingAmt = dRemainingAmt;
                     }
                     else
                     {
                         structPNSplits.dInitRemainingAmt = -1;
-                        dRemainingAmt = dicRemainingAmt[objSplit.CoverageId];
+#pragma warning disable CS0618 // Type or member is obsolete
+                        dRemainingAmt = DicRemainingAmt[objSplit.CoverageId];
+#pragma warning restore CS0618 // Type or member is obsolete
                     }
 
                     double dNegativeAmount = 0d;
@@ -5423,10 +5299,12 @@ namespace Claims.DataModel
                         if (this.AutoCheckFlag || this.WithholdingPMTFlag)////JIRA 16232
                         {
                             dCarryoverAmt = 0d;
+#pragma warning disable CS0618 // Type or member is obsolete
                             if (dicAutoCheckCarryoverAmt.ContainsKey(objSplit.CoverageId))
                             {
                                 dCarryoverAmt = dicAutoCheckCarryoverAmt[objSplit.CoverageId];
                             }
+#pragma warning restore CS0618 // Type or member is obsolete
 
                             if (dBaseSplitAmt < 0)
                             {
@@ -5449,7 +5327,9 @@ namespace Claims.DataModel
                                         dCarryoverAmt = 0d;
                                     }
                                 }
+#pragma warning disable CS0618 // Type or member is obsolete
                                 dicAutoCheckCarryoverAmt[objSplit.CoverageId] = dCarryoverAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
                             }
                             else
                             {
@@ -5463,7 +5343,9 @@ namespace Claims.DataModel
                                 {
                                     dCarryoverAmt = 0d;
                                 }
+#pragma warning disable CS0618 // Type or member is obsolete
                                 dicAutoCheckCarryoverAmt[objSplit.CoverageId] = dCarryoverAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
                             }
 
                             if (dRemainingAmt >= dPolSplitAmt)
@@ -5478,7 +5360,7 @@ namespace Claims.DataModel
                             {
                                 dNegativeAmount = dRemainingAmt;
                                 dPmtCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.PmtCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId);
-                                dClmCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.ClaimCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId); ;
+                                dClmCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.ClaimCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId);
                                 dPolCurrencyAmount = dRemainingAmt;
                                 dRemainingAmt = 0d;
                             }
@@ -5495,9 +5377,9 @@ namespace Claims.DataModel
                             }
                             else
                             {
-                                dNegativeAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.Context.InternalSettings.SysSettings.BaseCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId); ;
+                                dNegativeAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.Context.InternalSettings.SysSettings.BaseCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId);
                                 dPmtCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.PmtCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId);
-                                dClmCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.ClaimCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId); ;
+                                dClmCurrencyAmount = CommonFunctions.ConvertAmountSrc2Dest(dRemainingAmt, this.PolicyCurrencyType, this.ClaimCurrencyType, this.Context.DbConnLookup.ConnectionString, this.Context.ClientId);
                                 dPolCurrencyAmount = dRemainingAmt;
                                 dRemainingAmt = 0d;
                             }
@@ -5505,13 +5387,17 @@ namespace Claims.DataModel
                     }
 
                     //update the remaining amount in the dictionary
-                    dicRemainingAmt[objSplit.CoverageId] = dRemainingAmt;
+#pragma warning disable CS0618 // Type or member is obsolete
+                    DicRemainingAmt[objSplit.CoverageId] = dRemainingAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
 
                     string sPNKey = objSplit.TransId.ToString();
 
                     structPNSplits.bIsFirstnFinal = objSplit.IsFirstFinal;
                     structPNSplits.iReserveTypeCode = objSplit.ReserveTypeCode;
+#pragma warning disable CS0618 // Type or member is obsolete
                     structPNSplits.iPolCvgId = objSplit.CoverageId;
+#pragma warning restore CS0618 // Type or member is obsolete
                     structPNSplits.iRcRowId = objSplit.RCRowId;
                     structPNSplits.dSirDedAmt = dSirDedAmt;
                     structPNSplits.iClaimantEid = this.ClaimantEid;
@@ -5563,33 +5449,29 @@ namespace Claims.DataModel
         /// <param name="p_iNumOfSplits"></param>
         /// <param name="p_bUseOriginalDedAmt"></param>
         /// <returns></returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public List<FundsTransSplit> CreateDeductibles(FundsTransSplitList p_TransSplitList, int p_iTransId, out int p_iNumOfSplits, bool p_bUseOriginalDedAmt, bool p_bUsePaymentCurrencyRate)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iMasterReserveType = 0;
-            int iExpenseTypeCode = 0;
+            int iMasterReserveType;
+            int iExpenseTypeCode;
             int iNegativeTransType = 0;
             int iRecoveryReserveType = 0;
-            double dRemainingAmt = 0d;
-            double dSirDedAmt = 0d;
-            int iDedTypeCode = 0;
-            bool bIsParent = false;
-            int iPolicyId = 0;
-            int iClaimantEid = 0;
-            int iCovGroupId = 0;
-            double dCarryoverAmt = 0d;
-            Dictionary<int, double> dicAutoCheckCarryoverAmt = null;
+            double dCarryoverAmt;
+            Dictionary<int, double> dicAutoCheckCarryoverAmt;
             dicAutoCheckCarryoverAmt = new Dictionary<int, double>();
             Dictionary<string, PositiveNegativeSplits> dicPN = new Dictionary<string, PositiveNegativeSplits>();
             PositiveNegativeSplits structPNSplits = new PositiveNegativeSplits();
             ClaimXPolDed objClaimXPolDed = null;
-            var IsContinueExcludeRsv = false;
             List<FundsTransSplit> lSplits = new List<FundsTransSplit>();
-            int iDeductibleTypeCode = 0;//sachin Jira 19433
+            int iDeductibleTypeCode;
             foreach (FundsTransSplit objSplit in p_TransSplitList)
             {
-                IsContinueExcludeRsv = false;
+                var IsContinueExcludeRsv = false;
                 iMasterReserveType = this.Context.LocalCache.GetRelatedCodeId(objSplit.ReserveTypeCode);
+#pragma warning disable CS0618 // Type or member is obsolete
                 iDeductibleTypeCode = CommonFunctions.GetDeductibleTypeCode(this.Context.DbConnLookup.ConnectionString, objSplit.CoverageId, this.ClaimId, this.Context.ClientId);//sachin Jira 19433
+#pragma warning restore CS0618 // Type or member is obsolete
                 if (objSplit.IsOverrideDedProcessing)
                 {
                     continue;
@@ -5604,7 +5486,10 @@ namespace Claims.DataModel
 
                     continue;
                 }
-                dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, p_bUseOriginalDedAmt, false, ref objClaimXPolDed);
+
+#pragma warning disable CS0618 // Type or member is obsolete
+                double dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out double dSirDedAmt, out int iDedTypeCode, out bool bIsParent, out int iPolicyId, out int iClaimantEid, out int iCovGroupId, p_bUseOriginalDedAmt, false, ref objClaimXPolDed);
+#pragma warning restore CS0618 // Type or member is obsolete
                 int iCountMapReserveType = 0;
                 int iApplicableReserveType = 0;
                 if (iCovGroupId > 0)
@@ -5620,7 +5505,7 @@ namespace Claims.DataModel
 
                 if (p_bUsePaymentCurrencyRate && objSplit.PmtToBaseCurRate != 0)
                 {
-                    dRemainingAmt = dRemainingAmt * (1 / objSplit.PmtToPolicyCurRate);
+                    dRemainingAmt *= (1 / objSplit.PmtToPolicyCurRate);
                 }
 
                 foreach (ClaimXPolDedExclusion objClaimXPolDedExclusion in objClaimXPolDed.ClaimXPolDedExclusionList)
@@ -5661,16 +5546,18 @@ namespace Claims.DataModel
                     continue;
                 }
 
-                if (!dicRemainingAmt.ContainsKey(objSplit.CoverageId))
+#pragma warning disable CS0618 // Type or member is obsolete
+                if (!DicRemainingAmt.ContainsKey(objSplit.CoverageId))
                 {
-                    dicRemainingAmt.Add(objSplit.CoverageId, dRemainingAmt);
+                    DicRemainingAmt.Add(objSplit.CoverageId, dRemainingAmt);
                     structPNSplits.dInitRemainingAmt = dRemainingAmt;
                 }
                 else
                 {
                     structPNSplits.dInitRemainingAmt = -1;
-                    dRemainingAmt = dicRemainingAmt[objSplit.CoverageId];
+                    dRemainingAmt = DicRemainingAmt[objSplit.CoverageId];
                 }
+#pragma warning restore CS0618 // Type or member is obsolete
 
                 double dNegativeAmount = 0d;
                 double dPmtCurrencyAmount = 0d;
@@ -5698,10 +5585,12 @@ namespace Claims.DataModel
                     if (this.AutoCheckFlag || this.WithholdingPMTFlag)//JIRA 16232
                     {
                         dCarryoverAmt = 0d;
+#pragma warning disable CS0618 // Type or member is obsolete
                         if (dicAutoCheckCarryoverAmt.ContainsKey(objSplit.CoverageId))
                         {
                             dCarryoverAmt = dicAutoCheckCarryoverAmt[objSplit.CoverageId];
                         }
+#pragma warning restore CS0618 // Type or member is obsolete
 
                         if (dSplitAmt < 0)
                         {
@@ -5709,7 +5598,7 @@ namespace Claims.DataModel
                             if (dCarryoverAmt > (dSplitAmt * -1))
                             {
                                 dSplitAmt = 0d;
-                                dCarryoverAmt = dCarryoverAmt - (dSplitAmt * -1);
+                                dCarryoverAmt -= (dSplitAmt * -1);
                             }
                             else
                             {
@@ -5724,11 +5613,13 @@ namespace Claims.DataModel
                                     dCarryoverAmt = 0d;
                                 }
                             }
+#pragma warning disable CS0618 // Type or member is obsolete
                             dicAutoCheckCarryoverAmt[objSplit.CoverageId] = dCarryoverAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
                         }
                         else
                         {
-                            dSplitAmt = dSplitAmt - dCarryoverAmt;
+                            dSplitAmt -= dCarryoverAmt;
                             if (dSplitAmt > dRemainingAmt)
                             {
                                 dCarryoverAmt = dSplitAmt - dRemainingAmt;
@@ -5738,7 +5629,9 @@ namespace Claims.DataModel
                             {
                                 dCarryoverAmt = 0d;
                             }
+#pragma warning disable CS0618 // Type or member is obsolete
                             dicAutoCheckCarryoverAmt[objSplit.CoverageId] = dCarryoverAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
                         }
                     }
 
@@ -5758,11 +5651,15 @@ namespace Claims.DataModel
                     }
                 }
 
-                dicRemainingAmt[objSplit.CoverageId] = dRemainingAmt;
+#pragma warning disable CS0618 // Type or member is obsolete
+                DicRemainingAmt[objSplit.CoverageId] = dRemainingAmt;
+#pragma warning restore CS0618 // Type or member is obsolete
                 string sPNKey = objSplit.RCRowId + "|" + objSplit.TransTypeCode;
                 structPNSplits.bIsFirstnFinal = objSplit.IsFirstFinal;
                 structPNSplits.iReserveTypeCode = objSplit.ReserveTypeCode;
+#pragma warning disable CS0618 // Type or member is obsolete
                 structPNSplits.iPolCvgId = objSplit.CoverageId;
+#pragma warning restore CS0618 // Type or member is obsolete
                 structPNSplits.iRcRowId = objSplit.RCRowId;
                 structPNSplits.dSirDedAmt = dSirDedAmt;
                 structPNSplits.iClaimantEid = this.ClaimantEid;
@@ -5795,7 +5692,7 @@ namespace Claims.DataModel
                 }
             }
 
-            FundsTransSplit objNegativeTrans = null;
+            FundsTransSplit objNegativeTrans;
             foreach (var item in dicPN)
             {
                 structPNSplits = item.Value;
@@ -5822,8 +5719,10 @@ namespace Claims.DataModel
 
         //private double GetDeductibleInfo(int p_iPolCvgId, out double p_dSirDedAmt, out int p_iDedTypeCode, out bool p_bExcludeExpenseFlag,
         //    out int p_iPolicyId, out int p_iClaimantEid, out int p_iCovGroupId, bool p_bUseOriginalDedAmt, bool p_bSkipAggregateCalc = false) //parameter is not supported by RM build
+#pragma warning disable S107 // Methods should not have too many parameters
         private double GetDeductibleInfo(int p_iPolCvgId, out double p_dSirDedAmt, out int p_iDedTypeCode, out bool p_IsParent,
             out int p_iPolicyId, out int p_iClaimantEid, out int p_iCovGroupId, bool p_bUseOriginalDedAmt, bool p_bSkipAggregateCalc, ref ClaimXPolDed objClaimXPolDed)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
             p_dSirDedAmt = 0d;
             p_iDedTypeCode = 0;
@@ -5831,19 +5730,16 @@ namespace Claims.DataModel
             p_iPolicyId = 0;
             p_iClaimantEid = 0;
             p_iCovGroupId = 0;
-            bool bSuccess = false;
             int iClmXPolDedId = 0;
             objClaimXPolDed = null;
-            DbReader objDbReader = null;
-            StringBuilder sbSQL = null;
+            DbReader objDbReader;
             int iDimTypeCode = 0;
-            string sClaimDate = string.Empty;
             double dDimPercent = 0d;
-            double dRemainingAmt = 0d;
-            int iFPTypeCode = 0;
+            double dRemainingAmt;
+            int iFPTypeCode;
             int iEventId = 0;
-            int iIsParent = 0;
-            sbSQL = new StringBuilder();
+            int iIsParent;
+            StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append("SELECT DISTINCT CPD.EVENT_ID,CPD.CLM_X_POL_DED_ID, CPD.POLICY_ID, CPD.SIR_DED_AMT, CPD.DED_TYPE_CODE, CPD.IS_PARENT, CLM.CLAIMANT_EID, ");
             sbSQL.Append(" C.DATE_OF_CLAIM, CPD.DIMNSHNG_TYPE_CODE, CPD.COV_EVALUATION_DATE, CPD.DIM_PERCENT_NUM, PXG.COV_GROUP_CODE ");
             sbSQL.Append(" FROM CLAIM_X_POL_DED CPD ");
@@ -5856,14 +5752,13 @@ namespace Claims.DataModel
             {
                 if (objDbReader.Read())
                 {
-                    p_IsParent = Conversion.CastToType<int>(objDbReader["IS_PARENT"].ToString(), out bSuccess) == -1;
+                    p_IsParent = Conversion.CastToType<int>(objDbReader["IS_PARENT"].ToString(), out bool bSuccess) == -1;
                     p_iDedTypeCode = Conversion.CastToType<int>(objDbReader["DED_TYPE_CODE"].ToString(), out bSuccess);
                     p_dSirDedAmt = Conversion.CastToType<double>(objDbReader["SIR_DED_AMT"].ToString(), out bSuccess);
                     p_iPolicyId = Conversion.CastToType<int>(objDbReader["POLICY_ID"].ToString(), out bSuccess);
                     p_iClaimantEid = Conversion.CastToType<int>(objDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
                     p_iCovGroupId = Conversion.CastToType<int>(objDbReader["COV_GROUP_CODE"].ToString(), out bSuccess);
                     iDimTypeCode = Conversion.CastToType<int>(objDbReader["DIMNSHNG_TYPE_CODE"].ToString(), out bSuccess);
-                    sClaimDate = objDbReader["DATE_OF_CLAIM"].ToString();
                     dDimPercent = Conversion.CastToType<double>(objDbReader["DIM_PERCENT_NUM"].ToString(), out bSuccess);
                     iClmXPolDedId = Conversion.CastToType<int>(objDbReader["CLM_X_POL_DED_ID"].ToString(), out bSuccess);
                     iEventId = Conversion.CastToType<int>(objDbReader["EVENT_ID"].ToString(), out bSuccess);
@@ -5915,35 +5810,31 @@ namespace Claims.DataModel
             return dRemainingAmt;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void CreateRecoveryCollection(Dictionary<string, PositiveNegativeSplits> p_dicPN)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int iDedTransType = 0;
             int iDedRecoveryReserveType = 0;
-            string sKey = string.Empty;
-            List<int> lstPositiveSplitIds = new List<int>();
             string sPayToOrderOfLastName = string.Empty;
             string sPayToOrderOfFirstName = string.Empty;
-            int iPolCvgId = 0;
-            int iTransId = 0;
-            string sSql = string.Empty;
-            StringBuilder sbSQL = null;
-            bool bSuccess = false;
-            string sDate = string.Empty;
+            StringBuilder sbSQL;
+            string sDate;
             double dInvoiceAmountInserted = 0d;
-            double dRemainingAmtOfDed = 0d;
-            Funds objCollection = null;
+            double dRemainingAmtOfDed;
+            Funds objCollection;
             double dAmountVoidedinclaimcurr = 0;
             FundsTransSplit objCollectionSplit = null;
-            FundsXDedColMap objColMap = null;
-            FundsXPayee objFundsXPayee = null;
-            ClaimXPolDed objClaimXPolDed = null;
+            FundsXDedColMap objColMap;
+            FundsXPayee objFundsXPayee;
+            ClaimXPolDed objClaimXPolDed;
             Dictionary<int, PositiveNegativeSplits> dictRecovery = new Dictionary<int, PositiveNegativeSplits>();
-            PositiveNegativeSplits structPN = new PositiveNegativeSplits();
-            int iLOB = 0;
-            int iTpDedTypeCode = 0;
-            int iSirDedTypeCode = 0;
-            int iEventId = 0;
-            int iInsuredEid = 0;
+            PositiveNegativeSplits structPN;
+            int iLOB;
+            int iTpDedTypeCode;
+            int iSirDedTypeCode;
+            int iEventId;
+            int iInsuredEid;
             Entity objInsuredEntity = null;
             iTpDedTypeCode = this.Context.LocalCache.GetCodeId("TP", "DEDUCTIBLE_TYPE");
             iSirDedTypeCode = this.Context.LocalCache.GetCodeId("SIR", "DEDUCTIBLE_TYPE");
@@ -5951,6 +5842,7 @@ namespace Claims.DataModel
             iLOB = this.Context.DbConnLookup.ExecuteInt("SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID=" + ClaimId);
             objClaimXPolDed = this.Context.Factory.GetDataModelObject("ClaimXPolDed", true) as ClaimXPolDed;
 
+            int iPolCvgId;
             foreach (var item in p_dicPN)
             {
                 structPN = item.Value;
@@ -5961,8 +5853,6 @@ namespace Claims.DataModel
                     double dTotalRecoveryEvent = 0d;
                     double dTotalPaidAmtEvent = 0d;
                     double dRemainingGroupAmount = 0;
-                    double dTotalRecoveryCvg = 0d;
-                    double dTotalPaidAmtCvg = 0d;
                     double dAggLimit = 0d;
                     double dAggBalance = 0d;
                     double dCorrection = 0d;
@@ -5973,14 +5863,7 @@ namespace Claims.DataModel
                     bool bSkipAggregate = false;
                     sbSQL = new StringBuilder();
 
-                    int iDedLossTypeCode = 0;
-                    int iClaimantEid = 0;
-                    iDedLossTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", structPN.iPolCvgId, structPN.iRcRowId));
-                    int iReserveCategoryCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_CATEGORY FROM RESERVE_CURRENT RC  WHERE  RC.RC_ROW_ID={0}", structPN.iRcRowId));
-                    iClaimantEid = structPN.iClaimantEid;
-                    //emd : added by Nitin goel.
-
-                    dCollectionAmt = structPN.dInitRemainingAmt - dicRemainingAmt[iPolCvgId];
+                    dCollectionAmt = structPN.dInitRemainingAmt - DicRemainingAmt[iPolCvgId];
                     if (structPN.deductType != DeductibleType.FirstParty && structPN.deductType != 0)
                     {
                         int iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
@@ -6032,7 +5915,7 @@ namespace Claims.DataModel
                                     if (string.IsNullOrEmpty(sCodeId))
                                         sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                     else
-                                        sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                        sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                                 }
                             }
                             dTotalPaidAmtEvent -= GetExpensePaymentsAmount(0, 0, iEventId, structPN.iCovGroupId, sCodeId, iIsParent);
@@ -6109,7 +5992,6 @@ namespace Claims.DataModel
                                 ? objClaimXPolDed.CalculateRemainingAmount(structPN.dSirDedAmt, this.ClaimId, structPN.iPolCvgId, iTpDedTypeCode, structPN.iCovGroupId, false)
                                 : structPN.dSirDedAmt - (this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString()));
 
-                            dTotalPaidAmtCvg = GetTotalPaidOnCvg(this.ClaimId, structPN.iPolCvgId, out dTotalRecoveryCvg);
                             dCollectionAmt = dRemainingAmtOfDed > this.PolicyCurrencyAmount ? this.PolicyCurrencyAmount : dRemainingAmtOfDed;
                         }
 
@@ -6135,17 +6017,17 @@ namespace Claims.DataModel
                             {
                                 if (dAggBalance < structPN.dSirDedAmt && dAggBalance <= structPN.dInitRemainingAmt && dAggLimit >= structPN.dSirDedAmt)
                                 {
-                                    GetDeductibleDueForVoidPayments(iPolCvgId, (dTotalPaidAmtEvent + (-1 * dInvoiceAmountInserted)), dTotalRecoveryEvent, dAggBalance, dAggLimit, (-1 * dInvoiceAmountInserted), structPN.iCovGroupId, structPN.iRcRowId);
+                                    GetDeductibleDueForVoidPayments(iPolCvgId, dAggBalance, (-1 * dInvoiceAmountInserted), structPN.iCovGroupId, structPN.iRcRowId);
                                 }
                                 else
                                 {
-                                    GetDeductibleDueForVoidPayments(iPolCvgId, (dTotalPaidAmtEvent + (-1 * dInvoiceAmountInserted)), dTotalRecoveryEvent, structPN.dSirDedAmt, dAggLimit, (-1 * dInvoiceAmountInserted), structPN.iCovGroupId, structPN.iRcRowId);
+                                    GetDeductibleDueForVoidPayments(iPolCvgId, structPN.dSirDedAmt, (-1 * dInvoiceAmountInserted), structPN.iCovGroupId, structPN.iRcRowId);
                                 }
                             }
                             else
                             {
                                 if (this.Context.InternalSettings.ColLobSettings[LineOfBusCode].EnableDistributionDedAmtOnVoid != 0)//29222                                   
-                                    GetDeductibleDueForVoidPayments(iPolCvgId, (dTotalPaidAmtCvg + (-1 * dInvoiceAmountInserted)), dTotalRecoveryCvg, structPN.dSirDedAmt, 0, (-1 * dInvoiceAmountInserted), 0, structPN.iRcRowId);
+                                    GetDeductibleDueForVoidPayments(iPolCvgId, structPN.dSirDedAmt, (-1 * dInvoiceAmountInserted), 0, structPN.iRcRowId);
                             }
                         }
                     }
@@ -6154,263 +6036,343 @@ namespace Claims.DataModel
 
             foreach (var item in dictRecovery)
             {
-                iTransId = 0;
+                int iTransId = 0;
                 structPN = item.Value;
+                CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, structPN.iReserveTypeCode, ref iDedRecoveryReserveType, ref iDedTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
+
+                if (iReserveSubType == 0)
                 {
-                    CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, structPN.iReserveTypeCode, ref iDedRecoveryReserveType, ref iDedTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
+                    iReserveSubType = this.Context.DbConn.DatabaseType == eDatabaseType.DBMS_IS_ORACLE
+                        ? this.Context.DbConnLookup.ExecuteInt("SELECT CODES.CODE_ID FROM CODES,CODES_TEXT,GLOSSARY  WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = GLOSSARY.TABLE_ID  AND GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_SUB_TYPE' AND CODES.DELETED_FLAG != -1 and ROWNUM = 1")
+                        : this.Context.DbConnLookup.ExecuteInt("SELECT TOP 1(CODES.CODE_ID) FROM CODES,CODES_TEXT,GLOSSARY  WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = GLOSSARY.TABLE_ID  AND GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_SUB_TYPE' AND CODES.DELETED_FLAG != -1");
+                }
+                iPolCvgId = item.Key;
+                int iDedLossTypeCode = 0;
+                int iClaimantEid = 0;
+                iDedLossTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", structPN.iPolCvgId, structPN.iRcRowId));
+                iClaimantEid = structPN.iClaimantEid;
+                int iReserveSubTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_CATEGORY FROM RESERVE_CURRENT RC WHERE  RC.RC_ROW_ID={0}", structPN.iRcRowId));
+                objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
+                bool isPolicySystemPoint = false;
+                bool isPolicySystemIntegral = false;
+                int iPolicyId = this.Context.DbConnLookup.ExecuteInt("SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID=" + ClaimId);
+                Policy objPolicy = this.Context.Factory.GetDataModelObject("Policy", false) as Policy;
+                objPolicy.MoveTo(iPolicyId);
+                if (objPolicy != null)
+                {
+                    isPolicySystemPoint = objPolicy.PolicySystemId > 0 && CommonFunctions.GetPolicySystemTypeText(objPolicy.PolicySystemId, Context.DbConn.ConnectionString) == CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.POINT);
+                    isPolicySystemIntegral = objPolicy.PolicySystemId > 0 && CommonFunctions.GetPolicySystemTypeText(objPolicy.PolicySystemId, Context.DbConn.ConnectionString) == CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.INTEGRAL);
+                }
+                bool isPolicySystemOther = true;
+                isPolicySystemOther = (!(isPolicySystemPoint || isPolicySystemIntegral));
+                if (this.VoidFlag || m_IsDedAppliedOnResetCheck || (this.StopPayFlag && this.StopPayStatus == Context.LocalCache.GetCodeId("A", "STOP_PAY_STATUS")))
+                {
+                    if (!(isPolicySystemOther && (this.StopPayFlag && this.StopPayStatus == Context.LocalCache.GetCodeId("A", "STOP_PAY_STATUS"))))
+                    {
+                        string sSql = "SELECT DISTINCT DED_COL_TRANS_ID FROM FUNDS_X_DED_COL_MAP " +
+               string.Format("WHERE DED_PAY_TRANS_ID={0}", this.TransId);
 
-                    if (iReserveSubType == 0)
-                    {
-                        if (this.Context.DbConn.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
-                            iReserveSubType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT CODES.CODE_ID FROM CODES,CODES_TEXT,GLOSSARY  WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = GLOSSARY.TABLE_ID  AND GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_SUB_TYPE' AND CODES.DELETED_FLAG != -1 and ROWNUM = 1"));
-                        else
-                            iReserveSubType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT TOP 1(CODES.CODE_ID) FROM CODES,CODES_TEXT,GLOSSARY  WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = GLOSSARY.TABLE_ID  AND GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_SUB_TYPE' AND CODES.DELETED_FLAG != -1"));
-                    }
-                    iPolCvgId = item.Key;
-                    int iDedLossTypeCode = 0;
-                    int iClaimantEid = 0;
-                    iDedLossTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", structPN.iPolCvgId, structPN.iRcRowId));
-                    iClaimantEid = structPN.iClaimantEid;
-                    int iReserveSubTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_CATEGORY FROM RESERVE_CURRENT RC WHERE  RC.RC_ROW_ID={0}", structPN.iRcRowId));
-                    objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
-                    bool isPolicySystemPoint = false;
-                    bool isPolicySystemIntegral = false;
-                    int iPolicyId = this.Context.DbConnLookup.ExecuteInt("SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID=" + ClaimId);
-                    Policy objPolicy = this.Context.Factory.GetDataModelObject("Policy", false) as Policy;
-                    objPolicy.MoveTo(iPolicyId);
-                    if (objPolicy != null)
-                    {
-                        isPolicySystemPoint = objPolicy.PolicySystemId > 0 && CommonFunctions.GetPolicySystemTypeText(objPolicy.PolicySystemId, Context.DbConn.ConnectionString) == CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.POINT);
-                        isPolicySystemIntegral = objPolicy.PolicySystemId > 0 && CommonFunctions.GetPolicySystemTypeText(objPolicy.PolicySystemId, Context.DbConn.ConnectionString) == CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.INTEGRAL);
-                    }
-                    bool isPolicySystemOther = true;
-                    isPolicySystemOther = (!(isPolicySystemPoint || isPolicySystemIntegral));
-                    if (this.VoidFlag || m_IsDedAppliedOnResetCheck || (this.StopPayFlag && this.StopPayStatus == Context.LocalCache.GetCodeId("A", "STOP_PAY_STATUS")))
-                    {
-                        if (!(isPolicySystemOther && (this.StopPayFlag && this.StopPayStatus == Context.LocalCache.GetCodeId("A", "STOP_PAY_STATUS"))))
+                        using DbReader objReader = DbFactory.ExecuteReader(Context.DbConnLookup.ConnectionString, Convert.ToString(sSql));
+                        while (objReader.Read())
                         {
-                            sSql = "SELECT DISTINCT DED_COL_TRANS_ID FROM FUNDS_X_DED_COL_MAP " +
-                               string.Format("WHERE DED_PAY_TRANS_ID={0}", this.TransId);
-
-                            using (DbReader objReader = DbFactory.ExecuteReader(Context.DbConnLookup.ConnectionString, Convert.ToString(sSql)))
+                            iTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bool bSuccess);
+                            if (iTransId > 0)
                             {
-                                while (objReader.Read())
+                                objCollection.MoveTo(iTransId);
+                                if (!objCollection.VoidFlag)
                                 {
-                                    iTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bSuccess);
-                                    if (iTransId > 0)
-                                    {
-                                        objCollection.MoveTo(iTransId);
-                                        if (!objCollection.VoidFlag)
-                                        {
-                                            objCollection.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
-                                            objCollection.VoidFlag = true;
-                                            objCollection.VoidReason = Globalization.GetString("Funds.CreateRecoveryCollection.VoidReason", this.Context.ClientId);
-                                            dAmountVoidedinclaimcurr += objCollection.ClaimCurrencyAmount;
-                                            objCollection.Save();
-                                        }
-                                    }
-
+                                    objCollection.VoidDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
+                                    objCollection.VoidFlag = true;
+                                    objCollection.VoidReason = Globalization.GetString("Funds.CreateRecoveryCollection.VoidReason", this.Context.ClientId);
+                                    dAmountVoidedinclaimcurr += objCollection.ClaimCurrencyAmount;
+                                    objCollection.Save();
                                 }
                             }
-                        }
 
-                        if (iTransId == 0)
-                        {
-                            continue;
                         }
                     }
-                    else
+
+                    if (iTransId == 0)
                     {
-
-                        sDate = Conversion.GetDateTime(DateTime.Now.ToString());
-                        int iRcRowId = GetRecoveryReserveId(iPolCvgId, iDedRecoveryReserveType, ClaimId, iDedLossTypeCode, iClaimantEid, iReserveSubType);
-                        objCollectionSplit = objCollection.TransSplitList.AddNew();
-                        objCollectionSplit.TransTypeCode = iDedTransType;
-                        objCollectionSplit.RCRowId = iRcRowId;
-                        objCollectionSplit.Amount = structPN.dNegativeSplitAmt;
-                        objCollectionSplit.SumAmount = -1 * objCollectionSplit.Amount;
-                        objCollectionSplit.ClaimCurrencyAmount = structPN.ClmCurrencyAmt;
-                        objCollectionSplit.PmtCurrencyAmount = structPN.PmtCurrencyAmt;
-                        objCollectionSplit.PolicyCurrencyAmount = structPN.PolCurrencyAmt; //Payal RMA:17184
-                        objCollection.PmtCurrencyType = this.PmtCurrencyType;
-                        objCollection.ClaimCurrencyType = this.ClaimCurrencyType;
-                        objCollection.PolicyCurrencyType = this.PolicyCurrencyType;
-                        objCollectionSplit.SetMCFieldsData(objCollection.PmtCurrencyType, objCollection.ClaimCurrencyType, objCollection.PolicyCurrencyType);
-                        objCollection.CtlNumber = GetNextControlNumberForDedRecovery(this.CtlNumber);
-                        iInsuredEid = getInsuredIDFromCovRowID(iPolCvgId);
-                        objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
-                        objInsuredEntity.MoveTo(iInsuredEid);
-                        objCollection.Addr1 = objInsuredEntity.Addr1;
-                        objCollection.Addr2 = objInsuredEntity.Addr2;
-                        objCollection.Addr3 = objInsuredEntity.Addr3;
-                        objCollection.Addr4 = objInsuredEntity.Addr4;
-                        objCollection.City = objInsuredEntity.City;
-                        objCollection.CountryCode = objInsuredEntity.CountryCode;
-                        objCollection.FirstName = objInsuredEntity.FirstName;
-                        objCollection.LastName = objInsuredEntity.LastName;
-                        objCollection.StateId = objInsuredEntity.StateId;
-                        objCollection.ZipCode = objInsuredEntity.ZipCode;
-                        objCollection.PayeeEid = iInsuredEid;
-                        objCollection.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
-                        this.Context.LocalCache.GetEntityInfo(iInsuredEid, ref sPayToOrderOfFirstName, ref sPayToOrderOfLastName);
-                        objCollection.PayToTheOrderOf = sPayToOrderOfFirstName + ' ' + sPayToOrderOfLastName;
-                        objCollection.ClaimId = this.ClaimId;
-                        objCollection.ClaimNumber = this.ClaimNumber;
-                        objCollection.DateOfCheck = this.DateOfCheck;
-                        objCollection.TransNumber = -1;
-                        objCollection.TransDate = this.TransDate;
-                        objCollection.AccountId = this.AccountId;
-
-                        objCollection.StatusCode = this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS");
-                        objCollection.CollectionFlag = true;
-                        objCollection.DttmRcdAdded = sDate;
-                        objCollection.DttmRcdLastUpd = sDate;
-                        objCollection.DstrbnType = this.DstrbnType;
-                        objFundsXPayee = objCollection.FundsXPayeeList.AddNew();
-                        objFundsXPayee.PayeeEid = iInsuredEid;
-                        objFundsXPayee.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
-                        objCollection.ReadyToPrint = true;
-                        if (objCollection.FiringScriptFlag == 0)
-                            objCollection.FiringScriptFlag = 2;
-                        objCollection.Save();
-                    }
-
-                    if (!this.VoidFlag && !this.StopPayFlag && !m_IsDedAppliedOnResetCheck)//stop pay void base changes
-                    {
-                        objColMap = this.Context.Factory.GetDataModelObject("FundsXDedColMap", false) as FundsXDedColMap;
-                        objColMap.ClaimId = this.ClaimId;
-                        objColMap.DedPayTransId = this.TransId;
-                        objColMap.DedColTransId = objCollection.TransId;
-                        objColMap.Save();
-                        objColMap.Dispose();
-                    }
-                    UpdateRelatedDeductibles(iPolCvgId, objCollection.TransId, iDedRecoveryReserveType, iDedLossTypeCode, iClaimantEid, iReserveSubTypeCode);
-                    if (dAmountVoidedinclaimcurr > 0 && structPN.deductType != DeductibleType.FirstParty
-     && this.Context.InternalSettings.ColLobSettings[LineOfBusCode].ApplyDedToPaymentsFlag == -1
-    && this.Context.InternalSettings.ColLobSettings[LineOfBusCode].EnableDistributionDedAmtOnVoid == -1)
-                    {
-                        RedistributeVoidedAmount(dAmountVoidedinclaimcurr, this.ClaimId, iEventId, structPN.iCovGroupId, structPN.iRcRowId, structPN.iPolCvgId);
-
-                    }
-                    if (!objCollection.IsTransactionOwner)
-                    {
-                        objCollection.UpdateReserves();
-                        this.UpdatePolicyAmounts(false);
-                        objCollection.updateCheckTotalAmount();
-
-                    }
-
-                    if (objCollection != null)
-                    {
-                        objCollection.Dispose();
-                    }
-                    if (objCollectionSplit != null)
-                    {
-                        objCollectionSplit.Dispose();
-                    }
-                    if (objInsuredEntity != null)
-                    {
-                        objInsuredEntity.Dispose();
-                    }
-                }
-            }
-        }
-
-        private void RedistributeVoidedAmount(double p_dAmountVoidedinclaimcurr, int p_iClaimId, int p_iEventId, int p_iGroupId, int p_iRcRowId, int p_iPolCvgRowId)
-        {
-            StringBuilder sbSQL = null;
-            bool bDeductiblePerEventFlag = false;
-            bool bRedestributionComplete = false;
-            int iDedTransType = 0;
-            int iDedRecoveryReserveType = 0;
-            int iPaymentReserveType = 0;
-            int iTempRcRowId = 0;
-            int iClaimantEid = 0;
-            double dDedReserveOnDedReserveinclaimcurr = 0d;
-            double dDedReserveBalOnDedReserveinclaimcurr = 0d;
-            double dDedReserveOnLossReserveinclaimcurr = 0d;
-            string sClaimNumber = string.Empty;
-            double dAmountToDistributeinclaimcurr = p_dAmountVoidedinclaimcurr;
-            double dAmountToReduceinclaimcurr = 0d;            //This is the amount by which the original deductible reserve needs to be reduced
-            double dCollectionAmtinclaimcurr = 0d;
-            Dictionary<int, int> dictinRcRowClaimant = null;
-            ReserveCurrent oReserveCurrent = null;
-            Funds oDedCollection = null;
-            try
-            {
-                sbSQL = new StringBuilder();
-                sbSQL.Length = 0;
-                sbSQL.Append("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID = ").Append(p_iRcRowId);
-                iPaymentReserveType = this.Context.DbConnLookup.ExecuteInt(sbSQL.ToString());
-                CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iDedRecoveryReserveType, ref iDedTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
-                sbSQL.Remove(0, sbSQL.Length);  //skhare7  
-                if (p_iGroupId > 0)
-                {
-
-
-                    bDeductiblePerEventFlag = GetDeductiblePerEventFlag(p_iGroupId) == -1;
-                    if (bDeductiblePerEventFlag)
-                    {
-                        sbSQL.Append("SELECT RC_ROW_ID, RC.CLAIMANT_EID FROM RESERVE_CURRENT RC ");
-                        sbSQL.Append(" INNER JOIN CLAIM C ON RC.CLAIM_ID = C.CLAIM_ID ");
-                        sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CVG_X_LOSS ON CVG_X_LOSS.CVG_LOSS_ROW_ID =RC.POLCVG_LOSS_ROW_ID ");
-                        sbSQL.Append(" WHERE C.EVENT_ID = " + p_iEventId);
-                        sbSQL.Append(" AND CVG_X_LOSS.POLCVG_ROW_ID IN ");
-                        sbSQL.Append(GetCoverageGroupQuery(p_iEventId, p_iGroupId));
-                        sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
-                        sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
+                        continue;
                     }
                 }
                 else
                 {
-                    sbSQL.Append(" SELECT RC_ROW_ID, CLAIMANT_EID FROM ");
-                    sbSQL.Append(" RESERVE_CURRENT ");
-                    sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CVG_X_LOSS ON CVG_X_LOSS.CVG_LOSS_ROW_ID =RC.POLCVG_LOSS_ROW_ID ");
-                    sbSQL.Append(" WHERE CLAIM_ID = " + this.ClaimId);
-                    sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
-                    sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
-                    sbSQL.Append(" AND CVG_X_LOSS.POLCVG_ROW_ID = " + p_iPolCvgRowId);
-                    sbSQL.Append(" ORDER BY BALANCE_AMOUNT DESC ");
+
+                    sDate = Conversion.GetDateTime(DateTime.Now.ToString());
+                    int iRcRowId = GetRecoveryReserveId(iPolCvgId, iDedRecoveryReserveType, ClaimId, iDedLossTypeCode, iClaimantEid, iReserveSubType);
+                    objCollectionSplit = objCollection.TransSplitList.AddNew();
+                    objCollectionSplit.TransTypeCode = iDedTransType;
+                    objCollectionSplit.RCRowId = iRcRowId;
+                    objCollectionSplit.Amount = structPN.dNegativeSplitAmt;
+                    objCollectionSplit.SumAmount = -1 * objCollectionSplit.Amount;
+                    objCollectionSplit.ClaimCurrencyAmount = structPN.ClmCurrencyAmt;
+                    objCollectionSplit.PmtCurrencyAmount = structPN.PmtCurrencyAmt;
+                    objCollectionSplit.PolicyCurrencyAmount = structPN.PolCurrencyAmt; //Payal RMA:17184
+                    objCollection.PmtCurrencyType = this.PmtCurrencyType;
+                    objCollection.ClaimCurrencyType = this.ClaimCurrencyType;
+                    objCollection.PolicyCurrencyType = this.PolicyCurrencyType;
+                    objCollectionSplit.SetMCFieldsData(objCollection.PmtCurrencyType, objCollection.ClaimCurrencyType, objCollection.PolicyCurrencyType);
+                    objCollection.CtlNumber = GetNextControlNumberForDedRecovery(this.CtlNumber);
+                    iInsuredEid = GetInsuredIDFromCovRowID(iPolCvgId);
+                    objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
+                    objInsuredEntity.MoveTo(iInsuredEid);
+                    objCollection.Addr1 = objInsuredEntity.Addr1;
+                    objCollection.Addr2 = objInsuredEntity.Addr2;
+                    objCollection.Addr3 = objInsuredEntity.Addr3;
+                    objCollection.Addr4 = objInsuredEntity.Addr4;
+                    objCollection.City = objInsuredEntity.City;
+                    objCollection.CountryCode = objInsuredEntity.CountryCode;
+                    objCollection.FirstName = objInsuredEntity.FirstName;
+                    objCollection.LastName = objInsuredEntity.LastName;
+                    objCollection.StateId = objInsuredEntity.StateId;
+                    objCollection.ZipCode = objInsuredEntity.ZipCode;
+                    objCollection.PayeeEid = iInsuredEid;
+                    objCollection.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
+                    this.Context.LocalCache.GetEntityInfo(iInsuredEid, ref sPayToOrderOfFirstName, ref sPayToOrderOfLastName);
+                    objCollection.PayToTheOrderOf = sPayToOrderOfFirstName + ' ' + sPayToOrderOfLastName;
+                    objCollection.ClaimId = this.ClaimId;
+                    objCollection.ClaimNumber = this.ClaimNumber;
+                    objCollection.DateOfCheck = this.DateOfCheck;
+                    objCollection.TransNumber = -1;
+                    objCollection.TransDate = this.TransDate;
+                    objCollection.AccountId = this.AccountId;
+
+                    objCollection.StatusCode = this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS");
+                    objCollection.CollectionFlag = true;
+                    objCollection.DttmRcdAdded = sDate;
+                    objCollection.DttmRcdLastUpd = sDate;
+                    objCollection.DstrbnType = this.DstrbnType;
+                    objFundsXPayee = objCollection.FundsXPayeeList.AddNew();
+                    objFundsXPayee.PayeeEid = iInsuredEid;
+                    objFundsXPayee.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
+                    objCollection.ReadyToPrint = true;
+                    if (objCollection.FiringScriptFlag == 0)
+                        objCollection.FiringScriptFlag = 2;
+                    objCollection.Save();
                 }
 
-                dictinRcRowClaimant = new Dictionary<int, int>();
-                if (!string.IsNullOrEmpty(sbSQL.ToString()))
+                if (!this.VoidFlag && !this.StopPayFlag && !m_IsDedAppliedOnResetCheck)//stop pay void base changes
                 {
-                    using (DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
+                    objColMap = this.Context.Factory.GetDataModelObject("FundsXDedColMap", false) as FundsXDedColMap;
+                    objColMap.ClaimId = this.ClaimId;
+                    objColMap.DedPayTransId = this.TransId;
+                    objColMap.DedColTransId = objCollection.TransId;
+                    objColMap.Save();
+                    objColMap.Dispose();
+                }
+                UpdateRelatedDeductibles(iPolCvgId, objCollection.TransId, iDedRecoveryReserveType, iDedLossTypeCode, iClaimantEid, iReserveSubTypeCode);
+                if (dAmountVoidedinclaimcurr > 0 && structPN.deductType != DeductibleType.FirstParty
+ && this.Context.InternalSettings.ColLobSettings[LineOfBusCode].ApplyDedToPaymentsFlag == -1
+&& this.Context.InternalSettings.ColLobSettings[LineOfBusCode].EnableDistributionDedAmtOnVoid == -1)
+                {
+                    RedistributeVoidedAmount(dAmountVoidedinclaimcurr, this.ClaimId, iEventId, structPN.iCovGroupId, structPN.iRcRowId, structPN.iPolCvgId);
+
+                }
+                if (!objCollection.IsTransactionOwner)
+                {
+                    objCollection.UpdateReserves();
+                    this.UpdatePolicyAmounts(false);
+                    objCollection.UpdateCheckTotalAmount();
+
+                }
+
+                if (objCollection != null)
+                {
+                    objCollection.Dispose();
+                }
+                if (objCollectionSplit != null)
+                {
+                    objCollectionSplit.Dispose();
+                }
+                if (objInsuredEntity != null)
+                {
+                    objInsuredEntity.Dispose();
+                }
+
+            }
+        }
+
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        private void RedistributeVoidedAmount(double p_dAmountVoidedinclaimcurr, int p_iClaimId, int p_iEventId, int p_iGroupId, int p_iRcRowId, int p_iPolCvgRowId)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
+        {
+            bool bRedestributionComplete = false;
+            int iDedTransType = 0;
+            int iDedRecoveryReserveType = 0;
+            double dDedReserveOnDedReserveinclaimcurr;
+            double dDedReserveOnLossReserveinclaimcurr;
+            string sClaimNumber;
+            double dAmountToDistributeinclaimcurr = p_dAmountVoidedinclaimcurr;
+            double dAmountToReduceinclaimcurr = 0d;            //This is the amount by which the original deductible reserve needs to be reduced
+            double dCollectionAmtinclaimcurr;
+            Dictionary<int, int> dictinRcRowClaimant;
+            ReserveCurrent oReserveCurrent;
+            StringBuilder sbSQL = new StringBuilder
+            {
+                Length = 0,
+            };
+            sbSQL.Append("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID = ").Append(p_iRcRowId);
+            int iPaymentReserveType = Context.DbConnLookup.ExecuteInt(sbSQL.ToString());
+            CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iDedRecoveryReserveType, ref iDedTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
+            sbSQL.Remove(0, sbSQL.Length);  //skhare7  
+            if (p_iGroupId > 0)
+            {
+                bool bDeductiblePerEventFlag = GetDeductiblePerEventFlag(p_iGroupId) == -1;
+                if (bDeductiblePerEventFlag)
+                {
+                    sbSQL.Append("SELECT RC_ROW_ID, RC.CLAIMANT_EID FROM RESERVE_CURRENT RC ");
+                    sbSQL.Append(" INNER JOIN CLAIM C ON RC.CLAIM_ID = C.CLAIM_ID ");
+                    sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CVG_X_LOSS ON CVG_X_LOSS.CVG_LOSS_ROW_ID =RC.POLCVG_LOSS_ROW_ID ");
+                    sbSQL.Append(" WHERE C.EVENT_ID = " + p_iEventId);
+                    sbSQL.Append(" AND CVG_X_LOSS.POLCVG_ROW_ID IN ");
+                    sbSQL.Append(GetCoverageGroupQuery(p_iEventId, p_iGroupId));
+                    sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
+                    sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
+                }
+            }
+            else
+            {
+                sbSQL.Append(" SELECT RC_ROW_ID, CLAIMANT_EID FROM ");
+                sbSQL.Append(" RESERVE_CURRENT ");
+                sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CVG_X_LOSS ON CVG_X_LOSS.CVG_LOSS_ROW_ID =RC.POLCVG_LOSS_ROW_ID ");
+                sbSQL.Append(" WHERE CLAIM_ID = " + this.ClaimId);
+                sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
+                sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
+                sbSQL.Append(" AND CVG_X_LOSS.POLCVG_ROW_ID = " + p_iPolCvgRowId);
+                sbSQL.Append(" ORDER BY BALANCE_AMOUNT DESC ");
+            }
+
+            dictinRcRowClaimant = new Dictionary<int, int>();
+            int iTempRcRowId;
+            if (!string.IsNullOrEmpty(sbSQL.ToString()))
+            {
+                using DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString());
+                while (oDbReader.Read())
+                {
+                    iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
+                    if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
                     {
-                        while (oDbReader.Read())
-                        {
-                            iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
-                            if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
-                            {
-                                dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
-                            }
-                        }
+                        dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
+                    }
+                }
+            }
+
+            oReserveCurrent = this.Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
+
+            foreach (KeyValuePair<int, int> kValue in dictinRcRowClaimant)
+            {
+                iTempRcRowId = kValue.Key;
+                dDedReserveOnDedReserveinclaimcurr = 0d;
+
+                sbSQL.Length = 0;
+                sbSQL.Append("SELECT CLAIM_CURRENCY_RESERVE_AMOUNT, CLAIM_CURRENCY_BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iTempRcRowId);
+                using (DbReader oReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
+                {
+                    if (oReader.Read())
+                    {
+                        dDedReserveOnDedReserveinclaimcurr = oReader.GetDouble("CLAIM_CURRENCY_RESERVE_AMOUNT");
                     }
                 }
 
-                oReserveCurrent = this.Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
-                oDedCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
+                sbSQL.Length = 0;
+                sbSQL.Append(" SELECT SUM(RCLoss.CLAIM_CURRENCY_RESERVE_AMOUNT) FROM RESERVE_CURRENT RCLoss ");
+                sbSQL.Append(" INNER JOIN RESERVE_CURRENT RCDed ");
+                sbSQL.Append(" ON RCLoss.POLICY_CVG_SEQNO = RCDed.POLICY_CVG_SEQNO ");
+                sbSQL.Append(" AND RCLoss.CLAIM_ID = RCDed.CLAIM_ID ");
+                sbSQL.Append(" AND RCLoss.CLAIMANT_EID = RCDed.CLAIMANT_EID ");
+                sbSQL.Append(" WHERE RCDed.RESERVE_TYPE_CODE = ").Append(iDedRecoveryReserveType);
+                sbSQL.Append(" AND RCLoss.RESERVE_TYPE_CODE <> ").Append(iDedRecoveryReserveType);
+                sbSQL.Append(" AND RCDed.RC_ROW_ID = ").Append(iTempRcRowId);
+                sbSQL.Append(" AND RCLoss.CLAIM_CURRENCY_RESERVE_AMOUNT > RCLoss.CLAIM_CURRENCY_BALANCE_AMOUNT ");
+                dDedReserveOnLossReserveinclaimcurr = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+
+
+                oReserveCurrent.MoveTo(iTempRcRowId);
+
+                sClaimNumber = this.Context.DbConnLookup.ExecuteString("SELECT C.CLAIM_NUMBER FROM CLAIM C INNER JOIN RESERVE_CURRENT RC ON C.CLAIM_ID = RC.CLAIM_ID WHERE RC.RC_ROW_ID=" + iTempRcRowId);
+
+                if (dDedReserveOnLossReserveinclaimcurr > dDedReserveOnDedReserveinclaimcurr)
+                {
+                    if (dAmountToDistributeinclaimcurr > (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr))
+                    {
+                        dAmountToReduceinclaimcurr += dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
+                        dAmountToDistributeinclaimcurr -= (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
+                        oReserveCurrent.ClaimCurrReserveAmt += (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
+                        dCollectionAmtinclaimcurr = dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
+
+                    }
+                    else
+                    {
+                        dAmountToReduceinclaimcurr += dAmountToDistributeinclaimcurr;
+                        dAmountToDistributeinclaimcurr = 0d;
+                        bRedestributionComplete = true;
+                        oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ReserveAmount + dAmountToDistributeinclaimcurr;
+
+                        dCollectionAmtinclaimcurr = dAmountToDistributeinclaimcurr;
+                    }
+                    oReserveCurrent.DttmRcdLastUpd = oReserveCurrent.GetFieldString("DTTM_RCD_LAST_UPD");
+                    oReserveCurrent.UpdateType = "Reserves";
+
+                    if (dCollectionAmtinclaimcurr > 0d)
+                    {
+                        oReserveCurrent.Save();
+                        AdjustRecoveryAmountCollection(iDedTransType, dCollectionAmtinclaimcurr,
+                            iTempRcRowId, p_iPolCvgRowId, p_iClaimId, sClaimNumber);
+                    }
+
+                    if (bRedestributionComplete)
+                    {
+                        break;
+                    }
+                }
+
+
+            }
+
+            if (!bRedestributionComplete && dAmountToDistributeinclaimcurr > 0d && p_iGroupId > 0d)
+            {
+                dictinRcRowClaimant = new Dictionary<int, int>();
+
+                sbSQL.Length = 0;
+                sbSQL.Append(" SELECT RC_ROW_ID, RC.CLAIMANT_EID FROM RESERVE_CURRENT RC ");
+                sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS  ON COVERAGE_X_LOSS.CVG_LOSS_ROW_ID = RC.POLCVG_LOSS_ROW_ID ");
+                sbSQL.Append(" INNER JOIN CLAIM_X_POL_DED CXPD ON COVERAGE_X_LOSS.POLCVG_ROW_ID = CXPD.POLCVG_ROW_ID ");
+                sbSQL.Append(" LEFT OUTER JOIN POLICY_X_INSLINE_GROUP PXIG ON CXPD.POLICY_X_INSLINE_GROUP_ID = PXIG.POLICY_X_INSLINE_GROUP_ID ");
+                sbSQL.Append(" AND PXIG.COV_GROUP_CODE = " + p_iGroupId);
+                sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
+                sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
+
+                using (DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
+                {
+                    while (oDbReader.Read())
+                    {
+                        iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
+                        if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
+                        {
+                            dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
+                        }
+                    }
+                }
 
                 foreach (KeyValuePair<int, int> kValue in dictinRcRowClaimant)
                 {
                     iTempRcRowId = kValue.Key;
-                    iClaimantEid = kValue.Value;
                     dDedReserveOnDedReserveinclaimcurr = 0d;
 
                     sbSQL.Length = 0;
-                    sbSQL.Append("SELECT CLAIM_CURRENCY_RESERVE_AMOUNT, CLAIM_CURRENCY_BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iTempRcRowId);
+                    sbSQL.Append("SELECT RESERVE_AMOUNT, BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iTempRcRowId);
                     using (DbReader oReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
                     {
                         if (oReader.Read())
                         {
-                            dDedReserveOnDedReserveinclaimcurr = oReader.GetDouble("CLAIM_CURRENCY_RESERVE_AMOUNT");
-                            dDedReserveBalOnDedReserveinclaimcurr = oReader.GetDouble("CLAIM_CURRENCY_BALANCE_AMOUNT");
+                            dDedReserveOnDedReserveinclaimcurr = oReader.GetDouble("RESERVE_AMOUNT");
                         }
                     }
 
                     sbSQL.Length = 0;
-                    sbSQL.Append(" SELECT SUM(RCLoss.CLAIM_CURRENCY_RESERVE_AMOUNT) FROM RESERVE_CURRENT RCLoss ");
+                    sbSQL.Append(" SELECT SUM(RCLoss.RESERVE_AMOUNT) FROM RESERVE_CURRENT RCLoss ");
                     sbSQL.Append(" INNER JOIN RESERVE_CURRENT RCDed ");
                     sbSQL.Append(" ON RCLoss.POLICY_CVG_SEQNO = RCDed.POLICY_CVG_SEQNO ");
                     sbSQL.Append(" AND RCLoss.CLAIM_ID = RCDed.CLAIM_ID ");
@@ -6418,7 +6380,7 @@ namespace Claims.DataModel
                     sbSQL.Append(" WHERE RCDed.RESERVE_TYPE_CODE = ").Append(iDedRecoveryReserveType);
                     sbSQL.Append(" AND RCLoss.RESERVE_TYPE_CODE <> ").Append(iDedRecoveryReserveType);
                     sbSQL.Append(" AND RCDed.RC_ROW_ID = ").Append(iTempRcRowId);
-                    sbSQL.Append(" AND RCLoss.CLAIM_CURRENCY_RESERVE_AMOUNT > RCLoss.CLAIM_CURRENCY_BALANCE_AMOUNT ");
+                    sbSQL.Append(" AND RCLoss.RESERVE_AMOUNT > RCLoss.BALANCE_AMOUNT ");
                     dDedReserveOnLossReserveinclaimcurr = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
 
 
@@ -6426,148 +6388,37 @@ namespace Claims.DataModel
 
                     sClaimNumber = this.Context.DbConnLookup.ExecuteString("SELECT C.CLAIM_NUMBER FROM CLAIM C INNER JOIN RESERVE_CURRENT RC ON C.CLAIM_ID = RC.CLAIM_ID WHERE RC.RC_ROW_ID=" + iTempRcRowId);
 
-                    dCollectionAmtinclaimcurr = 0d;
                     //Redistribute only when reserve amount on Loss Reserve is greater than that on deductible reserve
                     if (dDedReserveOnLossReserveinclaimcurr > dDedReserveOnDedReserveinclaimcurr)
                     {
                         if (dAmountToDistributeinclaimcurr > (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr))
                         {
                             dAmountToReduceinclaimcurr += dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
-                            dAmountToDistributeinclaimcurr = dAmountToDistributeinclaimcurr - (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
-                            oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ClaimCurrReserveAmt + (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
-
+                            dAmountToDistributeinclaimcurr -= (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
+                            oReserveCurrent.ClaimCurrReserveAmt += (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
                             dCollectionAmtinclaimcurr = dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
-
                         }
                         else
                         {
                             dAmountToReduceinclaimcurr += dAmountToDistributeinclaimcurr;
                             dAmountToDistributeinclaimcurr = 0d;
                             bRedestributionComplete = true;
-                            oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ReserveAmount + dAmountToDistributeinclaimcurr;
+                            oReserveCurrent.ClaimCurrReserveAmt += dAmountToDistributeinclaimcurr;
 
                             dCollectionAmtinclaimcurr = dAmountToDistributeinclaimcurr;
                         }
                         oReserveCurrent.DttmRcdLastUpd = oReserveCurrent.GetFieldString("DTTM_RCD_LAST_UPD");
                         oReserveCurrent.UpdateType = "Reserves";
-
-                        if (dCollectionAmtinclaimcurr > 0d)
-                        {
-                            oReserveCurrent.Save();
-                            AdjustRecoveryAmountCollection(iDedRecoveryReserveType, iDedTransType, iClaimantEid, dCollectionAmtinclaimcurr,
+                        oReserveCurrent.Save();
+                        AdjustRecoveryAmountCollection(iDedTransType, dCollectionAmtinclaimcurr,
                                 iTempRcRowId, p_iPolCvgRowId, p_iClaimId, sClaimNumber);
-                        }
 
                         if (bRedestributionComplete)
                         {
                             break;
                         }
                     }
-
-
                 }
-
-                if (!bRedestributionComplete && dAmountToDistributeinclaimcurr > 0d && p_iGroupId > 0d)
-                {
-                    dictinRcRowClaimant = new Dictionary<int, int>();
-
-                    sbSQL.Length = 0;
-                    sbSQL.Append(" SELECT RC_ROW_ID, RC.CLAIMANT_EID FROM RESERVE_CURRENT RC ");
-                    sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS  ON COVERAGE_X_LOSS.CVG_LOSS_ROW_ID = RC.POLCVG_LOSS_ROW_ID ");
-                    sbSQL.Append(" INNER JOIN CLAIM_X_POL_DED CXPD ON COVERAGE_X_LOSS.POLCVG_ROW_ID = CXPD.POLCVG_ROW_ID ");
-                    sbSQL.Append(" LEFT OUTER JOIN POLICY_X_INSLINE_GROUP PXIG ON CXPD.POLICY_X_INSLINE_GROUP_ID = PXIG.POLICY_X_INSLINE_GROUP_ID ");
-                    sbSQL.Append(" AND PXIG.COV_GROUP_CODE = " + p_iGroupId);
-                    sbSQL.Append(" AND RESERVE_TYPE_CODE = " + iDedRecoveryReserveType);
-                    sbSQL.Append(" AND RC_ROW_ID <> " + p_iRcRowId);
-
-                    using (DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
-                    {
-                        while (oDbReader.Read())
-                        {
-                            iTempRcRowId = oDbReader.GetInt32("RC_ROW_ID");
-                            if (!dictinRcRowClaimant.ContainsKey(iTempRcRowId))
-                            {
-                                dictinRcRowClaimant.Add(iTempRcRowId, oDbReader.GetInt32("CLAIMANT_EID"));
-                            }
-                        }
-                    }
-
-                    foreach (KeyValuePair<int, int> kValue in dictinRcRowClaimant)
-                    {
-                        iTempRcRowId = kValue.Key;
-                        iClaimantEid = kValue.Value;
-                        dDedReserveOnDedReserveinclaimcurr = 0d;
-
-                        sbSQL.Length = 0;
-                        sbSQL.Append("SELECT RESERVE_AMOUNT, BALANCE_AMOUNT FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iTempRcRowId);
-                        using (DbReader oReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
-                        {
-                            if (oReader.Read())
-                            {
-                                dDedReserveOnDedReserveinclaimcurr = oReader.GetDouble("RESERVE_AMOUNT");
-                                dDedReserveBalOnDedReserveinclaimcurr = oReader.GetDouble("BALANCE_AMOUNT");
-
-                            }
-                        }
-
-                        sbSQL.Length = 0;
-                        sbSQL.Append(" SELECT SUM(RCLoss.RESERVE_AMOUNT) FROM RESERVE_CURRENT RCLoss ");
-                        sbSQL.Append(" INNER JOIN RESERVE_CURRENT RCDed ");
-                        sbSQL.Append(" ON RCLoss.POLICY_CVG_SEQNO = RCDed.POLICY_CVG_SEQNO ");
-                        sbSQL.Append(" AND RCLoss.CLAIM_ID = RCDed.CLAIM_ID ");
-                        sbSQL.Append(" AND RCLoss.CLAIMANT_EID = RCDed.CLAIMANT_EID ");
-                        sbSQL.Append(" WHERE RCDed.RESERVE_TYPE_CODE = ").Append(iDedRecoveryReserveType);
-                        sbSQL.Append(" AND RCLoss.RESERVE_TYPE_CODE <> ").Append(iDedRecoveryReserveType);
-                        sbSQL.Append(" AND RCDed.RC_ROW_ID = ").Append(iTempRcRowId);
-                        sbSQL.Append(" AND RCLoss.RESERVE_AMOUNT > RCLoss.BALANCE_AMOUNT ");
-                        dDedReserveOnLossReserveinclaimcurr = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
-
-
-                        oReserveCurrent.MoveTo(iTempRcRowId);
-
-                        sClaimNumber = this.Context.DbConnLookup.ExecuteString("SELECT C.CLAIM_NUMBER FROM CLAIM C INNER JOIN RESERVE_CURRENT RC ON C.CLAIM_ID = RC.CLAIM_ID WHERE RC.RC_ROW_ID=" + iTempRcRowId);
-
-                        dCollectionAmtinclaimcurr = 0d;
-
-                        //Redistribute only when reserve amount on Loss Reserve is greater than that on deductible reserve
-                        if (dDedReserveOnLossReserveinclaimcurr > dDedReserveOnDedReserveinclaimcurr)
-                        {
-                            if (dAmountToDistributeinclaimcurr > (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr))
-                            {
-                                dAmountToReduceinclaimcurr += dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
-                                dAmountToDistributeinclaimcurr = dAmountToDistributeinclaimcurr - (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
-                                oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ClaimCurrReserveAmt + (dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr);
-
-                                dCollectionAmtinclaimcurr = dDedReserveOnLossReserveinclaimcurr - dDedReserveOnDedReserveinclaimcurr;
-
-                            }
-                            else
-                            {
-                                dAmountToReduceinclaimcurr += dAmountToDistributeinclaimcurr;
-                                dAmountToDistributeinclaimcurr = 0d;
-                                bRedestributionComplete = true;
-                                oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ClaimCurrReserveAmt + dAmountToDistributeinclaimcurr;
-
-                                dCollectionAmtinclaimcurr = dAmountToDistributeinclaimcurr;
-                            }
-                            oReserveCurrent.DttmRcdLastUpd = oReserveCurrent.GetFieldString("DTTM_RCD_LAST_UPD");
-                            oReserveCurrent.UpdateType = "Reserves";
-                            oReserveCurrent.Save();
-                            AdjustRecoveryAmountCollection(iDedRecoveryReserveType, iDedTransType, iClaimantEid, dCollectionAmtinclaimcurr,
-                                    iTempRcRowId, p_iPolCvgRowId, p_iClaimId, sClaimNumber);
-
-                            if (bRedestributionComplete)
-                            {
-                                break;
-                            }
-                        }
-
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                throw;
             }
         }
 
@@ -6579,39 +6430,34 @@ namespace Claims.DataModel
         /// <param name="p_iDedRecoveryReserveType"></param>
         /// <param name="p_iLossType"></param>
         //public void UpdateRelatedDeductibles(int p_iPolCvgRowId, int p_iTransId, int p_iDedRecoveryReserveType, int p_iLossType)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public void UpdateRelatedDeductibles(int p_iPolCvgRowId, int p_iTransId, int p_iDedRecoveryReserveType, int p_iLossType, int p_iClaimantEid, int p_iReserveCategory)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            ClaimXPolDed objClmXPolDed = null;
-            int iClaimXPolDedId = 0;
-            string sSql = string.Empty;
-            int iCount = 0;
-            double dReducedAmt = 0d;
-            double dRemainingAmt = 0d;
-            double dDimPercent = 0d;
-            DbReader objDbReader = null;
-            List<int> lstClmXPolDedIds = null;
+            ClaimXPolDed objClmXPolDed;
+            int iClaimXPolDedId;
+            string sSql;
+            int iCount;
+            double dReducedAmt;
+            double dRemainingAmt;
+            double dDimPercent;
+            DbReader objDbReader;
+            List<int> lstClmXPolDedIds;
             //NIKHIL
-            Dictionary<int, int> dictRecovery = new Dictionary<int, int>();
-            double dAmountToDistribute = 0d;
-            int iCovDedResCount = 0;
-            double dTotalDedReserveAmtCovinclaimcurr = 0d;
-            double dTotalReserveAmtCovinclaimcurr = 0d;
-
-            double dActualAmountToAdd = 0d;
-            int iPolCvgSeqNo = 0;
-            int iClaimantId = 0;
-            //NIKHIL
-            bool bSuccess = false;
-            string sLossDate = string.Empty;
-            Claim objClaim = null;
-            ReserveCurrent objReserve = null;
-            int iTempId = 0;
-            StringBuilder sbSQL = null;
-            int iLossDate = 0;
-            int iDimEvalDate = 0;
-            int iRcRowId = 0;
-            int iCovGroupId = 0;
-            sbSQL = new StringBuilder();
+            double dAmountToDistribute;
+            int iCovDedResCount;
+            double dTotalDedReserveAmtCovinclaimcurr;
+            double dTotalReserveAmtCovinclaimcurr;
+            double dActualAmountToAdd;
+            int iPolCvgSeqNo;
+            bool bSuccess;
+            string sLossDate;
+            Claim objClaim;
+            ReserveCurrent objReserve;
+            int iTempId;
+            int iLossDate;
+            int iDimEvalDate;
+            StringBuilder sbSQL = new StringBuilder();
             iClaimXPolDedId = this.Context.DbConnLookup.ExecuteInt(String.Format("SELECT CLM_X_POL_DED_ID FROM CLAIM_X_POL_DED WHERE POLCVG_ROW_ID={0} AND CLAIM_ID={1}"
                 , p_iPolCvgRowId, this.ClaimId));
 
@@ -6625,6 +6471,7 @@ namespace Claims.DataModel
 
                 if (objClmXPolDed.DiminishingTypeCode == this.Context.LocalCache.GetCodeId("B", "DIMINISHING_TYPE"))
                 {
+                    int iRcRowId;
                     if ((this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck) && objClmXPolDed.DimPercentNum > 0)//stop pay void base changes
                     {
                         dReducedAmt = objClmXPolDed.CalculateReducedDeductibleAmount(objClmXPolDed.SirDedAmt, objClmXPolDed.DimPercentNum);
@@ -6770,19 +6617,15 @@ namespace Claims.DataModel
                                 objClmXPolDed.DimPercentNum = dDimPercent;
                                 objClmXPolDed.UpdatedByUser = "SYSTEM";
                                 objClmXPolDed.Save();
-                                dAmountToDistribute = objClmXPolDed.SirDedAmt;
 
                                 sSql = "SELECT COUNT(*) FROM RESERVE_CURRENT,COVERAGE_X_LOSS " +
                                         string.Format("WHERE COVERAGE_X_LOSS.POLCVG_ROW_ID={0} AND RESERVE_TYPE_CODE={1} AND CLAIM_ID={2} AND COVERAGE_X_LOSS.CVG_LOSS_ROW_ID= RESERVE_CURRENT.POLCVG_LOSS_ROW_ID", objClmXPolDed.PolcvgRowId, p_iDedRecoveryReserveType, ClaimId);
                                 iCovDedResCount = objClaim.Context.DbConnLookup.ExecuteInt(sSql.ToString());
                                 if (iCovDedResCount > 0)
                                 {
-
-
                                     sSql = "SELECT SUM(CLAIM_CURRENCY_RESERVE_AMOUNT) FROM RESERVE_CURRENT,COVERAGE_X_LOSS " +
       string.Format("WHERE COVERAGE_X_LOSS.POLCVG_ROW_ID={0} AND RESERVE_TYPE_CODE={1} AND CLAIM_ID={2} AND COVERAGE_X_LOSS.CVG_LOSS_ROW_ID= RESERVE_CURRENT.POLCVG_LOSS_ROW_ID", objClmXPolDed.PolcvgRowId, p_iDedRecoveryReserveType, ClaimId);
                                     dTotalDedReserveAmtCovinclaimcurr = objClaim.Context.DbConnLookup.ExecuteDouble(sSql.ToString());
-
 
                                     sSql = "SELECT SUM(CLAIM_CURRENCY_RESERVE_AMOUNT) FROM RESERVE_CURRENT,COVERAGE_X_LOSS " +
     string.Format("WHERE COVERAGE_X_LOSS.POLCVG_ROW_ID={0} AND RESERVE_TYPE_CODE<>{1} AND CLAIM_ID={2} AND COVERAGE_X_LOSS.CVG_LOSS_ROW_ID= RESERVE_CURRENT.POLCVG_LOSS_ROW_ID", objClmXPolDed.PolcvgRowId, p_iDedRecoveryReserveType, ClaimId);
@@ -6804,7 +6647,6 @@ namespace Claims.DataModel
 
                                     sSql = "SELECT SUM(CLAIM_CURRENCY_RESERVE_AMOUNT) RESERVE_AMOUNT_TOTAL,POLICY_CVG_SEQNO,CLAIMANT_EID FROM RESERVE_CURRENT,COVERAGE_X_LOSS " +
                                        string.Format("WHERE POLCVG_ROW_ID={0} AND RESERVE_TYPE_CODE<>{1} AND CLAIM_ID={2}  GROUP BY POLICY_CVG_SEQNO,CLAIMANT_EID", objClmXPolDed.PolcvgRowId, p_iDedRecoveryReserveType, ClaimId);
-                                    using (objDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sSql))
 
                                     using (objDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sSql))
                                     {
@@ -6817,7 +6659,7 @@ namespace Claims.DataModel
                                                 iPolCvgSeqNo = Conversion.CastToType<int>(objDbReader["POLICY_CVG_SEQNO"].ToString(), out bSuccess);
                                                 if (bSuccess)
                                                 {
-                                                    iClaimantId = Conversion.CastToType<int>(objDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
+                                                    int iClaimantId = Conversion.CastToType<int>(objDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
                                                     if (bSuccess)
                                                     {
 
@@ -6839,12 +6681,11 @@ namespace Claims.DataModel
                                                                     dActualAmountToAdd = dAmountToDistribute;
                                                                 }
 
-                                                                objReserve.ClaimCurrReserveAmt = objReserve.ClaimCurrReserveAmt + dActualAmountToAdd;
-
+                                                                objReserve.ClaimCurrReserveAmt += dActualAmountToAdd;
                                                                 objReserve.UpdateType = "Reserves";
                                                                 objReserve.UpdatedByUser = "SYSTEM";
                                                                 objReserve.Save();
-                                                                dAmountToDistribute = dAmountToDistribute - dActualAmountToAdd;
+                                                                dAmountToDistribute -= dActualAmountToAdd;
                                                                 if (dAmountToDistribute <= 0d)
                                                                 {
                                                                     break;
@@ -6871,12 +6712,9 @@ namespace Claims.DataModel
         [Obsolete("GetRecoveryReserveId is deprecated, please use the overload instead.")]
         private int GetRecoveryReserveId(int iPolCvgRowId, int iRecoveryReserveType, int iClaimId, int iLossTypeId)
         {
-            int iCvgLossCode = 0;
-            string sSql = string.Empty;
-
-            sSql = "SELECT CVG_LOSS_ROW_ID FROM COVERAGE_X_LOSS WHERE " +
+            string sSql = "SELECT CVG_LOSS_ROW_ID FROM COVERAGE_X_LOSS WHERE " +
                 string.Format("POLCVG_ROW_ID={0} AND LOSS_CODE={1}", iPolCvgRowId, iLossTypeId);
-            iCvgLossCode = this.Context.DbConnLookup.ExecuteInt(sSql.ToString());
+            int iCvgLossCode = Context.DbConnLookup.ExecuteInt(sSql.ToString());
 
             sSql = "SELECT RC_ROW_ID FROM RESERVE_CURRENT " +
             string.Format("WHERE POLCVG_LOSS_ROW_ID={0} AND RESERVE_TYPE_CODE={1} AND CLAIM_ID={2}", iCvgLossCode, iRecoveryReserveType, iClaimId);
@@ -6900,37 +6738,36 @@ namespace Claims.DataModel
             return FinancialData.GetRcRowId(parameters, Conversion.ConvertStrToBool(this.Context.InternalSettings.SysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
         }
 
-        //start - Changed by Nikhil on 07/17/14 - Loss type setting has been remmoved
-        //private double GetDeductibleDueForVoidRecoveries(int p_iPolCvgRowId, double p_dTotalPaid, double p_dTotalRecovery, double p_dSirDedAmt, double p_dAggLimit, double p_dAmountVoided, int p_iCovGroupId, double p_dDeductibleApplied, double p_dSplitAmount)
-        private double GetDeductibleDueForVoidRecoveries(int p_iPolCvgRowId, double p_dTotalPaid, double p_dTotalRecovery, double p_dSirDedAmt, double p_dAggLimit, double p_dAmountVoided, int p_iCovGroupId, double p_dDeductibleApplied, double p_dSplitAmount, int p_iRcRowId)
-        //end - Changed by Nikhil on 07/17/14 - Loss type setting has been remmoved
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        private void GetDeductibleDueForVoidRecoveries(int p_iPolCvgRowId, double p_dTotalPaid, double p_dTotalRecovery, double p_dSirDedAmt, double p_dAggLimit, double p_dAmountVoided, int p_iCovGroupId, double p_dDeductibleApplied, double p_dSplitAmount, int p_iRcRowId)
+#pragma warning restore S107 // Methods should not have too many parameters
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            StringBuilder sbSQL = null;
+            StringBuilder sbSQL;
             int iRecoveryReserveType = 0;
             int iNegativeTransType = 0;
-            int iPaymentReserveType = 0;
-            int iRecoveryMaster = 0;
-            int iLossTypeCode = 0;
-            int iEventId = 0;
-            bool bSuccess = false;
-
+            int iPaymentReserveType;
+            int iRecoveryMaster;
+            int iLossTypeCode;
+            int iEventId;
+            bool bSuccess;
             int iOtherTransId = 0;
             int iOtherClaimId = 0;
             int iOtherPolicyId = 0;
             int iOtherPolCvgRowId = 0;
             int iOtherTransTypeCode = 0;
             int iOtherClaimantEid = 0;
-            int iOtherRcRowId = 0;
+            int iOtherRcRowId;
             double dOtherAmount = 0d;
-            double dTotalPaidOnOtherTrans = 0d;
+            double dTotalPaidOnOtherTrans;
             string sOtherPayeeFirstName = string.Empty;
             string sOtherPayeeLastName = string.Empty;
             string sOtherTransDate = string.Empty;
-            Funds objOtherCollection = null;
-
-            double dDeductibleToDistribute = 0d;
-            double dMaxAmtRecoverable = 0d;
-            double dAmountToRecover = 0d;
+            Funds objOtherCollection;
+            double dDeductibleToDistribute;
+            double dMaxAmtRecoverable;
+            double dAmountToRecover;
             iPaymentReserveType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID={0}", p_iRcRowId));
             CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iRecoveryReserveType, ref iNegativeTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
             iLossTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", p_iPolCvgRowId, p_iRcRowId));
@@ -6977,128 +6814,128 @@ namespace Claims.DataModel
             }
             objOtherCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
 
-            using (DbReader oDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sbSQL.ToString()))
+            using DbReader oDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sbSQL.ToString());
+            while (oDbReader.Read())
             {
-                while (oDbReader.Read())
+                if (dDeductibleToDistribute <= 0)
                 {
-                    if (dDeductibleToDistribute <= 0)
-                    {
-                        break;
-                    }
+                    break;
+                }
 
-                    if (oDbReader["TRANS_ID"] != null && oDbReader["TRANS_ID"] != DBNull.Value)
-                    {
-                        iOtherTransId = Conversion.CastToType<int>(oDbReader["TRANS_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["CLAIM_ID"] != null && oDbReader["CLAIM_ID"] != DBNull.Value)
-                    {
-                        iOtherClaimId = Conversion.CastToType<int>(oDbReader["CLAIM_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["POLCVG_ROW_ID"] != null && oDbReader["POLCVG_ROW_ID"] != DBNull.Value)
-                    {
-                        iOtherPolCvgRowId = Conversion.CastToType<int>(oDbReader["POLCVG_ROW_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["POLICY_ID"] != null && oDbReader["POLICY_ID"] != DBNull.Value)
-                    {
-                        iOtherPolicyId = Conversion.CastToType<int>(oDbReader["POLICY_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["TRANS_TYPE_CODE"] != null && oDbReader["TRANS_TYPE_CODE"] != DBNull.Value)
-                    {
-                        iOtherTransTypeCode = Conversion.CastToType<int>(oDbReader["TRANS_TYPE_CODE"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["CLAIMANT_EID"] != null && oDbReader["CLAIMANT_EID"] != DBNull.Value)
-                    {
-                        iOtherClaimantEid = Conversion.CastToType<int>(oDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["FIRST_NAME"] != null && oDbReader["FIRST_NAME"] != DBNull.Value)
-                    {
-                        sOtherPayeeFirstName = oDbReader["FIRST_NAME"].ToString();
-                    }
-                    if (oDbReader["LAST_NAME"] != null && oDbReader["LAST_NAME"] != DBNull.Value)
-                    {
-                        sOtherPayeeLastName = oDbReader["LAST_NAME"].ToString();
-                    }
-                    if (oDbReader["TRANS_DATE"] != null && oDbReader["TRANS_DATE"] != DBNull.Value)
-                    {
-                        sOtherTransDate = oDbReader["TRANS_DATE"].ToString();
-                    }
-                    if (oDbReader["AMOUNT"] != null && oDbReader["AMOUNT"] != DBNull.Value)
-                    {
-                        dOtherAmount = Conversion.CastToType<double>(oDbReader["AMOUNT"].ToString(), out bSuccess);
-                    }
+                if (oDbReader["TRANS_ID"] != null && oDbReader["TRANS_ID"] != DBNull.Value)
+                {
+                    iOtherTransId = Conversion.CastToType<int>(oDbReader["TRANS_ID"].ToString(), out bSuccess);
+                }
+                if (oDbReader["CLAIM_ID"] != null && oDbReader["CLAIM_ID"] != DBNull.Value)
+                {
+                    iOtherClaimId = Conversion.CastToType<int>(oDbReader["CLAIM_ID"].ToString(), out bSuccess);
+                }
+                if (oDbReader["POLCVG_ROW_ID"] != null && oDbReader["POLCVG_ROW_ID"] != DBNull.Value)
+                {
+                    iOtherPolCvgRowId = Conversion.CastToType<int>(oDbReader["POLCVG_ROW_ID"].ToString(), out bSuccess);
+                }
+                if (oDbReader["POLICY_ID"] != null && oDbReader["POLICY_ID"] != DBNull.Value)
+                {
+                    iOtherPolicyId = Conversion.CastToType<int>(oDbReader["POLICY_ID"].ToString(), out bSuccess);
+                }
+                if (oDbReader["TRANS_TYPE_CODE"] != null && oDbReader["TRANS_TYPE_CODE"] != DBNull.Value)
+                {
+                    iOtherTransTypeCode = Conversion.CastToType<int>(oDbReader["TRANS_TYPE_CODE"].ToString(), out bSuccess);
+                }
+                if (oDbReader["CLAIMANT_EID"] != null && oDbReader["CLAIMANT_EID"] != DBNull.Value)
+                {
+                    iOtherClaimantEid = Conversion.CastToType<int>(oDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
+                }
+                if (oDbReader["FIRST_NAME"] != null && oDbReader["FIRST_NAME"] != DBNull.Value)
+                {
+                    sOtherPayeeFirstName = oDbReader["FIRST_NAME"].ToString();
+                }
+                if (oDbReader["LAST_NAME"] != null && oDbReader["LAST_NAME"] != DBNull.Value)
+                {
+                    sOtherPayeeLastName = oDbReader["LAST_NAME"].ToString();
+                }
+                if (oDbReader["TRANS_DATE"] != null && oDbReader["TRANS_DATE"] != DBNull.Value)
+                {
+                    sOtherTransDate = oDbReader["TRANS_DATE"].ToString();
+                }
+                if (oDbReader["AMOUNT"] != null && oDbReader["AMOUNT"] != DBNull.Value)
+                {
+                    dOtherAmount = Conversion.CastToType<double>(oDbReader["AMOUNT"].ToString(), out bSuccess);
+                }
 
+                if (p_dTotalRecovery < (p_dTotalPaid - p_dDeductibleApplied))
+                {
+                    dMaxAmtRecoverable = -1 * this.Context.DbConnLookup.ExecuteDouble("SELECT SUM (DEDUCTIBLE_DUE_AMT) FROM DED_BILL_INVOICE_DETAILS WHERE TRANS_ID=" + iOtherTransId);
+                }
+                else
+                {
+                    dMaxAmtRecoverable = dOtherAmount - (-1 * this.Context.DbConnLookup.ExecuteDouble("SELECT SUM (DEDUCTIBLE_DUE_AMT) FROM DED_BILL_INVOICE_DETAILS WHERE TRANS_ID=" + iOtherTransId));
+                    if (p_dTotalPaid > p_dSirDedAmt && p_dSirDedAmt > p_dAggLimit)
+                    {
+                        dMaxAmtRecoverable -= (p_dTotalPaid - p_dSirDedAmt);
+                    }
+                    else if (p_dTotalPaid > p_dAggLimit && p_dAggLimit > p_dSirDedAmt)
+                    {
+                        dMaxAmtRecoverable -= (p_dTotalPaid - p_dAggLimit);
+                    }
+                }
+                if (dDeductibleToDistribute < dMaxAmtRecoverable)
+                {
+                    dAmountToRecover = dDeductibleToDistribute;
+                }
+                else
+                {
+                    dAmountToRecover = dMaxAmtRecoverable;
+                }
+
+                if (dAmountToRecover > 0)
+                {
+                    dDeductibleToDistribute -= dAmountToRecover;
+#pragma warning disable CS0618 // Type or member is obsolete
+                    iOtherRcRowId = GetRecoveryReserveId(iOtherPolCvgRowId, iRecoveryReserveType, iOtherClaimId, iLossTypeCode);
+#pragma warning restore CS0618 // Type or member is obsolete
+                    dTotalPaidOnOtherTrans = this.Context.DbConnLookup.ExecuteDouble(string.Format("SELECT SUM(FTS.AMOUNT) FROM FUNDS_TRANS_SPLIT FTS,RESERVE_CURRENT RC, COVERAGE_X_LOSS CXL WHERE FTS.OVERRIDE_DED_FLAG<>-1 AND FTS.RC_ROW_ID=RC.RC_ROW_ID AND RC.POLCVG_LOSS_ROW_ID=CXL.CVG_LOSS_ROW_ID AND FTS.TRANS_ID = {0} AND CXL.POLCVG_ROW_ID = {1}", iOtherTransId, iOtherPolCvgRowId));
+                    objOtherCollection.MoveTo(iOtherTransId);
                     if (p_dTotalRecovery < (p_dTotalPaid - p_dDeductibleApplied))
                     {
-                        dMaxAmtRecoverable = -1 * this.Context.DbConnLookup.ExecuteDouble("SELECT SUM (DEDUCTIBLE_DUE_AMT) FROM DED_BILL_INVOICE_DETAILS WHERE TRANS_ID=" + iOtherTransId);
-                    }
-                    else
-                    {
-                        dMaxAmtRecoverable = dOtherAmount - (-1 * this.Context.DbConnLookup.ExecuteDouble("SELECT SUM (DEDUCTIBLE_DUE_AMT) FROM DED_BILL_INVOICE_DETAILS WHERE TRANS_ID=" + iOtherTransId));
-                        if (p_dTotalPaid > p_dSirDedAmt && p_dSirDedAmt > p_dAggLimit)
-                        {
-                            dMaxAmtRecoverable -= (p_dTotalPaid - p_dSirDedAmt);
-                        }
-                        else if (p_dTotalPaid > p_dAggLimit && p_dAggLimit > p_dSirDedAmt)
-                        {
-                            dMaxAmtRecoverable -= (p_dTotalPaid - p_dAggLimit);
-                        }
-                    }
-                    if (dDeductibleToDistribute < dMaxAmtRecoverable)
-                    {
-                        dAmountToRecover = dDeductibleToDistribute;
-                    }
-                    else
-                    {
-                        dAmountToRecover = dMaxAmtRecoverable;
-                    }
 
-                    if (dAmountToRecover > 0)
-                    {
-                        dDeductibleToDistribute -= dAmountToRecover;
-                        iOtherRcRowId = GetRecoveryReserveId(iOtherPolCvgRowId, iRecoveryReserveType, iOtherClaimId, iLossTypeCode);
-                        dTotalPaidOnOtherTrans = this.Context.DbConnLookup.ExecuteDouble(string.Format("SELECT SUM(FTS.AMOUNT) FROM FUNDS_TRANS_SPLIT FTS,RESERVE_CURRENT RC, COVERAGE_X_LOSS CXL WHERE FTS.OVERRIDE_DED_FLAG<>-1 AND FTS.RC_ROW_ID=RC.RC_ROW_ID AND RC.POLCVG_LOSS_ROW_ID=CXL.CVG_LOSS_ROW_ID AND FTS.TRANS_ID = {0} AND CXL.POLCVG_ROW_ID = {1}", iOtherTransId, iOtherPolCvgRowId));
-                        objOtherCollection.MoveTo(iOtherTransId);
-                        if (p_dTotalRecovery < (p_dTotalPaid - p_dDeductibleApplied))
+                        if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
+                            objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId, iEventId, p_iCovGroupId);
+                        else
+                            objOtherCollection.CreateDedRecoveryCollectionMap(iNegativeTransType, dAmountToRecover, iOtherRcRowId, iOtherPolCvgRowId);
+                        if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
                         {
-
-                            if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                                objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, iOtherClaimantEid, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId, iEventId, p_iCovGroupId, GetDeductiblePerEventFlag(p_iCovGroupId));
-                            else
-                                objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, iOtherClaimantEid, dAmountToRecover, iOtherRcRowId, iOtherPolCvgRowId);
-                            if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                            {
-                                this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                            }
-                            else
-                            {
-                                this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dAmountToRecover, iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                            }
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
                         }
-                        else if (p_dDeductibleApplied != p_dSirDedAmt)
+                        else
                         {
-                            if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                                objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, iOtherClaimantEid, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId, iEventId, p_iCovGroupId, GetDeductiblePerEventFlag(p_iCovGroupId));
-                            else
-                                objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, iOtherClaimantEid, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId);
-                            if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                            {
-                                this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                            }
-                            else
-                            {
-                                this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                            }
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dAmountToRecover, iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
+                        }
+                    }
+                    else if (p_dDeductibleApplied != p_dSirDedAmt)
+                    {
+                        if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
+                            objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId, iEventId, p_iCovGroupId);
+                        else
+                            objOtherCollection.CreateDedRecoveryCollectionMap(iNegativeTransType, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId);
+                        if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
+                        {
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
+                        }
+                        else
+                        {
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
                         }
                     }
                 }
             }
-            return 0d;
         }
-        private double GetDeductibleDueForVoidPayments(int p_iPolCvgRowId, double p_dTotalPaid, double p_dTotalRecovery, double p_dSirDedAmt, double p_dAggLimit, double p_dAmountToBeVoided, int p_iCovGroupId, int p_iRcRowId)
-        //end - Changed by Nikhil on 07/17/14 - Loss type setting has been remmoved
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        private void GetDeductibleDueForVoidPayments(int p_iPolCvgRowId, double p_dSirDedAmt, double p_dAmountToBeVoided, int p_iCovGroupId, int p_iRcRowId)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            double dDeductibleDue = 0d;
-            int iEventId = 0;
+            double dDeductibleDue;
+            int iEventId;
             int iOtherTransId = 0;
             int iOtherClaimId = 0;
             int iOtherPolicyId = 0;
@@ -7110,11 +6947,11 @@ namespace Claims.DataModel
             string sOtherTransDate = string.Empty;
             string sOtherCtlNumber = string.Empty;
 
-            double dTotalPaidOnOtherTrans = 0d;
-            bool bSuccess = false;
-            double dActualPaidOnOtherTrans = 0d;
-            double dDeductibleDueAmtOnOtherTrans = 0d;
-            StringBuilder sbSQL = null;
+            double dTotalPaidOnOtherTrans;
+            bool bSuccess;
+            double dActualPaidOnOtherTrans;
+            double dDeductibleDueAmtOnOtherTrans;
+            StringBuilder sbSQL;
 
             double dUnusedAmount = 0d;
 
@@ -7226,183 +7063,25 @@ namespace Claims.DataModel
                     }
                 }
             }
-            if (dDeductibleDue - dUnusedAmount > 0d)
-            {
-                dDeductibleDue = CreateDeductibleCollectionsOnVoid(dDeductibleDue, dUnusedAmount, p_iCovGroupId, p_iPolCvgRowId, p_dSirDedAmt, p_iRcRowId);
-            }
-
-            return dDeductibleDue;
-        }
-        private double CreateDeductibleCollectionsOnVoid(double p_dAmtToDistribute, double p_dPaymentOnOtherAmount, int p_iCovGroupId, int p_iPolCvgRowId, double p_dSirDedAmt, int p_iRcRowId)
-        //end - Changed by Nikhil on 07/17/14 - Loss type setting has been remmoved
-        {
-            int iNegativeTransType = 0;
-            int iRecoveryReserveType = 0;
-            int iPaymentReserveType = 0;
-            int iLossTypeCode = 0;
-            int iRecoveryMaster = 0;
-            int iEventId = 0;
-            double dDeductibleToDistribute = p_dAmtToDistribute;
-            double dOtherAmount = 0d;
-            double dAmountToRecover = 0d;
-            double dTotalPaidOnOtherTrans = 0d;
-            int iOtherTransId = 0;
-            int iOtherClaimId = 0;
-            int iOtherPolCvgRowId = 0;
-            int iOtherPolicyId = 0;
-            int iOtherTransTypeCode = 0;
-            int iOtherClaimantEid = 0;
-            int iOtherRcRowId = 0;
-            string sOtherPayeeFirstName = string.Empty;
-            string sOtherPayeeLastName = string.Empty;
-            string sOtherTransDate = string.Empty;
-            bool bSuccess = false;
-
-            StringBuilder sbSQL = null;
-            Funds objOtherCollection = null;
-            if (p_dAmtToDistribute > 0)
-            {
-                iPaymentReserveType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID={0}", p_iRcRowId));
-                CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iRecoveryReserveType, ref iNegativeTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
-                iLossTypeCode = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", p_iPolCvgRowId, p_iRcRowId));
-                iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
-                iEventId = this.Context.DbConnLookup.ExecuteInt(" SELECT EVENT_ID FROM CLAIM WHERE CLAIM_ID = " + this.ClaimId);
-                sbSQL = new StringBuilder();
-                sbSQL.Append(" SELECT F.TRANS_ID, F.AMOUNT, RC.CLAIMANT_EID, F.FIRST_NAME, F.LAST_NAME, F.TRANS_DATE, CXD.CLAIM_ID, CXD.POLCVG_ROW_ID, CXD.POLICY_ID, FTS.TRANS_TYPE_CODE FROM FUNDS F ");
-                sbSQL.Append(" INNER JOIN FUNDS_TRANS_SPLIT FTS ON F.TRANS_ID = FTS.TRANS_ID ");
-                sbSQL.Append(" INNER JOIN RESERVE_CURRENT RC ON FTS.RC_ROW_ID = RC.RC_ROW_ID ");
-                sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CXL ON RC.POLCVG_LOSS_ROW_ID = CXL.CVG_LOSS_ROW_ID ");
-                sbSQL.Append(" INNER JOIN CODES C ON RC.RESERVE_TYPE_CODE = C.CODE_ID ");
-                sbSQL.Append(" INNER JOIN CLAIM_X_POL_DED CXD ON CXD.CLAIM_ID = F.CLAIM_ID AND CXD.POLCVG_ROW_ID = CXL.POLCVG_ROW_ID ");
-                if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                {
-                    sbSQL.Append(" LEFT OUTER JOIN POLICY_X_INSLINE_GROUP PXG ON CXD.POLICY_X_INSLINE_GROUP_ID = PXG.POLICY_X_INSLINE_GROUP_ID ");
-                }
-                sbSQL.Append(" WHERE F.COLLECTION_FLAG = -1 AND (F.VOID_FLAG = 0 OR F.VOID_FLAG IS NULL) AND (F.STOP_PAY_FLAG = 0 OR F.STOP_PAY_FLAG IS NULL) AND FTS.OVERRIDE_DED_FLAG<>-1 ");//stop pay void IC changes
-                string sReserveTypeCodes = CommonFunctions.GetDedReserveValues(Context.DbConn.ConnectionString, this.Context.ClientId);
-                if (!String.IsNullOrEmpty(sReserveTypeCodes))
-                {
-                    sbSQL.Append(" AND RC.RESERVE_TYPE_CODE NOT IN (" + sReserveTypeCodes + ")");
-                }
-                if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                {
-                    sbSQL.Append(" AND PXG.COV_GROUP_CODE = ").Append(p_iCovGroupId);
-                    sbSQL.Append(" AND CXD.EVENT_ID = ").Append(iEventId);
-                }
-                else
-                {
-                    sbSQL.Append(" AND CXD.POLCVG_ROW_ID = ").Append(p_iPolCvgRowId);
-                    sbSQL.Append(" AND CXD.CLAIM_ID = ").Append(this.ClaimId);
-                }
-                sbSQL.Append(" AND C.RELATED_CODE_ID = ").Append(iRecoveryMaster);
-                sbSQL.Append(" ORDER BY F.TRANS_ID ASC");
-
-                objOtherCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
-
-                using DbReader oDbReader = DbFactory.ExecuteReader(this.Context.DbConnLookup.ConnectionString, sbSQL.ToString());
-                while (oDbReader.Read())
-                {
-                    if (dDeductibleToDistribute <= 0)
-                    {
-                        break;
-                    }
-
-                    if (oDbReader["TRANS_ID"] != null && oDbReader["TRANS_ID"] != DBNull.Value)
-                    {
-                        iOtherTransId = Conversion.CastToType<int>(oDbReader["TRANS_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["CLAIM_ID"] != null && oDbReader["CLAIM_ID"] != DBNull.Value)
-                    {
-                        iOtherClaimId = Conversion.CastToType<int>(oDbReader["CLAIM_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["POLCVG_ROW_ID"] != null && oDbReader["POLCVG_ROW_ID"] != DBNull.Value)
-                    {
-                        iOtherPolCvgRowId = Conversion.CastToType<int>(oDbReader["POLCVG_ROW_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["POLICY_ID"] != null && oDbReader["POLICY_ID"] != DBNull.Value)
-                    {
-                        iOtherPolicyId = Conversion.CastToType<int>(oDbReader["POLICY_ID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["TRANS_TYPE_CODE"] != null && oDbReader["TRANS_TYPE_CODE"] != DBNull.Value)
-                    {
-                        iOtherTransTypeCode = Conversion.CastToType<int>(oDbReader["TRANS_TYPE_CODE"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["CLAIMANT_EID"] != null && oDbReader["CLAIMANT_EID"] != DBNull.Value)
-                    {
-                        iOtherClaimantEid = Conversion.CastToType<int>(oDbReader["CLAIMANT_EID"].ToString(), out bSuccess);
-                    }
-                    if (oDbReader["FIRST_NAME"] != null && oDbReader["FIRST_NAME"] != DBNull.Value)
-                    {
-                        sOtherPayeeFirstName = oDbReader["FIRST_NAME"].ToString();
-                    }
-                    if (oDbReader["LAST_NAME"] != null && oDbReader["LAST_NAME"] != DBNull.Value)
-                    {
-                        sOtherPayeeLastName = oDbReader["LAST_NAME"].ToString();
-                    }
-                    if (oDbReader["TRANS_DATE"] != null && oDbReader["TRANS_DATE"] != DBNull.Value)
-                    {
-                        sOtherTransDate = oDbReader["TRANS_DATE"].ToString();
-                    }
-                    if (oDbReader["AMOUNT"] != null && oDbReader["AMOUNT"] != DBNull.Value)
-                    {
-                        dOtherAmount = Conversion.CastToType<double>(oDbReader["AMOUNT"].ToString(), out bSuccess);
-                    }
-
-                    if (dDeductibleToDistribute < dOtherAmount)
-                    {
-                        dAmountToRecover = dDeductibleToDistribute;
-                    }
-                    else
-                    {
-                        dAmountToRecover = dOtherAmount - p_dPaymentOnOtherAmount;
-                    }
-
-                    if (dAmountToRecover > 0)
-                    {
-                        dDeductibleToDistribute -= dAmountToRecover;
-                        iOtherRcRowId = GetRecoveryReserveId(iOtherPolCvgRowId, iRecoveryReserveType, iOtherClaimId, iLossTypeCode);
-                        objOtherCollection.MoveTo(iOtherTransId);
-                        objOtherCollection.CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, iOtherClaimantEid, (dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId);
-                        dTotalPaidOnOtherTrans = this.Context.DbConnLookup.ExecuteDouble(string.Format("SELECT SUM(FTS.AMOUNT) FROM FUNDS_TRANS_SPLIT FTS,RESERVE_CURRENT RC,COVERAGE_X_LOSS CXL WHERE FTS.RC_ROW_ID=RC.ROW_ID AND RC.POLCVG_LOSS_ROW_ID=CXL.CVG_LOSS_ROW_ID AND  FTS.TRANS_ID = {0} AND CXL.POLCVG_ROW_ID = {1}", iOtherTransId, iOtherPolCvgRowId));
-
-                        if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
-                        {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dAmountToRecover, iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                        }
-                        else
-                        {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId, iOtherRcRowId, iLossTypeCode, iRecoveryReserveType, p_iCovGroupId);
-                        }
-
-                    }
-                }
-            }
-            return dDeductibleToDistribute;
         }
 
         private void CreateFundsXDedColMap(int p_iPolCvgRowId, int p_iTransId, int p_iClaimId, double p_dAmount, int p_iRcRowId, string p_sCtlNumber = "")
         {
-            FundsXDedColMap objColMap = null;
-            Funds objFunds = null;
-            Funds objCollection = null;
-            FundsTransSplit objCollectionSplit = null;
-            FundsXPayee objFundsXPayee = null;
-            string sDateTime = string.Empty;
-            string sDate = string.Empty;
+            FundsTransSplit objCollectionSplit;
+            FundsXPayee objFundsXPayee;
+            string sDateTime;
+            string sDate;
             int iDedRecoveryReserveType = 0;
-            int iDedLossType = 0;
+            int iDedLossType;
             int iDedNegativeTransType = 0;
-            int iPaymentReserveType = 0;
-            int iInsuredEid = 0;
-            Entity objInsuredEntity = null;
-            int iDedType = 0;
+            int iPaymentReserveType;
             if (string.IsNullOrWhiteSpace(p_sCtlNumber))
             {
                 p_sCtlNumber = this.CtlNumber;
             }
 
-            objFunds = this.Context.Factory.GetDataModelObject("Funds", false) as Funds; ;
-            objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
+            Funds objFunds = Context.Factory.GetDataModelObject("Funds", false) as Funds;
+            Funds objCollection = Context.Factory.GetDataModelObject("Funds", false) as Funds;
 
             objFunds.MoveTo(p_iTransId);
             sDateTime = Conversion.ToDbDateTime(DateTime.Now);
@@ -7410,7 +7089,9 @@ namespace Claims.DataModel
             iPaymentReserveType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID={0}", p_iRcRowId));
             CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iDedRecoveryReserveType, ref iDedNegativeTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
             iDedLossType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", p_iPolCvgRowId, p_iRcRowId));
+#pragma warning disable CS0618 // Type or member is obsolete
             int iRcRowId = GetRecoveryReserveId(p_iPolCvgRowId, iDedRecoveryReserveType, p_iClaimId, iDedLossType);
+#pragma warning restore CS0618 // Type or member is obsolete
             objCollectionSplit = objCollection.TransSplitList.AddNew();
             objCollectionSplit.TransTypeCode = iDedNegativeTransType;
             objCollectionSplit.RCRowId = iRcRowId;
@@ -7418,10 +7099,9 @@ namespace Claims.DataModel
             objCollectionSplit.SumAmount = p_dAmount;
             objCollectionSplit.PmtCurrencyAmount = objCollectionSplit.Amount;
             objCollectionSplit.SetMCFieldsData(objCollection.PmtCurrencyType, objCollection.ClaimCurrencyType, objCollection.PolicyCurrencyType);
-            iDedType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT DED_TYPE_CODE FROM CLAIM_X_POL_DED WHERE CLAIM_ID={0} AND POLCVG_ROW_ID={1}", p_iClaimId, p_iPolCvgRowId));
             objCollection.CtlNumber = GetNextControlNumberForDedRecovery(p_sCtlNumber);
-            iInsuredEid = getInsuredIDFromCovRowID(p_iPolCvgRowId);
-            objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
+            int iInsuredEid = GetInsuredIDFromCovRowID(p_iPolCvgRowId);
+            Entity objInsuredEntity = Context.Factory.GetDataModelObject("Entity", false) as Entity;
             objInsuredEntity.MoveTo(iInsuredEid);
             objCollection.Addr1 = objInsuredEntity.Addr1;
             objCollection.Addr2 = objInsuredEntity.Addr2;
@@ -7450,38 +7130,32 @@ namespace Claims.DataModel
             objFundsXPayee.PayeeEid = iInsuredEid;
             objFundsXPayee.PayeeTypeCode = this.Context.LocalCache.GetCodeId("O", "PAYEE_TYPE");
             objCollection.Save();
-            objColMap = this.Context.Factory.GetDataModelObject("FundsXDedColMap", false) as FundsXDedColMap;
-            objColMap.ClaimId = p_iClaimId;
-            objColMap.DedPayTransId = p_iTransId;
-            objColMap.DedColTransId = objCollection.TransId;
-            objColMap.Save();
-            objColMap.Dispose();
+            ((FundsXDedColMap)null).ClaimId = p_iClaimId;
+            ((FundsXDedColMap)null).DedPayTransId = p_iTransId;
+            ((FundsXDedColMap)null).DedColTransId = objCollection.TransId;
+            ((FundsXDedColMap)null).Save();
+            ((FundsXDedColMap)null).Dispose();
         }
 
         private double GetActualPaidOnCvg(int p_iClaimId, int p_iPolCvgRowId)
         {
-            double dTotPaidOnCvg = 0d;
-            double dTotRecOnCvg = 0d;
-            double dDeductibleAppliedOnCvg = 0d;
-            double dActualPaidOnCvg = 0d;
-
-            dTotPaidOnCvg = GetTotalPaidOnCvg(p_iClaimId, p_iPolCvgRowId, out dTotRecOnCvg);
-            dDeductibleAppliedOnCvg = GetDeductibleAppliedOnCvg(p_iClaimId, p_iPolCvgRowId);
-
-            dActualPaidOnCvg = dTotPaidOnCvg - dTotRecOnCvg - dDeductibleAppliedOnCvg;
+            double dTotPaidOnCvg = GetTotalPaidOnCvg(p_iClaimId, p_iPolCvgRowId, out double dTotRecOnCvg);
+            double dDeductibleAppliedOnCvg = GetDeductibleAppliedOnCvg(p_iClaimId, p_iPolCvgRowId);
+            double dActualPaidOnCvg = dTotPaidOnCvg - dTotRecOnCvg - dDeductibleAppliedOnCvg;
             return dActualPaidOnCvg;
         }
+
         private double GetTotalPaidOnCvg(int p_iClaimId, int p_iPolCvgRowId, out double p_dTotalRecoveryOnCvg)
         {
-            StringBuilder sbSQL = null;
-            double dTotPaidOnCvg = 0d;
-            double dTotRecOnCvg = 0d;
-            int iRecoveryMaster = 0;
+            StringBuilder sbSQL;
+            double dTotPaidOnCvg;
+            double dTotRecOnCvg;
+            int iRecoveryMaster;
             int iIsParent = 0;
-            int iLOB = 0;
+            int iLOB;
             string sCodeId = "";
             int iClmXPolDedId = 0;
-            ClaimXPolDed objClaimXPolDed = null;
+            ClaimXPolDed objClaimXPolDed;
             sbSQL = new StringBuilder();
             iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
             sbSQL.Length = 0;
@@ -7517,7 +7191,7 @@ namespace Claims.DataModel
                     if (string.IsNullOrEmpty(sCodeId))
                         sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                     else
-                        sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                        sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                 }
             }
             dTotPaidOnCvg -= GetExpensePaymentsAmount(p_iClaimId, p_iPolCvgRowId, 0, 0, sCodeId, iIsParent);
@@ -7553,12 +7227,11 @@ namespace Claims.DataModel
 
         private double GetDeductibleAppliedOnCvg(int p_iClaimId, int p_iPolCvgRowId)
         {
-            StringBuilder sbSQL = null;
-            double dDeductibleAppliedOnCvg = 0d;
-            int iLOB = 0;
+            StringBuilder sbSQL;
+            double dDeductibleAppliedOnCvg;
+            int iLOB;
             iLOB = this.Context.DbConnLookup.ExecuteInt("SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID=" + p_iClaimId);
             sbSQL = new StringBuilder();
-            sbSQL.Length = 0;
             sbSQL.Append(" SELECT SUM(RC.COLLECTION_TOTAL) AS APP_DED_AMT FROM POLICY_X_CVG_TYPE PXCT ");
             sbSQL.Append(" INNER JOIN COVERAGE_X_LOSS CXL ON PXCT.POLCVG_ROW_ID= CXL.POLCVG_ROW_ID ");
             sbSQL.Append(" INNER JOIN  CLAIM_X_POL_DED CXPD ON PXCT.POLCVG_ROW_ID = CXPD.POLCVG_ROW_ID ");
@@ -7591,58 +7264,51 @@ namespace Claims.DataModel
         //public double UpdateInvoiceDetails(int p_iPolicyId, double p_dSirDedAmt, double p_dCollectionAmt, int p_iPolCvgRowId, int p_iTransTypeCode, int p_iTransId,
         //    bool p_bVoidFlag, int p_iClaimantEid, string p_sPayeeLastName, string p_sPayeeFirstName, bool p_bCollectionFlag, double p_dPaymentAmt,
         //    string p_sTransDate, int p_iClaimId, int iRcRowId = 0, int p_iLossId = 0, int p_iReserveTypeCode = 0, int p_iGroupId = 0) //Default value to the parameters are not supported by RM build
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public double UpdateInvoiceDetails(int p_iPolicyId, double p_dSirDedAmt, double p_dCollectionAmt, int p_iPolCvgRowId, int p_iTransTypeCode, int p_iTransId,
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
             bool p_bVoidFlag, int p_iClaimantEid, string p_sPayeeLastName, string p_sPayeeFirstName, bool p_bCollectionFlag, double p_dPaymentAmt,
             string p_sTransDate, int p_iClaimId, int iRcRowId, int p_iLossId, int p_iReserveTypeCode, int p_iGroupId)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
-            string sAdminCompanyName = string.Empty;
             string sMasterCompanyName = string.Empty;
             string sPolicyCompanyName = string.Empty;
-            string sTransEffDate = string.Empty;
-            string sClaimCurrAdjName = string.Empty;
-            string sClaimntName = string.Empty;
-            string sClaimSuppLocCode = string.Empty;
-            string sClaimSuppLocCodeDesc = string.Empty;
-            string sEventLossDate = string.Empty;
+            string sTransEffDate;
+            string sClaimCurrAdjName;
+            string sClaimntName;
             string sOperatorName = string.Empty;
-            double dTotalPaidAmt = 0.0;
-            string sPaidDate = string.Empty;
-            string sPayeeName = string.Empty;
-            double dPaymentAmt = 0.0;
-            int iOperatorEid = 0;
-            string sAddedByUser = string.Empty;
-            string sUpdatedByUser = string.Empty;
-            string sDttmRcdAdded = string.Empty;
-            string sDttmRcdUpdated = string.Empty;
-            string sCurrentDate = string.Empty;
-            string sPaymentType = string.Empty;
-            double dTotalRecovery = 0d;
-            double dDeductibleDueAmt = 0d;
-            string sSqlCollection = string.Empty;
-            string sSql = string.Empty;
-            int iRecoveryMaster = 0;
-            string sLossDate = string.Empty;
+            double dTotalPaidAmt;
+            string sPayeeName;
+            double dPaymentAmt;
+            int iOperatorEid;
+            string sAddedByUser;
+            string sUpdatedByUser;
+            string sCurrentDate;
+            string sPaymentType;
+            double dTotalRecovery;
+            double dDeductibleDueAmt;
+            string sSqlCollection;
+            int iRecoveryMaster;
+            string sLossDate;
             string sAdjusterFirstName = string.Empty;
             string sAdjusterLastName = string.Empty;
             string sClaimantFirstName = string.Empty;
             string sClaimantLastName = string.Empty;
             string sOperatorFirstName = string.Empty;
             string sOperatorLastName = string.Empty;
-            StringBuilder sbSQL = null;
-            ClaimAdjuster objClaimAdjuster = null;
-            Policy objPolicy = null;
-            DedBillInvoiceDetails objBillInvoice = null;
-            Claim objClaim = null;
-
+            StringBuilder sbSQL;
+            ClaimAdjuster objClaimAdjuster;
+            Policy objPolicy;
+            DedBillInvoiceDetails objBillInvoice;
             objBillInvoice = this.Context.Factory.GetDataModelObject("DedBillInvoiceDetails", false) as DedBillInvoiceDetails;
-            objClaimAdjuster = this.Context.Factory.GetDataModelObject("ClaimAdjuster", false) as ClaimAdjuster;
             objPolicy = this.Context.Factory.GetDataModelObject("Policy", false) as Policy;
-            objClaim = this.Context.Factory.GetDataModelObject("Claim", false) as Claim;
+            Claim objClaim = this.Context.Factory.GetDataModelObject("Claim", false) as Claim;
             sbSQL = new StringBuilder();
 
             objClaim.MoveTo(p_iClaimId);
 
-            sAdminCompanyName = this.Context.Factory.Context.LocalCache.GetEntityAbbreviation(((Event)objClaim.Parent).DeptEid);
+            string sAdminCompanyName = Context.Factory.Context.LocalCache.GetEntityAbbreviation(((Event)objClaim.Parent).DeptEid);
             sTransEffDate = ((Event)objClaim.Parent).DateOfEvent;
             sLossDate = this.Context.InternalSettings.SysSettings.PolicyCvgType == 1 ? sTransEffDate : objClaim.DateOfClaim;
             objClaimAdjuster = objClaim.AdjusterList.GetCurrentAdjuster();
@@ -7692,7 +7358,7 @@ namespace Claims.DataModel
 
             sPayeeName = (String.IsNullOrEmpty(p_sPayeeFirstName) ? string.Empty : this.FirstName + " ") + p_sPayeeLastName;
             objPolicy.MoveTo(p_iPolicyId);
-            dTotalPaidAmt = dTotalPaidAmt - dTotalRecovery;
+            dTotalPaidAmt -= dTotalRecovery;
 
             if (p_bCollectionFlag)
             {
@@ -7718,10 +7384,7 @@ namespace Claims.DataModel
             {
                 if (p_bVoidFlag)
                 {
-                    {
-                        dPaymentAmt = -1 * p_dPaymentAmt;
-                    }
-
+                    dPaymentAmt = -1 * p_dPaymentAmt;
                     dDeductibleDueAmt = -1 * this.Context.DbConnLookup.ExecuteDouble(string.Format("SELECT SUM(DEDUCTIBLE_DUE_AMT) FROM DED_BILL_INVOICE_DETAILS WHERE TRANS_ID={0} "
                         , p_iTransId));
                 }
@@ -7747,13 +7410,11 @@ namespace Claims.DataModel
             }
             else if (objPolicy.PolicySystemId > 0)
             {
-                using (DbReader dr = this.Context.DbConnLookup.ExecuteReader(string.Format("SELECT MASTER_COMPANY, LOCATION_COMPANY FROM POLICY WHERE POLICY_ID = {0}", p_iPolicyId)))
+                using DbReader dr = this.Context.DbConnLookup.ExecuteReader(string.Format("SELECT MASTER_COMPANY, LOCATION_COMPANY FROM POLICY WHERE POLICY_ID = {0}", p_iPolicyId));
+                if (dr.Read())
                 {
-                    if (dr.Read())
-                    {
-                        sMasterCompanyName = Conversion.ConvertObjToStr(dr.GetValue("MASTER_COMPANY"));
-                        sPolicyCompanyName = Conversion.ConvertObjToStr(dr.GetValue("LOCATION_COMPANY"));
-                    }
+                    sMasterCompanyName = Conversion.ConvertObjToStr(dr.GetValue("MASTER_COMPANY"));
+                    sPolicyCompanyName = Conversion.ConvertObjToStr(dr.GetValue("LOCATION_COMPANY"));
                 }
             }
 
@@ -7797,12 +7458,11 @@ namespace Claims.DataModel
         }
         private string GetDownLoadXMLNodeSpecificData(int iPolicyId, string sNode)
         {
-            string sObjResult = string.Empty;
-            int iTableId = 0;
+            int iTableId;
             string sTableName = "POLICY";
-            string sSql = string.Empty;
+            string sSql;
             string sAcordXml = string.Empty;
-            XElement objContent = null;
+            XElement objContent;
             XElement objElement = null;
 
             try
@@ -7831,43 +7491,35 @@ namespace Claims.DataModel
             {
                 throw new RMAppException("", p_objExp);
             }
-            return objElement.Value;
+            return objElement?.Value;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void SetDeductibleReserves()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            double dRemainingAmt = 0d;
-            int iMasterReserveType = 0;
+            double dRemainingAmt;
+            int iMasterReserveType;
             int iRecoveryReserveType = 0;
             int iNegativeTransType = 0;
-            int iPaymentReserveType = 0;
-            double dSirDedAmt = 0d;
-            int iDedTypeCode = 0;
-            bool bIsParent = false;
-            int iPolicyId = 0;
-            int iClaimantEid = 0;
-            int iLOB = 0;
+            int iPaymentReserveType;
+            int iLOB;
             HashSet<int> hSetPolCvgRowIds = new HashSet<int>();
-
-            double dDeductibleApplied = 0d;
+            double dDeductibleApplied;
             double dCollectionAmt = 0d;
             double dAggLimitAmt = 0d;
-            double dTotalPaidAmt = 0d;
-            double dTotalRecovery = 0d;
+            double dTotalPaidAmt;
+            double dTotalRecovery;
             double dInvoiceAmt = 0d;
-            int iLossType = 0;
             double dDedDueAmt = 0d;
-            int iRcRowId = 0;
-            int iRecoveryMaster = 0;
-            int iCovGroupId = 0;
             int iIsParent = 0;
             string sCodeId = string.Empty;
             int iClmXPolDedId = 0;
-            int iEventId = 0;
-            int iTpDedTypeCode = 0;
-            int iSirDedTypeCode = 0;
+            int iEventId;
+            int iTpDedTypeCode;
+            int iSirDedTypeCode;
             ClaimXPolDed objClaimXPolDed = null;
-            StringBuilder sbSQL = null;
+            StringBuilder sbSQL;
 
             if (this.ClaimId > 0 && FinancialData.FinancialKey.PolicyCvgRowId
                 && this.Context.InternalSettings.SysSettings.UsePolicyInterface
@@ -7875,7 +7527,7 @@ namespace Claims.DataModel
                 && this.StatusCode == this.Context.LocalCache.GetCodeId("P", "CHECK_STATUS")
                 && this.Context.InternalSettings.ColLobSettings[LineOfBusCode].ApplyDedToPaymentsFlag == -1)
             {
-                iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
+                int iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
                 iEventId = this.Context.DbConnLookup.ExecuteInt("SELECT EVENT_ID FROM CLAIM WHERE CLAIM_ID=" + ClaimId);
                 iTpDedTypeCode = this.Context.LocalCache.GetCodeId("TP", "DEDUCTIBLE_TYPE");
                 iSirDedTypeCode = this.Context.LocalCache.GetCodeId("SIR", "DEDUCTIBLE_TYPE");
@@ -7888,7 +7540,9 @@ namespace Claims.DataModel
                 {
                     iPaymentReserveType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID={0}", oSplit.RCRowId));
                     CommonFunctions.GetDedReserveMappingValues(this.Context.DbConn.ConnectionString, iPaymentReserveType, ref iRecoveryReserveType, ref iNegativeTransType, ref iReserveSubType, LineOfBusCode, this.Context.ClientId);
-                    iLossType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", oSplit.CoverageId, oSplit.RCRowId));
+#pragma warning disable CS0618 // Type or member is obsolete
+                    int iLossType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT LOSS_CODE FROM COVERAGE_X_LOSS CXL INNER JOIN RESERVE_CURRENT RC ON CXL.CVG_LOSS_ROW_ID=RC.POLCVG_LOSS_ROW_ID WHERE CXL.POLCVG_ROW_ID= {0} AND RC.RC_ROW_ID={1}", oSplit.CoverageId, oSplit.RCRowId));
+#pragma warning restore CS0618 // Type or member is obsolete
                     if (oSplit.IsOverrideDedProcessing)
                     {
                         continue;
@@ -7901,21 +7555,26 @@ namespace Claims.DataModel
                         continue;
                     }
 
-                    dRemainingAmt = GetDeductibleInfo(oSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, false, true, ref objClaimXPolDed);
+#pragma warning disable CS0618 // Type or member is obsolete
+                    dRemainingAmt = GetDeductibleInfo(oSplit.CoverageId, out double dSirDedAmt, out int iDedTypeCode, out bool bIsParent, out int iPolicyId, out int iClaimantEid, out int iCovGroupId, false, true, ref objClaimXPolDed);
+#pragma warning restore CS0618 // Type or member is obsolete
 
                     if (iDedTypeCode != this.Context.LocalCache.GetCodeId("TP", "DEDUCTIBLE_TYPE") && iDedTypeCode != this.Context.LocalCache.GetCodeId("SIR", "DEDUCTIBLE_TYPE"))
                     {
                         continue;
                     }
 
+                    int iRcRowId;
                     if (iCovGroupId > 0 && GetDeductiblePerEventFlag(iCovGroupId) == -1)
                     {
+#pragma warning disable CS0618 // Type or member is obsolete
                         iRcRowId = GetRecoveryReserveId(oSplit.CoverageId, iRecoveryReserveType, ClaimId, iLossType);
                         if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck)//stop pay void base changes
                         {
-                            dInvoiceAmt = CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, this.ClaimantEid, dDedDueAmt, iRcRowId, oSplit.CoverageId, iEventId, iCovGroupId, GetDeductiblePerEventFlag(iCovGroupId));
+                            dInvoiceAmt = CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, dDedDueAmt, iRcRowId, oSplit.CoverageId, iEventId, iCovGroupId);
                             objClaimXPolDed = null;
                             dRemainingAmt = GetDeductibleInfo(oSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, false, true, ref objClaimXPolDed);
+#pragma warning restore CS0618 // Type or member is obsolete
                         }
                         dAggLimitAmt = this.Context.DbConnLookup.ExecuteDouble("SELECT AGG_LIMIT_AMT FROM CLAIM_X_POL_DED_AGG_LIMIT WHERE COV_GROUP_CODE=" + iCovGroupId);
                         dDeductibleApplied = dSirDedAmt < dAggLimitAmt || dAggLimitAmt == 0d ? dSirDedAmt - dRemainingAmt : dAggLimitAmt - dRemainingAmt;
@@ -7958,7 +7617,7 @@ namespace Claims.DataModel
                                 if (string.IsNullOrEmpty(sCodeId))
                                     sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                 else
-                                    sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                    sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
 
                             }
                         }
@@ -7992,8 +7651,10 @@ namespace Claims.DataModel
                         dTotalRecovery = -1 * this.Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
                         if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck)//stop pay void base changes
                         {
+#pragma warning disable CS0618 // Type or member is obsolete
                             UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dInvoiceAmt, oSplit.CoverageId, oSplit.TransTypeCode, this.TransId, true, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId, iRcRowId, iLossType, iRecoveryReserveType, iCovGroupId);
                             GetDeductibleDueForVoidRecoveries(oSplit.CoverageId, dTotalPaidAmt, dTotalRecovery, dSirDedAmt, dAggLimitAmt, dInvoiceAmt, iCovGroupId, dDeductibleApplied, oSplit.Amount, oSplit.RCRowId);
+#pragma warning restore CS0618 // Type or member is obsolete
 
                         }
                         else
@@ -8009,6 +7670,8 @@ namespace Claims.DataModel
                                 dCollectionAmt = 0d;
                             }
                         }
+
+#pragma warning disable CS0618 // Type or member is obsolete
                         if (!hSetPolCvgRowIds.Contains(oSplit.CoverageId))
                         {
                             hSetPolCvgRowIds.Add(oSplit.CoverageId);
@@ -8019,7 +7682,7 @@ namespace Claims.DataModel
 
                             if (dDedDueAmt != 0d)
                             {
-                                CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, this.ClaimantEid, dDedDueAmt, iRcRowId, oSplit.CoverageId, iEventId, iCovGroupId, GetDeductiblePerEventFlag(iCovGroupId));
+                                CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, dDedDueAmt, iRcRowId, oSplit.CoverageId, iEventId, iCovGroupId);
                             }
                         }
                     }
@@ -8028,7 +7691,7 @@ namespace Claims.DataModel
                         iRcRowId = GetRecoveryReserveId(oSplit.CoverageId, iRecoveryReserveType, ClaimId, iLossType);
                         if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck)//.stop pay void base changes
                         {
-                            dInvoiceAmt = CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, this.ClaimantEid, dDedDueAmt, iRcRowId, oSplit.CoverageId);
+                            dInvoiceAmt = CreateDedRecoveryCollectionMap(iNegativeTransType, dDedDueAmt, iRcRowId, oSplit.CoverageId);
                             objClaimXPolDed = null;
                             dRemainingAmt = GetDeductibleInfo(oSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, false, true, ref objClaimXPolDed);
                         }
@@ -8064,7 +7727,7 @@ namespace Claims.DataModel
 
                             if (dDedDueAmt != 0d)
                             {
-                                CreateDedRecoveryCollectionMap(iRecoveryReserveType, iNegativeTransType, this.ClaimantEid, dDedDueAmt, iRcRowId, oSplit.CoverageId);
+                                CreateDedRecoveryCollectionMap(iNegativeTransType, dDedDueAmt, iRcRowId, oSplit.CoverageId);
                             }
                         }
                     }
@@ -8081,24 +7744,15 @@ namespace Claims.DataModel
         /// <param name="iRcRowId"></param>
         /// <param name="iCvgId"></param>
         /// <returns></returns>
-        private double CreateDedRecoveryCollectionMap(int iRecoveryReserveType, int iNegativeTransType, int iClaimantEid, double dDedDueAmt, int iRcRowId, int iCvgId)
+        private double CreateDedRecoveryCollectionMap(int iNegativeTransType, double dDedDueAmt, int iRcRowId, int iCvgId)
         {
-            int iDedColTransId = 0;
-            string sDate = string.Empty;
-            bool bSuccess = false;
             double dAmtVoid = 0d;
-
-            Funds objCollection = null;
-            FundsTransSplit objCollectionSplit = null;
-            FundsXDedRecColMap objFundsXDedRecColMap = null;
-            DbReader objReader = null;
-            int iInsuredEid = 0;
-            Entity objInsuredEntity = null;
-            int iDedType = 0;
-            string sDedRecoveryIdentifierChar = string.Empty;
-            objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
+            FundsTransSplit objCollectionSplit;
+            FundsXDedRecColMap objFundsXDedRecColMap;
+            DbReader objReader;
+            Funds objCollection = Context.Factory.GetDataModelObject("Funds", false) as Funds;
             objFundsXDedRecColMap = this.Context.Factory.GetDataModelObject("FundsXDedRecColMap", false) as FundsXDedRecColMap;
-            sDate = Conversion.GetDateTime(DateTime.Now.ToString());
+            string sDate = Conversion.GetDateTime(DateTime.Now.ToString());
 
             if (this.VoidFlag || m_IsDedAppliedOnResetCheck)
             {
@@ -8106,7 +7760,7 @@ namespace Claims.DataModel
                 {
                     while (objReader.Read())
                     {
-                        iDedColTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bSuccess);
+                        int iDedColTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bool bSuccess);
                         if (bSuccess)
                         {
                             objCollection.MoveTo(iDedColTransId);
@@ -8129,12 +7783,9 @@ namespace Claims.DataModel
                 objCollectionSplit.SumAmount = objCollectionSplit.Amount;
                 objCollectionSplit.PmtCurrencyAmount = objCollectionSplit.Amount;
                 objCollectionSplit.SetMCFieldsData(objCollection.PmtCurrencyType, objCollection.ClaimCurrencyType, objCollection.PolicyCurrencyType);
-                //start  -  added by Nikhil on 07/29/14,assign insured as payee
-                iDedType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT DED_TYPE_CODE FROM CLAIM_X_POL_DED WHERE CLAIM_ID={0} AND POLCVG_ROW_ID={1}", this.ClaimId, iCvgId));
-                sDedRecoveryIdentifierChar = this.Context.InternalSettings.ColLobSettings[LineOfBusCode].DedRecoveryIdentifierChar;
                 objCollection.CtlNumber = GetNextControlNumberForDedRecovery(this.CtlNumber);
-                iInsuredEid = getInsuredIDFromCovRowID(iCvgId);
-                objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
+                int iInsuredEid = GetInsuredIDFromCovRowID(iCvgId);
+                Entity objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
                 objInsuredEntity.MoveTo(iInsuredEid);
                 objCollection.Addr1 = objInsuredEntity.Addr1;
                 objCollection.Addr2 = objInsuredEntity.Addr2;
@@ -8187,28 +7838,22 @@ namespace Claims.DataModel
         /// <param name="iCovGroupId"></param>
         /// <param name="IsDedPerEventApplicable"></param>
         /// <returns></returns>
-        private double CreateDedRecoveryCollectionMap(int iRecoveryReserveType, int iNegativeTransType, int iClaimantEid, double dDedDueAmt, int iRcRowId, int iCvgId, int iEventId, int iCovGroupId, int IsDedPerEventApplicable)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        private double CreateDedRecoveryCollectionMap(int iRecoveryReserveType, int iNegativeTransType, double dDedDueAmt, int iRcRowId, int iCvgId, int iEventId, int iCovGroupId)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iDedColTransId = 0;
-            string sDate = string.Empty;
-            bool bSuccess = false;
             double dAmtVoid = 0d;
-            StringBuilder sbSQL = null;
-            Funds objCollection = null;
-            FundsXDedRecColMap objFundsXDedRecColMap = null;
-            DbReader objReader = null;
+            Funds objCollection = Context.Factory.GetDataModelObject("Funds", false) as Funds;
 
-            objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
-            objFundsXDedRecColMap = this.Context.Factory.GetDataModelObject("FundsXDedRecColMap", false) as FundsXDedRecColMap;
-            sDate = Conversion.GetDateTime(DateTime.Now.ToString());
-
+            bool bSuccess;
+            DbReader objReader;
             if (this.VoidFlag || m_IsDedAppliedOnResetCheck)
             {
                 using (objReader = DbFactory.GetDbReader(this.Context.DbConnLookup.ConnectionString, (string.Format("SELECT DED_COL_TRANS_ID FROM FUNDS_X_DED_REC_COL_MAP WHERE REC_COL_TRANS_ID={0}", this.TransId))))
                 {
                     while (objReader.Read())
                     {
-                        iDedColTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bSuccess);
+                        int iDedColTransId = Conversion.CastToType<int>(objReader["DED_COL_TRANS_ID"].ToString(), out bSuccess);
                         if (bSuccess)
                         {
                             objCollection.MoveTo(iDedColTransId);
@@ -8216,7 +7861,6 @@ namespace Claims.DataModel
                             objCollection.VoidFlag = true;
                             objCollection.VoidReason = Globalization.GetString("Funds.CreateRecoveryCollection.VoidReason", this.Context.ClientId);
                             objCollection.Save();
-
                             dAmtVoid += objCollection.Amount;
                         }
                     }
@@ -8224,27 +7868,17 @@ namespace Claims.DataModel
             }
             else
             {
-
-                double dCollectedAmount = 0d;
-                double dAmountToRecover = 0d;
-                sbSQL = new StringBuilder();
-                sbSQL.Length = 0;
+                double dCollectedAmount;
+                double dAmountToRecover;
+                StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append(string.Format("SELECT SUM(COLLECTION_TOTAL) AS COLLECTEDAMT FROM RESERVE_CURRENT,COVERAGE_X_LOSS WHERE CLAIM_ID= {0} AND COVERAGE_X_LOSS.POLCVG_ROW_ID= {1} AND RESERVE_TYPE_CODE={2}  AND COVERAGE_X_LOSS.CVG_LOSS_ROW_ID = RESERVE_CURRENT.POLCVG_LOSS_ROW_ID", this.ClaimId, iCvgId, iRecoveryReserveType));
                 dCollectedAmount = this.Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
-                dDedDueAmt = dDedDueAmt * -1;
+                dDedDueAmt *= -1;
                 if (dCollectedAmount > 0)
                 {
-                    if (dDedDueAmt <= dCollectedAmount)
-                    {
-                        dAmountToRecover = dDedDueAmt;
-
-                    }
-                    else
-                    {
-                        dAmountToRecover = dCollectedAmount;
-                    }
-                    AdjustRecoveryAmountCollection(iRecoveryReserveType, iNegativeTransType, iClaimantEid, dAmountToRecover, iRcRowId, iCvgId, this.ClaimId, this.ClaimNumber);
-                    dDedDueAmt = dDedDueAmt - dAmountToRecover;
+                    dAmountToRecover = dDedDueAmt <= dCollectedAmount ? dDedDueAmt : dCollectedAmount;
+                    AdjustRecoveryAmountCollection(iNegativeTransType, dAmountToRecover, iRcRowId, iCvgId, this.ClaimId, this.ClaimNumber);
+                    dDedDueAmt -= dAmountToRecover;
                 }
 
                 if (dDedDueAmt > 0)
@@ -8308,8 +7942,8 @@ namespace Claims.DataModel
                                     {
                                         dAmountToRecover = dCollectedAmount;
                                     }
-                                    AdjustRecoveryAmountCollection(iRecoveryReserveType, iNegativeTransType, iClaimantEid, dAmountToRecover, iOthRcRowID, iPolCvgRowID, iClaimID, sClaimNumber);
-                                    dDedDueAmt = dDedDueAmt - dAmountToRecover;
+                                    AdjustRecoveryAmountCollection(iNegativeTransType, dAmountToRecover, iOthRcRowID, iPolCvgRowID, iClaimID, sClaimNumber);
+                                    dDedDueAmt -= dAmountToRecover;
                                 }
 
                                 dCollectedAmount = 0;
@@ -8347,21 +7981,17 @@ namespace Claims.DataModel
         /// <param name="iClaimID"></param>
         /// <param name="sClaimNumber"></param>
         /// <returns></returns>
-        private void AdjustRecoveryAmountCollection(int iRecoveryReserveType, int iNegativeTransType, int iClaimantEid, double dDedDueAmt, int iRcRowId, int iCvgId, int iClaimID, string sClaimNumber)
+        private void AdjustRecoveryAmountCollection(int iNegativeTransType, double dDedDueAmt, int iRcRowId, int iCvgId, int iClaimID, string sClaimNumber)
         {
-            Funds objCollection = null;
-            FundsTransSplit objCollectionSplit = null;
-            FundsXDedRecColMap objFundsXDedRecColMap = null;
-            string sDate = string.Empty;
-            int iInsuredEid = 0;
-            Entity objInsuredEntity = null;
-            int iDedType = 0;
-            string sDedRecoveryIdentifierChar = string.Empty;       //Declared by Sumit Agarwal on 10/13/2014 to store the Deductible Recovery Identifier Char
+            Funds objCollection;
+            FundsTransSplit objCollectionSplit;
+            FundsXDedRecColMap objFundsXDedRecColMap;
+            string sDate;
+            int iInsuredEid;
+            Entity objInsuredEntity;
             objCollection = this.Context.Factory.GetDataModelObject("Funds", false) as Funds;
             objFundsXDedRecColMap = this.Context.Factory.GetDataModelObject("FundsXDedRecColMap", false) as FundsXDedRecColMap;
-
             sDate = Conversion.GetDateTime(DateTime.Now.ToString());
-
             objCollectionSplit = objCollection.TransSplitList.AddNew();
             objCollectionSplit.TransTypeCode = iNegativeTransType;
             objCollectionSplit.RCRowId = iRcRowId;
@@ -8369,11 +7999,8 @@ namespace Claims.DataModel
             objCollectionSplit.SumAmount = objCollectionSplit.Amount;
             objCollectionSplit.PmtCurrencyAmount = objCollectionSplit.Amount;
             objCollectionSplit.SetMCFieldsData(objCollection.PmtCurrencyType, objCollection.ClaimCurrencyType, objCollection.PolicyCurrencyType);
-
-            iDedType = this.Context.DbConnLookup.ExecuteInt(string.Format("SELECT DED_TYPE_CODE FROM CLAIM_X_POL_DED WHERE CLAIM_ID={0} AND POLCVG_ROW_ID={1}", iClaimID, iCvgId));
-            sDedRecoveryIdentifierChar = this.Context.DbConnLookup.ExecuteString(string.Format("SELECT DED_RECOVERY_IDENTIFIER_CHAR FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE={0}", this.LineOfBusCode));
             objCollection.CtlNumber = GetNextControlNumberForDedRecovery(this.CtlNumber);
-            iInsuredEid = getInsuredIDFromCovRowID(iCvgId);
+            iInsuredEid = GetInsuredIDFromCovRowID(iCvgId);
             objInsuredEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
             objInsuredEntity.MoveTo(iInsuredEid);
             objCollection.Addr1 = objInsuredEntity.Addr1;
@@ -8424,17 +8051,13 @@ namespace Claims.DataModel
                     sManulDedRecoveryIdentifierChar = objReader.GetString("MAN_DED_RECOVERY_IDENTIFIER");
                 }
             }
-            
-            string sCtrlNumber = string.Empty;
-            sCtrlNumber = this.DeductibleCategory == 1
+
+            string sCtrlNumber = this.DeductibleCategory == 1
                 ? p_sCtlNumber + "_" + sManulDedRecoveryIdentifierChar
                 : p_sCtlNumber + "_" + sDedRecoveryIdentifierChar;
             int iNum = 0;
-            int iCountCtlNum = 0;
-
             string sSQL = "SELECT COUNT(*) FROM FUNDS WHERE CTL_NUMBER = '" + sCtrlNumber + "'";
-            iCountCtlNum = this.Context.DbConnLookup.ExecuteInt(sSQL);
-
+            int iCountCtlNum = Context.DbConnLookup.ExecuteInt(sSQL);
             while (iCountCtlNum != 0)
             {
                 iNum++;
@@ -8448,16 +8071,15 @@ namespace Claims.DataModel
 
             return sCtrlNumber;
         }
-        
+
         private double GetExpensePaymentsAmount(int p_iClaimId, int p_iPolCvgRowId, int p_iEventId, int p_iCovGroupId, string p_sCodeId, int p_iIsParent)
         {
             if (string.IsNullOrEmpty(p_sCodeId))
+            {
                 return 0d;
-            StringBuilder sbSQL = null;
-            double dExpensePaymentAmount = 0d;
+            }
 
-            sbSQL = new StringBuilder();
-            sbSQL.Length = 0;
+            StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append(" SELECT SUM(FTS.POLICY_CURRENCY_AMOUNT) FROM FUNDS_TRANS_SPLIT FTS ");
             sbSQL.Append(" INNER JOIN FUNDS F ON F.TRANS_ID =FTS.TRANS_ID ");
             sbSQL.Append(" INNER JOIN RESERVE_CURRENT RC ON FTS.RC_ROW_ID =RC.RC_ROW_ID ");
@@ -8487,8 +8109,7 @@ namespace Claims.DataModel
                 sbSQL.Append(" AND CXPD.CLAIM_ID=").Append(p_iClaimId);
             }
             //Changes by Nikhil 12/26/2013 -  End
-            dExpensePaymentAmount = this.Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
-
+            double dExpensePaymentAmount = Context.DbConnLookup.ExecuteDouble(Convert.ToString(sbSQL));
             return dExpensePaymentAmount;
         }
         //end: Added by nitin goel, MITS 30910,
@@ -8518,51 +8139,42 @@ namespace Claims.DataModel
         //tanwar2 - Adjust deductible reserves - end
 
         // START -  Added by Nikhil on 07/24 to fetch Insured Eid 
-        public int getInsuredIDFromCovRowID(int p_iCvgId)
+        public int GetInsuredIDFromCovRowID(int p_iCvgId)
         {
             StringBuilder sbSQL = new StringBuilder();
-            int iPolicyID = 0;
-
-
             sbSQL.Append(" SELECT POLICY_X_UNIT.POLICY_ID FROM POLICY_X_UNIT,POLICY_X_CVG_TYPE  ");
             sbSQL.Append(" WHERE POLICY_X_UNIT.POLICY_UNIT_ROW_ID = POLICY_X_CVG_TYPE.POLICY_UNIT_ROW_ID ");
             sbSQL.Append(" AND POLCVG_ROW_ID = " + p_iCvgId);
-            iPolicyID = this.Context.DbConnLookup.ExecuteInt(sbSQL.ToString());
-
+            int iPolicyID = Context.DbConnLookup.ExecuteInt(sbSQL.ToString());
             sbSQL.Length = 0;
-
             sbSQL.Append(" SELECT MIN(INSURED_EID) FROM POLICY_X_INSURED  ");
             sbSQL.Append(" WHERE POLICY_ID  = " + iPolicyID);
-
             return this.Context.DbConnLookup.ExecuteInt(sbSQL.ToString());
         }
         // end -  Added by Nikhil on 07/24/14 to fetch insured EID
         //Start -  Added by Nikhil on 07/31/14 to update check total amount.
-        private void updateCheckTotalAmount()
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        private void UpdateCheckTotalAmount()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
 
-            double dCheckTotalAmount = 0d;
-            string sSql = string.Empty;
+            double dCheckTotalAmount;
+            string sSql;
             StringBuilder sbSQL = new StringBuilder();
             StringBuilder sSQL = new StringBuilder();
             double dTotalPaidAmount = 0d;
             double dTotalDedRecAmount = 0d;
             double dPaymentAmount = 0d;
-            double dDedRecAmount = 0d;
-            double dRemainingAmt = 0d;
-            double dSirDedAmt = 0d;
-            bool bIsParent = false;
-            int iPolicyId = 0;
-            int iClaimantEid = 0;
-            int iCovGroupId = 0;
+            double dDedRecAmount;
+            double dRemainingAmt;
             bool bIsFirstPartyDeductible = false;
-            int iPayTransId = 0;
-            bool bIsSuccess = false;
-            int iDedTypeCode = 0;
+            int iPayTransId;
             List<int> iTransIDList = new List<int>();
             ClaimXPolDed objClaimXPolDed = null;
             if (this.ReadyToPrint && this.PaymentFlag && !this.VoidFlag && !this.StopPayFlag)//stop pay base changes
             {
+                int iDedTypeCode;
+                bool bIsSuccess;
                 if (IsDeductibleApplicable(false))
                 {
                     if (!this.Context.InternalSettings.SysSettings.UseMultiCurrency.Equals(0))
@@ -8644,8 +8256,6 @@ namespace Claims.DataModel
                             {
                                 while (objReader.Read())
                                 {
-                                    dPaymentAmount = 0d;
-                                    dDedRecAmount = 0d;
                                     dPaymentAmount = Conversion.CastToType<double>(Convert.ToString(objReader.GetValue("AMOUNT")), out bIsSuccess);
                                     if (bIsSuccess)
                                     {
@@ -8653,7 +8263,6 @@ namespace Claims.DataModel
                                     }
 
                                     iTransIDList.Add(objReader.GetInt("TRANS_ID"));
-
                                 }
                             }
                         }
@@ -8700,12 +8309,12 @@ namespace Claims.DataModel
                         {
                             foreach (FundsTransSplit objSplit in this.TransSplitList)
                             {
-                                dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out dSirDedAmt, out iDedTypeCode, out bIsParent, out iPolicyId, out iClaimantEid, out iCovGroupId, false, false, ref objClaimXPolDed);
+                                dRemainingAmt = GetDeductibleInfo(objSplit.CoverageId, out double dSirDedAmt, out iDedTypeCode, out bool bIsParent, out int iPolicyId, out int iClaimantEid, out int iCovGroupId, false, false, ref objClaimXPolDed);
 
 
                                 if (dRemainingAmt < dPaymentAmount)
                                 {
-                                    dTotalPaidAmount = dTotalPaidAmount - dTotalDedRecAmount;
+                                    dTotalPaidAmount -= dTotalDedRecAmount;
                                     sSql = String.Format(@"UPDATE FUNDS SET CHECK_TOTAL={0} WHERE TRANS_ID ={1}", dTotalPaidAmount, objSplit.TransId);
                                     Context.DbConnLookup.ExecuteNonQuery(sSql);
                                 }
@@ -8728,49 +8337,33 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void EditRecoveryReserveForExcludeOverridePayment(int p_iClaimId, int p_iClaimantEID, int p_iPolCvgID, int p_iReserveTypeCode, int p_iCvgLossId, int p_iFundSplitReseveTypeCode, int p_iFundSplitRowID)//30380
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             ReserveCurrent objReserveCurrent = null;
-            string sShortCode = string.Empty;
-            string sCodeDesc = string.Empty;
             Claim objClaim = null;
             ClaimXPolDed objClaimXPolDed = null;
-            int iPaymentReserveType = 0;
-            int iClaimXPolDedId = 0;
-            StringBuilder sbSQL = null;
-            double dSirDedAmt = 0d;
-            double dPercent = 0d;
-            int iDimTypeCode = 0;
             double dReducedAmt = 0d;
-            double dSumParentReserveAmount = 0d;
-            double dSumOverrideDedExcludeAmount = 0d;
-            double dTempAmount = 0d;
-            double dParentOtherDedReserve = 0d;
             bool bRedistributePossible = false;
             double dDedReducedAmount = 0d;
             double dChangeAmount = 0d;
-            double dDedReserveOnGroup = 0d;
             double dAggLimit = 0d;
-            int iDeductiblePerEventFlag = 0;
             int iCovGroupId = 0;
             double dAggApplicableLimit = 0d;
-            int iCountMapReserveType = 0;
-            int iIsParent = 0;
             string sCodeId = string.Empty;
-            double dSumAutoDed = 0d;
-            int iRecoveryMaster = 0;
             try
             {
                 if (this.DeductibleCategory == 0) return;
-                iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
+                int iRecoveryMaster = this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE");
                 objClaim = (Claim)this.Context.Factory.GetDataModelObject("Claim", false);
                 objClaim.MoveTo(p_iClaimId);
-                iClaimXPolDedId = objClaim.Context.DbConnLookup.ExecuteInt(string.Format("SELECT CLM_X_POL_DED_ID FROM CLAIM_X_POL_DED WHERE CLAIM_ID={0} and POLCVG_ROW_ID={1}", p_iClaimId, p_iPolCvgID));
+                int iClaimXPolDedId = objClaim.Context.DbConnLookup.ExecuteInt(string.Format("SELECT CLM_X_POL_DED_ID FROM CLAIM_X_POL_DED WHERE CLAIM_ID={0} and POLCVG_ROW_ID={1}", p_iClaimId, p_iPolCvgID));
                 iCovGroupId = objClaim.Context.DbConnLookup.ExecuteInt("SELECT PXIG.COV_GROUP_CODE FROM POLICY_X_INSLINE_GROUP PXIG INNER JOIN CLAIM_X_POL_DED CXPD ON CXPD.POLICY_X_INSLINE_GROUP_ID=PXIG.POLICY_X_INSLINE_GROUP_ID WHERE CXPD.POLCVG_ROW_ID=" + p_iPolCvgID + " AND CXPD.CLAIM_ID=" + p_iClaimId +
                     " AND CXPD.DED_TYPE_CODE <>" + objClaim.Context.LocalCache.GetCodeId("FP", "DEDUCTIBLE_TYPE"));
-                iIsParent = objClaim.Context.DbConnLookup.ExecuteInt(String.Format("SELECT CXP.IS_PARENT FROM CLAIM_X_POL_DED CXP WHERE CXP.CLAIM_ID = {0} AND CXP.POLCVG_ROW_ID={1}", p_iClaimId, p_iPolCvgID));
+                int iIsParent = objClaim.Context.DbConnLookup.ExecuteInt(String.Format("SELECT CXP.IS_PARENT FROM CLAIM_X_POL_DED CXP WHERE CXP.CLAIM_ID = {0} AND CXP.POLCVG_ROW_ID={1}", p_iClaimId, p_iPolCvgID));
 
-                sbSQL = new StringBuilder();
+                StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("SELECT RC_ROW_ID FROM RESERVE_CURRENT WHERE ");
                 sbSQL.Append(" CLAIM_ID = " + p_iClaimId);
                 sbSQL.Append(" AND CLAIMANT_EID = " + p_iClaimantEID);
@@ -8787,6 +8380,7 @@ namespace Claims.DataModel
                     sbSQL.Append(" AND CLAIMANT_EID = " + p_iClaimantEID);
                     sbSQL.Append(" AND POLCVG_LOSS_ROW_ID = " + p_iCvgLossId);
                     sbSQL.Append(" AND RESERVE_TYPE_CODE <> " + p_iFundSplitReseveTypeCode);//RMA-20609
+                    int iCountMapReserveType;
                     if (iCovGroupId > 0)
                     {
                         iCountMapReserveType = objClaim.Context.DbConnLookup.ExecuteInt("SELECT COUNT(*) FROM COV_GROUP_RESERVES WHERE COVERAGE_GROUP_ID=" + iCovGroupId);
@@ -8803,7 +8397,7 @@ namespace Claims.DataModel
                             if (string.IsNullOrEmpty(sCodeId))
                                 sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                             else
-                                sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                         }
                     }
                     if (!string.IsNullOrEmpty(sCodeId))
@@ -8819,7 +8413,7 @@ namespace Claims.DataModel
                     }
                     sCodeId = "";
                     sbSQL.Append(" AND RESERVE_TYPE_CODE IN ( SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID IN (  " + iRecoveryMaster + "))"); //RMA-20609
-                    dSumParentReserveAmount = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                    double dSumParentReserveAmount = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
                     sbSQL.Length = 0;
                     sbSQL.Append("SELECT SUM(FTS.AMOUNT) AMOUNT ");
                     sbSQL.Append(" FROM FUNDS_TRANS_SPLIT FTS ");
@@ -8830,7 +8424,7 @@ namespace Claims.DataModel
                     sbSQL.Append(" AND RC.POLCVG_LOSS_ROW_ID = " + p_iCvgLossId);
                     sbSQL.Append(" AND RC.RESERVE_TYPE_CODE <> " + p_iReserveTypeCode);  //msingh69:Why we are not considering current recovery reserve? //RMA-20609
                     sbSQL.Append(" AND FTS.OVERRIDE_DED_FLAG = 0 ");
-                    dSumAutoDed = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                    double dSumAutoDed = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
                     if (dSumParentReserveAmount - dSumAutoDed <= 0) return;
                     sbSQL.Length = 0;
                     sbSQL.Append("SELECT FTS.AMOUNT AMOUNT ");
@@ -8857,7 +8451,7 @@ namespace Claims.DataModel
                             if (string.IsNullOrEmpty(sCodeId))
                                 sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                             else
-                                sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                         }
                     }
                     if (!string.IsNullOrEmpty(sCodeId))
@@ -8868,7 +8462,8 @@ namespace Claims.DataModel
                             sbSQL.Append(" AND RC.RESERVE_TYPE_CODE NOT IN (").Append(sCodeId).Append(")");
                     }
                     sbSQL.Append(" AND RC.RESERVE_TYPE_CODE IN ( SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID IN (  " + iRecoveryMaster + "))");//RMA-20609
-                    dSumOverrideDedExcludeAmount = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                    double dSumOverrideDedExcludeAmount = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                    double dTempAmount;
                     //End
                     if (objClaimXPolDed.DedTypeCode == objClaim.Context.LocalCache.GetCodeId("None", "DEDUCTIBLE_TYPE"))
                     {
@@ -8881,9 +8476,9 @@ namespace Claims.DataModel
                     if (dTempAmount < 0) dTempAmount = 0;
                     objReserveCurrent = (ReserveCurrent)this.Context.Factory.GetDataModelObject("ReserveCurrent", false);
                     objReserveCurrent.MoveTo(iRcRowId);
-                    dSirDedAmt = objClaimXPolDed.SirDedAmt;
-                    dPercent = objClaimXPolDed.DimPercentNum;
-                    iDimTypeCode = objClaimXPolDed.DiminishingTypeCode;
+                    double dSirDedAmt = objClaimXPolDed.SirDedAmt;
+                    double dPercent = objClaimXPolDed.DimPercentNum;
+                    int iDimTypeCode = objClaimXPolDed.DiminishingTypeCode;
                     if (objClaimXPolDed.DedTypeCode == objClaim.Context.LocalCache.GetCodeId("None", "DEDUCTIBLE_TYPE"))
                     {
                         dReducedAmt = 0;
@@ -8917,7 +8512,7 @@ namespace Claims.DataModel
                         sbSQL.Append(" AND RC.RESERVE_TYPE_CODE = " + p_iReserveTypeCode);
                         //Do not include current deductible reserve.
                         sbSQL.Append(" AND RC.POLCVG_LOSS_ROW_ID <> " + p_iCvgLossId);
-                        dDedReserveOnGroup = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                        double dDedReserveOnGroup = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
 
                         dAggLimit = objClaim.Context.DbConnLookup.ExecuteDouble("SELECT AGG_LIMIT_AMT FROM CLAIM_X_POL_DED_AGG_LIMIT WHERE COV_GROUP_CODE = " + iCovGroupId);
 
@@ -8928,7 +8523,8 @@ namespace Claims.DataModel
                         }
 
                     }
-                    iDeductiblePerEventFlag = GetDeductiblePerEventFlag(iCovGroupId);
+                    int iDeductiblePerEventFlag = GetDeductiblePerEventFlag(iCovGroupId);
+                    double dParentOtherDedReserve;
                     if (iCovGroupId > 0 && iDeductiblePerEventFlag == -1) //Added Enable deductible per event flag check
                     {
                         sbSQL.Length = 0;
@@ -8956,7 +8552,7 @@ namespace Claims.DataModel
                         dParentOtherDedReserve = objClaim.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
                     }
 
-                    dReducedAmt = dReducedAmt - dParentOtherDedReserve;
+                    dReducedAmt -= dParentOtherDedReserve;
 
                     if (iCovGroupId > 0 && dAggApplicableLimit < dReducedAmt && dAggLimit > 0)
                     {
@@ -8967,7 +8563,7 @@ namespace Claims.DataModel
                         dReducedAmt = 0d;
                     }
 
-                    iPaymentReserveType = CommonFunctions.GetPaymentReserveFromDedReserve(this.Context.DbConn.ConnectionString, objReserveCurrent.ReserveTypeCode, objClaim.LineOfBusCode, this.Context.ClientId);
+                    int iPaymentReserveType = CommonFunctions.GetPaymentReserveFromDedReserve(this.Context.DbConn.ConnectionString, objReserveCurrent.ReserveTypeCode, objClaim.LineOfBusCode, this.Context.ClientId);
                     if (!((iIsParent == -1 && string.Format(",{0},", sCodeId).Contains(string.Format(",{0},", this.Context.LocalCache.GetRelatedCodeId(iPaymentReserveType)))) || (iIsParent == 0 && string.Format(",{0},", sCodeId).Contains(string.Format(",{0},", iPaymentReserveType)))))
                     {
                         if (dReducedAmt > dTempAmount && objReserveCurrent.ReserveAmount != dTempAmount) //Still need to include the case of diminshing deductible
@@ -9014,14 +8610,13 @@ namespace Claims.DataModel
                 //Redistribute deductible reserve
                 if (bRedistributePossible)
                 {
-                    RedistributeDeductibleReserve(p_iReserveTypeCode, p_iPolCvgID, p_iClaimId, p_iCvgLossId, iRcRowId, dDedReducedAmount, objClaimXPolDed.ExcludeExpenseFlag,
+                    RedistributeDeductibleReserve(p_iReserveTypeCode, p_iPolCvgID, p_iClaimId, iRcRowId, dDedReducedAmount,
                         dChangeAmount, iCovGroupId, objClaimXPolDed);
                 }
             }
-
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception ex)
             {
@@ -9029,26 +8624,15 @@ namespace Claims.DataModel
             }
             finally
             {
-                if (objReserveCurrent != null)
-                {
-                    objReserveCurrent.Dispose();
-                    objReserveCurrent = null;
-                }
-                if (objClaim != null)
-                {
-                    objClaim.Dispose();
-                    objClaim = null;
-                }
-                if (objClaimXPolDed != null)
-                {
-                    objClaimXPolDed.Dispose();
-                    objClaimXPolDed = null;
-                }
+                objReserveCurrent?.Dispose();
+                objClaim?.Dispose();
+                objClaimXPolDed?.Dispose();
             }
-
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void CalculateGSTFields(bool bUdpateGSTExchangeRate)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             bool bApplyGST = false;
 
@@ -9057,13 +8641,13 @@ namespace Claims.DataModel
                 bUdpateGSTExchangeRate = true;
             }
             int iClaimCountryCode = 0;
-            RuleEngineForGST objRuleengine = new RuleEngineForGST(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.RMUser.objRiskmasterDatabase.ConnectionString, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
+            RuleEngineForGst objRuleengine = new RuleEngineForGst(this.Context.RMUser.LoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
             if (this.GSTCategory == this.Context.LocalCache.GetCodeId("A", "GST_CATEGORY"))
             {
                 if (this.ClaimId > 0)
                 {
 
-                    if (!object.ReferenceEquals((this.Parent as Claim), null))
+                    if (this.Parent is Claim)
                     {
                         iClaimCountryCode = this.Context.LocalCache.GetCountryCodeForState((this.Parent as Claim).FilingStateId);
                     }
@@ -9106,7 +8690,7 @@ namespace Claims.DataModel
                     this.FundsGST.ITCPayee = 0;
                 }
 
-                CalculateGSTModel objCalculateGSTModel = new CalculateGSTModel()
+                CalculateGstModel objCalculateGSTModel = new CalculateGstModel()
                 {
                     FundsAmt = this.FundsAmountForGST,
                     GSTRate = this.FundsGST.GSTRate,
@@ -9159,8 +8743,12 @@ namespace Claims.DataModel
             }
 
         }
-        private void RedistributeDeductibleReserve(int p_iRecoveryReserveTypeCode, int p_iCoverageId, int p_iClaimId, int p_iPolCvgLossRowId, int p_iCurrentDedRcRowId, double p_dReducedAmount,
-           bool p_bExcludeExpense, double p_dChangedAmount, int p_iCovGroupId, ClaimXPolDed objClaimXPolDed)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        private void RedistributeDeductibleReserve(int p_iRecoveryReserveTypeCode, int p_iCoverageId, int p_iClaimId, int p_iCurrentDedRcRowId, double p_dReducedAmount,
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
+           double p_dChangedAmount, int p_iCovGroupId, ClaimXPolDed objClaimXPolDed)
+#pragma warning restore S107 // Methods should not have too many parameters
         {
             int p_iEventId = objClaimXPolDed.EventId;
             bool p_IsParent = objClaimXPolDed.IsParent;
@@ -9171,25 +8759,15 @@ namespace Claims.DataModel
             double dTotalDeductibleReserveOnEvent = 0d;
             double dAggLimitOnGroup = 0d;
             double dTotalDeductibleReserveOnGroup = 0d;
-            StringBuilder sbSQL = null;
-            ReserveCurrent oReserveCurrent = null;
-            bool bRedestributionComplete = false;
-            Dictionary<int, int> dictinRcRowClaimant = null;
-            double dSumReserveAmountOnLossId = 0d;
-            double dSumOverrideDedExcludeAmount = 0d;
             double dDedReserveOnLossId = 0d;
             double dTotalAmountToRedistribute = p_dChangedAmount;
-            int iRcRowId = 0;
-            int iClaimantEid = 0;
             int iCurrentPolCvgLossRowId = 0;
             int iDeductiblePerEventFlag = 0;
             double dDedPerEventAmt = 0d;
-            int iCountMapReserveType = 0;
-
             try
             {
 
-                sbSQL = new StringBuilder();
+                StringBuilder sbSQL = new StringBuilder();
 
                 if (p_iCovGroupId > 0)
                 {
@@ -9241,6 +8819,7 @@ namespace Claims.DataModel
          || (dTotalDeductibleReserveOnGroup < dAggLimitOnGroup && dAggLimitOnGroup > 0))
                 {
                     sbSQL.Length = 0;
+                    int iCountMapReserveType;
                     if (p_iCovGroupId > 0 && iDeductiblePerEventFlag == -1)
                     {
                         sbSQL.Append("SELECT SUM(RESERVE_AMOUNT) FROM RESERVE_CURRENT RC ");
@@ -9257,7 +8836,7 @@ namespace Claims.DataModel
                                 if (string.IsNullOrEmpty(sCodeId))
                                     sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                 else
-                                    sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                    sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                             }
                         }
                         if (!string.IsNullOrEmpty(sCodeId))
@@ -9295,7 +8874,7 @@ namespace Claims.DataModel
                                 if (string.IsNullOrEmpty(sCodeId))
                                     sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                 else
-                                    sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                    sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                             }
                         }
                         if (!string.IsNullOrEmpty(sCodeId))
@@ -9321,7 +8900,7 @@ namespace Claims.DataModel
 
                     if (dTotalReserveOnClaim > dTotalDeductibleReserveOnClaim || dTotalReserveOnEvent > dTotalDeductibleReserveOnEvent || (dTotalDeductibleReserveOnGroup < dAggLimitOnGroup && dAggLimitOnGroup > 0))
                     {
-                        dictinRcRowClaimant = new Dictionary<int, int>();
+                        Dictionary<int, int> dictinRcRowClaimant = new Dictionary<int, int>();
 
                         sbSQL.Length = 0;
                         if (p_iCovGroupId > 0)
@@ -9357,6 +8936,7 @@ namespace Claims.DataModel
                             sbSQL.Append(" AND RC_ROW_ID <> " + p_iCurrentDedRcRowId);
                         }
 
+                        int iRcRowId;
                         using (DbReader oDbReader = this.Context.DbConnLookup.ExecuteReader(sbSQL.ToString()))
                         {
                             while (oDbReader.Read())
@@ -9377,7 +8957,7 @@ namespace Claims.DataModel
                         foreach (KeyValuePair<int, int> kValue in dictinRcRowClaimant)
                         {
                             iRcRowId = kValue.Key;
-                            iClaimantEid = kValue.Value;
+                            int iClaimantEid = kValue.Value;
 
                             sbSQL.Length = 0;
                             sbSQL.Append("SELECT RESERVE_AMOUNT, POLCVG_LOSS_ROW_ID FROM RESERVE_CURRENT WHERE RC_ROW_ID= " + iRcRowId);
@@ -9406,7 +8986,7 @@ namespace Claims.DataModel
                                     if (string.IsNullOrEmpty(sCodeId))
                                         sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                     else
-                                        sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                        sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                                 }
                             }
                             if (!string.IsNullOrEmpty(sCodeId))
@@ -9431,7 +9011,7 @@ namespace Claims.DataModel
 
                             //End -  Include applicable reserve type and check for expense reserve
 
-                            dSumReserveAmountOnLossId = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                            double dSumReserveAmountOnLossId = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
 
                             //Calculate Payment on override flag check
 
@@ -9454,7 +9034,7 @@ namespace Claims.DataModel
                                     if (string.IsNullOrEmpty(sCodeId))
                                         sCodeId = Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
                                     else
-                                        sCodeId = sCodeId + "," + Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode);
+                                        sCodeId = $"{sCodeId},{Conversion.ConvertObjToStr(objClaimXPolDedExclusion.ReserveTypeCode)}";
                                 }
                             }
                             if (!string.IsNullOrEmpty(sCodeId))
@@ -9479,12 +9059,12 @@ namespace Claims.DataModel
 
                             //End - Include applicable reserve type and check for expense reserve
 
-                            dSumOverrideDedExcludeAmount = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
+                            double dSumOverrideDedExcludeAmount = this.Context.DbConnLookup.ExecuteDouble(sbSQL.ToString());
 
 
 
 
-                            dSumReserveAmountOnLossId = dSumReserveAmountOnLossId - dSumOverrideDedExcludeAmount;
+                            dSumReserveAmountOnLossId -= dSumOverrideDedExcludeAmount;
 
                             //End
                             if (dSumReserveAmountOnLossId > dDedReserveOnLossId)
@@ -9513,18 +9093,19 @@ namespace Claims.DataModel
                                         continue;
                                     }
                                 }
-                                oReserveCurrent = this.Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
+                                ReserveCurrent oReserveCurrent = this.Context.Factory.GetDataModelObject("ReserveCurrent", false) as ReserveCurrent;
                                 oReserveCurrent.MoveTo(iRcRowId);
 
                                 oReserveCurrent.UpdateType = "Reserves";
                                 oReserveCurrent.UserId = this.Context.RMUser.UserId;
                                 oReserveCurrent.GroupId = this.Context.RMUser.GroupId;
                                 oReserveCurrent.EnteredByUser = this.Context.RMUser.LoginName;
-                                oReserveCurrent.ResStatusCode = this.Context.InternalSettings.CacheFunctions.GetCodeIDWithShort("O", "RESERVE_TYPE"); ;
+                                oReserveCurrent.ResStatusCode = this.Context.InternalSettings.CacheFunctions.GetCodeIDWithShort("O", "RESERVE_TYPE");
                                 oReserveCurrent.Reason = string.Empty;
 
 
 
+                                bool bRedestributionComplete;
                                 if ((dSumReserveAmountOnLossId - dDedReserveOnLossId) >= dTotalAmountToRedistribute)
                                 {
                                     if (iDeductiblePerEventFlag == -1 && (dDedPerEventAmt < oReserveCurrent.ReserveAmount + dTotalAmountToRedistribute))
@@ -9549,7 +9130,7 @@ namespace Claims.DataModel
                                     else
                                     {
                                         oReserveCurrent.ClaimCurrReserveAmt = oReserveCurrent.ReserveAmount + ((dSumReserveAmountOnLossId - dDedReserveOnLossId) * ((1 / this.TransSplitList[0].PmtToBaseCurRate) * this.TransSplitList[0].PmtToClaimCurRate));
-                                        dTotalAmountToRedistribute = dTotalAmountToRedistribute - (dSumReserveAmountOnLossId - dDedReserveOnLossId);
+                                        dTotalAmountToRedistribute -= (dSumReserveAmountOnLossId - dDedReserveOnLossId);
                                     }
                                     bRedestributionComplete = false;
                                 }
@@ -9572,3 +9153,4 @@ namespace Claims.DataModel
         }
     }
 }
+#pragma warning restore CS0618 // Type or member is obsolete

@@ -35,8 +35,6 @@ namespace Claims.DataModel
 		public int DisbursementType{get{return GetFieldInt("DISBURSEMENT_TYPE");}set{SetField("DISBURSEMENT_TYPE",value);}}
 		public int BillingItemRowid{get{return GetFieldInt("BILLING_ITEM_ROWID");}set{SetField("BILLING_ITEM_ROWID",value);}}
 		public int FundTranId{get{return GetFieldInt("FUND_TRAN_ID");}set{SetField("FUND_TRAN_ID",value);}}
-        //pmittal5 Mits 14500 02/25/09 - Changed type of CHECK_NUMBER from int to long
-		//public int CheckNumber{get{return GetFieldInt("CHECK_NUMBER");}set{SetField("CHECK_NUMBER",value);}}
         public long CheckNumber { get { return GetFieldlong("CHECK_NUMBER"); } set { SetField("CHECK_NUMBER", value); } }
 		public string DatePrinted{get{return GetFieldString("DATE_PRINTED");}set{SetField("DATE_PRINTED",Conversion.GetDate(value));}}
 		public bool PrintedFlag{get{return GetFieldBool("PRINTED_FLAG");}set{SetField("PRINTED_FLAG",value);}}

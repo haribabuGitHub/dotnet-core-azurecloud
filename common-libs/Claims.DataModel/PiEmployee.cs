@@ -190,20 +190,15 @@ namespace Claims.DataModel
         public int NumOfViolations { get { return GetFieldInt("NUM_OF_VIOLATIONS"); } set { SetField("NUM_OF_VIOLATIONS", value); } }
         public string OshaAccDesc { get { return GetFieldString("OSHA_ACC_DESC"); } set { SetField("OSHA_ACC_DESC", value); } }
 
-        //Change int to bool - XiLong 02.14.2006
         public bool OshaRecFlag { get { return GetFieldBool("OSHA_REC_FLAG"); } set { SetField("OSHA_REC_FLAG", value); } }
-        //public int OshaRecFlag{get{return GetFieldInt("OSHA_REC_FLAG");}set{SetField("OSHA_REC_FLAG",value);}}
 
         public bool RegularJobFlag { get { return GetFieldBool("REGULAR_JOB_FLAG"); } set { SetField("REGULAR_JOB_FLAG", value); } }
         public string TermDate { get { return GetFieldString("TERM_DATE"); } set { SetField("TERM_DATE", Conversion.GetDate(value)); } }
         public string WorkPermitDate { get { return GetFieldString("WORK_PERMIT_DATE"); } set { SetField("WORK_PERMIT_DATE", Conversion.GetDate(value)); } }
         public string WorkPermitNumber { get { return GetFieldString("WORK_PERMIT_NUMBER"); } set { SetField("WORK_PERMIT_NUMBER", value); } }
         public string WorkdayStartTime { get { return GetFieldString("WORKDAY_START_TIME"); } set { SetField("WORKDAY_START_TIME", Conversion.GetTime(value)); } }
-        //		public int PiRowId{get{return GetFieldInt("PI_ROW_ID");}set{SetField("PI_ROW_ID",value);}}
-        //		public int EventId{get{return GetFieldInt("EVENT_ID");}set{SetField("EVENT_ID",value);}}
         [ExtendedTypeAttribute(RMExtType.Entity, "EMPLOYEES")]
         public override int PiEid { get { return base.PiEid; } set { base.PiEid = value; } }
-        //		public int PiTypeCode{get{return GetFieldInt("PI_TYPE_CODE");}}
         public int InjuryIllnessFlg { get { return GetFieldInt("INJURY_ILLNESS_FLG"); } set { SetField("INJURY_ILLNESS_FLG", value); } }
         public string DateOfDeath { get { return GetFieldString("DATE_OF_DEATH"); } set { SetField("DATE_OF_DEATH", Conversion.GetDate(value)); } }
         public string RehabText { get { return GetFieldString("REHAB_TEXT"); } set { SetField("REHAB_TEXT", value); } }
@@ -265,11 +260,7 @@ namespace Claims.DataModel
         public int NoOfExemptions { get { return GetFieldInt("NO_OF_EXEMPTIONS"); } set { SetField("NO_OF_EXEMPTIONS", value); } }
         public bool FullTimeFlag { get { return GetFieldBool("FULL_TIME_FLAG"); } set { SetField("FULL_TIME_FLAG", value); } }
         public double HourlyRate { get { return GetFieldDouble("HOURLY_RATE"); } set { SetField("HOURLY_RATE", value); } }
-        //ybhaskar: MITS 15352  START 17/4/2008
-        //public int WeeklyHours{get{return GetFieldInt("WEEKLY_HOURS");}set{SetField("WEEKLY_HOURS",value);}}
         public double WeeklyHours { get { return GetFieldDouble("WEEKLY_HOURS"); } set { SetField("WEEKLY_HOURS", value); } }
-        //END
-        //END
         public bool WorkSunFlag { get { return GetFieldBool("WORK_SUN_FLAG"); } set { SetField("WORK_SUN_FLAG", value); } }
         public bool WorkMonFlag { get { return GetFieldBool("WORK_MON_FLAG"); } set { SetField("WORK_MON_FLAG", value); } }
         public bool WorkTueFlag { get { return GetFieldBool("WORK_TUE_FLAG"); } set { SetField("WORK_TUE_FLAG", value); } }
@@ -299,7 +290,6 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Code, "PAY_TYPE_CODE")]
         public int PayTypeCode { get { return GetFieldInt("PAY_TYPE_CODE"); } set { SetField("PAY_TYPE_CODE", value); } }
         public bool LostConscFlag { get { return GetFieldBool("LOST_CONSC_FLAG"); } set { SetField("LOST_CONSC_FLAG", value); } }
-        //public int SecDeptEid{get{return GetFieldInt("SEC_DEPT_EID");}set{SetField("SEC_DEPT_EID",value);}}
         public int PatientId { get { return GetFieldInt("PATIENT_ID"); } set { SetField("PATIENT_ID", value); } }
         public string EstRtwDate { get { return GetFieldString("EST_RTW_DATE"); } set { SetField("EST_RTW_DATE", Conversion.GetDate(value)); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "OSHA_ESTABLISHMENT")]
@@ -560,27 +550,6 @@ namespace Claims.DataModel
             }
         }
 
-        /// <summary>
-        /// Overriding base class property - setting true if record is new for Employee Table
-        /// </summary>
-        public override bool AnyDataChanged
-        {
-            get
-            {
-                return base.AnyDataChanged;
-            }
-        }
-        /// <summary>
-        /// Overriding base class property - setting true if record is new for Employee Table
-        /// </summary>
-        public override bool IsNew
-        {
-            get
-            {
-                return base.IsNew;
-            }
-        }
-        //avipinsrivas End
         //Handle child saves.  Set the current key into the children since this could be a new record.
         override internal void OnChildPostSave(string childName, IDataModel childValue, bool isNew)
         {

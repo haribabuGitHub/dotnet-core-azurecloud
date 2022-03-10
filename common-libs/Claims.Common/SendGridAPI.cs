@@ -10,7 +10,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string email { get; set; }
+        public string Email { get; set; }
     }
     /// <summary>
     /// 
@@ -20,7 +20,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string email { get; set; }
+        public string Email { get; set; }
     }
     /// <summary>
     /// 
@@ -30,7 +30,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string email { get; set; }
+        public string Email { get; set; }
     }
 
     /// <summary>
@@ -41,19 +41,19 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public List<To> to { get; set; }
+        public List<To> To { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public List<Cc> cc { get; set; }
+        public List<Cc> Cc { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public List<Bcc> bcc { get; set; }
+        public List<Bcc> Bcc { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public string subject { get; set; }
+        public string Subject { get; set; }
     }
     /// <summary>
     /// 
@@ -63,7 +63,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string email { get; set; }
+        public string Email { get; set; }
     }
     /// <summary>
     /// 
@@ -73,11 +73,11 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string type { get; set; }
+        public string Type { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public string value { get; set; }
+        public string Value { get; set; }
     }
     /// <summary>
     /// 
@@ -87,40 +87,40 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string content { get; set; }
+        public string Content { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public string type { get; set; }
+        public string Type { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public string filename { get; set; }
+        public string Filename { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public string disposition { get; set; }
+        public string Disposition { get; set; }
     }
     /// <summary>
     /// 
     /// </summary>
-    public class SendGridAPI
+    public class SendGridApi
     {
         /// <summary>
         /// 
         /// </summary>
-        public List<Personalization> personalizations { get; set; }
+        public List<Personalization> Personalizations { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public From from { get; set; }
+        public From From { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public List<Content> content { get; set; }
+        public List<Content> Content { get; set; }
         /// <summary>
         /// 
         /// </summary>
-        public List<EmailAttachment> attachments { get; set; }
+        public List<EmailAttachment> Attachments { get; set; }
     }
 }

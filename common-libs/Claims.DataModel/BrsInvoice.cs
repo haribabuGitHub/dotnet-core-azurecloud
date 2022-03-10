@@ -75,10 +75,7 @@ namespace Claims.DataModel
 		public double TotAmtToPay{get{return GetFieldDouble("TOT_AMT_TO_PAY");}set{SetField("TOT_AMT_TO_PAY",value);}}
 		public double TotAmtSaved{get{return GetFieldDouble("TOT_AMT_SAVED");}set{SetField("TOT_AMT_SAVED",value);}}
 		public double TotAmtBilled{get{return GetFieldDouble("TOT_AMT_BILLED");}set{SetField("TOT_AMT_BILLED",value);}}
-        //Change by kuladeep for mits:25767 Start
-		//public bool NumDetailLines{get{return GetFieldBool("NUM_DETAIL_LINES");}set{SetField("NUM_DETAIL_LINES",value);}}
         public int NumDetailLines { get { return GetFieldInt("NUM_DETAIL_LINES"); } set { SetField("NUM_DETAIL_LINES", value); } }
-        //Change by kuladeep for mits:25767 End
 		public string DttmRcdAdded{get{return GetFieldString("DTTM_RCD_ADDED");}set{SetField("DTTM_RCD_ADDED",value);}}
 		public string AddedByUser{get{return GetFieldString("ADDED_BY_USER");}set{SetField("ADDED_BY_USER",value);}}
 		public string DttmRcdLastUpd{get{return GetFieldString("DTTM_RCD_LAST_UPD");}set{SetField("DTTM_RCD_LAST_UPD",value);}}

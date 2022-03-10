@@ -14,27 +14,20 @@
         /// <summary>
         /// The rule engine type identifier
         /// </summary>
-        private int iRuleEngineType = default(int);
+        private readonly int iRuleEngineType = default;
         /// <summary>
         /// The rule engine identifier
         /// </summary>
-        private int iRuleEngineId = default(int);
+        private readonly int iRuleEngineId = default;
         /// <summary>
         /// The functionality identifier
         /// </summary>
-        private int iFunctionalityId = default(int);
-        /// <summary>
-        /// The client identifier
-        /// </summary>
-        private int m_ClientId = default(int);
-        /// <summary>
-        /// The connection string
-        /// </summary>
-        private string m_sConnStr = string.Empty;
+        private readonly int iFunctionalityId = default;
+
         /// <summary>
         /// The functionality name
         /// </summary>
-        private string m_functionalityName = "AIA";
+        private readonly string m_functionalityName = "AIA";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RuleEngineForAmounttItemAccount"/> class.
@@ -43,11 +36,9 @@
         /// <param name="dsnName">Name of the DSN.</param>
         /// <param name="connStr">The connection string.</param>
         /// <param name="clientId">The client identifier.</param>
-        public RuleEngineForAmountItemAccount(string userName, string dsnName, string connStr, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings) 
+        public RuleEngineForAmountItemAccount(string userName, string dsnName, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
             : base(userName, dsnName, clientId, configuration, connectionStrings)
         {
-            m_ClientId = clientId;
-            m_sConnStr = connStr;
             LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
             this.RuleEngineforFunctionality(m_functionalityName, ref iRuleEngineType, ref iRuleEngineId, ref iFunctionalityId);
         }
@@ -61,38 +52,33 @@
         {
             string methodIdentifier = "ExecAIA";
 
-            try
+            RuleEngineObject objRuleengine = new RuleEngineObject
             {
-                RuleEngineObject objRuleengine = new RuleEngineObject();
-                objRuleengine.ParameterObject = objAccountNumber;
-                objRuleengine.RuleEngineId = iRuleEngineId;
-                objRuleengine.FunctionName = methodIdentifier;
-                objRuleengine.FunctionalityName = m_functionalityName;
+                ParameterObject = objAccountNumber,
+                RuleEngineId = iRuleEngineId,
+                FunctionName = methodIdentifier,
+                FunctionalityName = m_functionalityName,
+            };
 
-                if (LstBusinessRuleMethodModelMap == null)
-                {
-                    LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
-                }
-
-                var objBusinessRuleMethodModelMap = LstBusinessRuleMethodModelMap.FirstOrDefault(x => String.Equals(x.MethodIdentifier.ToUpper(), methodIdentifier.ToUpper(), StringComparison.InvariantCultureIgnoreCase));
-
-                if (objBusinessRuleMethodModelMap != null)
-                {
-                    objRuleengine.BusinessRuleMethodModelMapObject = new BusinessRuleMethodModelMap()
-                    {
-                        FunctionalityId = objBusinessRuleMethodModelMap.FunctionalityId,
-                        MethodClassName = objBusinessRuleMethodModelMap.MethodClassName,
-                        MethodName = objBusinessRuleMethodModelMap.MethodName,
-                        ModelClassName = objBusinessRuleMethodModelMap.ModelClassName
-                    };
-                }
-
-                return (string)(((AmountItemAccountDataModel)this.PostRequestToRuleEngine(objRuleengine)).BusinessRuleModelOut);
-            }
-            catch (Exception e)
+            if (LstBusinessRuleMethodModelMap == null)
             {
-                throw e;
+                LstBusinessRuleMethodModelMap = GetBusinessRuleMethodModelMap(m_functionalityName);
             }
-        }        
+
+            var objBusinessRuleMethodModelMap = LstBusinessRuleMethodModelMap.FirstOrDefault(x => String.Equals(x.MethodIdentifier.ToUpper(), methodIdentifier.ToUpper(), StringComparison.InvariantCultureIgnoreCase));
+
+            if (objBusinessRuleMethodModelMap != null)
+            {
+                objRuleengine.BusinessRuleMethodModelMapObject = new BusinessRuleMethodModelMap()
+                {
+                    FunctionalityId = objBusinessRuleMethodModelMap.FunctionalityId,
+                    MethodClassName = objBusinessRuleMethodModelMap.MethodClassName,
+                    MethodName = objBusinessRuleMethodModelMap.MethodName,
+                    ModelClassName = objBusinessRuleMethodModelMap.ModelClassName
+                };
+            }
+            
+            return (string)(((AmountItemAccountDataModel)this.PostRequestToRuleEngine(objRuleengine)).BusinessRuleModelOut);
+        }
     }
 }

@@ -40,12 +40,7 @@ namespace Claims.DataModel
                                                         {"BankAccId", "BANK_ACC_ID"},
                                                         {"SubAccRowId", "SUB_ACC_ROW_ID"},
                                                         {"HTMLComments","HTMLCOMMENTS"},                                                        
-                                                        //Gagan Safeway Retrofit Policy Jursidiction : START
-                                                        //{"AllJurisdictionFlg", "ALL_JURISDICTION_FLAG"}                                                        
-                                                        //Gagan Safeway Retrofit Policy Jursidiction : END
-                                                        //ABAHl3: MITS 25163- Policy Interface Implementation
                                                         {"PolicySystemId","POLICY_SYSTEM_ID"},
-                                                       // {"ExternalPolicyId","EXTERNAL_POLICY_ID"},
                                                         {"PolicySymbol","POLICY_SYMBOL"},
                                                         {"CurrencyCode","CURRENCY_CODE"},
                                                         {"PolicyLOB","POLICY_LOB_CODE"},
@@ -68,7 +63,6 @@ namespace Claims.DataModel
                                                         {"AdminPaidDate","ADMIN_PAID_DATE"},
                                                         {"PlanCode","PLAN_CODE"},
                                                         {"LegacyUniqueIdentifier","LEGACY_UNIQUE_IDENTIFIER"},
-														// psharma Jira 12759 start
                                                         {"IssueSystem","ISSUE_SYSTEM"},
                                                         {"InvalidInd","INVALID_IND"},
                                                         {"PaidToDate","PAID_TO_DATE"},
@@ -85,7 +79,7 @@ namespace Claims.DataModel
                                                         {"CancelReasonCode", "CANCEL_REASON_CODE"}//aprajita
                                                         ,{"ClientProgramID","CLIENT_PROG_ID" } //umahajan2 RMA-83207
                                                         ,{"UMRRowID","UMR_ROW_ID" } //umahajan2 RMA-86659
-		};                                               // psharma Jira 12759 end
+		};
         public double PremiumWOGST { get { return GetFieldDouble("PREMIUM_WO_GST"); } set { SetField("PREMIUM_WO_GST", value); } }
         public double GSTAmount { get { return GetFieldDouble("GST_AMOUNT"); } set { SetField("GST_AMOUNT", value); } }
         public double ITCRate { get { return GetFieldDouble("ITC_RATE"); } set { SetField("ITC_RATE", value); } }
@@ -111,8 +105,6 @@ namespace Claims.DataModel
         public string CancelDate { get { return GetFieldString("CANCEL_DATE"); } set { SetField("CANCEL_DATE", Conversion.GetDate(value)); } }
         public double Premium { get { return GetFieldDouble("PREMIUM"); } set { SetField("PREMIUM", value); } }
         public bool TriggerClaimFlag { get { return GetFieldBool("TRIGGER_CLAIM_FLAG"); } set { SetField("TRIGGER_CLAIM_FLAG", value); } }
-        // public string ClaimBasedFlag { get { return GetFieldString("CLAIM_BASED_FLAG"); } set { SetField("CLAIM_BASED_FLAG", value); } }//Ashish Ahuja: Claims Made Jira 1342 rma-19205
-        //added by rkaur7 on 05/14/2009 -MITS 16668
         public bool AllStatesFlag { get { return GetFieldBool("ALL_STATES_FLAG"); } set { SetField("ALL_STATES_FLAG", value); } }
         //end rkaur7
         public bool PrimaryPolicyFlg { get { return GetFieldBool("PRIMARY_POLICY_FLG"); } set { SetField("PRIMARY_POLICY_FLG", value); } }
@@ -122,14 +114,8 @@ namespace Claims.DataModel
         public int BrokerEid { get { return GetFieldInt("BROKER_EID"); } set { SetFieldAndNavTo("BROKER_EID", value, "BrokerEntity"); } }
         public int BankAccId { get { return GetFieldInt("BANK_ACC_ID"); } set { SetField("BANK_ACC_ID", value); } }
         public int SubAccRowId { get { return GetFieldInt("SUB_ACC_ROW_ID"); } set { SetField("SUB_ACC_ROW_ID", value); } }
-        //public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
         public string HTMLComments { get { return GetFieldStringFallback("HTMLCOMMENTS", "COMMENTS"); } set { SetField("HTMLCOMMENTS", value); } }
-        //Gagan Safeway Retrofit Policy Jursidiction : START
-        //public bool AllJurisdictionFlg { get { return GetFieldBool("ALL_JURISDICTION_FLAG"); } set { SetField("ALL_JURISDICTION_FLAG", value); } }
-        //Gagan Safeway Retrofit Policy Jursidiction : END
-        //Added by Amitosh for mits 25163
         public int PolicySystemId { get { return GetFieldInt("POLICY_SYSTEM_ID"); } set { SetField("POLICY_SYSTEM_ID", value); } }
-        //   public string ExternalPolicyId { get { return GetFieldString("EXTERNAL_POLICY_ID"); } set { SetField("EXTERNAL_POLICY_ID", value); } } 
         public string PolicySymbol { get { return GetFieldString("POLICY_SYMBOL"); } set { SetField("POLICY_SYMBOL", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "CURRENCY_TYPE")]
         public int CurrencyCode { get { return GetFieldInt("CURRENCY_CODE"); } set { SetField("CURRENCY_CODE", value); } }

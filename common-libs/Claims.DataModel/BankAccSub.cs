@@ -21,23 +21,16 @@ namespace Claims.DataModel
 														{"UseMmFlag", "USE_MM_FLAG"},
 														{"TargetBalance", "TARGET_BALANCE"},
 														{"OwnerLob", "OWNER_LOB"},
-//														{"OwnerType", "OWNER_TYPE"},
 														{"EffTrigger", "EFF_TRIGGER"},
 														{"TriggerFromDate", "TRIGGER_FROM_DATE"},
 														{"TriggerToDate", "TRIGGER_TO_DATE"},
-//														{"ServiceCode", "SERVICE_CODE"},
 														{"Priority", "PRIORITY"},
 														{"StockId", "STOCK_ID"},
-                                                        // {"PolicyLOBCode","POLICY_LOB_CODE"}
-														//nkalra5 RMA-55065 starts
                                                         {"DttmRcdAdded", "DTTM_RCD_ADDED"},
 														{"DttmRcdLastUpd", "DTTM_RCD_LAST_UPD"},
 														{"AddedByUser", "ADDED_BY_USER"},
                                                         {"UpdatedByUser", "UPDATED_BY_USER"}
-                                                        //nkalra5 RMA-55065 ends
 		};
-        //[ExtendedTypeAttribute(RMExtType.Code, "POLICY_CLAIM_LOB")]
-        //public int PolicyLOBCode { get { return GetFieldInt("POLICY_LOB_CODE"); } set { SetField("POLICY_LOB_CODE", value); } }
 		public int SubRowId{get{return GetFieldInt("SUB_ROW_ID");}set{SetField("SUB_ROW_ID",value);}}
 		public int AccountId{get{return GetFieldInt("ACCOUNT_ID");}set{SetField("ACCOUNT_ID",value);}}
 		[ExtendedTypeAttribute(RMExtType.OrgH,"ANY")]
@@ -48,11 +41,9 @@ namespace Claims.DataModel
 		public bool UseMmFlag{get{return GetFieldBool("USE_MM_FLAG");}set{SetField("USE_MM_FLAG",value);}}
 		public double TargetBalance{get{return GetFieldDouble("TARGET_BALANCE");}set{SetField("TARGET_BALANCE",value);}}
 		public int OwnerLob{get{return GetFieldInt("OWNER_LOB");}set{SetField("OWNER_LOB",value);}}
-//		public int OwnerType{get{return GetFieldInt("OWNER_TYPE");}set{SetField("OWNER_TYPE",value);}}
 		public string EffTrigger{get{return GetFieldString("EFF_TRIGGER");}set{SetField("EFF_TRIGGER",value);}}
 		public string TriggerFromDate{get{return GetFieldString("TRIGGER_FROM_DATE");}set{SetField("TRIGGER_FROM_DATE",Conversion.GetDate(value));}}
 		public string TriggerToDate{get{return GetFieldString("TRIGGER_TO_DATE");}set{SetField("TRIGGER_TO_DATE",Conversion.GetDate(value));}}
-		//public int ServiceCode{get{return GetFieldInt("SERVICE_CODE");}set{SetField("SERVICE_CODE",value);}}
 		public int Priority{get{return GetFieldInt("PRIORITY");}set{SetField("PRIORITY",value);}}
 		public int StockId{get{return GetFieldInt("STOCK_ID");}set{SetField("STOCK_ID",value);}}
 		//nkalra5 RMA-55065 starts

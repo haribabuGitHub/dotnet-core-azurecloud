@@ -1,22 +1,14 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Claims.Common;
-using Claims.Scripting;
-using Claims.Security;
-using Claims.Settings;
-
-namespace Claims.Common.RuleEngineHelper
+﻿namespace Claims.Common.RuleEngineHelper
 {
+    using Claims.Scripting;
+    using Claims.Security;
+    using System.Collections;
+
     public class BusinessRuleScriptEngine
     {
-        private ScriptEngine m_objScriptEngine = null;
-        readonly string strConnectionString = string.Empty;
+        readonly string strConnectionString;
         readonly int iClientid = 0;
-        
+
         private Hashtable m_objScriptValidationErrors = null;
         public Hashtable ScriptValidationErrors
         {
@@ -31,7 +23,7 @@ namespace Claims.Common.RuleEngineHelper
                 }
             }
         }
-        
+
         private Hashtable m_objScriptWarningErrors = null;
         public Hashtable ScriptWarningErrors
         {
@@ -60,7 +52,7 @@ namespace Claims.Common.RuleEngineHelper
         {
             m_objScriptValidationErrors = new Hashtable();
             m_objScriptWarningErrors = new Hashtable();
-            m_objScriptEngine = this.GetScriptEngine(ruleEngineTableName, dllName);
+            ScriptEngine m_objScriptEngine = this.GetScriptEngine(ruleEngineTableName, dllName);
             return m_objScriptEngine;
         }
 

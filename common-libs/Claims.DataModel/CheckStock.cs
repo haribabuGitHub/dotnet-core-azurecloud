@@ -14,12 +14,10 @@ namespace Claims.DataModel
                                                         {"MemoFontSize", "MEMO_FONT_SIZE"},
                                                         {"MemoRowLength", "MEMO_ROW_LENGTH"},
                                                         {"MemoRows", "MEMO_ROWS"},
-                                                        //Ashish Ahuja - Pay To The Order Config starts
                                                         {"PayToOrderFontName", "Pay_To_Order_FONT_NAME"},
                                                         {"PayToOrderFontSize", "Pay_To_Order_FONT_SIZE"},
                                                         {"PayToOrderRowLength", "Pay_To_Order_ROW_LENGTH"},
                                                         {"PayToOrderRows", "Pay_To_Order_ROWS"},
-                                                        //Ashish Ahuja - Pay To The Order Config ends
 														{"PrintAddrFlag", "PRINT_ADDR_FLAG"},
                                                         {"PrintMemoFlag", "PRINT_MEMO_FLAG"},
                                                         {"StockId", "STOCK_ID"},
@@ -48,10 +46,8 @@ namespace Claims.DataModel
                                                         {"ChkMicrX", "CHK_MICR_X"},
                                                         {"ChkOffsetY", "CHK_OFFSET_Y"},
                                                         {"ChkMicrY", "CHK_MICR_Y"},
-                                                        //mvinodkumars: RMA-68784 Start 
                                                         {"PreciseMicrFlag", "PREC_MICR_FLAG"},
                                                         {"MicrPosition", "MICR_POSITION"},
-                                                        //mvinodkumars: RMA-68784 End 
                                                         {"ChkRxlaserFlag", "CHK_RXLASER_FLAG"},
                                                         {"ChkMicrFlag", "CHK_MICR_FLAG"},
                                                         {"ChkMicrSequence", "CHK_MICR_SEQUENCE"},
@@ -81,8 +77,6 @@ namespace Claims.DataModel
                                                         {"PrntChkDtOnStub", "PRNT_CHKDT_ON_STUB"},
                                                         {"NewVisioVersion", "NEW_VISIO_VER"},
                                                         {"CheckDateFormat", "CHECK_DATE_FORMAT"},
-                                                        //asingh263 MITS 32712 starts
-                                                        
                                                         {"PrntAgentOnStub","PRNT_AGENT_ON_STUB"},
                                                         {"PrntPolicyOnStub","PRNT_POLICY_ON_STUB"},
                                                         {"PrntClaimDateOnStub","PRNT_CLAIM_DATE_ON_STUB"},
@@ -91,7 +85,6 @@ namespace Claims.DataModel
                                                         {"PrntEventDateOnCheck","PRNT_EVENT_DATE_ON_CHECK"},
                                                         {"PrntInsurerOnCheck","PRNT_INSURER_ON_CHECK"},
                                                         {"PrintAddrOnStubFlag", "PRINT_ADDR_STUB_FLAG"},
-
                                                         {"ChkEventDateX","CHK_EVENT_DATE_X"},
                                                         {"ChkEventDateY","CHK_EVENT_DATE_Y"},
                                                         {"ChkClaimDateX","CHK_CLAIM_DATE_X"},
@@ -106,24 +99,16 @@ namespace Claims.DataModel
                                                         {"AgentAddrY","AGENT_ADDR_Y"},
                                                         {"PayeeAddrOnCheckX","PAYEE_ADDR_CHECK_X"},
                                                         {"PayeeAddrOnCheckY","PAYEE_ADDR_CHECK_Y"},
-
-                                                        //START - Added by Nikhil.JIRA 23126,23127,23128
                                                         {"DoNotPrintClmNmbrCombPay","DONOT_PRINT_CLM_NMBR_COMBPAY"},
                                                         {"DoNotPrintPolNmbrCombPay","DONOT_PRINT_POL_NMBR_COMBPAY"},
                                                         {"DoNotPrintClmDateCombPay","DONOT_PRINT_CLM_DATE_COMBPAY"},
                                                         {"DoNotPrintInsuredCombPay","DONOT_PRINT_INSURED_COMBPAY"},
-                                                         //END - Added by Nikhil.JIRA 23126,23127,23128
-
-                                                          //START - Added by nkatiyar, RMA-60072
                                                         {"DoNotPrintEvtDateCombPay","DONOT_PRT_EVT_DAT_CPAY"},
                                                         {"DoNotPrintClmNmbrCombPayOnStub","DONOT_PRT_CLM_NBR_CPAY_ON_STB"},
                                                         {"DoNotPrintPolNmbrCombPayOnStub","DONOT_PRT_POL_NBR_CPAY_ON_STB"},
                                                         {"DoNotPrintClmDateCombPayOnStub","DONOT_PRT_CLM_DAT_CPAY_ON_STB"},
                                                         {"DoNotPrintEvtDateCombPayOnStub","DONOT_PRT_EVT_DAT_CPAY_ON_STB"},
                                                         {"DoNotPrintDepartmentCombPayOnStub","DONOT_PRT_DEPT_CPAY_ON_STB"},
-                                                          //END - Added by nkatiyar, RMA-60072
-
-                                                        // asingh263 MITS 32712 ends
                                                         {"PayeeAddressFont","PAYEE_ADDRESS_FONT"},//asharma326 jira 9288
                                                         {"PayeeAddrSample","PAYEE_ADDR_SAMPLE"}//asharma329 RMA-27204
 
@@ -166,10 +151,8 @@ namespace Claims.DataModel
         public bool ChkLayout { get { return GetFieldBool("CHK_LAYOUT"); } set { SetField("CHK_LAYOUT", value); } }
         public int ChkOffsetX { get { return GetFieldInt("CHK_OFFSET_X"); } set { SetField("CHK_OFFSET_X", value); } }
         public int ChkMicrX { get { return GetFieldInt("CHK_MICR_X"); } set { SetField("CHK_MICR_X", value); } }
-        //mvinodkumars: RMA-68784 Start 
         public bool PreciseMicrFlag { get { return GetFieldBool("PREC_MICR_FLAG"); } set { SetField("PREC_MICR_FLAG", value); } }
         public int MicrPosition { get { return GetFieldInt("MICR_POSITION"); } set { SetField("MICR_POSITION", value); } }
-        //mvinodkumars: RMA-68784 End 
         public int ChkOffsetY { get { return GetFieldInt("CHK_OFFSET_Y"); } set { SetField("CHK_OFFSET_Y", value); } }
         public int ChkMicrY { get { return GetFieldInt("CHK_MICR_Y"); } set { SetField("CHK_MICR_Y", value); } }
         public bool ChkRxlaserFlag { get { return GetFieldBool("CHK_RXLASER_FLAG"); } set { SetField("CHK_RXLASER_FLAG", value); } }
@@ -242,11 +225,9 @@ namespace Claims.DataModel
         public bool DoNotPrintClmDateCombPayOnStub { get { return GetFieldBool("DONOT_PRT_CLM_DAT_CPAY_ON_STB"); } set { SetField("DONOT_PRT_CLM_DAT_CPAY_ON_STB", value); } }
         public bool DoNotPrintEvtDateCombPayOnStub { get { return GetFieldBool("DONOT_PRT_EVT_DAT_CPAY_ON_STB"); } set { SetField("DONOT_PRT_EVT_DAT_CPAY_ON_STB", value); } }
         public bool DoNotPrintDepartmentCombPayOnStub { get { return GetFieldBool("DONOT_PRT_DEPT_CPAY_ON_STB"); } set { SetField("DONOT_PRT_DEPT_CPAY_ON_STB", value); } }
-		//nkatiyar, RMA-60072 ends
 		
         #endregion
 		
-		//String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
 		private readonly string[,] sChildren = {{"CheckStockFormsList","CheckStockFormsList"}};
 
         internal CheckStock(bool isLocked, Context context) : base(isLocked, context)

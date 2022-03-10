@@ -992,7 +992,7 @@ namespace Claims.Scheduler
             {
                 if (objReader.Read())
                 {
-                    sEmailIDFrom = Convert.ToString(objReader.GetValue("EMAIL_PROVIDER_PROTOCOL")).Equals((Mailer.eEmailProviderProtocol.API).ToString().ToLower()) ? Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDRESS")) : Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDR"));
+                    sEmailIDFrom = Convert.ToString(objReader.GetValue("EMAIL_PROVIDER_PROTOCOL")).Equals((Mailer.EmailProviderProtocolTypes.API).ToString().ToLower()) ? Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDRESS")) : Convert.ToString(objReader.GetValue("ADMIN_EMAIL_ADDR"));
                 }
             }
 

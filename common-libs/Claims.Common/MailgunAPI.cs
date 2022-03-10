@@ -1,21 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Claims.Common
+﻿namespace Claims.Common
 {
 
     /// <summary>
     /// 
     /// </summary>
-    public class MailgunAPI
+    public class MailGunApi
     {
         /// <summary>
         /// 
         /// </summary>
-        public string api
+        public string Api
         {
             get;
             set;
@@ -23,7 +17,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string domain
+        public string Domain
         {
             get;
             set;
@@ -31,7 +25,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string from
+        public string From
         {
             get;
             set;
@@ -39,7 +33,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string to
+        public string To
         {
             get;
             set;
@@ -47,7 +41,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string cc
+        public string Cc
         {
             get;
             set;
@@ -55,7 +49,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string bcc
+        public string Bcc
         {
             get;
             set;
@@ -63,7 +57,7 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string subject
+        public string Subject
         {
             get;
             set;
@@ -71,11 +65,10 @@ namespace Claims.Common
         /// <summary>
         /// 
         /// </summary>
-        public string html
+        public string Html
         {
             get;
             set;
         }
-
     }
 }

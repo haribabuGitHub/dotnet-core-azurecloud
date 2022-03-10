@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Claims.BusinessRule.DataModel
+﻿namespace Claims.BusinessRule.DataModel
 {
     public class PaygDataModel : RuleEngineBaseModel
     {
-        public enum PaymentScheduleType : int
+        public enum PaymentScheduleType
         {
             Daily = 0,
             Weekly = 1,

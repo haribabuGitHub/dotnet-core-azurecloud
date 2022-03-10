@@ -71,8 +71,7 @@ namespace Claims.DataModel
         public bool EmailAck { get { return GetFieldBool("EMAIL_ACK"); } set { SetField("EMAIL_ACK", value); } }
         public bool EmailFroi { get { return GetFieldBool("EMAIL_FROI"); } set { SetField("EMAIL_FROI", value); } }
         public bool EmailAcord { get { return GetFieldBool("EMAIL_ACORD"); } set { SetField("EMAIL_ACORD", value); } }
-        //[ExtendedTypeAttribute(RMExtType.Code, "LINE_OF_BUSINESS")]
-        //public string LineofBusCode { get { return GetFieldString("LINE_OF_BUS_CODE"); } set { SetField("LINE_OF_BUS_CODE", value); } }
+
         [ExtendedTypeAttribute(RMExtType.Code, "ENT_CONTACT_TYPE")]
         public int ContactType { get { return GetFieldInt("CONTACT_TYPE_CODE"); } set { SetField("CONTACT_TYPE_CODE", value); } }//MITS:34276 Contact Type
         public int Primary { get { return GetFieldInt("PRIMARY_FLAG"); } set { SetField("PRIMARY_FLAG", value); } }   //rsaini31-RMA-54887

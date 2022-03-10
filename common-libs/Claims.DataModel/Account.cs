@@ -34,19 +34,13 @@ namespace Claims.DataModel
                                                            {"BankCode","BANK_CODE"},
                                                            {"EscrowAccount","ESCROW_ACCOUNT"},
 														   {"ViewpostAccount","VIEWPOST_ACCOUNT"},
-                                                        //{"PolicyLOBCode","POLICY_LOB_CODE"}
-														//nkalra5 RMA-55065 starts
                                                         {"DttmRcdAdded", "DTTM_RCD_ADDED"},
 														{"DttmRcdLastUpd", "DTTM_RCD_LAST_UPD"},
 														{"AddedByUser", "ADDED_BY_USER"},
                                                         {"UpdatedByUser", "UPDATED_BY_USER"}
-                                                        //nkalra5 RMA-55065 ends
 
 		};
         public bool EscrowAccount { get { return GetFieldBool("ESCROW_ACCOUNT"); } set { SetField("ESCROW_ACCOUNT", value); } }
-        //mona: Making Policy Lob on Bank Account as multicode and non mandatory
-        //[ExtendedTypeAttribute(RMExtType.Code, "POLICY_CLAIM_LOB")]
-        //public string PolicyLOBCode { get { return GetFieldString("POLICY_LOB_CODE"); } set { SetField("POLICY_LOB_CODE", value); } }
         public string BankCode { get { return GetFieldString("BANK_CODE"); } set { SetField("BANK_CODE", value); } }
 		public string AccountNumber{get{return GetFieldString("ACCOUNT_NUMBER");}set{SetField("ACCOUNT_NUMBER",value);}}
 		[ExtendedTypeAttribute(RMExtType.OrgH,"ANY")]
@@ -57,32 +51,24 @@ namespace Claims.DataModel
         public int AcctTypeCode{get{return GetFieldInt("ACCT_TYPE_CODE");}set{SetField("ACCT_TYPE_CODE",value);}}
 		[ExtendedTypeAttribute(RMExtType.Entity,"BANKS")]
         public int BankEid{get{return GetFieldInt("BANK_EID");}set{SetFieldAndNavTo("BANK_EID",value,"BankEntity");}}
-        //pmittal5 Mits 14500 02/25/09 - Changed type of NEXT_CHECK_NUMBER from int to long
-		//public int NextCheckNumber{get{return GetFieldInt("NEXT_CHECK_NUMBER");}set{SetField("NEXT_CHECK_NUMBER",value);}}
         public long NextCheckNumber { get { return GetFieldlong("NEXT_CHECK_NUMBER"); } set { SetField("NEXT_CHECK_NUMBER", value); } }
 		public int NextBatchNumber{get{return GetFieldInt("NEXT_BATCH_NUMBER");}set{SetField("NEXT_BATCH_NUMBER",value);}}
 		public int OwnerLob{get{return GetFieldInt("OWNER_LOB");}set{SetField("OWNER_LOB",value);}}
-//		public int OwnerType{get{return GetFieldInt("OWNER_TYPE");}set{SetField("OWNER_TYPE",value);}}
 		public string EffTrigger{get{return GetFieldString("EFF_TRIGGER");}set{SetField("EFF_TRIGGER",value);}}
 		public string TriggerFromDate{get{return GetFieldString("TRIGGER_FROM_DATE");}set{SetField("TRIGGER_FROM_DATE",Conversion.GetDate(value));}}
 		public string TriggerToDate{get{return GetFieldString("TRIGGER_TO_DATE");}set{SetField("TRIGGER_TO_DATE",Conversion.GetDate(value));}}
 		public int DefaultAccount{get{return GetFieldInt("DEFAULT_ACCOUNT");}set{SetField("DEFAULT_ACCOUNT",value);}}
 		public int MastBankAcctId{get{return GetFieldInt("MAST_BANK_ACCT_ID");}set{SetField("MAST_BANK_ACCT_ID",value);}}
-        //[ExtendedTypeAttribute(RMExtType.Code,"SERVICE_CODE")]
-        //public int ServiceCode{get{return GetFieldInt("SERVICE_CODE");}set{SetField("SERVICE_CODE",value);}}
 		public int Priority{get{return GetFieldInt("PRIORITY");}set{SetField("PRIORITY",value);}}
         public string RoutingNumber { get { return GetFieldString("ROUTING_NUMBER"); } set { SetField("ROUTING_NUMBER", value); } }
         public bool EFTAccount { get { return GetFieldBool("IS_EFT_ACCOUNT"); } set { SetField("IS_EFT_ACCOUNT", value); } }
-		//nkalra5 RMA-55065 starts
 		public bool ViewpostAccount { get { return GetFieldBool("VIEWPOST_ACCOUNT"); } set { SetField("VIEWPOST_ACCOUNT", value); } }
         public string DttmRcdAdded { get { return GetFieldString("DTTM_RCD_ADDED"); } set { SetField("DTTM_RCD_ADDED", value); } }
         public string DttmRcdLastUpd { get { return GetFieldString("DTTM_RCD_LAST_UPD"); } set { SetField("DTTM_RCD_LAST_UPD", value); } }
         public string AddedByUser { get { return GetFieldString("ADDED_BY_USER"); } set { SetField("ADDED_BY_USER", value); } }
         public string UpdatedByUser { get { return GetFieldString("UPDATED_BY_USER"); } set { SetField("UPDATED_BY_USER", value); } }
-        //nkalra5 RMA-55065 ends
 		#endregion
 		#region Child Implementation
-        //mona: Making Policy Lob on Bank Account as multicode and non mandatory
 		private readonly string[,] sChildren = { {"ServiceCodes","DataSimpleList"},
                                           {"PolicyLOBCodes","DataSimpleList"},
 																{"BankEntity","Entity"},
@@ -90,14 +76,10 @@ namespace Claims.DataModel
 																{"BankAccSubList","BankAccSubList"},
 																{"FundsDepositList","FundsDepositList"}	};
 
-		// Lock Entity Tables
-		// Also Initialize SimpleList with desired table, field details.
 		override internal  void OnChildInit(string childName, string childType)
 		{
-            //Do default per-child processing.
             base.OnChildInit(childName, childType);
 			
-			//Do any custom per-child processing.
 			object obj = base.m_Children[childName];
 			switch(childType)
 			{
@@ -109,7 +91,6 @@ namespace Claims.DataModel
                             objEnt.EntityTableId= Context.LocalCache.GetTableId(Globalization.BusinessGlossaryTableNames.BANKS.ToString());
 						objEnt.SetLockEntityTableChange(true);
 						objEnt.DataChanged=false;
-						//no real way to lock entity class navigation from internal access.
 						break;
 				}
 					break;

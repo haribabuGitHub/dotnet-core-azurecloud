@@ -22,7 +22,7 @@ namespace Claims.Common.RuleEngineHelper
             double retVal = 0.0;
             base.CheckPackageImport = false;
             this.InitializeParameters(model, iRuleEngineId, methodIdentifier, m_functionalityName);
-            this.PostRequestToRuleEngine(this.objRuleEngine);
+            this.PostRequestToRuleEngine(this.ObjRuleEngine);
             return retVal;
         }
     }

@@ -440,17 +440,15 @@ namespace Claims.DataModel
                     m_committedCount++;
                 }
             }
-            catch (RecordNotFoundException ex){
+            catch (RecordNotFoundException ex)
+            {
                 throw new RecordNotFoundException(String.Format(Globalization.GetString(ex.Message, this.Context.ClientId), this.GetType().Name), ex);
             }
             catch (Exception e) { throw new DataModelException(Globalization.GetString("DataCollection.LoadKeySet.Exception", this.Context.ClientId), e); }
             finally
             {
-                if (objReader != null)
-                    objReader.Close();
-                objReader = null;
-                if (objTempConn != null)
-                    objTempConn.Close();
+                objReader?.Close();
+                objTempConn?.Close();
             }
         }
         private int DeletedCount
@@ -562,15 +560,15 @@ namespace Claims.DataModel
 
         #region IPersistence Members
 
-        public event Claims.DataModel.InitObjEventHandler InitObj;
+        public event InitObjEventHandler InitObj;
 
-        public event Claims.DataModel.CalculateDataEventHandler CalculateData;
+        public event CalculateDataEventHandler CalculateData;
 
-        public event Claims.DataModel.ValidateEventHandler ValidateData;
+        public event ValidateEventHandler ValidateData;
 
-        public event Claims.DataModel.BeforeSaveEventHandler BeforeSave;
+        public event BeforeSaveEventHandler BeforeSave;
 
-        public event Claims.DataModel.AfterSaveEventHandler AfterSave;
+        public event AfterSaveEventHandler AfterSave;
 
         public bool IsNew
         {

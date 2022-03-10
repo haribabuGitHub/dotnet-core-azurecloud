@@ -2569,14 +2569,6 @@ namespace Claims.DataModel
                     sTable = this.Table;
                     if (oClaim == null) oClaim = this as Claim;
 
-                    if (oClaim != null && !oClaim.FinancialData.FinancialKey.PolicyCvgRowId)
-                    {
-                        iPrimaryPolicyId = this.Context.InternalSettings.ColLobSettings[oClaim.LineOfBusCode].UseEnhPolFlag != 0
-                            ? oClaim.PrimaryPolicyIdEnh
-                            : oClaim.PrimaryPolicyId;
-                    }
-
-
                     bAllowLog = sOptType == "New"
                         ? m_isNew && this.Context.InternalSettings.SysSettings.ClaimActivityLog
                         : this.Context.InternalSettings.SysSettings.ClaimActivityLog;
@@ -2585,7 +2577,7 @@ namespace Claims.DataModel
                     {
                         iTableId = this.Context.LocalCache.GetTableId(sTable);
                         iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
-                        bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+                        bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
                         if (bAllowLog)
                         {
                             sbText = new StringBuilder();
@@ -2777,7 +2769,6 @@ namespace Claims.DataModel
                                         AppendPolicyName(sbText);
                                         break;
                                 }
-                                oClaim = null;
                             }
                             else
                             {
@@ -3095,14 +3086,10 @@ namespace Claims.DataModel
                             objPlaceHolder.Add("<CLAIMNUMBER>", sRecordNumber);
                             sLogText = FillLogText(sLogText, objPlaceHolder);
 
-                            oEntity = null;
-                            objPlaceHolder = null;
-                            sbClaimIds = null;
                             if (sbText.Length > 0)
                                 sLogText = sbText.ToString();
                             if (bAllowLog)
                                 CommonFunctions.CreateClaimActivityLog(Context.DbConn.ConnectionString, Context.RMUser.LoginName, recordId, iActType, sLogText, this.Context.ClientId);
-                            bAllowLog = false;
                         }
                     }
                 }
@@ -3113,12 +3100,7 @@ namespace Claims.DataModel
             }
             finally
             {
-                oEntity = null;
-                oClaim = null;
-                sbText = null;
-                objPlaceHolder = null;
-                if (oReader != null)
-                    oReader.Dispose();
+                oReader?.Dispose();
             }
         }
 
@@ -3893,11 +3875,6 @@ namespace Claims.DataModel
             {
                 throw new RMAppException("LogActivityForPolicyInterface.Save.Exception", e);
             }
-            finally
-            {
-                dictParams = null;
-                strSQL = null;
-            }
         }
 
         private void LogClaimActivityForPolicy(string sOptType, int irecordId, int iPolicy)
@@ -3909,7 +3886,7 @@ namespace Claims.DataModel
             {
                 int iTableId = this.Context.LocalCache.GetTableId("CLAIM_X_POLICY");
                 int iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
-                bool bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+                bool bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
                 string sTable = "POLICY_X_CVG_TYPE";
                 DbReader oReader;
                 if (bAllowLog)
@@ -3979,8 +3956,8 @@ namespace Claims.DataModel
             int iActType = 0;
             int iTempActType = 0;
             bool bAllowLog;
-            bool bAllowUnit = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId("POLICY_X_UNIT"), iOptType, ref sTempLog, ref iTempActType, this.Context.ClientId);
-            bAllowLog = CommonFunctions.bClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId(sTable), iOptType, ref sLogText, ref iActType, this.Context.ClientId);
+            bool bAllowUnit = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId("POLICY_X_UNIT"), iOptType, ref sTempLog, ref iTempActType, this.Context.ClientId);
+            bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, Context.LocalCache.GetTableId(sTable), iOptType, ref sLogText, ref iActType, this.Context.ClientId);
             int iLastUnit = 0;
             if (bAllowLog || bAllowUnit)
             {
@@ -4078,6 +4055,7 @@ namespace Claims.DataModel
             { this.m_DataChanged |= bPrevDataChanged; }
 
             if (keyValue != 0 && (bFieldDataChanged || bForceLoad))
+            {
                 try { (this.m_Children[navChildName] as DataObject).MoveTo(keyValue); }
                 catch (RecordNotFoundException ex)
                 {
@@ -4088,13 +4066,15 @@ namespace Claims.DataModel
                     (this.m_Children[navChildName] as DataObject).Clear();
                     throw new DataModelException(String.Format(Globalization.GetString("DataModel.SetFieldAndNavTo.Exception", this.Context.ClientId), this.Table, navChildName, keyValue) + e.Message, e);
                 }
-            else if (bFieldDataChanged && (!(this.m_Children[navChildName] as DataObject).AnyDataChanged) && !bFieldDataChanged)
+            }
+            else if (!(this.m_Children[navChildName] as DataObject).AnyDataChanged && !bFieldDataChanged)
+            {
                 (this.m_Children[navChildName] as DataObject).Clear();
+            }
         }
         protected void SetField(string fieldName, object targetValue)
         {
             bool bChangedValue = false;
-            //Do the Trim Silently for now, could throw an error message...
             if (targetValue is string)
             {
                 int MaxLength;
@@ -4109,8 +4089,6 @@ namespace Claims.DataModel
                 bChangedValue = (targetValue.ToString() != this.m_Fields[fieldName].ToString());
 
             }
-            //For Numerics, allow 0 to test equivalent to ""...
-            //Abhishek MITS 11072, added (targetValue is long)
             else if (targetValue is int || targetValue is double || targetValue is float || targetValue is Int16 || targetValue is long)
             {
                 if (this.m_Fields.ContainsField(fieldName))

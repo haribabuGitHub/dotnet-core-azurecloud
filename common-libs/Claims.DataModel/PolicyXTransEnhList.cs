@@ -16,7 +16,6 @@ namespace Claims.DataModel
 
             this.TypeName = "PolicyXTransEnh";
         }
-        //public new PolicyXTransEnh this[int keyValue]{get{return base[keyValue] as PolicyXTransEnh;}}
 
         public override DataObject this[int keyValue]
         {

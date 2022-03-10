@@ -69,7 +69,6 @@ namespace Claims.DataModel
 		public string StartPayPeriod{get{return GetFieldString("START_PAY_PERIOD");}set{SetField("START_PAY_PERIOD",Conversion.GetDate(value));}}
 		public bool PrintBeforeEnd{get{return GetFieldBool("PRINT_BEFORE_END");}set{SetField("PRINT_BEFORE_END",value);}}
 		public int SubAccRowId{get{return GetFieldInt("SUB_ACC_ROW_ID");}set{SetField("SUB_ACC_ROW_ID",value);}}
-		//public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
 		public string HTMLComments{get{return GetFieldStringFallback("HTMLCOMMENTS","COMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
 		[ExtendedTypeAttribute(RMExtType.Code,"DAY_OF_MONTH")]
 		public int PrefDayOfMCode{get{return GetFieldInt("PREF_DAY_OF_M_CODE");}set{SetField("PREF_DAY_OF_M_CODE",value);}}

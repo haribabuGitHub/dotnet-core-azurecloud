@@ -360,7 +360,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public void Load()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string sSelect = "";
             string sWhere = "";
@@ -377,18 +379,18 @@ namespace Claims.DataModel
                 {
                     if (objSupp.IsKeyValue)
                     {
-                        if (sWhere != "")
-                            sWhere += " AND ";
+                        if (!string.IsNullOrEmpty(sWhere))
+                            sWhere = $"{sWhere} AND ";
                         if (string.Compare(objSupp.FieldName, "DELETED_FLAG", false) != 0) //added by Nitin goel, RMA-36966
-                            sWhere = String.Format("{0} {1} = {2}", sWhere, objSupp.FieldName, objSupp.Value);
+                            sWhere = $"{sWhere} {objSupp.FieldName} = {objSupp.Value}";
                         else//added by Nitin goel, RMA-36966
-                            sWhere += " (DELETED_FLAG =0 OR DELETED_FLAG IS NULL)";//added by Nitin goel, RMA-36966
+                            sWhere = $"{sWhere} (DELETED_FLAG =0 OR DELETED_FLAG IS NULL)";//added by Nitin goel, RMA-36966
                     }
                     else
                     {
                         if (sSelect != "")
-                            sSelect += ",";
-                        sSelect += objSupp.FieldName;
+                            sSelect = $"{sSelect},";
+                        sSelect = $"{sSelect}{objSupp.FieldName}";
                     }
                 }
 
@@ -581,7 +583,7 @@ namespace Claims.DataModel
 
                             }
                             if (objSupp.Value != null && objSupp.Value.ToString() != "")
-                                objSupp.Value = objSupp.Value.ToString().Substring(0, objSupp.Value.ToString().Length - 1);
+                                objSupp.Value = objSupp.Value.ToString()[0..^1];
 
                         }
                         else
@@ -665,8 +667,8 @@ namespace Claims.DataModel
                 if (objSupp.IsKeyValue)
                 {
                     if (sWhere != "")
-                        sWhere += " AND ";
-                    sWhere += objSupp.FieldName + "=" + objSupp.Value;
+                        sWhere = $"{sWhere} AND ";
+                    sWhere = $"{sWhere} {objSupp.FieldName} = {objSupp.Value}";
                 }
             }
 
@@ -810,7 +812,9 @@ namespace Claims.DataModel
         }
 
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public void Save()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string SQL = "";
             string sWhere = "";
@@ -848,11 +852,11 @@ namespace Claims.DataModel
                     if ((objSupp.IsKeyValue || objSupp.DataChanged) && objSupp.IsKeyValue && (objSupp.FieldName != "DELETED_FLAG"))
                     {
                         if (sWhere != "")
-                            sWhere += " AND ";
+                            sWhere = $"{sWhere} AND ";
                         if ((int)objSupp.Value == 0)
                             objSupp.Value = Context.GetNextUID(this.TableName);
                         else
-                            sWhere += objSupp.FieldName + "=" + objSupp.Value;
+                            sWhere = $"{sWhere} {objSupp.FieldName}={objSupp.Value}";
                     }
                 }
 
@@ -1102,7 +1106,9 @@ namespace Claims.DataModel
             Load();
         }
         //RMA-29019 start
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void RefreshGrid()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             try
             {
@@ -1315,7 +1321,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private string ContainsSupplementalField(string supplementalField)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string returnValue = string.Empty;
             LocalCache objCache = new LocalCache(Context.DbConn.ConnectionString, this.Context.ClientId, Context.Configuration, Context.ConnectionStrings);
@@ -1340,10 +1348,10 @@ namespace Claims.DataModel
                                         ref abbreviation,
                                         ref name
                                         );
-                                    returnValue += name;
+                                    returnValue = $"{returnValue}{name}";
                                     if (!string.IsNullOrEmpty(returnValue.Trim()))
                                     {
-                                        returnValue += ";";
+                                        returnValue = $"{returnValue};";
                                     }
                                 }
                             }
@@ -1351,11 +1359,10 @@ namespace Claims.DataModel
                             {
                                 foreach (object val in objSupp.Values)
                                 {
-                                    returnValue += objCache.GetCodeDesc(
-                                        Convert.ToInt32(((DictionaryEntry)val).Value));
+                                    returnValue = $"{returnValue}{objCache.GetCodeDesc(Convert.ToInt32(((DictionaryEntry)val).Value))}";
                                     if (!string.IsNullOrEmpty(returnValue))
                                     {
-                                        returnValue += ";";
+                                        returnValue = $"{returnValue}{";"}";
                                     }
                                 }
                             }
@@ -1552,15 +1559,15 @@ namespace Claims.DataModel
             {
                 if (objSupp.IsMultiValue || objSupp.IsUserLookup)
                 {
-                    s += $"{sIndent}{objSupp.Caption}({objSupp.FieldName})=\n";
+                    s = $"{s}{sIndent}{objSupp.Caption}({objSupp.FieldName})=\n";
                     foreach (DictionaryEntry o in objSupp.Values)
                     {
-                        s += o.Value is null ? "null\n" : o.Value.ToString() + "\n";
+                        s = o.Value is null ? $"{s}null\n" : $"{s}{o.Value}\n";
                     }
                 }
                 else
                 {
-                    s += objSupp.Value is null ? sIndent + objSupp.Caption + "(" + objSupp.FieldName + ")=" + "null\n" : sIndent + objSupp.Caption + "(" + objSupp.FieldName + ")=" + (objSupp.Value).ToString() + "\n";
+                    s = objSupp.Value is null ? $"{s}{sIndent}{objSupp.Caption}({objSupp.FieldName})=null\n" : $"{s}{sIndent}{objSupp.Caption}({objSupp.FieldName})={objSupp.Value}\n";
                 }
             }
 
@@ -1648,7 +1655,9 @@ namespace Claims.DataModel
 
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         internal bool PopulateObject(XmlDocument propertyStore, string rootTagName, bool bKeepCurrentData)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             bool bNodeRemoved = false;
             XmlReader xmlValidator = null;

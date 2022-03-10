@@ -67,7 +67,6 @@ namespace Claims.DataModel
                                     };
 
         #region Child List
-        //String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
         private readonly string[,] sChildren = { { "PiEntity", "Entity" } };
         #endregion
         public int DriverRowId { get { return GetFieldInt("DRIVER_ROW_ID"); } set { SetField("DRIVER_ROW_ID", value); } }  //aaggarwal29:driver row id was not getting set when saving external policy.
