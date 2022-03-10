@@ -54,7 +54,6 @@ namespace Claims.DataModel
 														{"LineOfBusCode", "LINE_OF_BUS_CODE"},
                                                         {"OpenFlag", "OPEN_FLAG"},
                                                         {"ClaimTypeCode", "CLAIM_TYPE_CODE"},
-                                                        //{"Comments", "COMMENTS"},
 														{"DttmClosed", "DTTM_CLOSED"},
                                                         {"DateOfClaim", "DATE_OF_CLAIM"},
                                                         {"TimeOfClaim", "TIME_OF_CLAIM"},
@@ -83,10 +82,8 @@ namespace Claims.DataModel
                                                         {"AddedByUser", "ADDED_BY_USER"},
                                                         {"Duration", "DURATION"},
                                                         {"FilingStateId", "FILING_STATE_ID"},
-                                                        //{"SecDeptEid", "SEC_DEPT_EID"},
 														{"McoEid", "MCO_EID"},
                                                         {"RateTableId", "RATE_TABLE_ID"},
-//														{"EdiExtracted", "EDI_EXTRACTED"},
 														{"PlanId", "PLAN_ID"},
                                                         {"ClassRowId", "CLASS_ROW_ID"},
                                                         {"DisabilFromDate", "DISABIL_FROM_DATE"},
@@ -97,25 +94,19 @@ namespace Claims.DataModel
                                                         {"BenCalcPayStart", "BEN_CALC_PAY_START"},
                                                         {"BenCalcPayTo", "BEN_CALC_PAY_TO"},
                                                         {"TaxFlags", "TAX_FLAGS"},
-                                                        //{"HTMLComments","HTMLCOMMENTS"},
 														{"PensionAmt", "PENSION_AMT"},
                                                         {"SsAmt", "SS_AMT"},
                                                         {"CompRate", "COMP_RATE"},
                                                         {"OtherAmt", "OTHER_AMT"},
-                                                        //Animesh Inserted For GHS Enhancement  //pmittal5 Mits 14841
                                                         {"OtherOffset1", "OTH_OFF1"},
                                                         {"OtherOffset2", "OTH_OFF2"},
                                                         {"OtherOffset3", "OTH_OFF3"} ,
                                                         {"PostTaxDed1", "POST_TAX_DED1"},
                                                         {"PostTaxDed2", "POST_TAX_DED2"},
-                                                        //Animesh Insertion Ends
                                                         {"EmailAddresses", "EMAIL_ADDRESSES"},  //added By Navdeep : Chubb                                                    
                                                         {"MailSent", "DTTM_FROI_ACORD"},
                                                         {"SubmitToISOFlag", "SUBMIT_TO_ISO_FLAG"},//rsushilaggar: ISO Claim Search
-                                                        //smahajan6 11/26/09 MITS:18230 : Start
                                                         {"PropRowId","PROP_ROW_ID"},
-                                                        //smahajan6 11/26/09 MITS:18230 : End
-                                                        //Added by Amitosh for R8 enhancement
                                                         {"SpHandlingFlag","SPL_HNDLNG_FLAG"},
                                                         {"SelfInsuredFlag","SELF_INSURED_FLAG"},
                                                         {"AIACode12","AIA_CODE_12"},
@@ -132,38 +123,28 @@ namespace Claims.DataModel
                                                         {"CatastropheRowId","CATASTROPHE_ROW_ID"},
                                                         {"CatstropheDecisionFlag","CATASTROPHE_DECISION"},   //Amandeep Catastrophe Enhancement MITS 28528 --end
                                                         {"VssClaimInd", "VSS_CLAIM_IND"} ,//averma62 for vss check box on claim screen
-                                                        //Amandeep MITS 28855 renamed CATASTROPHE_DECISION_FLAG to CATASTROPHE_DECISION														                                                        
-                                                        //Merged by Prateek Narula for Claim Deletion Tool, MITS # 32705 JIRA # RMA-26666
                                                         {"DocRetentionDate","DOC_RET_DATE"},
                                                         {"ExclDeletionFlag","EXCL_DEL_FLAG"},
                                                         {"HighPriorityFlag","HIGH_PRIORITY_FLAG"},
                                                         {"MinorInvolvedFlag","MINOR_INV_FLAG"},
-                                                        //{"MarkDeletionFlag","MARK_DEL_FLAG"}
-                                                        //Insertion end by Prateek
                                                         {"ClaimDescriptionCode", "CLAIM_DESCRIPTION_CODE"},
                                                         {"LossDescription", "LOSS_DESCRIPTION"},
                                                         {"LossDescription_HTMLComments", "LOSS_DESCRIPTION_HTMLCOMMENTS"},
                                                         {"ClaimCategoryCode", "CLAIM_CATEGORY_CODE"},
                                                         {"NoticeDate","NOTICE_DATE"},     //MITS:33573 added node
                                                         {"ErrorDate","ERROR_DATE"},     //MITS:33573 added node
-                                                        //Start:added by nitin goel, MITS 33588,07/29/2014
-                                                        //ddhiman updated Claim Department Name MITS 33588
                                                         {"InsuredClaimDeptEid","INS_CLM_DEPT_EID"},
-                                                        //End ddhiman
                                                         {"UnderlyingLossDate","UNDERLYING_LOSS_DATE"},       //MITS:33573 added node
                                                         {"ClueFaultInd","CLUE_FALT_IND_CODE"},       //neha goel MITS#36916 PMC gap 7 CLUE - RMA - 5499
                                                         {"ClueLossofDispos","CLUE_LOSS_DISP_CODE"},       //neha goel MITS#36916 PMC gap 7 CLUE - RMA - 5499
                                                         {"ClueReportingStatus","CLUE_REP_STATUS_CD"},       //neha goel MITS#36916 PMC gap 7 CLUE - RMA - 5499
                                                         {"ClueRemovalReason","CLUE_RMV_RSN_CODE"},       //neha goel MITS#36916 PMC gap 7 CLUE - RMA - 5499
-														 //Start:troy9 -17/04/2015 - JIRA:RMA 7803
                                                         {"CauseOfDeath","CLAIM_CAUSE_CODE"},
                                                         {"InformationReqDate","INFO_REQ_DATE"},
                                                         {"ProofofLossDate","PROOF_OF_LOSS_DATE"},  
-                                                         //End:troy9 -17/04/2015 - JIRA:RMA 7803
                                                         {"ConfRecFlag","CONF_FLAG"},//Ashish Ahuja - RMA 96 Confidential Claims,
 														{"ClaimSupervisorId","SUPVISOR_LOGID"},
                                                          {"CustomHierarchy","CUSTHIERARCHY_EID"},
-                                                         //{"MedCertRcdDate", "MED_CERT_RCD_DATE"}//agupta464,
 														  {"ChannelCode","CHANNEL" },
                                                           {"FraudScore","FRAUD_SCORE" },
                                                           {"JurisCounty","JURIS_COUNTY" },
@@ -214,7 +195,6 @@ namespace Claims.DataModel
         public bool OpenFlag { get { return GetFieldBool("OPEN_FLAG"); } set { SetField("OPEN_FLAG", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "CLAIM_TYPE")]
         public int ClaimTypeCode { get { return GetFieldInt("CLAIM_TYPE_CODE"); } set { SetField("CLAIM_TYPE_CODE", value); } }
-        //public string Comments{get{return GetFieldString("COMMENTS");}set{SetField("COMMENTS",value);}}
         public string DttmClosed { get { return GetFieldString("DTTM_CLOSED"); } set { SetField("DTTM_CLOSED", Conversion.GetDateTime(value)); } }
         public string DateOfClaim { get { return GetFieldString("DATE_OF_CLAIM"); } set { SetField("DATE_OF_CLAIM", Conversion.GetDate(value)); } }
         public string TimeOfClaim { get { return GetFieldString("TIME_OF_CLAIM"); } set { SetField("TIME_OF_CLAIM", Conversion.GetTime(value)); } }

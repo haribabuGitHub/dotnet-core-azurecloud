@@ -26,14 +26,15 @@
     {
         private readonly IDIJob m_job;
         private readonly string m_sPassword;
-        //ipuri User Verification Start
-        public int iNewJobId = 0;
-        public int iOldJobId = 0;
+
         //ipuri End
         int iMainFtpFunction = 0;
 
+        public int NewJobId { get; set; } = 0;
+        public int OldJobId { get; set; } = 0;
+
         // mpandey24 FTP functionlity 
-        enum eFTPfunction
+        enum FTPfunction
         {
             NONE,
             PULL,
@@ -76,7 +77,7 @@
             int imergeifNodeCount = 8;
             List<string> RM1099Files = new List<string> { };
 
-            if (iPayeeEIDInFile == 1)
+            if (IPayeeEIDInFile == 1)
             {
                 PayeesHeader = PayeesHeader + ",Entity ID";
                 imergeifNodeCount = 9;
@@ -105,11 +106,11 @@
                 {
                     string CSVFileWithPath = filename;
                     string excelfilename = System.IO.Path.GetFileName(CSVFileWithPath);
-                    string TargetTaxPortFileWithPath = sTaxportAPDir + "\\" + excelfilename.Substring(0, excelfilename.LastIndexOf('.')) + ".xlsx";
+                    string TargetTaxPortFileWithPath = $"{sTaxportAPDir}\\{excelfilename.Substring(0, excelfilename.LastIndexOf('.'))}.xlsx";
                     string fileHeader = string.Empty;
                     string sdelimit = string.Empty;
                     int imergeCellIndex = 0;
-                    sdelimit = this.sUseDoubleQuotes1099.Equals("1") ? "\",\"" : "\',\'";
+                    sdelimit = this.SUseDoubleQuotes1099.Equals("1") ? "\",\"" : "\',\'";
                     TenNinetyNineFiles tenNinetyNineFiles = GetTenNinetyNineFileType(excelfilename);
 
                     switch (tenNinetyNineFiles)
@@ -192,7 +193,7 @@
             {
                 if (DocumentManagementEnabled)
                 {
-                    if (doc_path_type == 2 || (!string.IsNullOrEmpty(S3BucketOnCloud) && S3BucketOnCloud != "%s3bucketname%"))
+                    if (Doc_path_type == 2 || (!string.IsNullOrEmpty(S3BucketOnCloud) && S3BucketOnCloud != "%s3bucketname%"))
                     {
                         CreateDirectoryOnS3();
                     }
@@ -223,9 +224,9 @@
         {
             string accessKey = Configuration.GetValue<string>("AWSAccessKey");
             string secretKey = Configuration.GetValue<string>("AWSSecretKey");
-            using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(sRegion));
+            using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(SRegion));
             S3Bucket objS3bk = new S3Bucket();
-            objS3bk.BucketName = doc_path_type == 2 ? a_FilePath : S3BucketOnCloud;
+            objS3bk.BucketName = Doc_path_type == 2 ? a_FilePath : S3BucketOnCloud;
             ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
             if (responsebucket.Buckets.Contains(objS3bk))
             {
@@ -274,7 +275,7 @@
         {
             if (amazonS3Exception.Message.ToString().Contains("specified bucket"))
             {
-                ErrorMessage = doc_path_type == 2
+                ErrorMessage = Doc_path_type == 2
                     ? amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception) + " i.e. BucketName: " + a_FilePath + "' in Filepath column of DA_CONFIG table."
                     : amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception) + " i.e. BucketName: " + this.S3BucketOnCloud + "' in S3BucketOnCloud column of DA_CONFIG table."; //akumar523 adding strack trce
             }
@@ -603,6 +604,27 @@
             if (Logging || DocumentManagementEnabled)
                 WriteProcessFile();
         }
+        
+        public void WriteExeLog()
+        {
+            StreamWriter outFile;
+            if (ErrorMessage.Length > 0)
+            {
+                try
+                {
+                    outFile = File.CreateText(GetCompletePath() + JobId + "_" + ModuleName + "_EXE_ERROR.txt");
+                    outFile.Write(ErrorMessage);
+                    outFile.Close();
+                    ExitCode = JobStatus.JOB_FAILED;
+                }
+                catch (System.Exception e)
+                {
+                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
+                    this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                }
+            }
+        }
+
         public void WriteLogFile()
         {
             StreamWriter outFile;
@@ -616,26 +638,6 @@
                     outFile.Write(ErrorMessage);
                     outFile.Write(m_InfoMsg);
                     outFile.Close();
-                }
-                catch (System.Exception e)
-                {
-                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
-                    this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
-                }
-            }
-        }
-
-        public void WriteExeLog()
-        {
-            StreamWriter outFile;
-            if (ErrorMessage.Length > 0)
-            {
-                try
-                {
-                    outFile = File.CreateText(GetCompletePath() + JobId + "_" + ModuleName + "_EXE_ERROR.txt");
-                    outFile.Write(ErrorMessage);
-                    outFile.Close();
-                    ExitCode = JobStatus.JOB_FAILED;
                 }
                 catch (System.Exception e)
                 {
@@ -748,24 +750,24 @@
 
             if (isAttachment)
             {
-                ftpconfig.ftppath = ftpconfig.ftppath + "//" + "RMADocumentPoolPath" + "//";
+                ftpconfig.Ftppath = ftpconfig.Ftppath + "//" + "RMADocumentPoolPath" + "//";
             }
 
             string clientProcess = this.ModuleName;
 
-            if (ftpconfigexist)
+            if (Ftpconfigexist)
             {
                 string decryptedPass = string.Empty;
-                FTP objFTP = new FTP();
-                objFTP.ftpSite = Regex.Replace(ftpconfig.ftpserver, @"^[hf]t+ps?://", String.Empty);
-                objFTP.ftpLogin = ftpconfig.ftplogin;
+                Ftp objFTP = new Ftp();
+                objFTP.FtpSite = Regex.Replace(ftpconfig.Ftpserver, @"^[hf]t+ps?://", String.Empty);
+                objFTP.FtpLogin = ftpconfig.Ftplogin;
                 if (clientProcess != "EDI" && command != "TEST")
                 {
                     InfoMessage = "FTP/SFTP configuration exist.";
                 }
                 try
                 {
-                    decryptedPass = RMCryptography.DecryptString(ftpconfig.ftppass);
+                    decryptedPass = RMCryptography.DecryptString(ftpconfig.Ftppass);
                 }
                 catch
                 {
@@ -773,72 +775,72 @@
                 }
                 if (!string.IsNullOrEmpty(decryptedPass))
                 {
-                    objFTP.ftpPass = decryptedPass;
+                    objFTP.FtpPass = decryptedPass;
                 }
 
-                objFTP.ftpPath = ftpconfig.ftppath;
-                objFTP.sftpval = ftpconfig.sftp;
-                objFTP.sftpkeys = ftpconfig.sftpkey;
+                objFTP.FtpPath = ftpconfig.Ftppath;
+                objFTP.Sftpval = ftpconfig.Sftp;
+                objFTP.Sftpkeys = ftpconfig.Sftpkey;
 
-                eFTPfunction ftpfunction;
+                FTPfunction ftpfunction;
 
-                ftpfunction = eFTPfunction.NONE;
+                ftpfunction = FTPfunction.NONE;
                 if (command == "TEST")
                 {
-                    ftpfunction = eFTPfunction.TEST;
+                    ftpfunction = FTPfunction.TEST;
                 }
                 if (command == "PULL")
                 {
-                    ftpfunction = eFTPfunction.PULL;
-                    iMainFtpFunction = (int)eFTPfunction.PULL;
+                    ftpfunction = FTPfunction.PULL;
+                    iMainFtpFunction = (int)FTPfunction.PULL;
                 }
 
                 if (command == "PUSH")
                 {
-                    ftpfunction = eFTPfunction.PUSH;
-                    iMainFtpFunction = (int)eFTPfunction.PUSH;
+                    ftpfunction = FTPfunction.PUSH;
+                    iMainFtpFunction = (int)FTPfunction.PUSH;
                 }
                 switch (ftpfunction)
                 {
-                    case eFTPfunction.TEST:
+                    case FTPfunction.TEST:
                         {
                             int cntFiles = 0;
                             string[] Files = null;
-                            if (this.ftpconfig.sftp == "False")
+                            if (this.ftpconfig.Sftp == "False")
                             {
-                                Files = objFTP.ExecuteFtpFunction(eFTPfunction.FILELIST, bWildCard: false);
+                                Files = objFTP.ExecuteFtpFunction(FTPfunction.FILELIST, bWildCard: false);
                             }
-                            else if (this.ftpconfig.sftp == "True")
+                            else if (this.ftpconfig.Sftp == "True")
                             {
-                                Files = objFTP.ExecuteSFtpFunctionGet(eFTPfunction.FILELIST, bWildCard: false);
+                                Files = objFTP.ExecuteSFtpFunctionGet(FTPfunction.FILELIST, bWildCard: false);
                             }
 
                             if (Files != null)
                                 cntFiles = Files.Length;
 
                             string[] sep = { "," };
-                            string[] importMultipleFiles = sImportFileNameConcatCSV.Split(sep, StringSplitOptions.RemoveEmptyEntries);
+                            string[] importMultipleFiles = SImportFileNameConcatCSV.Split(sep, StringSplitOptions.RemoveEmptyEntries);
 
                             if (Files != null && importMultipleFiles.All(x => Files.Contains(this.ModuleName != "DDS" ? x : x.Substring(x.IndexOf('_') + 1))))
                             {
-                                bFileExistsAtFTP = true;
+                                BFileExistsAtFTP = true;
                             }
 
-                            if (bFtpConnTest)
+                            if (BFtpConnTest)
                             {
                                 if (clientProcess != "EDI" && command != "TEST")
                                 {
-                                    if (this.ftpconfig.sftp == "False")
+                                    if (this.ftpconfig.Sftp == "False")
                                     {
-                                        InfoMessage = (String.Format("Connection to 'ftp://{0}/' was successful.", objFTP.ftpSite));
-                                        InfoMessage = (String.Format("Authentication with user '{0}' was successful.", objFTP.ftpLogin));
-                                        InfoMessage = (String.Format("FTP folder '/{0}/' exists and contains {1} file/folder(s).", objFTP.ftpPath, cntFiles));
+                                        InfoMessage = (String.Format("Connection to 'ftp://{0}/' was successful.", objFTP.FtpSite));
+                                        InfoMessage = (String.Format("Authentication with user '{0}' was successful.", objFTP.FtpLogin));
+                                        InfoMessage = (String.Format("FTP folder '/{0}/' exists and contains {1} file/folder(s).", objFTP.FtpPath, cntFiles));
                                     }
-                                    if (this.ftpconfig.sftp == "True")
+                                    if (this.ftpconfig.Sftp == "True")
                                     {
-                                        InfoMessage = (String.Format("Connection to 'sftp://{0}/' was successful.", objFTP.ftpSite));
-                                        InfoMessage = (String.Format("Authentication with user '{0}' was successful.", objFTP.ftpLogin));
-                                        InfoMessage = (String.Format("SFTP folder '/{0}/' exists and contains {1} file/folder(s).", objFTP.ftpPath, cntFiles));
+                                        InfoMessage = (String.Format("Connection to 'sftp://{0}/' was successful.", objFTP.FtpSite));
+                                        InfoMessage = (String.Format("Authentication with user '{0}' was successful.", objFTP.FtpLogin));
+                                        InfoMessage = (String.Format("SFTP folder '/{0}/' exists and contains {1} file/folder(s).", objFTP.FtpPath, cntFiles));
                                     }
                                 }
 
@@ -847,27 +849,27 @@
                             {
                                 if (ModuleName != "EDI")
                                 {
-                                    if (this.ftpconfig.sftp == "False")
+                                    if (this.ftpconfig.Sftp == "False")
                                     {
-                                        ValMessage = (String.Format("Connection to 'ftp://{0}/' failed. Job Execution stopped.", objFTP.ftpSite));
+                                        ValMessage = (String.Format("Connection to 'ftp://{0}/' failed. Job Execution stopped.", objFTP.FtpSite));
                                         ErrorMessage = ValMessage;
                                     }
-                                    else if (this.ftpconfig.sftp == "True")
+                                    else if (this.ftpconfig.Sftp == "True")
                                     {
-                                        ValMessage = (String.Format("Connection to 'sftp://{0}/' failed. Job Execution stopped.", objFTP.ftpSite));
+                                        ValMessage = (String.Format("Connection to 'sftp://{0}/' failed. Job Execution stopped.", objFTP.FtpSite));
                                         ErrorMessage = ValMessage;
                                     }
                                 }
                                 else
                                 {
-                                    if (this.ftpconfig.sftp == "False")
+                                    if (this.ftpconfig.Sftp == "False")
                                     {
-                                        ValMessage = (String.Format("Connection to 'ftp://{0}/' failed.", objFTP.ftpSite));
+                                        ValMessage = (String.Format("Connection to 'ftp://{0}/' failed.", objFTP.FtpSite));
                                         ErrorMessage = ValMessage;
                                     }
-                                    if (this.ftpconfig.sftp == "True")
+                                    if (this.ftpconfig.Sftp == "True")
                                     {
-                                        ValMessage = (String.Format("Connection to 'sftp://{0}/' failed.", objFTP.ftpSite));
+                                        ValMessage = (String.Format("Connection to 'sftp://{0}/' failed.", objFTP.FtpSite));
                                         ErrorMessage = ValMessage;
                                     }
                                 }
@@ -876,7 +878,7 @@
                             }
                         }
                         break;
-                    case eFTPfunction.PUSH:
+                    case FTPfunction.PUSH:
                         {
                             bool bDebug = false;
                             bool bSingleSuccess = false;
@@ -885,14 +887,14 @@
                             int iFileQty = 0;
                             int iPathQty = 0;
                             int currentFileCount = 0;
-                            string exportLocalPath = a_FilePath + "\\";
+                            string exportLocalPath = $"{a_FilePath}\\";
                             Match exportMatch = null;
                             bool bExportArchive = true;
                             string exportPath = String.Empty;
                             string exportFilename = String.Empty;
                             string exportRenameTo = String.Empty;
                             string fileInQuestion = String.Empty;
-                            string ftpPath = ftpconfig.ftppath;
+                            string ftpPath = ftpconfig.Ftppath;
                             List<string> failedPaths = new List<string>();
                             string[] sDelim = { "," };
                             string[] exportMultiplePaths = exportLocalPath.Split(sDelim, StringSplitOptions.RemoveEmptyEntries);
@@ -913,7 +915,7 @@
                                 if (!Directory.Exists(exportPath))
                                 {
                                     failedPaths.Add(exportPath);
-                                    ftpfunction = eFTPfunction.MISSING;
+                                    ftpfunction = FTPfunction.MISSING;
                                     InfoMessage = String.Format("exportPath does NOT exist at: {0}", exportPath);
                                 }
                                 else
@@ -922,14 +924,11 @@
                                         Console.WriteLine(String.Format("Export path exists at: {0}", exportPath));
                                 }
                             }
-                            string[] sep = { "," };
                             iFileQty = ftpconfig.PushFileList.Count;
 
                             if (iFileQty == 0)
                             {
-                                ftpfunction = eFTPfunction.ERROR;
-                                InfoMessage = string.Format("Export file not found. Files not uploaded to FTP/SFTP ");
-                                //LogToFile.Write(logFile, logMessage, eLogging.ERROR);
+                                InfoMessage = "Export file not found. Files not uploaded to FTP/SFTP ";
                                 break;
                             }
 
@@ -975,7 +974,6 @@
                                     foreach (string file in Files)
                                     {
                                         i++;
-                                        //fileInQuestion = file;
                                         string sFile = file;
                                         string logStatus = String.Empty;
 
@@ -984,10 +982,7 @@
                                             //Rename local file to the filename indicated by exportRenameTo value
                                             if (!String.IsNullOrEmpty(exportRenameTo))
                                             {
-                                                string fileNoPath = Path.GetFileName(sFile);
                                                 string sCopyExportRenameTo = exportRenameTo;
-                                                int iFtpFunction = (int)eFTPfunction.RENAME;
-                                                bool bRenameSuccess = ArchiveFile(ref iFtpFunction, fileNoPath);
                                                 sFile = exportRenameTo;
                                                 exportRenameTo = sCopyExportRenameTo;
                                                 sFile = String.Format(@"{0}{1}", exportLocalPath, sFile);
@@ -995,13 +990,12 @@
                                             }
 
                                             InfoMessage = String.Format("Uploading {0} of {1}: {2} into /{3}/ ... ", i, cntFiles, sFile, ftpPath);
-                                            //LogToFile.Write(logFile, String.Format("{0}", ftpLogMessage), eLogging.INFO);
 
-                                            if (this.ftpconfig.sftp == "False")
+                                            if (this.ftpconfig.Sftp == "False")
                                             {
-                                                bWildCardSuccess = objFTP.ExecuteFtpFunction(ftpfunction, sFile, exportLocalPath);
+                                                bWildCardSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this,sFile, exportLocalPath);
                                             }
-                                            else if (this.ftpconfig.sftp == "True")
+                                            else if (this.ftpconfig.Sftp == "True")
                                             {
                                                 bWildCardSuccess = objFTP.ExecuteSFtpFunction(ftpfunction, sFile, exportLocalPath);
                                             }
@@ -1011,16 +1005,14 @@
                                             {
                                                 currentFileCount++;
 
-                                                string sLogMsg = string.Format("After upload, rename file back to the original filename.");
+                                                this.InfoMessage = "After upload, rename file back to the original filename.";
                                                 if (!String.IsNullOrEmpty(exportRenameTo))
                                                 {
                                                     string sOrigExportRenameTo = exportRenameTo;
                                                     exportRenameTo = Path.GetFileName(file);
-                                                    string sCopyExportRenameTo = file;
-                                                    int iFtpFunction = (int)eFTPfunction.RENAME;
-                                                    bool bRenameSuccess = ArchiveFile(ref iFtpFunction, sOrigExportRenameTo);
+                                                    int iFtpFunction = (int)FTPfunction.RENAME;
+                                                    ArchiveFile(ref iFtpFunction, sOrigExportRenameTo);
                                                     sFile = exportRenameTo;
-                                                    exportRenameTo = sCopyExportRenameTo;
                                                     sFile = String.Format(@"{0}{1}", exportLocalPath, sFile);
                                                     fileInQuestion = sFile;
                                                     exportRenameTo = sOrigExportRenameTo;
@@ -1046,8 +1038,8 @@
                                         if (!String.IsNullOrEmpty(exportRenameTo))
                                         {
                                             string sCopyExportRenameTo = exportRenameTo;
-                                            int iFtpFunction = (int)eFTPfunction.RENAME;
-                                            bool bRenameSuccess = ArchiveFile(ref iFtpFunction, exportFilename);
+                                            int iFtpFunction = (int)FTPfunction.RENAME;
+                                            ArchiveFile(ref iFtpFunction, exportFilename);
                                             exportFilename = exportRenameTo;
                                             exportRenameTo = sCopyExportRenameTo;
                                             filename = String.Format(@"{0}{1}", exportLocalPath, exportFilename);
@@ -1055,11 +1047,11 @@
                                         }
 
                                         InfoMessage = String.Format("Uploading {0} into /{1}/ ... ", exportFilename, ftpPath);
-                                        if (this.ftpconfig.sftp == "False")
+                                        if (this.ftpconfig.Sftp == "False")
                                         {
-                                            bSingleSuccess = objFTP.ExecuteFtpFunction(ftpfunction, filename, exportLocalPath);
+                                            bSingleSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this ,filename, exportLocalPath);
                                         }
-                                        else if (this.ftpconfig.sftp == "True")
+                                        else if (this.ftpconfig.Sftp == "True")
                                         {
                                             bSingleSuccess = objFTP.ExecuteSFtpFunction(ftpfunction, filename, exportLocalPath);
                                         }
@@ -1085,7 +1077,7 @@
 
                                     if (bExportArchive)
                                     {
-                                        int iFtpFunction = (int)eFTPfunction.PUSH;
+                                        int iFtpFunction = (int)FTPfunction.PUSH;
 
                                         if (exportMatch.Success)
                                         {
@@ -1093,12 +1085,12 @@
                                             FileInfo[] fiFiles = diFolder.GetFiles(exportFilename);                     //Archive multiple files
                                             foreach (FileInfo fi in fiFiles)
                                             {
-                                                bool bArchiveSuccess = ArchiveFile(ref iFtpFunction, fi.Name);
+                                                ArchiveFile(ref iFtpFunction, fi.Name);
                                             }
                                         }
                                         else
                                         {
-                                            bool bArchiveSuccess = ArchiveFile(ref iFtpFunction, exportFilename);       //Archive single file
+                                            ArchiveFile(ref iFtpFunction, exportFilename);       //Archive single file
                                         }
                                     }
                                 }
@@ -1107,7 +1099,7 @@
 
                             break;
                         }
-                    case eFTPfunction.PULL:
+                    case FTPfunction.PULL:
                         {
                             bool bSuccess = true;
                             int impQty = 0;
@@ -1115,7 +1107,7 @@
                             int currentFileCount = 0;
                             Match importMatch = null;
                             string importFilename = string.Empty;
-                            string importLocalPath = (isAttachment == false ? a_FilePath : DocumentPoolPath) + "\\";
+                            string importLocalPath = $"{(!isAttachment ? a_FilePath : DocumentPoolPath)}\\";
                             bool bDebug = false;
 
                             string imPath = String.Empty;
@@ -1127,9 +1119,7 @@
                             //true if no paths exist at all for the import paths value
                             if (impQty == 0)
                             {
-                                bSuccess = false;
-                                ftpfunction = eFTPfunction.ERROR;
-                                InfoMessage = String.Format("The value of the 'FilePath' configuration is not valid.");
+                                InfoMessage = "The value of the 'FilePath' configuration is not valid.";
                                 break;
                             }
 
@@ -1142,7 +1132,7 @@
                                 {
                                     impFailedPaths.Add(imPath);
                                     bSuccess = false;
-                                    ftpfunction = eFTPfunction.MISSING;
+                                    ftpfunction = FTPfunction.MISSING;
                                     InfoMessage = String.Format("Import path does NOT exist at: {0}", imPath);
 
                                 }
@@ -1152,36 +1142,29 @@
                                         Console.WriteLine(String.Format("Import path exists at: {0}", imPath));
                                 }
                             }
-
-
-                            // TODO: Do we need to implement multiple paths for the Import process?
                             importLocalPath = importMultiplePaths[0];                                   //for now, only accept the first path given
 
                             string[] sep = { "," };
 
-                            string[] importMultipleFiles = sImportFileNameConcatCSV.Split(sep, StringSplitOptions.RemoveEmptyEntries);
+                            string[] importMultipleFiles = SImportFileNameConcatCSV.Split(sep, StringSplitOptions.RemoveEmptyEntries);
 
-                            //verify if any files exist in the confile file
                             if (importMultipleFiles.Length == 0)
                             {
-                                bSuccess = false;
-                                ftpfunction = eFTPfunction.ERROR;
-                                InfoMessage = String.Format("The value of the 'importFilename' is not valid.");
+                                InfoMessage = "The value of the 'importFilename' is not valid.";
                                 break;
                             }
 
-                            //iterate through all files in case of multiple file to import.
                             foreach (string importFile in importMultipleFiles)
                             {
                                 importFilename = importFile.Trim();
                                 importMatch = Regex.Match(importFilename, @"\*", RegexOptions.IgnoreCase);
-                                ftpconfig.importRenameTo = importFilename + "." + Optionset;
+                                ftpconfig.ImportRenameTo = importFilename + "." + Optionset;
                                 Console.WriteLine();
 
                                 if (importMatch.Success)
                                 {
                                     //archive existing files prior to downloading new files from FTP
-                                    if (ftpconfig.bImportArchive && !isAttachment)  //ddhupar automation archive change
+                                    if (ftpconfig.BImportArchive && !isAttachment)  //ddhupar automation archive change
                                     {
                                         int iFtpFunction = (int)ftpfunction;
 
@@ -1195,27 +1178,27 @@
                                     }
 
                                     //archive custom file as indicated by importRenameTo value
-                                    if (!string.IsNullOrEmpty(ftpconfig.importRenameTo) && !isAttachment) //ddhupar automation rename change
+                                    if (!string.IsNullOrEmpty(ftpconfig.ImportRenameTo) && !isAttachment) //ddhupar automation rename change
                                     {
                                         int iFtpFunction = (int)ftpfunction;
 
                                         DirectoryInfo diFolder = new DirectoryInfo(importLocalPath);
-                                        FileInfo[] fiFiles = diFolder.GetFiles(ftpconfig.importRenameTo);
+                                        FileInfo[] fiFiles = diFolder.GetFiles(ftpconfig.ImportRenameTo);
 
                                         foreach (FileInfo fi in fiFiles)
                                         {
-                                            bool bArchiveSuccess = ArchiveFile(ref iFtpFunction, fi.Name);
+                                            ArchiveFile(ref iFtpFunction, fi.Name);
                                         }
 
                                     }
                                     string[] Files = null;
-                                    if (ftpconfig.sftp == "False")
+                                    if (ftpconfig.Sftp == "False")
                                     {
-                                        Files = objFTP.ExecuteFtpFunction(eFTPfunction.FILELIST, importFilename, bWildCard: true);
+                                        Files = objFTP.ExecuteFtpFunction(FTPfunction.FILELIST, bWildCard: true, importFilename);
                                     }
-                                    else if (ftpconfig.sftp == "True")
+                                    else if (ftpconfig.Sftp == "True")
                                     {
-                                        Files = objFTP.ExecuteSFtpFunctionGet(eFTPfunction.FILELIST, importFilename, bWildCard: true);
+                                        Files = objFTP.ExecuteSFtpFunctionGet(FTPfunction.FILELIST, importFilename, bWildCard: true);
                                     }
 
                                     if (Files == null)
@@ -1229,8 +1212,8 @@
                                     if (cntFiles == 0)
                                     {
                                         bSuccess = false;
-                                        ftpfunction = eFTPfunction.FILELIST;
-                                        InfoMessage = String.Format("{0} was not found within the FTP/SFTP folder: {1}/", importFilename, ftpconfig.ftppath);
+                                        ftpfunction = FTPfunction.FILELIST;
+                                        InfoMessage = String.Format("{0} was not found within the FTP/SFTP folder: {1}/", importFilename, ftpconfig.Ftppath);
                                         continue;
                                     }
 
@@ -1240,12 +1223,12 @@
                                         string logStatus = String.Empty;
                                         i++;
                                         InfoMessage = String.Format("Downloading {0} of {1}: /{2}/{3} into {4} ... ",
-                                            i, cntFiles, ftpconfig.ftppath, file, importLocalPath);
-                                        if (ftpconfig.sftp == "False")
+                                            i, cntFiles, ftpconfig.Ftppath, file, importLocalPath);
+                                        if (ftpconfig.Sftp == "False")
                                         {
-                                            bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, file, importLocalPath);
+                                            bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this,file, importLocalPath);
                                         }
-                                        else if (ftpconfig.sftp == "True")
+                                        else if (ftpconfig.Sftp == "True")
                                         {
                                             bSuccess = objFTP.ExecuteSFtpFunction(ftpfunction, file, importLocalPath);
                                         }
@@ -1254,37 +1237,37 @@
                                             currentFileCount++;
 
                                         logStatus = bSuccess ? "SUCCESS!" : "FAILED!";
-                                        InfoMessage = String.Format("Downloading {0} of {1}: /{2}/{3} into {4} ...Completed successfully ", i, cntFiles, ftpconfig.ftppath, file, importLocalPath);
-                                        if (bSuccess && !String.IsNullOrEmpty(ftpconfig.importRenameTo) && isAttachment == false)
+                                        InfoMessage = String.Format("Downloading {0} of {1}: /{2}/{3} into {4} ...Completed successfully ", i, cntFiles, ftpconfig.Ftppath, file, importLocalPath);
+                                        if (bSuccess && !String.IsNullOrEmpty(ftpconfig.ImportRenameTo) && !isAttachment)
                                         {
-                                            int iFtpFunction = (int)eFTPfunction.RENAME;
-                                            bool bRenameSuccess = ArchiveFile(ref iFtpFunction, file);
+                                            int iFtpFunction = (int)FTPfunction.RENAME;
+                                            ArchiveFile(ref iFtpFunction, file);
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    if (ftpconfig.bImportArchive)
+                                    if (ftpconfig.BImportArchive)
                                     {
                                         int iFtpFunction = (int)ftpfunction;
-                                        bool bArchiveSuccess = ArchiveFile(ref iFtpFunction, importFilename);
+                                        ArchiveFile(ref iFtpFunction, importFilename);
                                     }
 
                                     //archive custom file as indicated by importRenameTo value
-                                    if (!String.IsNullOrEmpty(ftpconfig.importRenameTo))
+                                    if (!String.IsNullOrEmpty(ftpconfig.ImportRenameTo))
                                     {
                                         int iFtpFunction = (int)ftpfunction;
-                                        bool bArchiveSuccess = ArchiveFile(ref iFtpFunction, ftpconfig.importRenameTo);
+                                        ArchiveFile(ref iFtpFunction, ftpconfig.ImportRenameTo);
                                     }
 
                                     string logStatus = String.Empty;
-                                    InfoMessage = String.Format("Downloading /{0}/{1} into {2} ... ", ftpconfig.ftppath, importFilename, importLocalPath);
+                                    InfoMessage = String.Format("Downloading /{0}/{1} into {2} ... ", ftpconfig.Ftppath, importFilename, importLocalPath);
 
-                                    if (ftpconfig.sftp == "False")
+                                    if (ftpconfig.Sftp == "False")
                                     {
-                                        bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, importFilename, importLocalPath);
+                                        bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this, importFilename, importLocalPath);
                                     }
-                                    else if (ftpconfig.sftp == "True")
+                                    else if (ftpconfig.Sftp == "True")
                                     {
                                         bSuccess = objFTP.ExecuteSFtpFunction(ftpfunction, importFilename, importLocalPath);
                                     }
@@ -1297,24 +1280,23 @@
 
                                     if (bSuccess)
                                     {
-                                        InfoMessage = String.Format("Downloading /{0}/{1} into {2} ...Completed successfully. ", ftpconfig.ftppath, importFilename, importLocalPath);
-                                        if (!String.IsNullOrEmpty(ftpconfig.importRenameTo))
+                                        InfoMessage = String.Format("Downloading /{0}/{1} into {2} ...Completed successfully. ", ftpconfig.Ftppath, importFilename, importLocalPath);
+                                        if (!String.IsNullOrEmpty(ftpconfig.ImportRenameTo))
                                         {
-                                            int iFtpFunction = (int)eFTPfunction.RENAME;
-                                            bool bRenameSuccess = ArchiveFile(ref iFtpFunction, importFilename);
+                                            int iFtpFunction = (int)FTPfunction.RENAME;
+                                            ArchiveFile(ref iFtpFunction, importFilename);
                                         }
                                     }
                                     else
                                     {
-                                        InfoMessage = String.Format("Downloading /{0}/{1} into {2} ...Failed. Verify files exists on FTP/SFTP and is accesible ", ftpconfig.ftppath, importFilename, importLocalPath);
+                                        InfoMessage = String.Format("Downloading /{0}/{1} into {2} ...Failed. Verify files exists on FTP/SFTP and is accesible ", ftpconfig.Ftppath, importFilename, importLocalPath);
                                     }
                                 }
                             }
 
                             if (bSuccess)
                             {
-                                ftpfunction = eFTPfunction.LESS;
-                                this.InfoMessage = String.Format("The '{0}' process downloaded {1} files from the FTP/SFTP server.", clientProcess, currentFileCount);
+                                this.InfoMessage = $"The '{clientProcess}' process downloaded {currentFileCount} files from the FTP/SFTP server.";
                             }
 
                             break;
@@ -1334,17 +1316,19 @@
         /// <param name="iFtpFunction"></param>
         /// <param name="FileToArchiveWithoutPath"></param>
         /// <returns></returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         internal bool ArchiveFile(ref int iFtpFunction, string FileToArchiveWithoutPath)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            eFTPfunction ftpFunction = (eFTPfunction)iFtpFunction;
-            eFTPfunction ftpMainFunction = (eFTPfunction)iMainFtpFunction;
+            FTPfunction ftpFunction = (FTPfunction)iFtpFunction;
+            FTPfunction ftpMainFunction = (FTPfunction)iMainFtpFunction;
             DateTime dtTime = DateTime.Now;
             string dtStamp = dtTime.ToString("yyyyMMddHHmmss");
             string importArchivePath = $"{a_FilePath}\\ArchivedImportFiles\\";
             string exportArchivePath = $"{a_FilePath}\\ArchivedExportFiles\\";
             string exportLocalPath = $"{a_FilePath}\\";
             string importLocalPath = $"{a_FilePath}\\";
-            string importRenameTo = ftpconfig.importRenameTo;
+            string importRenameTo = ftpconfig.ImportRenameTo;
             string exportRenameTo = String.Empty;
 
             string fileInQuestion= string.Empty;
@@ -1352,7 +1336,7 @@
             string FileToArchiveWithPath;
             switch (ftpFunction)
             {
-                case eFTPfunction.PULL:
+                case FTPfunction.PULL:
                     {
                         FileToArchiveTarget = String.Format(@"{0}{1}_Archived_{2}", importArchivePath, dtStamp, FileToArchiveWithoutPath);
                         
@@ -1373,7 +1357,7 @@
                             }
                             catch (IOException ioex)
                             {
-                                iFtpFunction = (int)eFTPfunction.RENAME;
+                                iFtpFunction = (int)FTPfunction.RENAME;
                                 fileInQuestion = String.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}",
                                     FileToArchiveWithPath, FileToArchiveTarget);
 
@@ -1385,7 +1369,7 @@
 
                         break;
                     }
-                case eFTPfunction.PUSH:
+                case FTPfunction.PUSH:
                     {
                         #region PUSH
                         //After sending we should archive the file
@@ -1400,14 +1384,14 @@
                             }
                             catch (IOException ioex)
                             {
-                                iFtpFunction = (int)eFTPfunction.MAKEDIR;
+                                iFtpFunction = (int)FTPfunction.MAKEDIR;
                                 fileInQuestion = String.Format("exportArchivePath: {0}", exportArchivePath);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
                             }
                             catch (Exception ex)
                             {
-                                iFtpFunction = (int)eFTPfunction.MAKEDIR;
+                                iFtpFunction = (int)FTPfunction.MAKEDIR;
                                 fileInQuestion = String.Format("exportArchivePath: {0}", exportArchivePath);
                                 InfoMessage = String.Format("Exception: {0}", ex.Message);
                                 return false;
@@ -1425,7 +1409,7 @@
                             }
                             catch (IOException ioex)
                             {
-                                iFtpFunction = (int)eFTPfunction.RENAME;
+                                iFtpFunction = (int)FTPfunction.RENAME;
                                 fileInQuestion = String.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}", FileToArchiveWithPath, FileToArchiveTarget);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
@@ -1441,7 +1425,7 @@
                         break;
                         #endregion
                     }
-                case eFTPfunction.DELETE:
+                case FTPfunction.DELETE:
                     {
                         #region DELETE
                         //After sending we should delete the file
@@ -1455,7 +1439,7 @@
                             }
                             catch (IOException ioex)
                             {
-                                iFtpFunction = (int)eFTPfunction.DELETE;
+                                iFtpFunction = (int)FTPfunction.DELETE;
                                 fileInQuestion = String.Format("Failed to delete FileToArchiveWithPath: {0}", FileToArchiveWithPath);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
@@ -1471,11 +1455,11 @@
                         break;
                         #endregion
                     }
-                case eFTPfunction.RENAME:
+                case FTPfunction.RENAME:
                     {
                         string FileFromRenameWithPath;
                         string FileToRenameWithPath;
-                        if (ftpMainFunction == eFTPfunction.PULL)
+                        if (ftpMainFunction == FTPfunction.PULL)
                         {
                             #region RENAME (IMPORT)
                             FileToArchiveTarget = $"{importArchivePath}{FileToArchiveWithoutPath}";
@@ -1496,7 +1480,7 @@
                                 }
                                 catch (IOException ioex)
                                 {
-                                    iFtpFunction = (int)eFTPfunction.RENAME;
+                                    iFtpFunction = (int)FTPfunction.RENAME;
                                     fileInQuestion = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     InfoMessage = $"IOException: {ioex.Message}";
                                     ErrorMessage = "Failed to rename FileFromRenameWithPath" + " at line " + DIBase.GetLineNumber(ioex);
@@ -1534,7 +1518,7 @@
                                 }
                                 catch (IOException ioex)
                                 {
-                                    iFtpFunction = (int)eFTPfunction.RENAME;
+                                    iFtpFunction = (int)FTPfunction.RENAME;
                                     fileInQuestion = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     InfoMessage = $"IOException: {ioex.Message}";
                                     ErrorMessage = $"Failed to rename FileFromRenameWithPath at line {DIBase.GetLineNumber(ioex)}";
@@ -1573,7 +1557,7 @@
                 }
                 catch (IOException ioex)
                 {
-                    iFtpFunction = (int)eFTPfunction.MAKEDIR;
+                    iFtpFunction = (int)FTPfunction.MAKEDIR;
                     fileInQuestion = String.Format("importArchivePath: {0}", importArchivePath);
                     InfoMessage = String.Format("IOException: {0}", ioex.Message);
                     this.ErrorMessage = ioex.Message + " at line " + DIBase.GetLineNumber(ioex);//akumar523
@@ -1581,7 +1565,7 @@
                 }
                 catch (Exception ex)
                 {
-                    iFtpFunction = (int)eFTPfunction.MAKEDIR;
+                    iFtpFunction = (int)FTPfunction.MAKEDIR;
                     InfoMessage = String.Format("Exception: {0}", ex.Message);
                     this.ErrorMessage = ex.Message + " at line " + DIBase.GetLineNumber(ex);//akumar523
                     return false;
@@ -1607,7 +1591,9 @@
             workbookpart.Workbook = new Workbook();
             WorksheetPart worksheetPart = workbookpart.AddNewPart<WorksheetPart>();
             var sheetData = new DocumentFormat.OpenXml.Spreadsheet.SheetData();
+#pragma warning disable S3220 // Method calls should not resolve ambiguously to overloads with "params"
             worksheetPart.Worksheet = new Worksheet(sheetData);
+#pragma warning restore S3220 // Method calls should not resolve ambiguously to overloads with "params"
 
             Sheets sheets = spreadsheetDocument.WorkbookPart.Workbook.
                 AppendChild<Sheets>(new Sheets());
@@ -1619,12 +1605,12 @@
                 SheetId = 1,
                 Name = "Sheet1"
             };
+#pragma warning disable S3220 // Method calls should not resolve ambiguously to overloads with "params"
             sheets.Append(sheet);
+#pragma warning restore S3220 // Method calls should not resolve ambiguously to overloads with "params"
 
             using (var reader = new StreamReader(SourceFileNameWithPath))
             {
-                List<string> listA = new List<string>();
-
                 while (!reader.EndOfStream)
                 {
 
@@ -1685,7 +1671,7 @@
             {
                 List<string> originalFiles = new List<string>();
                 List<string> ftpuploadfilelist = new List<string>();
-                if (doc_path_type == 2 || (!string.IsNullOrEmpty(this.S3BucketOnCloud) && this.S3BucketOnCloud != "%s3bucketname%"))
+                if (Doc_path_type == 2 || (!string.IsNullOrEmpty(this.S3BucketOnCloud) && this.S3BucketOnCloud != "%s3bucketname%"))
                 {
                     string error_log = m_job.QueryJobError();
                     if (!string.IsNullOrEmpty(error_log))
@@ -1739,10 +1725,10 @@
 
         private void PushLogsOnS3()
         {
-            using (IAmazonS3 client = new AmazonS3Client(this.Configuration.GetValue<string>("AWSAccessKey"), this.Configuration.GetValue<string>("AWSSecretKey"), RegionEndpoint.GetBySystemName(sRegion)))
+            using (IAmazonS3 client = new AmazonS3Client(this.Configuration.GetValue<string>("AWSAccessKey"), this.Configuration.GetValue<string>("AWSSecretKey"), RegionEndpoint.GetBySystemName(SRegion)))
             {
                 S3Bucket objS3bk = new S3Bucket();
-                objS3bk.BucketName = doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
+                objS3bk.BucketName = Doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
                 ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
                 if (responsebucket.Buckets.Contains(objS3bk))
                 {
@@ -1840,7 +1826,7 @@
                             DeleteObjectRequest delreq1 = new DeleteObjectRequest();
                             delreq1.BucketName = objS3bk.BucketName;
                             delreq1.Key = FileName;
-                            DeleteObjectResponse response1 = client.DeleteObjectAsync(delreq1).Result;
+                            _ = client.DeleteObjectAsync(delreq1).Result;
                         }
                     }
                     if (FileName.Contains("." + Optionset))
@@ -1848,7 +1834,7 @@
                         DeleteObjectRequest delreq1 = new DeleteObjectRequest();
                         delreq1.BucketName = objS3bk.BucketName;
                         delreq1.Key = FileName;
-                        DeleteObjectResponse response1 = client.DeleteObjectAsync(delreq1).Result;
+                        _ = client.DeleteObjectAsync(delreq1).Result;
                     }
                 }
             }
@@ -1902,10 +1888,10 @@
 
         private void PushOnFTP(List<string> ftpuploadfilelist)
         {
-            if (intEDIExtractStatesSeparateFiles == 0)
+            if (IntEDIExtractStatesSeparateFiles == 0)
             {
                 FTPCall("TEST");
-                if (bFtpConnTest)
+                if (BFtpConnTest)
                 {
                     ftpconfig.PushFileList = ftpuploadfilelist;
                     FTPCall("PUSH");
@@ -1923,17 +1909,17 @@
 
         private void PushStateFilesOnFtp(string exportFile)
         {
-            if (intEDIExtractStatesSeparateFiles == 1)
+            if (IntEDIExtractStatesSeparateFiles == 1)
             {
                 string sStateID = exportFile.Substring(exportFile.LastIndexOf('_') - 2, 2);
                 FTPCall("TEST", sStateID);
-                if (!ftpconfigexist)
+                if (!Ftpconfigexist)
                 {
                     FTPCall("TEST");
                     sStateID = string.Empty;
                 }
 
-                if (bFtpConnTest)
+                if (BFtpConnTest)
                 {
                     ftpconfig.PushFileList = new List<string>() { exportFile };
                     FTPCall("PUSH", sStateID);
@@ -1996,7 +1982,7 @@
                         Key = taxportawspath + cfileName
                     };
                     request.InputStream = new MemoryStream(FileContents);
-                    PutObjectResponse response = client.PutObjectAsync(request).Result;
+                    _ = client.PutObjectAsync(request).Result;
                 }
                 else
                 {
@@ -2010,7 +1996,7 @@
                             Key = ckey + cfileName
                         };
                         request.InputStream = new MemoryStream(FileContents);
-                        PutObjectResponse response = client.PutObjectAsync(request).Result;
+                        _ = client.PutObjectAsync(request).Result;
                     }
                 }
             }
@@ -2019,17 +2005,17 @@
 
     public class AttachDetails
     {
-        public bool Valid;
-        public string FileName;
-        public string Title;
-        public string FolderId;
-        public string Subject;
-        public string AttachTable;
-        public string CategoryCode;
-        public string ClassCode;
-        public string TypeCode;
-        public int RecordId;
-        public string ClaimNumber;
+        public string Subject { get; set; }
+        public string FolderId { get; set; }
+        public string Title { get; set; }
+        public bool Valid { get; set; }
+        public string FileName { get; set; }
+        public string ClassCode { get; set; }
+        public string AttachTable { get; set; }
+        public string TypeCode { get; set; }
+        public int RecordId { get; set; }
+        public string ClaimNumber { get; set; }
+        public string CategoryCode { get; set; }
 
         public AttachDetails()
         {

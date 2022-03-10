@@ -170,8 +170,10 @@ namespace Claims.JwtAuthenticator
 
                     var issuer = tokenReceived.Issuer;
                     IEnumerable<System.Security.Claims.Claim> lstClaims = tokenReceived.Claims;
-                    foreach (var item in lstClaims)
-                    {
+#pragma warning disable S3267 // Loops should be simplified with "LINQ" expressions
+                foreach (var item in lstClaims)
+#pragma warning restore S3267 // Loops should be simplified with "LINQ" expressions
+                {
                         if (item.Type.Equals("http://schemas.microsoft.com/ws/2008/06/identity/claims/userdata"))
                         {
                             break;

@@ -714,7 +714,7 @@
                                     RunSql(sSQL, m_objSecDbConnection);
                                 }
                             }
-                            catch (Exception se)
+                            catch (Exception)
                             {
                                 sSQL = "UPDATE GROUP_MAP SET STATUS_FLAG = -1 WHERE GROUP_ID =" + iGroupID;
                                 RunSql(sSQL, m_objDbConnectionGlobal);

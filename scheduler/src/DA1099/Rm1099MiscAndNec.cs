@@ -51,10 +51,6 @@
             };
             DILog.ReadConfig();
             DILog.CreateOutputDirectory();
-            //if (DILog.Isexportimport.ToUpper() == "EXPORT")
-            //{
-            //    DILog.FTPCall("TEST");
-            //}
             try
             {
                 if (DILog.Optionset.Length == 0)
@@ -75,46 +71,7 @@
                 }
                 else
                 {
-                    if (DILog.ErrorMessage.Length == 0)
-                    {
-                        DA1099_JOB.Jobname = DILog.Jobname;
-                        DA1099_JOB.ClientId = DILog.ClientId;
-                        DA1099_JOB.JobId = DILog.JobId;
-                        DA1099_JOB.Optionset = DILog.Optionset;
-                        DA1099_JOB.doc_path_type = DILog.doc_path_type;
-                        DA1099_JOB.FileLocation = DILog.FileLocation;
-                        DA1099_JOB.FilePath1 = DILog.FilePath1;
-                        DA1099_JOB.ExecuteJob(configuration);
-                        while (iRunTime++ < TIMEOUT_LIMIT && DA1099_JOB.QueryJobStatus() == JobStatus.RUNNING)
-                        {
-                            System.Threading.Thread.Sleep(1000);
-                        }
-
-                        if (DILog.ErrorMessage.Length == 0)
-                        {
-                            DILog.CheckValidation();
-                            DILog.GenerateLogs();
-                        }
-                        else
-                        {
-                            DILog.WriteExeLog();
-                        }
-                        DILog.CreateZip();
-                        DILog.LogToDatabase();
-                        DILog.CleanStagingTables();
-                        DILog.PurgeFolder();
-                    }
-
-                    else if (DILog.ErrorMessage.Length != 0 && (DILog.ExitCode == JobStatus.JOB_FAILED || DILog.ExitCode == JobStatus.VALIDATION_FAILED))
-                    {
-                        DILog.CreateZip();
-                        DILog.LogToDatabase();
-                    }
-                    else
-                    {
-                        Console.WriteLine("Job execution interrupted due to errors");
-                        DILog.ErrorMessage = "Job execution interrupted due to errors" + " Method name :" + System.Reflection.MethodInfo.GetCurrentMethod().Name;
-                    }
+                    iRunTime = ExecuteJob(DILog, DA1099_JOB, iRunTime);
                 }
             }
             catch (Exception e)
@@ -129,6 +86,50 @@
             }
 
             return returnStatus;
+        }
+
+        private int ExecuteJob(DIMaintenance DILog, Da1099Job DA1099_JOB, int iRunTime)
+        {
+            if (DILog.ErrorMessage.Length == 0)
+            {
+                DA1099_JOB.Jobname = DILog.Jobname;
+                DA1099_JOB.ClientId = DILog.ClientId;
+                DA1099_JOB.JobId = DILog.JobId;
+                DA1099_JOB.Optionset = DILog.Optionset;
+                DA1099_JOB.Doc_path_type = DILog.Doc_path_type;
+                DA1099_JOB.FileLocation = DILog.FileLocation;
+                DA1099_JOB.FilePath1 = DILog.FilePath1;
+                DA1099_JOB.ExecuteJob(configuration);
+                while (iRunTime++ < TIMEOUT_LIMIT && DA1099_JOB.QueryJobStatus() == JobStatus.RUNNING)
+                {
+                    System.Threading.Thread.Sleep(1000);
+                }
+
+                if (DILog.ErrorMessage.Length == 0)
+                {
+                    DILog.CheckValidation();
+                    DILog.GenerateLogs();
+                }
+                else
+                {
+                    DILog.WriteExeLog();
+                }
+                DILog.CreateZip();
+                DILog.LogToDatabase();
+                DILog.CleanStagingTables();
+                DILog.PurgeFolder();
+            }
+            else if (DILog.ErrorMessage.Length != 0 && (DILog.ExitCode == JobStatus.JOB_FAILED || DILog.ExitCode == JobStatus.VALIDATION_FAILED))
+            {
+                DILog.CreateZip();
+                DILog.LogToDatabase();
+            }
+            else
+            {
+                DILog.ErrorMessage = "Job execution interrupted due to errors" + " Method name :" + System.Reflection.MethodInfo.GetCurrentMethod().Name;
+            }
+
+            return iRunTime;
         }
     }
 }

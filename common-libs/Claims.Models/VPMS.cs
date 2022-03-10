@@ -3,14 +3,14 @@
     using System.Collections.Generic;
     using System.Net.Http;
 
-    public class VPMSInputModel
+    public class VpmsInputModel
     {
-        public List<VPMSInputobject> Inputobject { get; set; }
+        public List<VpmsInputobject> Inputobject { get; set; }
         public string FunctionToCall { get; set; }
         public string VPMFileName { get; set; }
     }
 
-    public class VPMSInputobject
+    public class VpmsInputobject
     {
         public string InputObjectName { get; set; }
         public string InputObjectValue { get; set; }
@@ -25,13 +25,11 @@
     {
         public LoginResponse()
         {
-
             this.Token = string.Empty;
-            this.responseMsg = new HttpResponseMessage() { StatusCode = System.Net.HttpStatusCode.Unauthorized };
+            this.ResponseMsg = new HttpResponseMessage() { StatusCode = System.Net.HttpStatusCode.Unauthorized };
         }
 
         public string Token { get; set; }
-        public HttpResponseMessage responseMsg { get; set; }
-
+        public HttpResponseMessage ResponseMsg { get; set; }
     }
 }

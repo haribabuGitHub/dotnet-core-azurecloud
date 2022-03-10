@@ -6,13 +6,14 @@
     using System.Text;
     using System.Xml;
     using System.Xml.Serialization;
+    using Claims.ExceptionTypes;
     using DI_Services;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// Wrapper to call the DA service
     /// </summary>
-    public class DIServiceWrapper
+    public static class DIServiceWrapper
     {
         /// <summary>
         /// It will call the DA Job with appropriate parameters. 
@@ -25,22 +26,15 @@
         {
             HttpWebRequest request = null;
             string sResult = string.Empty;
-            try
+            CreateRequest(p_sActionName, configuration, ref request);
+            if (request != null)
             {
-                CreateRequest(p_sActionName, configuration, ref request);
-                if (request != null)
-                {
 
-                    GetResponseString(p_sSoapRequest, request, ref sResult);
+                GetResponseString(p_sSoapRequest, request, ref sResult);
 
-                    return ParseResponse(sResult, currentJob);
-                }
+                return ParseResponse(sResult);
             }
-            catch (Exception ex)
-            {
-                //DIBase.ErrorMessage = "Failed to call DA Job. (" + ex.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(ex);
-                //DIBase.ExitCode = JobStatus.JOB_FAILED;
-            }
+
             return null;
         }
 
@@ -52,39 +46,31 @@
         /// <param name="request">The Request object properly instantiated with DA server endpoint and any proxy if required</param>
         private static void CreateRequest(string p_sActionName, IConfiguration configuration, ref HttpWebRequest request)
         {
-            try
-            {
-                string sEndPoint = configuration.GetValue<string>("DAServiceEndpoint");
-                bool bUseProxy = false;
-                string sProxyAddress = configuration.GetValue<string>("ProxyAddress");
-                bUseProxy = configuration.GetValue<string>("useDefaultWebProxy").ToLower() == "true";
-                string sProxyPort = configuration.GetValue<string>("ProxyPort");
-                string sNCUserName = configuration.GetValue<string>("UserName");
-                string sNCPassword = configuration.GetValue<string>("Password");
-                string sNCDomain = configuration.GetValue<string>("Domain");
-                request = (HttpWebRequest)WebRequest.Create(sEndPoint);
-                request.Headers.Add("SOAPAction", "job=" + p_sActionName);
-                request.ContentType = "text/xml";
-                request.Method = "POST";
-                request.KeepAlive = true;
+            string sEndPoint = configuration.GetValue<string>("DAServiceEndpoint");
+            bool bUseProxy = false;
+            string sProxyAddress = configuration.GetValue<string>("ProxyAddress");
+            bUseProxy = configuration.GetValue<string>("useDefaultWebProxy").ToLower() == "true";
+            string sProxyPort = configuration.GetValue<string>("ProxyPort");
+            string sNCUserName = configuration.GetValue<string>("UserName");
+            string sNCPassword = configuration.GetValue<string>("Password");
+            string sNCDomain = configuration.GetValue<string>("Domain");
+            request = (HttpWebRequest)WebRequest.Create(sEndPoint);
+            request.Headers.Add("SOAPAction", "job=" + p_sActionName);
+            request.ContentType = "text/xml";
+            request.Method = "POST";
+            request.KeepAlive = true;
 
-                if (bUseProxy && !string.IsNullOrEmpty(sProxyAddress))
-                {
-                    if (!string.IsNullOrEmpty(sProxyPort))
-                        sProxyAddress += string.Format(":{0}", sProxyPort);
-                    WebProxy wproxy = new WebProxy(sProxyAddress, true);
-                    wproxy.Credentials = !string.IsNullOrEmpty(sNCDomain)
-                        ? new NetworkCredential(sNCUserName, sNCPassword, sNCDomain)
-                        : new NetworkCredential(sNCUserName, sNCPassword);
-                    request.Proxy = wproxy;
-                }
-            }
-            catch (Exception ex)
+            if (bUseProxy && !string.IsNullOrEmpty(sProxyAddress))
             {
-                Console.Write(ex.Message + " \n\n\n" + Environment.ExitCode);
-                //DIBase.ErrorMessage = "Failed to call DA Job. (" + ex.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(ex);
-                //DIBase.ExitCode = JobStatus.JOB_FAILED;
+                if (!string.IsNullOrEmpty(sProxyPort))
+                    sProxyAddress += string.Format(":{0}", sProxyPort);
+                WebProxy wproxy = new WebProxy(sProxyAddress, true);
+                wproxy.Credentials = !string.IsNullOrEmpty(sNCDomain)
+                    ? new NetworkCredential(sNCUserName, sNCPassword, sNCDomain)
+                    : new NetworkCredential(sNCUserName, sNCPassword);
+                request.Proxy = wproxy;
             }
+
         }
 
         /// <summary>
@@ -95,34 +81,25 @@
         /// <param name="sResult">The Soap output from the DA Server</param>
         private static void GetResponseString(string p_sSoapRequest, HttpWebRequest request, ref string sResult)
         {
+            HttpWebResponse response = null;
+            byte[] byteArray = null;
+            byteArray = Encoding.UTF8.GetBytes(p_sSoapRequest);
+            request.ContentLength = byteArray.Length;
+            using (Stream requestStream = request.GetRequestStream())
+            {
+                requestStream.Write(byteArray, 0, byteArray.Length);
+            }
             try
             {
-                HttpWebResponse response = null;
-                byte[] byteArray = null;
-                byteArray = Encoding.UTF8.GetBytes(p_sSoapRequest);
-                request.ContentLength = byteArray.Length;
-                using (Stream requestStream = request.GetRequestStream())
-                {
-                    requestStream.Write(byteArray, 0, byteArray.Length);
-                }
-                try
-                {
-                    response = (HttpWebResponse)request.GetResponse();
-                }
-                catch (WebException ex)
-                {
-                    response = (HttpWebResponse)ex.Response;
-                }
-                using Stream responseStream = response.GetResponseStream();
-                using StreamReader reader = new StreamReader(responseStream);
-                sResult = reader.ReadToEnd();
+                response = (HttpWebResponse)request.GetResponse();
             }
-            catch (Exception ex)
+            catch (WebException ex)
             {
-                Console.Write(ex.Message + " \n\n\n" + Environment.ExitCode);
-                //DIBase.ErrorMessage = "Failed to call DA Job. (" + ex.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(ex);
-                //DIBase.ExitCode = JobStatus.SETUP_FAILED;
+                response = (HttpWebResponse)ex.Response;
             }
+            using Stream responseStream = response.GetResponseStream();
+            using StreamReader reader = new StreamReader(responseStream);
+            sResult = reader.ReadToEnd();
         }
 
         /// <summary>
@@ -131,7 +108,7 @@
         /// <param name="sResult">The Result sent by DA server in SOAP format</param>
         /// <param name="currentJob">The JOB Type being executed like ISO, MMSEA etc</param>
         /// <returns>The JobResponse encapsulated in BatchJobResponse object</returns>
-        private static BatchJobResponse ParseResponse(string sResult, JobTypes currentJob)
+        private static BatchJobResponse ParseResponse(string sResult)
         {
             BatchJobResponse objBatchJobResponse = null;
             XmlDocument objDoc = null;
@@ -139,45 +116,29 @@
             XmlNode objErrorNode = null;
             string sFilteredString2Deserialize = string.Empty;
             XmlSerializer deSerializer;
-            try
+            objBatchJobResponse = new BatchJobResponse();
+            objDoc = new XmlDocument();
+            deSerializer = new XmlSerializer(typeof(BatchJobResponse));
+
+            string sString2Deserialize = sResult.Replace("localtypes:", "");
+            objDoc.LoadXml(sString2Deserialize);
+
+            objErrorNode = objDoc.SelectSingleNode("//faultstring");
+            if (objErrorNode != null)
             {
-                objBatchJobResponse = new BatchJobResponse();
-                objDoc = new XmlDocument();
-                deSerializer = new XmlSerializer(typeof(BatchJobResponse));
-
-                string sString2Deserialize = sResult.Replace("localtypes:", "");
-                objDoc.LoadXml(sString2Deserialize);
-
-                objErrorNode = objDoc.SelectSingleNode("//faultstring");
-                if (objErrorNode != null)
-                {
-                    //akumar523
-                    //DIBase.ErrorMessage = "Failed to parses the Soap Output sent by DA server as per the Job Type." + "Functions name :" + "ParseResponse";
-
-                    //DIBase.ExitCode = JobStatus.JOB_FAILED;
-
-                    objBatchJobResponse.errorMessage = objErrorNode.InnerText;
-                    throw new Exception(objErrorNode.InnerText);
-                }
-
-                objNode = objDoc.SelectSingleNode(@"//BatchJobResponse");
-                sFilteredString2Deserialize = objNode.OuterXml;
-
-                using (var reader = new StringReader(sFilteredString2Deserialize))
-                {
-                    using (var xmlReader = XmlReader.Create(reader))
-                    {
-                        objBatchJobResponse = (BatchJobResponse)deSerializer.Deserialize(xmlReader);
-                    }
-                }
+                objBatchJobResponse.errorMessage = objErrorNode.InnerText;
+                throw new RMAppException(objErrorNode.InnerText);
             }
-            catch (Exception ex)
+
+            objNode = objDoc.SelectSingleNode(@"//BatchJobResponse");
+            sFilteredString2Deserialize = objNode.OuterXml;
+
+            using (var reader = new StringReader(sFilteredString2Deserialize))
             {
-                Console.Write(ex.Message + " \n\n\n" + Environment.ExitCode);
-                //akumar523
-                //DIBase.ErrorMessage = "Failed to parses the Soap Output sent by DA server as per the Job Type. (" + ex.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(ex);
-                //DIBase.ExitCode = JobStatus.SETUP_FAILED;
+                using var xmlReader = XmlReader.Create(reader);
+                objBatchJobResponse = (BatchJobResponse)deSerializer.Deserialize(xmlReader);
             }
+
             return objBatchJobResponse;
         }
     }

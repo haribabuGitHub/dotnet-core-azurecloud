@@ -251,7 +251,9 @@ namespace Claims.DataModel
         }
 
         public bool DefinitionLoaded { get { return m_DefinitionLoaded; } }
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void LoadTableDefinition()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             m_isNew = true;
             string SQL = "";
@@ -566,7 +568,9 @@ namespace Claims.DataModel
         ///If primary key value == 0, do not run the query that loads the supp object from
         ///the database (thus leave all values null except primary key).
         /// </summary>
-		internal void Load()
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        internal void Load()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string sWhere = "";
             this.m_isNew = true;
@@ -845,7 +849,9 @@ namespace Claims.DataModel
         }
         public bool UsesAssociation { get { return m_UsesAssociation; } }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void CheckAssociations()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string assocTableName = "";
             string assocFieldName = "";
@@ -854,10 +860,7 @@ namespace Claims.DataModel
             int orgParentEid = 0;
             Entity objOrgEntity = this.Context.Factory.GetDataModelObject("Entity", false) as Entity;
 
-            if (!m_UsesAssociation)
-                return;
-
-            if (this.Parent == null)
+            if (!m_UsesAssociation || this.Parent == null)
                 return;
 
             foreach (SupplementalField objSupp in this as IEnumerable)
@@ -1260,8 +1263,10 @@ namespace Claims.DataModel
         {
             return PopulateObject(propertyStore, this.GetType().Name);
         }
-        
+
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         internal bool PopulateObject(XmlDocument propertyStore, string rootTagName)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             bool bNodeRemoved = false;//asharma326 JIRA 6422
             XmlReader xmlValidator = null;
@@ -1306,15 +1311,13 @@ namespace Claims.DataModel
                     + this.KeyField.FieldName), e);
             }
 
-            _ = (elt.InnerText == "0" && this.KeyValue == 0);
-
             foreach (XmlElement item in propertyStore.SelectNodes(String.Format("/{0}/*", rootTagName)))
             {
                 string sCodeId = "";
                 string sProp = XmlConvert.DecodeName(item.LocalName);
                 SupplementalField oProp = this.m_SuppFields[sProp] as SupplementalField;
 
-                if (oProp != null)
+                if (oProp == null)
                 {
                     if (bNodeRemoved)
                     {
@@ -1335,8 +1338,9 @@ namespace Claims.DataModel
                     else if (0 >= Conversion.ConvertStrToInteger(item.InnerText))
                         continue;
                 }
+
                 System.Diagnostics.Trace.WriteLine("Populating Supplemental Scalar: " + sProp);
-                
+
                 if (oProp.IsMultiValue || oProp.IsUserLookup)
                 {
                     DataSimpleList lst = oProp.Values;
@@ -1455,7 +1459,9 @@ namespace Claims.DataModel
 
         public event AfterSaveEventHandler AfterSave;
 
+#pragma warning disable S3264 // Events should be invoked
         public event BeforeDeleteEventHandler BeforeDelete;
+#pragma warning restore S3264 // Events should be invoked
 
         public bool IsNew
         {
@@ -1503,7 +1509,9 @@ namespace Claims.DataModel
         }
 
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         public virtual void Save()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string SQL = "";
             SupplementalField objSupp = null;
@@ -1551,7 +1559,7 @@ namespace Claims.DataModel
                         if ((int)objSupp.Value == 0)
                             objSupp.Value = Context.GetNextUID(this.TableName);
                         else
-                            sWhere.AppendFormat("{0}={1}",objSupp.FieldName, objSupp.Value);
+                            sWhere.AppendFormat("{0}={1}", objSupp.FieldName, objSupp.Value);
                     }
                 }
 
@@ -1841,7 +1849,9 @@ namespace Claims.DataModel
             }
         }
         // RMA-29109 start
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private void RefreshGrid()
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             try
             {
@@ -2054,7 +2064,9 @@ namespace Claims.DataModel
             }
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
         private string ContainsSupplementalField(string supplementalField)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             string returnValue = string.Empty;
             LocalCache objCache = new LocalCache(Context.DbConn.ConnectionString, this.Context.ClientId, Context.Configuration, Context.ConnectionStrings);
