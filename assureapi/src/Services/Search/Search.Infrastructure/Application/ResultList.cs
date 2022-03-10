@@ -166,7 +166,7 @@ namespace Search.Infrastructure.Helpers
 
                 objGetSearchJSON.ViewID = viewId;
                 objGetSearchJSON.CatId = objSearchRun.CatId.ToString();
-                objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, isPayAdvanceSearch);
+                objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, this.caseSen, isPayAdvanceSearch);
                 string searchJustFieldNames = string.Empty;
                 string criteriaAddendum = string.Empty;
                 objSearchRun.TableRestrict = string.IsNullOrEmpty(objSearchRun.TableRestrict) ? string.Empty : objSearchRun.TableRestrict;
