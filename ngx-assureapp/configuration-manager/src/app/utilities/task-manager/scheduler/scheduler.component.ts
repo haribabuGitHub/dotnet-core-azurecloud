@@ -193,7 +193,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
     this.searchTerm = value;
   }
   onCronChange = (data) => {
-    if (data !== '' && data !== '0 0 0 1 1 ? *' && data !== '0 15 10 L-2 * ? *') {
+    if (data !== '' && data !=='0 0 0 1 1 ? *' ) {
       this.getDescription(data);
     }
   }
