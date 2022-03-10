@@ -11,28 +11,23 @@ namespace Claims.DataModel
         private readonly string[,] sFields = {
                                         {"ClaimXPolDedAggLimitId", "CLAIM_X_POL_DED_AGG_LIMIT_ID"},
                                         {"CovGroupId", "COV_GROUP_CODE"},
-                                        //{"PolEffectiveDate", "POL_EFFECTIVE_DATE"},
-                                        //{"PolExpirationDate", "POL_EXPIRATION_DATE"},
                                         {"AggLimitAmt", "AGG_LIMIT_AMT"},
                                         {"DttmRcdAdded", "DTTM_RCD_ADDED"},
                                         {"DttmRcdLastUpd", "DTTM_RCD_LAST_UPD"},
                                         {"AddedByUser", "ADDED_BY_USER"},
                                         {"UpdatedByUser", "UPDATED_BY_USER"},
                                         {"SirDedPreventAmt", "SIR_DED_PEREVENT_AMT"},
-                                        {"ExcludeExpenseFlag", "EXCLUDE_EXPENSE_FLAG"} //ExpenseFlagAddition - nbhatia6 - 07/03/14
-                                    };
+                                        {"ExcludeExpenseFlag", "EXCLUDE_EXPENSE_FLAG"}
+        };
         public int ClaimXPolDedAggLimitId { get { return GetFieldInt("CLAIM_X_POL_DED_AGG_LIMIT_ID"); } set { SetField("CLAIM_X_POL_DED_AGG_LIMIT_ID", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "COV_GROUP_CODE")]
         public int CovGroupId { get { return GetFieldInt("COV_GROUP_CODE"); } set { SetField("COV_GROUP_CODE", value); } }
-        //public string PolEffectiveDate { get { return GetFieldString("POL_EFFECTIVE_DATE"); } set { SetField("POL_EFFECTIVE_DATE", value); } }
-        //public string PolExpirationDate { get { return GetFieldString("POL_EXPIRATION_DATE"); } set { SetField("POL_EXPIRATION_DATE", value); } }
         public double AggLimitAmt { get { return GetFieldDouble("AGG_LIMIT_AMT"); } set { SetField("AGG_LIMIT_AMT", value); } }
         public string DttmRcdAdded { get { return GetFieldString("DTTM_RCD_ADDED"); } set { SetField("DTTM_RCD_ADDED", value); } }
         public string DttmRcdLastUpd { get { return GetFieldString("DTTM_RCD_LAST_UPD"); } set { SetField("DTTM_RCD_LAST_UPD", value); } }
         public string AddedByUser { get { return GetFieldString("ADDED_BY_USER"); } set { SetField("ADDED_BY_USER", value); } }
         public string UpdatedByUser { get { return GetFieldString("UPDATED_BY_USER"); } set { SetField("UPDATED_BY_USER", value); } }
         public double SirDedPreventAmt { get { return GetFieldDouble("SIR_DED_PEREVENT_AMT"); } set { SetField("SIR_DED_PEREVENT_AMT", value); } }
-        //ExpenseFlagAddition - nbhatia6 - 07/03/14
         public bool ExcludeExpenseFlag { get { return GetFieldBool("EXCLUDE_EXPENSE_FLAG"); } set { SetField("EXCLUDE_EXPENSE_FLAG", value); } }
         #endregion
 
@@ -56,14 +51,16 @@ namespace Claims.DataModel
             ClaimXPolDedAggLimitHist objHist = ClaimXPolDedAggLimitHistList.LastStatusChange();
 
             if (objHist == null || !objHist.IsNew)
+            {
                 objHist = this.ClaimXPolDedAggLimitHistList.AddNew();
+            }
+
             objHist.ClaimXPolDedAggLimitId = this.ClaimXPolDedAggLimitId;
             objHist.DateAggLimitChgd = Conversion.ToDbDateTime(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings));
             objHist.AggLimitChgdBy = this.UpdatedByUser;
             objHist.CovGroupId = this.CovGroupId;
             objHist.AggLimitAmt = this.AggLimitAmt;
             objHist.SirDedPreventAmt = this.SirDedPreventAmt;
-            //ExpenseFlagAddition - nbhatia6 - 07/03/14
             objHist.ExcludeExpenseFlag = this.ExcludeExpenseFlag;
 
             if (string.IsNullOrEmpty(objHist.AggLimitChgdBy))
@@ -120,12 +117,9 @@ namespace Claims.DataModel
             this.m_sTableName = "CLAIM_X_POL_DED_AGG_LIMIT";
             this.KeyFieldName = "CLAIM_X_POL_DED_AGG_LIMIT_ID";
             this.m_sFilterClause = string.Empty;
-
             base.InitFields(sFields);
             base.InitChildren(sChildren);
             base.Initialize();
         }
-
-        
     }
 }

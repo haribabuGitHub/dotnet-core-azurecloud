@@ -57,7 +57,6 @@
         public string SubAdverseClaimNum { get { return GetFieldString("SUB_ADVERSE_CLAIM_NUM"); } set { SetField("SUB_ADVERSE_CLAIM_NUM", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "OTHER PEOPLE")]
         public int SubAdvAdjusterEid { get { return GetFieldInt("SUB_ADV_ADJUSTER_EID"); } set { SetField("SUB_ADV_ADJUSTER_EID", value); } }
-        //public int SubAdvAdjusterEid { get { return GetFieldInt("SUB_ADV_ADJUSTER_EID"); } set { SetField("SUB_ADV_ADJUSTER_EID", value); } }
         public string Comments { get { return GetFieldString("COMMENTS"); } set { SetField("COMMENTS", value); } }
         public string HTMLComments { get { return GetFieldStringFallback("HTMLCOMMENTS", "COMMENTS"); } set { SetField("HTMLCOMMENTS", value); } }
         public string StatusDate { get { return GetFieldString("STATUS_DATE"); } set { SetField("STATUS_DATE", Conversion.GetDate(value)); } }
@@ -65,8 +64,6 @@
         public int SubStatusDescCode { get { return GetFieldInt("SUB_STATUS_DESC_CODE"); } set { SetField("SUB_STATUS_DESC_CODE", value); } }
         public int NbOfYears { get { return GetFieldInt("NB_OF_YEARS"); } set { SetField("NB_OF_YEARS", value); } }
         public string StatuteLimitationDate { get { return GetFieldString("STATUTE_LIMITATION_DATE"); } set { SetField("STATUTE_LIMITATION_DATE", Conversion.GetDate(value)); } }
-        //public string AdvPartiesCovLimit { get { return GetFieldString("ADV_PARTIES_COV_LIMIT"); } set { SetField("ADV_PARTIES_COV_LIMIT", value); } }
-        //Deb:Changed to below format because type for this field is float in database
         public double AdvPartiesCovLimit { get { return GetFieldDouble("ADV_PARTIES_COV_LIMIT"); } set { SetField("ADV_PARTIES_COV_LIMIT", value); } }
         public double AmountPaid { get { return GetFieldDouble("AMOUNT_PAID"); } set { SetField("AMOUNT_PAID", value); } }
         public double CovDedAmount { get { return GetFieldDouble("COV_DED_AMOUNT"); } set { SetField("COV_DED_AMOUNT", value); } }

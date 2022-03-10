@@ -37,25 +37,16 @@ namespace Claims.DataModel
                                                         {"ClaimAmount", "CLAIM_AMOUNT"},
                                                         {"InsurerEid", "INSURER_EID"},
                                                         {"ClaimantNumber", "CLAIMANT_NUMBER"},
-                                                        //{"SecDeptEid", "SEC_DEPT_EID"},
 														{"HTMLComments","HTMLCOMMENTS"},
-                                                        //Ankit Start : Worked on MITS - 29721 - Adjuster Enhancement
                                                         {"AdjusterEId", "ASSIGNADJ_EID"},
-                                                        //Ankit End
-                                                        //JIRA RMA-9685 ajohari2: Start
                                                         {"ClaimantStatusCode", "CLAIMANT_STATUS_CODE"},
-                                                        //JIRA RMA-9685 ajohari2: End
                                                         {"DisabilityCode","DISABILITY_CODE"},
                                                         {"DateOfDeath","DATE_OF_DEATH"},
                                                         {"AssignedDeptEID","ASSIGNADJ_EID"},//Froi Migration -MITS 33585,33586,33587
-														//{"IndsysExtrtDate", "INDSYS_EXTRT_DATE"}
-                                                        //JIRA rmA-12160 Raman Bhatia : Start
-                                                        //Adding tracking date-time columns
                                                         {"DttmRcdAdded", "DTTM_RCD_ADDED"},
                                                         {"DttmRcdLastUpd", "DTTM_RCD_LAST_UPD"},
                                                         {"AddedByUser", "ADDED_BY_USER"},
                                                         {"UpdatedByUser", "UPDATED_BY_USER"}
-                                                        //JIRA rmA-12160 Raman Bhatia : End
 									};
 
         public int ClaimantRowId { get { return GetFieldInt("CLAIMANT_ROW_ID"); } set { SetField("CLAIMANT_ROW_ID", value); } }
@@ -82,23 +73,13 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Entity, "INSURERS")]
         public int InsurerEid { get { return GetFieldInt("INSURER_EID"); } set { SetField("INSURER_EID", value); } }
         public int ClaimantNumber { get { return GetFieldInt("CLAIMANT_NUMBER"); } set { SetField("CLAIMANT_NUMBER", value); } }
-        //public int SecDeptEid{get{return GetFieldInt("SEC_DEPT_EID");}set{SetField("SEC_DEPT_EID",value);}}
-        //public string IndsysExtrtDate{get{return GetFieldString("INDSYS_EXTRT_DATE");}set{SetField("INDSYS_EXTRT_DATE",value);}}
-        //public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
         public string HTMLComments { get { return GetFieldStringFallback("HTMLCOMMENTS", "COMMENTS"); } set { SetField("HTMLCOMMENTS", value); } }
-        //Ankit Start : Worked on MITS - 29721 - Adjuster Enhancement
         [ExtendedTypeAttribute(RMExtType.Entity, "ADJUSTERS")]
         public int AdjusterEId { get { return GetFieldInt("ASSIGNADJ_EID"); } set { SetField("ASSIGNADJ_EID", value); } }
-        //Ankit End
-
-        //JIRA RMA-9685 ajohari2: Start
         [ExtendedTypeAttribute(RMExtType.Code, "CLAIMANT_STATUS")]
         public int ClaimantStatusCode { get { return GetFieldInt("CLAIMANT_STATUS_CODE"); } set { SetField("CLAIMANT_STATUS_CODE", value); } }
-        //JIRA RMA-9685 ajohari2: End
 
         public int AssignedDeptEID { get { return GetFieldInt("ASSIGNADJ_EID"); } set { SetField("ASSIGNADJ_EID", value); } }//Froi Migration -MITS 33585,33586,33587
-        //JIRA rmA-12160 Raman Bhatia : Start
-        //Adding tracking date-time columns
         public string AddedByUser { get { return GetFieldString("ADDED_BY_USER"); } set { SetField("ADDED_BY_USER", value); } }
         public string UpdatedByUser { get { return GetFieldString("UPDATED_BY_USER"); } set { SetField("UPDATED_BY_USER", value); } }
         public string DttmRcdAdded { get { return GetFieldString("DTTM_RCD_ADDED"); } set { SetField("DTTM_RCD_ADDED", value); } }

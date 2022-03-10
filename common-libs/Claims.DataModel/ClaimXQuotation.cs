@@ -101,7 +101,6 @@ namespace Claims.DataModel
         /// Gets or sets the VendorEid.
         /// </summary>
         /// <value>The VendorEid.</value>
-        //public int VendorEId { get { return GetFieldInt("VENDOR_EID"); } set { SetField("VENDOR_EID", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "ANY")]
         public int VendorEId
         {
@@ -130,7 +129,6 @@ namespace Claims.DataModel
 
         #endregion
         #region	Child List
-        //String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
         private readonly string[,] sChildren = {
             {"QuotationDetailsList","QuotationDetailsList"},
               {"VendorEntity","Entity"}

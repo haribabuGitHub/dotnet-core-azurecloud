@@ -33,12 +33,10 @@ namespace Claims.DataModel
 		public string EnteredByUser{get{return GetFieldString("ENTERED_BY_USER");}set{SetField("ENTERED_BY_USER",value);}}
 		public string TimeEntered{get{return GetFieldString("TIME_ENTERED");}set{SetField("TIME_ENTERED",Conversion.GetTime(value));}}
 		public string DatedText{get{return GetFieldString("DATED_TEXT");}set{SetField("DATED_TEXT",value);}}
-//		public string DatedText{get{return GetFieldString("DATED_TEXT");}set{SetField("DATED_TEXT",Conversion.GetDate(value));}}
 		public string DttmRcdLastUpd{get{return GetFieldString("DTTM_RCD_LAST_UPD");}set{SetField("DTTM_RCD_LAST_UPD",value);}}
 		public string DttmRcdAdded{get{return GetFieldString("DTTM_RCD_ADDED");}set{SetField("DTTM_RCD_ADDED",value);}}
 		public string UpdatedByUser{get{return GetFieldString("UPDATED_BY_USER");}set{SetField("UPDATED_BY_USER",value);}}
 		public string AddedByUser{get{return GetFieldString("ADDED_BY_USER");}set{SetField("ADDED_BY_USER",value);}}
-		//public string DatedText_HTMLComments{get{return GetFieldString("DATED_TEXT_HTMLCOMMENTS");}set{SetField("DATED_TEXT_HTMLCOMMENTS",value);}}
 		public string DatedText_HTMLComments{get{return GetFieldStringFallback("DATED_TEXT_HTMLCOMMENTS","DATED_TEXT");}set{SetField("DATED_TEXT_HTMLCOMMENTS",value);}}
 		#endregion
 		

@@ -43,7 +43,6 @@ namespace Claims.DataModel
         public string AppEndDate { get { return GetFieldString("APP_END_DATE"); } set { SetField("APP_END_DATE", Conversion.GetDate(value)); } }
         public string AppEndTime { get { return GetFieldString("APP_END_TIME"); } set { SetField("APP_END_TIME", Conversion.GetTime(value)); } }
         public string AppLocation { get { return GetFieldString("APP_LOCATION"); } set { SetField("APP_LOCATION", value); } }
-        //public string AppSubject { get { return GetFieldString("APP_SUBJECT"); } set { SetField("APP_SUBJECT", value); } }
         public string AppBody { get { return GetFieldString("APP_BODY"); } set { SetField("APP_BODY", value); } }
         public string AppFromEmailAdd { get { return GetFieldString("APP_FROM_EMAIL_ADD"); } set { SetField("APP_FROM_EMAIL_ADD", value); } }
         public string AppToEmailAdd { get { return GetFieldString("APP_TO_EMAIL_ADD"); } set { SetField("APP_TO_EMAIL_ADD", value); } }

@@ -17,7 +17,6 @@
                                     };
 
         public int InsuredUnitId { get { return GetFieldInt("INSURED_UNIT_ID"); } set { SetField("INSURED_UNIT_ID", value); } }
-        //public int EntityId { get { return GetFieldInt("ENTITY_ID"); } set { SetField("ENTITY_ID", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "ANY")]
         public int EntityId
         {
@@ -107,12 +106,9 @@
             this.m_sTableName = "INSURED_UNIT";
             this.KeyFieldName = "INSURED_UNIT_ID";
             this.m_sFilterClause = string.Empty;
-            //Add all object Fields into the Field Collection from our Field List.
             base.InitFields(sFields);
             this.m_sParentClassName = "";
             base.InitChildren(sChildren);
-
-
             base.Initialize();
         }
 

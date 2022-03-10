@@ -347,9 +347,6 @@ namespace Claims.DataModel
 		public double Hours51{get{return GetFieldDouble("HOURS_51");}set{SetField("HOURS_51",value);}}
 		public double Overtime{get{return GetFieldDouble("OVERTIME");}set{SetField("OVERTIME",value);}}
 		public int EmployedWeeks{get{return GetFieldInt("EMPLOYED_WEEKS");}set{SetField("EMPLOYED_WEEKS",value);}}
-        //10/19/2009 Raman Bhatia: Renaming Tax code field to start with Jr 
-        //we are having compatibility issues with legacy VB componenents which expect the tax code field to be JR_TAX_STATUS_CODE
-        //public int AwTaxStatusCode{get{return GetFieldInt("AW_TAX_STATUS_CODE");}set{SetField("AW_TAX_STATUS_CODE",value);}}
         public int JrTaxStatusCode { get { return GetFieldInt("JR_TAX_STATUS_CODE"); } set { SetField("JR_TAX_STATUS_CODE", value); } }
 		public double AwwGross{get{return GetFieldDouble("AWW_GROSS");}set{SetField("AWW_GROSS",value);}}
 		public double AwwJurisCapped{get{return GetFieldDouble("AWW_JURIS_CAPPED");}set{SetField("AWW_JURIS_CAPPED",value);}}

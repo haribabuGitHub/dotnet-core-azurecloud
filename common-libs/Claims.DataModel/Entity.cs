@@ -333,13 +333,7 @@ namespace Claims.DataModel
         public string ZipCode { get { return GetFieldString("ZIP_CODE"); } set { SetField("ZIP_CODE", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "ANY")]
         public int ParentEid { get { return GetFieldInt("PARENT_EID"); } set { SetField("PARENT_EID", value); } }
-        //public string TaxId{get{ return	GetFieldStringForTaxId("TAX_ID");}set{SetField("TAX_ID",value);}}
-        //Deb MITS 25775 
-        //mbahl3 mits:29316
-        // public string TaxId { get { return GetFieldStringForTaxId("TAX_ID", "ID_TYPE"); } set { SetFieldForTaxId("TAX_ID", value, "ID_TYPE"); } }
         public string TaxId { get { return GetFieldStringForTaxId("TAX_ID", "COUNTRY_CODE"); } set { SetFieldForTaxId("TAX_ID", value); } } //added for RMA-24485 :aaggarwal29
-        //mbahl3 mits:29316
-        //skhare7 Start : Worked on JIRA - 1394
         public string UnMaskedTaxId
         {
             get
@@ -347,7 +341,6 @@ namespace Claims.DataModel
                 return GetFieldString("TAX_ID");
             }
         }
-        //skhare7 End
         public string Contact { get { return GetFieldString("CONTACT"); } set { SetField("CONTACT", value); } }
         public string Comments { get { return GetFieldString("COMMENTS"); } set { SetField("COMMENTS", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "EMAIL_TYPE")]
@@ -387,20 +380,12 @@ namespace Claims.DataModel
         public bool FreezePayments { get { return GetFieldBool("FREEZE_PAYMENTS"); } set { SetField("FREEZE_PAYMENTS", value); } }
         //By Yatharth- to get/set Time Zone tracking
         public bool TimeZoneTracking { get { return GetFieldBool("TIME_ZONE_TRACKING"); } set { SetField("TIME_ZONE_TRACKING", value); } }
-        //By Yatharth- to get/set Day Light Savings
-        //public bool DayLightSavings { get { return GetFieldBool("DAY_LIGHT_SAVINGS"); } set { SetField("DAY_LIGHT_SAVINGS", value); } }
-        // Start Naresh 9/20/2007 MI Forms Changes
         [ExtendedTypeAttribute(RMExtType.Code, "ORGANIZATION_TYPE")]
         public int OrganizationType { get { return GetFieldInt("ORGANIZATION_TYPE"); } set { SetField("ORGANIZATION_TYPE", value); } }
         // End Naresh 9/20/2007 MI Forms Changes
         // Start Gagan for MITS 11220       
         public string NPINumber { get { return GetFieldString("NPI_NUMBER"); } set { SetField("NPI_NUMBER", value); } }
-        // End Gagan for MITS 11220     
-        //start:troy9 HMI Health LOB - JIRA:RMA-27478 commenting it
-        //[ExtendedTypeAttribute(RMExtType.Code, "ENTITY_STATUS")]
-        //public int EntityStatus { get { return GetFieldInt("ENTITY_STATUS"); } set { SetField("ENTITY_STATUS", value); } }
-        //end:troy9 HMI Health LOB
-        //ADDED BY Navdeep  
+        
         public string EmailPassword { get { return GetFieldString("FROI_ACORD_PASSWORD"); } set { SetField("FROI_ACORD_PASSWORD", value); } }
         //Animesh Inserted RMSC Bill Review  //skhare7 RMSC Merge 28397
         public int HBRFeeLines { get { return GetFieldInt("HOSPITAL_LINES"); } set { SetField("HOSPITAL_LINES", value); } }
@@ -412,7 +397,6 @@ namespace Claims.DataModel
         public bool MMSEATINEditFlag { get { return GetFieldBool("MMSEA_TIN_EDT_FLAG"); } set { SetField("MMSEA_TIN_EDT_FLAG", value); } }
         public bool AutoDiscFlg { get { return GetFieldBool("DISCOUNT_FLAG"); } set { SetField("DISCOUNT_FLAG", value); } }
         public double AutoDiscount { get { return GetFieldDouble("AUTO_DISCOUNT"); } set { SetField("AUTO_DISCOUNT", value); } }
-        //public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
         public string HTMLComments { get { return GetFieldStringFallback("HTMLCOMMENTS", "COMMENTS"); } set { SetField("HTMLCOMMENTS", value); } }
         //Start rsushilaggar 05/05/2010 MITs 20606
         public string RejectReasonText { get { return GetFieldString("ENTITY_REJECT_COMMENTS"); } set { SetField("ENTITY_REJECT_COMMENTS", value); } }
@@ -432,9 +416,6 @@ namespace Claims.DataModel
         }
         public string ReferenceNumber { get { return GetFieldString("REFERENCE_NUMBER"); } set { SetField("REFERENCE_NUMBER", value); } } // Praveen PI Changes
         public string ClientSequenceNumber { get { return GetFieldString("CLIENT_SEQ_NUM"); } set { SetField("CLIENT_SEQ_NUM", value); } }
-        //  mits 35925 (dbisht6:removing all the refernce of ADDRESS_SEQ_NUM in code behind)
-        // public string AddressSequenceNumber { get { return GetFieldString("ADDRESS_SEQ_NUM"); } set { SetField("ADDRESS_SEQ_NUM", value); } }
-        //dbisht6 end
         [ExtendedTypeAttribute(RMExtType.Code, "ENTITY_NAME_TYPE")]
         public int NameType { get { return GetFieldInt("NAME_TYPE"); } set { SetField("NAME_TYPE", value); } }
 
@@ -450,7 +431,6 @@ namespace Claims.DataModel
         //Neha Goel MITS# 36916 PMC Gap 7 CLUE --end- RMA - 5499
         #endregion
         #region	Child List
-        //String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
         private readonly string[,] sChildren = {{"EntityXExposureList","EntityXExposureList"},
                 {"EntityXCategoryList","EntityXCategoryList"},      //avipinsrivas start : Worked for Jira-15103 (Entity Category)
                 {"EntityXOperatingAsList","EntityXOperatingAsList"},

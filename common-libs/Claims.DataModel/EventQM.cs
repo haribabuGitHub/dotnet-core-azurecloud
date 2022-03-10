@@ -72,7 +72,6 @@ namespace Claims.DataModel
         public int PaStatusCode { get { return GetFieldInt("PA_STATUS_CODE"); } set { SetField("PA_STATUS_CODE", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "PHYSICIANS")]
         public int PaReviewerEid { get { return GetFieldInt("PA_REVIEWER_EID"); } set { SetField("PA_REVIEWER_EID", value); } }
-        //		public string PaReviewerName{get{ return GetFieldString("PA_REVIEWER_NAME");}set{SetField("PA_REVIEWER_NAME",value);}}
         [ExtendedTypeAttribute(RMExtType.Code, "QM_DETERMINATION")]
         public int PaDetermCode { get { return GetFieldInt("PA_DETERM_CODE"); } set { SetField("PA_DETERM_CODE", value); } }
         public string PaReviewDate { get { return GetFieldString("PA_REVIEW_DATE"); } set { SetField("PA_REVIEW_DATE", Conversion.GetDate(value)); } }

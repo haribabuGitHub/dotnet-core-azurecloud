@@ -34,9 +34,6 @@ namespace Claims.DataModel
 														{"CaseMgrEid", "CASE_MGR_EID"},
 														{"PrimaryCmgrFlag", "PRIMARY_CMGR_FLAG"},
 														{"DueDate", "DUE_DATE"},
-//														{"RTWStatusCode", "RTW_STATUS_CODE"},
-//														{"EstRelRstDate", "EST_REL_RST_DATE"},
-//														{"EstRetWorkDate", "EST_RET_WORK_DATE"},
 		};
 
 		public int CmcmhRowId{get{return GetFieldInt("CMCMH_ROW_ID");}set{SetField("CMCMH_ROW_ID",value);}}
@@ -55,19 +52,10 @@ namespace Claims.DataModel
         public int CaseMgrEid { get { return GetFieldInt("CASE_MGR_EID"); } set { SetField("CASE_MGR_EID", value); } }
 		public bool PrimaryCmgrFlag{get{return GetFieldBool("PRIMARY_CMGR_FLAG");}set{SetField("PRIMARY_CMGR_FLAG",value);}}
 		public string DueDate{get{return GetFieldString("DUE_DATE");}set{SetField("DUE_DATE",Conversion.GetDate(value));}}
-//		[ExtendedTypeAttribute(RMExtType.Code,"RTW_STATUS_CODE")]
-//		public int RTWStatusCode{get{return GetFieldInt("RTW_STATUS_CODE");}set{SetField("RTW_STATUS_CODE",value);}}
-//		public string EstRelRstDate{get{return GetFieldString("EST_REL_RST_DATE");}set{SetField("EST_REL_RST_DATE",Conversion.GetDate(value));}}
-//		public string EstRetWorkDate{get{return GetFieldString("EST_RET_WORK_DATE");}set{SetField("EST_RET_WORK_DATE",Conversion.GetDate(value));}}
         #endregion
 		#region Child Implementation
 		private readonly string[,] sChildren = { 	{"CaseMgrNotesList","CaseMgrNotesList"}};
-		//Handle adding the our key to any additions to the record collection properties.
-        //Rijul 340
-			//Do default per-child processing.
-			
-			//Do any custom per-child processing.
-        //Rijul 340 end
+
 		internal override void OnChildItemAdded(string childName, IDataModel itemValue)
 		{
 			switch(childName)
@@ -79,7 +67,6 @@ namespace Claims.DataModel
 			base.OnChildItemAdded (childName, itemValue);
 		}					
 	
-		//Handle child saves.  Set the current key into the children since this could be a new record.
 		override internal void OnChildPostSave(string childName, IDataModel childValue, bool isNew)
 		{
 			switch(childName)
@@ -93,7 +80,6 @@ namespace Claims.DataModel
 			}
 			base.OnChildPostSave (childName, childValue, isNew);
 		}		
-		//Child Property Accessors
 		public CaseMgrNotesList CaseMgrNotesList
 		{
 			get

@@ -38,7 +38,6 @@ namespace Claims.DataModel
         public int ArbTypeCode { get { return GetFieldInt("ARB_TYPE_CODE"); } set { SetField("ARB_TYPE_CODE", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "OTHER PEOPLE")]
         public int ArbAdversePartyEid { get { return GetFieldInt("ADVERSE_NAME_EID"); } set { SetField("ADVERSE_NAME_EID", value); } }
-        //public int ArbAdversePartyEid { get { return GetFieldInt("ADVERSE_NAME_EID"); } set { SetField("ADVERSE_NAME_EID", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "ARBITRATION_STATUS")]
         public int ArbStatusCode { get { return GetFieldInt("ARB_STATUS_CODE"); } set { SetField("ARB_STATUS_CODE", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "ARBITRATION_PARTY")]

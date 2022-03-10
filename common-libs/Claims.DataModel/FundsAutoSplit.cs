@@ -18,7 +18,6 @@ namespace Claims.DataModel
                                                         {"AutoSplitId", "AUTO_SPLIT_ID"},
                                                         {"AutoTransId", "AUTO_TRANS_ID"},
                                                         {"TransTypeCode", "TRANS_TYPE_CODE"},
-
                                                         {"Amount", "AMOUNT"},
                                                         {"GlAccountCode", "GL_ACCOUNT_CODE"},
                                                         {"FromDate", "FROM_DATE"},
@@ -34,27 +33,15 @@ namespace Claims.DataModel
                                                         {"Tag", "TAG"},
                                                         {"InvoiceDate", "INVOICE_DATE"},
                                                         {"SuppPaymentFlag", "SUPP_PAYMENT_FLAG"},
-                                                        //{"ReserveRowId", "RC_ROW_ID"}
-                                                        //Mona: Maintaining relation b/w FUNDS_TRANS_SPLIT and RESERVE_CURRENT through RC_ROW_ID 
                                                         {"RCRowId","RC_ROW_ID"},
-                                                        //Deb Multi Currency
                                                         {"PmtCurrencyAmount", "PMT_CURRENCY_AMOUNT"},
-                                                        //{"PmtCurrencyInvAmount", "PMT_CURRENCY_INVOICE_AMOUNT"},
-                                                        ////Not Required Need to change DD {"PmtCurrencyAutoDiscount", "PMT_CURRENCY_AUTO_DISCOUNT"},
                                                         {"ClaimCurrencyAmount", "CLAIM_CURRENCY_AMOUNT"},
-                                                        //{"ClaimCurrencyInvAmount", "CLAIM_CURRENCY_INVOICE_AMOUNT"},
-                                                        //Not Required Need to change DD {"ClaimCurrencyAutoDiscount", "CLAIM_CURRENCY_AUTO_DISCOUNT"}
-                                                        //Deb Multi Currency
-                                                        //Start:added by Nitin goel, MITS 30910,01/28/2013                                                      
                                                         {"IsOverrideDedProcessing","OVERRIDE_DED_FLAG"},
                                                          {"InvoiceCurrencyCode", "INVOICE_CURRENCY_CODE"},// RMS-22390rramnihorec2 
-
-                                                        //end:nitin goel
                                                         {"PolicyCurrencyAmount","POLICY_CURRENCY_AMOUNT"},
                                                         {"PmtToBaseCurRate", "PMT_TO_BASE_CUR_RATE"},
                                                         {"PmtToClaimCurRate", "PMT_TO_CLAIM_CUR_RATE"},
                                                         {"PmtToPolicyCurRate", "PMT_TO_POLICY_CUR_RATE"},
-                                                        //{"PolicyCurrencyInvoiceAmount","POLICY_CURRENCY_INVOICE_AMOUNT"},
                                                         {"CurrencyConversionDate","CURRENCY_CONVERSION_DATE"}
                                     };
         [ExtendedTypeAttribute(RMExtType.Code, "CURRENCY_TYPE")] // RMA-22390 rramnihorec2 
@@ -77,18 +64,10 @@ namespace Claims.DataModel
         public double PmtToClaimCurRate { get { return GetFieldDouble("PMT_TO_CLAIM_CUR_RATE"); } set { SetField("PMT_TO_CLAIM_CUR_RATE", value); } }
         public double PmtToPolicyCurRate { get { return GetFieldDouble("PMT_TO_POLICY_CUR_RATE"); } set { SetField("PMT_TO_POLICY_CUR_RATE", value); } }
 
-        //Mona: Maintaining relation b/w FUNDS_TRANS_SPLIT and RESERVE_CURRENT through RC_ROW_ID 
         public int RCRowId { get { return GetFieldInt("RC_ROW_ID"); } set { SetField("RC_ROW_ID", value); } }
-        //Deb Multi Currency
         public double PmtCurrencyAmount { get { return GetFieldDouble("PMT_CURRENCY_AMOUNT"); } set { SetChangedAmountFlag(value); SetField("PMT_CURRENCY_AMOUNT", value); } }
-        //public double PmtCurrencyInvAmount { get { return GetFieldDouble("PMT_CURRENCY_INVOICE_AMOUNT"); } set { SetField("PMT_CURRENCY_INVOICE_AMOUNT", value); } }
-        //public double PmtCurrencyAutoDiscount { get { return GetFieldDouble("PMT_CURRENCY_AUTO_DISCOUNT"); } set { SetField("PMT_CURRENCY_AUTO_DISCOUNT", value); } }
         public double ClaimCurrencyAmount { get { return GetFieldDouble("CLAIM_CURRENCY_AMOUNT"); } set { SetField("CLAIM_CURRENCY_AMOUNT", value); } }
-        //public double ClaimCurrencyInvAmount { get { return GetFieldDouble("CLAIM_CURRENCY_INVOICE_AMOUNT"); } set { SetField("CLAIM_CURRENCY_INVOICE_AMOUNT", value); } }
-        //public double ClaimCurrencyAutoDiscount { get { return GetFieldDouble("CLAIM_CURRENCY_AUTO_DISCOUNT"); } gset { SetField("CLAIM_CURRENCY_AUTO_DISCOUNT", value); } }
-        //Deb Multi Currency
         public int AutoSplitId { get { return GetFieldInt("AUTO_SPLIT_ID"); } set { SetField("AUTO_SPLIT_ID", value); } }
-        //public int AutoTransId{get{return GetFieldInt("AUTO_TRANS_ID");}set{SetFieldAndNavTo("AUTO_TRANS_ID",value,"FundsAuto");}}
         public int AutoTransId { get { return GetFieldInt("AUTO_TRANS_ID"); } set { SetField("AUTO_TRANS_ID", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "TRANS_TYPES")]
         public int TransTypeCode { get { return GetFieldInt("TRANS_TYPE_CODE"); } set { SetField("TRANS_TYPE_CODE", value); } }
@@ -167,14 +146,11 @@ namespace Claims.DataModel
         }
         public bool IsOverrideDedProcessing { get { return GetFieldBool("OVERRIDE_DED_FLAG"); } set { SetField("OVERRIDE_DED_FLAG", value); } }
         public double PolicyCurrencyAmount { get { return GetFieldDouble("POLICY_CURRENCY_AMOUNT"); } set { SetField("POLICY_CURRENCY_AMOUNT", value); } }
-        //public double PolicyCurrencyInvoiceAmount { get { return GetFieldDouble("POLICY_CURRENCY_INVOICE_AMOUNT"); } set { SetField("POLICY_CURRENCY_INVOICE_AMOUNT", value); } }
         public string CurrencyConversionDate { get { return GetFieldString("CURRENCY_CONVERSION_DATE"); } set { SetField("CURRENCY_CONVERSION_DATE", Conversion.GetDateTime(value)); } }
         #endregion
-        //Beg rgupta221 JIRA RMA 19838
         private readonly string[,] sChildren = {{"FundsAutoSplitBenefit","FundsAutoSplitBenefit"},
                                                                 {"AutoEOBRemark","DataSimpleList"}
                                       };
-        //end rgupta221 JIRA RMA 19838
         private bool m_bAmtChanged;
         public bool AmountChangedFlag
         {

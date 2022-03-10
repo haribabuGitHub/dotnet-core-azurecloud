@@ -219,13 +219,6 @@ namespace Claims.DataModel
             base.Initialize();
 
         }
-        /// <summary>
-        /// Added by Nitin goel, to update the exclude expense payment flag of other coverages sharing the same group.
-        /// </summary>
-        protected override void OnPostCommitSave()
-        {
-            base.OnPostCommitSave();
-        }
         
         /// <summary>
         /// 

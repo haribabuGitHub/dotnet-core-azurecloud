@@ -1,5 +1,4 @@
-﻿
-namespace Claims.DataModel
+﻿namespace Claims.DataModel
 {
     /// <summary>
     /// Table Name: CLAIM_X_POL_DED_HIST 
@@ -14,13 +13,12 @@ namespace Claims.DataModel
                                         {"ClmXPolDedHistId", "CLM_X_POL_DED_HIST_ID"},
                                         {"ClmXPolDedId", "CLM_X_POL_DED_ID"},
                                         {"DedTypeCode", "DED_TYPE_CODE"},
-                                      //  {"ExcludeExpenseFlag", "EXCLUDE_EXPENSE_FLAG"},
                                         {"SirDedAmt", "SIR_DED_AMT"},
                                         {"DateDedctblChgd", "DATE_DEDCTBL_CHGD"},
                                         {"DedctblChgdBy", "DEDCTBL_CHGD_BY"},
                                         {"DiminishingTypeCode", "DIMNSHNG_TYPE_CODE"},
                                         {"DimPercentNum", "DIM_PERCENT_NUM"},                                        
-                                        {"IsParent","IS_PARENT"},   //Deductibile merge
+                                        {"IsParent","IS_PARENT"},
                                         {"RestrictPaymentsFlag", "RESTRICT_PAYMENTS_FLAG"}
                                     };
 
@@ -28,7 +26,6 @@ namespace Claims.DataModel
         public int ClmXPolDedId { get { return GetFieldInt("CLM_X_POL_DED_ID"); } set { SetField("CLM_X_POL_DED_ID", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "DEDUCTIBLE_TYPE")]
         public int DedTypeCode { get { return GetFieldInt("DED_TYPE_CODE"); } set { SetField("DED_TYPE_CODE", value); } }
-      //  public bool ExcludeExpenseFlag { get { return GetFieldBool("EXCLUDE_EXPENSE_FLAG"); } set { SetField("EXCLUDE_EXPENSE_FLAG", value); } }
         public double SirDedAmt { get { return GetFieldDouble("SIR_DED_AMT"); } set { SetField("SIR_DED_AMT", value); } }
         public string DateDedctblChgd { get { return GetFieldString("DATE_DEDCTBL_CHGD"); } set { SetField("DATE_DEDCTBL_CHGD", value); } }
         public string DedctblChgdBy { get { return GetFieldString("DEDCTBL_CHGD_BY"); } set { SetField("DEDCTBL_CHGD_BY", value); } }
@@ -53,13 +50,9 @@ namespace Claims.DataModel
             this.m_sTableName = "CLAIM_X_POL_DED_HIST";
             this.KeyFieldName = "CLM_X_POL_DED_HIST_ID";
             this.m_sFilterClause = "";
-
-            //Add all obect Fields into the Field Collection from our Field List.
             base.InitFields(sFields);
-            
             this.m_sParentClassName = "ClaimXPolDed";
             base.Initialize(); 
-
         }
     }
 }

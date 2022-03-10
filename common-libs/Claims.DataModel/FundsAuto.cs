@@ -27,7 +27,6 @@ namespace Claims.DataModel
                                                         {"AutoBatchId", "AUTO_BATCH_ID"},
                                                         {"AutoTransId", "AUTO_TRANS_ID"},
                                                         {"ClaimId", "CLAIM_ID"},
-
                                                         {"FirstName", "FIRST_NAME"},
                                                         {"LastName", "LAST_NAME"},
                                                         {"Addr1", "ADDR1"},
@@ -67,30 +66,17 @@ namespace Claims.DataModel
                                                         {"WeeksPaidCode", "WEEKS_PAID_CODE"},
                                                         {"TaxPaymentFlag", "TAX_PAYMENT_FLAG"},
                                                         {"SuppPaymentFlag", "SUPP_PAYMENT_FLAG"},
-                                                        //skhare7 R8 Enhancement Combined Pay
                                                         {"CombinedPayFlag", "COMBINED_PAY_FLAG"},
                                                         {"PayToTheOrderOf", "PAY_TO_THE_ORDER_OF"},
-                                                        //skhare7 r8 end
                                                         {"IsEFTPayment", "EFT_FLAG"}, //Aded by amitosh for R8  enhancement of EFT
-                                                        //Deb Multi Currency
                                                         {"PmtCurrencyType", "PMT_CURRENCY_CODE"},
                                                         {"PmtCurrencyAmount", "PMT_CURRENCY_AMOUNT"},
-                                                        //{"PmtToBaseCurRate", "PMT_TO_BASE_CUR_RATE"},
                                                         {"ClaimCurrencyType", "CLAIM_CURRENCY_CODE"},
                                                         {"ClaimCurrencyAmount", "CLAIM_CURRENCY_AMOUNT"},
-                                                        //{"PmtToClaimCurRate", "PMT_TO_CLAIM_CUR_RATE"},
-                                                        //{"BaseToPmtCurRate", "BASE_TO_PMT_CUR_RATE"},
-                                                        //{"BaseToClaimCurRate", "BASE_TO_CLAIM_CUR_RATE"},
                                                         {"EntityListOrder","ENTITY_LIST_ORDER"},
-                                                        //Ankit Start : MITS 31431
                                                         {"CheckMemo_HTMLComments", "CHECK_MEMO_HTMLCOMMENTS"},
-                                                        //Ankit End
                                                         {"IsSupplementalPay", "RES_SUPP_PAYMENT_FLAG"},
-                                                        //Deb Multi Currency
-                                                        //{"PayeeErRowId","PAYEE_ER_ROW_ID"}          //avipinsrivas Start : Worked for Jira-340
-														// npadhy JIRA 6418 Starts  - Introducing Distribution Type in Funds/Auto Checks and using it for printing checks
                                                         {"DstrbnType","DSTRBN_TYPE_CODE"},
-														// npadhy JIRA 6418 Ends  - Introducing Distribution Type in Funds/Auto Checks and using it for printing checks
                                                         {"MailToEid","MAIL_TO_EID"},//AA 7199
                                                         {"MailToAddressId","MAIL_TO_ADDRESS_ID"},//AA 7199,
                                                         {"PolicyCurrencyType","POLICY_CURRENCY_CODE"},
@@ -101,8 +87,6 @@ namespace Claims.DataModel
                                                         {"SuperFundPay","SUPER_FUND_PAY" },
                                                         {"ParentAutoTransId","PARENT_AUTO_TRANS_ID" },
                                                         {"PolicyCurrencyAmount","POLICY_CURRENCY_AMOUNT"},
-                                                        //{"PolicyToBaseCurRate","POLICY_TO_BASE_CUR_RATE"},
-                                                        //{"BaseToPolicyCurRate","BASE_TO_POLICY_CUR_RATE"}
                                     };
         public int ParentAutoTransId { get { return GetFieldInt("PARENT_AUTO_TRANS_ID"); } set { SetField("PARENT_AUTO_TRANS_ID", value); } }
         public bool SuperFundPay { get { return GetFieldBool("SUPER_FUND_PAY"); } set { SetField("SUPER_FUND_PAY", value); } }
@@ -116,15 +100,9 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Code, "CURRENCY_TYPE")]
         public int PmtCurrencyType { get { return GetFieldInt("PMT_CURRENCY_CODE"); } set { SetField("PMT_CURRENCY_CODE", value); } }
         public double PmtCurrencyAmount { get { return GetFieldDouble("PMT_CURRENCY_AMOUNT"); } set { SetField("PMT_CURRENCY_AMOUNT", value); } }
-        //public double PmtToBaseCurRate { get { return GetFieldDouble("PMT_TO_BASE_CUR_RATE"); } set { SetField("PMT_TO_BASE_CUR_RATE", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "CURRENCY_TYPE")]
         public int ClaimCurrencyType { get { return GetFieldInt("CLAIM_CURRENCY_CODE"); } set { SetField("CLAIM_CURRENCY_CODE", value); } }
         public double ClaimCurrencyAmount { get { return GetFieldDouble("CLAIM_CURRENCY_AMOUNT"); } set { SetField("CLAIM_CURRENCY_AMOUNT", value); } }
-        //public double PmtToClaimCurRate { get { return GetFieldDouble("PMT_TO_CLAIM_CUR_RATE"); } set { SetField("PMT_TO_CLAIM_CUR_RATE", value); } }
-        //public double BaseToPmtCurRate { get { return GetFieldDouble("BASE_TO_PMT_CUR_RATE"); } set { SetField("BASE_TO_PMT_CUR_RATE", value); } }
-        //public double BaseToClaimCurRate { get { return GetFieldDouble("BASE_TO_CLAIM_CUR_RATE"); } set { SetField("BASE_TO_CLAIM_CUR_RATE", value); } }
-        //Deb Multi Currency
-        //public int AutoBatchId{get{return GetFieldInt("AUTO_BATCH_ID");}set{SetFieldAndNavTo("AUTO_BATCH_ID",value,"FundsAutoBatch");}}
         public int AutoBatchId { get { return GetFieldInt("AUTO_BATCH_ID"); } set { SetField("AUTO_BATCH_ID", value); } }
         public int AutoTransId { get { return GetFieldInt("AUTO_TRANS_ID"); } set { SetField("AUTO_TRANS_ID", value); } }
         public int ClaimId { get { return GetFieldInt("CLAIM_ID"); } set { SetField("CLAIM_ID", value); PopulateFinancialKey(); } }
@@ -288,8 +266,6 @@ namespace Claims.DataModel
         public int MailToAddressId { get { return GetFieldInt("MAIL_TO_ADDRESS_ID"); } set { SetFieldAndNavTo("MAIL_TO_ADDRESS_ID", value, "MailToAddress"); } }
         public int PolicyCurrencyType { get { return GetFieldInt("POLICY_CURRENCY_CODE"); } set { SetField("POLICY_CURRENCY_CODE", value); } }
         public double PolicyCurrencyAmount { get { return GetFieldDouble("POLICY_CURRENCY_AMOUNT"); } set { SetField("POLICY_CURRENCY_AMOUNT", value); } }
-        //public double PolicyToBaseCurRate { get { return GetFieldDouble("POLICY_TO_BASE_CUR_RATE"); } set { SetField("POLICY_TO_BASE_CUR_RATE", value); } }
-        //public double BaseToPolicyCurRate { get { return GetFieldDouble("BASE_TO_POLICY_CUR_RATE"); } set { SetField("BASE_TO_POLICY_CUR_RATE", value); } }
 
         #endregion
         #region Child Implementation
@@ -885,7 +861,7 @@ namespace Claims.DataModel
             objFunds.StatusCode = Context.LocalCache.GetCodeId("R", "CHECK_STATUS");
             objFunds.AutoCheckDetail = String.Format(CommonFunctions.FilterBusinessMessage(Globalization.GetString("FundsAuto.InsertAutoChecksIntoFunds.PaymentNumber", this.Context.ClientId), this.Context.Configuration), this.PayNumber);
             SetCheckTotalCurrCode(objFunds);
-            
+
             if (this.FundsAutoGST.RowId > 0)
             {
                 objFunds.m_Children["FundsGST"] = this.FundsAutoGST.CreateAutoGSTClone();

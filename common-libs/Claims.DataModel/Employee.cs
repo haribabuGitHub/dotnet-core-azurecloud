@@ -141,7 +141,6 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Code,"NCCI_CLASS_CODE")]
         public int NcciClassCode{get{return GetFieldInt("NCCI_CLASS_CODE");}set{SetField("NCCI_CLASS_CODE",value);}}
 		public string DateOfDeath{get{return GetFieldString("DATE_OF_DEATH");}set{SetField("DATE_OF_DEATH",Conversion.GetDate(value));}}
-        //public int SecDeptEid{get{return GetFieldInt("SEC_DEPT_EID");}set{SetField("SEC_DEPT_EID",value);}}
         [ExtendedTypeAttribute(RMExtType.Code,"JOB_CLASS")]
         public int JobClassCode{get{return GetFieldInt("JOB_CLASS_CODE");}set{SetField("JOB_CLASS_CODE",value);}}
         //added by swati- RMA - 5497
@@ -155,7 +154,6 @@ namespace Claims.DataModel
 		public int DisOptionCode{get{return GetFieldInt("DIS_OPTION_CODE");}set{SetField("DIS_OPTION_CODE",value);}}
 		#endregion
 		#region Child List
-		//String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
 		private readonly string[,] sChildren = {{"EmpXDependentList","EmpXDependentList"},
 															{"EmpXViolationList","EmpXViolationList"},
 															{"EmployeeEntity","Entity"}};

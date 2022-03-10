@@ -58,7 +58,6 @@ namespace Claims.DataModel
         [ExtendedTypeAttribute(RMExtType.Code,"DEFENDANT_TYPE")]
         public int DfndntTypeCode{get{return GetFieldInt("DFNDNT_TYPE_CODE");}set{SetField("DFNDNT_TYPE_CODE",value);}}
 		public string Comments{get{return GetFieldString("COMMENTS");}set{SetField("COMMENTS",value);}}
-		//public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
 		public string HTMLComments{get{return GetFieldStringFallback("HTMLCOMMENTS","COMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
 		public int Allocation{get{return GetFieldInt("AFFENT_APPORTIONMENT");}set{SetField("AFFENT_APPORTIONMENT",value);}}
 		[ExtendedTypeAttribute(RMExtType.Code,"CAUSEOFLOSS")]

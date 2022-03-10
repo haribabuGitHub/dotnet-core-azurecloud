@@ -197,7 +197,6 @@ namespace Claims.DataModel
         public int AffectedByEventBirthing { get { return GetFieldInt("PSO_PAT_AFFEC_CODE"); } set { SetField("PSO_PAT_AFFEC_CODE", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "PSO_AFFEC_PAT")]
         public int AffectedByEventIntrauterine { get { return GetFieldInt("PSO_PAT_AFFEC_INT_CODE"); } set { SetField("PSO_PAT_AFFEC_INT_CODE", value); } }
-        //public string dtDeliveryDate { get { return GetFieldString("PSO_DATE_OF_DELV"); } set { SetField("PSO_DATE_OF_DELV", value); } }
         public string DeliveryDate { get { return GetFieldString("PSO_DATE_OF_DELV"); } set { SetField("PSO_DATE_OF_DELV", Conversion.GetDate(value)); } }
         [ExtendedTypeAttribute(RMExtType.Code, "PSO_YES_NO_JCAHO")]
         public int Primipara { get { return GetFieldInt("PSO_MAT_PARIT_CODE"); } set { SetField("PSO_MAT_PARIT_CODE", value); } }

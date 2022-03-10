@@ -26,24 +26,20 @@ namespace Claims.DataModel
 														{"County", "COUNTY"},
 														{"CoAttorneyEid", "CO_ATTORNEY_EID"},
 														{"DemandAllegations", "DEMAND_ALLEGATIONS"},
-														//{"Comments", "COMMENTS"},         //nsachdeva2 - MITS: 27077 - 6/5/2012
 														{"LitStatusCode", "LIT_STATUS_CODE"},
                                                         {"AssignmentType","ASSIGNMENT_TYPE_CODE"}, //MITS 34278
-														//{"HTMLComments","HTMLCOMMENTS"},      //nsachdeva2 - MITS: 27077 - 6/5/2012
 														{"AddedByUser","ADDED_BY_USER"},			//Manoj - For RMX-LSS i/f PCR#3. Added AddedByUser, UpdatedByUser, DttmRcdAdded, DttmRcdLastUpd
 														{"UpdatedByUser","UPDATED_BY_USER"},
 														{"DttmRcdAdded","DTTM_RCD_ADDED"},
 														{"DttmRcdLastUpd","DTTM_RCD_LAST_UPD"},
                                                         {"LegacyUniqueIdentifier","LEGACY_UNIQUE_IDENTIFIER"},//sachin Jira 4991 starts
                                                         {"ClaimantEid", "CLAIMANT_EID"},
-                                                        //{"ClaimType", "LINE_OF_BUS_CODE"},
                                                         {"MatterName", "MATTER_NAME"},
                                                         {"FederalDistrict", "FEDERAL_DISTRICT"},
                                                         {"Jurisdiction", "JURISDICTION"},
                                                         {"CaseType", "CASE_TYPE"},
                                                         {"IssueInDispute", "ISSUE_IN_DISPUTE"},
                                                         {"MatterCreationDate","MATTER_CREATION_DATE"},
-                                                        ////sachin Jira 4991 ends
                                                         {"CourtName","COURT_NAME"}
 
 
@@ -60,7 +56,6 @@ namespace Claims.DataModel
         public string CloseDate{get{ return GetFieldString("CLOSE_DATE");}set{SetField("CLOSE_DATE", Conversion.GetDate(value));}} //pranshul
 		[ExtendedTypeAttribute(RMExtType.Entity,"JUDGES")]
         public int JudgeEid { get { return GetFieldInt("JUDGE_EID"); } set { SetField("JUDGE_EID", value); } }
-        //public int JudgeEid { get { return GetFieldInt("JUDGE_EID"); } set { SetField("JUDGE_EID", value); } }
         [ExtendedTypeAttribute(RMExtType.Code,"STATES")]
         public int VenueStateId{get{return GetFieldInt("VENUE_STATE_ID");}set{SetField("VENUE_STATE_ID",value);}}
 		public string County{get{return GetFieldString("COUNTY");}set{SetField("COUNTY",value);}}
@@ -75,17 +70,11 @@ namespace Claims.DataModel
         //MITS 34278 START
         [ExtendedTypeAttribute(RMExtType.Code,"ASSIGNMENT_TYPE")]
         public int AssignmentType{get{return GetFieldInt("ASSIGNMENT_TYPE_CODE");}set{SetField("ASSIGNMENT_TYPE_CODE",value);}}
-        //MITS 34278 END
-//		public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
-        //public string HTMLComments{get{return GetFieldStringFallback("HTMLCOMMENTS","COMMENTS");}set{SetField("HTMLCOMMENTS",value);}} //nsachdeva2 - MITS: 27077 - 6/5/2012
-
-		//Manoj - For RMX-LSS i/f PCR#3. Added AddedByUser, UpdatedByUser, DttmRcdAdded, DttmRcdLastUpd
 		public string AddedByUser{get{ return GetFieldString("ADDED_BY_USER");}set{SetField("ADDED_BY_USER",value);}}
 		public string UpdatedByUser{get{ return	GetFieldString("UPDATED_BY_USER");}set{SetField("UPDATED_BY_USER",value);}}
 		public string DttmRcdAdded{get{	return GetFieldString("DTTM_RCD_ADDED");}set{SetField("DTTM_RCD_ADDED",value);}}
 		public string DttmRcdLastUpd{get{ return GetFieldString("DTTM_RCD_LAST_UPD");}set{SetField("DTTM_RCD_LAST_UPD",value);}}
 
-        ////sachin Jira 4991 starts
         [ExtendedTypeAttribute(RMExtType.Entity, "CLAIMANT")]
         public int ClaimantEid { get { return GetFieldInt("CLAIMANT_EID"); } set { SetField("CLAIMANT_EID", value); } }       
         public string MatterName { get { return GetFieldString("MATTER_NAME"); } set { SetField("MATTER_NAME", value); } }

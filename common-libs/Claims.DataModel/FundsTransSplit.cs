@@ -21,7 +21,6 @@ namespace Claims.DataModel
                                                         {"SplitRowId", "SPLIT_ROW_ID"},
                                                         {"TransId", "TRANS_ID"},
                                                         {"TransTypeCode", "TRANS_TYPE_CODE"},
-
                                                         {"Amount", "AMOUNT"},
                                                         {"GlAccountCode", "GL_ACCOUNT_CODE"},
                                                         {"FromDate", "FROM_DATE"},
@@ -38,47 +37,23 @@ namespace Claims.DataModel
                                                         {"InvoiceDate", "INVOICE_DATE"},
                                                         {"SuppPaymentFlag", "SUPP_PAYMENT_FLAG"},
                                                         {"AutoDiscount", "AUTO_DISCOUNT"},
-                                                        //{"ReserveRowId", "RC_ROW_ID"},
-                                                        //{"IsFFPmt", "ISFFPMT"},
                                                         {"IsFirstFinal", "IS_FIRST_FINAL"},
-                                                        //smishra54: R8 Withholding Enhancement, MITS 26019
                                                         {"WithholdingSplitFlag","WITHHOLDING_SPLIT_FLAG"},
-                                                        //smishra54:End
-														{"ParentSplitRowId", "PARENT_SPLIT_ROW_ID"},
-                                                        //{"ControlReqNum", "CONTROL_REQUEST_NUMBER"},
+                                                        {"ParentSplitRowId", "PARENT_SPLIT_ROW_ID"},
                                                         {"ControlReqFlag", "CONTROL_REQ_FLAG"},
                                                         {"FundsCRStatus","FUNDS_CR_STATUS"},
-                                                        //Deb Multi Currency
                                                         {"PmtCurrencyAmount", "PMT_CURRENCY_AMOUNT"},
-                                                       // {"PmtCurrencyInvAmount", "PMT_CURRENCY_INVOICE_AMOUNT"},
                                                         {"PmtCurrencyAutoDiscount", "PMT_CURRENCY_AUTO_DISCOUNT"},
                                                         {"ClaimCurrencyAmount", "CLAIM_CURRENCY_AMOUNT"},
-                                                     //   {"ClaimCurrencyInvAmount", "CLAIM_CURRENCY_INVOICE_AMOUNT"},
                                                         {"ClaimCurrencyAutoDiscount", "CLAIM_CURRENCY_AUTO_DISCOUNT"},
-                                                        //Deb Multi Currency
-                                                        //ABAHl3: MITS 25163- Policy Interface Implementation
                                                         {"UpdatePolSys","UPDATE_POL_SYS"},
                                                         {"PolicySystemId","POLICY_SYSTEM_ID"},
-                                                        //Mona: Maintaining relation b/w FUNDS_TRANS_SPLIT and RESERVE_CURRENT through RC_ROW_ID 
                                                         {"RCRowId","RC_ROW_ID"},
-														//Start:added by Nitin goel, MITS 30910,01/28/2013
                                                         {"IsOverrideDedProcessing","OVERRIDE_DED_FLAG"},
-                                                        //end:nitin goel
-                                                         // {"CvgLossId","CVGLOSS_ROW_ID"}
-                                                         //MITS:34082 MultiCurrency START
-                                                        //{"SplitCurrCode","SPLIT_CURR_CODE"},
-                                                        //{"SplitCurrAmount","SPLIT_CURRENCY_AMOUNT"},
-                                                        //{"SplitCurrencyInvAmount","SPLIT_CURRENCY_INVOICE_AMOUNT"},
-                                                        //{"SplitCurrencyAutoDiscount","SPLIT_CURRENCY_AUTO_DISCOUNT"},
-                                                        //{"SplitToBaseCurrRate","SPLIT_TO_BASE_CURRENCY_RATE"},
-                                                        //{"BaseToSplitCurrRate","BASE_TO_SPLIT_CURRENCY_RATE"},
-                                                        //{"SplitToPaymentCurrRate","SPLIT_TO_PAYMENT_CURRENCY_RATE"},
-                                                        ////MITS:34082 MultiCurrency END
                                                         {"LegacyUniqueIdentifier","LEGACY_UNIQUE_IDENTIFIER"},
                                                         {"PolicyCurrencyAmount","POLICY_CURRENCY_AMOUNT"},
-                                                      //  {"PolicyCurrencyInvoiceAmount","POLICY_CURRENCY_INVOICE_AMOUNT"},
                                                         {"CurrencyConversionDate","CURRENCY_CONVERSION_DATE"},
-                                                     {"PmtToBaseCurRate", "PMT_TO_BASE_CUR_RATE"},
+                                                        {"PmtToBaseCurRate", "PMT_TO_BASE_CUR_RATE"},
                                                         {"PmtToClaimCurRate", "PMT_TO_CLAIM_CUR_RATE"},
                                                         {"PmtToPolicyCurRate", "PMT_TO_POLICY_CUR_RATE"},
                                                         {"InvoiceCurrencyCode", "INVOICE_CURRENCY_CODE"},
@@ -89,11 +64,8 @@ namespace Claims.DataModel
                                     };
 
         public bool GSTSplitFlag { get { return GetFieldBool("GST_SPLIT_FLAG"); } set { SetField("GST_SPLIT_FLAG", value); } }
-        //Deb Multi Currency
-        //Mona: Maintaining relation b/w FUNDS_TRANS_SPLIT and RESERVE_CURRENT through RC_ROW_ID 
         public string LegacyUniqueIdentifier { get { return GetFieldString("LEGACY_UNIQUE_IDENTIFIER"); } set { SetField("LEGACY_UNIQUE_IDENTIFIER", value); } }
         public int RCRowId { get { return GetFieldInt("RC_ROW_ID"); } set { SetField("RC_ROW_ID", value); } }
-        // public int CvgLossId { get { return GetFieldInt("CVGLOSS_ROW_ID"); } set { SetField("CVGLOSS_ROW_ID", value); } }
         public double PmtCurrencyAmount { get { return GetFieldDouble("PMT_CURRENCY_AMOUNT"); } set { SetChangedAmountFlag(value); SetField("PMT_CURRENCY_AMOUNT", value); } } //RMA-22390
         public double DBPmtCurrAmount
         {
@@ -112,7 +84,6 @@ namespace Claims.DataModel
 
         }
 
-        //public double PmtCurrencyInvAmount { get { return GetFieldDouble("PMT_CURRENCY_INVOICE_AMOUNT"); } set { SetField("PMT_CURRENCY_INVOICE_AMOUNT", value); } }
         public double PmtCurrencyAutoDiscount { get => 0; set { SetField("PMT_CURRENCY_AUTO_DISCOUNT", value); } } //hack to set default value as 0 and return value as 0. The hack needs to be reverted later
         public double ClaimCurrencyAmount { get { return GetFieldDouble("CLAIM_CURRENCY_AMOUNT"); } set { SetField("CLAIM_CURRENCY_AMOUNT", value); } }
         public double DBClaimCurrAmount
@@ -129,13 +100,10 @@ namespace Claims.DataModel
                 }
                 else return 0;
             }
-
         }
 
-
-        //public double ClaimCurrencyInvAmount { get { return GetFieldDouble("CLAIM_CURRENCY_INVOICE_AMOUNT"); } set { SetField("CLAIM_CURRENCY_INVOICE_AMOUNT", value); } }
         public double ClaimCurrencyAutoDiscount { get => 0; set { SetField("CLAIM_CURRENCY_AUTO_DISCOUNT", value); } }//hack to set default value as 0 and return value as 0. The hack needs to be reverted later
-                                                                                                                  //Deb Multi Currency
+                                                                                                                      //Deb Multi Currency
         public double SumAmount { get { return GetFieldDouble("SUM_AMOUNT"); } set { SetField("SUM_AMOUNT", value); } }
         public int SplitRowId { get { return GetFieldInt("SPLIT_ROW_ID"); } set { SetField("SPLIT_ROW_ID", value); } }
         public int TransId { get { return GetFieldInt("TRANS_ID"); } set { SetField("TRANS_ID", value); } }
@@ -244,25 +212,13 @@ namespace Claims.DataModel
         public bool WithholdingSplitFlag { get { return GetFieldBool("WITHHOLDING_SPLIT_FLAG"); } set { SetField("WITHHOLDING_SPLIT_FLAG", value); } }
         //smishra54:End
         public int ParentSplitRowId { get { return GetFieldInt("PARENT_SPLIT_ROW_ID"); } set { SetField("PARENT_SPLIT_ROW_ID", value); } }
-        //public int ControlReqNum { get { return GetFieldInt("CONTROL_REQUEST_NUMBER"); } set { SetField("CONTROL_REQUEST_NUMBER", value); } }
         public bool ControlReqFlag { get { return GetFieldBool("CONTROL_REQ_FLAG"); } set { SetField("CONTROL_REQ_FLAG", value); } }
         [ExtendedTypeAttribute(RMExtType.Code, "FUNDS_CR_STATUS_CODE")]
         public int FundsCRStatus { get { return GetFieldInt("FUNDS_CR_STATUS"); } set { SetField("FUNDS_CR_STATUS", value); } }
         public bool UpdatePolSys { get { return GetFieldBool("UPDATE_POL_SYS"); } set { SetField("UPDATE_POL_SYS", value); } }  //Added by Amitosh for mits 25163
         public int PolicySystemId { get { return GetFieldInt("POLICY_SYSTEM_ID"); } set { SetField("POLICY_SYSTEM_ID", value); } }  //Added by Amitosh for mits 25163
-                                                                                                                                    //MITS:34082 MultiCurrency START
-                                                                                                                                    //public int SplitCurrCode { get { return GetFieldInt("SPLIT_CURR_CODE"); } set { SetField("SPLIT_CURR_CODE", value); } }
-                                                                                                                                    //public double SplitCurrAmount { get { return GetFieldDouble("SPLIT_CURRENCY_AMOUNT"); } set { SetField("SPLIT_CURRENCY_AMOUNT", value); } }
-                                                                                                                                    //public double SplitCurrencyInvAmount { get { return GetFieldDouble("SPLIT_CURRENCY_INVOICE_AMOUNT"); } set { SetField("SPLIT_CURRENCY_INVOICE_AMOUNT", value); } }
-                                                                                                                                    //public double SplitCurrencyAutoDiscount { get { return GetFieldInt("SPLIT_CURRENCY_AUTO_DISCOUNT"); } set { SetField("SPLIT_CURRENCY_AUTO_DISCOUNT", value); } }
-                                                                                                                                    //public double SplitToBaseCurrRate { get { return GetFieldDouble("SPLIT_TO_BASE_CURRENCY_RATE"); } set { SetField("SPLIT_TO_BASE_CURRENCY_RATE", value); } }
-                                                                                                                                    //public double BaseToSplitCurrRate { get { return GetFieldDouble("BASE_TO_SPLIT_CURRENCY_RATE"); } set { SetField("BASE_TO_SPLIT_CURRENCY_RATE", value); } }
-                                                                                                                                    //public double SplitToPaymentCurrRate { get { return GetFieldDouble("SPLIT_TO_PAYMENT_CURRENCY_RATE"); } set { SetField("SPLIT_TO_PAYMENT_CURRENCY_RATE", value); } }
-                                                                                                                                    ////MITS:34082 MultiCurrency END
 
-        //Start:added by Nitin goel, MITS 30910,01/28/2013
         public bool IsOverrideDedProcessing { get { return GetFieldBool("OVERRIDE_DED_FLAG"); } set { SetField("OVERRIDE_DED_FLAG", value); } }
-        //end:nitin goel,MITS 30910
         public double PolicyCurrencyAmount { get { return GetFieldDouble("POLICY_CURRENCY_AMOUNT"); } set { SetField("POLICY_CURRENCY_AMOUNT", value); } }
         public double DBPolicyCurrAmount
         {
@@ -280,8 +236,6 @@ namespace Claims.DataModel
             }
 
         }
-
-        // public double PolicyCurrencyInvoiceAmount { get { return GetFieldDouble("POLICY_CURRENCY_INVOICE_AMOUNT"); } set { SetField("POLICY_CURRENCY_INVOICE_AMOUNT", value); } }
         public string CurrencyConversionDate { get { return GetFieldString("CURRENCY_CONVERSION_DATE"); } set { SetField("CURRENCY_CONVERSION_DATE", Common.Conversion.GetDateTime(value)); } }
         public double PmtToBaseCurRate { get { return GetFieldDouble("PMT_TO_BASE_CUR_RATE"); } set { SetField("PMT_TO_BASE_CUR_RATE", value); } }
         public double PmtToClaimCurRate { get { return GetFieldDouble("PMT_TO_CLAIM_CUR_RATE"); } set { SetField("PMT_TO_CLAIM_CUR_RATE", value); } }
@@ -317,11 +271,7 @@ namespace Claims.DataModel
             switch (childName)
             {
                 case "BrsInvoiceDetail":
-                    //BSB "Fix: do not save an invoice record if BRS is not installed.
-                    // akaushik5 Changed for MITS 37242 Starts
-                    //if(!SysSettings.IsBRSInstalled())
                     if (!this.Context.InternalSettings.SysSettings.IsBRSInstalled())
-                        // akaushik5 Changed for MITS 37242 Ends
                         return;
 
                     //BSB "Fix: do not save an invoice detail record if this split does not relate
@@ -338,23 +288,20 @@ namespace Claims.DataModel
                         (childValue as DataSimpleList).SetKeyValue(this.SplitRowId);
                     (childValue as DataSimpleList).SaveSimpleList();
                     break;
-                //start:troy9- 02/09/2016 RMA:19953
                 case "FundsSplitBenefit":
                     if ((isNew || (childValue as FundsSplitBenefit).IsNew) && childValue.DataChanged)
                         (childValue as FundsSplitBenefit).FundsSplitRowId = this.SplitRowId;
                     (childValue as IPersistence).Save();
                     break;
-                    //end:troy9- 02/09/2016 RMA:19953
             }
             base.OnChildPostSave(childName, childValue, isNew);
         }
-        //Rparashar2: RMA 7797 Added OnChildInit Method for Child EOBRemarks - Start
         override internal void OnChildInit(string childName, string childType)
         {
-            //Do default per-child processing.
+            // Do default per-child processing.
             base.OnChildInit(childName, childType);
 
-            //Do any custom per-child processing.
+            // Do any custom per-child processing.
             object obj = base.m_Children[childName];
             switch (childType)
             {

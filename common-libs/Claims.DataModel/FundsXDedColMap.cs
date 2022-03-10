@@ -14,7 +14,6 @@
 
         public int FundsXDedColMapId { get { return GetFieldInt("FUNDS_X_DED_COL_MAP_ID"); } set { SetField("FUNDS_X_DED_COL_MAP_ID", value); } }
         public int ClaimId { get { return GetFieldInt("CLAIM_ID"); } set { SetField("CLAIM_ID", value); } }
-        //public int PolcvgRowId { get { return GetFieldInt("POLCVG_ROW_ID"); } set { SetField("POLCVG_ROW_ID", value); } }
         public int DedPayTransId { get { return GetFieldInt("DED_PAY_TRANS_ID"); } set { SetField("DED_PAY_TRANS_ID", value); } }
         public int DedColTransId { get { return GetFieldInt("DED_COL_TRANS_ID"); } set { SetField("DED_COL_TRANS_ID", value); } }
         #endregion

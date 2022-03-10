@@ -44,11 +44,7 @@ namespace Claims.DataModel
                                                         {"StopFlag", "STOP_FLAG"},
                                                          {"CombPmtCurrencyType", "COMB_PMT_CURRENCY_CODE"},
                                                         {"AdjustPrintDatesFlag","ADJUST_PRINT_DATE"}};
-       
-        //skhare7 r8 end
-        
 
-        //public int AutoBatchId{get{return GetFieldInt("AUTO_BATCH_ID");}set{SetFieldAndNavTo("AUTO_BATCH_ID",value,"FundsAutoBatch");}}
         public int CombPayRowId { get { return GetFieldInt("COMBINED_PAY_ROW_ID"); } set { SetField("COMBINED_PAY_ROW_ID", value); } }
         [ExtendedTypeAttribute(RMExtType.Entity, "ANY")]
         public int EntityId { get { return GetFieldInt("COMBINED_PAY_EID"); } set { SetField("COMBINED_PAY_EID", value); } }

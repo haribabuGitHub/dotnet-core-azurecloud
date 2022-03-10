@@ -72,7 +72,6 @@ namespace Claims.DataModel
 									   };
         #endregion
 
-        //String array of the form {{ChildName1,ChildType1}{ChildName2,ChildType2}...}
         private readonly string[,] sChildren = {{"EventXAction","DataSimpleList"},
                                                             {"EventXOutcome","DataSimpleList"},
                                                             {"EventXDatedTextList","EventXDatedTextList"},
@@ -773,7 +772,6 @@ namespace Claims.DataModel
 
         public string DateRptdToRm { get { return GetFieldString("DATE_RPTD_TO_RM"); } set { SetField("DATE_RPTD_TO_RM", Conversion.GetDate(value)); } }
         public string DateToFollowUp { get { return GetFieldString("DATE_TO_FOLLOW_UP"); } set { SetField("DATE_TO_FOLLOW_UP", Conversion.GetDate(value)); } }
-        //public string Comments{get{ return GetFieldString("COMMENTS");}set{SetField("COMMENTS",value);}}
         public int AccountId { get { return GetFieldInt("ACCOUNT_ID"); } set { SetField("ACCOUNT_ID", value); } }
         public string DatePhysAdvised { get { return GetFieldString("DATE_PHYS_ADVISED"); } set { SetField("DATE_PHYS_ADVISED", Conversion.GetDate(value)); } }
         public string TimePhysAdvised { get { return GetFieldString("TIME_PHYS_ADVISED"); } set { SetField("TIME_PHYS_ADVISED", Conversion.GetTime(value)); } }
@@ -790,11 +788,6 @@ namespace Claims.DataModel
         public string InjuryToDate { get { return GetFieldString("INJURY_TO_DATE"); } set { SetField("INJURY_TO_DATE", Conversion.GetDate(value)); } }
 
         public bool IsRecipient { get { return GetFieldBool("IS_RECIPIENT"); } set { SetField("IS_RECIPIENT", value); } }
-        //BSB 04.18.2006 
-        // Enhanced to include a "fall-back" to the "comments" field if HTMLCOMMENTS is empty at the DB.
-        // This is done to address migration issues where comment data is not copied into new HTMLCOMMENTS field.
-        // public string HTMLComments{get{return GetFieldString("HTMLCOMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
-        //public string HTMLComments{get{return GetFieldStringFallback("HTMLCOMMENTS","COMMENTS");}set{SetField("HTMLCOMMENTS",value);}}
         public string EventDescription_HTMLComments { get { return GetFieldStringFallback("EVENT_DESCRIPTION_HTMLCOMMENTS", "EVENT_DESCRIPTION"); } set { SetField("EVENT_DESCRIPTION_HTMLCOMMENTS", value); } }
         public string LocationAreaDesc_HTMLComments { get { return GetFieldStringFallback("LOCATION_AREA_DESC_HTMCOMMENTS", "LOCATION_AREA_DESC"); } set { SetField("LOCATION_AREA_DESC_HTMCOMMENTS", value); } }
         public bool RequireIntervention { get { return GetFieldBool("INT_REQ_FLAG"); } set { SetField("INT_REQ_FLAG", value); } }
