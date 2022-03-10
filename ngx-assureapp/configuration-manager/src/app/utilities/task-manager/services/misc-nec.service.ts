@@ -81,6 +81,10 @@ export class MiscNecService implements IEvent {
         case 'payersToExportA':
           this.onBankAccountChange(response);
           break;
+        case 'ignoreTaxIDErrors':
+          let resourses = this.helper.resources;
+          this.messageService.Warning(resourses.ignoretaxvalidation?.description);
+          
       }
     });
   }
