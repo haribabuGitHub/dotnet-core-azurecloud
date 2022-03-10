@@ -35,6 +35,14 @@ export class DashboardComponent implements OnInit, OnChanges, OnDestroy {
   filteredJobs: any;
   lineChartOptions: ChartOptions = {
     responsive: true,
+    scales: {
+      yAxes: [{
+        ticks: {
+          beginAtZero: true,
+          precision: 0
+        }
+      }]
+    }
   };
   lineChartType: ChartType = 'line';
   lineChartLegend = false;
