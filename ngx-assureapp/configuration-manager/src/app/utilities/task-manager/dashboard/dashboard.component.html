@@ -9,11 +9,7 @@
           <mat-card-header class="justify-content-center align-items-center">
             <mat-card-title role="contentinfo" class="dashboard-card-title truncate text-center m-1 p-1">
               <b class="truncate-title" *ngIf="job.name =='scheduledtorun'">{{job.dashboardTitle}}</b>
-              <b class="truncate-title" *ngIf="job.name !='scheduledtorun'">{{job.title}}</b>
-              <a href="javascript:void(0);" attr.aria-Label="{{job.description}}" attr.aria-describedby="{{job.name+ '_'+ itemIndex}}" *ngIf="job.name !='scheduledtorun'" class="dashboard-info-button"
-                (click)="toggleInfo(job)">
-                <mat-icon>info</mat-icon>
-              </a>
+              <b class="truncate-title" *ngIf="job.name !='scheduledtorun'">{{job.title}}</b>             
             </mat-card-title>
             <mat-card-subtitle *ngIf="job.name !='scheduledtorun'" >
               <div class="dashboard-card-subtitle text-center m-1 p-1" id="{{job.name+ '_'+ itemIndex}}">
