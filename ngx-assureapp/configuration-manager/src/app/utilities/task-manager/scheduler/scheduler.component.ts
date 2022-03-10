@@ -151,7 +151,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
         this.taskProvider.taskName = selectedRecord[0].label.split(' ').join('');
         if (selectedRecord.length > 0 && this.jobParameterHeading.toLowerCase() != 'none') {
           ServiceProvider.pipe(take(1)).subscribe((service => {
-            service.save({ data: this.parentFormGroup.getRawValue(), action: action, taskName: selectedRecord[0].label,resources:this.resources }).subscribe((response) => {
+            service.save({ data: this.parentFormGroup.getRawValue(), action: action, taskName: selectedRecord[0].label }).subscribe((response) => {
               this.cronType = 'expression'
               this.messageService.Success(this.resources.saveSuccessMsg?.description);
               this.afterSave.emit();

@@ -18,6 +18,7 @@ export class TaskManagerHelperService {
   private editPermisison: boolean = false;
   private _options = null;
   private loaderService;
+  localResources:any= null;
   private defaultControls = {
     cronExpression: new FormControl('0 0 0 1 1 ? *', Validators.required),
     scheduleId: new FormControl(''),
@@ -80,6 +81,14 @@ export class TaskManagerHelperService {
 
   set options(value) {
     this._options = value;
+  }
+
+  get resources() {
+    return this.localResources;
+  }
+
+  set resources(value) {
+    this.localResources = value;
   }
 
   constructor(
