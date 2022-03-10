@@ -52,8 +52,7 @@ import { WorkLossSectionComponent } from '../paymentparameter/work-loss-section/
 import { TransTypeSectionComponent } from '../paymentparameter/trans-type-section/trans-type-section.component';
 import { OptionsPaymentSectionComponent } from '../paymentparameter/options-payment-section/options-payment-section.component';
 import { OptionsReserveSectionComponent } from '../paymentparameter/options-reserve-section/options-reserve-section.component';
-
-
+import { FundsDormancySetupComponent } from './fundsdormancysetup/fundsdormancysetup.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -120,7 +119,8 @@ import { OptionsReserveSectionComponent } from '../paymentparameter/options-rese
     VoidSectionComponent,
     DistributionTypeSectionComponent,
     WorkLossSectionComponent,
-    TransTypeSectionComponent
+    TransTypeSectionComponent,
+    FundsDormancySetupComponent
   ]
 })
 export class PaymentparameterModule { }

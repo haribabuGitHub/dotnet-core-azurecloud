@@ -14,6 +14,7 @@ enum Tab {
   reserves,
   payment,
   funds,
+  fundsDormancySetup
 }
 
 @Component({
@@ -32,6 +33,7 @@ export class PaymentparameterComponent implements OnInit {
   checkList: List<any>;
   paymentList: List<any>;
   fundsList: List<any>;
+  fundsDormancySetupList: List<any>;
   reservesList: List<any>;
   tabList = Tab;
   currentSelectionSection: any;
@@ -79,9 +81,9 @@ export class PaymentparameterComponent implements OnInit {
         this.toolbarList = List();
         let counter = 1;
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() != 'save'; 
+          link.hidden = link.rel?.toLowerCase() != 'save';
           link.label = this.config.configservice.Resources?.save?.description,
-          link.iconName = link.rel?.toLowerCase();
+            link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
         });
@@ -113,6 +115,7 @@ export class PaymentparameterComponent implements OnInit {
     this.reservesList = this.helper.getReservesList(resource);
     this.paymentList = this.helper.getPaymentList(resource);
     this.fundsList = this.helper.getFundsList(resource);
+    this.fundsDormancySetupList = this.helper.getFundsDormancyList(resource);
     this.currentSelectionSection = this.checkList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
   }
@@ -149,6 +152,9 @@ export class PaymentparameterComponent implements OnInit {
         break;
       case this.tabList.reserves:
         this.currentSelectionSection = this.reservesList.get(0);
+        break;
+      case this.tabList.fundsDormancySetup:
+        this.currentSelectionSection = this.fundsDormancySetupList.get(0);
         break;
     }
     this.selectedSectionName = this.currentSelectionSection.name;

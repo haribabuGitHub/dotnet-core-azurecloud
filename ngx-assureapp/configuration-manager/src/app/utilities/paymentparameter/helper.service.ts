@@ -2,24 +2,24 @@ import { Injectable } from '@angular/core';
 import { List } from 'immutable';
 import { IRequest, EMethod, baseResourcePath, ResourceRequestService } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 const paymentParametersResourcePageId = 576;
 const orgHierarchyIds = [1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012];
 
 @Injectable()
 export class PaymentParameterService {
     private claimsForm: FormGroup;
-    private dupCriteriaList:List<any> =  List<any>();
-    private orgLevelList:List<any> =  List<any>();
-    private eftCheckDateList:List<any> =  List<any>();
-    private timeFrameList:List<any> =  List<any>();
-    private printerList:List<any> =  List<any>();
-    private printerPaperBinList:List<any> =  List<any>();
-    private scheduleCheckList:List<any> =  List<any>();
-    private printCheckOptionList:List<any> = List<any>();
-    private orderBankAccountList:List<any> =  List<any>();
-    private financialKeyFilterList:List<any> =  List<any>();
-    private orgBillReviewFeeList:List<any> =  List<any>();
+    private dupCriteriaList: List<any> = List<any>();
+    private orgLevelList: List<any> = List<any>();
+    private eftCheckDateList: List<any> = List<any>();
+    private timeFrameList: List<any> = List<any>();
+    private printerList: List<any> = List<any>();
+    private printerPaperBinList: List<any> = List<any>();
+    private scheduleCheckList: List<any> = List<any>();
+    private printCheckOptionList: List<any> = List<any>();
+    private orderBankAccountList: List<any> = List<any>();
+    private financialKeyFilterList: List<any> = List<any>();
+    private orgBillReviewFeeList: List<any> = List<any>();
 
     constructor(private _reqResource: ResourceRequestService,
         private fb: FormBuilder) { }
@@ -137,7 +137,7 @@ export class PaymentParameterService {
             printCheckEFTDate: [0],
             eftCheckDateList: [[{}]],
             orgLevelList: [[{ value: 0, label: '' }]],
-            orgBillReviewFeeList:[[{value: 0, label: ''}]],
+            orgBillReviewFeeList: [[{ value: 0, label: '' }]],
             lssPaymentsOnHOLD: [false],
             enableVoidReasonComment: [false],
             createUpdateEntity: [false],
@@ -202,63 +202,63 @@ export class PaymentParameterService {
             schedulecheckList: [[]],
             scheduleDayList: [[]],
             // Funds Settings
-            accOwnrFnds:[false],
-            prvntBckDtng:[false],
-            subBankAcc:[false],
-            prvntModfyngRes:[false],
-            assignSubAcc:[false],
-            prvntBelowPaidRes:[false],
-            accDepositBal:[false],
-            fltrOthrPpl:[false],
-            useMasterBankAcc:[false],
-            accMasterDepositBal:[false],
-            showResOrphns:[false],
-            autoCrtWrkLossRest:[false],
-            useResFilter:[false],
-            showLSSInvoice:[false],
-            billReviewFee:[false],
-            orgBillRevFee:[0],
-            allowVoidClearedPmts:[false],
-            orgBillLevelEntityId:[{ id: 0, shortCode: "", desc: "", codeTable: "", relatedShortCode: "" }],
-            addPersonInvolvedAsPayeeType:[false],
-            lssChecksonHold:[false],
-            addOrgHierarchyAsPayeeType:[false],
-            isPayeeAddressSelect:[false],
-            allowSummaryForBookedReserve:[false],
-            autoReadyToPrint:[false],
-            checkUserLimit:[false],
-            payeeOrder:[false],
-            allowMultiSplitReserve:[false],
-            orderBankAcct:[0],
-            disabledControls:[],
-            orderBankAccountList:[[]],
-            rowId:[1],
+            accOwnrFnds: [false],
+            prvntBckDtng: [false],
+            subBankAcc: [false],
+            prvntModfyngRes: [false],
+            assignSubAcc: [false],
+            prvntBelowPaidRes: [false],
+            accDepositBal: [false],
+            fltrOthrPpl: [false],
+            useMasterBankAcc: [false],
+            accMasterDepositBal: [false],
+            showResOrphns: [false],
+            autoCrtWrkLossRest: [false],
+            useResFilter: [false],
+            showLSSInvoice: [false],
+            billReviewFee: [false],
+            orgBillRevFee: [0],
+            allowVoidClearedPmts: [false],
+            orgBillLevelEntityId: [{ id: 0, shortCode: "", desc: "", codeTable: "", relatedShortCode: "" }],
+            addPersonInvolvedAsPayeeType: [false],
+            lssChecksonHold: [false],
+            addOrgHierarchyAsPayeeType: [false],
+            isPayeeAddressSelect: [false],
+            allowSummaryForBookedReserve: [false],
+            autoReadyToPrint: [false],
+            checkUserLimit: [false],
+            payeeOrder: [false],
+            allowMultiSplitReserve: [false],
+            orderBankAcct: [0],
+            disabledControls: [],
+            orderBankAccountList: [[]],
+            rowId: [1],
             userNotifyList: [[]],
             lobList: [[]],
             notifyPeriodList: [[]],
             dateCriteriaList: [[]],
-            clearEftPymt:[false],
+            clearEftPymt: [false],
             // financial key setup settings
-            filterfinancialkeywithPolicyLOB:[false],
+            filterfinancialkeywithPolicyLOB: [false],
             financialKeyFilterList: [[{ value: 0, label: '' }]],
-            financialKeyList:[[]],
-            financialKeyHeadList:[[]],
-            financialLobList:[[]],
-            policyLobList:[[]],
-            claimTypesList:[[]],
-            usePolicyLOBFilter:[false],
-            defaultKeyDefined:[false],
-            usePSI:[false],
-            selectedLob:[0],
-            selectedPolicyLob:[0],
-            useClaimaint:[false],
-            useReserveType:[false],
-            useSubreserveType:[false],
-            usePolicyCoverage:[false],
-            useLossType:[false],
-            fnolReserve:[false],
-            useEntityApproval:[false],
-            includeColToCovg:[false],
+            financialKeyList: [[]],
+            financialKeyHeadList: [[]],
+            financialLobList: [[]],
+            policyLobList: [[]],
+            claimTypesList: [[]],
+            usePolicyLOBFilter: [false],
+            defaultKeyDefined: [false],
+            usePSI: [false],
+            selectedLob: [0],
+            selectedPolicyLob: [0],
+            useClaimaint: [false],
+            useReserveType: [false],
+            useSubreserveType: [false],
+            usePolicyCoverage: [false],
+            useLossType: [false],
+            fnolReserve: [false],
+            useEntityApproval: [false],
+            includeColToCovg: [false],
             errors: [],
             _options: []
 
@@ -313,6 +313,21 @@ export class PaymentParameterService {
         return fundsList;
     }
 
+    getFundsDormancyList(resource) {
+        const fundsDormancySetupList = List<any>([
+            { name: 'fundsdormancysetup', title: resource.tabFundsDormancy?.description },
+        ]);
+        return fundsDormancySetupList;
+    }
+
+    getFundsDormancy(): Observable<any> {
+        const _request: IRequest = {
+            url: 'fundsdormancy',
+            methodtype: EMethod.GET
+        };
+        return this._reqResource.utilityResource(_request);
+    }
+
     getSettings(): Observable<any> {
         const _request: IRequest = {
             url: 'paymentparameter/',
@@ -323,29 +338,29 @@ export class PaymentParameterService {
 
     getPaperbinList(printerName: string): Observable<any> {
         const _request: IRequest = {
-          url: 'lineofbusinesses/paperbins?printerName=' + printerName,
-          methodtype: EMethod.GET
+            url: 'lineofbusinesses/paperbins?printerName=' + printerName,
+            methodtype: EMethod.GET
         };
         return this._reqResource.utilityResource(_request);
-      }
+    }
 
     getResource(): Observable<any> {
         const _request: IRequest = {
-          url: baseResourcePath.replace('{pageid}', paymentParametersResourcePageId.toString()),
-          methodtype: EMethod.GET
+            url: baseResourcePath.replace('{pageid}', paymentParametersResourcePageId.toString()),
+            methodtype: EMethod.GET
         };
         return this._reqResource.multiLingualResource(_request);
     }
 
-    getOrgHierarchyIds(){
+    getOrgHierarchyIds() {
         return orgHierarchyIds;
     }
 
     save(setting): Observable<any> {
         const _request: IRequest = {
-          url: 'paymentparameter/',
-          methodtype: EMethod.PUT,
-          body: setting
+            url: 'paymentparameter/',
+            methodtype: EMethod.PUT,
+            body: setting
         };
         return this._reqResource.utilityResource(_request);
     }
