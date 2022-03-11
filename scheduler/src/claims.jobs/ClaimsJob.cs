@@ -30,7 +30,6 @@ namespace Claims.Scheduler
 
     public class ClaimsJob : IClaimsJob
     {
-        private static Dictionary<int, string> objDicTMState = null;
         private readonly ISet<int> runningJobIdentifier = null;
         private static readonly List<Task> taskList = new List<Task>();
         private static readonly List<string> taskInQueue = new List<string>();
@@ -803,10 +802,10 @@ namespace Claims.Scheduler
             string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
             string sJobName = string.Empty;
             string sStartDate = string.Empty;
-            if (objDicTMState == null)
+
+            Dictionary<int, string> objDicTMState = new Dictionary<int, string>();
+            using (DbReader objReader = DbFactory.ExecuteReader(sConnectionString, "SELECT JOB_STATE_ID,JOB_STATE FROM TM_JOB_STATE"))
             {
-                objDicTMState = new Dictionary<int, string>();
-                using DbReader objReader = DbFactory.ExecuteReader(sConnectionString, "SELECT JOB_STATE_ID,JOB_STATE FROM TM_JOB_STATE");
                 while (objReader.Read())
                 {
                     objDicTMState.Add(Convert.ToInt16(objReader.GetValue("JOB_STATE_ID")), Convert.ToString(objReader.GetValue("JOB_STATE")));

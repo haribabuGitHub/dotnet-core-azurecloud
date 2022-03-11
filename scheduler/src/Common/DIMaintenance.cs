@@ -600,7 +600,7 @@
             if (Logging || DocumentManagementEnabled)
                 WriteProcessFile();
         }
-        
+
         public void WriteExeLog()
         {
             StreamWriter outFile;
@@ -987,7 +987,7 @@
 
                                             if (this.ftpconfig.Sftp == "False")
                                             {
-                                                bWildCardSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this,sFile, exportLocalPath);
+                                                bWildCardSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this, sFile, exportLocalPath);
                                             }
                                             else if (this.ftpconfig.Sftp == "True")
                                             {
@@ -1040,7 +1040,7 @@
                                         InfoMessage = String.Format("Uploading {0} into /{1}/ ... ", exportFilename, ftpPath);
                                         if (this.ftpconfig.Sftp == "False")
                                         {
-                                            bSingleSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this ,filename, exportLocalPath);
+                                            bSingleSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this, filename, exportLocalPath);
                                         }
                                         else if (this.ftpconfig.Sftp == "True")
                                         {
@@ -1213,7 +1213,7 @@
                                             i, cntFiles, ftpconfig.Ftppath, file, importLocalPath);
                                         if (ftpconfig.Sftp == "False")
                                         {
-                                            bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this,file, importLocalPath);
+                                            bSuccess = objFTP.ExecuteFtpFunction(ftpfunction, this, file, importLocalPath);
                                         }
                                         else if (ftpconfig.Sftp == "True")
                                         {
@@ -1314,7 +1314,7 @@
             string importRenameTo = ftpconfig.ImportRenameTo;
             string exportRenameTo = String.Empty;
 
-            string fileInQuestion= string.Empty;
+            string fileInQuestion = string.Empty;
             string FileToArchiveTarget;
             string FileToArchiveWithPath;
             switch (ftpFunction)
@@ -1322,7 +1322,7 @@
                 case FTPfunction.PULL:
                     {
                         FileToArchiveTarget = String.Format(@"{0}{1}_Archived_{2}", importArchivePath, dtStamp, FileToArchiveWithoutPath);
-                        
+
                         if (!CreateDirectory(ref iFtpFunction, importArchivePath, ref fileInQuestion))
                         {
                             return false;
@@ -1799,8 +1799,7 @@
                     if (FileName.Contains("_"))
                     {
                         string filn = string.Empty;
-                        int lio = FileName.LastIndexOf("_");
-                        filn = FileName[lio..];
+                        filn = FileName[FileName.LastIndexOf("_")..];
                         if (filn.Contains("_" + JobId))
                         {
                             DeleteObjectRequest delreq1 = new DeleteObjectRequest
@@ -1833,8 +1832,7 @@
                 string checkfile = FileName.Substring(0, dchekc);
                 if (checkfile == "DA FILES" && FileName.Contains("_"))
                 {
-                    int lio = FileName.LastIndexOf("_");
-                    string filn = FileName[lio..];
+                    string filn = FileName[FileName.LastIndexOf("_")..];
                     if (filn.Contains("_" + JobId))
                     {
                         countf++;

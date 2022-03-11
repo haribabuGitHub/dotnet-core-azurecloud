@@ -53,7 +53,7 @@ namespace Claims.DataModel
         private string m_sAdminTrackTableName;
         private string m_sAdminTrackDisplayFld;
         private int m_WebLinkId;
-        
+
         internal SupplementalField CopyTo(SupplementalField objSupp)
         {
             objSupp.DesignMode = true;
@@ -355,42 +355,39 @@ namespace Claims.DataModel
                                 }
                                 if (arrURLData[1].ToString().Contains("@FORMAT("))
                                 {
-                                    int iStartindex = 0;
                                     int iEndIndex = 0;
                                     string sParam = null;
                                     int iTemp = 0;
                                     string[] sArg = null;
-                                        iStartindex = arrURLData[1].ToString().IndexOf("@FORMAT(");
-                                        sParam = arrURLData[1].ToString()[iStartindex..];
-                                        iTemp = sParam.IndexOf("(");
-                                        iEndIndex = sParam.IndexOf(")@");
-
-                                        sArg = (sParam.Substring(iTemp + 1, iEndIndex - iTemp - 1)).Split(',');
-                                        string sTemp = null;
+                                    sParam = arrURLData[1].ToString()[arrURLData[1].ToString().IndexOf("@FORMAT(")..];
+                                    iTemp = sParam.IndexOf("(");
+                                    iEndIndex = sParam.IndexOf(")@");
+                                    sArg = (sParam.Substring(iTemp + 1, iEndIndex - iTemp - 1)).Split(',');
+                                    string sTemp = null;
 
 
-                                        if (sArg[1].Contains("hh:mm:ss"))
-                                        {
-                                            if (!string.IsNullOrEmpty(sArg[0]))
-                                                sTemp = Conversion.GetDBTimeFormat(sArg[0], "hh:mm:ss");
-                                            else
-                                                sTemp = System.DateTime.Now.ToShortTimeString();
-                                        }
-                                        else if (sArg[1].Contains("mm/dd/yyyy"))
-                                        {
-                                            if (!string.IsNullOrEmpty(sArg[0]))
-                                                sTemp = Conversion.GetDBDateFormat(sArg[0], "MM/dd/yyyy");
-                                            else
-                                                sTemp = System.DateTime.Now.ToShortDateString();
-                                        }
-                                        else if (sArg[1].Contains("####0.00"))
-                                        {
+                                    if (sArg[1].Contains("hh:mm:ss"))
+                                    {
+                                        if (!string.IsNullOrEmpty(sArg[0]))
+                                            sTemp = Conversion.GetDBTimeFormat(sArg[0], "hh:mm:ss");
+                                        else
+                                            sTemp = System.DateTime.Now.ToShortTimeString();
+                                    }
+                                    else if (sArg[1].Contains("mm/dd/yyyy"))
+                                    {
+                                        if (!string.IsNullOrEmpty(sArg[0]))
+                                            sTemp = Conversion.GetDBDateFormat(sArg[0], "MM/dd/yyyy");
+                                        else
+                                            sTemp = System.DateTime.Now.ToShortDateString();
+                                    }
+                                    else if (sArg[1].Contains("####0.00"))
+                                    {
 
-                                            sTemp = Conversion.GetCurrencyFormat(Conversion.ConvertStrToDouble(sArg[0]))[1..];
+                                        sTemp = Conversion.GetCurrencyFormat(Conversion.ConvertStrToDouble(sArg[0]))[1..];
 
-                                        }
+                                    }
 
-                                        arrURLData[1] = arrURLData[1].Replace(sParam.Substring(0, iEndIndex + 2), sTemp);
+                                    arrURLData[1] = arrURLData[1].Replace(sParam.Substring(0, iEndIndex + 2), sTemp);
                                 }
                             }
 
@@ -682,7 +679,7 @@ namespace Claims.DataModel
                     default:
                         break;
                 }
-             
+
                 objCache?.Dispose();
             }
 

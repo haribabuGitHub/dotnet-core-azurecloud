@@ -1106,7 +1106,7 @@ namespace Claims.DataModel
                     {
                         bPrevResBackdating = Conversion.ConvertLongToBool
                             (Conversion.ConvertStrToLong(objReader.GetValue("PREV_RES_BACKDATING").ToString()), this.Context.ClientId);
-                     
+
                         bPreventReservesLessThanPaid = Conversion.ConvertLongToBool
                             (Conversion.ConvertStrToLong
                             (objReader.GetValue("PREV_RES_BELOWPAID").ToString()), this.Context.ClientId);
@@ -1383,7 +1383,7 @@ namespace Claims.DataModel
                     {
                         ResStatusCode = Context.LocalCache.GetCodeId("O", "RESERVE_STATUS");
                     }
-                
+
                     AssignAdjusterEid = iThisAdjusterEId;
                 }
                 else
@@ -2594,7 +2594,6 @@ namespace Claims.DataModel
                     {
                         #region Need to check next manager
 
-                        iApproverID = iThisManagerID;
                         iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
                         // 12/17/2010 - mcapps2 MITS 22943 Start
                         int iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);

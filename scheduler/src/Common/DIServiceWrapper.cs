@@ -25,13 +25,10 @@
         public static BatchJobResponse CallService(string p_sSoapRequest, string p_sActionName, IConfiguration configuration)
         {
             HttpWebRequest request = null;
-            string sResult = string.Empty;
             CreateRequest(p_sActionName, configuration, ref request);
             if (request != null)
             {
-
-                GetResponseString(p_sSoapRequest, request, ref sResult);
-
+                string sResult = GetResponseString(p_sSoapRequest, request);
                 return ParseResponse(sResult);
             }
 
@@ -80,7 +77,7 @@
         /// <param name="p_sSoapRequest">The Soap request passed as parameter to the Job</param>
         /// <param name="request">The Request object properly instantiated with DA server endpoint and any proxy if required </param>
         /// <param name="sResult">The Soap output from the DA Server</param>
-        private static void GetResponseString(string p_sSoapRequest, HttpWebRequest request, ref string sResult)
+        private static string GetResponseString(string p_sSoapRequest, HttpWebRequest request)
         {
             byte[] byteArray = Encoding.UTF8.GetBytes(p_sSoapRequest);
             request.ContentLength = byteArray.Length;
@@ -97,9 +94,8 @@
             {
                 response = (HttpWebResponse)ex.Response;
             }
-            using Stream responseStream = response.GetResponseStream();
-            using StreamReader reader = new StreamReader(responseStream);
-            sResult = reader.ReadToEnd();
+            using StreamReader reader = new StreamReader(response.GetResponseStream());
+            return reader.ReadToEnd();
         }
 
         /// <summary>
