@@ -19,7 +19,7 @@
     <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Claims.Db" Version="$(ClaimsDb)" />
+    <PackageReference Include="Claims.DbContext" Version="$(ClaimsDbContext)" />
     <PackageReference Include="AWSSDK.S3" Version="3.5.4.3" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="2.15.0" />
     <PackageReference Include="DotNetZip" Version="1.16.0" />
