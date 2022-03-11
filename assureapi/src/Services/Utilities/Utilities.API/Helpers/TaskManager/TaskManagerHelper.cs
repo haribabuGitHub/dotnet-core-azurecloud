@@ -153,7 +153,7 @@ namespace Utilities.API.Helpers.TaskManager
                         },
                     };
                     string jobName = objDbReader.GetString("JOB_STATE");
-                    jobName = this.GetMLText($"tm-{jobName.Replace(" ", "_")}", PageIdentifier, connectionStrings, configuration, userLogin);
+                    jobName = this.GetMLText($"tm_{jobName.Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin);
                     JobState objBindList = new JobState()
                     {
                         IsVisibleInDashboard = !jobName.Equals("running", StringComparison.InvariantCultureIgnoreCase),
