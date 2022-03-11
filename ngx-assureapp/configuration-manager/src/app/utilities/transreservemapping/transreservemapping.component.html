@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="transreservemappingForm" [ariaLabel]="resources | resource: 'lblHeader'" ariaDescribedBy="labelmessage" novalidate>
+<dxc-modal-form [formName]="transreservemappingForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
@@ -11,7 +11,7 @@
           <div class="card-body">
             <div class="row">
               <div class="col-md-12 p-0">
-                <div id="labelmessage" class="alert" role="note">{{resources | resource: 'lblnote'}}</div>
+                <a href="javascript:void(0);" target="_self" class="alert notemessage" role="note">{{resources | resource: 'lblnote'}}</a>
                 <dxc-crud-table #crudgridcomponent formControlName="transReserveMapping" [columns]="columns"
                   dataNodeName="transReserveMapping" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                   [sourceRequest]="transreservemappingReq" [parentForm]="transreservemappingForm" uniqueIdentifier="mapRowId"
