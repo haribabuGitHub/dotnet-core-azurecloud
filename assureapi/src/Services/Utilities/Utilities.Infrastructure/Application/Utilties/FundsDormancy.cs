@@ -193,6 +193,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             IsRecordExists = true;
                         }
                     }
+                    if (IsRecordExists)
+                    {
+                        throw new RMAppException(Globalization.GetString("FundsDormancy.DormancyExists.Error", m_iClientId));
+                    }
                     int iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "FUNDS_DORMANCY", m_iClientId);
                     sbSql = sbSql.Append("INSERT INTO FUNDS_DORMANCY");
                     sbSql = sbSql.Append("(DORMANCY_ROW_ID,STATE_ID, UNCLAIMED_DAYS, ESCHEAT_DAYS, DTTM_RCD_ADDED , ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER)");

@@ -153,6 +153,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Scripting", "..\..\c
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Security", "..\..\common-libs\Claims.Security\Claims.Security.csproj", "{D91B18BF-ECDF-4A79-854C-02CE74AFEC60}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesFundsDormancySetupTestProject", "Tests\ClaimsUtilitiesFundsDormancySetupTestProject\ClaimsUtilitiesFundsDormancySetupTestProject.csproj", "{B78A76B7-E21D-4959-A4E2-DE0F61466E00}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -633,6 +635,14 @@ Global
 		{D91B18BF-ECDF-4A79-854C-02CE74AFEC60}.Release|Any CPU.Build.0 = Release|Any CPU
 		{D91B18BF-ECDF-4A79-854C-02CE74AFEC60}.Release|x64.ActiveCfg = Release|Any CPU
 		{D91B18BF-ECDF-4A79-854C-02CE74AFEC60}.Release|x64.Build.0 = Release|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Debug|x64.Build.0 = Debug|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Release|x64.ActiveCfg = Release|Any CPU
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -707,6 +717,7 @@ Global
 		{5AE48BFF-46E2-45DD-A064-05A1F8BC9E99} = {8CA52503-90E2-4BFA-9FDA-574A92154B44}
 		{0BEFE5B7-6961-4FAB-AF8F-F7393A61F610} = {8CA52503-90E2-4BFA-9FDA-574A92154B44}
 		{D91B18BF-ECDF-4A79-854C-02CE74AFEC60} = {8CA52503-90E2-4BFA-9FDA-574A92154B44}
+		{B78A76B7-E21D-4959-A4E2-DE0F61466E00} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

@@ -153,6 +153,11 @@ namespace Utilities.API.Helpers
         private const int EXCHNAGERATEFUNCID = 724500;
 
         /// <summary>
+        /// funds Dormancy Setup.
+        /// </summary>
+        private const int FUNDSDORMANCYFUNCID = 797200;
+
+        /// <summary>
         /// AutoDiary Func Id.
         /// </summary>
         private const int AUTODIARYFUNCID = 724600;
@@ -415,6 +420,7 @@ namespace Utilities.API.Helpers
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
                 "autodiary" => objHelper.GetSecuritySettings(AUTODIARYFUNCID, 1, userLogin.ClientId, userLogin),
                 "exchangeratesetup" => objSettings.UseMultiCurrency == -1 && objHelper.GetSecuritySettings(EXCHNAGERATEFUNCID, 1, userLogin.ClientId, userLogin),
+                "fundsdormancysetup" => objHelper.GetSecuritySettings(FUNDSDORMANCYFUNCID, 1, userLogin.ClientId, userLogin),
                 "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
