@@ -101,7 +101,20 @@ export class MiscNecService implements IEvent {
           this.onBankAccountChange(response);
           break;
         case 'ignoreTaxIDErrors':
-          this.messageService.Warning(resourses.ignoretaxvalidation?.description);      
+          this.messageService.Warning(resourses.ignoretaxvalidation?.description);
+          break;
+        case 'rollUpPayments':
+          this.onRollUpPaymentChange(response);
+          break;
+        case 'monthlyExtract':
+          this.lastMonthExtractChange(response);
+          break;
+        case 'weeklyExtract':
+          this.weeklyExtractChange(response);
+          break;
+        case 'exportAllPymts':
+          this.exportAllPymtsChange(response);
+          break;
       }
     });
   }
@@ -120,23 +133,67 @@ export class MiscNecService implements IEvent {
       });
     }
   }
-  private onDateRangeChange(response) {
+  private lastMonthExtractChange(response) {
     if (response.data == true) {
-      response.form.get('dateFrom').enable();
-      response.form.get('dateTo').enable();
-      response.form.get('weeklyExtract').disable();
-      response.form.get('monthlyExtract').disable();
-      response.form.get('fiscalYear').setValue('');
-      response.form.get('fiscalYear').disable();
+      response.form.get('fiscalYear').disable({ emitEvent: false });
+      response.form.get('weeklyExtract').disable({ emitEvent: false });
+      response.form.get('dateRange').disable({ emitEvent: false });
     }
     else {
-      response.form.get('dateFrom').disable();
-      response.form.get('dateTo').disable();
+      response.form.get('fiscalYear').enable({ emitEvent: false });
+      response.form.get('weeklyExtract').enable({ emitEvent: false });
+      response.form.get('dateRange').enable({ emitEvent: false });
+    }
+  }
+  private exportAllPymtsChange(response) {
+    if (response.data == true) {
+      response.form.get('transactionTypeA').disable({ emitEvent: false });
+      response.form.get('reserveTypeA').disable({ emitEvent: false });
+    }
+    else {
+      response.form.get('transactionTypeA').enable({ emitEvent: false });
+      response.form.get('reserveTypeA').enable({ emitEvent: false });
+    }
+  }
+
+  private weeklyExtractChange(response) {
+    if (response.data == true) {
+      response.form.get('fiscalYear').disable({ emitEvent: false });
+      response.form.get('monthlyExtract').disable({ emitEvent: false });
+      response.form.get('dateRange').disable({ emitEvent: false });
+    }
+    else {
+      response.form.get('fiscalYear').enable({ emitEvent: false });
+      response.form.get('monthlyExtract').enable({ emitEvent: false });
+      response.form.get('dateRange').enable({ emitEvent: false });
+    }
+  }
+  private onRollUpPaymentChange(response) {
+    if (response.data == true) {
+      response.form.get('exportPayeesWithTotalPaid').enable({ emitEvent: false });
+    }
+    else {
+      response.form.get('exportPayeesWithTotalPaid').setValue('');
+      response.form.get('exportPayeesWithTotalPaid').disable({ emitEvent: false });
+    }
+  }
+  private onDateRangeChange(response) {
+    if (response.data == true) {
+      response.form.get('dateFrom').enable({ emitEvent: false });
+      response.form.get('dateTo').enable({ emitEvent: false });
+      response.form.get('weeklyExtract').disable({ emitEvent: false });
+      response.form.get('monthlyExtract').disable({ emitEvent: false });
+      response.form.get('fiscalYear').setValue('');
+      response.form.get('fiscalYear').disable({ emitEvent: false });
+    }
+    else {
+      response.form.get('dateFrom').disable({ emitEvent: false });
+      response.form.get('dateTo').disable({ emitEvent: false });
       response.form.get('dateFrom').setValue('');
       response.form.get('dateTo').setValue('');
-      response.form.get('weeklyExtract').enable();
-      response.form.get('monthlyExtract').enable();
-      response.form.get('fiscalYear').enable();
+      response.form.get('weeklyExtract').enable({ emitEvent: false });
+      response.form.get('monthlyExtract').enable({ emitEvent: false });
+      response.form.get('fiscalYear').enable({ emitEvent: false });
     }
   }
 

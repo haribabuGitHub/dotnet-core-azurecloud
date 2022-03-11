@@ -12,7 +12,7 @@ import * as _ from 'lodash';
 )
 export class EventsService {
 
-  private valueChangeSubscription: Subject<boolean> = new Subject();
+  private valueChangeSubscription: {[key:string]: Subject<any>} = {};
   private eventProvider: IEvent = null;
 
   constructor(@Optional() private events?: BehaviorSubject<IEvent>) {
@@ -65,7 +65,8 @@ export class EventsService {
 
       eventForControls.forEach(element => {
         if (formGroup.contains(element.name)) {
-          formGroup.controls[element.name].valueChanges.pipe(takeUntil(this.valueChangeSubscription)).subscribe((event) => {
+          this.valueChangeSubscription[element.name] = new Subject<any>();
+          formGroup.controls[element.name].valueChanges.pipe(takeUntil(this.valueChangeSubscription[element.name])).subscribe((event) => {
             const response: ControlResponse = {
               event: 'valueChange',
               data: event,
