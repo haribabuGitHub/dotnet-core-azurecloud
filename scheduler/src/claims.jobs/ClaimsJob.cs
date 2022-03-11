@@ -153,7 +153,7 @@ namespace Claims.Scheduler
         {
             bool bRepeat = false;
             Job m_objJob = null;
-            int iJobId = default;
+            int iJobId;
             string sJobName = string.Empty;
             string sConnectionString = connectionStrings.TaskManagerDataSource;
 
@@ -439,8 +439,7 @@ namespace Claims.Scheduler
                 string sSQL;
                 do
                 {   //pmadan2 for 787
-                    sSQL = "SELECT * FROM TM_JOBS WHERE IS_UX_JOB=1 AND JOB_STATE_ID=5";
-                    sSQL = sSQL + " AND (START_DTTM IS NULL OR START_DTTM <= " + Conversion.GetDateTime(Conversion.GetOverRideDate(iClientId, configuration, connectionStrings).ToString()) + ")";
+                    sSQL = "SELECT * FROM TM_JOBS WHERE IS_UX_JOB=1 AND JOB_STATE_ID=5 AND (START_DTTM IS NULL OR START_DTTM <= " + Conversion.GetDateTime(Conversion.GetOverRideDate(iClientId, configuration, connectionStrings).ToString()) + ")";
                     objConn = DbFactory.GetDbConnection(sConnectionString);
                     objConn.Open();
 
@@ -450,7 +449,7 @@ namespace Claims.Scheduler
                         {
                             int iJobId = objReader.GetInt32("JOB_ID");
 
-                            if (objConn != null && objConn.State == ConnectionState.Open)
+                            if (objConn.State == ConnectionState.Open)
                             {
                                 objConn.Close();
                             }
@@ -595,7 +594,7 @@ namespace Claims.Scheduler
             DateTime dateTimeOffset;
             try
             {
-                dateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(sNextRunDttm)).Value.LocalDateTime;
+                _ = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(sNextRunDttm)).Value.LocalDateTime;
             }
             catch
             {

@@ -1,8 +1,5 @@
-﻿
-namespace Claims.Schduler.DaLegacyCommon
+﻿namespace Claims.Schduler.DaLegacyCommon
 {
-    using System;
-
     public class DICommandLine : DIBase
     {
         /// <summary>

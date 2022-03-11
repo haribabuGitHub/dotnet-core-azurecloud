@@ -290,7 +290,7 @@ namespace Claims.Common
         /// <summary>
         /// BinaryItem Storage class
         /// </summary>
-        private class BinaryItem
+        private sealed class BinaryItem
         {
             public byte[] Bytes;
             public string BinaryName;

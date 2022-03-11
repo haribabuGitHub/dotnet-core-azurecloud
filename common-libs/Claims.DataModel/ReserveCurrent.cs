@@ -259,47 +259,23 @@ namespace Claims.DataModel
             return coverageId;
 
         }
-        //Reserves BOB
-        //public int PolicyId { get { return GetFieldInt("POLICY_ID"); } set { SetField("POLICY_ID", value); } }
-        //Ankit For Point Policy Interface change
         [ExtendedTypeAttribute(RMExtType.Code, "RESERVE_SUB_TYPE")]
         public int ReserveCategory { get { return GetFieldInt("RESERVE_CATEGORY"); } set { SetField("RESERVE_CATEGORY", value); } }
         public int PolicyCvgSeqNo { get { return GetFieldInt("POLICY_CVG_SEQNO"); } set { SetField("POLICY_CVG_SEQNO", value); } }
         public int CoverageLossId { get { return GetFieldInt("POLCVG_LOSS_ROW_ID"); } set { SetField("POLCVG_LOSS_ROW_ID", value); } }
-        //RUPAL:START,first and final/supplement payment
         public int IsFirstFinalReserve { get { return GetFieldInt("IS_FIRST_FINAL"); } set { SetField("IS_FIRST_FINAL", value); } }
         public bool IsLocked { get { return GetFieldBool("IS_LOCKED"); } set { SetField("IS_LOCKED", value); } }
-        //RUPAL:END
-        //Ankit Start : Worked on MITS - 29721 - Adjuster Enhancement
         [ExtendedTypeAttribute(RMExtType.Entity, "ADJUSTERS")]
         public int AssignAdjusterEid { get { return GetFieldInt("ASSIGNADJ_EID"); } set { SetField("ASSIGNADJ_EID", value); } }
-        //Ankit End
-        //MITS:34082 MultiCurrency START
-        //public int iReserveCurrencyCode { get { return GetFieldInt("RESERVE_CURR_CODE"); } set { SetField("RESERVE_CURR_CODE", value); } }
-        //public double dReserveToClaimCurRate { get { return GetFieldDouble("RSV_TO_CLAIM_CUR_RATE"); } set { SetField("RSV_TO_CLAIM_CUR_RATE", value); } }
-        //public double dReserveToBaseCurRate { get { return GetFieldDouble("RESERVE_TO_BASE_CUR_RATE"); } set { SetField("RESERVE_TO_BASE_CUR_RATE", value); } }
-        //public double dReserveCurReserveAmount { get { return GetFieldDouble("RSV_CURR_RSV_AMT"); } set { SetField("RSV_CURR_RSV_AMT", value); } }
-        //public double dBaseToReserveCurrRate{ get { return GetFieldDouble("BASE_TO_RESERVE_CUR_RATE"); } set { SetField("BASE_TO_RESERVE_CUR_RATE", value); } }
-        //public double dReserveCurrPaidTotal { get { return GetFieldDouble("RESERVE_CURRENCY_PAID_TOTAL"); } set { SetField("RESERVE_CURRENCY_PAID_TOTAL", value); } }
-        //public double dReserveCurBalanceAmount { get { return GetFieldDouble("RSV_CURRENCY_BALANCE_AMOUNT"); } set { SetField("RSV_CURRENCY_BALANCE_AMOUNT", value); } }
-        //public double dReserveCurrCollectionTotal { get { return GetFieldDouble("RSV_CURR_COLLECTION_TOTAL"); } set { SetField("RSV_CURR_COLLECTION_TOTAL", value); } }
-        //public double dReserveCurIncurredAmount { get { return GetFieldDouble("RSV_CURR_INCURRED_AMOUNT"); } set { SetField("RSV_CURR_INCURRED_AMOUNT", value); } }
-        ////MITS:34082 MultiCurrency END
         public int LssResExpFlag { get { return GetFieldInt("LSS_RES_EXP_FLAG"); } set { SetField("LSS_RES_EXP_FLAG", value); } }//Added by sharishkumar for Mits 35472
-                                                                                                                                 //Rparashar2: RMA - 8848 START
         public string BenefitReviewDate { get { return GetFieldString("BEN_REVIEW_DATE"); } set { SetField("BEN_REVIEW_DATE", Conversion.GetDate(value)); } }
-        //Rparashar2: RMA - 8848 END
-        //rgupta221 JIRA RMA-25080 May30,2016 START
         public string BenefitCeaseDate { get { return GetFieldString("BEN_CEASE_DATE"); } set { SetField("BEN_CEASE_DATE", Conversion.GetDate(value)); } }
-        //rgupta221 JIRA RMA-25080 May30,2016 END
         public int PolicyCurrencyCode { get { return GetFieldInt("POLICY_CURR_CODE"); } set { SetField("POLICY_CURR_CODE", value); } }
-        //  public double PolicyToBaseCurrRate { get { return GetFieldDouble("POLICY_TO_BASE_CUR_RATE"); } set { SetField("POLICY_TO_BASE_CUR_RATE", value); } }
         public double PolicyCurrRsvAmt { get { return GetFieldDouble("POLICY_CURR_RESERVE_AMOUNT"); } set { SetField("POLICY_CURR_RESERVE_AMOUNT", value); } }
         public double PolicyCurrIncurredAmt { get { return GetFieldDouble("POLICY_CURR_INCURRED_AMOUNT"); } set { SetField("POLICY_CURR_INCURRED_AMOUNT", value); } }
         public double PolicyCurrCollAmt { get { return GetFieldDouble("POLICY_CURR_COLLECTION_TOTAL"); } set { SetField("POLICY_CURR_COLLECTION_TOTAL", value); } }
         public double PolicyCurrPaidAmt { get { return GetFieldDouble("POLICY_CURR_PAID_TOTAL"); } set { SetField("POLICY_CURR_PAID_TOTAL", value); } }
         public double PolicyCurrBalAmt { get { return GetFieldDouble("POLICY_CURRENCY_BALANCE_AMOUNT"); } set { SetField("POLICY_CURRENCY_BALANCE_AMOUNT", value); } }
-        // public double BaseToPolicyCurrRate { get { return GetFieldDouble("BASE_TO_POLICY_CUR_RATE"); } set { SetField("BASE_TO_POLICY_CUR_RATE", value); } }
         public string CurrencyConversionDate { get { return GetFieldString("CURRENCY_CONVERSION_DATE"); } set { SetField("CURRENCY_CONVERSION_DATE", Common.Conversion.GetDateTime(value)); } }
         #endregion
 
@@ -702,7 +678,7 @@ namespace Claims.DataModel
 
         private bool UpdateObject()
         {
-            bool bUpdated = false;
+            bool bUpdated;
             try
             {
                 ReserveAmount = this.ReserveAmount;
@@ -745,8 +721,8 @@ namespace Claims.DataModel
             bool bValid = true;
             if ((ClaimId > 0) && (ReserveTypeCode > 0) && (ReserveAmount > 0))
             {
-                int iLOB = iGetLOBForClaim();
-                if (iLOB > 0 && bValidReserveTypeCode(iLOB))
+                int iLOB = GetLOBForClaim();
+                if (iLOB > 0 && ValidReserveTypeCode(iLOB))
                 {
                     switch (iLOB)
                     {
@@ -772,7 +748,7 @@ namespace Claims.DataModel
             return bValid;
         }
 
-        private bool bValidReserveTypeCode(int iLOB)
+        private bool ValidReserveTypeCode(int iLOB)
         {
             bool bValidResType = false;
             string sSQL = string.Empty;
@@ -820,7 +796,7 @@ namespace Claims.DataModel
             return bValidResType;
         }
 
-        private int iGetLOBForClaim()
+        private int GetLOBForClaim()
         {
             int iLOB = 0;
             using (DbReader objReader = Context.DbConnLookup.ExecuteReader("SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID=" + this.ClaimId))
@@ -896,7 +872,7 @@ namespace Claims.DataModel
 
                 if (p_bCollInIncurredBal || p_bCollInPerIncurredBal)
                 {
-                    dTmp = dTmp - p_dCollect;
+                    dTmp -= p_dCollect;
                 }
             }
 
@@ -942,17 +918,16 @@ namespace Claims.DataModel
 		//public double CalculateReserveBalance(double p_dReserve, double p_dPaid, double p_dCollect)//asharma326 JIRA 870 add bool p_bCollInPerRsvBal
         public double CalculateReserveBalance(double p_dReserve, double p_printtotal, double p_allocatetotal, double p_dCollect, LobSettings objLob = null, List<int> lstRecovery = null)//asharma326 JIRA 870 add bool p_bCollInPerRsvBal
         {
-            bool bPerRsvCollInRsvBal = false; //rkatyal4 : RMA-33184
             int lob = default;
             if (objLob is null)
             {
-                lob = iGetLOBForClaim();
+                lob = GetLOBForClaim();
                 objLob = Context.InternalSettings.ColLobSettings[lob];
             }
 
             bool bIsRecoveryReserve = String.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0;
 
-            bPerRsvCollInRsvBal = objLob != null && objLob.PerRsvCollInRsvBal && !bIsRecoveryReserve && this.CheckPerRsvSettings(-1); //rkatyal4 : RMA-33184
+            bool bPerRsvCollInRsvBal = objLob != null && objLob.PerRsvCollInRsvBal && !bIsRecoveryReserve && CheckPerRsvSettings(-1);
 
             if (lstRecovery != null)
             {
@@ -1026,7 +1001,7 @@ namespace Claims.DataModel
         {
 
             bSetReserveAmount = true;
-            int lob = iGetLOBForClaim();
+            int lob = GetLOBForClaim();
             if (iRcRowID > 0)
             {
                 GetFndsPaymentCollectionAmount(iRcRowID, lob);
@@ -1069,10 +1044,8 @@ namespace Claims.DataModel
             StringBuilder sbSQL = null;
             StringBuilder sbTempSQL = null;
             string sDateOfUpdate = "";
-            string sTempDate = "";
             string sConnectionString = Context.DbConn.ConnectionString;
             string sThisReason = string.Empty;
-            string sThisDateEntered = string.Empty;
             double dOrigStatusClaimCurrAmount = 0;
             double dOrigStatusPolicyCurrAmount = 0;
             string sThisUpdatedByUser = Context.RMUser.LoginName;
@@ -1082,7 +1055,6 @@ namespace Claims.DataModel
             int iCRC = 0;
             int iRowId = 0;
             int iThisStatus = 0;
-            StringBuilder sbSQLStatus = null;
             int iThisAdjusterEId = 0;      //Ankit Start : Worked on MITS - 29721 - Adjuster Enhancement
             List<int> lstThisHoldReason = new List<int>(); //Jira 6385
             double dChangeAmountinBaseCurrency = 0;
@@ -1096,12 +1068,9 @@ namespace Claims.DataModel
             double dPreviousAmountinBasecurrency = 0;
             double dPreviousAmountinClaimcurrency = 0;
             double dPreviousAmountinPolicycurrency = 0;
-            bool bCollInRsvBal = false, bPerRsvColInRsvBal = false;//asharma326 JIRA 870
-            bool bCollInIncurredBal = false, bPerRsvColInIncrBal = false;//asharma326 JIRA 870
             bool bResLimit = false;
             bool bClaimIncLimit = false;////Jira 6385- Incurred Limit
             bool bPrevResBackdating = false;
-            bool bPrevReservesZero = false;
             bool bPreventReservesLessThanPaid = false;
             bool bNewRecord = false;
             DataSet objDataSet = null;
@@ -1110,7 +1079,6 @@ namespace Claims.DataModel
             int iSubmittedTo = 0;
             bool bDisableDiaryNotify = false;
             bool bDisableEmailNotify = false;
-            string sClaimNumber = string.Empty;
             int iOrigStatusCode = 0;
             double dOrigStatusAmount = 0;
             int iNewResStatusCode = 0;
@@ -1138,10 +1106,7 @@ namespace Claims.DataModel
                     {
                         bPrevResBackdating = Conversion.ConvertLongToBool
                             (Conversion.ConvertStrToLong(objReader.GetValue("PREV_RES_BACKDATING").ToString()), this.Context.ClientId);
-
-                        bPrevReservesZero = Conversion.ConvertLongToBool
-                            (Conversion.ConvertStrToLong
-                            (objReader.GetValue("PREV_RES_MODIFYZERO").ToString()), this.Context.ClientId);
+                     
                         bPreventReservesLessThanPaid = Conversion.ConvertLongToBool
                             (Conversion.ConvertStrToLong
                             (objReader.GetValue("PREV_RES_BELOWPAID").ToString()), this.Context.ClientId);
@@ -1167,15 +1132,6 @@ namespace Claims.DataModel
                         bClaimIncLimit = Conversion.ConvertLongToBool
                             (Conversion.ConvertStrToLong
                             (objReader.GetValue("CLM_INC_LMT_FLAG").ToString()), this.Context.ClientId);
-                        //Jira 6385- Incurred Limit End
-
-
-                        bCollInRsvBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_RSV_BAL").ToString()), this.Context.ClientId);
-
-                        bCollInIncurredBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_INCUR_BAL").ToString()), this.Context.ClientId);
-                        sClaimNumber = objReader.GetValue("CLAIM_NUMBER").ToString();
-                        bPerRsvColInRsvBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_RSV_BAL"));//asharma326 JIRA 870
-                        bPerRsvColInIncrBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_INCR_BAL"));//asharma326 JIRA 870
                     }
 
                     objReader.Close();
@@ -1187,9 +1143,7 @@ namespace Claims.DataModel
                 long lToday = Conversion.ConvertStrToLong(sToday);
                 long lDateEntered = 0;
                 string sDateEntered = string.Empty;
-                sThisDateEntered = this.DateEntered;//MITS 25140
                 sDateEntered = this.DateEntered;
-                sThisDateEntered = this.DateEntered;
                 lDateEntered = Conversion.ConvertStrToLong(sDateEntered);
                 if (!ByPassUtilitySetting && bPrevResBackdating && (lDateEntered != lToday))
                 {
@@ -1299,7 +1253,7 @@ namespace Claims.DataModel
                     }
                     else
                     {
-                        ClaimCurrReserveAmt = ClaimCurrReserveAmt - ClaimCurrBalanceAmt;
+                        ClaimCurrReserveAmt -= ClaimCurrBalanceAmt;
                         ChangeAmountinclaimCurrency = -1 * ClaimCurrBalanceAmt;
                         ChangeAmountinBaseCurrency = -1 * BalanceAmount;
                         ChangeAmountinPolicyCurrency = -1 * PolicyCurrBalAmt;
@@ -1321,7 +1275,7 @@ namespace Claims.DataModel
                 if (!this.Context.LocalCache.GetRelatedCodeId(this.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("A", "RESERVE_STATUS_PARENT"))
                     && !this.Context.LocalCache.GetRelatedCodeId(this.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("Re", "RESERVE_STATUS_PARENT")))
                 {
-                    this.ByPassSupervisoryApproval = !Math.Abs(Math.Round(ReserveAmount - dCurrentReserveinBaseCurrency, 2, MidpointRounding.AwayFromZero)).Equals(default(double));
+                    this.ByPassSupervisoryApproval = !Math.Abs(Math.Round(ReserveAmount - dCurrentReserveinBaseCurrency, 2, MidpointRounding.AwayFromZero)).Equals(default);
                 }
                 string sRecoveryCodeCheck = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
                 List<string> sListRecoveryCodeCheck = sRecoveryCodeCheck.Split(',').ToList();
@@ -1428,23 +1382,12 @@ namespace Claims.DataModel
                     if (ResStatusCode == 0)
                     {
                         ResStatusCode = Context.LocalCache.GetCodeId("O", "RESERVE_STATUS");
-                        iThisStatus = ResStatusCode;    //MITS 32531-Fix for: Reserve status was not getting saved to reserve history table when new reserve created.
                     }
-                    AssignAdjusterEid = iThisAdjusterEId;         //Ankit Start : Worked on MITS - 29721 - Adjuster Enhancement
-                }//end if (bNewRecord)
+                
+                    AssignAdjusterEid = iThisAdjusterEId;
+                }
                 else
                 {
-                    sbTempSQL.Append("SELECT MAX(DATE_ENTERED)  DTM_ENTERED FROM RESERVE_HISTORY ");
-                    sbTempSQL.Append(" WHERE RC_ROW_ID=" + this.RcRowId);
-                    using (objReader = DbFactory.GetDbReader(sConnectionString, sbTempSQL.ToString()))
-                    {
-                        if (objReader != null && objReader.Read())
-                        {
-                            sTempDate = objReader.GetValue("DTM_ENTERED").ToString();
-                        }
-                    }
-                    sbTempSQL.Remove(0, sbTempSQL.Length);
-
                     if (!bNewRecord)
                     {
                         this.DttmRcdLastUpd = sDateTimeUpdated;
@@ -1472,12 +1415,9 @@ namespace Claims.DataModel
                         if (objColLOB[iLOB].UseReserveWorkSheet && !FinancialData.FinancialKey.PolicyCvgRowId && !FinancialData.FinancialKey.ReserveSubTypeCode && ResStatusCode == Context.LocalCache.GetCodeId("C", "RESERVE_STATUS"))
                         {
                             ResStatusCode = Context.LocalCache.GetCodeId("O", "RESERVE_STATUS");
-                            iThisStatus = ResStatusCode;
                         }
-                        //caggarwal4 ends
-                        //gmallick RMA-35475 starts
                     }
-                }//end if (!bNewRecord)
+                }
 
                 if (bIsUpdatedExchangeRatesApplied)
                 {
@@ -1488,11 +1428,10 @@ namespace Claims.DataModel
                 //mbahl3 Reserve Approval Enhancement Mits 32471
 
                 iNewResStatusCode = ResStatusCode;
-                if (!this.Context.LocalCache.GetCodeId("A", "RESERVE_STATUS_PARENT").Equals(default(int)) && this.Context.LocalCache.GetRelatedCodeId(this.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("A", "RESERVE_STATUS_PARENT")))
+                if (!this.Context.LocalCache.GetCodeId("A", "RESERVE_STATUS_PARENT").Equals(default) && this.Context.LocalCache.GetRelatedCodeId(this.ResStatusCode).Equals(this.Context.LocalCache.GetCodeId("A", "RESERVE_STATUS_PARENT")))
                 {
                     this.SetReserveStatusCodeOnApproval();
                 }
-                iThisStatus = ResStatusCode;
                 if (SaveHistory && SaveReserveHistory())
                 {
                     ReserveHistory objNewReserveHistory = UpdateReserveHistoryFields(dChangeAmountinBaseCurrency, dChangeAmountinclaimCurrency, dChangeAmountinPolicyCurrency);
@@ -1586,8 +1525,6 @@ namespace Claims.DataModel
 
                 if (RcRowId > 0)
                 {
-                    sbSQLStatus = new StringBuilder();
-                    sbTempSQL = new StringBuilder();
                     if (iNewResStatusCode == Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("RE", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId))
                     {
                         sbSQL.AppendFormat("SELECT RES_STATUS_CODE, RESERVE_AMOUNT, CLAIM_CURRENCY_RESERVE_AMOUNT, POLICY_CURR_RESERVE_AMOUNT FROM RESERVE_HISTORY WHERE RC_ROW_ID={0}", this.RcRowId);
@@ -1604,7 +1541,7 @@ namespace Claims.DataModel
                     {
                         if (objReader != null && objReader.Read())
                         {
-                            iOrigStatusCode = iOrigStatusCode.Equals(default(int)) ? Conversion.ConvertObjToInt(objReader.GetValue("RES_STATUS_CODE"), this.Context.ClientId) : iOrigStatusCode;
+                            iOrigStatusCode = iOrigStatusCode.Equals(default) ? Conversion.ConvertObjToInt(objReader.GetValue("RES_STATUS_CODE"), this.Context.ClientId) : iOrigStatusCode;
                             dOrigStatusAmount = Conversion.ConvertObjToDouble(objReader.GetValue("RESERVE_AMOUNT"), this.Context.ClientId);
                             dOrigStatusClaimCurrAmount = Conversion.ConvertObjToDouble(objReader.GetValue("CLAIM_CURRENCY_RESERVE_AMOUNT"), this.Context.ClientId);
                             dOrigStatusPolicyCurrAmount = Conversion.ConvertObjToDouble(objReader.GetValue("POLICY_CURR_RESERVE_AMOUNT"), this.Context.ClientId);
@@ -1777,17 +1714,13 @@ namespace Claims.DataModel
                             {
                                 this.Context.LocalCache.GetEntityInfo(this.ClaimantEid, ref sFirstName, ref sLastName);
                                 sEntryName = string.Concat(sEntryName, string.Concat(sFirstName, " ", sLastName).Trim());
-                                using (LocalCache objCache = new LocalCache(sConnectionString, Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings))
-                                {
-                                    sEntryName = string.Concat(sEntryName, "/", objCache.GetCodeDesc(this.ReserveTypeCode, iUserLangCode));
-                                }
+                                using LocalCache objCache = new LocalCache(sConnectionString, Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
+                                sEntryName = string.Concat(sEntryName, "/", objCache.GetCodeDesc(this.ReserveTypeCode, iUserLangCode));
                             }
                             else
                             {
-                                using (LocalCache objCache = new LocalCache(sConnectionString, Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings))
-                                {
-                                    sEntryName = string.Concat(sEntryName, objCache.GetCodeDesc(this.ReserveTypeCode, iUserLangCode));
-                                }
+                                using LocalCache objCache = new LocalCache(sConnectionString, Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
+                                sEntryName = string.Concat(sEntryName, objCache.GetCodeDesc(this.ReserveTypeCode, iUserLangCode));
                             }
                             CommonFunctions.CreateWPADiary(Context.LocalCache.DbConnectionString, sEntryName, null, 2, -1, sAssignedUser, "SYSTEM", string.Empty, -1, Constants.WPA_DIARY_ENTRY_ATTACH_TABLE.CLAIM.ToString(), this.ClaimId, null, Conversion.GetTime(DateTime.Now.ToString()), Conversion.ToDbDate(Conversion.GetOverRideDate(this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings).Date), "0|0|0|0|0|0|0|0|0", this.Context.ClientId);
                         }
@@ -1834,12 +1767,10 @@ namespace Claims.DataModel
                     sbText.Append(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ClmActivityLog.Policy", this.Context.ClientId), this.Context.Configuration));
                     sbText.Append(": ");
                     string sSql = "select POLICY_NAME,POLICY_NUMBER from COVERAGE_X_LOSS inner join POLICY_X_CVG_TYPE on COVERAGE_X_LOSS.POLCVG_ROW_ID=POLICY_X_CVG_TYPE.POLCVG_ROW_ID inner join POLICY_X_UNIT on POLICY_X_UNIT.POLICY_UNIT_ROW_ID = POLICY_X_CVG_TYPE.POLICY_UNIT_ROW_ID inner join POLICY on POLICY.POLICY_ID=POLICY_X_UNIT.POLICY_ID where COVERAGE_X_LOSS.CVG_LOSS_ROW_ID=" + this.CoverageLossId;
-                    using (DbReader oReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSql))
+                    using DbReader oReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSql);
+                    while (oReader.Read())
                     {
-                        while (oReader.Read())
-                        {
-                            sbText.Append(oReader.GetString("POLICY_NAME"));
-                        }
+                        sbText.Append(oReader.GetString("POLICY_NAME"));
                     }
                 }
 
@@ -1870,19 +1801,9 @@ namespace Claims.DataModel
             }
             finally
             {
-                sbSQL = null;
-                sbTempSQL = null;
-                if (objDataSet != null)
-                    objDataSet.Dispose();
-
-                if (objReader != null)
-                    objReader.Dispose();
-                sbText = null;
-
-                if (objClaim != null)
-                {
-                    objClaim.Dispose();
-                }
+                objDataSet?.Dispose();
+                objReader?.Dispose();
+                objClaim?.Dispose();
             }
         }
 
@@ -1985,7 +1906,7 @@ namespace Claims.DataModel
             bool bReturnValue = true;
             int sResStatus = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("RE", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId);
             int sResStatusForHold = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("H", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId);
-            if ((sResStatus != default(int) && ResStatusCode == sResStatus) || (sResStatusForHold != default(int) && ResStatusCode == sResStatusForHold))
+            if ((sResStatus != default && ResStatusCode == sResStatus) || (sResStatusForHold != default && ResStatusCode == sResStatusForHold))
             {
                 SaveActivityTrackForReserve = false;
                 return false;
@@ -2007,10 +1928,9 @@ namespace Claims.DataModel
 
             bool bDisableDiaryNotify = false;
             bool bDisableEmailNotify = false;
-            StringBuilder sbSQL = null;
             Claim objClaim = (Claim)Context.Factory.GetDataModelObject("Claim", true);
             objClaim.MoveTo(this.ClaimId);
-            sbSQL = new StringBuilder(@"SELECT DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_SUPV
+            StringBuilder sbSQL = new StringBuilder(@"SELECT DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_SUPV
                                             FROM CHECK_OPTIONS");
             DbReader objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sbSQL.ToString());
             using (objReader)
@@ -2179,14 +2099,10 @@ namespace Claims.DataModel
         {
             StringBuilder sbSQL;
             bool bUseSupAppReserves = false;
-            int iDaysAppReserves;
-            int iHoursAppReserves;
             bool bNotifySupReserves = false;
             bool bUseCurrAdjReserves = false;
             bool bUseHoldReserves = false;
-            bool bUseHoldIncurredLimits;
-            int iApproverId = 0;
-
+            int iApproverId;
             try
             {
 
@@ -2201,14 +2117,11 @@ namespace Claims.DataModel
                     if (objReader.Read())
                     {
                         bUseSupAppReserves = objReader.GetBoolean("USE_SUP_APP_RESERVES");
-                        iDaysAppReserves = objReader.GetInt("DAYS_APP_RESERVES");
-                        iHoursAppReserves = objReader.GetInt("HOURS_APP_RESERVES");
                         bNotifySupReserves = objReader.GetBoolean("NOTIFY_SUP_RESERVES");
                         bUseCurrAdjReserves = objReader.GetBoolean("USE_CUR_ADJ_RESERVES");
                         p_bDisableDiaryNotify = objReader.GetBoolean("DISABLE_DIARY_NOTIFY_FOR_SUPV");
                         p_bDisableEmailNotify = objReader.GetBoolean("DISABLE_EMAIL_NOTIFY_FOR_SUPV");
                         bUseHoldReserves = objReader.GetBoolean("USE_HOLD_RESERVES");
-                        bUseHoldIncurredLimits = objReader.GetBoolean("USE_HOLD_INCURRED_LIMITS");//Jira 6385- Incurred Limit
                     }
                 }
 
@@ -2220,13 +2133,13 @@ namespace Claims.DataModel
                 }
                 else if (bUseHoldReserves && !bUseSupAppReserves)//Add condition by kuladeep,this condition only called only when SuperVisory Approval is OFF and Hold condition in ON.
                 {
-                    iApproverId = GetApprovalIDWithLimit(CommonFunctions.GetManagerID(UserId, Context.RMDatabase.DataSourceId, this.Context.ClientId), this.ReserveAmount, this.iGetLOBForClaim(), bNotifySupReserves);
+                    iApproverId = GetApprovalIDWithLimit(CommonFunctions.GetManagerID(UserId, Context.RMDatabase.DataSourceId, this.Context.ClientId), this.ReserveAmount, this.GetLOBForClaim(), bNotifySupReserves);
                 }
-                else if (bUseSupAppReserves && !bUseHoldReserves)
+                else if (!bUseHoldReserves)
                 {
                     throw new RMAppException(Globalization.GetString("ReserveFunds.ModifyReserves.PermissionErr", this.Context.ClientId));
                 }
-                else if (bUseSupAppReserves && bUseHoldReserves)
+                else
                 {
                     iApproverId = GetSuperVisor(bUseCurrAdjReserves, bNotifySupReserves, this.RcRowId);
                 }
@@ -2253,19 +2166,17 @@ namespace Claims.DataModel
             {
                 sbSQL.Remove(0, sbSQL.Length);
                 sbSQL.AppendFormat("SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("H", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0");
-                using (DbReader objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sbSQL.ToString()))
+                using DbReader objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sbSQL.ToString());
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        if (objReader.GetValue("CODE_ID") != DBNull.Value)
-                            this.ResStatusCode = objReader.GetInt32("CODE_ID");
-                        else
-                            throw new RMAppException(Globalization.GetString("ReserveFunds.HoldStatusForexceedsLimit", this.Context.ClientId));
-                    }
+                    if (objReader.GetValue("CODE_ID") != DBNull.Value)
+                        this.ResStatusCode = objReader.GetInt32("CODE_ID");
                     else
-                    {
                         throw new RMAppException(Globalization.GetString("ReserveFunds.HoldStatusForexceedsLimit", this.Context.ClientId));
-                    }
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("ReserveFunds.HoldStatusForexceedsLimit", this.Context.ClientId));
                 }
             }
             else
@@ -2276,7 +2187,6 @@ namespace Claims.DataModel
 
         private void ClaimIncLimits(ref int p_iSubmittedTo, double iIncurredValue, int RcRowId, ref bool p_bDisableDiaryNotify, ref bool p_bDisableEmailNotify)
         {
-            DbReader objReader = null;
             bool bUseSupAppReserves = false;
             bool bNotifySupReserves = false;
             bool bUseCurrAdjReserves = false;
@@ -2290,6 +2200,7 @@ namespace Claims.DataModel
                                             DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_SUPV,USE_HOLD_RESERVES,USE_HOLD_INCURRED_LIMITS
                                             FROM CHECK_OPTIONS");
 
+                DbReader objReader;
                 using (objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sbSQL.ToString()))
                 {
                     if (objReader.Read())
@@ -2310,13 +2221,13 @@ namespace Claims.DataModel
                 }
                 else if (bUseHoldIncurredLimits && !bUseSupAppReserves)//Add condition by kuladeep,this condition only called only when SuperVisory Approval is OFF and Hold condition in ON.
                 {
-                    iApproverId = GetApprovalIDWithClaimIncLimit(CommonFunctions.GetManagerID(UserId, Context.RMDatabase.DataSourceId, this.Context.ClientId), iIncurredValue, this.iGetLOBForClaim(), bNotifySupReserves);
+                    iApproverId = GetApprovalIDWithClaimIncLimit(CommonFunctions.GetManagerID(UserId, Context.RMDatabase.DataSourceId, this.Context.ClientId), iIncurredValue, this.GetLOBForClaim(), bNotifySupReserves);
                 }
-                else if (bUseSupAppReserves && !bUseHoldIncurredLimits && !bUseHoldReserves)
+                else if (!bUseHoldIncurredLimits && !bUseHoldReserves)
                 {
                     throw new RMAppException(Globalization.GetString("ReserveFunds.ModifyReservesClaimInc.PermissionErr", this.Context.ClientId));
                 }
-                else if (bUseSupAppReserves && bUseHoldIncurredLimits)//Add condition by kuladeep,this condition only called only when SuperVisory Approval is ON.
+                else if (bUseHoldIncurredLimits)//Add condition by kuladeep,this condition only called only when SuperVisory Approval is ON.
                 {
                     iApproverId = GetSuperVisorForClaimInc(bUseCurrAdjReserves, bNotifySupReserves, iIncurredValue, RcRowId);
                 }
@@ -2348,11 +2259,9 @@ namespace Claims.DataModel
         public int GetSuperVisor(bool p_bUseCurrAdjReserves, bool p_bNotifySupReserves, int iRcRowID)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iAdjId = 0;
-            int iApproverId = 0;
-            ColLobSettings objColLobSettings = null;
             bool b_AddRecoveryReservetoTotalIncurredAmount = false;
 
+            int iApproverId;
             try
             {
                 //Use Current Adjusters supervisory chain
@@ -2360,7 +2269,7 @@ namespace Claims.DataModel
                 {
                     #region Use Current Adjusters supervisory chain
 
-                    iAdjId = CommonFunctions.GetAdjusterEID(this.ClaimId, Context.DbConn.ConnectionString, this.Context.ClientId);
+                    int iAdjId = CommonFunctions.GetAdjusterEID(this.ClaimId, Context.DbConn.ConnectionString, this.Context.ClientId);
                     //We have a current adjuster who has a RM user id assigned.  
                     //We go after this users limits and work our way up the supervisory chain
                     if (iAdjId > 0)
@@ -2419,13 +2328,13 @@ namespace Claims.DataModel
                     objReaderLOB.Close();
 
                     string recoverycode = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
-                    objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
+                    ColLobSettings objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
                     if (objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1)
                     {
                         b_AddRecoveryReservetoTotalIncurredAmount = true;
                     }
 
-                    iApproverId = CommonFunctions.GetLobOrTopLevelManagerID(iGetLOBForClaim(), p_bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, RcRowId, ReserveTypeCode.ToString());
+                    iApproverId = CommonFunctions.GetLobOrTopLevelManagerID(GetLOBForClaim(), p_bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, RcRowId, ReserveTypeCode.ToString());
 
                     //JIRA RMA-16539 ajohari2
                 }
@@ -2442,9 +2351,7 @@ namespace Claims.DataModel
         public int GetSuperVisorForClaimInc(bool p_bUseCurrAdjReserves, bool p_bNotifySupReserves, double iIncurredValue, int RcRowId)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            int iAdjId = 0;
-            int iApproverId = 0;
-
+            int iApproverId;
             try
             {
                 //Use Current Adjusters supervisory chain
@@ -2452,7 +2359,7 @@ namespace Claims.DataModel
                 {
                     #region Use Current Adjusters supervisory chain
 
-                    iAdjId = CommonFunctions.GetAdjusterEID(this.ClaimId, Context.DbConn.ConnectionString, this.Context.ClientId);
+                    int iAdjId = CommonFunctions.GetAdjusterEID(this.ClaimId, Context.DbConn.ConnectionString, this.Context.ClientId);
                     //We have a current adjuster who has a RM user id assigned.  
                     //We go after this users limits and work our way up the supervisory chain
                     if (iAdjId > 0)
@@ -2510,7 +2417,7 @@ namespace Claims.DataModel
                     {
                         b_AddRecoveryReservetoTotalIncurredAmount = true;
                     }
-                    iApproverId = CommonFunctions.GetLobOrTopLevelManagerIDForClaimInc(iGetLOBForClaim(), p_bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, this.ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, RcRowId, this.ReserveTypeCode.ToString());
+                    iApproverId = CommonFunctions.GetLobOrTopLevelManagerIDForClaimInc(GetLOBForClaim(), p_bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, this.ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, RcRowId, this.ReserveTypeCode.ToString());
                     //JIRA RMA-16539 ajohari2
                 }
             }
@@ -2530,13 +2437,10 @@ namespace Claims.DataModel
             if (!string.Equals(Context.RMUser.LoginName, p_iSubmittedTo))                                                   //avipinsrivas start : Worked on RMA - 65504
             {
                 DataModelFactory objDataModelFactory = null;
-                WpaDiaryEntry objDiary = null;
-
                 try
                 {
                     objDataModelFactory = new DataModelFactory(Context.RMDatabase.DataSourceName, Context.RMUser.LoginName, this.Context.ClientId);
-                    objDiary = (WpaDiaryEntry)objDataModelFactory.GetDataModelObject("WpaDiaryEntry", false);
-
+                    WpaDiaryEntry objDiary = (WpaDiaryEntry)objDataModelFactory.GetDataModelObject("WpaDiaryEntry", false);
                     objDiary.EntryName = p_sEntryName;
                     objDiary.EntryNotes = p_sEntryNotes;
                     objDiary.Priority = p_iPriority;
@@ -2579,18 +2483,10 @@ namespace Claims.DataModel
         {
             DbReader objReaderLOB = null;
             int iLOBCode = 0;
-            int iThisManagerID = 0;
             int iApproverID = 0;
-            int iThisGroupID = 0;
-            bool bUnderLimit = false;
-            ColLobSettings objColLobSettings = null;
-            bool b_AddRecoveryReservetoTotalIncurredAmount = false;
-
             try
             {
-                iApproverID = iManagerID;
-                iThisManagerID = iManagerID;
-                iThisGroupID = p_iGroupId;
+                int iThisManagerID = iManagerID;
                 #region Get the Line of Business for the claim
 
                 string sSQL = "SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID = " + iClaimId;
@@ -2600,8 +2496,8 @@ namespace Claims.DataModel
                 objReaderLOB.Close();
 
                 string recoverycode = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
-                objColLobSettings = new ColLobSettings(this.Context.DbConn.ConnectionString, this.Context.ClientId);
-                b_AddRecoveryReservetoTotalIncurredAmount = objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1;
+                ColLobSettings objColLobSettings = new ColLobSettings(this.Context.DbConn.ConnectionString, this.Context.ClientId);
+                bool b_AddRecoveryReservetoTotalIncurredAmount = objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1;
                 #endregion
 
                 if (iThisManagerID == 0)
@@ -2612,16 +2508,14 @@ namespace Claims.DataModel
                 }
                 else
                 {
-                    bUnderLimit = CommonFunctions.CheckReserveLimits(this.ClaimId, this.ReserveTypeCode, ReserveAmount, iThisManagerID, p_iGroupId, iLOBCode, Context.DbConn.ConnectionString, this.Context.ClientId);
+                    bool bUnderLimit = CommonFunctions.CheckReserveLimits(this.ClaimId, this.ReserveTypeCode, ReserveAmount, iThisManagerID, p_iGroupId, iLOBCode, Context.DbConn.ConnectionString, this.Context.ClientId);
                     if (bUnderLimit)
                     {
-                        iApproverID = iThisManagerID;
                         iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
-                        iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);  //mcapps2 - The manager may not and most likely will not be in the same group as the last user, we need to get the correct group id
+                        int iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);
                         if (iThisManagerID == 0)
                         {
                             iThisManagerID = CommonFunctions.GetLobOrTopLevelManagerID(iLOBCode, bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, this.ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, iRcRowId, this.ReserveTypeCode.ToString());
-                            iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);
                         }
                         else if (!bNotifySupReserves)
                         {
@@ -2657,30 +2551,25 @@ namespace Claims.DataModel
         {
             DbReader objReaderLOB = null;
             int iLOBCode = 0;
-            int iThisManagerID = 0;
             int iApproverID = 0;
-            int iThisGroupID = 0;
-            bool bClaimIncUnderLimit = false;
             bool b_AddRecoveryReservetoTotalIncurredAmount = false;//6385
-            ColLobSettings objColLobSettings = null;//6385
             try
             {
-                iApproverID = iManagerID;
-                iThisManagerID = iManagerID;
-                // 12/17/2010 - mcapps2 MITS 22943 Start
-                iThisGroupID = p_iGroupId;
-                // 12/17/2010 - mcapps2 MITS 22943 End
+                int iThisManagerID = iManagerID;
 
                 #region Get the Line of Business for the claim
 
                 string sSQL = "SELECT LINE_OF_BUS_CODE FROM CLAIM WHERE CLAIM_ID = " + iClaimId;
                 objReaderLOB = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSQL);
                 if (objReaderLOB.Read())
+                {
                     iLOBCode = objReaderLOB.GetInt32("LINE_OF_BUS_CODE");
+                }
+
                 objReaderLOB.Close();
                 string recoverycode = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
                 int holdreservecode = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("H", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId);
-                objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
+                ColLobSettings objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
                 if (objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1)
                 {
                     b_AddRecoveryReservetoTotalIncurredAmount = true;
@@ -2695,7 +2584,7 @@ namespace Claims.DataModel
                 }
                 else
                 {
-                    bClaimIncUnderLimit = CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, iIncurredValue, holdreservecode, recoverycode, iThisManagerID, p_iGroupId, iLOBCode, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, RcRowId, this.ReserveTypeCode.ToString());
+                    bool bClaimIncUnderLimit = CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, iIncurredValue, holdreservecode, recoverycode, iThisManagerID, p_iGroupId, iLOBCode, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, RcRowId, this.ReserveTypeCode.ToString());
 
                     if (!bClaimIncUnderLimit)
                     {
@@ -2708,16 +2597,13 @@ namespace Claims.DataModel
                         iApproverID = iThisManagerID;
                         iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
                         // 12/17/2010 - mcapps2 MITS 22943 Start
-                        iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);  //mcapps2 - The manager may not and most likely will not be in the same group as the last user, we need to get the correct group id
+                        int iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);
                         // 12/17/2010 - mcapps2 MITS 22943 Start
 
                         # region No Supervisor Assigned
-                        //If there is no manager assigned
                         if (iThisManagerID == 0)
                         {
-                            //JIRA RMA-16539 ajohari2
                             iThisManagerID = CommonFunctions.GetLobOrTopLevelManagerIDForClaimInc(iLOBCode, bNotifySupReserves, Context.DbConn.ConnectionString, UserId, ReserveAmount, this.Context.ClientId, this.ClaimId, recoverycode, b_AddRecoveryReservetoTotalIncurredAmount, RcRowId, this.ReserveTypeCode.ToString());
-                            iThisGroupID = CommonFunctions.GetGroupID(iThisManagerID, Context.DbConn.ConnectionString);
                         }
                         else
                         {
@@ -2727,7 +2613,6 @@ namespace Claims.DataModel
                                 iThisManagerID = GetApprovalIDForClaimInc(iThisManagerID, iClaimId, p_iUserId, iThisGroupID, bNotifySupReserves, iIncurredValue, RcRowId);
                             }
                         }
-
                         #endregion
 
                         #endregion
@@ -2862,21 +2747,17 @@ namespace Claims.DataModel
         {
             bool bCollInIncurredBal = false, bPerRsvColInRsvBal = false, bPerRsvColInIncrBal = false;//asharma326 JIRA 870
             bool bCollInResBal = false;
-            bool bIsRecoveryReserve = false;
-            if (object.ReferenceEquals(objLob, null))
+            if (objLob == null)
             {
                 string sSQL = "SELECT CLAIM.LINE_OF_BUS_CODE  LOB,RES_LMT_FLAG,COLL_IN_RSV_BAL,COLL_IN_INCUR_BAL,PER_RSV_COLL_IN_RSV_BAL,PER_RSV_COLL_IN_INCR_BAL";
-                sSQL = sSQL + " FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = " + this.ClaimId;
-                sSQL = sSQL + " AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
-                using (DbReader objReader = this.Context.DbConnLookup.ExecuteReader(sSQL))
+                sSQL = $"{sSQL} FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = {this.ClaimId} AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
+                using DbReader objReader = this.Context.DbConnLookup.ExecuteReader(sSQL);
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        bCollInIncurredBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_INCUR_BAL").ToString()), this.Context.ClientId);
-                        bCollInResBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_RSV_BAL").ToString()), this.Context.ClientId);
-                        bPerRsvColInRsvBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_RSV_BAL"));//asharma326 JIRA 870
-                        bPerRsvColInIncrBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_INCR_BAL"));//asharma326 JIRA 870
-                    }
+                    bCollInIncurredBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_INCUR_BAL").ToString()), this.Context.ClientId);
+                    bCollInResBal = Conversion.ConvertLongToBool(Conversion.ConvertStrToLong(objReader.GetValue("COLL_IN_RSV_BAL").ToString()), this.Context.ClientId);
+                    bPerRsvColInRsvBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_RSV_BAL"));//asharma326 JIRA 870
+                    bPerRsvColInIncrBal = Convert.ToBoolean(objReader.GetInt16("PER_RSV_COLL_IN_INCR_BAL"));//asharma326 JIRA 870
                 }
             }
             else
@@ -2887,7 +2768,7 @@ namespace Claims.DataModel
                 bPerRsvColInIncrBal = objLob.PerRsvCollInIncurred;
             }
 
-            bIsRecoveryReserve = string.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0;
+            bool bIsRecoveryReserve = string.Compare(Context.LocalCache.GetRelatedShortCode(ReserveTypeCode), "R") == 0;
             double dTmp;
 
             if (bIsRecoveryReserve)
@@ -2910,7 +2791,7 @@ namespace Claims.DataModel
 
                 if (bCollInIncurredBal || bPerRsvColInIncrBal)
                 {
-                    dTmp = dTmp - dblCollectionTotal;
+                    dTmp -= dblCollectionTotal;
                 }
             }
             dTmp = CommonFunctions.RemoveExponentialVal(dTmp); //mkaran2 - JIRA RMA 1774 -MITS 35851
@@ -2922,10 +2803,10 @@ namespace Claims.DataModel
         {
             string sConnectionString = Context.DbConn.ConnectionString;
             List<string> lstResTypeCode;
-            iGetLOBForClaim();
+            GetLOBForClaim();
             lstResTypeCode = new List<string>();
             string sSQL = string.Format("SELECT RES_TYPE_CODE FROM SYS_RES_COLL_IN_RSV_INCR_BAL WHERE LINE_OF_BUS_CODE = {0}" +
-                   " AND COLL_IN_RSV_BAL = {1}", this.iGetLOBForClaim(), p_iPerRsvFlag);
+                   " AND COLL_IN_RSV_BAL = {1}", this.GetLOBForClaim(), p_iPerRsvFlag);
             using (DbReader objReader = DbFactory.GetDbReader(sConnectionString, sSQL))
             {
                 while (objReader.Read())
@@ -2945,14 +2826,9 @@ namespace Claims.DataModel
         public double CalcReserveAmount()
         {
             bool bCollInRsvBal = false, bPerRsvColInRsvBal = false;
-
-            double dReturnValue = 0;
-            double dTemp = 0;
             bool bIsRecoveryReserve = false;
-            string sSQL = string.Empty;
-            sSQL = "SELECT CLAIM.LINE_OF_BUS_CODE  LOB,RES_LMT_FLAG,COLL_IN_RSV_BAL,COLL_IN_INCUR_BAL,PER_RSV_COLL_IN_RSV_BAL";
-            sSQL = sSQL + " FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = " + this.ClaimId;
-            sSQL = sSQL + " AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
+            string sSQL = "SELECT CLAIM.LINE_OF_BUS_CODE  LOB,RES_LMT_FLAG,COLL_IN_RSV_BAL,COLL_IN_INCUR_BAL,PER_RSV_COLL_IN_RSV_BAL";
+            sSQL = $"{sSQL} FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = {this.ClaimId} AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
             if (String.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0)
             {
                 bIsRecoveryReserve = true;
@@ -2973,6 +2849,8 @@ namespace Claims.DataModel
             {
                 bPerRsvColInRsvBal = this.CheckPerRsvSettings(-1);
             }
+
+            double dReturnValue;
             //MITS 30191 Raman Bhatia: Implementation of recovery reserve
             if (bIsRecoveryReserve)
             {
@@ -2981,7 +2859,7 @@ namespace Claims.DataModel
             else if (bCollInRsvBal || bPerRsvColInRsvBal)
             {
 
-                dTemp = this.FinancialData.GetPaidTotal(this.RcRowId, 0, this.Context.InternalSettings.ColLobSettings[iLOB].AllocateAutoChecks) - this.FinancialData.GetCollectionTotal(this.RcRowId);
+                double dTemp = this.FinancialData.GetPaidTotal(this.RcRowId, 0, this.Context.InternalSettings.ColLobSettings[iLOB].AllocateAutoChecks) - this.FinancialData.GetCollectionTotal(this.RcRowId);
                 dReturnValue = dTemp;
             }
             else
@@ -2998,8 +2876,7 @@ namespace Claims.DataModel
             bool bIsRecoveryReserve = false;
             string sConnectionString = Context.DbConn.ConnectionString;
             string sSQL = "SELECT CLAIM.LINE_OF_BUS_CODE  LOB,RES_LMT_FLAG,COLL_IN_RSV_BAL,COLL_IN_INCUR_BAL,PER_RSV_COLL_IN_RSV_BAL";
-            sSQL = sSQL + " FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = " + this.ClaimId;
-            sSQL = sSQL + " AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
+            sSQL = $"{sSQL} FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = {this.ClaimId} AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE";
 
             if (String.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0)
             {
@@ -3058,8 +2935,6 @@ namespace Claims.DataModel
 
         private bool AutoReCalcBalance(bool bCollectionsInResBalance, bool bPerRsvColInRsvBal)
         {
-            double dTmp2 = 0;
-            double dTmp = 0;
             bool bIsRecoveryReserve = false;
 
             if (String.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0)
@@ -3072,13 +2947,14 @@ namespace Claims.DataModel
                 bPerRsvColInRsvBal = this.CheckPerRsvSettings(-1);
             }
 
+            double dTmp;
             if (bIsRecoveryReserve)
             {
                 dTmp = Math.Round(ReserveAmount, 2) - Math.Round(CollectionTotal, 2); //Paid Total would always be 0 for recovery reserves
             }
             else if (bCollectionsInResBalance || bPerRsvColInRsvBal)
             {
-                dTmp2 = Math.Round(PrintTotal, 2) + Math.Round(AllocatedAmount, 2) - Math.Round(CollectionTotal, 2);
+                double dTmp2 = Math.Round(PrintTotal, 2) + Math.Round(AllocatedAmount, 2) - Math.Round(CollectionTotal, 2);
                 dTmp = Math.Round(ReserveAmount, 2) - dTmp2;
             }
             else
@@ -3092,8 +2968,6 @@ namespace Claims.DataModel
         private bool AutoReCalcIncurred(bool bCollectionsInResBalance, bool bCollectionInIncurred, bool bPerRsvColInRsvBal, bool bPerRsvColInIncrBal)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            double dTmp2 = 0;
-            double dTmp = 0;
             bool bIsRecoveryReserve = false;
 
             if (String.Compare(this.Context.LocalCache.GetRelatedShortCode(this.ReserveTypeCode), "R") == 0)
@@ -3101,6 +2975,7 @@ namespace Claims.DataModel
                 bIsRecoveryReserve = true;
             }
 
+            double dTmp;
             if (bIsRecoveryReserve)
             {
                 if (this.BalanceAmount < 0)
@@ -3120,7 +2995,7 @@ namespace Claims.DataModel
                     bPerRsvColInIncrBal = this.CheckPerRsvSettings(0);
                 if (bCollectionsInResBalance || bPerRsvColInRsvBal)
                 {
-                    dTmp2 = Math.Round(this.PrintTotal, 2) + Math.Round(this.AllocatedAmount, 2) - Math.Round(this.CollectionTotal, 2);
+                    double dTmp2 = Math.Round(this.PrintTotal, 2) + Math.Round(this.AllocatedAmount, 2) - Math.Round(this.CollectionTotal, 2);
                     dTmp = Math.Round(this.BalanceAmount, 2) < 0 ? dTmp2 : Math.Round(this.BalanceAmount, 2) + dTmp2;
                 }
                 else
@@ -3131,7 +3006,7 @@ namespace Claims.DataModel
                 }
                 if (bCollectionInIncurred || bPerRsvColInIncrBal)
                 {
-                    dTmp = dTmp - Math.Round(this.CollectionTotal, 2);
+                    dTmp -= Math.Round(this.CollectionTotal, 2);
                 }
             }
             this.IncurredAmount = dTmp;
@@ -3524,7 +3399,6 @@ namespace Claims.DataModel
             int iThisManagerID = 0;
             long lMaxAmount = 0;
             int iApproverID = 0;
-            bool blnSuccess = false;
             LobSettings objLobSettings = null;
             Claim objClaim = null;
             int iClaimTypeCode = 0;
@@ -3542,6 +3416,7 @@ namespace Claims.DataModel
                     iClaimTypeCode = objClaim.ClaimTypeCode;
                 }
                 string sSQL;
+                bool blnSuccess;
                 if (iThisManagerID == 0)
                 {
                     sSQL = "SELECT USER_ID, RESERVE_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + iLOBCode;
@@ -3658,24 +3533,19 @@ namespace Claims.DataModel
                             {
                                 lMaxAmount = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("MAX_AMOUNT")), out blnSuccess);
                             }
-                            else
+                            else if (iThisManagerID <= 0)
                             {
-                                if (iThisManagerID > 0)
-                                {
-                                    iApproverID = iThisManagerID; //We have a Manager ID but there are no limits set for this manager which means they can approve anything
-                                }
-                                else
-                                {
-                                    break;
-                                }
+                                break;
                             }
                         }
                         iApproverID = iThisManagerID;
                     }
-                    if (iLOBCode != 0 && objLobSettings.ResLmtFlag)
-                        iApproverID = GetApprovalIdAgainstResDetail(iApproverID, lAmount, iLOBCode, bNotifySupReserves, iClaimTypeCode);
-                }
 
+                    if (iLOBCode != 0 && objLobSettings.ResLmtFlag)
+                    {
+                        iApproverID = GetApprovalIdAgainstResDetail(iApproverID, lAmount, iLOBCode, bNotifySupReserves, iClaimTypeCode);
+                    }
+                }
             }
             catch (Exception p_objException)
             {
@@ -3683,10 +3553,7 @@ namespace Claims.DataModel
             }
             finally
             {
-                if (objClaim != null)
-                {
-                    objClaim.Dispose();
-                }
+                objClaim?.Dispose();
             }
 
             return iApproverID;
@@ -3697,11 +3564,9 @@ namespace Claims.DataModel
         private int GetApprovalIDWithClaimIncLimit(int iManagerID, double lAmount, int iLOBCode, bool bNotifySupReserves)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string sSQL = string.Empty;
             int iThisManagerID = 0;
             long lMaxAmount = 0;
             int iApproverID = 0;
-            bool blnSuccess = false;
             LobSettings objLobSettings = null;
             Claim objClaim = null;
             int iClaimTypeCode = 0;
@@ -3719,6 +3584,8 @@ namespace Claims.DataModel
                     iClaimTypeCode = objClaim.ClaimTypeCode;
                 }
 
+                bool blnSuccess;
+                string sSQL;
                 if (iThisManagerID == 0)
                 {
                     sSQL = "SELECT USER_ID, CLAIM_INCURRED_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + iLOBCode;
@@ -3793,7 +3660,6 @@ namespace Claims.DataModel
                     {
                         iApproverID = iThisManagerID;
                         iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
-                        //If get the same manager id, just exit the endless loop
                         if (iApproverID == iThisManagerID)
                         {
                             if (iLOBCode != 0 && objLobSettings.ResLmtFlag)
@@ -3807,9 +3673,7 @@ namespace Claims.DataModel
                             {
                                 while (objReader.Read())
                                 {
-                                    //Reserve Max Limt should be checked
                                     lMaxAmount = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("RESERVE_MAX")), out blnSuccess);
-                                    //LOB mgr was not able to view the transaction if Reserve amount 
                                     if ((lMaxAmount >= lAmount))
                                     {
                                         iApproverID = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("USER_ID")), out blnSuccess);
@@ -3835,24 +3699,19 @@ namespace Claims.DataModel
                             {
                                 lMaxAmount = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("MAX_AMOUNT")), out blnSuccess);
                             }
-                            else
+                            else if (iThisManagerID <= 0)
                             {
-                                if (iThisManagerID > 0)
-                                {
-                                    iApproverID = iThisManagerID; //We have a Manager ID but there are no limits set for this manager which means they can approve anything
-                                }
-                                else
-                                {
-                                    break;
-                                }
+                                break;
                             }
                         }
+
                         iApproverID = iThisManagerID;
                     }
                     if (iLOBCode != 0 && objLobSettings.ResLmtFlag)
+                    {
                         iApproverID = GetApprovalIDAgainstClaimIncDetail(iApproverID, lAmount, iLOBCode, bNotifySupReserves, iClaimTypeCode);
+                    }
                 }
-
             }
             catch (Exception p_objException)
             {
@@ -3860,10 +3719,7 @@ namespace Claims.DataModel
             }
             finally
             {
-                if (objClaim != null)
-                {
-                    objClaim.Dispose();
-                }
+                objClaim?.Dispose();
             }
 
             return iApproverID;
@@ -3882,15 +3738,11 @@ namespace Claims.DataModel
         private int GetApprovalIdAgainstResDetail(int p_iAppoverID, double lAmount, int p_iLOBCode, bool m_bPmtNotfyImmSup, int p_iClaimTypeCode)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string sSQL = string.Empty;
-            int iThisManagerID = 0;
             int iApproverID = 0;
-            long lMaxAmount = 0;
-            bool bValidApprover = true;
             try
             {
-                iThisManagerID = p_iAppoverID;
-                bValidApprover = ValidApprover(iThisManagerID, p_iLOBCode, p_iClaimTypeCode);
+                int iThisManagerID = p_iAppoverID;
+                bool bValidApprover = ValidApprover(iThisManagerID, p_iLOBCode, p_iClaimTypeCode);
                 if (bValidApprover)
                     return p_iAppoverID;
                 while (!bValidApprover)
@@ -3898,7 +3750,7 @@ namespace Claims.DataModel
                     iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
                     if (iThisManagerID == 0)
                     {
-                        sSQL = "SELECT USER_ID, RESERVE_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + p_iLOBCode;
+                        string sSQL = "SELECT USER_ID, RESERVE_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + p_iLOBCode;
                         bool bIsSuccess;
                         using (DbReader objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSQL))
                         {
@@ -3915,7 +3767,7 @@ namespace Claims.DataModel
                                 }
                                 else
                                 {
-                                    lMaxAmount = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("RESERVE_MAX")), out bIsSuccess);
+                                    long lMaxAmount = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("RESERVE_MAX")), out bIsSuccess);
                                     if (lMaxAmount > lAmount)
                                     {
                                         iApproverID = Conversion.CastToType<int>(Convert.ToString(objReader.GetValue("USER_ID")), out bIsSuccess);
@@ -3960,12 +3812,10 @@ namespace Claims.DataModel
         private int GetApprovalIDAgainstClaimIncDetail(int p_iAppoverID, double lAmount, int p_iLOBCode, bool m_bPmtNotfyImmSup, int p_iClaimTypeCode)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string sSQL = string.Empty;
-            int iThisManagerID = 0;
             int iApproverID = 0;
             try
             {
-                iThisManagerID = p_iAppoverID;
+                int iThisManagerID = p_iAppoverID;
                 bool bValidApprover = ValidApprover(iThisManagerID, p_iLOBCode, p_iClaimTypeCode);
                 if (bValidApprover)
                     return p_iAppoverID;
@@ -3974,7 +3824,7 @@ namespace Claims.DataModel
                     iThisManagerID = CommonFunctions.GetManagerID(iThisManagerID, Context.RMDatabase.DataSourceId, this.Context.ClientId);
                     if (iThisManagerID == 0)
                     {
-                        sSQL = "SELECT USER_ID, CLAIM_INCURRED_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + p_iLOBCode;
+                        string sSQL = "SELECT USER_ID, CLAIM_INCURRED_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE = " + p_iLOBCode;
                         bool bIsSuccess;
                         using (DbReader objReader = DbFactory.GetDbReader(Context.DbConn.ConnectionString, sSQL))
                         {

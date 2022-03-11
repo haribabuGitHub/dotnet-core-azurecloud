@@ -1303,7 +1303,7 @@ namespace Claims.DataModel
             }
             //2.) If propertyStore represents an existing object then Navigate this object to the existing record.
             // NinetyNine percent of the time we will already be on the proper record but this won't hurt...
-            try { elt = propertyStore.DocumentElement.SelectSingleNode(this.KeyField.FieldName) as XmlElement; }
+            try { _ = propertyStore.DocumentElement.SelectSingleNode(this.KeyField.FieldName) as XmlElement; }
             catch (Exception e)
             {
                 throw new XmlOperationException(String.Format(Globalization.GetString("Supplementals.PopulateObject.Exception.KeyFieldNameMissing", this.Context.ClientId), rootTagName
@@ -1840,8 +1840,6 @@ namespace Claims.DataModel
             {
                 if (isOurDbTrans)
                     this.Context.DbTrans = null;
-                if (dictParams != null)
-                    dictParams = null;
                 this.DataModelState = DataObjectState.IsReady;
                 if (objReader != null)
                     objReader.Dispose();

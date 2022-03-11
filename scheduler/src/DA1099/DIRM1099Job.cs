@@ -14,7 +14,7 @@
         public override void ExecuteJob(IConfiguration configuration)
         {
             string sSoapRequest = CreateSoapRequest();
-            JobResponse = DIServiceWrapper.CallService(sSoapRequest, Jobname, JobTypes.Ten99, configuration);
+            JobResponse = DIServiceWrapper.CallService(sSoapRequest, Jobname, configuration);
         }
 
         /// <summary>

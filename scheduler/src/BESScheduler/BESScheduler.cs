@@ -156,13 +156,12 @@
         /// </summary>
         private void ProcessBESCleanUP()
         {
-            string serr_msg = string.Empty;
             DbReader objDbReader = null;
-
             try
             {
                 m_objCmd = m_objDbConnection.CreateCommand();
                 string sSQL;
+                string serr_msg;
                 if (m_sDatabaseType == eDatabaseType.DBMS_IS_ORACLE)
                 {
                     sSQL = "SELECT COUNT(*) FROM ALL_OBJECTS WHERE OBJECT_TYPE='SYNONYM' AND OWNER = 'PUBLIC' AND (OBJECT_NAME='ACCOUNT' OR OBJECT_NAME='FUNDS_AUTO' OR OBJECT_NAME='ORG_HIERARCHY' OR OBJECT_NAME='WPA_DIARY_LOG')";
@@ -455,8 +454,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
-
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;
@@ -464,7 +461,6 @@
                     objParam.ParameterName = "@sRm_USERID";
                     objParam.Value = m_sDBOUserId;
                     m_objCmd.Parameters.Add(objParam);
-
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.Int32;
@@ -528,8 +524,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
-
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;
@@ -600,8 +594,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
-
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;
@@ -684,7 +676,6 @@
                             string sPassword = string.Empty;
                             int iPwd_Changed = 0;
                             string sGroup_name = string.Empty;
-                            iDbId = 0;
                             string sBes_Role = string.Empty;
                             m_objCmd = m_objDbConnection.CreateCommand();
                             iGroupID = objDbReader.GetInt32("GROUP_ID");
@@ -757,10 +748,7 @@
                 sSQL = "USP_BUILD_ENTITY_MAP";
                 m_objCmd.CommandText = sSQL;
                 m_objCmd.CommandType = CommandType.StoredProcedure;
-                DbParameter objParam = null;
-                objParamout = null;
-
-                objParam = m_objCmd.CreateParameter();
+                DbParameter objParam = m_objCmd.CreateParameter();
                 objParam.Direction = System.Data.ParameterDirection.Input;
                 objParam.DbType = DbType.Int16;
                 objParam.ParameterName = "@iGroupId";
@@ -920,8 +908,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
-
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;
@@ -997,8 +983,6 @@
 
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
-                    objParamout = null;
-
                     objParamout = m_objCmd.CreateParameter();
                     objParamout.Direction = System.Data.ParameterDirection.Output;
                     objParamout.DbType = DbType.String;
@@ -1226,7 +1210,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;

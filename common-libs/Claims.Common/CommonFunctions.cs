@@ -1501,7 +1501,7 @@ namespace Claims.Common
             }
         }
 
-        public static int CheckAddressDuplication(string sSearchString, string sConnectionString, int iClientId)
+        public static int CheckAddressDuplication(string sSearchString, string sConnectionString)
         {
             StringBuilder sbSql = new StringBuilder();
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();

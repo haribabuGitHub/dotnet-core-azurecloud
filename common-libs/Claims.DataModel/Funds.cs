@@ -2091,11 +2091,11 @@ namespace Claims.DataModel
 
         public void UpdateReserves()
         {
-            UpdateReserves(this.ClaimId, this.UnitId, this.ClaimantEid);
+            UpdateReserves(this.ClaimId);
         }
 
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-        public void UpdateReserves(int claimId, int unitId, int claimantEid)
+        public void UpdateReserves(int claimId)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             if (IsNewPayment && this.AutoCheckFlag)
@@ -5426,7 +5426,7 @@ namespace Claims.DataModel
         /// <param name="p_bUseOriginalDedAmt"></param>
         /// <returns></returns>
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-        public List<FundsTransSplit> CreateDeductibles(FundsTransSplitList p_TransSplitList, int p_iTransId, out int p_iNumOfSplits, bool p_bUseOriginalDedAmt, bool p_bUsePaymentCurrencyRate)
+        public List<FundsTransSplit> CreateDeductibles(FundsTransSplitList p_TransSplitList, out int p_iNumOfSplits, bool p_bUseOriginalDedAmt, bool p_bUsePaymentCurrencyRate)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int iMasterReserveType;
@@ -6876,11 +6876,11 @@ namespace Claims.DataModel
                             objOtherCollection.CreateDedRecoveryCollectionMap(iNegativeTransType, dAmountToRecover, iOtherRcRowId, iOtherPolCvgRowId);
                         if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
                         {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
                         }
                         else
                         {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dAmountToRecover, iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dAmountToRecover, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
                         }
                     }
                     else if (p_dDeductibleApplied != p_dSirDedAmt)
@@ -6891,11 +6891,11 @@ namespace Claims.DataModel
                             objOtherCollection.CreateDedRecoveryCollectionMap(iNegativeTransType, (-1 * dAmountToRecover), iOtherRcRowId, iOtherPolCvgRowId);
                         if (p_iCovGroupId > 0 && GetDeductiblePerEventFlag(p_iCovGroupId) == -1)
                         {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (dAmountToRecover), iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, true, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
                         }
                         else
                         {
-                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
+                            this.UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, (-1 * dAmountToRecover), iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
                         }
                     }
                 }
@@ -7025,7 +7025,7 @@ namespace Claims.DataModel
 
                             dDeductibleDue -= dDeductibleDueAmtOnOtherTrans;
                             CreateFundsXDedColMap(iOtherPolCvgRowId, iOtherTransId, iOtherClaimId, dDeductibleDueAmtOnOtherTrans, p_iRcRowId, sOtherCtlNumber);
-                            UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dDeductibleDueAmtOnOtherTrans, iOtherPolCvgRowId, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
+                            UpdateInvoiceDetails(iOtherPolicyId, p_dSirDedAmt, dDeductibleDueAmtOnOtherTrans, iOtherTransTypeCode, iOtherTransId, false, iOtherClaimantEid, sOtherPayeeLastName, sOtherPayeeFirstName, false, dTotalPaidOnOtherTrans, sOtherTransDate, iOtherClaimId);
                         }
                         else
                         {
@@ -7237,7 +7237,7 @@ namespace Claims.DataModel
         //    string p_sTransDate, int p_iClaimId, int iRcRowId = 0, int p_iLossId = 0, int p_iReserveTypeCode = 0, int p_iGroupId = 0) //Default value to the parameters are not supported by RM build
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
 #pragma warning disable S107 // Methods should not have too many parameters
-        public double UpdateInvoiceDetails(int p_iPolicyId, double p_dSirDedAmt, double p_dCollectionAmt, int p_iPolCvgRowId, int p_iTransTypeCode, int p_iTransId,
+        public double UpdateInvoiceDetails(int p_iPolicyId, double p_dSirDedAmt, double p_dCollectionAmt, int p_iTransTypeCode, int p_iTransId,
             bool p_bVoidFlag, int p_iClaimantEid, string p_sPayeeLastName, string p_sPayeeFirstName, bool p_bCollectionFlag, double p_dPaymentAmt,
             string p_sTransDate, int p_iClaimId)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -7623,7 +7623,7 @@ namespace Claims.DataModel
                         if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck)//stop pay void base changes
                         {
 #pragma warning disable CS0618 // Type or member is obsolete
-                            UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dInvoiceAmt, oSplit.CoverageId, oSplit.TransTypeCode, this.TransId, true, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
+                            UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dInvoiceAmt, oSplit.TransTypeCode, this.TransId, true, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
                             GetDeductibleDueForVoidRecoveries(oSplit.CoverageId, dTotalPaidAmt, dTotalRecovery, dSirDedAmt, dAggLimitAmt, dInvoiceAmt, iCovGroupId, dDeductibleApplied, oSplit.Amount, oSplit.RCRowId);
 #pragma warning restore CS0618 // Type or member is obsolete
 
@@ -7648,7 +7648,7 @@ namespace Claims.DataModel
                             hSetPolCvgRowIds.Add(oSplit.CoverageId);
                             if (!this.VoidFlag && !this.StopPayFlag && !m_IsDedAppliedOnResetCheck)//stop pay void base changes
                             {
-                                dDedDueAmt = this.UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dCollectionAmt, oSplit.CoverageId, oSplit.TransTypeCode, this.TransId, false, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
+                                dDedDueAmt = this.UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dCollectionAmt, oSplit.TransTypeCode, this.TransId, false, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
                             }
 
                             if (dDedDueAmt != 0d)
@@ -7672,7 +7672,7 @@ namespace Claims.DataModel
 
                         if (this.VoidFlag || this.StopPayFlag || m_IsDedAppliedOnResetCheck)//stop pay void base changes
                         {
-                            UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dInvoiceAmt, oSplit.CoverageId, oSplit.TransTypeCode, this.TransId, true, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
+                            UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dInvoiceAmt, oSplit.TransTypeCode, this.TransId, true, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
                             GetDeductibleDueForVoidRecoveries(oSplit.CoverageId, dTotalPaidAmt, dTotalRecovery, dSirDedAmt, dAggLimitAmt, dInvoiceAmt, iCovGroupId, dDeductibleApplied, oSplit.Amount, oSplit.RCRowId);
                         }
                         else
@@ -7693,7 +7693,7 @@ namespace Claims.DataModel
                             hSetPolCvgRowIds.Add(oSplit.CoverageId);
                             if (!this.VoidFlag && !this.StopPayFlag && !m_IsDedAppliedOnResetCheck)//stop [pay void base changes
                             {
-                                dDedDueAmt = this.UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dCollectionAmt, oSplit.CoverageId, oSplit.TransTypeCode, this.TransId, false, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
+                                dDedDueAmt = this.UpdateInvoiceDetails(iPolicyId, dSirDedAmt, dCollectionAmt, oSplit.TransTypeCode, this.TransId, false, this.ClaimantEid, this.LastName, this.FirstName, true, this.Amount, this.TransDate, this.ClaimId);
                             }
 
                             if (dDedDueAmt != 0d)

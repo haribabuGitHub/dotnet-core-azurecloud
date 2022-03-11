@@ -74,13 +74,11 @@
             string OrgHeader = "TIN,TIN Type,Last Name,Also Known As,Address,City,State,Zip Code,Phone Number";
             string PayeesHeader = "TIN,TIN Type,Name,Address Line1,Address Line2,City,State,Zip Code";
             string NecHeader = "PTIN,TIN,Other(Box 1)";
-            int imergeifNodeCount = 8;
             List<string> RM1099Files = new List<string> { };
 
             if (IPayeeEIDInFile == 1)
             {
-                PayeesHeader = PayeesHeader + ",Entity ID";
-                imergeifNodeCount = 9;
+                PayeesHeader = $"{PayeesHeader},Entity ID";
             }
             RM1099Files.AddRange(System.IO.Directory.GetFiles(this.GetCompletePath(), "1099*", SearchOption.TopDirectoryOnly).Where((s => (s.ToLower().LastIndexOf("log") <= -1))));
 
@@ -109,7 +107,6 @@
                     string TargetTaxPortFileWithPath = $"{sTaxportAPDir}\\{excelfilename.Substring(0, excelfilename.LastIndexOf('.'))}.xlsx";
                     string fileHeader = string.Empty;
                     string sdelimit = string.Empty;
-                    int imergeCellIndex = 0;
                     sdelimit = this.SUseDoubleQuotes1099.Equals("1") ? "\",\"" : "\',\'";
                     TenNinetyNineFiles tenNinetyNineFiles = GetTenNinetyNineFileType(excelfilename);
 
@@ -117,26 +114,21 @@
                     {
                         case TenNinetyNineFiles.TenNinetyNineData:
                             fileHeader = DataHeader;
-                            imergeCellIndex = 0;
                             sdelimit = ",";
                             break;
                         case TenNinetyNineFiles.TenNinetyNineOrg:
                             fileHeader = OrgHeader;
-                            imergeCellIndex = 3;
-                            imergeifNodeCount = 9;
                             break;
                         case TenNinetyNineFiles.TenNinetyNinePayees:
                             fileHeader = PayeesHeader;
-                            imergeCellIndex = 3;
                             break;
                         case TenNinetyNineFiles.TenNinetyNineNec:
                             fileHeader = NecHeader;
-                            imergeCellIndex = 0;
                             sdelimit = ",";
                             break;
                     }
 
-                    DIMaintenance.ConvertToExcelFromDelimitedFile(CSVFileWithPath, TargetTaxPortFileWithPath, fileHeader, sdelimit, imergeCellIndex, imergeifNodeCount);
+                    DIMaintenance.ConvertToExcelFromDelimitedFile(CSVFileWithPath, TargetTaxPortFileWithPath, fileHeader, sdelimit);
                 }
             }
         }
@@ -225,13 +217,17 @@
             string accessKey = Configuration.GetValue<string>("AWSAccessKey");
             string secretKey = Configuration.GetValue<string>("AWSSecretKey");
             using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(SRegion));
-            S3Bucket objS3bk = new S3Bucket();
-            objS3bk.BucketName = Doc_path_type == 2 ? a_FilePath : S3BucketOnCloud;
+            S3Bucket objS3bk = new S3Bucket
+            {
+                BucketName = Doc_path_type == 2 ? a_FilePath : S3BucketOnCloud,
+            };
             ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
             if (responsebucket.Buckets.Contains(objS3bk))
             {
-                PutBucketRequest request = new PutBucketRequest();
-                request.BucketName = S3BucketOnCloud;
+                PutBucketRequest request = new PutBucketRequest
+                {
+                    BucketName = S3BucketOnCloud,
+                };
                 _ = client.PutBucketAsync(request).Result;
             }
 
@@ -705,7 +701,6 @@
         public int QueryStagingInt(string query)
         {
             DbCommand cmdSelect;
-            DbParameter paramJobId;
             int result = 0;
             if (m_StagingDBIsGood)
             {
@@ -714,8 +709,6 @@
                     using DbConnection dbConnection = DbFactory.GetDbConnection(StagingDatabase);
                     dbConnection.Open();
                     cmdSelect = dbConnection.CreateCommand();
-                    paramJobId = cmdSelect.CreateParameter();
-
                     cmdSelect.CommandText = query;
 
                     if (cmdSelect.ExecuteScalar().GetType() != DBNull.Value.GetType())
@@ -758,9 +751,11 @@
             if (Ftpconfigexist)
             {
                 string decryptedPass = string.Empty;
-                Ftp objFTP = new Ftp();
-                objFTP.FtpSite = Regex.Replace(ftpconfig.Ftpserver, @"^[hf]t+ps?://", String.Empty);
-                objFTP.FtpLogin = ftpconfig.Ftplogin;
+                Ftp objFTP = new Ftp
+                {
+                    FtpSite = Regex.Replace(ftpconfig.Ftpserver, @"^[hf]t+ps?://", String.Empty),
+                    FtpLogin = ftpconfig.Ftplogin,
+                };
                 if (clientProcess != "EDI" && command != "TEST")
                 {
                     InfoMessage = "FTP/SFTP configuration exist.";
@@ -821,7 +816,7 @@
                             string[] sep = { "," };
                             string[] importMultipleFiles = SImportFileNameConcatCSV.Split(sep, StringSplitOptions.RemoveEmptyEntries);
 
-                            if (Files != null && importMultipleFiles.All(x => Files.Contains(this.ModuleName != "DDS" ? x : x.Substring(x.IndexOf('_') + 1))))
+                            if (Files != null && importMultipleFiles.All(x => Files.Contains(this.ModuleName != "DDS" ? x : x[(x.IndexOf('_') + 1)..])))
                             {
                                 BFileExistsAtFTP = true;
                             }
@@ -975,7 +970,6 @@
                                     {
                                         i++;
                                         string sFile = file;
-                                        string logStatus = String.Empty;
 
                                         if (File.Exists(sFile))
                                         {
@@ -1018,8 +1012,6 @@
                                                     exportRenameTo = sOrigExportRenameTo;
                                                 }
                                             }
-
-                                            logStatus = (bWildCardSuccess) ? "SUCCESS!          " : "FAILED!          ";
                                         }
                                         else
                                         {
@@ -1030,7 +1022,6 @@
                                 }
                                 else
                                 {
-                                    string logStatus = String.Empty;
                                     string filename = String.Format(@"{0}{1}", exportLocalPath, exportFilename);
                                     fileInQuestion = filename;
                                     if (File.Exists(filename))
@@ -1060,9 +1051,6 @@
                                         {
                                             currentFileCount++;
                                         }
-
-                                        logStatus = (bSingleSuccess) ? "SUCCESS!" : "FAILED!";
-
                                     }
                                     else
                                     {
@@ -1198,7 +1186,7 @@
                                     }
                                     else if (ftpconfig.Sftp == "True")
                                     {
-                                        Files = objFTP.ExecuteSFtpFunctionGet(FTPfunction.FILELIST, importFilename, bWildCard: true);
+                                        Files = objFTP.ExecuteSFtpFunctionGet(FTPfunction.FILELIST, bWildCard: true);
                                     }
 
                                     if (Files == null)
@@ -1220,7 +1208,6 @@
                                     int i = 0;
                                     foreach (string file in Files)
                                     {
-                                        string logStatus = String.Empty;
                                         i++;
                                         InfoMessage = String.Format("Downloading {0} of {1}: /{2}/{3} into {4} ... ",
                                             i, cntFiles, ftpconfig.Ftppath, file, importLocalPath);
@@ -1236,7 +1223,6 @@
                                         if (bSuccess)
                                             currentFileCount++;
 
-                                        logStatus = bSuccess ? "SUCCESS!" : "FAILED!";
                                         InfoMessage = String.Format("Downloading {0} of {1}: /{2}/{3} into {4} ...Completed successfully ", i, cntFiles, ftpconfig.Ftppath, file, importLocalPath);
                                         if (bSuccess && !String.IsNullOrEmpty(ftpconfig.ImportRenameTo) && !isAttachment)
                                         {
@@ -1260,7 +1246,6 @@
                                         ArchiveFile(ref iFtpFunction, ftpconfig.ImportRenameTo);
                                     }
 
-                                    string logStatus = String.Empty;
                                     InfoMessage = String.Format("Downloading /{0}/{1} into {2} ... ", ftpconfig.Ftppath, importFilename, importLocalPath);
 
                                     if (ftpconfig.Sftp == "False")
@@ -1275,8 +1260,6 @@
                                     {
                                         currentFileCount++;
                                     }
-
-                                    logStatus = (bSuccess) ? "SUCCESS!" : "FAILED!";
 
                                     if (bSuccess)
                                     {
@@ -1358,7 +1341,7 @@
                             catch (IOException ioex)
                             {
                                 iFtpFunction = (int)FTPfunction.RENAME;
-                                fileInQuestion = String.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}",
+                                ErrorMessage = string.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}",
                                     FileToArchiveWithPath, FileToArchiveTarget);
 
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
@@ -1385,14 +1368,14 @@
                             catch (IOException ioex)
                             {
                                 iFtpFunction = (int)FTPfunction.MAKEDIR;
-                                fileInQuestion = String.Format("exportArchivePath: {0}", exportArchivePath);
+                                ErrorMessage = String.Format("exportArchivePath: {0}", exportArchivePath);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
                             }
                             catch (Exception ex)
                             {
                                 iFtpFunction = (int)FTPfunction.MAKEDIR;
-                                fileInQuestion = String.Format("exportArchivePath: {0}", exportArchivePath);
+                                ErrorMessage = string.Format("exportArchivePath: {0}", exportArchivePath);
                                 InfoMessage = String.Format("Exception: {0}", ex.Message);
                                 return false;
                             }
@@ -1410,7 +1393,7 @@
                             catch (IOException ioex)
                             {
                                 iFtpFunction = (int)FTPfunction.RENAME;
-                                fileInQuestion = String.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}", FileToArchiveWithPath, FileToArchiveTarget);
+                                ErrorMessage = string.Format("FileToArchiveWithPath: {0} FileToArchiveTarget: {1}", FileToArchiveWithPath, FileToArchiveTarget);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
                             }
@@ -1440,7 +1423,7 @@
                             catch (IOException ioex)
                             {
                                 iFtpFunction = (int)FTPfunction.DELETE;
-                                fileInQuestion = String.Format("Failed to delete FileToArchiveWithPath: {0}", FileToArchiveWithPath);
+                                ErrorMessage = String.Format("Failed to delete FileToArchiveWithPath: {0}", FileToArchiveWithPath);
                                 InfoMessage = String.Format("IOException: {0}", ioex.Message);
                                 return false;
                             }
@@ -1462,7 +1445,6 @@
                         if (ftpMainFunction == FTPfunction.PULL)
                         {
                             #region RENAME (IMPORT)
-                            FileToArchiveTarget = $"{importArchivePath}{FileToArchiveWithoutPath}";
                             FileFromRenameWithPath = $"{importLocalPath}{FileToArchiveWithoutPath}";
 
                             if ((File.Exists(FileFromRenameWithPath)) && (!String.IsNullOrEmpty(importRenameTo)))
@@ -1471,19 +1453,13 @@
 
                                 try
                                 {
-                                    if (File.Exists(FileToArchiveTarget))
-                                    {
-                                        FileToArchiveTarget = String.Format(@"{0}{1}_Archived_{2}", importArchivePath, dtStamp, FileToArchiveWithoutPath);
-                                    }
-
                                     File.Move(FileFromRenameWithPath, FileToRenameWithPath);
                                 }
                                 catch (IOException ioex)
                                 {
                                     iFtpFunction = (int)FTPfunction.RENAME;
-                                    fileInQuestion = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     InfoMessage = $"IOException: {ioex.Message}";
-                                    ErrorMessage = "Failed to rename FileFromRenameWithPath" + " at line " + DIBase.GetLineNumber(ioex);
+                                    ErrorMessage = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     return false;
                                 }
 
@@ -1519,19 +1495,15 @@
                                 catch (IOException ioex)
                                 {
                                     iFtpFunction = (int)FTPfunction.RENAME;
-                                    fileInQuestion = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     InfoMessage = $"IOException: {ioex.Message}";
-                                    ErrorMessage = $"Failed to rename FileFromRenameWithPath at line {DIBase.GetLineNumber(ioex)}";
-                                    exportRenameTo = FileToArchiveWithoutPath;
+                                    ErrorMessage = $"Failed to rename FileFromRenameWithPath: {FileFromRenameWithPath}";
                                     return false;
                                 }
 
                                 InfoMessage = String.Format("{0} was renamed to {1}", FileToArchiveWithoutPath, sConvertedExportRenameTo);
-                                exportRenameTo = sConvertedExportRenameTo;
                             }
                             else
                             {
-                                exportRenameTo = FileToArchiveWithoutPath;
                                 InfoMessage = String.Format("The file: {0} to be renamed doesn't exist.", FileFromRenameWithPath);
                             }
                             #endregion
@@ -1583,7 +1555,7 @@
         /// <param name="HeaderCSV">Excel Sheet column Header</param>
         /// <param name="delimiter">Delimiter</param>
         /// <param name="IgonoreDelimeterAtIndex">Delimiter occurance to ignore</param>
-        public static void ConvertToExcelFromDelimitedFile(string SourceFileNameWithPath, string TargetExcelFileWithPath, string HeaderCSV, string delimiter, int IgonoreDelimeterAtIndex = 0, int imergeifNodeCount = 0)
+        public static void ConvertToExcelFromDelimitedFile(string SourceFileNameWithPath, string TargetExcelFileWithPath, string HeaderCSV, string delimiter)
         {
             bool printHeader = true;
             SpreadsheetDocument spreadsheetDocument = SpreadsheetDocument.Create(TargetExcelFileWithPath, SpreadsheetDocumentType.Workbook);
@@ -1621,9 +1593,11 @@
                         foreach (var headval in headervalues)
                         {
                             string val = headval.ToString();
-                            Cell cell = new Cell();
-                            cell.DataType = CellValues.String;
-                            cell.CellValue = new CellValue(val);
+                            Cell cell = new Cell
+                            {
+                                DataType = CellValues.String,
+                                CellValue = new CellValue(val),
+                            };
                             HeaderRow.AppendChild(cell);
                         }
                         sheetData.AppendChild(HeaderRow);
@@ -1641,9 +1615,11 @@
                         if (it.ToString() != ",")
                         {
                             string val = it.ToString().TrimStart('\"').TrimStart('\'').TrimEnd('\"').TrimEnd('\'');
-                            Cell cell = new Cell();
-                            cell.DataType = CellValues.String;
-                            cell.CellValue = new CellValue(val);
+                            Cell cell = new Cell
+                            {
+                                DataType = CellValues.String,
+                                CellValue = new CellValue(val),
+                            };
                             newRow.AppendChild(cell);
                         }
                     }
@@ -1656,16 +1632,14 @@
 
         public void GenerateLogs()
         {
-            GenerateLogs(true, true, true);
+            GenerateLogs(true);
         }
 
         /// <summary>
         /// Generated selected log files.
         /// </summary>
-        /// <param name="bTrace">Generate the Trace log?</param>
-        /// <param name="bMonitor">Generate the Monitor log?</param>
         /// <param name="bError">Generate the Error log?</param>
-        public void GenerateLogs(bool bTrace, bool bMonitor, bool bError)
+        public void GenerateLogs(bool bError)
         {
             try
             {
@@ -1725,77 +1699,83 @@
 
         private void PushLogsOnS3()
         {
-            using (IAmazonS3 client = new AmazonS3Client(this.Configuration.GetValue<string>("AWSAccessKey"), this.Configuration.GetValue<string>("AWSSecretKey"), RegionEndpoint.GetBySystemName(SRegion)))
+            using IAmazonS3 client = new AmazonS3Client(this.Configuration.GetValue<string>("AWSAccessKey"), this.Configuration.GetValue<string>("AWSSecretKey"), RegionEndpoint.GetBySystemName(SRegion));
+            S3Bucket objS3bk = new S3Bucket
             {
-                S3Bucket objS3bk = new S3Bucket();
-                objS3bk.BucketName = Doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
-                ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
-                if (responsebucket.Buckets.Contains(objS3bk))
+                BucketName = Doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud,
+            };
+            ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
+            if (responsebucket.Buckets.Contains(objS3bk))
+            {
+                PutBucketRequest request = new PutBucketRequest
                 {
-                    PutBucketRequest request = new PutBucketRequest();
-                    request.BucketName = a_FilePath;
-                    client.PutBucketAsync(request);
+                    BucketName = a_FilePath,
+                };
+                client.PutBucketAsync(request);
+            }
+            try
+            {
+                ListObjectsRequest requests = new ListObjectsRequest
+                {
+                    BucketName = objS3bk.BucketName,
+                };
+                ListObjectsResponse responses = null;
+                int countf = 0;
+                do
+                {
+                    responses = client.ListObjectsAsync(requests).Result;
+                    foreach (S3Object o in responses.S3Objects)
+                    {
+                        string FileName = o.Key.ToString();
+                        countf = GetDaFiles(client, objS3bk, FileName);
+                    }
+
+                    GenerateTaxportFile();
+                    requests = SetNextMarker(requests, responses);
+
+                } while (requests != null);
+
+                if (countf == 0)
+                {
+                    ErrorMessage = "No output files found for this job on Amazon S3 under DA FILES folder in bucket:" + objS3bk.BucketName;
                 }
+
+                WriteLogs();
+
                 try
                 {
-                    ListObjectsRequest requests = new ListObjectsRequest();
-                    requests.BucketName = objS3bk.BucketName;
-                    ListObjectsResponse responses = null;
-                    int countf = 0;
-                    do
-                    {
-                        responses = client.ListObjectsAsync(requests).Result;
-                        foreach (S3Object o in responses.S3Objects)
-                        {
-                            string FileName = o.Key.ToString();
-                            countf = GetDaFiles(client, objS3bk, FileName);
-                        }
-
-                        GenerateTaxportFile();
-                        requests = SetNextMarker(requests, responses);
-
-                    } while (requests != null);
-
-                    if (countf == 0)
-                    {
-                        ErrorMessage = "No output files found for this job on Amazon S3 under DA FILES folder in bucket:" + objS3bk.BucketName;
-                    }
-
-                    WriteLogs();
-
-                    try
-                    {
-                        PutObject(client, objS3bk);
-                    }
-                    catch (AmazonS3Exception amazonS3Exception)
-                    {
-                        ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception);
-                    }
-
-                    try
-                    {
-                        ListObjectsRequest requestrem = new ListObjectsRequest();
-                        requestrem.BucketName = objS3bk.BucketName;
-                        ListObjectsResponse responsesrem = null;
-                        do
-                        {
-                            responsesrem = client.ListObjectsAsync(requestrem).Result;
-                            DeleteDaFilesFromS3(client, objS3bk, responsesrem);
-
-                            requestrem = SetNextMarker(requestrem, responsesrem);
-                        } while (requestrem != null);
-                    }
-
-                    catch (AmazonS3Exception amazonS3Exception)
-                    {
-                        ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception) + " i.e. BucketName: " + a_FilePath;  //adding strack trace 
-                        ExitCode = JobStatus.JOB_FAILED;
-                    }
+                    PutObject(client, objS3bk);
                 }
                 catch (AmazonS3Exception amazonS3Exception)
                 {
-                    ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception);  //akumar523 adding strack trace
+                    ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception);
                 }
+
+                try
+                {
+                    ListObjectsRequest requestrem = new ListObjectsRequest
+                    {
+                        BucketName = objS3bk.BucketName,
+                    };
+                    ListObjectsResponse responsesrem = null;
+                    do
+                    {
+                        responsesrem = client.ListObjectsAsync(requestrem).Result;
+                        DeleteDaFilesFromS3(client, objS3bk, responsesrem);
+
+                        requestrem = SetNextMarker(requestrem, responsesrem);
+                    } while (requestrem != null);
+                }
+
+                catch (AmazonS3Exception amazonS3Exception)
+                {
+                    ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception) + " i.e. BucketName: " + a_FilePath;  //adding strack trace 
+                    ExitCode = JobStatus.JOB_FAILED;
+                }
+            }
+            catch (AmazonS3Exception amazonS3Exception)
+            {
+                ErrorMessage = amazonS3Exception.Message + " at line " + GetLineNumber(amazonS3Exception);  //akumar523 adding strack trace
             }
         }
 
@@ -1820,20 +1800,24 @@
                     {
                         string filn = string.Empty;
                         int lio = FileName.LastIndexOf("_");
-                        filn = FileName.Substring(lio);
+                        filn = FileName[lio..];
                         if (filn.Contains("_" + JobId))
                         {
-                            DeleteObjectRequest delreq1 = new DeleteObjectRequest();
-                            delreq1.BucketName = objS3bk.BucketName;
-                            delreq1.Key = FileName;
+                            DeleteObjectRequest delreq1 = new DeleteObjectRequest
+                            {
+                                BucketName = objS3bk.BucketName,
+                                Key = FileName,
+                            };
                             _ = client.DeleteObjectAsync(delreq1).Result;
                         }
                     }
                     if (FileName.Contains("." + Optionset))
                     {
-                        DeleteObjectRequest delreq1 = new DeleteObjectRequest();
-                        delreq1.BucketName = objS3bk.BucketName;
-                        delreq1.Key = FileName;
+                        DeleteObjectRequest delreq1 = new DeleteObjectRequest
+                        {
+                            BucketName = objS3bk.BucketName,
+                            Key = FileName,
+                        };
                         _ = client.DeleteObjectAsync(delreq1).Result;
                     }
                 }
@@ -1849,15 +1833,16 @@
                 string checkfile = FileName.Substring(0, dchekc);
                 if (checkfile == "DA FILES" && FileName.Contains("_"))
                 {
-                    string filn = string.Empty;
                     int lio = FileName.LastIndexOf("_");
-                    filn = FileName.Substring(lio);
+                    string filn = FileName[lio..];
                     if (filn.Contains("_" + JobId))
                     {
                         countf++;
-                        GetObjectRequest request1 = new GetObjectRequest();
-                        request1.BucketName = objS3bk.BucketName;
-                        request1.Key = FileName;
+                        GetObjectRequest request1 = new GetObjectRequest
+                        {
+                            BucketName = objS3bk.BucketName,
+                            Key = FileName,
+                        };
                         GetObjectResponse response1 = client.GetObjectAsync(request1).Result;
                         string[] Log = FileName.Split('/');
                         string fname = Log[^1];
@@ -1934,9 +1919,8 @@
                 DateTime dtTime = DateTime.Now;
                 string newfilename = string.Empty;
                 string dtStamp = dtTime.ToString("yyyyMMddHHmmss");
-                newfilename = s;
                 newfilename = s.LastIndexOf(".") > -1
-                    ? s.Substring(0, s.LastIndexOf(".")) + "_" + dtStamp + "." + s.Substring(s.LastIndexOf(".") + 1)
+                    ? s.Substring(0, s.LastIndexOf(".")) + "_" + dtStamp + "." + s[(s.LastIndexOf(".") + 1)..]
                     : s + "_" + dtStamp;
 
                 File.Move(s, newfilename);
@@ -1968,13 +1952,12 @@
             List<string> MyMusicFiles = Directory.GetFiles(GetCompletePath(), "*.*", SearchOption.AllDirectories).ToList();
             foreach (string s in MyMusicFiles)
             {
-                string path = string.Empty;
-                string taxportawspath = string.Empty;
                 string cfileName = System.IO.Path.GetFileName(s);
+                string path;
                 if (cfileName.ToLower().Contains(".xlsx"))
                 {
                     path = GetCompletePath() + "TaxPortAPFiles" + "\\" + cfileName;
-                    taxportawspath = ckey + "TaxPortAPFiles/";
+                    string taxportawspath = ckey + "TaxPortAPFiles/";
                     byte[] FileContents = System.IO.File.ReadAllBytes(path);
                     PutObjectRequest request = new PutObjectRequest()
                     {
