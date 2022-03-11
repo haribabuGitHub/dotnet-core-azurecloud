@@ -100,7 +100,7 @@ body.background main .container {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 100%;
+  max-width: 67%;
 }
 
 .mat-tab-group.mat-primary .mat-ink-bar,
@@ -1389,17 +1389,19 @@ dxc-input-text .mat-form-field-wrapper {
     display: contents !important;
   }
 }
+
 @-moz-document url-prefix() {
-.ag-theme-balham .ag-header-row {
-  display: contents !important;
+  .ag-theme-balham .ag-header-row {
+    display: contents !important;
+  }
 }
-}
+
 @-moz-document url-prefix() {
   .osha-grid {
     display: grid !important;
     overflow: auto;
   }
-  }
+}
 
 form {
   outline: none !important;
@@ -2772,7 +2774,12 @@ dxc-baselookup {
 .mat-form-field .disabled {
   opacity: .7;
 }
+
 input:-webkit-autofill {
   -webkit-background-clip: text;
   -webkit-text-fill-color: var(--mat-input-element-color) !important;
+}
+
+.mde-popover-content dxc-box {
+  background-color: var(--modal-bg) !important;
 }
