@@ -152,13 +152,13 @@ namespace Utilities.API.Helpers.TaskManager
                             Label = "Jobs",
                         },
                     };
-                    string jobName = objDbReader.GetString("JOB_STATE");
-                    jobName = this.GetMLText($"tm_{jobName.Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin);
+                    string jobState = objDbReader.GetString("JOB_STATE");
+                    jobState = this.GetMLText($"tm_{jobState.Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin);
                     JobState objBindList = new JobState()
                     {
-                        IsVisibleInDashboard = !jobName.Equals("running", StringComparison.InvariantCultureIgnoreCase),
-                        Name = jobName.Trim().Replace(" ", string.Empty).ToLower(),
-                        Title = jobName,
+                        IsVisibleInDashboard = !jobState.Equals("running", StringComparison.InvariantCultureIgnoreCase),
+                        Name = jobState.Trim().Replace(" ", string.Empty).ToLower(),
+                        Title = jobState,
                         Count = this.GetJobsCount(objDbReader.GetInt32("JOB_STATE_ID"), connectionStrings.TaskManagerDataSource, configuration, userLogin),
                         GraphData = lstJobData,
                         Description = graphDescription[count],
