@@ -177,7 +177,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   getPeriodicDashboardData() {
     const slow$ = interval(this.taskRefreshDuration);
     slow$.pipe(takeUntil(this.periodicStopper)).subscribe(value => {
-      this.getSectionInfoData(true);
+       this.getSectionInfoData(true);
     }, error => { console.error('error') });
   }
 
