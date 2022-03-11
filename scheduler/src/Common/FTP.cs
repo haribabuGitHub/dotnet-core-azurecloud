@@ -66,84 +66,76 @@ namespace Claims.Schduler.DaLegacyCommon
         public bool ExecuteSFtpFunction(Enum inEnum, string filename = "", string path = "")//string sftpkey,string ftpPassword,string ftpServer,string ftpUserID,
         {
             bool sftpSuccess = true;
+            var methods = new List<AuthenticationMethod>();
+            string host = FtpSite.ToString();
+            string username = FtpLogin.ToString().Trim();
+            if (!string.IsNullOrEmpty(Sftpkeys))
+            {
+                PrivateKeyFile keyFile = new PrivateKeyFile(Sftpkeys);
+                var keyFiles = new[] { keyFile };
+                methods.Add(new PrivateKeyAuthenticationMethod(username, keyFiles));
+            }
+            if (!string.IsNullOrEmpty(FtpPass))
+            {
+                methods.Add(new PasswordAuthenticationMethod(username, FtpPass));
+            }
+
+            ConnectionInfo con = new ConnectionInfo(host, 22, username, methods.ToArray());
+            using var client = new SftpClient(con);
             try
             {
-                var methods = new List<AuthenticationMethod>();
-                FileInfo fileInf = null;
-                string host = FtpSite.ToString();
-                string username = FtpLogin.ToString().Trim();
-                if (!string.IsNullOrEmpty(Sftpkeys))
+                client.Connect();
+                FileInfo fileInf = new FileInfo(filename);
+                string remoteFilePath;
+                string localFilePath;
+                localFilePath = filename;
+                remoteFilePath = FtpPath + "/" + fileInf.Name;
+                FTPfunction eFunction = (FTPfunction)inEnum;
+                switch (eFunction)
                 {
-                    PrivateKeyFile keyFile = new PrivateKeyFile(Sftpkeys);
-                    var keyFiles = new[] { keyFile };
-                    methods.Add(new PrivateKeyAuthenticationMethod(username, keyFiles));
-                }
-                if (!string.IsNullOrEmpty(FtpPass))
-                {
-                    methods.Add(new PasswordAuthenticationMethod(username, FtpPass));
-                }
-
-                ConnectionInfo con = new ConnectionInfo(host, 22, username, methods.ToArray());
-                using var client = new SftpClient(con);
-                try
-                {
-                    client.Connect();
-                    fileInf = new FileInfo(filename);
-                    string remoteFilePath;
-                    string localFilePath;
-                    localFilePath = filename;
-                    remoteFilePath = FtpPath + "/" + fileInf.Name;
-                    FTPfunction eFunction = (FTPfunction)inEnum;
-                    switch (eFunction)
-                    {
-                        case FTPfunction.PUSH:
+                    case FTPfunction.PUSH:
+                        {
+                            try
                             {
-                                try
-                                {
-                                    using FileStream fs = new FileStream(localFilePath, FileMode.Open); client.BufferSize = 4 * 1024;
-                                    client.UploadFile(fs, remoteFilePath);
-                                }
-                                catch (Exception)
-                                {
-                                    sftpSuccess = false;
-                                }
+                                using FileStream fs = new FileStream(localFilePath, FileMode.Open); client.BufferSize = 4 * 1024;
+                                client.UploadFile(fs, remoteFilePath);
                             }
-                            break;
-                        case FTPfunction.PULL:
+                            catch (Exception)
                             {
-                                try
-                                {
-                                    localFilePath = path + filename;
-                                    using Stream file1 = File.OpenWrite(localFilePath);
-                                    client.DownloadFile(remoteFilePath, file1);
-                                }
-                                catch (Exception)
-                                {
-                                    sftpSuccess = false;
-                                }
+                                sftpSuccess = false;
                             }
-                            break;
-                    }
-                    client.Disconnect();
+                        }
+                        break;
+                    case FTPfunction.PULL:
+                        {
+                            try
+                            {
+                                localFilePath = path + filename;
+                                using Stream file1 = File.OpenWrite(localFilePath);
+                                client.DownloadFile(remoteFilePath, file1);
+                            }
+                            catch (Exception)
+                            {
+                                sftpSuccess = false;
+                            }
+                        }
+                        break;
                 }
-                catch (Renci.SshNet.Common.SftpPathNotFoundException)
-                {
-                    sftpSuccess = false;
-                }
-                catch (Renci.SshNet.Common.SshConnectionException)
-                {
-                    sftpSuccess = false;
-                }
-                catch (Renci.SshNet.Common.SshAuthenticationException)
-                {
-                    sftpSuccess = false;
-                }
+                client.Disconnect();
             }
-            catch (Exception)
+            catch (Renci.SshNet.Common.SftpPathNotFoundException)
             {
                 sftpSuccess = false;
-                throw;
             }
+            catch (Renci.SshNet.Common.SshConnectionException)
+            {
+                sftpSuccess = false;
+            }
+            catch (Renci.SshNet.Common.SshAuthenticationException)
+            {
+                sftpSuccess = false;
+            }
+
             return sftpSuccess;
         }
 
@@ -156,7 +148,7 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <param name="bWildCard"></param>
         /// <returns></returns>
 
-        public string[] ExecuteSFtpFunctionGet(Enum inEnum, string filename = "", string path = "", bool bWildCard = false)
+        public string[] ExecuteSFtpFunctionGet(Enum inEnum, bool bWildCard = false)
         {
             var methods = new List<AuthenticationMethod>();
             string host = FtpSite.ToString();
@@ -236,12 +228,10 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <param name="filename"></param>
         /// <param name="path"></param>
         /// <returns></returns>
-        public bool ExecuteFtpFunction(Enum inEnum, DIMaintenance maintenance ,string filename = "", string path = "")
+        public bool ExecuteFtpFunction(Enum inEnum, DIMaintenance maintenance, string filename = "", string path = "")
         {
             //Buffer size is set to 2kb
             int bufferSize = (2 * 1024);
-            int contentLen = 0;
-            string result = String.Empty;
             string localFileHandle = String.Empty;
             FtpWebRequest reqFTP = null;
             FtpWebResponse response = null;
@@ -334,7 +324,7 @@ namespace Claims.Schduler.DaLegacyCommon
                             {
                                 ftpStream = response.GetResponseStream();
                                 readStream = new StreamReader(ftpStream);
-                                result = readStream.ReadToEnd();
+                                _ = readStream.ReadToEnd();
                             }
 
                             maintenance.InfoMessage = $"{filename} was deleted from the FTP server.";
@@ -368,7 +358,7 @@ namespace Claims.Schduler.DaLegacyCommon
                                 ftpStream = reqFTP.GetRequestStream();                      //Stream to which the file to be upload is written
                                 if (outputStream != null)
                                 {
-                                    contentLen = outputStream.Read(buff, 0, bufferSize);        //Read from the file stream 2kb at a time
+                                    int contentLen = outputStream.Read(buff, 0, bufferSize);
                                     while (contentLen != 0)                                     //Until Stream content ends
                                     {
                                         ftpStream.Write(buff, 0, contentLen);                   //Write Content from the file stream to the FTP Upload Stream

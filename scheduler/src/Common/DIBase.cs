@@ -121,7 +121,7 @@ namespace Claims.Schduler.DaLegacyCommon
             var index = e.StackTrace.LastIndexOf(lineSearch);
             if (index != -1)
             {
-                var lineNumberText = e.StackTrace.Substring(index + lineSearch.Length);
+                var lineNumberText = e.StackTrace[(index + lineSearch.Length)..];
                 int.TryParse(lineNumberText, out lineNumber);
             }
             return lineNumber;
@@ -654,8 +654,6 @@ namespace Claims.Schduler.DaLegacyCommon
                     string accessKey = configuration.GetValue<string>("AWSAccessKey");
                     string secretKey = configuration.GetValue<string>("AWSSecretKey");
                     using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(SRegion));
-                    S3Bucket objS3bk = new S3Bucket();
-                    objS3bk.BucketName = this.Doc_path_type == 2 ? a_FilePath : this.S3BucketOnCloud;
                     ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
                     if (!responsebucket.Buckets.Any(x => x.BucketName.Equals(this.S3BucketOnCloud)))
                     {
@@ -727,7 +725,6 @@ namespace Claims.Schduler.DaLegacyCommon
         public void GetFTPConfig(string state = "0")
         {
             Ftpconfigexist = true;
-            bool bSftpTableExists = false;
             int iStateRowID = GetStateRowID(state);
             ftpconfig.Ftpserver = string.Empty;
             ftpconfig.Ftppath = string.Empty;
@@ -749,7 +746,7 @@ namespace Claims.Schduler.DaLegacyCommon
                     break;
             }
 
-            bSftpTableExists = CheckExistenseTable("DA_SFTP_INFO");
+            bool bSftpTableExists = CheckExistenseTable("DA_SFTP_INFO");
 
             if (bSftpTableExists)
             {

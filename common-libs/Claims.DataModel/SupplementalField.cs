@@ -12,7 +12,9 @@ namespace Claims.DataModel
     /// <summary>
     /// Summary description for SupplementalField.
     /// </summary>
+#pragma warning disable S1210 // "Equals" and the comparison operators should be overridden when implementing "IComparable"
     public class SupplementalField : DataRoot, IDataModel, IComparable
+#pragma warning restore S1210 // "Equals" and the comparison operators should be overridden when implementing "IComparable"
     {
         internal SupplementalField(bool isLocked, Context context) : base(isLocked, context) { Initialize(); }
         private void Initialize()
@@ -26,10 +28,8 @@ namespace Claims.DataModel
             set;
         }
 
-        private bool m_DesignMode;
         private int m_FieldId;//FIELD_ID
         private string m_Caption;//USER_PROMPT
-        private string m_SuppType;
         private string m_FieldName;// SYS_FIELD_NAME
         private SupplementalFieldTypes m_FieldType;//FIELD_TYPE
         private int m_FieldSize;//FIELD_SIZE
@@ -41,17 +41,12 @@ namespace Claims.DataModel
         private int m_SelectedCurrency;// CURRENCY_CODE
         private string m_AssocField = "";//ASSOC_FIELD
         private bool m_GrpAssocFlag;//GRP_ASSOC_FLAG
-        private bool m_Visible; // If Field is associated field we need to hide/show it
         private object m_Value;  // Field value from Supplemental table
         private int m_SeqNum;  // Sequence Number from Supp Dictionary
         private DataSimpleList m_Values;   // JP 4/30/2002   Support for true-multicode,state,entity
         private string m_AssocCodes = "";
         private bool m_NetVisibleFlag;//RISKMASTER.Net visibility flag
         private const string ACDELIMITER = "|";
-        private XmlDocument suppHTMLText; //asharma326 JIRA 6422
-        private XmlDocument gridXML;//Added by Shivendu for supplemental grid
-        private string minRows;//Added by Shivendu for supplemental grid
-        private string maxRows;//Added by Shivendu for supplemental grid
         private int m_multiselect;
         private int m_usergroups;
         private int m_iAdminTableId;
@@ -101,7 +96,9 @@ namespace Claims.DataModel
         private XmlDocument m_ViewXML = null;
         public XmlDocument ViewXML
         {
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
             get
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
             {
                 if (m_ViewXML != null)
                     return m_ViewXML;
@@ -113,7 +110,7 @@ namespace Claims.DataModel
                     sGroupAssoc = string.Concat(m_AssocField, ":", m_AssocCodes);
                 }
 
-                if (m_SuppType == "suppgroup")
+                if (SuppType == "suppgroup")
                 {
                     objXMLElem.SetAttribute("name", "supp_" + FieldName.ToLower());
                     objXMLElem.SetAttribute("fieldtype", "supplementalfield");
@@ -207,7 +204,7 @@ namespace Claims.DataModel
                         }
                         else if (iGlossarytype == 7)
                         {
-                            objXMLElem.SetAttribute("entitytype", !object.ReferenceEquals(objXMLElem.Attributes["tableid"], null) && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
+                            objXMLElem.SetAttribute("entitytype", objXMLElem.Attributes["tableid"] != null && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
                         }
                         break;
                     case SupplementalFieldTypes.SuppTypeFreeText:
@@ -301,7 +298,7 @@ namespace Claims.DataModel
                         }
                         else if (iGlossarytype == 7)
                         {
-                            objXMLElem.SetAttribute("entitytype", !object.ReferenceEquals(objXMLElem.Attributes["tableid"], null) && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
+                            objXMLElem.SetAttribute("entitytype", objXMLElem.Attributes["tableid"] != null && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
                         }
                         break;
                     case SupplementalFieldTypes.SuppTypeGrid:
@@ -354,7 +351,7 @@ namespace Claims.DataModel
                             {
                                 if (arrURLData[1].Contains("<DATE>"))
                                 {
-                                    arrURLData[1] = arrURLData[1].Replace("<DATE>", System.DateTime.Now.ToString("yyyyMMddHHmmss")); ;
+                                    arrURLData[1] = arrURLData[1].Replace("<DATE>", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                                 }
                                 if (arrURLData[1].ToString().Contains("@FORMAT("))
                                 {
@@ -363,9 +360,8 @@ namespace Claims.DataModel
                                     string sParam = null;
                                     int iTemp = 0;
                                     string[] sArg = null;
-                                    {
                                         iStartindex = arrURLData[1].ToString().IndexOf("@FORMAT(");
-                                        sParam = arrURLData[1].ToString().Substring(iStartindex);
+                                        sParam = arrURLData[1].ToString()[iStartindex..];
                                         iTemp = sParam.IndexOf("(");
                                         iEndIndex = sParam.IndexOf(")@");
 
@@ -390,15 +386,12 @@ namespace Claims.DataModel
                                         else if (sArg[1].Contains("####0.00"))
                                         {
 
-                                            sTemp = Conversion.GetCurrencyFormat(Conversion.ConvertStrToDouble(sArg[0])).Substring(1);
+                                            sTemp = Conversion.GetCurrencyFormat(Conversion.ConvertStrToDouble(sArg[0]))[1..];
 
                                         }
 
-
                                         arrURLData[1] = arrURLData[1].Replace(sParam.Substring(0, iEndIndex + 2), sTemp);
-                                    }
                                 }
-
                             }
 
                             objXMLElem.SetAttribute("NavigateURL", arrURLData[1]); //WWIG GAP20A - agupta298 - MITS 36804 - JIRA - 4691
@@ -407,13 +400,12 @@ namespace Claims.DataModel
                     case SupplementalFieldTypes.SuppTypeAttachmentIC:
                         objXMLElem.SetAttribute("type", "SuppTypeAttachmentIC");
                         objXMLElem.SetAttribute("tableid", CodeFileId.ToString());
-                        iGlossarytype = 0;
                         iGlossarytype = Context.LocalCache.GetGlossaryType(CodeFileId);
                         if (iGlossarytype == 4)
                             objXMLElem.SetAttribute("entitytype", "entitymaint");
                         else if (iGlossarytype == 7)
                         {
-                            objXMLElem.SetAttribute("entitytype", !object.ReferenceEquals(objXMLElem.Attributes["tableid"], null) && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
+                            objXMLElem.SetAttribute("entitytype", objXMLElem.Attributes["tableid"] != null && objXMLElem.Attributes["tableid"].Value.CompareTo(EMPLOYEE) == 0 ? "employee" : "people");
                         }
 
                         objXMLElem.SetAttribute("entityNev", "1");
@@ -447,8 +439,6 @@ namespace Claims.DataModel
                         string OTHERPEOPLE = "OTHERPEOPLE";
 
                         objXMLElem.SetAttribute("entityNev", "1");
-                        iGlossarytype = 0;
-                        iGlossarytype = Context.LocalCache.GetGlossaryType(CodeFileId);
 
                         if (string.Equals(tableName, EMPLOYEE_CODE1))
                         {
@@ -550,11 +540,11 @@ namespace Claims.DataModel
         {
             var IsHTMLContent = false;
             XmlDocument dom = new XmlDocument();
-            XmlElement xmlElem = null;
             ExtendedTypeAttribute ext = null;
             string sEncodedXmlFieldName = XmlConvert.EncodeName(this.FieldName.ToUpper());
             LocalCache objLocalCache = new LocalCache(Context.DbConn.ConnectionString, Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
 
+            XmlElement xmlElem;
             switch (this.FieldType)
             {
                 case SupplementalFieldTypes.SuppTypeCode:
@@ -607,7 +597,7 @@ namespace Claims.DataModel
                     xmlElem = dom.DocumentElement;
                     break;
                 case (SupplementalFieldTypes.SuppTypeAdminTrackingLookup):
-                    string val = GetAdminTableDetails(this.AdminTableId, this.AdminTrackTableName, this.AdminTrackDisplayFld);
+                    string val = GetAdminTableDetails(this.AdminTrackTableName, this.AdminTrackDisplayFld);
                     string sID = this.Value != null ? Convert.ToString(this.Value) : string.Empty;
                     this.Value = val;
                     dom.LoadXml(base.SerializeScalar(ext, sEncodedXmlFieldName, this.Value));
@@ -648,16 +638,14 @@ namespace Claims.DataModel
             }
         }
         //psetia2 JIRA 19729-admin tracking start
-        private string GetAdminTableDetails(int iTableID, string sAdminTrackTableName, string sAdminTrackDisplayField)
+        private string GetAdminTableDetails(string sAdminTrackTableName, string sAdminTrackDisplayField)
         {
-            string SQL = string.Empty;
-            string oRecordId = string.Empty;
             string sValue = string.Empty;
             string sCode = string.Empty;
             string sDesc = string.Empty;
             if (this.Value != null && string.Compare(Convert.ToString(this.Value), "0") != 0 && !string.IsNullOrEmpty(Convert.ToString(this.Value)))
             {
-                SQL = String.Format("SELECT {0} FROM {1} WHERE {1}_ID='{2}'", sAdminTrackDisplayField, sAdminTrackTableName, this.Value);
+                string SQL = String.Format("SELECT {0} FROM {1} WHERE {1}_ID='{2}'", sAdminTrackDisplayField, sAdminTrackTableName, this.Value);
                 sValue = DbFactory.ExecuteAsType<string>(Context.DbConnLookup.ConnectionString, SQL);
 
                 SQL = String.Format("SELECT FIELD_TYPE FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND SYS_FIELD_NAME='{1}'", sAdminTrackTableName, sAdminTrackDisplayField);
@@ -670,7 +658,7 @@ namespace Claims.DataModel
                     case SupplementalFieldTypes.SuppTypeNumber:
                         break;
                     case SupplementalFieldTypes.SuppTypeCurrency:
-                        double dValue = 0d;
+                        double dValue;
                         Double.TryParse(sValue, out dValue);
                         sValue = String.Format("{0:c}", dValue);
                         break;
@@ -694,10 +682,8 @@ namespace Claims.DataModel
                     default:
                         break;
                 }
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
+             
+                objCache?.Dispose();
             }
 
             return sValue;
@@ -713,12 +699,14 @@ namespace Claims.DataModel
         public void RemoveAssocCode(int l)
         {
             string s = ACDELIMITER + l + ACDELIMITER;
+#pragma warning disable S2201 // Return values from functions without side effects should not be ignored
             m_AssocCodes.Replace(s, "");
+#pragma warning restore S2201 // Return values from functions without side effects should not be ignored
         }
         public int FieldId { get { return m_FieldId; } }
         internal void SetFieldId(int Value)
         {
-            if (m_DesignMode)
+            if (DesignMode)
             {
                 m_FieldId = Value;
                 base.DataChanged = true;
@@ -731,7 +719,7 @@ namespace Claims.DataModel
             get { return m_Caption; }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_Caption)
                     {
@@ -749,7 +737,7 @@ namespace Claims.DataModel
             get { return m_FieldName; }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_FieldName)
                     {
@@ -769,7 +757,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_FieldType)
                     {
@@ -789,7 +777,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_FieldSize)
                     {
@@ -810,7 +798,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     m_SeqNum = value;
                     base.DataChanged = true;
@@ -829,7 +817,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_multiselect)
                     {
@@ -850,7 +838,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_usergroups)
                     {
@@ -874,7 +862,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_Required)
                     {
@@ -894,7 +882,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_Lookup)
                     {
@@ -915,7 +903,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_Format)
                     {
@@ -935,15 +923,17 @@ namespace Claims.DataModel
                     FieldType == SupplementalFieldTypes.SuppTypeCode ||
                     FieldType == SupplementalFieldTypes.SuppTypeEntity ||
                     FieldType == SupplementalFieldTypes.SuppTypeState)
-                    try { return (int)Conversion.ConvertObjToInt(m_Value, this.Context.ClientId); }
+                    try { return Conversion.ConvertObjToInt(m_Value, this.Context.ClientId); }
                     catch { return 0; }
                 else if (FieldType == SupplementalFieldTypes.SuppTypeNumber ||
                          FieldType == SupplementalFieldTypes.SuppTypeCurrency)
-                    try { return (double)Conversion.ConvertObjToDouble(m_Value, this.Context.ClientId); }
-                    catch { return (double)0.0; }
+                    try { return Conversion.ConvertObjToDouble(m_Value, this.Context.ClientId); }
+                    catch { return 0.0; }
                 return m_Value;
             }
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
             set
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
             {
                 object oTmp = null;
 
@@ -996,7 +986,7 @@ namespace Claims.DataModel
             get
             {
                 if (m_Values == null)
-                    m_Values = Context.Factory.GetDataModelObject("DataSimpleList", true) as DataSimpleList; ;//' we defer creation of the multi-valued object so we don't add overhead to normal supp fields
+                    m_Values = Context.Factory.GetDataModelObject("DataSimpleList", true) as DataSimpleList;
                 return m_Values;
             }
         }
@@ -1030,11 +1020,7 @@ namespace Claims.DataModel
                 m_Values.LockDataChangedFlag();
         }
 
-        public bool DesignMode
-        {
-            get { return m_DesignMode; }
-            set { m_DesignMode = value; }
-        }
+        public bool DesignMode { get; set; }
         public int CodeFileId
         {
             get
@@ -1043,7 +1029,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_CodeFileId)
                     {
@@ -1064,7 +1050,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_SelectedCurrency)
                     {
@@ -1085,7 +1071,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_IsSearchable)
                     {
@@ -1106,7 +1092,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_iAdminTableId)
                     {
@@ -1126,7 +1112,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_sAdminTrackTableName)
                     {
@@ -1146,7 +1132,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_sAdminTrackDisplayFld)
                     {
@@ -1168,7 +1154,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_AssocField)
                     {
@@ -1190,7 +1176,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_AssocCodes)
                     {
@@ -1203,17 +1189,7 @@ namespace Claims.DataModel
             }
         }
         //-- ABhateja, 08.08.2006, MITS 7627 -END-
-        public bool Visible
-        {
-            get
-            {
-                return m_Visible;
-            }
-            set
-            {
-                m_Visible = value;
-            }
-        }
+        public bool Visible { get; set; }
         public bool IsMultiValue
         {
             get
@@ -1251,7 +1227,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_WebLinkId)
                     {
@@ -1297,7 +1273,7 @@ namespace Claims.DataModel
             if (LOB != null && LOB != "")//Get Current Claim LOB for filtering.
                 sClaimLOB = Context.LocalCache.GetShortCode(((parent as Claim).LineOfBusCode));
 
-            if (LOB.IndexOf(sClaimLOB) < 0) //LOB Filtering says the current claim is not of a proper LOB.
+            if (LOB?.IndexOf(sClaimLOB) < 0) //LOB Filtering says the current claim is not of a proper LOB.
                 return false;
 
             //Perform the Association Check (LOB Filter Passed or N/A)
@@ -1312,7 +1288,7 @@ namespace Claims.DataModel
             }
             set
             {
-                if (m_DesignMode)
+                if (DesignMode)
                 {
                     if (value != m_NetVisibleFlag)
                     {
@@ -1327,22 +1303,12 @@ namespace Claims.DataModel
         }
 
         //-- ABhateja, 08.08.2006, MITS 7627 -START-
-        public string SuppType
-        {
-            get
-            {
-                return m_SuppType;
-            }
-            set
-            {
-                m_SuppType = value;
-            }
-        }
+        public string SuppType { get; set; }
 
-        public XmlDocument SuppHTMLText { get => suppHTMLText; set => suppHTMLText = value; }
-        public XmlDocument GridXML { get => gridXML; set => gridXML = value; }
-        public string MinRows { get => minRows; set => minRows = value; }
-        public string MaxRows { get => maxRows; set => maxRows = value; }
+        public XmlDocument SuppHTMLText { get; set; }
+        public XmlDocument GridXML { get; set; }
+        public string MinRows { get; set; }
+        public string MaxRows { get; set; }
 
         //-- ABhateja, 08.08.2006, MITS 7627 -END-
 

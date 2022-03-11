@@ -1,15 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Reflection;
-using Claims.Db;
-
-
-//Singleton should always be able to answer "How do I get the current ScriptContainer?"
-//Singleton should also be able to answer "Do I need to recompile or can I take the current Container?"
-
 namespace Claims.Scripting
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Reflection;
+    using Claims.Db;
+
     class ScriptContainerMgr
     {
         class AssemblyCacheItem
@@ -21,13 +16,8 @@ namespace Claims.Scripting
             internal AssemblyCacheItem() { }
         }
 
-        private static ScriptContainerMgr m_objSingleton = null;
+        private static readonly ScriptContainerMgr m_objSingleton = new ScriptContainerMgr();
         static public ScriptContainerMgr Manager { get { return m_objSingleton; } }
-
-        static ScriptContainerMgr()
-        {
-            m_objSingleton = new ScriptContainerMgr();
-        }
 
         //Enforce Singleton
         private ScriptContainerMgr()
@@ -35,15 +25,16 @@ namespace Claims.Scripting
             AssemblyCache = new Dictionary<string, AssemblyCacheItem>();
         }
 
-        private System.Collections.Generic.Dictionary<string, AssemblyCacheItem> AssemblyCache;
-
+        private readonly System.Collections.Generic.Dictionary<string, AssemblyCacheItem> AssemblyCache;
         //If the Assembly is accepted then you get a CompileKey in return.
         internal ScriptEngine.CompileKey CompiledAssemblyReady(byte[] RawAssembly, string sConnectionString)
         {
             //Create the Key
-            AssemblyCacheItem objItem = new AssemblyCacheItem();
-            objItem.Key = new ScriptEngine.CompileKey(sConnectionString);
-            objItem.PE = RawAssembly;
+            AssemblyCacheItem objItem = new AssemblyCacheItem
+            {
+                Key = new ScriptEngine.CompileKey(sConnectionString),
+                PE = RawAssembly,
+            };
 
             //Remove any existing Assembly Bytes
             if (AssemblyCache.ContainsKey(objItem.Key.DataSourceKey))
@@ -79,9 +70,7 @@ namespace Claims.Scripting
             //Initialize the Container class instance with a reference back to us - used for global value lookups.
             Object objContainer = System.Activator.CreateInstance(objItem.ContainerType);
             MethodInfo InitMethod = objItem.ContainerType.GetMethod("SetScriptEngineHost");
-            InitMethod.Invoke(objContainer, new object[] { host as IRmxScriptEngineHost });
-
-            //Return Fully Primed Script Container
+            InitMethod.Invoke(objContainer, new object[] { host });
             return objContainer;
         }
 
@@ -107,7 +96,7 @@ namespace Claims.Scripting
             String sCanonKey = ScriptEngine.CompileKey.Canonicalize(sConnectionString);
             if (!string.IsNullOrEmpty(ruleEngineTableName))
             {
-                sCanonKey = sCanonKey + ruleEngineTableName;
+                sCanonKey = $"{sCanonKey}{ruleEngineTableName}";
             }
             AssemblyCacheItem objItem;
             if (AssemblyCache.ContainsKey(sCanonKey))
@@ -116,20 +105,11 @@ namespace Claims.Scripting
                 return objItem.PE;
             }
             byte[] pe;
-            //There is a newer version of the Assembly available from this AppDomain.
+            
+            DbReader reader = !string.IsNullOrWhiteSpace(ruleEngineTableName)
+                ? DbFactory.GetDbReader(sConnectionString, "SELECT " + ruleEngineTableName + ".BINARY FROM " + ruleEngineTableName + " WHERE " + ruleEngineTableName + ".FUNCTIONALITY_ID=0")
+                : DbFactory.GetDbReader(sConnectionString, "SELECT VBS_SCRIPTS.BINARY FROM VBS_SCRIPTS WHERE VBS_SCRIPTS.ROW_ID=0");
 
-            //Otherwise, go get it from the DB and add these bytes to the cache.
-            DbReader reader = null;
-
-            // Check if VBS Business rule needs to read :: rsharma97
-            if (!string.IsNullOrWhiteSpace(ruleEngineTableName))
-            {
-                reader = DbFactory.GetDbReader(sConnectionString, "SELECT " + ruleEngineTableName + ".BINARY FROM " + ruleEngineTableName + " WHERE " + ruleEngineTableName + ".FUNCTIONALITY_ID=0");
-            }
-            else
-            {
-                reader = DbFactory.GetDbReader(sConnectionString, "SELECT VBS_SCRIPTS.BINARY FROM VBS_SCRIPTS WHERE VBS_SCRIPTS.ROW_ID=0");
-            }
             try
             {
                 if (reader.Read())
@@ -141,35 +121,34 @@ namespace Claims.Scripting
                     if (!string.IsNullOrWhiteSpace(ruleEngineTableName))
                     {
                         reader = DbFactory.GetDbReader(sConnectionString, "SELECT COUNT(*) FROM " + ruleEngineTableName + " WHERE " + ruleEngineTableName + ".FUNCTIONALITY_ID<>0");
-                        if (reader.Read())
+                        if (reader.Read() && reader.GetInt32(0) > 0)
                         {
-                            if (reader.GetInt32(0) > 0)
+                            objItem = new AssemblyCacheItem
                             {
-                                objItem = new AssemblyCacheItem();
-                                objItem.PE = pe;
-                                objItem.Key = new ScriptEngine.CompileKey(sConnectionString + ruleEngineTableName);
-                                return objItem.PE;
-                            }
+                                PE = pe,
+                                Key = new ScriptEngine.CompileKey(sConnectionString + ruleEngineTableName),
+                            };
+                            return objItem.PE;
                         }
                     }
                     else
                     {
                         reader = DbFactory.GetDbReader(sConnectionString, "SELECT COUNT(*) FROM VBS_SCRIPTS WHERE VBS_SCRIPTS.ROW_ID<>0");
-                        if (reader.Read())
+                        if (reader.Read() && reader.GetInt32(0) > 0)
                         {
-                            if (reader.GetInt32(0) > 0)
+                            objItem = new AssemblyCacheItem
                             {
-                                objItem = new AssemblyCacheItem();
-                                objItem.PE = pe;
-                                objItem.Key = new ScriptEngine.CompileKey(sConnectionString);
-                                return objItem.PE;
-                            }
+                                PE = pe,
+                                Key = new ScriptEngine.CompileKey(sConnectionString),
+                            };
+                            return objItem.PE;
                         }
                     }
                 }
                 //No Pre-Compiled Bytes available.
+#pragma warning disable S1168 // Empty arrays and collections should be returned instead of null
                 return null;
-
+#pragma warning restore S1168 // Empty arrays and collections should be returned instead of null
             }
             finally
             {
@@ -177,12 +156,5 @@ namespace Claims.Scripting
                 reader.Dispose();
             }
         }
-
-        //TODO... May help with debugging to be able to dump all "Dynamic Assemblies" and PDB's to disk...
-        //public bool DumpBinaryToDisk()
-        //{
-
-        //}
-
     }
 }

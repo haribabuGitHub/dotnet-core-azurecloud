@@ -71,7 +71,7 @@
                 }
                 else
                 {
-                    iRunTime = ExecuteJob(DILog, DA1099_JOB, iRunTime);
+                    ExecuteJob(DILog, DA1099_JOB, iRunTime);
                 }
             }
             catch (Exception e)
@@ -88,7 +88,7 @@
             return returnStatus;
         }
 
-        private int ExecuteJob(DIMaintenance DILog, Da1099Job DA1099_JOB, int iRunTime)
+        private void ExecuteJob(DIMaintenance DILog, Da1099Job DA1099_JOB, int iRunTime)
         {
             if (DILog.ErrorMessage.Length == 0)
             {
@@ -128,8 +128,6 @@
             {
                 DILog.ErrorMessage = "Job execution interrupted due to errors" + " Method name :" + System.Reflection.MethodInfo.GetCurrentMethod().Name;
             }
-
-            return iRunTime;
         }
     }
 }

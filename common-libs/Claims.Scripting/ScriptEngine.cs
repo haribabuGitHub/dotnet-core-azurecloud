@@ -224,7 +224,7 @@ End Class";
         private readonly string m_connectionString;
         private bool m_bConfigChangedSinceLastCompile = false;
         private CompileKey m_LastCompileKey;
-        public UserLogin m_userLogin { get; set; }
+        public UserLogin UserLogin { get; set; }
         private readonly int m_iClientId = 0;
         private readonly string ruleEngineTableNameLocal;
 
@@ -233,7 +233,7 @@ End Class";
             m_connectionString = connectionString;
             m_iClientId = p_iClientId;
             ruleEngineTableNameLocal = ruleEngineTableName;
-            m_userLogin = userLogin;
+            UserLogin = userLogin;
             Init();
         }
 
@@ -626,7 +626,6 @@ End Class";
         public bool Compile(string ruleEngineTableName = "", string dllName = "RMXCustomScripts.dll")
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
-            string m_compileDetails = string.Empty;
             PrepareForScriptCode();
             string sImports = string.Empty;
             foreach (object import in m_colImports.Values)
@@ -639,30 +638,25 @@ End Class";
                 sGlobals = $"{sGlobals}{m_RMGlobalPropertySrc.Replace("%GLOBALNAME%", global.ToString()).Replace("%GLOBALTYPE%", m_colScriptGlobals[global].ToString())}\r\n";
 
             //TODO: Better determining could be done for when to re-load an individual script.
-            string sScriptKey = string.Empty;
-
+            string sScriptKey;
             if (!string.IsNullOrWhiteSpace(ruleEngineTableName))
             {
-                using (DbReader objReader = DbFactory.GetDbReader(m_connectionString, "SELECT OBJECT_NAME, SCRIPT FROM " + ruleEngineTableName + " WHERE " + ruleEngineTableName + ".FUNCTIONALITY_ID!=0"))
+                using DbReader objReader = DbFactory.GetDbReader(m_connectionString, "SELECT OBJECT_NAME, SCRIPT FROM " + ruleEngineTableName + " WHERE " + ruleEngineTableName + ".FUNCTIONALITY_ID!=0");
+                while (objReader.Read())
                 {
-                    while (objReader.Read())
-                    {
-                        sScriptKey = GetScriptName(objReader.GetString("SCRIPT"));
-                        if (!m_colScriptRoutines.ContainsKey(sScriptKey))
-                            m_colScriptRoutines.Add(sScriptKey, objReader.GetString("SCRIPT"));
-                    }
+                    sScriptKey = GetScriptName(objReader.GetString("SCRIPT"));
+                    if (!m_colScriptRoutines.ContainsKey(sScriptKey))
+                        m_colScriptRoutines.Add(sScriptKey, objReader.GetString("SCRIPT"));
                 }
             }
             else
             {
-                using (DbReader objReader = DbFactory.GetDbReader(m_connectionString, "SELECT OBJECT_NAME, SCRIPT FROM VBS_SCRIPTS WHERE VBS_SCRIPTS.ROW_ID!=0"))
+                using DbReader objReader = DbFactory.GetDbReader(m_connectionString, "SELECT OBJECT_NAME, SCRIPT FROM VBS_SCRIPTS WHERE VBS_SCRIPTS.ROW_ID!=0");
+                while (objReader.Read())
                 {
-                    while (objReader.Read())
-                    {
-                        sScriptKey = GetScriptName(objReader.GetString("SCRIPT"));
-                        if (!m_colScriptRoutines.ContainsKey(sScriptKey))
-                            m_colScriptRoutines.Add(sScriptKey, objReader.GetString("SCRIPT"));
-                    }
+                    sScriptKey = GetScriptName(objReader.GetString("SCRIPT"));
+                    if (!m_colScriptRoutines.ContainsKey(sScriptKey))
+                        m_colScriptRoutines.Add(sScriptKey, objReader.GetString("SCRIPT"));
                 }
             }
             string sRoutines = string.Empty;
@@ -707,12 +701,13 @@ End Class";
                     sSystemAssemblyFullName,
                     "Riskmaster.Scripting.ScriptEngineCompilationStub");
 
-                CompilerParameters parameters = new CompilerParameters();
-                parameters.CompilerOptions = string.Format("/t:library /libpath:\"{0}\"", sApplicationBase);
-                parameters.GenerateInMemory = false;
-
-                parameters.OutputAssembly = Path.Combine(sOutputAssemblyPath, @"RMXScripting\" + dllName);
-                parameters.IncludeDebugInformation = dllName == "RMXCustomScripts.dll";
+                CompilerParameters parameters = new CompilerParameters
+                {
+                    CompilerOptions = string.Format("/t:library /libpath:\"{0}\"", sApplicationBase),
+                    GenerateInMemory = false,
+                    OutputAssembly = Path.Combine(sOutputAssemblyPath, @"RMXScripting\" + dllName),
+                    IncludeDebugInformation = dllName == "RMXCustomScripts.dll",
+                };
 
                 foreach (string reference in m_colReferences.Values)
                 {
@@ -723,7 +718,7 @@ End Class";
                     }
                 }
                 //Invoke the Compiler
-                m_compileDetails = objStub.DoCompilation(VBSource, parameters, out sFullGeneratedAssemblyFile);
+                string m_compileDetails = objStub.DoCompilation(VBSource, parameters, out sFullGeneratedAssemblyFile);
 
                 //Handle the Compiler Results
                 if (!string.IsNullOrEmpty(m_compileDetails))

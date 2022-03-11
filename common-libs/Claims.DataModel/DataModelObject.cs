@@ -2370,7 +2370,7 @@ namespace Claims.DataModel
 
         //RMA-17183
 #pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-        public int FundsClaimActLog(Funds objFunds, ref StringBuilder sbText, bool bPrinted, int iActType)
+        public int FundsClaimActLog(Funds objFunds, ref StringBuilder sbText, int iActType)
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             int baseCurrencyCode = this.Context.InternalSettings.SysSettings.BaseCurrencyType;
@@ -2546,8 +2546,6 @@ namespace Claims.DataModel
         {
             Claim oClaim = null;
             string recordId = string.Empty;
-            int iTableId = 0;
-            int iOptType = 0;
             bool bAllowLog = false;
             string sLogText = string.Empty;
             int iActType = 0;
@@ -2556,7 +2554,6 @@ namespace Claims.DataModel
             Dictionary<string, string> objPlaceHolder = new Dictionary<string, string>();
             string sSql = string.Empty;
             StringBuilder sbClaimIds = null;
-            StringBuilder sbText = null;
             DbReader oReader = null;
             string sTable = string.Empty;
             int baseCurrencyCode = this.Context.InternalSettings.SysSettings.BaseCurrencyType;
@@ -2574,12 +2571,12 @@ namespace Claims.DataModel
 
                     if (bAllowLog)
                     {
-                        iTableId = this.Context.LocalCache.GetTableId(sTable);
-                        iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
+                        int iTableId = this.Context.LocalCache.GetTableId(sTable);
+                        int iOptType = this.Context.LocalCache.GetCodeId(sOptType, "OPERATION_TYPE");
                         bAllowLog = CommonFunctions.ClaimActLogSetup(Context.DbConn.ConnectionString, iTableId, iOptType, ref sLogText, ref iActType, this.Context.ClientId);
                         if (bAllowLog)
                         {
-                            sbText = new StringBuilder();
+                            StringBuilder sbText = new StringBuilder();
                             if (oClaim != null)
                             {
                                 recordId = oClaim.ClaimId.ToString();
@@ -2691,7 +2688,7 @@ namespace Claims.DataModel
                                         sbText.Append(((Defendant)this).DefendantEntity.LastName + ", " + ((Defendant)this).DefendantEntity.FirstName);
                                         break;
                                     case "FUNDS":
-                                        iActType = FundsClaimActLog(this as Funds, ref sbText, false, iActType);
+                                        iActType = FundsClaimActLog(this as Funds, ref sbText, iActType);
                                         recordId = ((Funds)(this)).ClaimId.ToString();
                                         break;
                                     case "RESERVE_CURRENT":
@@ -2774,7 +2771,7 @@ namespace Claims.DataModel
                                 switch (sTable)
                                 {
                                     case "FUNDS":
-                                        iActType = FundsClaimActLog(this as Funds, ref sbText, false, iActType);
+                                        iActType = FundsClaimActLog(this as Funds, ref sbText, iActType);
                                         recordId = ((Funds)(this)).ClaimId.ToString();
                                         break;
                                     case "FUNDS_TRANS_SPLIT":

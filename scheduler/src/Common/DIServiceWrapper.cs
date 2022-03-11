@@ -22,7 +22,7 @@
         /// <param name="p_sActionName">The Job name to be called</param>
         /// <param name="currentJob">The Response of the Job could differ by Job Type. </param>
         /// <returns>The Response returned by the Job from DA server</returns>
-        public static BatchJobResponse CallService(string p_sSoapRequest, string p_sActionName, JobTypes currentJob, IConfiguration configuration)
+        public static BatchJobResponse CallService(string p_sSoapRequest, string p_sActionName, IConfiguration configuration)
         {
             HttpWebRequest request = null;
             string sResult = string.Empty;
@@ -47,9 +47,8 @@
         private static void CreateRequest(string p_sActionName, IConfiguration configuration, ref HttpWebRequest request)
         {
             string sEndPoint = configuration.GetValue<string>("DAServiceEndpoint");
-            bool bUseProxy = false;
             string sProxyAddress = configuration.GetValue<string>("ProxyAddress");
-            bUseProxy = configuration.GetValue<string>("useDefaultWebProxy").ToLower() == "true";
+            bool bUseProxy = configuration.GetValue<string>("useDefaultWebProxy").ToLower() == "true";
             string sProxyPort = configuration.GetValue<string>("ProxyPort");
             string sNCUserName = configuration.GetValue<string>("UserName");
             string sNCPassword = configuration.GetValue<string>("Password");
@@ -64,10 +63,12 @@
             {
                 if (!string.IsNullOrEmpty(sProxyPort))
                     sProxyAddress += string.Format(":{0}", sProxyPort);
-                WebProxy wproxy = new WebProxy(sProxyAddress, true);
-                wproxy.Credentials = !string.IsNullOrEmpty(sNCDomain)
+                WebProxy wproxy = new WebProxy(sProxyAddress, true)
+                {
+                    Credentials = !string.IsNullOrEmpty(sNCDomain)
                     ? new NetworkCredential(sNCUserName, sNCPassword, sNCDomain)
-                    : new NetworkCredential(sNCUserName, sNCPassword);
+                    : new NetworkCredential(sNCUserName, sNCPassword),
+                };
                 request.Proxy = wproxy;
             }
 
@@ -81,14 +82,13 @@
         /// <param name="sResult">The Soap output from the DA Server</param>
         private static void GetResponseString(string p_sSoapRequest, HttpWebRequest request, ref string sResult)
         {
-            HttpWebResponse response = null;
-            byte[] byteArray = null;
-            byteArray = Encoding.UTF8.GetBytes(p_sSoapRequest);
+            byte[] byteArray = Encoding.UTF8.GetBytes(p_sSoapRequest);
             request.ContentLength = byteArray.Length;
             using (Stream requestStream = request.GetRequestStream())
             {
                 requestStream.Write(byteArray, 0, byteArray.Length);
             }
+            HttpWebResponse response;
             try
             {
                 response = (HttpWebResponse)request.GetResponse();
@@ -110,28 +110,23 @@
         /// <returns>The JobResponse encapsulated in BatchJobResponse object</returns>
         private static BatchJobResponse ParseResponse(string sResult)
         {
-            BatchJobResponse objBatchJobResponse = null;
-            XmlDocument objDoc = null;
-            XmlNode objNode = null;
-            XmlNode objErrorNode = null;
-            string sFilteredString2Deserialize = string.Empty;
             XmlSerializer deSerializer;
-            objBatchJobResponse = new BatchJobResponse();
-            objDoc = new XmlDocument();
+            BatchJobResponse objBatchJobResponse = new BatchJobResponse();
+            XmlDocument objDoc = new XmlDocument();
             deSerializer = new XmlSerializer(typeof(BatchJobResponse));
 
             string sString2Deserialize = sResult.Replace("localtypes:", "");
             objDoc.LoadXml(sString2Deserialize);
 
-            objErrorNode = objDoc.SelectSingleNode("//faultstring");
+            XmlNode objErrorNode = objDoc.SelectSingleNode("//faultstring");
             if (objErrorNode != null)
             {
                 objBatchJobResponse.errorMessage = objErrorNode.InnerText;
                 throw new RMAppException(objErrorNode.InnerText);
             }
 
-            objNode = objDoc.SelectSingleNode(@"//BatchJobResponse");
-            sFilteredString2Deserialize = objNode.OuterXml;
+            XmlNode objNode = objDoc.SelectSingleNode(@"//BatchJobResponse");
+            string sFilteredString2Deserialize = objNode.OuterXml;
 
             using (var reader = new StringReader(sFilteredString2Deserialize))
             {
