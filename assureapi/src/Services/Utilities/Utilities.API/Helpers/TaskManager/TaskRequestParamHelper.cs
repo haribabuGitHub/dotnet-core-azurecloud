@@ -6,8 +6,10 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
@@ -132,7 +134,8 @@ namespace Utilities.API.Helpers.TaskManager
 
                     if (key.Equals("START_DTTM", StringComparison.InvariantCultureIgnoreCase) || key.Equals("END_DTTM", StringComparison.InvariantCultureIgnoreCase) || key.Equals("NEXT_RUN_DTTM", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), Conversion.GetUIDate(value.ToUpper(), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionstring).ToString().ToUpper());
+                        ProcessDateFilter(value, userLogin, configJson, connectionstring);
+                        filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), Conversion.GetDate(Conversion.GetDateInServerFormat(value, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionstring)).ToUpper());
                     }
                     else
                     {
@@ -141,6 +144,14 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 count++;
+            }
+        }
+
+        private static void ProcessDateFilter(string value, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionstring)
+        {
+            if (!DateTime.TryParseExact(value, Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionstring), null, DateTimeStyles.None, out _))
+            {
+                throw new RMAppException(string.Format(Globalization.GetString("TM.InvalidFilterDate", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()), Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionstring)));
             }
         }
     }
