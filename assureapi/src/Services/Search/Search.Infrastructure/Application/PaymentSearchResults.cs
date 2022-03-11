@@ -155,7 +155,7 @@ namespace Search.Infrastructure.Helpers
 
             if (bfundsSplitAdded)
             {
-                objSearchResults.CreateInnerJoin("FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
+                objSearchResults.CreateOuterJoin("FUNDS_TRANS_SPLIT.RC_ROW_ID", "RESERVE_CURRENT.RC_ROW_ID", "RESERVE_CURRENT");
             }
             else
             {
