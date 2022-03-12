@@ -170,7 +170,7 @@ export class FundsDormancySetupComponent implements OnInit, OnDestroy {
       case EAction.ADD:
         this.fundsDormancyForm.markAsPristine();
         this.fundsDormancyForm.markAsUntouched();
-        this.messageService.Success(this.resources.lblSaveSuccess.description);
+        this.messageService.Success(this.resources.saveSuccessMsg.description);
         break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
