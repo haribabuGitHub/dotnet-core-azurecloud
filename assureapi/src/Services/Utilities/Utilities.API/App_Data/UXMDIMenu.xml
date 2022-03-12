@@ -19,7 +19,6 @@
       <item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables"/>
       <item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
 		<item title='Exchange Rate Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='exchangeratesetup' href='/utilities/exchangeratesetup'/>
-      <item title='Funds Dormancy Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='fundsdormancysetup' href='/utilities/fundsdormancysetup'/>
       <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
 	  <item title='Claim Type Change Option Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='claimtypechangeoption' href='/utilities/claimtypechangeoptions'/>
 	  <item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog'/>
