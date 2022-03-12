@@ -204,6 +204,12 @@ namespace Utilities.API.Controllers.Taskmanager
                                         JobsImplementation obj2 = new JobsImplementation(document);
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                                         RM1099 rM1099 = new RM1099();
+                                        int optionSetId = taskManagerHelper.GetLastSavedByOptionSet(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId);
+                                        if (optionSetId > 0)
+                                        {
+                                            rM1099 = taskManagerHelper.Get1099Data(optionSetId, this.UserLogin, this.Configuration, this.Url, false, "1099-MISC_UX" , true);
+                                        }
+
                                         DataIntegratorScheduler<RM1099> scheduler = new DataIntegratorScheduler<RM1099>(rM1099);
                                         scheduler.Models.Options.Links = this.UpdateLinks("tenmisc");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);

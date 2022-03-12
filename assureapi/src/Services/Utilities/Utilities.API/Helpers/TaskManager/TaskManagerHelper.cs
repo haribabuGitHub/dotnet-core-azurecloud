@@ -49,15 +49,20 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="urlHelper">urlHelper.</param>
         /// <param name="isHttps">isHttps.</param>
         /// <param name="miscAndNecUxJobName">miscAndNecUxJobName.</param>
+        /// <param name="isNew">Auto Populate Option set value.</param>
         /// <returns>oject of RM1099 class.</returns>
-        public RM1099 Get1099Data(int optionsetId, UserLogin userLogin, IConfiguration configuration, IUrlHelper urlHelper, bool isHttps, string miscAndNecUxJobName)
+        public RM1099 Get1099Data(int optionsetId, UserLogin userLogin, IConfiguration configuration, IUrlHelper urlHelper, bool isHttps, string miscAndNecUxJobName, bool isNew = false)
         {
             XmlDocument doc = new XmlDocument();
             string xml = this.GetSettingXML(optionsetId, miscAndNecUxJobName, userLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
             doc.LoadXml(xml);
             RM1099 rM1099 = (RM1099)this.ObjectToXML(xml, typeof(RM1099));
             new Ten99Helper().GetXMLData(ref rM1099, doc, userLogin, urlHelper, configuration, isHttps);
-            rM1099.OptionSetName = optionSetName;
+            if (!isNew)
+            {
+                rM1099.OptionSetName = optionSetName;
+            }
+
             return rM1099;
         }
 
@@ -103,6 +108,27 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return systemModuleName;
+        }
+
+        /// <summary>
+        /// Gets the last saved option set data.
+        /// </summary>
+        /// <param name="connectionString">The main connection string.</param>
+        /// <param name="clientId">Client Id.</param>
+        /// <returns>Option Set Id.</returns>
+        public int GetLastSavedByOptionSet(string connectionString, int clientId)
+        {
+            int optionSetId = 0;
+            string sql = $"SELECT TOP 1 OPTIONSET_ID FROM DATA_INTEGRATOR order by OPTIONSET_ID DESC";
+            using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
+            {
+                if (reader.Read())
+                {
+                    optionSetId = reader.GetInt32("OPTIONSET_ID");
+                }
+            }
+
+            return optionSetId;
         }
 
         /// <summary>
