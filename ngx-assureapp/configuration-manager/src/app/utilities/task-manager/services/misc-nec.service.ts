@@ -49,7 +49,7 @@ export class MiscNecService implements IEvent {
       this.messageService.Error(resourses.todatevalidation?.description);
       return false;
     }
-    else if(data.transactionTypeBox13A.length >0 && data.transactionTypeBox14A.length){
+    else if(data.transactionTypeBox13A.length >0 && data.transactionTypeBox14A.length>0){
       let isDuplicate=false;
       data.transactionTypeBox13A.forEach( function (value) {
         if(!isDuplicate){
@@ -64,6 +64,11 @@ export class MiscNecService implements IEvent {
         this.messageService.Error(resourses.transtypevalidation?.description);
         return false;
       }
+    }
+    else if(data.payersToExportA.length<=0)
+    {
+      this.messageService.Error(resourses.paytoexportvalidation?.description);
+        return false;
     }
     else{
       if(data.dateRange == false && data.monthlyExtract==false && data.weeklyExtract==false){
@@ -189,8 +194,6 @@ export class MiscNecService implements IEvent {
     else {
       response.form.get('dateFrom').disable({ emitEvent: false });
       response.form.get('dateTo').disable({ emitEvent: false });
-      response.form.get('dateFrom').setValue('');
-      response.form.get('dateTo').setValue('');
       response.form.get('weeklyExtract').enable({ emitEvent: false });
       response.form.get('monthlyExtract').enable({ emitEvent: false });
       response.form.get('fiscalYear').enable({ emitEvent: false });
