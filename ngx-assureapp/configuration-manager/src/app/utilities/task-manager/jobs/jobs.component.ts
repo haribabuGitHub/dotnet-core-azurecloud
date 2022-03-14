@@ -48,11 +48,11 @@ export class JobsComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.resources = this.helper.resources;
     this.setGridToolbar();
   }
 
   abortJob = () => {
+    this.resources = this.helper.resources;
     let rows = this.gridHelper.gridSelectedRows;
     if( rows !=null && rows.size>0)
     {
@@ -84,6 +84,7 @@ export class JobsComponent implements OnInit, OnChanges {
   }
 
   deleteJob = () => {
+    this.resources = this.helper.resources;
     let rows = this.gridHelper.gridSelectedRows;
     if(rows !=null && rows.size>0)
     {
