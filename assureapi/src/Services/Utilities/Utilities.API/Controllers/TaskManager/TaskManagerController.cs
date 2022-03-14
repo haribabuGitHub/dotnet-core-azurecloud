@@ -207,7 +207,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                         int optionSetId = taskManagerHelper.GetLastSavedByOptionSet(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId);
                                         if (optionSetId > 0)
                                         {
-                                            rM1099 = taskManagerHelper.Get1099Data(optionSetId, this.UserLogin, this.Configuration, this.Url, false, "1099-MISC_UX" , true);
+                                            rM1099 = taskManagerHelper.Get1099Data(optionSetId, this.UserLogin, this.Configuration, this.Url, false, "1099-MISC_UX", true);
                                         }
 
                                         DataIntegratorScheduler<RM1099> scheduler = new DataIntegratorScheduler<RM1099>(rM1099);
