@@ -14,7 +14,7 @@ namespace ImportTool.Infrastructure
         /// Createtable.
         /// </summary>
         /// <param name="dicParm">dicParm.</param>
-        /// <returns>void</returns>
+        /// <returns>resultStatus</returns>
         public bool CreateTables(PostgreTables dicParm, ILogger logger, UserLogin userLogin,int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
     }
 }

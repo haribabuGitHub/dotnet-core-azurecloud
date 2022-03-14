@@ -25,7 +25,7 @@ namespace ImportTool.API.Helpers
             this.PostgreDatabaseInitilize( userLogin, ClientId, configKeys, connectionStringKeys);
             bool resultStatus=false;
 
-            foreach (var tableStr in dicParm.ReqParams)
+            foreach (var tableStr in dicParm.ReqBody)
             {
                 try
                 {

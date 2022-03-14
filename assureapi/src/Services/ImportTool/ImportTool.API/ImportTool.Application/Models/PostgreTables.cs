@@ -10,6 +10,6 @@ namespace ImportTool.Application.Models
     {
         public string APIRoute { get; set; }
         public string HttpVerb { get; set; }
-        public List<Dictionary<string, string>> ReqParams { get; set; }
+        public List<Dictionary<string, string>> ReqBody { get; set; }
     }
 }
