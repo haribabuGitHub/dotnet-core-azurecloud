@@ -111,27 +111,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Gets the last saved option set data.
-        /// </summary>
-        /// <param name="connectionString">The main connection string.</param>
-        /// <param name="clientId">Client Id.</param>
-        /// <returns>Option Set Id.</returns>
-        public int GetLastSavedByOptionSet(string connectionString, int clientId)
-        {
-            int optionSetId = 0;
-            string sql = $"SELECT TOP 1 OPTIONSET_ID FROM DATA_INTEGRATOR order by OPTIONSET_ID DESC";
-            using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
-            {
-                if (reader.Read())
-                {
-                    optionSetId = reader.GetInt32("OPTIONSET_ID");
-                }
-            }
-
-            return optionSetId;
-        }
-
-        /// <summary>
         /// Get All Jobs Dashboard Data.
         /// </summary>
         /// <param name="connectionStrings">connectionStrings.</param>
