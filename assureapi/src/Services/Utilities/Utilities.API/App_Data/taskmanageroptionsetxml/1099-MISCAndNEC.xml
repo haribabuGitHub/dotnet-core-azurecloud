@@ -9,7 +9,7 @@
       <control name="monthlyExtract" type="checkbox" title="Last Month Extract" columnsize="3" ref="/Instance/RM_1099/monthlyExtract" onchange="" />
       <control name="weeklyExtract" type="checkbox" title="Last Week Extract" columnsize="3" ref="/Instance/RM_1099/weeklyExtract"  onchange="" />
       <control name="rollUpPayments" type="checkbox" title="RollUp Payments on Export" columnsize="3" ref="/Instance/RM_1099/rollUpPayments"  onchange="" />
-      <control name="exportPayeesWithTotalPaid" type="text" title="Export Payees with Total Paid" class="clearfix" columnsize="3" ref="/Instance/RM_1099/exportPayeesWithTotalPaid" />
+      <control name="exportPayeesWithTotalPaid" type="numeric" title="Export Payees with Total Paid" allowDecimal="true" decimalPlace="2" class="clearfix" columnsize="3" ref="/Instance/RM_1099/exportPayeesWithTotalPaid" />
       <control name="exportPrintedPaymentsOnly" type="checkbox" title="Export Printed Payments Only" columnsize="3" ref="/Instance/RM_1099/exportPrintedPaymentsOnly"  />
 	</displaycolumn>
   </group>

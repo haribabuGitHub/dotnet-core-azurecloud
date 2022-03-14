@@ -301,6 +301,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = objDataset.Tables[0].Rows[i]["JOB_ID"].ToString();
                 objTmpElement.AppendChild(objTmp);
 
+                // This HIDDEN column will be used to determine whether it is a Data Integrator job or not.
+                objTmp = xmlDocument.CreateElement("dataintegratorjob");
+                int taskTypeId = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["TASK_TYPE_ID"], this.clientId);
+                string systemModuleName = this.GetSystemModuleName(taskTypeId);
+                objTmp.InnerText = (string.Compare(systemModuleName, TASK_AUTO_MAIL_MERGE, true) == 0) || (string.Compare(systemModuleName, TASK_AUTOFUNDSBATCH, true) == 0) || (string.Compare(systemModuleName, TASK_CLAIM_BALANCING, true) == 0) ? "-1" : Conversion.ConvertObjToStr(this.IsDetailedStatusDisabled(taskTypeId));
+                objTmpElement.AppendChild(objTmp);
+
                 objTmp = xmlDocument.CreateElement("jobstateid");
                 objTmp.InnerText = "";
                 objTmpElement.AppendChild(objTmp);
