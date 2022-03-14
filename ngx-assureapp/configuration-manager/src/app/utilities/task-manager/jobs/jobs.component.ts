@@ -56,26 +56,34 @@ export class JobsComponent implements OnInit, OnChanges {
     let rows = this.gridHelper.gridSelectedRows;
     if( rows !=null && rows.size>0)
     {
-      const options = {
-        title: this.resources.hdrconfirm?.description,
-        message: this.resources.confirmtxt?.description,
-        cancelText: this.resources.btncancel?.description,
-        confirmText: this.resources.btnok?.description,
-        dialogwidth: '60vw'
-      };
-      this.confirmationDialogService.confirm(options);
-      this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
-        if (response) {
-          let rows = this.gridHelper.gridSelectedRows;
-          let selectedRowsId = [];
-          rows.forEach((row) => { selectedRowsId.push(row['jobId'] != null ? row['jobId'] : '') });
-          let allIds = selectedRowsId.filter((item) => item != '').join(',');
-          this.helper.abortRunnigJob(allIds).pipe(take(1)).subscribe((response) => {
-            this.loadGridInfo();
-            this.messageService.Success(this.resources.abortSuccess?.description);
-          })
-        }
-      })
+      let validRowsId = [];
+      rows.forEach((row) => { validRowsId.push(row['dataIntegratorJob'] != null ? row['dataIntegratorJob'] : '') });
+      if(validRowsId.filter((item) => item == 'True').length >0)
+      {
+        this.messageService.Error(this.resources.dataIntegratorAbort?.description);
+      }
+      else{
+        const options = {
+          title: this.resources.hdrconfirm?.description,
+          message: this.resources.confirmtxt?.description,
+          cancelText: this.resources.btncancel?.description,
+          confirmText: this.resources.btnok?.description,
+          dialogwidth: '60vw'
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
+          if (response) {
+            let rows = this.gridHelper.gridSelectedRows;
+            let selectedRowsId = [];
+            rows.forEach((row) => { selectedRowsId.push(row['jobId'] != null ? row['jobId'] : '') });
+            let allIds = selectedRowsId.filter((item) => item != '').join(',');
+            this.helper.abortRunnigJob(allIds).pipe(take(1)).subscribe((response) => {
+              this.loadGridInfo();
+              this.messageService.Success(this.resources.abortSuccess?.description);
+            })
+          }
+        })
+      }
     }
     else
     {
