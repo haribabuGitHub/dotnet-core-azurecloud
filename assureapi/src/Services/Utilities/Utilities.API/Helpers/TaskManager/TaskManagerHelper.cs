@@ -240,7 +240,7 @@ namespace Utilities.API.Helpers.TaskManager
                 while (objDbReader.Read())
                 {
                     lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, connectionStrings, configuration, userLogin, taskTypeId));
-                    objDashBoardJobData.FilteredJobsLabel.Add($"{objDbReader.GetString("JOB_STATE")} Jobs");
+                    objDashBoardJobData.FilteredJobsLabel.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin));
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
