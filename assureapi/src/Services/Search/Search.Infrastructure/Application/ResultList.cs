@@ -37,11 +37,6 @@ namespace Search.Infrastructure.Helpers
         private int caseSen = 0;
 
         /// <summary>
-        /// The print search results.
-        /// </summary>
-        private bool printSearchResults = false;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="ResultList"/> class.
         /// </summary>
         /// <param name="userLogin">The user login.</param>
@@ -80,14 +75,13 @@ namespace Search.Infrastructure.Helpers
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="pageSize">pageSize.</param>
         /// <param name="sortOrder">sortOrder.</param>
-        /// <param name="isWFSearch">The restore.</param>
         /// <returns>Search Results.</returns>
-        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder, bool isWFSearch = false)
+        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
         {
             Results objSearchResultList = null;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             objSearchRun.PageSize = pageSize.ToString();
-            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder, isWFSearch);
+            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
 
             if (ret && this.pageCount > 0)
             {
@@ -136,9 +130,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="sortOrder">sortOrder.</param>
-        /// <param name="isWFSearch">isWFSearch.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder, bool isWFSearch = false)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder)
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
@@ -259,7 +252,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 string completeData = string.Empty;
-                completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables, dTempTables);
+                completeData = this.CallSearches(orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables, dTempTables);
                 long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData, httpContextAccessor);
                 return results != 0;
             }
@@ -335,7 +328,7 @@ namespace Search.Infrastructure.Helpers
             this.caseSen = ((this.databaseType == Constants.DB_ORACLE) && (this.caseSen == 1 || this.caseSen == -1)) ? 1 : 0;
         }
 
-        private string CallSearches(bool isWFSearch, List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables, Dictionary<string, string> dTempTables)
+        private string CallSearches(List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables, Dictionary<string, string> dTempTables)
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             string completeData = string.Empty;
@@ -345,13 +338,11 @@ namespace Search.Infrastructure.Helpers
                 SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection)
                 {
                     TotalRecords = Convert.ToInt64(objSearchRun.TotalRecords),
-                    PrintSearch = this.printSearchResults,
                     IsOrgSec = this.IsOrgSec,
                 };
                 switch (objSearchRun.CatId)
                 {
                     case ConstGlobals.CLAIMSEARCH: //// Claim search
-                        this.SetPrintSearch(objSearchResults, isWFSearch);
                         if (objResultListHelper.EvaluateDistinct(objSearchRun.SearchJustFieldNames, arrlstTextSuppFields) == " DISTINCT ")
                         {
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
@@ -382,7 +373,6 @@ namespace Search.Infrastructure.Helpers
                         objEntitySearchResults.DoEntitySearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun, this.DictParamsQuery);
                         break;
                     case ConstGlobals.PAYMENTSEARCH: ////Funds search
-                        this.SetPrintSearch(objSearchResults, isWFSearch);
                         PaymentSearchResults objPaymentSearchResults = new PaymentSearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection);
                         objPaymentSearchResults.DoPaymentSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun, this.DictParamsQuery);
 
@@ -391,15 +381,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return completeData;
-        }
-
-        private void SetPrintSearch(SearchResults objSearchResults, bool isWFSearch)
-        {
-            if (isWFSearch)
-            {
-                this.printSearchResults = true;
-                objSearchResults.PrintSearch = true;
-            }
         }
 
         private string GetOHUmbrella(SearchRun objSearch, string tableName)

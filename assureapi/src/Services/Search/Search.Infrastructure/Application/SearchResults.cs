@@ -91,11 +91,6 @@ namespace Search.Infrastructure.Helpers
         public string TableName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets a value indicating whether print search.
-        /// </summary>
-        public bool PrintSearch { get; set; }
-
-        /// <summary>
         /// Gets or sets the total records.
         /// </summary>
         /// <value>
@@ -356,7 +351,7 @@ namespace Search.Infrastructure.Helpers
             string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
             orderBy = this.UpdateOrderBy(orderBy, objSearchRun.CatId);
             orderBy = this.UpdateOrderByPrimaryColumn(orderBy, hipaaColumn);
-            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, this.PrintSearch);
+            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, objSearchRun.SendAllResults);
 
             StringBuilder objSB = new StringBuilder();
             string sepatrator = "~*~";

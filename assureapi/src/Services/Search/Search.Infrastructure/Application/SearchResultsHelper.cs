@@ -298,9 +298,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="endindex">endindex.</param>
         /// <param name="fromClause">fromClause.</param>
         /// <param name="whereClause">whereClause.</param>
-        /// <param name="printSearch">printSearch.</param>
+        /// <param name="sendAllResults">sendAllResults.</param>
         /// <returns>string.</returns>
-        internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool printSearch)
+        internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool sendAllResults)
         {
             string temp;
             if (!string.IsNullOrEmpty(whereClause))
@@ -312,7 +312,7 @@ namespace Search.Infrastructure.Helpers
                 temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause;
             }
 
-            if (printSearch)
+            if (sendAllResults)
             {
                 return string.IsNullOrEmpty(orderby) ? temp : temp + " ORDER BY " + orderby;
             }
