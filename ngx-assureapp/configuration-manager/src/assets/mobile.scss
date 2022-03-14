@@ -2,9 +2,10 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -131,13 +132,29 @@
   .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
+
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 }
 
 /* Portrait */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -267,13 +284,29 @@
   .mat-card {
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
+
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 }
 
 /* Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -396,15 +429,30 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 }
 
 /* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -527,14 +575,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Portrait */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -654,15 +717,30 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 
 /* Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -789,6 +867,20 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
@@ -797,9 +889,10 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -914,14 +1007,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Portrait */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1044,14 +1152,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1174,15 +1297,30 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 }
 
 /* ----------- iPhone 6+, 7+ and 8+ ----------- */
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1289,14 +1427,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Portrait */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1419,14 +1572,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Landscape */
 @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1549,6 +1717,20 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
@@ -1556,9 +1738,10 @@
 
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1681,13 +1864,28 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 }
 
 /* Portrait */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1814,14 +2012,29 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 /* Landscape */
 @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .mat-tab-group-scroll {
     height: calc(100vh - 80px) !important;
   }
@@ -1944,22 +2157,38 @@
     padding: 0.3rem 0.3rem 2rem 0.3rem !important;
   }
 
+  .mat-tooltip {
+    position: absolute;
+    right: 19rem;
+    width: 100%;
+  }
+
+  .crud-link-status {
+    min-width: 139px !important;
+  }
+
+  .osha-grid .crud-link-btn {
+    white-space: normal !important;
+    line-height: normal !important;
+  }
 
 }
 
 @media (max-width: 575px) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .card-body-display {
     display: block !important;
   }
 }
 
 @media (max-width: 991px) {
-  .card{
+  .card {
     backdrop-filter: blur(1px);
   }
+
   .card-body-display {
     display: block !important;
   }
