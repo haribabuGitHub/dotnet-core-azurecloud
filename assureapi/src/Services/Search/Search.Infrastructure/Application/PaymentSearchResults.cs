@@ -137,7 +137,6 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.BANK_EID", "ENTITY FUNDS_ACCOUNT_ENTITY");
-
         }
 
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -185,7 +184,6 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-           
             objSearchResults.Tablelist.Add("FUNDS_TRANS_SPLIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_TRANS_SPLIT.TRANS_ID", "FUNDS_TRANS_SPLIT");
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_TRANS_SPLIT_BENEFIT") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_TRANS_SPLIT_BENEFIT"))
