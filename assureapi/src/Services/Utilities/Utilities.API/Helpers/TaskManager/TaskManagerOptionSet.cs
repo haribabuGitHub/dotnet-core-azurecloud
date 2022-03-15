@@ -56,7 +56,11 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(rM1099.DateFrom);
             sXml = sXml.Append("</Date_From><Date_To>");
             sXml = sXml.Append(rM1099.DateTo);
-            sXml = sXml.Append("</Date_To><Payee_File>");
+            sXml = sXml.Append("</Date_To><Date_Range>");
+            sXml = sXml.Append(rM1099.DateRange ? 1 : 0);
+            sXml = sXml.Append("</Date_Range><Export_Payees_With_TotalPaid>");
+            sXml = sXml.Append(rM1099.ExportPayeesWithTotalPaid);
+            sXml = sXml.Append("</Export_Payees_With_TotalPaid><Payee_File>");
             sXml = sXml.Append(rM1099.PayeeFile);
             sXml = sXml.Append("</Payee_File><Data_File>");
             sXml = sXml.Append(rM1099.DataFile);
