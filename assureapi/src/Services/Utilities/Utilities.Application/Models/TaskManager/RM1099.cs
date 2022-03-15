@@ -217,7 +217,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlIgnore]
+        [XmlElement("Date_Range")]
         public bool DateRange { get; set; }
 
         /// <summary>
