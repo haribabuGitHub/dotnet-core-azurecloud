@@ -14,15 +14,19 @@ namespace ImportTool.API.Helpers
     public class PostgreHelper: IPostgreHelper
     {
          DBManager database;
-        
+
         /// <summary>
         /// Create postGre tables .
         /// </summary>
         /// <param name="dicParm">dicParm.</param>
+        /// <param name="logger">logger.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configKeys">configKeys.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
         /// <returns>resultStatus.</returns>
-        public bool CreateTables(PostgreTables dicParm, ILogger logger, UserLogin userLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public bool CreateTables(PostgreTables dicParm, ILogger logger, UserLogin userLogin,IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            this.PostgreDatabaseInitilize( userLogin, ClientId, configKeys, connectionStringKeys);
+            this.PostgreDatabaseInitilize( userLogin, configKeys, connectionStringKeys);
             bool resultStatus=false;
 
             foreach (var tableStr in dicParm.ReqBody)
@@ -53,10 +57,10 @@ namespace ImportTool.API.Helpers
             return resultStatus;
         }
 
-        private void PostgreDatabaseInitilize(UserLogin userLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        private void PostgreDatabaseInitilize(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string m_sConnectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-            SysSettings objSettings = new SysSettings(m_sConnectionString, ClientId, configKeys, connectionStringKeys);
+            SysSettings objSettings = new SysSettings(m_sConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
             string StagingConnectionString = objSettings.ImportToolStagingConnectionStr;
             string StagingDatabaseName = objSettings.ImportToolStagingDatabase;
             database= new DBManager(StagingConnectionString + "Database=" + StagingDatabaseName);

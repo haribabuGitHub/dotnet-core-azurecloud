@@ -135,7 +135,7 @@ namespace ImportTool.API.Controllers
         [HttpPost]
         public IActionResult PostGreCreateTables([FromBody] PostgreTables postrgretables)
         {
-            return new OkObjectResult(this.importToolHelper.CreateTables(postrgretables, this.logger, UserLogin, ClientId, this.configKeys, this.connectionStringKeys));
+            return new OkObjectResult(this.importToolHelper.CreateTables(postrgretables, this.logger, UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
     }
