@@ -11,6 +11,7 @@ using Microsoft.Extensions.Primitives;
 using System;
 using System.Dynamic;
 using System.Collections.Generic;
+using ImportTool.Infrastructure.Interface;
 
 namespace ImportTool.API.Controllers
 {
@@ -137,6 +138,5 @@ namespace ImportTool.API.Controllers
         {
             return new OkObjectResult(this.importToolHelper.CreateTables(postrgretables, this.logger, UserLogin, this.configKeys, this.connectionStringKeys));
         }
-
     }
 }

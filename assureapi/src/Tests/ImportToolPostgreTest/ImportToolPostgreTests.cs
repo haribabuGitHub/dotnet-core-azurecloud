@@ -2,15 +2,13 @@ using Claims.Models;
 using Claims.Security;
 using ImportTool.API.Controllers;
 using ImportTool.Application.Models;
-using ImportTool.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
-using System.Threading.Tasks;
-using System.Collections.Generic;
+using ImportTool.Infrastructure.Interface;
 
 namespace ImportToolPostgreTest
 {
