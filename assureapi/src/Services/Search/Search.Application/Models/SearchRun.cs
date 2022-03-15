@@ -558,5 +558,13 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public List<string> MultiCurrencyCodeFields { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the Send All Results.
+        /// </summary>
+        /// <value>
+        /// The Send All Results.
+        /// </value>
+        public bool SendAllResults { get; set; }
     }
 }

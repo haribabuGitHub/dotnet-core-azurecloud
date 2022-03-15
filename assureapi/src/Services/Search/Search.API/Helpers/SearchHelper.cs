@@ -49,7 +49,7 @@ namespace Search.API.Helpers
         public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
             this.DecryptFieldLink(objSearchRun);
-            int start;
+            int start = 0;
             string sortColumn = string.Empty;
             SearchResult result = new SearchResult();
             ResultList resultList = new ResultList(userLogin, configuration, connectionStrings);
@@ -84,20 +84,17 @@ namespace Search.API.Helpers
             }
             else
             {
-                if (pageSize == 1)
-                {
-                    int startPage = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start"));
-                    start = startPage - 1;
-                }
-                else
-                {
-                    start = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize) + 1;
-                }
+                this.CalculateStart(ref start, pageSize, httpRequest);
             }
 
             start--;
             Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch, this.httpContextAccessor, pageSize, sortOrder);
             result.SearchResults = objResult;
+
+            if (objSearchRun.SendAllResults)
+            {
+                pageSize = Convert.ToInt32(objResult.AdditionalParams.TotalCount);
+            }
 
             ApiResponse<Results> objSearchResponse = new ApiResponse<Results>()
             {
@@ -184,6 +181,19 @@ namespace Search.API.Helpers
             int catId = this.SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
             return objSearchOptions.GetSearchRunObject(catId, viewId, formname);
+        }
+
+        private void CalculateStart(ref int start, int pageSize, HttpRequest httpRequest)
+        {
+            if (pageSize == 1)
+            {
+                int startPage = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start"));
+                start = startPage - 1;
+            }
+            else
+            {
+                start = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize) + 1;
+            }
         }
 
         private int SearchFormName(ref string formname)
