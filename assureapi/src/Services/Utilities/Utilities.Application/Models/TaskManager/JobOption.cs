@@ -107,6 +107,15 @@ namespace Utilities.Application.Models.TaskManager
         [XmlElement(ElementName = "status")]
         public JobStatusOption Status { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Entity.
+        /// </summary>
+        /// <value>
+        /// The Entity.
+        /// </value>
+        [XmlElement(ElementName = "entity")]
+        public EntityStatus Entity { get; set; }
+
         public List<Link> Links { get; set; }
     }
 
@@ -140,4 +149,4 @@ namespace Utilities.Application.Models.TaskManager
         [XmlAttribute(AttributeName = "state")]
         public string State { get; set; }
     }
-    }
+}

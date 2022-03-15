@@ -170,6 +170,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmp.SetAttribute("state", jobState);
                     objTmpElement.AppendChild(objTmp);
 
+                    objTmp = xmlDocument.CreateElement("entity");
+                    objTmp.SetAttribute("state", jobState);
+                    objTmpElement.AppendChild(objTmp);
+                   
                     objTmp = xmlDocument.CreateElement("startdttm");
                     if (objDataset.Tables[0].Rows[i]["START_DTTM"].ToString() != "")
                     {
@@ -270,6 +274,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 jobState = GetStatus(jobState, out string type);
                 objTmp = xmlDocument.CreateElement("status");
                 objTmp.SetAttribute("type", type);
+                objTmp.SetAttribute("state", jobState);
+                objTmpElement.AppendChild(objTmp);
+
+                objTmp = xmlDocument.CreateElement("entity");
                 objTmp.SetAttribute("state", jobState);
                 objTmpElement.AppendChild(objTmp);
 
