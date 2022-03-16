@@ -41,6 +41,19 @@ namespace Utilities.API.Helpers.TaskManager
         private const int PageIdentifier = 650;
 
         /// <summary>
+        /// JobDashboardColor.
+        /// </summary>
+        private readonly Dictionary<string, string> jobDashboardColor = new Dictionary<string, string>()
+        {
+            { "scheduledtorun", "primary" },
+            { "running", "warning" },
+            { "completed", "success" },
+            { "completedwitherror", "danger" },
+            { "aborted", "secondary" },
+            { "archivejobs", "info" },
+        };
+
+        /// <summary>
         /// Get 1099 Data.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -194,6 +207,8 @@ namespace Utilities.API.Helpers.TaskManager
                 Description = graphDescription[4],
                 GraphLabel = graphLabel.ToList(),
             });
+
+            lstBindList.ForEach(x => x.Color = this.jobDashboardColor[x.Name]);
 
             return lstBindList;
         }

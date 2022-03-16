@@ -20,6 +20,7 @@ namespace Utilities.Application.Models.TaskManager
             this.Count = default;
             this.IsVisibleInDashboard = false;
             this.Id = default;
+            this.Color = string.Empty;
         }
 
         /// <summary>
@@ -37,6 +38,14 @@ namespace Utilities.Application.Models.TaskManager
         /// The name.
         /// </value>
         public string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Color.
+        /// </summary>
+        /// <value>
+        /// The name.
+        /// </value>
+        public string Color { get; set; }
 
         /// <summary>
         /// Gets or sets the description.
