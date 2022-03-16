@@ -67,13 +67,17 @@ namespace Utilities.API.Helpers.TaskManager
         public RM1099 Get1099Data(int optionsetId, UserLogin userLogin, IConfiguration configuration, IUrlHelper urlHelper, bool isHttps, string miscAndNecUxJobName, bool isNew = false)
         {
             XmlDocument doc = new XmlDocument();
+            RM1099 rM1099 = new RM1099();
             string xml = this.GetSettingXML(optionsetId, miscAndNecUxJobName, userLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
-            doc.LoadXml(xml);
-            RM1099 rM1099 = (RM1099)this.ObjectToXML(xml, typeof(RM1099));
-            new Ten99Helper().GetXMLData(ref rM1099, doc, userLogin, urlHelper, configuration, isHttps);
-            if (!isNew)
+            if (!string.IsNullOrEmpty(xml))
             {
-                rM1099.OptionSetName = optionSetName;
+                doc.LoadXml(xml);
+                rM1099 = (RM1099)this.ObjectToXML(xml, typeof(RM1099));
+                new Ten99Helper().GetXMLData(ref rM1099, doc, userLogin, urlHelper, configuration, isHttps);
+                if (!isNew)
+                {
+                    rM1099.OptionSetName = optionSetName;
+                }
             }
 
             return rM1099;
