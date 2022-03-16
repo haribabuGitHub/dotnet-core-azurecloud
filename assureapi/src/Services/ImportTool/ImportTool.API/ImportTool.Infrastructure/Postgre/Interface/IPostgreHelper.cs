@@ -3,8 +3,6 @@ using Claims.Security;
 using ImportTool.Application.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Dynamic;
 
 namespace ImportTool.Infrastructure.Interface
 {
