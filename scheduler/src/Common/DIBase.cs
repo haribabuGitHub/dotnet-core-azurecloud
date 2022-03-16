@@ -117,7 +117,6 @@ namespace Claims.Schduler.DaLegacyCommon
         }
 
         protected StructFtpConfig ftpconfig;
-        private string clientid;
 
         public static int GetLineNumber(Exception e)
         {
