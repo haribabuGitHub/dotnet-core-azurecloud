@@ -248,7 +248,7 @@ namespace Claims.Scheduler
                         }
 
                         AddJobId(jobID, args);
-
+                        AddLanguageCode(jobID, args, clientId);
                         object[] parms = { args, configuration, connectionStrings, jobLogger };
                         object classObject = Activator.CreateInstance(type, parms);
                         if (isDataAnalyticJob)
@@ -271,6 +271,19 @@ namespace Claims.Scheduler
             }, TaskCreationOptions.LongRunning));
 
             taskInQueue.Remove($"{sJobName}_{clientId}");
+        }
+
+        private void AddLanguageCode(int jobID, Dictionary<string, string> args, int clientId)
+        {
+            string userName = string.Empty;
+            string jobName = string.Empty;
+            string dataSourceName = string.Empty;
+            GetTaskDetails(jobID, ref jobName, ref userName, ref dataSourceName, this.connectionStringsCollection[clientId].TaskManagerDataSource);
+            if (!string.IsNullOrEmpty(userName) && !string.IsNullOrEmpty(dataSourceName))
+            {
+                UserLogin userLogin = new UserLogin(userName, dataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
+                args.Add("languageCode", userLogin.objUser.NlsCode.ToString());
+            }
         }
 
         private void AddJobId(int jobID, Dictionary<string, string> args)
@@ -1014,7 +1027,7 @@ namespace Claims.Scheduler
                 string sEntryNotes;
                 string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
                 sEntryNotes = GetEntryNotes(bArchiveJob, p_iJobStateId);
-                GetTaskDiaryDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
+                GetTaskDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
                 jobLogger.LogInformation("Diary tm user and dsn find.");
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
@@ -1073,7 +1086,7 @@ namespace Claims.Scheduler
             }
         }
 
-        private static void GetTaskDiaryDetails(int p_iJobId, ref string sJobName, ref string sJobUserLoginName, ref string sJobDataSourceName, string sConnectionString)
+        private static void GetTaskDetails(int p_iJobId, ref string sJobName, ref string sJobUserLoginName, ref string sJobDataSourceName, string sConnectionString)
         {
             using DbConnection objConn = DbFactory.GetDbConnection(sConnectionString);
             objConn.Open();

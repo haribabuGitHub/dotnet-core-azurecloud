@@ -1,4 +1,5 @@
-﻿using DI_Services;
+﻿using Claims.Common;
+using DI_Services;
 using Microsoft.Extensions.Configuration;
 using System;
 
@@ -29,15 +30,16 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <summary>
         /// Call the init method.
         /// </summary>
-        protected DIJobBase(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger)
+        protected DIJobBase(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode)
         {
             this.jobLogger = jobLogger;
             this.ModuleName = moduleName;
+            this.ClientId = clientId;
+            this.languageCode = languageCode;
             if (this.ModuleName.ToUpper() != "EDI" && this.ModuleName.ToUpper() != "MMSEAFRANCO")
             {
                 init();
             }
-
         }
 
         /// <summary>
@@ -48,7 +50,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (JobResponse == null)
             {
-                ErrorMessage = "DA Job failed to execute: DA Job service failed or is unavailable.";
+                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.JobStatus", ClientId, languageCode);
                 ExitCode = JobStatus.JOB_FAILED;
                 return JobStatus.JOB_FAILED;
             }
@@ -68,7 +70,7 @@ namespace Claims.Schduler.DaLegacyCommon
             JobStatusResponse = get_BatchJob_StatusResponse.batchJobStatusResponse;
             if (JobStatusResponse.status != m_lastStatus)
             {
-                InfoMessage = "Job status change to \"" + JobStatusResponse.status + "\" at " + DateTime.Now;
+                InfoMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.JobStatusChanged", ClientId, languageCode), JobStatusResponse.status, DateTime.Now);
                 m_lastStatus = JobStatusResponse.status;
             }
 
@@ -87,7 +89,7 @@ namespace Claims.Schduler.DaLegacyCommon
                     ExitCode = JobStatus.SUCCESS;
                     return JobStatus.SUCCESS;
                 default:
-                    ErrorMessage = "Unknown job response status: " + JobStatusResponse.status;
+                    ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.JobStatusChanged", ClientId, languageCode) + JobStatusResponse.status;
                     ExitCode = JobStatus.JOB_FAILED;
                     return JobStatus.JOB_FAILED;
             }
@@ -157,7 +159,7 @@ namespace Claims.Schduler.DaLegacyCommon
 
                 if (JobResponse == null)
                 {
-                    return "Job execution failed: No job error log to return";
+                    return Globalization.GetString("Claims.Scheduler.1099.JobQueueError", ClientId, languageCode);
                 }
 
                 //catch timeout exception
@@ -168,7 +170,7 @@ namespace Claims.Schduler.DaLegacyCommon
                 ErrorRequest.runID = JobResponse.rid;
                 ErrorRequest.pageSpecified = false;
 
-                InfoMessage = "Querying Error Log";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.QueryingErrorLog", ClientId, languageCode);
                 //TO-DO
                 Get_Error_LogResponse get_Error_LogResponse  = JobAdmin.Get_Error_LogAsync(ErrorRequest).Result;
                 ErrorResponse = get_Error_LogResponse.ErrorLogResponse;

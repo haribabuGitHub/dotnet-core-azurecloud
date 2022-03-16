@@ -42,8 +42,9 @@
             DIMaintenance DILog;
             Da1099Job DA1099_JOB;
             int iRunTime = 0;
-            DA1099_JOB = new Da1099Job("RM1099", this.jobLogger);
-            DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings, this.jobLogger)
+            DA1099_JOB = new Da1099Job("RM1099", this.jobLogger, Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]);
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.1099.JobStarted", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]));
+            DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings, this.jobLogger, Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"])
             {
                 ClientId = Conversion.ConvertStrToInteger(this.parms["clientid"]),
                 JobId = this.parms["jobid"],
@@ -55,12 +56,12 @@
             {
                 if (DILog.Optionset.Length == 0)
                 {
-                    jobLogger.LogInformation("Required parameter optionset is missing");
+                    this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.1099.ParameterJob", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]));
                 }
 
                 if (DILog.JobId.Length == 0)
                 {
-                    jobLogger.LogInformation("Required parameter job id is missing");
+                    this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.1099.ParameterOptionSet", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]));
                 }
 
                 if (DILog.ErrorMessage.Length != 0)
@@ -77,7 +78,7 @@
             catch (Exception e)
             {
                 Console.Write(e.Message + " \n\n\n" + Environment.ExitCode);
-                jobLogger.LogError(e, "Job execution interrupted due to errors" + e.Message);
+                jobLogger.LogError(e, Globalization.GetString("Claims.Scheduler.1099.Execute", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]) + e.Message);
             }
             finally
             {
@@ -126,7 +127,7 @@
             }
             else
             {
-                DILog.ErrorMessage = "Job execution interrupted due to errors" + " Method name :" + System.Reflection.MethodInfo.GetCurrentMethod().Name;
+                DILog.ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.Execute", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]) + System.Reflection.MethodInfo.GetCurrentMethod().Name;
             }
         }
     }

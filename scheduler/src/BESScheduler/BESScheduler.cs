@@ -48,6 +48,7 @@
         private readonly IConfiguration configKeys;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly Microsoft.Extensions.Logging.ILogger jobLogger;
+        int languageCode = 1033;
 
         public BESScheduler(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
@@ -88,7 +89,7 @@
 
             GetBesConfAndDeffFlag(Conversion.CastToType<int>(m_sDSNID, out _), ref m_iBES, ref m_iDeffered, ref m_iConfRec);
             ProcessBESGroups();
-            jobLogger.LogInformation("Process Completed. ");
+            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode.ToString()));
             return 0;
         }
 
@@ -175,8 +176,8 @@
                                 if (iCount > 0)
                                 {
                                     m_bCheckvalue = false;
-                                    serr_msg = "BES is already ON after Database Backup Restored, Please contact to Administrator.";
-                                    jobLogger.LogInformation(serr_msg);
+                                    serr_msg = Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode.ToString());
+                                    jobLogger.LogError(serr_msg);
                                     throw new RMAppException(serr_msg);
                                 }
                             }
@@ -196,7 +197,7 @@
                     objParamout.Size = 500;
                     objParamout.ParameterName = "@out_err";
                     m_objCmd.Parameters.Add(objParamout);
-                    jobLogger.LogInformation("Running procedure USP_CLEANUP_BES.");
+                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBes", this.m_iClientId, languageCode.ToString()));
                     m_objCmd.ExecuteNonQuery();
                     serr_msg = objParamout.Value.ToString();
 
@@ -204,7 +205,7 @@
                     {
                         throw new RMAppException(serr_msg);
                     }
-                    jobLogger.LogInformation("Procedure USP_CLEANUP_BES executed successfully.");
+                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBesSuccessfull", this.m_iClientId, languageCode.ToString()));
                 }
             }
             finally
@@ -482,7 +483,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation("Running procedure USP_ENABLE_BES.");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBes", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -492,7 +493,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation("Procedure USP_ENABLE_BES executed successfully");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBesSuccessfull", this.m_iClientId, languageCode.ToString()));
             }
             finally
             {
@@ -547,7 +548,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation("Running procedure USP_CREATE_TRIGGERS");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggers", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -557,7 +558,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation("Procedure USP_CREATE_TRIGGERS executed successfully");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggerSuccessfull", this.m_iClientId, languageCode.ToString()));
             }
             finally
             {
@@ -625,7 +626,7 @@
                     m_objCmd.Parameters.Add(objParam);
                 }
 
-                jobLogger.LogInformation("Running procedure USP_CREATE_BES_ROLE");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRole", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -635,7 +636,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation("Procedure USP_CREATE_BES_ROLE executed successfully");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRoleSuccessfull", this.m_iClientId, languageCode.ToString()));
             }
             catch (Exception)
             {
@@ -689,7 +690,8 @@
                             try
                             {
                                 CreateCommand(iGroupID, ref objParamout, sSubordinateList, sUID, sPassword, iPwd_Changed, sBes_Role);
-                                jobLogger.LogInformation("Running procedure USP_BUILD_ENTITY_MAP for group " + sGroup_name + "  AND GROUP_ID  " + iGroupID);
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMap", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
+
                                 m_objCmd.ExecuteNonQuery();
                                 serr_msg = objParamout?.Value.ToString();
                                 if (!string.IsNullOrEmpty(serr_msg))
@@ -698,7 +700,7 @@
                                 }
 
                                 bBesProcessed = true;
-                                jobLogger.LogInformation("Executed USP_BUILD_ENTITY_MAP for group " + sGroup_name + "  AND GROUP_ID  " + iGroupID + " successfully");
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapSuccessfull", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
                                 if (iPwd_Changed == -1)
                                 {
                                     sSQL = "UPDATE USER_ORGSEC SET PWD_CHANGED_FLAG = 0 WHERE GROUP_ID =" + iGroupID + " AND DSN_ID = " + m_sDSNID;
@@ -711,7 +713,7 @@
                                 RunSql(sSQL, m_objDbConnectionGlobal);
                                 sSQL = "UPDATE ORG_SECURITY SET STATUS_FLAG = -1 WHERE GROUP_ID = " + iSuperGroupId;
                                 RunSql(sSQL, m_objDbConnectionGlobal);
-                                jobLogger.LogError($"Error occured for group {sGroup_name} and group id {iGroupID}");
+                                jobLogger.LogError(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapError", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
                                 throw;
                             }
                         }
@@ -940,7 +942,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation("Running procedure USP_DISABLE_BES");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DisableBes", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -992,7 +994,7 @@
                     m_objCmd.CommandText = sSQL;
                 }
 
-                jobLogger.LogInformation("Running procedure USP_DROP_TRIGGERS");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggers", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -1002,7 +1004,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation("Procedure USP_DROP_TRIGGERS executed successfully");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggerSuccessfull", this.m_iClientId, languageCode.ToString()));
             }
             finally
             {
@@ -1225,7 +1227,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation("Running procedure USP_REBUILD_ORG_HIERARCHY");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchy", this.m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -1235,7 +1237,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation("Procedure USP_REBUILD_ORG_HIERARCHY executed successfully");
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchySuccessfull", this.m_iClientId, languageCode.ToString()));
             }
             finally
             {
