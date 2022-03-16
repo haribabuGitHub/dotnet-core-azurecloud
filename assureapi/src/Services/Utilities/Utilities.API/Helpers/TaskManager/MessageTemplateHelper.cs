@@ -214,9 +214,25 @@ namespace Utilities.API.Helpers.TaskManager
                 case "bes scheduler":
                     {
                         sXml = sXml.Append("<AdminLogin>");
-                        sXml = sXml.Append(jobDetails.AdminLogin);
+                        if (jobDetails.AdminLogin == null || jobDetails.AdminLogin == string.Empty)
+                        {
+                            sXml = sXml.Append(string.Empty);
+                        }
+                        else
+                        {
+                            sXml = sXml.Append(jobDetails.AdminLogin);
+                        }
+
                         sXml = sXml.Append("</AdminLogin><AdminPassword>");
-                        sXml = sXml.Append(jobDetails.AdminPassword);
+                        if (jobDetails.AdminPassword == null || jobDetails.AdminLogin == string.Empty)
+                        {
+                            sXml = sXml.Append(string.Empty);
+                        }
+                        else
+                        {
+                            sXml = sXml.Append(jobDetails.AdminPassword);
+                        }
+
                         sXml = sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
                         sXml = sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
                         sXml = sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
