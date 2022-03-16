@@ -16,6 +16,8 @@
     using Utilities.Application;
     using Utilities.Infrastructure.Common;
     using DataAnalytics.API.Controllers;
+    using ImportTool.API.Controllers;
+
     public static class NetCoreDiSetupExtensions
     {
         public static void RegisterServiceLayerDi(this IServiceCollection services, IConfiguration configuration)
@@ -30,6 +32,7 @@
             ,Assembly.GetAssembly(typeof(SharedServices))
             ,Assembly.GetAssembly(typeof(SearchController))
             ,Assembly.GetAssembly(typeof(ExtractToolsOptionsetController))
+            ,Assembly.GetAssembly(typeof(PostgreController))
             };
 
             services
