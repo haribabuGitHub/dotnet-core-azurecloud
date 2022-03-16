@@ -1018,7 +1018,6 @@ namespace Claims.Scheduler
         private void GenerateDiary(int p_iJobId, bool bArchiveJob, int clientId, ConnectionStrings connectionStrings, int p_iJobStateId)
         {
             ILogger jobLogger = new JobLogProvider(configuration, connectionStrings).GetJobLogger().GenerateJobLogger(p_iJobId);
-            jobLogger.LogInformation("Diary code started");
             string sJobName = string.Empty;
             string sJobUserLoginName = string.Empty;
             string sJobDataSourceName = string.Empty;
@@ -1028,22 +1027,19 @@ namespace Claims.Scheduler
                 string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
                 sEntryNotes = GetEntryNotes(bArchiveJob, p_iJobStateId);
                 GetTaskDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
-                jobLogger.LogInformation("Diary tm user and dsn find.");
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
                     UserLogin objLogin = new UserLogin(sJobUserLoginName, sJobDataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
                     string sUsrMgrLoginName = objLogin.objUser.GetManagerLoginName(objLogin.objUser.ManagerId, objLogin.DatabaseId);
-                    SysSettings objSettings = new SysSettings(objLogin.objRiskmasterDatabase.ConnectionString, clientId, configuration, connectionStringsCollection[clientId]);
-                    bool bTaskMgrDiaryFlag = objSettings.TaskMgrDiary;
-                    int taskMgrDiaryNotification = objSettings.TaskMgrDiaryNotification;
+                    bool bTaskMgrDiaryFlag = !this.GetParmNameValue("TASK_MGR_DIARY", objLogin.objRiskmasterDatabase.ConnectionString, clientId).Equals(default);
+                    int taskMgrDiaryNotification = this.GetParmNameValue("TASK_MGR_DIARY_NOTI", objLogin.objRiskmasterDatabase.ConnectionString, clientId);
                     if (taskMgrDiaryNotification > 0 && bTaskMgrDiaryFlag)
                     {
                         if (taskMgrDiaryNotification.Equals(1) && !p_iJobStateId.Equals(4))
                         {
                             return;
                         }
-                        jobLogger.LogInformation("Diary user code started.");
                         DataModelFactory objDMF = new DataModelFactory(objLogin, clientId);
                         WpaDiaryEntry objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
                         objWPADiary.EntryId = 0;
@@ -1058,16 +1054,12 @@ namespace Claims.Scheduler
                         objWPADiary.AssigningUser = sJobUserLoginName;
                         objWPADiary.StatusOpen = true;
                         objWPADiary.Priority = 1;
-                        jobLogger.LogInformation("Diary user before save.");
                         objWPADiary.Save();
-                        jobLogger.LogInformation("Diary send to user successfully.");
                         if (sUsrMgrLoginName != "")
                         {
                             objWPADiary.EntryId = 0;
                             objWPADiary.AssignedUser = sUsrMgrLoginName;
-                            jobLogger.LogInformation("Diary manager before save.");
                             objWPADiary.Save();
-                            jobLogger.LogInformation("Diary send to manager successfully.");
                         }
                         else
                         {
@@ -1084,6 +1076,18 @@ namespace Claims.Scheduler
             {
                 jobLogger.LogError(ex.Message);
             }
+        }
+
+        private int GetParmNameValue(string parmName, string connectionString, int clientId)
+        {
+            int value = default;
+            using DbReader objReader = DbFactory.ExecuteReader(connectionString, $"select STR_PARM_VALUE from PARMS_NAME_VALUE where PARM_NAME ='{parmName}'");
+            if (objReader.Read())
+            {
+                value = Conversion.ConvertObjToInt(objReader.GetValue("STR_PARM_VALUE"), clientId);
+            }
+
+            return value;
         }
 
         private static void GetTaskDetails(int p_iJobId, ref string sJobName, ref string sJobUserLoginName, ref string sJobDataSourceName, string sConnectionString)
