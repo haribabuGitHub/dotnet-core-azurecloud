@@ -1023,7 +1023,8 @@ input[type="search"] {
 
 .mat-form-field {
   line-height: 1.125 !important;
-  width: 100% !important;
+  width: 100% !important; 
+  display: block !important; 
 }
 
 .mat-form-field-underline {
@@ -1354,6 +1355,7 @@ dxc-dialog .mat-form-field-wrapper {
 
 .example-chip-list .mat-form-field-flex {
   height: auto !important;
+  display: flex !important;
 }
 
 dxc-input-text .mat-form-field-wrapper {
