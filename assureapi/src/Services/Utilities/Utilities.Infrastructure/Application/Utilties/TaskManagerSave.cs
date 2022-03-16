@@ -417,7 +417,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
                 }
 
-                CronExpression cronExpression = new CronExpression(cronExpressionString);
+                try
+                {
+                    CronExpression cronExpression = new CronExpression(cronExpressionString);
+                    DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                    scheduleDetails.NextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
+                }
+                catch
+                {
+                    throw new RMAppException(Globalization.GetString("invalidCronExpression", this.clientId));
+                }
+
                 try
                 {
                     scheduleDetails.CronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
@@ -427,15 +437,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     scheduleDetails.CronDescription = string.Empty;
                 }
 
-                try
-                {
-                    DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
-                    scheduleDetails.NextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
-                }
-                catch
-                {
-                    throw new RMAppException(Globalization.GetString("invalidCronExpression", this.clientId));
-                }
             }
             else
             {
