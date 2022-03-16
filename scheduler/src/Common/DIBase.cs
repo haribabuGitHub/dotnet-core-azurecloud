@@ -173,7 +173,17 @@ namespace Claims.Schduler.DaLegacyCommon
                     ? Convert.ToInt32(objConn.ExecuteScalar(string.Format("SELECT SCHEDULE_TYPE_ID from TM_SCHEDULE where OPTIONSET_ID = {0}", Optionset)))
                     : 1;
 
-                if (this.ClientId > 0)
+                if (objConn.DatabaseType.ToString() == "DBMS_IS_ORACLE")
+                {
+                    sSQL = "select count(*) from user_tables where upper(table_name) = 'DA_CONFIG'";
+                }
+                else
+                {
+                    sSQL = "select count (*) from information_schema.tables where table_name = 'DA_CONFIG'";
+                }
+
+                count = Convert.ToInt32(objConn.ExecuteScalar(sSQL));
+                if (count > 0)
                 {
                     boolRMExress = true;
                     sSQL = "SELECT * FROM DA_CONFIG WHERE DSNID = " + iDSNID;
