@@ -172,17 +172,8 @@ namespace Claims.Schduler.DaLegacyCommon
                 IScheduleType = Optionset != string.Empty
                     ? Convert.ToInt32(objConn.ExecuteScalar(string.Format("SELECT SCHEDULE_TYPE_ID from TM_SCHEDULE where OPTIONSET_ID = {0}", Optionset)))
                     : 1;
+                this.CheckConfigTable(objConn);
 
-                if (objConn.DatabaseType.ToString() == "DBMS_IS_ORACLE")
-                {
-                    sSQL = "select count(*) from user_tables where upper(table_name) = 'DA_CONFIG'";
-                }
-                else
-                {
-                    sSQL = "select count (*) from information_schema.tables where table_name = 'DA_CONFIG'";
-                }
-
-                count = Convert.ToInt32(objConn.ExecuteScalar(sSQL));
                 if (count > 0)
                 {
                     boolRMExress = true;
@@ -255,6 +246,21 @@ namespace Claims.Schduler.DaLegacyCommon
                 ErrorMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.FailedRetrieveConfiguration", ClientId, languageCode), e.Message, DIBase.GetLineNumber(e));
                 ExitCode = JobStatus.JOB_FAILED;
             }
+        }
+
+        private void CheckConfigTable(DbConnection objConn)
+        {
+            string sSQL;
+            if (objConn.DatabaseType.ToString() == "DBMS_IS_ORACLE")
+            {
+                sSQL = "select count(*) from user_tables where upper(table_name) = 'DA_CONFIG'";
+            }
+            else
+            {
+                sSQL = "select count (*) from information_schema.tables where table_name = 'DA_CONFIG'";
+            }
+
+            count = Convert.ToInt32(objConn.ExecuteScalar(sSQL));
         }
 
         private void CheckFilePath()
