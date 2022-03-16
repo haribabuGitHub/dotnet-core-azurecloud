@@ -6,7 +6,7 @@
 
     public class Da1099Job : DIJobBase
     {
-        public Da1099Job(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger) : base(moduleName, jobLogger)
+        public Da1099Job(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode) : base(moduleName, jobLogger, clientId, languageCode)
         {
 
         }

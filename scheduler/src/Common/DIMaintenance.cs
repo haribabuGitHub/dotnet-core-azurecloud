@@ -3,6 +3,7 @@
     using Amazon;
     using Amazon.S3;
     using Amazon.S3.Model;
+    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security.Encryption;
@@ -91,12 +92,12 @@
                 }
                 catch (IOException ioex)
                 {
-                    InfoMessage = string.Format("Failed to create Directory : {0}, Error: {1} ", sTaxportAPDir, ioex);
+                    InfoMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.CreateDirectory", ClientId, languageCode), sTaxportAPDir, ioex);
                 }
 
                 if (!Directory.Exists(sTaxportAPDir))
                 {
-                    InfoMessage = string.Format("Location {0} does not exists Taxport file writing aborted.", sTaxportAPDir);
+                    InfoMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.Taxport", ClientId, languageCode), sTaxportAPDir);
                     return;
                 }
 
@@ -162,8 +163,8 @@
         /// Instantiate a maintenance class for a job.
         /// </summary>
         /// <param name="job">The job to attach the maintenance class to.</param>
-        public DIMaintenance(IDIJob job, string moduleName, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger jobLogger)
-        : base(configuration, connectionStrings, jobLogger)
+        public DIMaintenance(IDIJob job, string moduleName, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode)
+        : base(configuration, connectionStrings, jobLogger, clientId, languageCode)
         {
             this.ModuleName = moduleName;
             m_job = job;
@@ -178,7 +179,7 @@
         {
             if (CriticalError)
             {
-                InfoMessage = "Creation of temporary directory skipped due to critical errors.";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.TempDirectory", ClientId, languageCode);
                 return;
             }
             try
@@ -193,7 +194,7 @@
                     {
                         if (string.IsNullOrEmpty(DocumentPoolPath) || (ClientId == 0 && !Directory.Exists(DocumentPoolPath)) || ClientId != 0 && !Directory.Exists(DocumentPoolPath.Replace(string.Format("{0:D6}", ClientId), "")))
                         {
-                            ErrorMessage = "No valid document path found for attachments.";
+                            ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.DocPath", ClientId, languageCode);
                             return;
                         }
 
@@ -203,7 +204,7 @@
                         CreateDirectory(completedPath);
                     }
                 }
-                InfoMessage = "Creating directory " + GetCompletePath();
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.CreatingDirectory", ClientId, languageCode) + GetCompletePath();
                 Directory.CreateDirectory(GetCompletePath());
             }
             catch (Exception)
@@ -288,7 +289,7 @@
         {
             if (CriticalError)
             {
-                InfoMessage = "Temporary file storage not removed due to critical errors.";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.TempFileStorage", ClientId, languageCode);
                 return;
             }
 
@@ -314,15 +315,15 @@
 
                     foreach (string filePath in files)
                     {
-                        InfoMessage = "Deleting " + filePath;
+                        InfoMessage = $"{Globalization.GetString("Claims.Scheduler.1099.Deleting", ClientId, languageCode)} {filePath}";
                         File.Delete(filePath);
                     }
-                    InfoMessage = "Removing directory " + GetCompletePath();
+                    InfoMessage = $"{Globalization.GetString("Claims.Scheduler.1099.Removing", ClientId, languageCode)} {GetCompletePath()}";
                     Directory.Delete(GetCompletePath(), true);
                 }
                 catch (Exception e)
                 {
-                    ErrorMessage = "Failed to completely remove temporary file storage. ( " + e.Message + " )" + " at line " + GetLineNumber(e);
+                    ErrorMessage = $"Failed to completely remove temporary file storage. ( {e.Message} ) at line {GetLineNumber(e)}";
                     ExitCode = JobStatus.JOB_FAILED;
                 }
             }
@@ -409,7 +410,7 @@
                         fileCount++;
                         zip.AddFile(file);
 
-                        InfoMessage = "Added file " + file + " to archive " + filename;
+                        InfoMessage = $"Added file {file} to archive {filename}";
                     }
                 }
 
@@ -427,7 +428,7 @@
                     }
                 }
 
-                InfoMessage = "Added " + fileCount + " files to archive in total";
+                InfoMessage = $"Added {fileCount} files to archive in total";
                 if (m_sPassword.Length > 0)
                 {
                     zip.Password = m_sPassword;
@@ -436,7 +437,7 @@
             }
             catch (System.Exception e)
             {
-                ErrorMessage = "Failed to create zipped file archive. (" + e.Message + ")" + " at line " + GetLineNumber(e);
+                ErrorMessage = $"Failed to create zipped file archive. ({e.Message}) at line {GetLineNumber(e)}";
                 ExitCode = JobStatus.JOB_FAILED;
             }
         }
@@ -452,7 +453,7 @@
                 FileStream stream;
                 byte[] fileData;
 
-                InfoMessage = "Preparing to write " + filePath + " to the Task Manager Database.";
+                InfoMessage = $"Preparing to write {filePath} to the Task Manager Database.";
                 try
                 {
                     stream = new FileStream(filePath, FileMode.Open);
@@ -464,8 +465,7 @@
                 }
                 catch (Exception e)
                 {
-                    //akumar523
-                    ErrorMessage = "Failed to open " + filePath + " for inserting into task database (" + e.Message + ")" + " " + "at line " + DIBase.GetLineNumber(e);
+                    ErrorMessage = $"Failed to open {filePath} for inserting into task database ({e.Message}) at line {DIBase.GetLineNumber(e)}";
                     ExitCode = JobStatus.JOB_FAILED;
                     return;
                 }
@@ -588,7 +588,7 @@
             catch (System.Exception e)
             {
                 m_StagingDBIsGood = false;
-                ErrorMessage = "Failed to clean staging tables (" + e.Message + ")" + " " + "at line " + DIBase.GetLineNumber(e);
+                ErrorMessage = $"Failed to clean staging tables ({e.Message}) at line {DIBase.GetLineNumber(e)}";
                 ExitCode = JobStatus.JOB_FAILED;
             }
         }
@@ -615,8 +615,7 @@
                 }
                 catch (System.Exception e)
                 {
-                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
-                    this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                    this.ErrorMessage = $"Error encountered while writing error file.{e.Message} at line {DIBase.GetLineNumber(e)}";//akumar523
                 }
             }
         }
@@ -637,8 +636,7 @@
                 }
                 catch (System.Exception e)
                 {
-                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
-                    this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                    this.ErrorMessage = $"Error encountered while writing error file.{e.Message} at line {DIBase.GetLineNumber(e)}";//akumar523
                 }
             }
         }
@@ -657,8 +655,7 @@
                 }
                 catch (System.Exception e)
                 {
-                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
-                    this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                    this.ErrorMessage = $"Error encountered while writing error file.{e.Message} at line {DIBase.GetLineNumber(e)}";//akumar523
                 }
             }
         }
@@ -676,8 +673,7 @@
                 }
                 catch (System.Exception e)
                 {
-                    Console.WriteLine("Error encountered while writing warning file. ( " + e.Message + " )");
-                    this.ErrorMessage = "Error encountered while writing error filee." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                    this.ErrorMessage = $"Error encountered while writing error filee.{e.Message} at line {DIBase.GetLineNumber(e)}";//akumar523
                 }
             }
         }
@@ -694,8 +690,7 @@
             }
             catch (System.Exception e)
             {
-                Console.WriteLine("Error encountered while writing process file. ( " + e.Message + " )");
-                this.ErrorMessage = "Error encountered while writing error file." + e.Message + " at line " + DIBase.GetLineNumber(e);//akumar523
+                this.ErrorMessage = $"Error encountered while writing error file.{e.Message} at line {DIBase.GetLineNumber(e)}";//akumar523
             }
         }
         public int QueryStagingInt(string query)
@@ -718,7 +713,7 @@
                 }
                 catch (System.Exception e)
                 {
-                    this.ErrorMessage = "Query (" + query + ") failed. (" + e.Message + ") Int" + " " + "at line " + DIBase.GetLineNumber(e);//akumar523
+                    this.ErrorMessage = $"Query ({query}) failed. ({e.Message}) Int at line {DIBase.GetLineNumber(e)}";//akumar523
                 }
             }
             else
@@ -1521,7 +1516,7 @@
         {
             if (!Directory.Exists(importArchivePath))
             {
-                InfoMessage = String.Format("Creating new Archive folder at: {0}", importArchivePath);
+                InfoMessage = $"Creating new Archive folder at: {importArchivePath}";
 
                 try
                 {

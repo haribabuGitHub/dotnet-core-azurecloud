@@ -51,7 +51,7 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_RMXSecurityDBCon = string.Empty;
         protected bool m_RMXSecurityDBIsGood = false;
         protected string[] m_ClearedTables;
-        protected string[] m_ClearedTablesAccess; // makur24 30/06/2015 Clean Access staging MITS 38234 
+        protected string[] m_ClearedTablesAccess; // makur24 30/06/2015 Clean Access stgaging MITS 38234 
         protected string m_ErrMsg = string.Empty;
         protected string m_ProcessMsg = string.Empty;  //nkhetan -PUS - 21 Nov 2017
         protected bool m_CriticalError;
@@ -87,6 +87,8 @@ namespace Claims.Schduler.DaLegacyCommon
         protected string m_InitialDiaryEntryID = string.Empty;
         protected string m_InitialDiaryActivityID = string.Empty;
         protected string m_AllDiaryEntryIDs = string.Empty;
+        protected string languageCode = "1033";
+        protected readonly int clientId = 0;
 
         protected struct StructFtpConfig
         {
@@ -100,11 +102,13 @@ namespace Claims.Schduler.DaLegacyCommon
             public string ImportRenameTo { get; set; }
             public List<string> PushFileList { get; set; }
         }
-        protected DIBase(IConfiguration configuration, ConnectionStrings connectionStrings, ILogger jobLogger)
+        protected DIBase(IConfiguration configuration, ConnectionStrings connectionStrings, ILogger jobLogger, int clientId, string languageCode)
         {
             this.jobLogger = jobLogger;
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
+            this.ClientId = clientId;
+            this.languageCode = languageCode;
         }
 
         protected DIBase()
@@ -113,6 +117,7 @@ namespace Claims.Schduler.DaLegacyCommon
         }
 
         protected StructFtpConfig ftpconfig;
+        private string clientid;
 
         public static int GetLineNumber(Exception e)
         {
@@ -136,7 +141,7 @@ namespace Claims.Schduler.DaLegacyCommon
             int TaskId = 0;
             if (CriticalError)
             {
-                InfoMessage = "Configuration processing skipped due to critical errors.";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.ReadConfig", ClientId, languageCode);
                 return;
             }
 
@@ -147,12 +152,12 @@ namespace Claims.Schduler.DaLegacyCommon
                 {
                     m_UseTaskMan = false;
                     m_TaskManDBIsGood = false;
-                    WarningMessage = "Warning: No Task Manager connection found, proceeding in World-mode.";
+                    WarningMessage = Globalization.GetString("Claims.Scheduler.1099.Connection", ClientId, languageCode);
                     return;
                 }
                 m_UseTaskMan = true;
                 m_TaskManDBIsGood = true;
-                InfoMessage = "Task Manager connection string found.";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.ConnectionFound", ClientId, languageCode);
                 object[] oArr = new object[] { iDSNID, TaskId, SDSN, SUser };
                 QueryFetchmuldata(string.Format("SELECT TM_DSNID,TASK_TYPE_ID, TM_DSN, TM_USER,OPTIONSET_ID from TM_JOBS where JOB_ID = {0}", JobId), ref oArr, TaskDatabase);
                 iDSNID = Convert.ToInt32(oArr[0]);
@@ -174,17 +179,17 @@ namespace Claims.Schduler.DaLegacyCommon
                     boolRMExress = true;
                     sSQL = "SELECT * FROM DA_CONFIG WHERE DSNID = " + iDSNID;
                     DataSet objResult = DbFactory.GetDataSet(TaskDatabase, sSQL, ClientId);
-                    InfoMessage = "Retreiving staging connection string under key \"" + StagingDBSourceName + "\".";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.StagingConnection", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
                     StagingDatabase = objResult.Tables[0].Rows[0]["StagingDataSource"].ToString();
                     if (string.IsNullOrEmpty(StagingDatabase))
                     {
                         m_StagingDBIsGood = false;
-                        ErrorMessage = "No staging database connection string found under key \"" + StagingDBSourceName + "\".";
+                        ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.NoStagingConnection", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
                     }
                     else
                     {
                         m_StagingDBIsGood = true;
-                        InfoMessage = "Staging database connection string found under key \"" + StagingDBSourceName + "\".";
+                        InfoMessage = Globalization.GetString("Claims.Scheduler.1099.StagingConnectionFound", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
                     }
 
                     object[] oArr2 = new object[] { Jobname, DocumentManagementEnabled, DocumentPoolPath, KeepJobFiles };
@@ -195,8 +200,8 @@ namespace Claims.Schduler.DaLegacyCommon
                     DocumentPoolPath = oArr2[2].ToString();
                     bool.TryParse(oArr2[3].ToString(), out bool keepJobFiles);
                     KeepJobFiles = keepJobFiles;
-                    InfoMessage = "Retrieving file storage path...";
-                    InfoMessage = "Using Riskmaster X temp folder.";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.RetFileStorage", ClientId, languageCode);
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.ClaimsTempFolder", ClientId, languageCode);
                     FilePath = rMConfigurator.TempPath;
                     a_FilePath = objResult.Tables[0].Rows[0]["FilePath"].ToString().ToLower();
                     AttachSeprtr = objResult.Tables[0].Rows[0]["DocAttachNameDelimeter"].ToString();
@@ -206,25 +211,25 @@ namespace Claims.Schduler.DaLegacyCommon
                 }
                 else
                 {
-                    InfoMessage = "Retreiving staging connection string under key \"" + StagingDBSourceName + "\".";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.StagingConnection", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
                     StagingDatabase = connectionStrings.StagingDataSource;
                     CheckStagingConnectionString();
 
                     Jobname = "J_1099";
-                    InfoMessage = "Retrieving file storage path...";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.RetFileStorage", ClientId, languageCode);
                     FilePath = rMConfigurator.TempPath;
-                    InfoMessage = "Using Riskmaster X temp folder.";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.ClaimsTempFolder", ClientId, languageCode);
                     a_FilePath = configuration.GetValue<string>("FilePath");
                     S3BucketOnCloud = configuration.GetValue<string>("S3BucketOnCloud");
                     AttachSeprtr = configuration.GetValue<string>("DocAttachNameDelimeter");
                     FilePathUNC = configuration.GetValue<string>("TempPathUNC");
                     if (string.IsNullOrEmpty(FilePath))
                     {
-                        ErrorMessage = "FilePath not found in DataIntegrator.config file.";
+                        ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.FilePathNotFound", ClientId, languageCode);
                     }
                     bool.TryParse(configuration.GetValue<string>("KeepJobFilesOnSuccess"), out bool keepJobFiles);
                     KeepJobFiles = keepJobFiles;
-                    InfoMessage = "Temporary files will " + (KeepJobFiles ? "" : "not ") + "be retained on job success.";
+                    InfoMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.TempFileRetain", ClientId, languageCode), KeepJobFiles ? "" : Globalization.GetString("Claims.Scheduler.1099.Not", ClientId, languageCode));
                 }
 
                 sTableList = configuration.GetValue<string>("ClearedTables");
@@ -238,7 +243,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             catch (System.Exception e)
             {
-                ErrorMessage = "Failed to retrieve configuration. (" + e.Message + ")" + " " + "at line" + " " + DIBase.GetLineNumber(e);
+                ErrorMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.FailedRetrieveConfiguration", ClientId, languageCode), e.Message, DIBase.GetLineNumber(e));
                 ExitCode = JobStatus.JOB_FAILED;
             }
         }
@@ -247,7 +252,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (string.IsNullOrEmpty(FilePath))
             {
-                ErrorMessage = "FilePath Not Found in DA_CONFIG table for this user";
+                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.FilePathNotDaConfig", ClientId, languageCode);
             }
         }
 
@@ -256,7 +261,7 @@ namespace Claims.Schduler.DaLegacyCommon
             if (string.IsNullOrEmpty(StagingDatabase))
             {
                 m_StagingDBIsGood = false;
-                ErrorMessage = "No staging database connection string found under key \"" + StagingDBSourceName + "\".";
+                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.NoStagingConnection", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
             }
         }
 
@@ -264,11 +269,11 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (string.IsNullOrEmpty(sTableList))
             {
-                WarningMessage = "Warning: No staging tables marked for clearing.";
+                WarningMessage = Globalization.GetString("Claims.Scheduler.1099.StagingClear", ClientId, languageCode);
             }
             else
             {
-                InfoMessage = "Imported staging tables.";
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.ImportedStagingTables", ClientId, languageCode);
                 m_ClearedTables = sTableList.Split(delimiters);
             }
         }
@@ -279,7 +284,7 @@ namespace Claims.Schduler.DaLegacyCommon
             set
             {
                 m_ExitCode = value; Environment.ExitCode = (int)value;
-                InfoMessage = "New exit status: " + Environment.ExitCode;
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.NewExitStatus", ClientId, languageCode) + Environment.ExitCode;
             }
         }
 
@@ -557,7 +562,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             else
             {
-                ErrorMessage = "Unable to process query due to bad  database connection.";
+                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.BadDbConnection",clientId,languageCode);
             }
         }
 
@@ -631,7 +636,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             catch (Exception e)
             {
-                ErrorMessage = "Function Name : Fileinfo ,Error Msg : " + e.Message + " " + "at line" + " " + DIBase.GetLineNumber(e);
+                ErrorMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.Fileinfo", clientId, languageCode), e.Message, DIBase.GetLineNumber(e));
                 ExitCode = JobStatus.JOB_FAILED;
             }
         }
@@ -657,13 +662,13 @@ namespace Claims.Schduler.DaLegacyCommon
                     ListBucketsResponse responsebucket = client.ListBucketsAsync().Result;
                     if (!responsebucket.Buckets.Any(x => x.BucketName.Equals(this.S3BucketOnCloud)))
                     {
-                        throw new RMAppException("Bucket name not found");
+                        throw new RMAppException("Bucket name not found.");
                     }
                 }
             }
             catch (AmazonS3Exception amazonS3Exception)
             {
-                ErrorMessage = amazonS3Exception.Message + " " + "at line" + " " + DIBase.GetLineNumber(amazonS3Exception);
+                ErrorMessage = $"{amazonS3Exception.Message} {Globalization.GetString("Claims.Scheduler.1099.AtLine", clientId, languageCode)} {DIBase.GetLineNumber(amazonS3Exception)}";
 
                 try
                 {
@@ -676,7 +681,7 @@ namespace Claims.Schduler.DaLegacyCommon
                 }
                 catch (System.Exception e)
                 {
-                    Console.WriteLine("Error encountered while writing error file ( " + e.Message + " )");
+                    ErrorMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.CheckAws", clientId, languageCode), e.Message);
                 }
             }
         }
@@ -690,7 +695,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             catch (Exception e)
             {
-                ErrorMessage = e.Message + " Method Name: " + System.Reflection.MethodInfo.GetCurrentMethod().Name + " " + "at line" + " " + DIBase.GetLineNumber(e);
+                ErrorMessage = $"{e.Message} {Globalization.GetString("Claims.Scheduler.1099.MethodName", clientId, languageCode)} {System.Reflection.MethodInfo.GetCurrentMethod().Name} at line {DIBase.GetLineNumber(e)}";
                 ExitCode = JobStatus.JOB_FAILED;
             }
 
@@ -710,7 +715,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             catch (Exception e)
             {
-                ErrorMessage = e.Message + ". Method Name: " + System.Reflection.MethodInfo.GetCurrentMethod().Name + " " + "at line" + " " + DIBase.GetLineNumber(e);
+                ErrorMessage = $"{e.Message}. {Globalization.GetString("Claims.Scheduler.1099.MethodName", clientId, languageCode)} {System.Reflection.MethodInfo.GetCurrentMethod().Name} {Globalization.GetString("Claims.Scheduler.1099.AtLine", clientId, languageCode)} {DIBase.GetLineNumber(e)}";
                 ExitCode = JobStatus.JOB_FAILED;
             }
 
@@ -776,7 +781,7 @@ namespace Claims.Schduler.DaLegacyCommon
 
                 if (string.IsNullOrEmpty(ftpconfig.Sftpkey) && string.IsNullOrEmpty(ftpconfig.Ftppass) && ftpconfig.Sftp == "True")
                 {
-                    InfoMessage = "SSH Key not provided";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.SSHKeyNotProvided", clientId, languageCode);
                 }
             }
         }
@@ -787,11 +792,11 @@ namespace Claims.Schduler.DaLegacyCommon
             {
                 if (ftpconfig.Sftp == "False")
                 {
-                    InfoMessage = "FTP password not provided";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.FtpPasswordNotProvided", clientId, languageCode);
                 }
                 else if (string.IsNullOrEmpty(ftpconfig.Sftpkey) && ftpconfig.Sftp == "True")
                 {
-                    InfoMessage = "SFTP password not provided";
+                    InfoMessage = Globalization.GetString("Claims.Scheduler.1099.SFtpPasswordNotProvided", clientId, languageCode);
                 }
             }
         }
@@ -800,7 +805,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (string.IsNullOrEmpty(ftpconfig.Ftplogin))
             {
-                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP login info not provided" : "FTP login info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? Globalization.GetString("Claims.Scheduler.1099.SFtpLoginNotProvided", clientId, languageCode) : Globalization.GetString("Claims.Scheduler.1099.FtpLoginNotProvided", clientId, languageCode);
             }
         }
 
@@ -808,7 +813,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (string.IsNullOrEmpty(ftpconfig.Ftppath))
             {
-                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP path info not provided" : "FTP path info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? Globalization.GetString("Claims.Scheduler.1099.SFtpPathNotProvided", clientId, languageCode) : Globalization.GetString("Claims.Scheduler.1099.FtpPathNotProvided", clientId, languageCode);
             }
         }
 
@@ -816,7 +821,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             if (string.IsNullOrEmpty(ftpconfig.Ftpserver))
             {
-                InfoMessage = ftpconfig.Sftp == "True" ? "SFTP Server info not provided" : "FTP Server info not provided";
+                InfoMessage = ftpconfig.Sftp == "True" ? Globalization.GetString("Claims.Scheduler.1099.SFtpServerNotProvided", clientId, languageCode) : Globalization.GetString("Claims.Scheduler.1099.FtpServerNotProvided", clientId, languageCode);
             }
         }
 
