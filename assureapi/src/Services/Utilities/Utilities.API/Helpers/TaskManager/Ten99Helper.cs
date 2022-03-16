@@ -7,7 +7,6 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections.Generic;
     using System.Xml;
-    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
@@ -122,19 +121,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objRequest.MonthlyExtract = false;
                 objRequest.DateRange = false;
-            }
-
-            if (objRequest.DateRange)
-            {
-                if (!string.IsNullOrEmpty(objRequest.DateFrom))
-                {
-                    objRequest.DateFrom = Conversion.GetDBDateFormat(objRequest.DateFrom, objRequest.DateFormat);
-                }
-
-                if (!string.IsNullOrEmpty(objRequest.DateTo))
-                {
-                    objRequest.DateTo = Conversion.GetDBDateFormat(objRequest.DateTo, objRequest.DateFormat);
-                }
             }
 
             this.SetReserveTypeAndLOB(objRequest, doc, userlogin);

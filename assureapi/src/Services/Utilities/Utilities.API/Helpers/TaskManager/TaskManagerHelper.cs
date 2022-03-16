@@ -622,7 +622,6 @@ namespace Utilities.API.Helpers.TaskManager
             optionSetName = string.Empty;
             string xml = string.Empty;
             string sql = this.GetSQLforSavedXML(optionsetId, parmName);
-
             using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
             {
                 if (reader.Read())
