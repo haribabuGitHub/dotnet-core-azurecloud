@@ -11,7 +11,6 @@ namespace Claims.Scheduler
     using Claims.Scheduler.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Quartz;
