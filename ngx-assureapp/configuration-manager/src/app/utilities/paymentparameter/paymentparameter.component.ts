@@ -50,6 +50,7 @@ export class PaymentparameterComponent implements OnInit {
   savePaymentDataSubscription: Subscription = new Subscription();
   private currentSubSection: any;
   private options: any;
+  allowUpdateFundsDormancy: boolean = false;
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
     private resizeSvc: DxcResizeService, private config: ConfigurationsetupService, private confirmationDialogService: DxcConfirmationDialogService
@@ -85,6 +86,7 @@ export class PaymentparameterComponent implements OnInit {
           link.label = this.config.configservice.Resources?.save?.description,
             link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
+          this.allowUpdateFundsDormancy = link.rel?.toLowerCase() == 'save';
           this.toolbarList = this.toolbarList.push(link);
         });
       }

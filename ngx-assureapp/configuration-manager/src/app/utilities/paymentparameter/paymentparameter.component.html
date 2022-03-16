@@ -211,7 +211,8 @@
             <div class="card sys-content-section card-content-align">
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'fundsdormancysetup'">
-                  <app-fundsdormancysetup #sectionwithcrudgrid [resources]="resources" [fundsDormancyForm]="claimsForm">
+                  <app-fundsdormancysetup #sectionwithcrudgrid [resources]="resources" [fundsDormancyForm]="claimsForm"
+                    [permissions]="allowUpdateFundsDormancy">
                   </app-fundsdormancysetup>
                 </ng-container>
               </div>
