@@ -132,7 +132,7 @@ namespace ImportTool.API.Controllers
             }
         }
 
-        [Route("importtool/postgre/createtables", Name = "PostGreCreateTables")]
+        [Route("importtool/createtables", Name = "PostGreCreateTables")]
         [HttpPost]
         public IActionResult PostGreCreateTables([FromBody] PostgreTables postrgretables)
         {

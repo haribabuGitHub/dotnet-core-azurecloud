@@ -72,9 +72,9 @@ namespace ImportTool.Infrastructure.Application
         {
             string m_sConnectionString = _userLogin.objRiskmasterDatabase.ConnectionString;
             SysSettings objSettings = new SysSettings(m_sConnectionString, _userLogin.ClientId, _configKeys, _connectionStringKeys);
-            string StagingConnectionString = objSettings.ImportToolStagingConnectionStr;
-            string StagingDatabaseName = objSettings.ImportToolStagingDatabase;
-            database = new DBManager(StagingConnectionString + "Database=" + StagingDatabaseName);
+            string postgreConnectionString = objSettings.ImportToolStagingConnectionStr;
+            string postgreDatabaseName = objSettings.ImportToolStagingDatabase;
+            database = new DBManager(postgreConnectionString + "Database=" + postgreDatabaseName);
         }
     }
 }
