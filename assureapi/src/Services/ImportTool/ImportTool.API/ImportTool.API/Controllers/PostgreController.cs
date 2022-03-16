@@ -1,16 +1,12 @@
 ﻿using Claims.Models;
 using Claims.Security;
 using Claims.Security.Encryption;
-using Claims.Settings;
 using ImportTool.Application.Models;
-using ImportTool.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using System;
-using System.Dynamic;
-using System.Collections.Generic;
 using ImportTool.Infrastructure.Interface;
 
 namespace ImportTool.API.Controllers
