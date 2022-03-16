@@ -48,7 +48,7 @@
         private readonly IConfiguration configKeys;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly Microsoft.Extensions.Logging.ILogger jobLogger;
-        int languageCode = 1033;
+        string languageCode = "1033";
 
         public BESScheduler(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
@@ -89,7 +89,7 @@
 
             GetBesConfAndDeffFlag(Conversion.CastToType<int>(m_sDSNID, out _), ref m_iBES, ref m_iDeffered, ref m_iConfRec);
             ProcessBESGroups();
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode.ToString()));
+            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode));
             return 0;
         }
 
@@ -176,7 +176,7 @@
                                 if (iCount > 0)
                                 {
                                     m_bCheckvalue = false;
-                                    serr_msg = Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode.ToString());
+                                    serr_msg = Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode);
                                     jobLogger.LogError(serr_msg);
                                     throw new RMAppException(serr_msg);
                                 }
@@ -197,7 +197,7 @@
                     objParamout.Size = 500;
                     objParamout.ParameterName = "@out_err";
                     m_objCmd.Parameters.Add(objParamout);
-                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBes", this.m_iClientId, languageCode.ToString()));
+                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBes", this.m_iClientId, languageCode));
                     m_objCmd.ExecuteNonQuery();
                     serr_msg = objParamout.Value.ToString();
 
@@ -205,7 +205,7 @@
                     {
                         throw new RMAppException(serr_msg);
                     }
-                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBesSuccessfull", this.m_iClientId, languageCode.ToString()));
+                    jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CleanUpBesSuccessfull", this.m_iClientId, languageCode));
                 }
             }
             finally
@@ -483,7 +483,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBes", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBes", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -493,7 +493,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBesSuccessfull", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.EnableBesSuccessfull", this.m_iClientId, languageCode));
             }
             finally
             {
@@ -548,7 +548,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggers", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggers", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -558,7 +558,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggerSuccessfull", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateTriggerSuccessfull", this.m_iClientId, languageCode));
             }
             finally
             {
@@ -626,7 +626,7 @@
                     m_objCmd.Parameters.Add(objParam);
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRole", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRole", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -636,7 +636,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRoleSuccessfull", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.CreateBesRoleSuccessfull", this.m_iClientId, languageCode));
             }
             catch (Exception)
             {
@@ -690,7 +690,7 @@
                             try
                             {
                                 CreateCommand(iGroupID, ref objParamout, sSubordinateList, sUID, sPassword, iPwd_Changed, sBes_Role);
-                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMap", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMap", this.m_iClientId, languageCode), sGroup_name, iGroupID));
 
                                 m_objCmd.ExecuteNonQuery();
                                 serr_msg = objParamout?.Value.ToString();
@@ -700,7 +700,7 @@
                                 }
 
                                 bBesProcessed = true;
-                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapSuccessfull", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapSuccessfull", this.m_iClientId, languageCode), sGroup_name, iGroupID));
                                 if (iPwd_Changed == -1)
                                 {
                                     sSQL = "UPDATE USER_ORGSEC SET PWD_CHANGED_FLAG = 0 WHERE GROUP_ID =" + iGroupID + " AND DSN_ID = " + m_sDSNID;
@@ -713,7 +713,7 @@
                                 RunSql(sSQL, m_objDbConnectionGlobal);
                                 sSQL = "UPDATE ORG_SECURITY SET STATUS_FLAG = -1 WHERE GROUP_ID = " + iSuperGroupId;
                                 RunSql(sSQL, m_objDbConnectionGlobal);
-                                jobLogger.LogError(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapError", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
+                                jobLogger.LogError(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapError", this.m_iClientId, languageCode), sGroup_name, iGroupID));
                                 throw;
                             }
                         }
@@ -942,7 +942,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DisableBes", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DisableBes", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -994,7 +994,7 @@
                     m_objCmd.CommandText = sSQL;
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggers", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggers", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -1004,7 +1004,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggerSuccessfull", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.DropTriggerSuccessfull", this.m_iClientId, languageCode));
             }
             finally
             {
@@ -1184,6 +1184,8 @@
                 int sAfterUpgrade = Conversion.ConvertStrToInteger(this.parms["fullupgrade"]);
                 m_bCheckvalue = sAfterUpgrade == 1;
             }
+
+            this.languageCode = this.parms["languageCode"];
         }
 
         /// <summary>
@@ -1227,7 +1229,7 @@
                     m_objCmd.Parameters.Add(objParamout);
                 }
 
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchy", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchy", this.m_iClientId, languageCode));
                 m_objCmd.ExecuteNonQuery();
                 if (objParamout != null)
                 {
@@ -1237,7 +1239,7 @@
                 {
                     throw new RMAppException(serr_msg);
                 }
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchySuccessfull", this.m_iClientId, languageCode.ToString()));
+                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.RebuildOrgHierarchySuccessfull", this.m_iClientId, languageCode));
             }
             finally
             {
