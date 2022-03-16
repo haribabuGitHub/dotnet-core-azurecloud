@@ -1,3 +1,4 @@
+using Claims.Core.Handlers;
 using Claims.Core.Installers;
 using ImportTool.API.Helpers;
 using ImportTool.Infrastructure.Interface;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 
 namespace ImportTool.API
 {
@@ -33,9 +35,13 @@ namespace ImportTool.API
             {
                 app.UseDeveloperExceptionPage();
             }
+            app.UseMiddleware<ExceptionHandler>();
+            app.UseCors();
 
+            app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>

@@ -1,7 +1,6 @@
-﻿using Claims.Db;
-using Claims.Models;
+﻿using Claims.Models;
 using Claims.Security;
-using ImportTool.API.ImportTool.Infrastructure.Application;
+using ImportTool.Infrastructure.Application;
 using ImportTool.Application.Models;
 using ImportTool.Infrastructure.Interface;
 using Microsoft.Extensions.Configuration;
@@ -23,7 +22,7 @@ namespace ImportTool.API.Helpers
         /// <returns>resultStatus.</returns>
         public bool CreateTables(PostgreTables dicParm, ILogger logger, UserLogin userLogin,IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            PostgreAction postgreAction = new PostgreAction(logger, userLogin, configKeys, connectionStringKeys);
+            PostgreActions postgreAction = new PostgreActions(logger, userLogin, configKeys, connectionStringKeys);
             return postgreAction.CreatePostgreTables(dicParm);
         }
     }

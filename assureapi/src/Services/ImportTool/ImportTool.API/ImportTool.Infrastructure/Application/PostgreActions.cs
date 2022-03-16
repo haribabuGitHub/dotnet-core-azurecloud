@@ -7,9 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 
-namespace ImportTool.API.ImportTool.Infrastructure.Application
+namespace ImportTool.Infrastructure.Application
 {
-    public class PostgreQuery
+    public class PostgreActions
     {
         DBManager database;
         private readonly ConnectionStrings _connectionStringKeys;
@@ -17,37 +17,27 @@ namespace ImportTool.API.ImportTool.Infrastructure.Application
         private readonly ILogger _logger = null;
         private readonly IConfiguration _configKeys;
 
+
         /// <summary>
-        /// Initializes a new instance of the <see cref="PostgreQuery"/> class.
+        /// Initializes a new instance of the <see cref="PostgreActions"/> class.
         /// </summary>
         /// <param name="logger">logger.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
-        public PostgreQuery(ILogger logger, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public PostgreActions(ILogger logger, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             _logger = logger;
             _userLogin = userLogin;
             _configKeys = configKeys;
             _connectionStringKeys = connectionStringKeys;
         }
-
-        private void PostgreDatabaseInitilize()
-        {
-            string m_sConnectionString = _userLogin.objRiskmasterDatabase.ConnectionString;
-            SysSettings objSettings = new SysSettings(m_sConnectionString, _userLogin.ClientId, _configKeys, _connectionStringKeys);
-            string StagingConnectionString = objSettings.ImportToolStagingConnectionStr;
-            string StagingDatabaseName = objSettings.ImportToolStagingDatabase;
-            database = new DBManager(StagingConnectionString + "Database=" + StagingDatabaseName);
-        }
-
         /// <summary>
         /// CreateTables
         /// </summary>
         /// <param name="postgreParm">postgreParm.</param>
-        /// <param name="userLogin">userLogin.</param>
         /// <returns>resultStatus.</returns>
-        public bool CreateTables(PostgreTables postgreParm)
+        public bool CreatePostgreTables(PostgreTables postgreParm)
         {
             this.PostgreDatabaseInitilize();
             bool resultStatus = false;
@@ -77,6 +67,14 @@ namespace ImportTool.API.ImportTool.Infrastructure.Application
                 }
             }
             return resultStatus;
+        }
+        private void PostgreDatabaseInitilize()
+        {
+            string m_sConnectionString = _userLogin.objRiskmasterDatabase.ConnectionString;
+            SysSettings objSettings = new SysSettings(m_sConnectionString, _userLogin.ClientId, _configKeys, _connectionStringKeys);
+            string StagingConnectionString = objSettings.ImportToolStagingConnectionStr;
+            string StagingDatabaseName = objSettings.ImportToolStagingDatabase;
+            database = new DBManager(StagingConnectionString + "Database=" + StagingDatabaseName);
         }
     }
 }
