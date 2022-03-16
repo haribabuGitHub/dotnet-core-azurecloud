@@ -34,7 +34,7 @@
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size <= 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size <= 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card claims-content-section card-body-padding">
-              <dxc-list [(currentselection)]="currentSelectionSection" [list]="jobsMenu"
+              <dxc-list [(currentselection)]="currentSelectionSection" [list]="jobsMenu" [maxBadge]="999" [badgeTypeNode]="'color'"
                 (selectEvent)="selectedSection($event)"></dxc-list>
             </div>
           </div>
