@@ -795,7 +795,7 @@ namespace Utilities.API.Helpers.TaskManager
             };
 
             string sql;
-            if (jobStateId.Equals(2))
+            if (jobStateId.Equals(2) || jobStateId.Equals(6))
             {
                 sql = "SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 ";
             }
@@ -905,6 +905,7 @@ namespace Utilities.API.Helpers.TaskManager
             switch (jobStateId)
             {
                 case 2:
+                case 6:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(START_DTTM,'0') <> '0'" : "ISNULL(START_DTTM,'0') <> '0'";
                         sql = $"SELECT START_DTTM JOBS FROM TM_JOBS TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1";
