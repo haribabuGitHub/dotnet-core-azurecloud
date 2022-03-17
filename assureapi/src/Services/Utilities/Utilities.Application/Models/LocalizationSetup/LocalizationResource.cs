@@ -4,8 +4,8 @@
 
 namespace Utilities.Application.Models.LocalizationSetup
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
-    using Utilities.Application.Models;
 
     /// <summary>
     /// Localization Resource Modal class.
@@ -23,8 +23,8 @@ namespace Utilities.Application.Models.LocalizationSetup
             AdminTrackingTableList = new List<IDictionary<string, object>>();
             UxMdiMenuList = new List<IDictionary<string, object>>();
             UxMdiChildMenuList = new List<IDictionary<string, object>>();
-			GroupOptionsList  = new List<IDictionary<string, object>>();
-			SelectedAdminTrackType  = new List<IDictionary<string, object>>();
+            GroupOptionsList = new List<IDictionary<string, object>>();
+            SelectedAdminTrackType = new List<IDictionary<string, object>>();
         }
 
         /// <summary>
@@ -66,6 +66,11 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The MenuResourceTypeList.
         /// </value>
         public List<IDictionary<string, object>> MenuResourceTypeList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Scheduler Resources Types.
+        /// </summary>
+        public List<IDictionary<string, object>> SchedulerResourcesTypes { get; set; }
 
         /// <summary>
         /// Gets or sets the UXMdiMenuList.
@@ -187,16 +192,13 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The Menu Resource.
         /// </value>
         public string SearchCatName { get; set; }
-		
-		/// <summary>
-        /// Gets or sets the Menu Resource.
+
+        /// <summary>
+        /// Gets or sets the Search Adm Track Field.
         /// </summary>
-        /// <value>
-        /// The Menu Resource.
-        /// </value>
-        public string searchAdmTrackField { get; set; }
-		
-		/// <summary>
+        public string SearchAdmTrackField { get; set; }
+
+        /// <summary>
         /// Gets or sets the Search Group List.
         /// </summary>
         /// <value>

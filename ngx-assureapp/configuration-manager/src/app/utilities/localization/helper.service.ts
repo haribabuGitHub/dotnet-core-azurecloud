@@ -17,13 +17,15 @@ export class LocalizationService {
   private localResourceTypeList: List<any> = List<any>();
   private menuResourceTypeList: List<any> = List<any>();
   private adminTrackingList: List<any> = List<any>();
+  private schedulerTaskList: List<any> = List<any>();
+  private schedulerResourceList: List<any> = List<any>();
 
   private resourceItem: number = 0;
   private resourceType: number = 1;
   private languageCode: number = 1033;
   private pageId: number = 0;
   private searchNode: string;
-
+  taskId: number = 1;
 
   constructor(private _reqResource: ResourceRequestService, private fb: FormBuilder) { }
 
@@ -33,6 +35,14 @@ export class LocalizationService {
   set languageOptions(val: List<any>) {
     this.languageList = val
   }
+
+  get scheduleTaskOptions() {
+    return this.schedulerTaskList;
+  }
+  set scheduleTaskOptions(val: List<any>) {
+    this.schedulerTaskList = val
+  }
+
   get pageCategoryOptions() {
     return this.pageCategoryList;
   }
@@ -69,6 +79,14 @@ export class LocalizationService {
   set localResourceListOptions(val: List<any>) {
     this.localResourceTypeList = val
   }
+
+  get schedulerResourceListOptions(){
+    return this.schedulerResourceList;
+  }
+  set schedulerResourceListOptions(val: List<any>) {
+    this.schedulerResourceList = val
+  }
+
   get menuTypeListOptions(){
     return this.menuResourceTypeList;
   }
@@ -133,6 +151,8 @@ export class LocalizationService {
       selectedSearchType:[1],
       searchAdmTrackField:[''],
       searchCatName:[''],
+      schedulerTaskList:[[]],
+      schedulerResourceList:[[]],
       baseCurrency: [{ id: 0, shortCode: "", desc: "", codeTable: "", relatedShortCode: "" }],
       showField: [false]
     });
@@ -146,12 +166,13 @@ export class LocalizationService {
 
   getLocalizationSetupList(resource) {
     const globalResourceList = List<any>([
-      { name: 'globalizationSetting', title: resource.lblGlobalSetting.description},
-      { name: 'globalResources', title: resource.lblGlobal.description },
-      { name: 'menuResources', title: resource.lblMenu.description},
-      { name: 'pageSpecificResources', title: resource.lblPage.description},
-      { name: 'regionalSetting', title: resource.lblRegionalSetting.description},
-      { name: 'searchResources', title: resource.lblSearch.description}
+      { name: 'globalizationSetting', title: resource.lblGlobalSetting?.description},
+      { name: 'globalResources', title: resource.lblGlobal?.description },
+      { name: 'menuResources', title: resource.lblMenu?.description},
+      { name: 'pageSpecificResources', title: resource.lblPage?.description},
+      { name: 'regionalSetting', title: resource.lblRegionalSetting?.description},
+      { name: 'searchResources', title: resource.lblSearch?.description},
+      { name: 'schedulerResources', title: resource.lblScheduler?.description},
     ]);
     return globalResourceList;
   }
@@ -281,6 +302,22 @@ export class LocalizationService {
   getRegionalGrid(): Observable<any> {
     const _request: IRequest = {
       url: 'localization/regionalconfigurationsgrid',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getTasks(): Observable<any> {
+    const _request: IRequest = {
+      url: 'localization/tasks',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getTaskResources(langId: string, taskId: number, resourceType: number): Observable<any> {
+    const _request: IRequest = {
+      url: 'localization/languageCodes/' + langId + '/tasks/' + taskId + '/resourcetypes/' + resourceType + '/resources',
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);

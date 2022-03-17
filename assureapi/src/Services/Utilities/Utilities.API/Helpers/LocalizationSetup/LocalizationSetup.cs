@@ -4,6 +4,10 @@
 
 namespace Utilities.API.Helpers.LocalizationSetup
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -11,11 +15,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Xml;
-    using Utilities.API.Helpers;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;
 
@@ -24,7 +23,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
     /// </summary>
     public class LocalizationSetup : ILocalization
     {
-        private readonly static string SearchPageId = "255";
+        private readonly string searchPageId = "255";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LocalizationSetup"/> class.
@@ -104,9 +103,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 while (objReader.Read())
                 {
-                    objMLPage = new Dictionary<string, object>();
-                    objMLPage.Add("value", objReader.GetInt32("PAGE_ID"));
-                    objMLPage.Add("label", objReader.GetString("PAGE_NAME"));
+                    objMLPage = new Dictionary<string, object>
+                    {
+                        { "value", objReader.GetInt32("PAGE_ID") },
+                        { "label", objReader.GetString("PAGE_NAME") },
+                    };
                     lstMLPage.Add(objMLPage);
                 }
             }
@@ -124,7 +125,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Global Resource List.</returns>
         public List<IDictionary<string, object>> LoadLocalResources(int langId, int resourceType, int pageId, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
@@ -168,7 +168,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
             string menuXmlQuery = string.Empty;
-            string menuResource = string.Empty;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
             switch (resourceType)
@@ -184,7 +183,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     break;
             }
 
-            menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
+            string menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
 
             return menuResource;
         }
@@ -198,7 +197,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Search Category List.</returns>
         public List<IDictionary<string, object>> LoadSearchCategories(int langId, int resourceType, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
@@ -219,7 +217,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Search Category Group or Field Resource List.</returns>
         public List<IDictionary<string, object>> LoadSearchCategoryResource(int langId, int resourceType, int categoryId, string displayCategory, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
@@ -239,7 +236,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Search Category Group or Field Resource List.</returns>
         public List<IDictionary<string, object>> LoadAdmTableResource(int langId, int resourceType, int admTableId, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
@@ -258,33 +254,27 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <returns>Globalization Language Formats.</returns>
         public List<RegionalFormat> LoadRegionalFormats(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
-            string sCountryRowId = string.Empty;
-            int iDefaultCountry = 0;
             List<RegionalFormat> lstRegionalFormat = new List<RegionalFormat>();
             RegionalFormat objRegionalFormat;
-            string tempString = string.Empty;
-            
             GlobalFormat objGlobalFormat;
-
             objGlobalFormat = this.GetGlobalFormatsList(objUserLogin, configKeys, authToken);
-
-            iDefaultCountry = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'DEFAULT_COUNTRY'"), objUserLogin.ClientId);
+            int iDefaultCountry = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'DEFAULT_COUNTRY'"), objUserLogin.ClientId);
             string sSQL = "SELECT CODE_ID,SHORT_CODE,CODE_DESC FROM CODES_TEXT WHERE CODE_ID IN (SELECT CODE_ID FROM CODES WHERE TABLE_ID=(SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME='COUNTRY') AND DELETED_FLAG='0')";
             using (DbReader objRead = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
             {
                 while (objRead.Read())
                 {
-                    objRegionalFormat = new RegionalFormat();
-                    objRegionalFormat.RowId = objRead.GetInt("CODE_ID");
-                    sCountryRowId = objRegionalFormat.RowId.ToString();
+                    objRegionalFormat = new RegionalFormat
+                    {
+                        RowId = objRead.GetInt("CODE_ID"),
+                    };
+                    string sCountryRowId = objRegionalFormat.RowId.ToString();
                     objRegionalFormat.CountryName = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")) + " " + Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC"));
 
                     this.SetRegionalFormatParameters(objUserLogin, sCountryRowId, ref objGlobalFormat, ref objRegionalFormat);
 
                     string sSql = string.Format("SELECT SSN_FORMATDESC, SSN_ISNUMERIC, MASK_LENGTH, MASK_DIRECTION FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", sCountryRowId);
-                    int iMaskLength = 0;
-                    int isNumericFlag = 0;
-                    this.SetSSNAndMask(sSql, objUserLogin, ref objGlobalFormat, ref objRegionalFormat, out isNumericFlag, out iMaskLength);
+                    this.SetSSNAndMask(sSql, objUserLogin, ref objGlobalFormat, ref objRegionalFormat, out int isNumericFlag, out int iMaskLength);
 
                     this.SetIsNumericField(isNumericFlag, iMaskLength, ref objRegionalFormat);
 
@@ -374,22 +364,20 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objUserLogin">UserLogin instance.</param>
         public void PreSaveValidation(RegionalFormat objRegionalFormat, UserLogin objUserLogin)
         {
-            string[] value = { };
             string[] sDataSeparator = { "," };
             Dictionary<int, string> ssnFormatList = new Dictionary<int, string>();
-            DbWriter dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             string ssnCodes = string.Empty;
-            SetRegionalFormat(objRegionalFormat, ref ssnCodes, ref ssnFormatList, objUserLogin);
+            this.SetRegionalFormat(objRegionalFormat, ref ssnCodes, ref ssnFormatList, objUserLogin);
 
             DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("DELETE FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", objRegionalFormat.RowId));
-            dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
+            DbWriter dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             if (objRegionalFormat.DefaultCountry)
             {
                 DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, "DELETE FROM SSN_FORMAT WHERE COUNTRY_ID=-1");
                 dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             }
 
-            value = ssnCodes.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries);
+            string[] value = ssnCodes.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries);
 
             if (value.Length == 0)
             {
@@ -424,8 +412,229 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (objRegionalFormat.DefaultCountry)
             {
-                InsertCountry(value, dbr, objRegionalFormat);
+                this.InsertCountry(value, dbr, objRegionalFormat);
             }
+        }
+
+        /// <summary>
+        /// Save Global Configuration Settings.
+        /// </summary>
+        /// <param name="objLocalizationResource">GlobalizationResource Instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>Global Configuration Settings.</returns>
+        public LocalizationResource SaveGlobalConfigSettings(LocalizationResource objLocalizationResource, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            string useMultiCurr = "0";
+            SysSettings objSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            if (objLocalizationResource.UseMultipleCurrency)
+            {
+                useMultiCurr = "-1";
+            }
+
+            objSettings.AssignSystemSettings("USE_MULTI_CURRENCY", useMultiCurr);
+            objSettings.AssignSystemSettings("BASE_CURRENCY_CODE", Convert.ToString(objLocalizationResource.BaseCurrency.Id));
+            objSettings.SaveSystemSettings();
+
+            UtilitiesHelper objHelper = new UtilitiesHelper();
+            LocalCache localCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            objHelper.SetCodeInfo(objLocalizationResource.BaseCurrency, localCache);
+            return objLocalizationResource;
+        }
+
+        /// <summary>
+        /// Saves Localization resources.
+        /// </summary>
+        /// <param name="resourceItemId">Selected resource item id.</param>
+        /// <param name="resourceTypeId">Selected resource type id.</param>
+        /// <param name="objResourceItem">ResourceItem instance.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">App setting keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <param name="authToken">Authorization Token.</param>
+        /// <returns>Saves Localization Resources.</returns>
+        public ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
+        {
+            ResourceHelper objResourceHelper = new ResourceHelper();
+            XmlDocument objDoc = new XmlDocument();
+            string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
+            switch (resourceTypeId)
+            {
+                case 5: //// Search Field
+                case 6: //// Search Group
+                case 7: //// Search Category
+                case 8: ///// Admin tracking table
+                    objResourceItem.PageId = this.searchPageId;
+                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                    break;
+                case 9: //// Child Menu
+                    objResourceItem.ResourceKey = "CHILDSCREENXML";
+                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
+                    objResourceItem.ResourceValue = objDoc.OuterXml;
+                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                    break;
+                case 10: //// MDI menu
+                    objResourceItem.ResourceKey = "MDIMenuXML";
+                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
+                    objResourceItem.ResourceValue = objDoc.OuterXml;
+                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                    break;
+                case 11: //// UX Child Menu
+                    objResourceItem.ResourceKey = "UX_CHILDSCREEN_XML";
+                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
+                    objResourceItem.ResourceValue = objDoc.OuterXml;
+                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIChildScreen");
+                    break;
+                default:
+                    string key;
+                    UtilitiesHelper utilitiesHelper = new UtilitiesHelper();
+                    if (resourceItemId == 0 || resourceItemId == 2 || resourceItemId == 12 || resourceItemId == 5 || resourceItemId == 6) //// Global Resource or UX MDI menu
+                    {
+                        objResourceItem.PageId = "GlobalMessages";
+                        key = "global_" + objUserLogin.ClientId.ToString() + "_" + objResourceItem.LanguageId.ToString();
+                    }
+                    else
+                    {
+                        key = "local_" + objResourceItem.PageId + "_" + objUserLogin.ClientId.ToString() + "_" + objResourceItem.LanguageId.ToString();
+                    }
+
+                    if (!string.IsNullOrEmpty(objResourceItem.PageId))
+                    {
+                        objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                        LocalCache localCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
+                        localCache.RemoveAnyKeyFromCache(key);
+                        if (!objResourceItem.PageId.Equals("GlobalMessages", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
+                        }
+                    }
+
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceKey);
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
+                    break;
+            }
+
+            return objResourceItem;
+        }
+
+        /// <summary>
+        /// Get the scheduler tasks.
+        /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <returns>The list of scheduler tasks.</returns>
+        public List<IDictionary<string, object>> GetTasks(string connectionString)
+        {
+            IDictionary<string, object> task;
+            List<IDictionary<string, object>> tasks = new List<IDictionary<string, object>>();
+            string mlSql = "SELECT TASK_TYPE_ID, NAME FROM TM_TASK_TYPE WHERE IS_UX_JOB IS NOT NULL AND IS_UX_JOB <> 0";
+            using (DbReader objReader = DbFactory.GetDbReader(connectionString, mlSql))
+            {
+                while (objReader.Read())
+                {
+                    task = new Dictionary<string, object>
+                    {
+                        { "value", objReader.GetInt32("TASK_TYPE_ID") },
+                        { "label", objReader.GetString("NAME") },
+                    };
+                    tasks.Add(task);
+                }
+            }
+
+            return tasks;
+        }
+
+        /// <summary>
+        /// Get the scheduler task resources.
+        /// </summary>
+        /// <param name="taskId">The task Id.</param>
+        /// <param name="resourceType">The resource type.</param>
+        /// <param name="languageCode">The language code.</param>
+        /// <param name="connectionStrings">the connection strings.</param>
+        /// <returns>List of resources.</returns>
+        public List<IDictionary<string, object>> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
+        {
+            string taskName = this.GetTaskName(taskId, connectionStrings);
+            string taskPrefix = this.GetTaskPrefix(taskName);
+            return this.GetTaskMessages(resourceType, languageCode, connectionStrings, taskPrefix, configuration);
+        }
+
+        private List<IDictionary<string, object>> GetTaskMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix, IConfiguration configuration)
+        {
+            string baseLangCode = configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
+            List<IDictionary<string, object>> messages = this.GetTaskMLMessages(resourceType, languageCode, connectionStrings, taskPrefix);
+            if (messages.Count > 0)
+            {
+                return messages;
+            }
+
+            return this.GetTaskMLMessages(resourceType, Conversion.ConvertStrToInteger(baseLangCode), connectionStrings, taskPrefix);
+        }
+
+        private List<IDictionary<string, object>> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix)
+        {
+            string sql = $"SELECT * FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY LIKE '{taskPrefix}%' AND RESOURCE_TYPE = ~RESOURCETYPE~ AND LANGUAGE_ID = ~LANGUAGEID~";
+            Dictionary<string, int> parms = new Dictionary<string, int>
+            {
+                { "RESOURCETYPE", resourceType },
+                { "LANGUAGEID", languageCode },
+            };
+
+            List<IDictionary<string, object>> messages = new List<IDictionary<string, object>>();
+            IDictionary<string, object> message;
+            DbReader reader;
+            using (reader = DbFactory.ExecuteReader(connectionStrings.ViewDataSource, sql, parms))
+            {
+                while (reader.Read())
+                {
+                    message = new Dictionary<string, object>
+                    {
+                        { "resourceKey", reader.GetString("RESOURCE_KEY") },
+                        { "resourceValue", reader.GetString("RESOURCE_VALUE") },
+                        { "resourceId", reader.GetInt32("GLOBAL_RESOURCE_ID") },
+                        { "resourceType", reader.GetInt32("RESOURCE_TYPE") },
+                    };
+
+                    messages.Add(message);
+                }
+            }
+
+            return messages;
+        }
+
+        private string GetTaskPrefix(string taskName)
+        {
+            string taskPrefix = string.Empty;
+
+            switch (taskName)
+            {
+                case "BES Scheduler":
+                    taskPrefix = "Claims.Scheduler.BesScheduler";
+                    break;
+                case "1099-MISC And NEC":
+                    taskPrefix = "Claims.Scheduler.1099";
+                    break;
+            }
+
+            return taskPrefix;
+        }
+
+        private string GetTaskName(int taskId, ConnectionStrings connectionStrings)
+        {
+            string sql = "SELECT NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = ~TASKID~";
+            Dictionary<string, int> parms = new Dictionary<string, int>
+            {
+                { "TASKID", taskId },
+            };
+            string taskName = string.Empty;
+            DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms);
+            if (reader.Read())
+            {
+                taskName = reader.GetString("NAME");
+            }
+
+            return taskName;
         }
 
         private void InsertCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)
@@ -498,110 +707,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
             objRegionalFormat.MaskDirection = objRegionalFormat.MaskDirectionId == 0 ? "L" : "R";
         }
 
-        /// <summary>
-        /// Save Global Configuration Settings.
-        /// </summary>
-        /// <param name="objLocalizationResource">GlobalizationResource Instance.</param>
-        /// <param name="objUserLogin">UserLogin Instance.</param>
-        /// <param name="configKeys">app setting keys.</param>
-        /// <param name="connectionStringKeys">connection String Keys.</param>
-        /// <returns>Global Configuration Settings.</returns>
-        public LocalizationResource SaveGlobalConfigSettings(LocalizationResource objLocalizationResource, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
-        {
-            string useMultiCurr = "0";
-            SysSettings objSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
-            if (objLocalizationResource.UseMultipleCurrency)
-            {
-                useMultiCurr = "-1";
-            }
-
-            objSettings.AssignSystemSettings("USE_MULTI_CURRENCY", useMultiCurr);
-            objSettings.AssignSystemSettings("BASE_CURRENCY_CODE", Convert.ToString(objLocalizationResource.BaseCurrency.Id));
-            objSettings.SaveSystemSettings();
-
-            UtilitiesHelper objHelper = new UtilitiesHelper();
-            LocalCache localCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
-            objHelper.SetCodeInfo(objLocalizationResource.BaseCurrency, localCache);
-            return objLocalizationResource;
-        }
-
-        /// <summary>
-        /// Saves Localization resources.
-        /// </summary>
-        /// <param name="resourceItemId">Selected resource item id.</param>
-        /// <param name="resourceTypeId">Selected resource type id.</param>
-        /// <param name="objResourceItem">ResourceItem instance.</param>
-        /// <param name="objUserLogin">UserLogin instance.</param>
-        /// <param name="configKeys">App setting keys.</param>
-        /// <param name="connectionStringKeys">connectionString Keys.</param>
-        /// <param name="authToken">Authorization Token</param>
-        /// <returns>Saves Localization Resources.</returns>
-        public ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
-        {
-            ResourceHelper objResourceHelper = new ResourceHelper();
-            XmlDocument objDoc = new XmlDocument();
-            string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
-            UtilitiesHelper utilitiesHelper = null;
-            switch (resourceTypeId)
-            {
-                case 5: //// Search Field
-                case 6: //// Search Group
-                case 7: //// Search Category
-                case 8: ///// Admin tracking table
-                    objResourceItem.PageId = SearchPageId;
-                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                    break;
-                case 9: //// Child Menu
-                    objResourceItem.ResourceKey = "CHILDSCREENXML";
-                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
-                    objResourceItem.ResourceValue = objDoc.OuterXml;
-                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                    break;
-                case 10: //// MDI menu
-                    objResourceItem.ResourceKey = "MDIMenuXML";
-                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
-                    objResourceItem.ResourceValue = objDoc.OuterXml;
-                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                    break;
-                case 11: //// UX Child Menu
-                    objResourceItem.ResourceKey = "UX_CHILDSCREEN_XML";
-                    objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
-                    objResourceItem.ResourceValue = objDoc.OuterXml;
-                    objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIChildScreen");
-                    break;
-                default:
-                    string key;
-                    utilitiesHelper = new UtilitiesHelper();
-                    if (resourceItemId == 0 || resourceItemId == 2 || resourceItemId == 12) //// Global Resource or UX MDI menu
-                    {
-                        objResourceItem.PageId = "GlobalMessages";
-                        key = "global_" + objUserLogin.ClientId.ToString() + "_" + objResourceItem.LanguageId.ToString();
-                    }
-                    else
-                    {
-                        key = "local_" + objResourceItem.PageId + "_" + objUserLogin.ClientId.ToString() + "_" + objResourceItem.LanguageId.ToString();
-                    }
-
-                    if (!string.IsNullOrEmpty(objResourceItem.PageId))
-                    {
-                        objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-                        LocalCache localCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
-                        localCache.RemoveAnyKeyFromCache(key);
-                        if (!objResourceItem.PageId.Equals("GlobalMessages", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
-                        }
-                    }
-
-                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceKey);
-                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
-                    break;
-            }
-
-            return objResourceItem;
-        }
-
         private void SetRegionalFormatParameters(UserLogin objUserLogin, string sCountryRowId, ref GlobalFormat objGlobalFormat, ref RegionalFormat objRegionalFormat)
         {
             string tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT ZIPCODE_FORMATDESC FROM ZIPCODE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
@@ -610,7 +715,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 tempString = string.Empty;
             }
-            else if (!object.ReferenceEquals(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
+            else if (objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString) != null)
             {
                 objRegionalFormat.ZipCodeFormatId = Conversion.ConvertObjToInt(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
             }
@@ -623,7 +728,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 tempString = string.Empty;
             }
-            else if (!object.ReferenceEquals(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
+            else if (objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString) != null)
             {
                 objRegionalFormat.PhoneFormatId = Conversion.ConvertObjToInt(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
             }
@@ -631,30 +736,32 @@ namespace Utilities.API.Helpers.LocalizationSetup
             objRegionalFormat.PhoneFormat = tempString;
         }
 
-        private void SetSSNAndMask(string sSql,UserLogin objUserLogin, ref GlobalFormat objGlobalFormat, ref RegionalFormat objRegionalFormat, out int isNumericFlag, out int iMaskLength)
+        private void SetSSNAndMask(string sSql, UserLogin objUserLogin, ref GlobalFormat objGlobalFormat, ref RegionalFormat objRegionalFormat, out int isNumericFlag, out int iMaskLength)
         {
             string sSSNDesc = string.Empty;
             string sMaskDirection = string.Empty;
             isNumericFlag = 0;
             iMaskLength = 0;
             int ssnId = 0;
-            List<Codes> lstCodes = new List<Codes>();
             Codes ssnCodes;
+            List<Codes> lstCodes;
             using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
             {
                 lstCodes = new List<Codes>();
                 while (dbr.Read())
                 {
-                    if (!object.ReferenceEquals(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC")), null))
+                    if (objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC")) != null)
                     {
                         ssnId = Conversion.ConvertObjToInt(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC"))["value"], objUserLogin.ClientId);
                     }
 
                     if (ssnId > 0)
                     {
-                        ssnCodes = new Codes();
-                        ssnCodes.Id = ssnId;
-                        ssnCodes.Desc = dbr.GetString("SSN_FORMATDESC");
+                        ssnCodes = new Codes
+                        {
+                            Id = ssnId,
+                            Desc = dbr.GetString("SSN_FORMATDESC"),
+                        };
                         lstCodes.Add(ssnCodes);
                     }
 
@@ -672,7 +779,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             objRegionalFormat.SSNFormatCodes = lstCodes;
             objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
-            objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
+            string maskDirection = sMaskDirection == "L" ? "Left" : "Right";
+            objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? "Left" : maskDirection;
             objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
         }
 
@@ -704,5 +812,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             objRegionalFormat.MaskLength = iMaskLength;
             objRegionalFormat.MaskLengthColumn = Convert.ToString(objRegionalFormat.MaskLength);
         }
+
+
     }
 }

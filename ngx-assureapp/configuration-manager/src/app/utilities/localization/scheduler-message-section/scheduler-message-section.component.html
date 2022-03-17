@@ -1,0 +1,38 @@
+<div class="form-group" [formGroup]="parentFormGroup" style="margin-bottom: 21%">
+    <div class="row">
+        <div class="col-md-8">
+            <dxc-label class="float-left" [text]="resources | resource: 'msgPageTask'" id="lbl_schedulerTaskList">
+            </dxc-label>
+            <div class="float-left col-md-3">
+               <dxc-select tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_schedulerTaskList" sizes="fitContent" margin="small"
+               id="schedulerTaskList" formControlName="schedulerTaskList" (onChange)="getLocalResources($event)">
+                    <dxc-select-option *ngFor="let schedulerCategory of schedulerTaskList"
+                    value="{{schedulerCategory.value}}" label="{{schedulerCategory.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div>
+         <div class="col-md-4">
+            <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_schedulerResourceList"></dxc-label>
+            <div class="float-left col-md-7">
+               <dxc-select tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_localResourceTypeList" sizes="fitContent" margin="small"
+               formControlName="schedulerResourceList" id="schedulerResourceList" (onChange)="loadLocalTypeResources($event)">
+                    <dxc-select-option *ngFor="let localResourceType of schedulerResourceList"
+                    value="{{localResourceType.value}}" label="{{localResourceType.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div> 
+       
+    </div>
+    <dxc-sub-heading [heading]="resources | resource: 'subhdListOfResources'">
+    </dxc-sub-heading>
+    <div class="row">
+        <div class="col-md-12">
+            <dxc-crud-table formControlName="messageList" [parentForm]="parentFormGroup" 
+            [columns]="['resourceValue']"  [editableColumns]="upsertMessageFields" [gridToolbar]="gridToolbarList"
+                uniqueIdentifier="resourceId" [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+            </dxc-crud-table>
+        </div>
+    </div>
+</div>

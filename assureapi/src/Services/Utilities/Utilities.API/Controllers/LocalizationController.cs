@@ -90,6 +90,35 @@ namespace UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the Multi Lingual Task Options.
+        /// </summary>
+        /// <returns>Multi Lingual Task Options.</returns>
+        [Route("tasks")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetTasks()
+        {
+            List<IDictionary<string, object>> tasks = this.localizationSetup.GetTasks(this.ConnectionStrings.TaskManagerDataSource);
+            return this.Ok(tasks);
+        }
+
+        /// <summary>
+        /// Gets the Multi Lingual Task Options.
+        /// </summary>
+        /// <param name="languageCode">Language Code.</param>
+        /// <param name="taskId">taskId.</param>
+        /// <param name="resourceType">resourceType.</param>
+        /// <returns>Multi Lingual Task Options.</returns>
+        [Route("languageCodes/{languagecode:int}/tasks/{taskId:int}/resourcetypes/{resourceType:int}/resources")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetTaskResources(int languageCode, int taskId, int resourceType)
+        {
+            List<IDictionary<string, object>> tasks = this.localizationSetup.GetTaskResources(taskId, resourceType, languageCode, this.ConnectionStrings, this.Configuration);
+            return this.Ok(tasks);
+        }
+
+        /// <summary>
         /// Gets the language and Page specific LocalResources.
         /// </summary>
         /// <param name="langid">Language Id.</param>
@@ -157,7 +186,7 @@ namespace UtilitiesAPI.Controllers
         [Route("{langid:int}/searchresource/{resourcetypeid:int}/categorymessage/{categoryid:int}")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSearchCategoryResource([FromRoute] int langid, [FromRoute] int resourcetypeid,  [FromRoute] int categoryid)
+        public IActionResult GetSearchCategoryResource([FromRoute] int langid, [FromRoute] int resourcetypeid, [FromRoute] int categoryid)
         {
             string groupName = this.Request.Query.TryGetValue("groupname", out StringValues selectedCategory) ? Convert.ToString(selectedCategory) : string.Empty;
             List<IDictionary<string, object>> lstSearchGroup = this.localizationSetup.LoadSearchCategoryResource(langid, resourcetypeid, categoryid, groupName, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
@@ -278,7 +307,7 @@ namespace UtilitiesAPI.Controllers
             }
 
             new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "riskmasterapi/menuconfiguration/configurations/CountryID");
-            return new OkObjectResult(objRegionalFormat);
+            return this.Ok(objRegionalFormat);
         }
     }
 }

@@ -46,9 +46,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 while (objReader.Read())
                 {
-                    objLanguage = new Dictionary<string, object>();
-                    objLanguage.Add("value", objReader.GetInt32("LANG_ID"));
-                    objLanguage.Add("label", objReader.GetString("LANGUAGE_NAME"));
+                    objLanguage = new Dictionary<string, object>
+                    {
+                        { "value", objReader.GetInt32("LANG_ID") },
+                        { "label", objReader.GetString("LANGUAGE_NAME") },
+                    };
                     lstLanguage.Add(objLanguage);
                 }
             }
@@ -67,8 +69,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode)
         {
             string sMDIXml = string.Empty;
-            Dictionary<string, object> parms = new Dictionary<string, object>();
-            parms.Add("LANGCODE", selectedLangCode);
+            Dictionary<string, object> parms = new Dictionary<string, object>
+            {
+                { "LANGCODE", selectedLangCode },
+            };
             DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
             if (objReader.Read())
             {
@@ -88,7 +92,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// Formats the XML.
         /// </summary>
         /// <param name="sUnformattedXml">The s unformatted XML.</param>
-        /// <returns>FormatXml</returns>
+        /// <returns>FormatXml.</returns>
         public string FormatXml(string sUnformattedXml)
         {
             XmlDocument xd = new XmlDocument();
@@ -113,7 +117,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         /// <returns>Resource Type.</returns>
         public Dictionary<string, string> GetResourceByResourceType(UserLogin userLogin, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken)
         {
@@ -216,7 +219,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             IDictionary<string, object> objItem;
             DbReader objDbReader;
-            JObject jobject = default(JObject);
+            JObject jobject = default;
 
             using (var httpClient = new HttpClient())
             {
@@ -229,10 +232,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                 }
 
-                var response = httpClient.GetAsync("pages/258/resources?format=all");
-                {
-                    this.DeserializeResponse(objGlobalFormat, response, objUserLogin, ref jobject);
-                }
+                using var response = httpClient.GetAsync("pages/258/resources?format=all");
+                this.DeserializeResponse(objGlobalFormat, response, objUserLogin, ref jobject);
             }
 
             var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
@@ -256,9 +257,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 while (objDbReader.Read())
                 {
-                    objItem = new Dictionary<string, object>();
-                    objItem.Add("value", objDbReader.GetInt32("ZIPCODE_ROWID"));
-                    objItem.Add("label", objDbReader.GetString("ZIPCODE_FORMAT_DESC"));
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", objDbReader.GetInt32("ZIPCODE_ROWID") },
+                        { "label", objDbReader.GetString("ZIPCODE_FORMAT_DESC") },
+                    };
                     lstItem.Add(objItem);
                 }
             }
@@ -284,9 +287,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 while (objDbReader.Read())
                 {
-                    objItem = new Dictionary<string, object>();
-                    objItem.Add("value", objDbReader.GetInt32("PH_ROWID"));
-                    objItem.Add("label", objDbReader.GetString("PHONE_FORMAT_DESC"));
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", objDbReader.GetInt32("PH_ROWID") },
+                        { "label", objDbReader.GetString("PHONE_FORMAT_DESC") },
+                    };
                     lstItem.Add(objItem);
                 }
             }
@@ -299,9 +304,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 while (objDbReader.Read())
                 {
-                    objItem = new Dictionary<string, object>();
-                    objItem.Add("value", objDbReader.GetInt32("SSN_ROWID"));
-                    objItem.Add("label", objDbReader.GetString("SSN_FORMAT_DESC"));
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", objDbReader.GetInt32("SSN_ROWID") },
+                        { "label", objDbReader.GetString("SSN_FORMAT_DESC") },
+                    };
                     lstItem.Add(objItem);
                 }
             }
@@ -316,11 +323,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         public void GetResourceList(GlobalFormat objGlobalFormat, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            JObject jobject = default(JObject);
+            JObject jobject = default;
             IDictionary<string, object> objItem;
 
             try
@@ -336,10 +342,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("pages/258/resources?format=all");
-                    {
-                        this.DeserializeResponse(objGlobalFormat, response, userLogin, ref jobject);
-                    }
+                    using var response = httpClient.GetAsync("pages/258/resources?format=all");
+                    this.DeserializeResponse(objGlobalFormat, response, userLogin, ref jobject);
                 }
 
                 var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
@@ -366,9 +370,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             catch (Exception)
             {
-                ApiMessage objApiMessage = new ApiMessage();
-                objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
-                objApiMessage.Type = MessageType.ERROR;
+                ApiMessage objApiMessage = new ApiMessage
+                {
+                    Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()),
+                    Type = MessageType.ERROR,
+                };
                 objGlobalFormat.Errors.Add(objApiMessage);
             }
         }
@@ -376,14 +382,14 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <summary>
         /// Gets the resource type list.
         /// </summary>
-        /// <param name="localizationResource">The object localization Resource</param>
+        /// <param name="localizationResource">The object localization Resource.</param>
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
         public void GetResourceTypeList(LocalizationResource localizationResource, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            JObject jobject = default(JObject);
+            JObject jobject = default;
             IDictionary<string, object> objItem;
 
             try
@@ -399,20 +405,20 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("pages/258/resources?format=all");
+                    using var response = httpClient.GetAsync("pages/258/resources?format=all");
+                    if (response.Result.IsSuccessStatusCode)
                     {
-                        if (response.Result.IsSuccessStatusCode)
+                        jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+                    }
+                    else
+                    {
+                        ApiMessage objApiMessage = new ApiMessage
                         {
-                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
-                        }
-                        else
-                        {
-                            ApiMessage objApiMessage = new ApiMessage();
-                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
-                            objApiMessage.Type = MessageType.ERROR;
-                            localizationResource.Errors.Add(objApiMessage);
-                            return;
-                        }
+                            Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
+                            Type = MessageType.ERROR,
+                        };
+                        localizationResource.Errors.Add(objApiMessage);
+                        return;
                     }
                 }
 
@@ -517,12 +523,17 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 }
 
                 localizationResource.MenuResourceTypeList = lstItem;
+                lstItem = GetSchedulerResourcesTypes(resourceData);
+
+                localizationResource.SchedulerResourcesTypes = lstItem;
             }
             catch (Exception)
             {
-                ApiMessage objApiMessage = new ApiMessage();
-                objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
-                objApiMessage.Type = MessageType.ERROR;
+                ApiMessage objApiMessage = new ApiMessage
+                {
+                    Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()),
+                    Type = MessageType.ERROR,
+                };
                 localizationResource.Errors.Add(objApiMessage);
             }
         }
@@ -534,7 +545,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="response">The response Message.</param>
         /// <param name="userLogin">The User Login Object.</param>
         /// <param name="jobject">The Serialized json object.</param>
-        public void DeserializeResponse(GlobalFormat objGlobalFormat,Task<HttpResponseMessage> response, UserLogin userLogin, ref JObject jobject)
+        public void DeserializeResponse(GlobalFormat objGlobalFormat, Task<HttpResponseMessage> response, UserLogin userLogin, ref JObject jobject)
         {
             if (response.Result.IsSuccessStatusCode)
             {
@@ -542,12 +553,39 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             else
             {
-                ApiMessage objApiMessage = new ApiMessage();
-                objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
-                objApiMessage.Type = MessageType.ERROR;
+                ApiMessage objApiMessage = new ApiMessage
+                {
+                    Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
+                    Type = MessageType.ERROR,
+                };
                 objGlobalFormat.Errors.Add(objApiMessage);
-                return;
             }
+        }
+
+        private static List<IDictionary<string, object>> GetSchedulerResourcesTypes(IEnumerable<object> resourceData)
+        {
+            IDictionary<string, object> objItem;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, object> filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("schedulerResourcesType")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new Dictionary<string, object>();
+                switch (item.Key)
+                {
+                    case "schedulerResourcesType_option0":
+                        objItem.Add("value", 5);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                    case "schedulerResourcesType_option1":
+                        objItem.Add("value", 6);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
+
+            return lstItem;
         }
     }
 }
