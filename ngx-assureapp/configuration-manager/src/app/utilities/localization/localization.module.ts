@@ -29,7 +29,7 @@ import { RegionalSettingSectionComponent } from './regional-setting-section/regi
 import { SearchMessageSectionComponent } from './search-message-section/search-message-section.component';
 import { SchedulerMessageSectionComponent } from './scheduler-message-section/scheduler-message-section.component';
 
-NgModule({
+@NgModule({
   imports: [
     CommonModule,
     FormsModule,
