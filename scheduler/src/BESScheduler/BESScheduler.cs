@@ -457,7 +457,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
 
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
@@ -530,7 +529,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
 
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
@@ -602,7 +600,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
 
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
@@ -686,7 +683,6 @@
                             string sPassword = string.Empty;
                             int iPwd_Changed = 0;
                             string sGroup_name = string.Empty;
-                            iDbId = 0;
                             string sBes_Role = string.Empty;
                             m_objCmd = m_objDbConnection.CreateCommand();
                             iGroupID = objDbReader.GetInt32("GROUP_ID");

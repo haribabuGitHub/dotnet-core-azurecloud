@@ -389,7 +389,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public void GetResourceTypeList(LocalizationResource localizationResource, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            JObject jobject = default;
+            JObject jobject;
             IDictionary<string, object> objItem;
 
             try
