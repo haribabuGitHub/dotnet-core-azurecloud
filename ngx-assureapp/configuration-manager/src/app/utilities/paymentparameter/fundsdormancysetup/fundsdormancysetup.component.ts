@@ -166,6 +166,10 @@ export class FundsDormancySetupComponent implements OnInit, OnDestroy, OnChanges
         this.fundsDormancyForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
         break;
+      case EAction.ONLOAD:
+        form.get(this.escheatDaysField.name).setValue(1);
+        form.get(this.unclaimedDaysField.name).setValue(1);
+        break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
         this.fundsDormancyUpdateReq.url = this.helper.getUtilityPath('fundsdormancy/{dormancyRowId}').replace('{dormancyRowId}', form.value.dormancyRowId);
