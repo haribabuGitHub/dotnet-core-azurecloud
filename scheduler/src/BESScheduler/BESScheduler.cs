@@ -89,7 +89,7 @@
 
             GetBesConfAndDeffFlag(Conversion.CastToType<int>(m_sDSNID, out _), ref m_iBES, ref m_iDeffered, ref m_iConfRec);
             ProcessBESGroups();
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.BesIsAlreadyOn", this.m_iClientId, this.languageCode));
+            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.BesScheduler.ProcessCompleted", this.m_iClientId, this.languageCode));
             return 0;
         }
 
