@@ -27,6 +27,7 @@ import { LocalMessageSectionComponent } from './local-message-section/local-mess
 import { MenuItemSectionComponent } from './menu-item-section/menu-item-section.component';
 import { RegionalSettingSectionComponent } from './regional-setting-section/regional-setting-section.component';
 import { SearchMessageSectionComponent } from './search-message-section/search-message-section.component';
+import { SchedulerMessageSectionComponent } from './scheduler-message-section/scheduler-message-section.component';
 
 @NgModule({
   imports: [
@@ -61,6 +62,6 @@ import { SearchMessageSectionComponent } from './search-message-section/search-m
     LocalizationSetupRoutes
   ],
   providers: [LocalizationService],
-  declarations: [LocalizationComponent,GlobalMessageSectionComponent,GlobalizationSettingSectionComponent,LocalMessageSectionComponent,MenuItemSectionComponent,RegionalSettingSectionComponent,SearchMessageSectionComponent]
+  declarations: [LocalizationComponent,GlobalMessageSectionComponent,GlobalizationSettingSectionComponent,LocalMessageSectionComponent,MenuItemSectionComponent,RegionalSettingSectionComponent,SearchMessageSectionComponent,SchedulerMessageSectionComponent]
 })
 export class LocalizationModule { }

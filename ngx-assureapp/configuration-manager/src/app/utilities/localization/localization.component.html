@@ -65,6 +65,11 @@
                                 [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
                                 [updatePermission]="isUpdatePermission"></app-search-message-section>
                         </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'schedulerResources'">
+                            <app-scheduler-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-scheduler-message-section>
+                        </ng-container>
                     </div>
                 </div>
             </div>

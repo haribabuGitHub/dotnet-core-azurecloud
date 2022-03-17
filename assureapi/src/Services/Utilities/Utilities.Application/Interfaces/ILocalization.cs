@@ -40,6 +40,13 @@
         List<IDictionary<string, object>> LoadMLPages(string viewConStr);
 
         /// <summary>
+        /// Get the list of scheduler tasks.
+        /// </summary>
+        /// <param name="viewConStr">The view connection string.</param>
+        /// <returns></returns>
+        List<IDictionary<string, object>> GetTasks(string connectionString);
+
+        /// <summary>
         /// Loads Local Resources.
         /// </summary>
         /// <param name="langId">Language Id.</param>
@@ -71,17 +78,19 @@
         /// <returns>UX MDI Menu List.</returns>
         string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
 
-         /// <summary>
-         /// Loads Search Category List.
-         /// </summary>
-         /// <param name="langId">Language Id.</param>
-         /// <param name="resourceType">Resource Type Id.</param>
-         /// <param name="objUserLogin">UserLogin instance.</param>
-         /// <param name="configKeys">app setting keys.</param>
-         /// <param name="connectionStringKeys">connection String Keys.</param>
-         /// <param name="authToken">Authentication token.</param>
-         /// <returns>Search Category List.</returns>
+        /// <summary>
+        /// Loads Search Category List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type Id.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Search Category List.</returns>
         List<IDictionary<string, object>> LoadSearchCategories(int langId, int resourceType, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+        
+        List<IDictionary<string, object>> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration);
 
         /// <summary>
         /// Loads Search Category Group or Field Resource List.
