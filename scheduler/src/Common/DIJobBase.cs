@@ -89,7 +89,7 @@ namespace Claims.Schduler.DaLegacyCommon
                     ExitCode = JobStatus.SUCCESS;
                     return JobStatus.SUCCESS;
                 default:
-                    ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.JobStatusChanged", ClientId, languageCode) + JobStatusResponse.status;
+                    ErrorMessage = string.Format(Globalization.GetString("Claims.Scheduler.1099.JobStatusChanged", ClientId, languageCode),  JobStatusResponse.status, DateTime.Now);
                     ExitCode = JobStatus.JOB_FAILED;
                     return JobStatus.JOB_FAILED;
             }

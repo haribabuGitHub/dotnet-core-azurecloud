@@ -408,7 +408,7 @@
                     if (!file.EndsWith(".zip"))
                     {
                         fileCount++;
-                        zip.AddFile(file);
+                        zip.AddFile(file, string.Empty);
 
                         InfoMessage = $"Added file {file} to archive {filename}";
                     }
@@ -422,7 +422,7 @@
                         {
                             if (!folder.EndsWith(".zip"))
                             {
-                                zip.AddFile(file);
+                                zip.AddFile(file, "TaxPortAPFiles");
                             }
                         }
                     }
@@ -434,6 +434,8 @@
                     zip.Password = m_sPassword;
                     InfoMessage = "Archive protected with password";
                 }
+
+                zip.Save(GetCompletePath() + filename);
             }
             catch (System.Exception e)
             {
