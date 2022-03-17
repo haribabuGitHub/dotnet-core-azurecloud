@@ -11,6 +11,7 @@ import { TaskManagerHelperService } from '../helper.service';
 export class MiscNecService implements IEvent {
   eventSubscription: Subject<boolean> = new Subject();
   valueChangeSubscription: Subject<boolean> = new Subject();
+  rendererHookSubscription: Subject<boolean> = new Subject();
   valueChange: BehaviorSubject<ValueChangedResponse>;
   rendererHooks: BehaviorSubject<HookResponse>;
   layoutHooks: BehaviorSubject<HookResponse>;
@@ -19,6 +20,7 @@ export class MiscNecService implements IEvent {
 
   constructor(private helper: TaskManagerHelperService ,private messageService: MessageService) {
     this.valueChange = new BehaviorSubject<any>({});
+    this.rendererHooks = new BehaviorSubject<HookResponse>(null);
     this.eventInitializer();
   }
 
@@ -93,6 +95,45 @@ export class MiscNecService implements IEvent {
   }
 
   private eventInitializer() {
+
+    this.rendererHooks.pipe(takeUntil(this.rendererHookSubscription)).subscribe((response: HookResponse) => {
+      switch(response?.event){
+       case 'ngAfterViewInit' :
+
+            let optionSetName = response.form.get('optionSetName').value;
+              if(optionSetName !=null && optionSetName !=""){
+                response.form.get('optionSetName').disable();
+              }
+
+              let dateRange = response.form.get('dateRange').value;
+              if(dateRange)
+              this.onDateRangeChange(response, dateRange);
+
+              let payerExport = response.form.get('specifcBankAcCheckbox').value;
+              this.onPayerExportChange(response, payerExport);
+
+              let rollUppayments = response.form.get('rollUpPayments').value;
+              if(!rollUppayments)
+              this.onRollUpPaymentChange(response, rollUppayments);
+
+              let monthlyExtract = response.form.get('monthlyExtract').value;
+              if(monthlyExtract)
+              this.lastMonthExtractChange(response, monthlyExtract);
+
+              let weeklyExtract = response.form.get('weeklyExtract').value;
+              if(weeklyExtract)
+              this.weeklyExtractChange(response, weeklyExtract);
+
+              let exportAllPymts = response.form.get('exportAllPymts').value;
+              if(exportAllPymts)
+              this.exportAllPymtsChange(response, exportAllPymts);
+
+       break;
+      }
+
+    });
+
+
     this.valueChange.pipe(takeUntil(this.valueChangeSubscription)).subscribe((response: ValueChangedResponse) => {
       let resourses = this.helper.resources;
       switch (response.control?.name) {
@@ -106,7 +147,7 @@ export class MiscNecService implements IEvent {
           this.onBankAccountChange(response);
           break;
         case 'ignoreTaxIDErrors':
-          this.messageService.Warning(resourses.ignoretaxvalidation?.description);
+          this.ignoreTaxID(response);
           break;
         case 'rollUpPayments':
           this.onRollUpPaymentChange(response);
@@ -124,13 +165,23 @@ export class MiscNecService implements IEvent {
     });
   }
 
-  private onPayerExportChange(response) {
-    if (response.data == true) {
-      response.form.get('bankAccountsA').disable();
-    } else {
+  private onPayerExportChange(response, editPayer = null) {
+    editPayer = editPayer == null ? response.data : editPayer;
+    if (editPayer == true) {
       response.form.get('bankAccountsA').enable();
     }
+     else if(editPayer == false) {
+      response.form.get('bankAccountsA').disable();
+    }
   }
+
+  private ignoreTaxID(response){
+    let resourses = this.helper.resources;
+    if(response.data==true){
+      this.messageService.Warning(resourses.ignoretaxvalidation?.description);
+    }
+  }
+
   private onBankAccountChange(response) {
     if (response.data && response.data.length > 0) {
       this.helper.getBankAccounts(response.data).pipe(take(1)).subscribe((data: any) => {
@@ -138,52 +189,57 @@ export class MiscNecService implements IEvent {
       });
     }
   }
-  private lastMonthExtractChange(response) {
-    if (response.data == true) {
+  private lastMonthExtractChange(response, editLastMonth = null) {
+    editLastMonth = editLastMonth == null ? response.data : editLastMonth;
+    if (editLastMonth == true) {
       response.form.get('fiscalYear').disable({ emitEvent: false });
       response.form.get('weeklyExtract').disable({ emitEvent: false });
       response.form.get('dateRange').disable({ emitEvent: false });
     }
-    else {
+    else if(editLastMonth == false){
       response.form.get('fiscalYear').enable({ emitEvent: false });
       response.form.get('weeklyExtract').enable({ emitEvent: false });
       response.form.get('dateRange').enable({ emitEvent: false });
     }
   }
-  private exportAllPymtsChange(response) {
-    if (response.data == true) {
+  private exportAllPymtsChange(response, editExport = null) {
+    editExport = editExport == null ? response.data : editExport;
+    if (editExport == true) {
       response.form.get('transactionTypeA').disable({ emitEvent: false });
       response.form.get('reserveTypeA').disable({ emitEvent: false });
     }
-    else {
+    else if(editExport == false){
       response.form.get('transactionTypeA').enable({ emitEvent: false });
       response.form.get('reserveTypeA').enable({ emitEvent: false });
     }
   }
 
-  private weeklyExtractChange(response) {
-    if (response.data == true) {
+  private weeklyExtractChange(response, editWeekly = null) {
+    editWeekly = editWeekly == null ? response.data : editWeekly;
+    if (editWeekly == true) {
       response.form.get('fiscalYear').disable({ emitEvent: false });
       response.form.get('monthlyExtract').disable({ emitEvent: false });
       response.form.get('dateRange').disable({ emitEvent: false });
     }
-    else {
+    else if(editWeekly == false) {
       response.form.get('fiscalYear').enable({ emitEvent: false });
       response.form.get('monthlyExtract').enable({ emitEvent: false });
       response.form.get('dateRange').enable({ emitEvent: false });
     }
   }
-  private onRollUpPaymentChange(response) {
-    if (response.data == true) {
+  private onRollUpPaymentChange(response, editRoll = null) {
+    editRoll = editRoll == null ? response.data : editRoll;
+    if (editRoll == true) {
       response.form.get('exportPayeesWithTotalPaid').enable({ emitEvent: false });
     }
-    else {
+    else if(editRoll == false){
       response.form.get('exportPayeesWithTotalPaid').setValue('');
       response.form.get('exportPayeesWithTotalPaid').disable({ emitEvent: false });
     }
   }
-  private onDateRangeChange(response) {
-    if (response.data == true) {
+  private onDateRangeChange(response, dateRange = null) {
+    dateRange = dateRange == null ? response.data : dateRange;
+    if (dateRange == true) {
       response.form.get('dateFrom').enable({ emitEvent: false });
       response.form.get('dateTo').enable({ emitEvent: false });
       response.form.get('weeklyExtract').disable({ emitEvent: false });
@@ -191,7 +247,7 @@ export class MiscNecService implements IEvent {
       response.form.get('fiscalYear').setValue('');
       response.form.get('fiscalYear').disable({ emitEvent: false });
     }
-    else {
+    else if(dateRange == false) {
       response.form.get('dateFrom').disable({ emitEvent: false });
       response.form.get('dateTo').disable({ emitEvent: false });
       response.form.get('weeklyExtract').enable({ emitEvent: false });
