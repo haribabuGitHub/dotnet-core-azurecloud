@@ -21,8 +21,12 @@ export class TabLayoutComponent implements OnInit, AfterViewInit, OnChanges, OnD
     const response: HookResponse = {
       event: 'ngOnDestroy',
       from: 'layout',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.layoutHookEvent(response);
   }
@@ -31,8 +35,12 @@ export class TabLayoutComponent implements OnInit, AfterViewInit, OnChanges, OnD
     const response: HookResponse = {
       event: 'ngOnChanges',
       from: 'layout',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.layoutHookEvent(response);
   }
@@ -41,8 +49,12 @@ export class TabLayoutComponent implements OnInit, AfterViewInit, OnChanges, OnD
     const response: HookResponse = {
       event: 'ngAfterViewInit',
       from: 'layout',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.layoutHookEvent(response);
   }
@@ -51,8 +63,12 @@ export class TabLayoutComponent implements OnInit, AfterViewInit, OnChanges, OnD
     const response: HookResponse = {
       event: 'ngOnInit',
       from: 'layout',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.layoutHookEvent(response);
   }
@@ -61,8 +77,12 @@ export class TabLayoutComponent implements OnInit, AfterViewInit, OnChanges, OnD
     const response: HookResponse = {
       event: 'tabSelection',
       from: 'layout',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.layoutHookEvent(response);
   }

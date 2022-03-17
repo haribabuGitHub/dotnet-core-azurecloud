@@ -1,3 +1,4 @@
+import { FormGroup } from "@angular/forms";
 import { IRequest } from "@dxc-technology/halstack-angular";
 import { BehaviorSubject, Observable } from "rxjs";
 import { EventEmitter } from "stream";
@@ -12,21 +13,24 @@ export enum LayoutMode {
 export interface ValueChangedResponse {
     event: {},
     data: any,
-    control: any
+    control: any,
+    form: FormGroup
+
 }
 
 export interface HookResponse {
     event: {},
     from: 'engine' | 'layout' | 'fields',
     data: any,
-    control: {}
+    control: any,
+    form: FormGroup
 }
 
 export interface ControlResponse {
     event: {},
     data: any,
-    control: {},
-    form: any
+    control: any,
+    form: FormGroup
 }
 
 export interface LookupRequest {

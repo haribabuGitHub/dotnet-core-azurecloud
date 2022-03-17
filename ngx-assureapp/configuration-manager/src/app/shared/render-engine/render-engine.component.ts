@@ -39,8 +39,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'ngOnDestroy',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }
@@ -62,8 +67,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'ngOnChanges',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }
@@ -72,8 +82,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'ngAfterViewInit',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }
@@ -82,8 +97,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'ngOnInit',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }
@@ -94,8 +114,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
       const response: HookResponse = {
         event: 'viewModeChange',
         from: 'engine',
-        data: {},
-        control: {}
+        data: {
+          model: this.formGroup.getRawValue(),
+          view: this.view,
+          additionalParams: {}
+        },
+        control: {},
+        form: this.formGroup
       };
       this.eventsService.rendererHookEvent(response);
     }
@@ -105,8 +130,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'toolbarClick',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }
@@ -115,8 +145,13 @@ export class RenderEngineComponent implements OnInit, AfterViewInit, OnChanges, 
     const response: HookResponse = {
       event: 'searchClick',
       from: 'engine',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        view: this.view,
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.rendererHookEvent(response);
   }

@@ -32,8 +32,12 @@ export class FieldRendererComponent implements OnInit, AfterViewInit, OnChanges,
     const response: HookResponse = {
       event: 'ngOnDestroy',
       from: 'fields',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.fieldHookEvent(response);
   }
@@ -42,8 +46,12 @@ export class FieldRendererComponent implements OnInit, AfterViewInit, OnChanges,
     const response: HookResponse = {
       event: 'ngOnChanges',
       from: 'fields',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.fieldHookEvent(response);
   }
@@ -52,8 +60,12 @@ export class FieldRendererComponent implements OnInit, AfterViewInit, OnChanges,
     const response: HookResponse = {
       event: 'ngAfterViewInit',
       from: 'fields',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.fieldHookEvent(response);
   }
@@ -63,8 +75,12 @@ export class FieldRendererComponent implements OnInit, AfterViewInit, OnChanges,
     const response: HookResponse = {
       event: 'ngOnInit',
       from: 'fields',
-      data: {},
-      control: {}
+      data: {
+        model: this.formGroup.getRawValue(),
+        additionalParams: {}
+      },
+      control: {},
+      form: this.formGroup
     };
     this.eventsService.fieldHookEvent(response);
   }
