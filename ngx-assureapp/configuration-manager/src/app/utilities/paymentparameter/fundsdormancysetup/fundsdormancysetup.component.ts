@@ -1,5 +1,5 @@
 import { HttpParams } from '@angular/common/http';
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { baseCodesPath, Button, ConfigurationsetupService, DxcCrudTableComponent, EAction, EFieldsType, ELookupType, EMethod, GridMode, ICodeLookupProperties, IFieldsBaseProperties, INumberProperties, IRequest, MessageService, Mode } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
@@ -39,11 +39,12 @@ const ListStateRequest: IRequest = {
   templateUrl: './fundsdormancysetup.component.html',
   styleUrls: ['./fundsdormancysetup.component.scss']
 })
-export class FundsDormancySetupComponent implements OnInit, OnDestroy {
+export class FundsDormancySetupComponent implements OnInit, OnDestroy, OnChanges {
 
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
   @Input() fundsDormancyForm: FormGroup;
   @Input() resources: any;
+  @Input() permissions: boolean;
   fundsDormancyReq: IRequest = FundsDormancyReq;
   message: { [key: string]: string };
   fundsDormancyCreateReq: IRequest = FundsDormancyCreateReq;
@@ -69,18 +70,11 @@ export class FundsDormancySetupComponent implements OnInit, OnDestroy {
     let url = '';
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'STATES'))
     this.listStateRequest.url = url;
-
-    this.dataSubscription = this.helper.getFundsDormancy().pipe(take(1)).subscribe((response: any) => {
-      this.allowUpdate = false;
-      if (response._options && response._options.links) {
-        response._options.links.forEach(element => {
-          if (element && element.rel && element.rel.toLowerCase() === 'save' &&
-            element.method == 'POST') {
-            this.setGridToolbar();
-          }
-        });
-      }
-    });
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.permissions.currentValue) {
+      this.setGridToolbar();
+    }
   }
 
   ngOnInit(): void {
@@ -102,8 +96,8 @@ export class FundsDormancySetupComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.resourceSubscription.unsubscribe();
-    this.dataSubscription.unsubscribe();
+    this.resourceSubscription?.unsubscribe();
+    this.dataSubscription?.unsubscribe();
   }
 
 
