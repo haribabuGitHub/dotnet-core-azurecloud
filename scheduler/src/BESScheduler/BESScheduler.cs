@@ -916,7 +916,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
 
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
@@ -993,7 +992,6 @@
 
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
-                    objParamout = null;
 
                     objParamout = m_objCmd.CreateParameter();
                     objParamout.Direction = System.Data.ParameterDirection.Output;
@@ -1222,7 +1220,6 @@
                     m_objCmd.CommandText = sSQL;
                     m_objCmd.CommandType = CommandType.StoredProcedure;
                     DbParameter objParam = null;
-                    objParamout = null;
                     objParam = m_objCmd.CreateParameter();
                     objParam.Direction = System.Data.ParameterDirection.Input;
                     objParam.DbType = DbType.String;
