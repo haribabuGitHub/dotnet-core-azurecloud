@@ -552,6 +552,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="resourceType">The resource type.</param>
         /// <param name="languageCode">The language code.</param>
         /// <param name="connectionStrings">the connection strings.</param>
+        /// <param name="configuration"> Configuration.</param>
         /// <returns>List of resources.</returns>
         public List<IDictionary<string, object>> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
         {
@@ -812,7 +813,5 @@ namespace Utilities.API.Helpers.LocalizationSetup
             objRegionalFormat.MaskLength = iMaskLength;
             objRegionalFormat.MaskLengthColumn = Convert.ToString(objRegionalFormat.MaskLength);
         }
-
-
     }
 }
