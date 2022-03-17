@@ -161,7 +161,7 @@ export class LocalizationService {
 
   setFormBuilder(value) {
     value.showField = false;
-    this.claimsForm.setValue(value);
+    this.claimsForm.patchValue(value);
   }
 
   getLocalizationSetupList(resource) {
