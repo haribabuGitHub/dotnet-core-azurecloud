@@ -82,7 +82,7 @@
             }
             finally
             {
-                returnStatus = Environment.ExitCode;
+                returnStatus = DILog.ExitCode == JobStatus.NO_STATUS_SET ? (int)JobStatus.SUCCESS : (int)DILog.ExitCode;
                 DILog.WriteLocalLogs();
             }
 
@@ -91,43 +91,52 @@
 
         private void ExecuteJob(DIMaintenance DILog, Da1099Job DA1099_JOB, int iRunTime)
         {
-            if (DILog.ErrorMessage.Length == 0)
+            try
             {
-                DA1099_JOB.Jobname = DILog.Jobname;
-                DA1099_JOB.ClientId = DILog.ClientId;
-                DA1099_JOB.JobId = DILog.JobId;
-                DA1099_JOB.Optionset = DILog.Optionset;
-                DA1099_JOB.Doc_path_type = DILog.Doc_path_type;
-                DA1099_JOB.FileLocation = DILog.FileLocation;
-                DA1099_JOB.FilePath1 = DILog.FilePath1;
-                DA1099_JOB.ExecuteJob(configuration);
-                while (iRunTime++ < TIMEOUT_LIMIT && DA1099_JOB.QueryJobStatus() == JobStatus.RUNNING)
-                {
-                    System.Threading.Thread.Sleep(1000);
-                }
 
                 if (DILog.ErrorMessage.Length == 0)
                 {
-                    DILog.CheckValidation();
-                    DILog.GenerateLogs();
+                    DA1099_JOB.Jobname = DILog.Jobname;
+                    DA1099_JOB.ClientId = DILog.ClientId;
+                    DA1099_JOB.JobId = DILog.JobId;
+                    DA1099_JOB.Optionset = DILog.Optionset;
+                    DA1099_JOB.Doc_path_type = DILog.Doc_path_type;
+                    DA1099_JOB.FileLocation = DILog.FileLocation;
+                    DA1099_JOB.FilePath1 = DILog.FilePath1;
+                    DA1099_JOB.ExecuteJob(configuration);
+                    while (iRunTime++ < TIMEOUT_LIMIT && DA1099_JOB.QueryJobStatus() == JobStatus.RUNNING)
+                    {
+                        DILog.ExitCode = DA1099_JOB.ExitCode;
+                        System.Threading.Thread.Sleep(1000);
+                    }
+                    if (DILog.ErrorMessage.Length == 0)
+                    {
+                        DILog.CheckValidation();
+                        DILog.GenerateLogs();
+                    }
+                    else
+                    {
+                        DILog.WriteExeLog();
+                    }
+                    DILog.CreateZip();
+                    DILog.LogToDatabase();
+                    DILog.CleanStagingTables();
+                    DILog.PurgeFolder();
+                }
+                else if (DILog.ErrorMessage.Length != 0 && (DILog.ExitCode == JobStatus.JOB_FAILED || DILog.ExitCode == JobStatus.VALIDATION_FAILED))
+                {
+                    DILog.CreateZip();
+                    DILog.LogToDatabase();
                 }
                 else
                 {
-                    DILog.WriteExeLog();
+                    DILog.ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.Execute", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]) + System.Reflection.MethodInfo.GetCurrentMethod().Name;
                 }
-                DILog.CreateZip();
-                DILog.LogToDatabase();
-                DILog.CleanStagingTables();
-                DILog.PurgeFolder();
             }
-            else if (DILog.ErrorMessage.Length != 0 && (DILog.ExitCode == JobStatus.JOB_FAILED || DILog.ExitCode == JobStatus.VALIDATION_FAILED))
+            catch (Exception)
             {
-                DILog.CreateZip();
-                DILog.LogToDatabase();
-            }
-            else
-            {
-                DILog.ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.Execute", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]) + System.Reflection.MethodInfo.GetCurrentMethod().Name;
+                DILog.ExitCode = JobStatus.JOB_FAILED;
+                throw;
             }
         }
     }
