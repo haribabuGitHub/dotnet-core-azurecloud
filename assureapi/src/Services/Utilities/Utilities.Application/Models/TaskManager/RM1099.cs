@@ -283,7 +283,8 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets specific bank check box.
         /// </summary>
-        [XmlIgnore]
+        [XmlElement("Specifc_BankAc_Checkbox")]
         public bool SpecifcBankAcCheckbox { get; set; }
+
     }
 }
