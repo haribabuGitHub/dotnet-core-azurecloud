@@ -17,7 +17,7 @@
 
     <item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables"/>
-      <item title="Hippa Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs"/>
+      <item title="HIPPA Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs"/>
       <item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
 	   <item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup'></item>
 		<item title='Exchange Rate Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='exchangeratesetup' href='/utilities/exchangeratesetup'/>
