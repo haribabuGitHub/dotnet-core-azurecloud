@@ -503,7 +503,6 @@ namespace Claims.Scheduler
 
         private void CheckSchedule(int clientId, ConnectionStrings connectionStrings)
         {
-            string sNewNextRunDttm = string.Empty;
             string sTempDTTM = string.Empty;
             string tmScheduleSql = $"SELECT SCHEDULE_ID,TASK_TYPE_ID,NEXT_RUN_DTTM,CONFIG,TM_DSN,TASK_NAME,CRON_EXPRESSION FROM TM_SCHEDULE WHERE SCHEDULE_STATE<> 10 AND IS_UX_JOB = 1 AND CRON_EXPRESSION IS NOT NULL";
             using DbReader objReader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, tmScheduleSql);
@@ -529,6 +528,7 @@ namespace Claims.Scheduler
                 sNextRunDttm = Conversion.ToDate(sNextRunDttm).ToShortDateString() + " " + Conversion.ToDate(sNextRunDttm).ToLongTimeString();
                 bool isRecurringJob = true;
                 string cronExpressionString = objReader.GetString("CRON_EXPRESSION");
+                string sNewNextRunDttm = string.Empty;
                 GetNextRunTime(clientId, connectionStrings, sNextRunDttm, ref sNewNextRunDttm, ref sTempDTTM, ref isRecurringJob, cronExpressionString);
                 MoveJobForPick(clientId, connectionStrings, sNewNextRunDttm, iScheduleId, iTaskTypeId, ref sConfig, sNextRunDttm);
             }
