@@ -106,7 +106,6 @@ export class MiscNecService implements IEvent {
               }
 
               let dateRange = response.form.get('dateRange').value;
-              if(dateRange)
               this.onDateRangeChange(response, dateRange);
 
               let payerExport = response.form.get('specifcBankAcCheckbox').value;
