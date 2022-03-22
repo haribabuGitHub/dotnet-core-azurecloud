@@ -801,7 +801,7 @@ namespace Utilities.API.Helpers.TaskManager
             string sql;
             if (jobStateId.Equals(2) || jobStateId.Equals(6))
             {
-                sql = "SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 ";
+                sql = this.GetTMJobsData(configuration, userLogin);
             }
             else if (jobStateId.Equals(1))
             {
@@ -840,6 +840,27 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Gets the TM jobs count
+        /// </summary>
+        /// <param name="configuration">Configuration.</param>
+        /// <param name="userLogin">UserLogin.</param>
+        /// <returns>Sql Query.</returns>
+        private string GetTMJobsData(IConfiguration configuration, UserLogin userLogin)
+        {
+            string sql;
+            if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
+            }
+            else
+            {
+                sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId}";
+            }
+
+            return sql;
         }
 
         private List<int> GetWeekJobsCountByJobStatus(int jobStateId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
