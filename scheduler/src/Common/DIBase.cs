@@ -349,10 +349,10 @@ namespace Claims.Schduler.DaLegacyCommon
         public string ErrorMessage
         {
             get { return m_ErrMsg; }
-            set 
+            set
             {
                 this.jobLogger.LogError(value);
-                m_ErrMsg += value + "\r\n"; 
+                m_ErrMsg += value + "\r\n";
             }
         }
 
@@ -366,7 +366,7 @@ namespace Claims.Schduler.DaLegacyCommon
             set
             {
                 this.jobLogger.LogWarning(value);
-                m_WarnMsg += value + "\r\n"; 
+                m_WarnMsg += value + "\r\n";
             }
         }
 
@@ -396,7 +396,7 @@ namespace Claims.Schduler.DaLegacyCommon
             set
             {
                 this.jobLogger.LogInformation(value);
-                m_InfoMsg += value + "\r\n"; 
+                m_InfoMsg += value + "\r\n";
             }
         }
 
@@ -541,7 +541,9 @@ namespace Claims.Schduler.DaLegacyCommon
             return m_FilePathUNC + JobId + "\\";
         }
 
-        public void AssignUNCPath(string path) => m_FilePathUNC=path;
+        public void AssignExitCode(JobStatus jobStatus) => m_ExitCode = jobStatus;
+
+        public void AssignUNCPath(string path) => m_FilePathUNC = path;
 
         /// <summary>
         /// Get the path needed by the jobserver to write its output files.
@@ -579,7 +581,7 @@ namespace Claims.Schduler.DaLegacyCommon
             }
             else
             {
-                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.BadDbConnection",clientId,languageCode);
+                ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.BadDbConnection", clientId, languageCode);
             }
         }
 
