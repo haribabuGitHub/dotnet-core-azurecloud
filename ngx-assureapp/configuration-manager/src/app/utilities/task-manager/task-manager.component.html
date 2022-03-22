@@ -56,7 +56,7 @@
           <div class="col-md-12 col-xl-12 p-0 h-100 mobile-scroll">
             <div class="card h-100 sys-content-section card-content-align">
               <div class="h-100">
-                <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" [isPermissionEnabled]="isPermissionEnabled" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>
+                <app-scheduler [resources]="resources" [isFormLoaded]="isFormDataLoaded" [editRecordId]="editJobId" [tabIndex]="selectedTab" [isPermissionEnabled]="isPermissionEnabled" (afterSave)="afterSave($event)" [parentFormGroup]="claimsForm"></app-scheduler>
               </div>
             </div>
           </div>

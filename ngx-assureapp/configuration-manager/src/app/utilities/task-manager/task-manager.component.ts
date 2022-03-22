@@ -34,6 +34,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   statusDescription: string = "";
   selectedTabIndex: number = 0;
   editJobId: number = -1;
+  selectedTab:number=-1;
   invSubscription: Subject<boolean> = new Subject();
   intervalTime = 3000;
   taskRefreshDuration = 9000;
@@ -110,6 +111,10 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       this.selectedSectionName = this.currentSelectionSection?.name;
       this.selectedSectionId= this.currentSelectionSection?.id;
+      this.selectedTab=-1;
+      setTimeout(() => {
+        this.selectedTab = currentTab?.index;
+      }, 100);
     }
 
     this.getSchedulerData();
