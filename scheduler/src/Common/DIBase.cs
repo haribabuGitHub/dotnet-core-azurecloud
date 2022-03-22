@@ -278,6 +278,11 @@ namespace Claims.Schduler.DaLegacyCommon
                 m_StagingDBIsGood = false;
                 ErrorMessage = Globalization.GetString("Claims.Scheduler.1099.NoStagingConnection", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
             }
+            else
+            {
+                m_StagingDBIsGood = true;
+                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.StagingConnectionFound", ClientId, languageCode) + "\"" + StagingDBSourceName + "\".";
+            }
         }
 
         private void ImportStagingTables(char[] delimiters)
@@ -540,6 +545,7 @@ namespace Claims.Schduler.DaLegacyCommon
         {
             return m_FilePathUNC + JobId + "\\";
         }
+        public void AssignExitCode(JobStatus jobStatus) => m_ExitCode = jobStatus;
 
         public void AssignUNCPath(string path) => m_FilePathUNC=path;
 
