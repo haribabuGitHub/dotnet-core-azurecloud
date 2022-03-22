@@ -56,9 +56,8 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(rM1099.DateFrom);
             sXml = sXml.Append("</Date_From><Date_To>");
             sXml = sXml.Append(rM1099.DateTo);
-            sXml = sXml.Append("</Date_To><Date_Range>");
-            sXml = sXml.Append(rM1099.DateRange ? 1 : 0);
-            sXml = sXml.Append("</Date_Range><Export_Payees_With_TotalPaid>");
+            sXml = sXml.Append("</Date_To>");
+            sXml = sXml.Append("<Export_Payees_With_TotalPaid>");
             sXml = sXml.Append(rM1099.ExportPayeesWithTotalPaid);
             sXml = sXml.Append("</Export_Payees_With_TotalPaid><Payee_File>");
             sXml = sXml.Append(rM1099.PayeeFile);
@@ -110,9 +109,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(rM1099.WeeklyExtract ? 1 : 0);
             sXml = sXml.Append("</Weekly_Extract><Exclude_Transaction_Type>");
             sXml = sXml.Append(rM1099.ExcludeTransactionType);
-            sXml = sXml.Append("</Exclude_Transaction_Type><Specifc_BankAc_Checkbox>");
-            sXml = sXml.Append(rM1099.SpecifcBankAcCheckbox ? 1 : 0);
-            sXml = sXml.Append("</Specifc_BankAc_Checkbox></RM1099>");
+            sXml = sXml.Append("</Exclude_Transaction_Type></RM1099>");
             return sXml.ToString();
         }
 
