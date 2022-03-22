@@ -37,12 +37,11 @@
         /// <param name="connectionStrings"></param>
         public int Execute()
         {
-            this.jobLogger.LogInformation("1099 job started.");
             int returnStatus;
             DIMaintenance DILog;
             Da1099Job DA1099_JOB;
             int iRunTime = 0;
-            DA1099_JOB = new Da1099Job("RM1099", this.jobLogger, Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]);
+            DA1099_JOB = new Da1099Job("RM1099", configuration, this.jobLogger, Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]);
             this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.1099.JobStarted", Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"]));
             DILog = new DIMaintenance(DA1099_JOB, "RM1099", configuration, connectionStrings, this.jobLogger, Conversion.ConvertStrToInteger(this.parms["clientid"]), this.parms["languageCode"])
             {
@@ -103,10 +102,10 @@
                     DA1099_JOB.Doc_path_type = DILog.Doc_path_type;
                     DA1099_JOB.FileLocation = DILog.FileLocation;
                     DA1099_JOB.FilePath1 = DILog.FilePath1;
+                    DA1099_JOB.AssignUNCPath(DILog.FilePathUNC);
                     DA1099_JOB.ExecuteJob(configuration);
                     while (iRunTime++ < TIMEOUT_LIMIT && DA1099_JOB.QueryJobStatus() == JobStatus.RUNNING)
                     {
-                        DILog.ExitCode = DA1099_JOB.ExitCode;
                         System.Threading.Thread.Sleep(1000);
                     }
                     if (DILog.ErrorMessage.Length == 0)
