@@ -108,6 +108,7 @@
                     {
                         System.Threading.Thread.Sleep(1000);
                     }
+                    DILog.AssignExitCode(DA1099_JOB.ExitCode);
                     if (DILog.ErrorMessage.Length == 0)
                     {
                         DILog.CheckValidation();
