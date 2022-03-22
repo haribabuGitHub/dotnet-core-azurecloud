@@ -94,43 +94,13 @@ export class MiscNecService implements IEvent {
   }
 
   private eventInitializer() {
-
     this.rendererHooks.pipe(takeUntil(this.rendererHookSubscription)).subscribe((response: HookResponse) => {
       switch (response?.event) {
         case 'ngAfterViewInit':
-
-          let optionSetName = response.form.get('optionSetName').value;
-          if (optionSetName != null && optionSetName != "") {
-            response.form.get('optionSetName').disable();
-          }
-
-          let dateRange = response.form.get('dateRange').value;
-          this.onDateRangeChange(response, dateRange);
-
-          let payerExport = response.form.get('specifcBankAcCheckbox').value;
-          this.onPayerExportChange(response, payerExport);
-
-          let rollUppayments = response.form.get('rollUpPayments').value;
-          if (!rollUppayments)
-            this.onRollUpPaymentChange(response, rollUppayments);
-
-          let monthlyExtract = response.form.get('monthlyExtract').value;
-          if (monthlyExtract)
-            this.lastMonthExtractChange(response, monthlyExtract);
-
-          let weeklyExtract = response.form.get('weeklyExtract').value;
-          if (weeklyExtract)
-            this.weeklyExtractChange(response, weeklyExtract);
-
-          let exportAllPymts = response.form.get('exportAllPymts').value;
-          if (exportAllPymts)
-            this.exportAllPymtsChange(response, exportAllPymts);
-
+          this.updateFormAfterInit(response);
           break;
       }
-
     });
-
 
     this.valueChange.pipe(takeUntil(this.valueChangeSubscription)).subscribe((response: ValueChangedResponse) => {
       let resourses = this.helper.resources;
@@ -163,6 +133,34 @@ export class MiscNecService implements IEvent {
     });
   }
 
+  private updateFormAfterInit(response) {
+    let optionSetName = response.form.get('optionSetName').value;
+    if (optionSetName != null && optionSetName != "") {
+      response.form.get('optionSetName').disable();
+    }
+
+    let dateRange = response.form.get('dateRange').value;
+    this.onDateRangeChange(response, dateRange);
+
+    let payerExport = response.form.get('specifcBankAcCheckbox').value;
+    this.onPayerExportChange(response, payerExport);
+
+    let rollUppayments = response.form.get('rollUpPayments').value;
+    if (!rollUppayments)
+      this.onRollUpPaymentChange(response, rollUppayments);
+
+    let monthlyExtract = response.form.get('monthlyExtract').value;
+    if (monthlyExtract)
+      this.lastMonthExtractChange(response, monthlyExtract);
+
+    let weeklyExtract = response.form.get('weeklyExtract').value;
+    if (weeklyExtract)
+      this.weeklyExtractChange(response, weeklyExtract);
+
+    let exportAllPymts = response.form.get('exportAllPymts').value;
+    if (exportAllPymts)
+      this.exportAllPymtsChange(response, exportAllPymts);
+  }
   private onPayerExportChange(response, editPayer = null) {
     editPayer = editPayer == null ? response.data : editPayer;
     if (editPayer == true) {
