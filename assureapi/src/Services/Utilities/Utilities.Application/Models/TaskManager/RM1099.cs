@@ -217,7 +217,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Date_Range")]
+        [XmlIgnore]
         public bool DateRange { get; set; }
 
         /// <summary>
@@ -283,7 +283,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets specific bank check box.
         /// </summary>
-        [XmlElement("Specifc_BankAc_Checkbox")]
+        [XmlIgnore]
         public bool SpecifcBankAcCheckbox { get; set; }
 
     }
