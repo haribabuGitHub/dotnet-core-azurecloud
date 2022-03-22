@@ -2,11 +2,10 @@
 {
     using Claims.Schduler.DaLegacyCommon;
     using Microsoft.Extensions.Configuration;
-    using System;
 
     public class Da1099Job : DIJobBase
     {
-        public Da1099Job(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode) : base(moduleName, jobLogger, clientId, languageCode)
+        public Da1099Job(string moduleName, IConfiguration configuration, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode) : base(moduleName, configuration, jobLogger, clientId, languageCode)
         {
 
         }
@@ -68,7 +67,7 @@
                                                         </ser:{0}_GlobalVariables>
                                                     </soapenv:Body>
                                                 </soapenv:Envelope>",
-                                             Jobname, GetPathForJobServer().Replace("\\", "\\\\"), JobId.ToString(), Optionset.ToString(), FileLocation);
+                                             Jobname, GetPathForJobServer().Replace("\\", @"\").Replace("\\","\\\\"), JobId.ToString(), Optionset.ToString(), FileLocation);
 
             return sSoapRequest;
 

@@ -2,6 +2,7 @@
 using DI_Services;
 using Microsoft.Extensions.Configuration;
 using System;
+using static DI_Services.Batch_Job_AdminClient;
 
 namespace Claims.Schduler.DaLegacyCommon
 {
@@ -21,16 +22,17 @@ namespace Claims.Schduler.DaLegacyCommon
         /// <summary>
         /// Initialize the Client and Admin interfaces to the job server.
         /// </summary>
-        protected void init()
+        protected void init(IConfiguration configuration)
         {
-            JobAdmin = new Batch_Job_AdminClient();
+            string sEndPoint = configuration.GetValue<string>("DAServiceEndpoint");
+            JobAdmin = new Batch_Job_AdminClient(EndpointConfiguration.Batch_Job_Admin, sEndPoint);
             JobClient = new Batch_JobsClient();
         }
 
         /// <summary>
         /// Call the init method.
         /// </summary>
-        protected DIJobBase(string moduleName, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode)
+        protected DIJobBase(string moduleName, IConfiguration configuration, Microsoft.Extensions.Logging.ILogger jobLogger, int clientId, string languageCode)
         {
             this.jobLogger = jobLogger;
             this.ModuleName = moduleName;
@@ -38,7 +40,7 @@ namespace Claims.Schduler.DaLegacyCommon
             this.languageCode = languageCode;
             if (this.ModuleName.ToUpper() != "EDI" && this.ModuleName.ToUpper() != "MMSEAFRANCO")
             {
-                init();
+                init(configuration);
             }
         }
 

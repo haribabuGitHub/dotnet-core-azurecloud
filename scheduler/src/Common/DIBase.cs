@@ -541,6 +541,8 @@ namespace Claims.Schduler.DaLegacyCommon
             return m_FilePathUNC + JobId + "\\";
         }
 
+        public void AssignUNCPath(string path) => m_FilePathUNC=path;
+
         /// <summary>
         /// Get the path needed by the jobserver to write its output files.
         /// </summary>

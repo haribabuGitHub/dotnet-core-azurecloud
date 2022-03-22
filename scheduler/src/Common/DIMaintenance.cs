@@ -204,7 +204,7 @@
                         CreateDirectory(completedPath);
                     }
                 }
-                InfoMessage = Globalization.GetString("Claims.Scheduler.1099.CreatingDirectory", ClientId, languageCode) + GetCompletePath();
+                InfoMessage = $"{Globalization.GetString("Claims.Scheduler.1099.CreatingDirectory", ClientId, languageCode)}  {GetCompletePath()}";
                 Directory.CreateDirectory(GetCompletePath());
             }
             catch (Exception)
