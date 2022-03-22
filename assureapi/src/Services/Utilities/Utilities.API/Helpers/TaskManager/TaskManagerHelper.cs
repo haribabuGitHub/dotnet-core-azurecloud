@@ -302,13 +302,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Get Emai lOption List.
         /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
         /// <returns>TaskType list.</returns>
-        public List<TaskType> GetEmailOptionList()
+        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
             List<TaskType> lstOption = new List<TaskType>
             {
-                new TaskType { Label = "When Task executed with Error", Value = 0 },
-                new TaskType { Label = "For all Task Status", Value = 1 },
+                new TaskType { Label = this.GetMLText("lblTasksExecutedWithError", PageIdentifier, connectionStrings, configuration, userLogin), Value = 0 },
+                new TaskType { Label = this.GetMLText("lblAllTasksStatuses", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
             };
 
             return lstOption;
@@ -724,7 +727,7 @@ namespace Utilities.API.Helpers.TaskManager
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
         {
             data.TaskManager.SubTaskList = this.BindSubTaskListData();
-            data.TaskManager.SendEmailOptionsList = this.GetEmailOptionList();
+            data.TaskManager.SendEmailOptionsList = this.GetEmailOptionList(connectionStringKeys, configuration, userLogin);
             data.TaskManager.TaskTypeList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStringKeys);
             data.Options.Links = links;
             if (links.Where(x => x.Rel.Equals("self")).Select(x => x.Href).Any())
@@ -843,7 +846,7 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Gets the TM jobs count
+        /// Gets the TM jobs count.
         /// </summary>
         /// <param name="configuration">Configuration.</param>
         /// <param name="userLogin">UserLogin.</param>

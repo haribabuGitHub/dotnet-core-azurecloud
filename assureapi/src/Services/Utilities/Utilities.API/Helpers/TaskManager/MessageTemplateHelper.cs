@@ -85,7 +85,7 @@ namespace Utilities.API.Helpers.TaskManager
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
                 taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
-                taskManagers.SendEmailOptionsList = taskManagerHelper.GetEmailOptionList();
+                taskManagers.SendEmailOptionsList = taskManagerHelper.GetEmailOptionList(connectionStringKeys, configJson, userLogin);
                 taskManagers.SubTaskList = taskManagerHelper.BindSubTaskListData();
                 taskManagers.IsMultiCovOn = taskManagerSettings.Document.Details.IsMultiCovOn != "0";
                 taskManagers.SystemTimeZone = taskManagerSettings.Document.Details.SystemTimeZone;
