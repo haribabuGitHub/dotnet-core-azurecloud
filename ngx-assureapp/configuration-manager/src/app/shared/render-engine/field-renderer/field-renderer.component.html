@@ -34,7 +34,7 @@
   </div>
 
   <div *ngSwitchCase="'date'">
-    <dxc-date [customOutput]="true" ariaLabelledBy="cl_{{field.name}}" [format]="field.format" id="ctrl_{{field.name}}"
+    <dxc-date [customOutput]="true" ariaLabelledBy="cl_{{field.name}}" [format]="config?.configservice?.Settings?.userlocal?.dateFormat" id="ctrl_{{field.name}}"
       [ariaRequired]="field?.required" [iconSrc]="field.iconSrc" [className]="formGroup | controlCss: field"
       formControlName="{{field.name}}"></dxc-date>
   </div>
