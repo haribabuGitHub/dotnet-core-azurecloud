@@ -50,8 +50,6 @@ namespace Utilities.API.Helpers.TaskManager
         public string Get1099XML(RM1099 rM1099)
         {
             StringBuilder sXml = new StringBuilder("<RM1099>");
-
-
             sXml.AppendFormat(string.IsNullOrEmpty(rM1099.FiscalYear) ? "<Fiscal_Year/>" : $"<Fiscal_Year>{rM1099.FiscalYear}</Fiscal_Year>");
             sXml.AppendFormat(string.IsNullOrEmpty(rM1099.DateFrom) ? "<Date_From/>" : $"<Date_From>{rM1099.DateFrom}</Date_From>");
             sXml.AppendFormat(string.IsNullOrEmpty(rM1099.DateTo) ? "<Date_To/>" : $"<Date_To>{rM1099.DateTo}</Date_To>");
@@ -67,6 +65,13 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.AppendFormat("<Exclude_Payments_To_Claimants>{0}</Exclude_Payments_To_Claimants>", rM1099.ExcludePaymentsToClaimants ? 1 : 0);
             sXml.AppendFormat("<Exclude_Deleted_Entities>{0}</Exclude_Deleted_Entities>", rM1099.ExcludeDeletedEntities ? 1 : 0);
             sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ExportPayeesWithTotalPaid) ? "<Export_Payees_With_TotalPaid/>" : $"<Export_Payees_With_TotalPaid>{rM1099.ExportPayeesWithTotalPaid}</Export_Payees_With_TotalPaid>");
+            this.Add1099Fields(rM1099, sXml);
+            sXml.Append("</RM1099>");
+            return sXml.ToString();
+        }
+
+        private void Add1099Fields(RM1099 rM1099, StringBuilder sXml)
+        {
             sXml.AppendFormat("<RollUp_Payments>{0}</RollUp_Payments>", rM1099.RollUpPayments ? 1 : 0);
             sXml.AppendFormat("<Ignore_TaxID_Errors>{0}</Ignore_TaxID_Errors>", rM1099.IgnoreTaxIDErrors ? 1 : 0);
             sXml.AppendFormat("<Check_RM1099_Flag>{0}</Check_RM1099_Flag>", rM1099.CheckRM1099Flag ? 1 : 0);
@@ -82,8 +87,6 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.AppendFormat("<Monthly_Extract>{0}</Monthly_Extract>", rM1099.MonthlyExtract ? 1 : 0);
             sXml.AppendFormat("<Weekly_Extract>{0}</Weekly_Extract>", rM1099.WeeklyExtract ? 1 : 0);
             sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ExcludeTransactionType) ? "<Exclude_Transaction_Type/>" : $"<Exclude_Transaction_Type>{rM1099.ExcludeTransactionType}</Exclude_Transaction_Type>");
-            sXml.Append("</RM1099>");
-            return sXml.ToString();
         }
 
         /// <summary>
