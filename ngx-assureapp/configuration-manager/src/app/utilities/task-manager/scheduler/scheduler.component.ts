@@ -131,11 +131,6 @@ export class SchedulerComponent implements OnInit, OnChanges {
         }
       }
     }
-    if (changes?.tabIndex?.currentValue !== changes?.tabIndex?.previousValue) {
-      if (changes?.tabIndex?.currentValue != null) {
-        this.cronType = 'expression'
-      }
-    }
 
     if (this.isPermissionEnabled == false) {
       this.hideToolbarButton("ADD", true);
