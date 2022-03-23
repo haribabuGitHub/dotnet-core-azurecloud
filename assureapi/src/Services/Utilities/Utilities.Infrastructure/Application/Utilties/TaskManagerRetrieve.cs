@@ -164,7 +164,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string jobState = objTmp.InnerText = objDataset.Tables[0].Rows[i]["JOB_STATE"].ToString();
                     objTmpElement.AppendChild(objTmp);
 
-                    jobState = GetStatus(jobState, out string type);
+                    this.GetStatus(jobState, out string type);
                     objTmp = xmlDocument.CreateElement("status");
                     objTmp.SetAttribute("type", type);
                     objTmp.SetAttribute("state", jobState);
@@ -173,7 +173,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmp = xmlDocument.CreateElement("entity");
                     objTmp.SetAttribute("state", jobState);
                     objTmpElement.AppendChild(objTmp);
-                   
+
                     objTmp = xmlDocument.CreateElement("startdttm");
                     if (objDataset.Tables[0].Rows[i]["START_DTTM"].ToString() != "")
                     {
@@ -271,7 +271,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string jobState = objTmp.InnerText = objDataset.Tables[0].Rows[i]["JOB_STATE"].ToString();
                 objTmpElement.AppendChild(objTmp);
 
-                jobState = GetStatus(jobState, out string type);
+                this.GetStatus(jobState, out string type);
                 objTmp = xmlDocument.CreateElement("status");
                 objTmp.SetAttribute("type", type);
                 objTmp.SetAttribute("state", jobState);
@@ -333,7 +333,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else if (filterTaskTypeId.Equals(6))
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) AND TM_JOB_STATE.JOB_STATE_ID = {1}", this.dataSourceId ,filterTaskTypeId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) AND TM_JOB_STATE.JOB_STATE_ID = {1}", this.dataSourceId, filterTaskTypeId);
                 }
                 else
                 {
@@ -384,50 +384,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-        private static string GetStatus(string jobState, out string jobType)
+        private void GetStatus(string jobState, out string jobType)
         {
-            jobType = "light";
             switch (jobState.ToLower())
             {
+                case "completed with error":
                 case "failure to launch":
                     {
-                        jobState = "Failure to Launch";
                         jobType = "danger";
                     }
                     break;
+                case "disabled":
+                case "scheduled to abort":
                 case "aborted":
                     {
-                        jobState = "Aborted";
                         jobType = "secondary";
                     }
                     break;
                 case "running":
                     {
-                        jobState = "Running";
                         jobType = "warning progress-bar-animated";
                     }
                     break;
                 case "completed":
                     {
-                        jobState = "Completed";
                         jobType = "success";
                     }
                     break;
                 case "scheduled to run":
                     {
-                        jobState = "Scheduled To Run";
                         jobType = "dark";
                     }
                     break;
-                case "completed with error":
+                case "pending user verification":
+                case "completed with validation errors":
                     {
-                        jobState = "Completed With Error";
-                        jobType = "danger";
+                        jobType = "warning";
+                    }
+                    break;
+                default:
+                    {
+                        jobType = "light";
                     }
                     break;
             }
-
-            return jobState;
         }
 
         public XmlDocument GetAccList(XmlDocument xmlDocument)
@@ -1139,7 +1139,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     messages.Add($"{objReader.GetValue("TimeStamp")} {objReader.GetString("Message")}");
                 }
             }
-            
+
             return messages;
         }
     }
