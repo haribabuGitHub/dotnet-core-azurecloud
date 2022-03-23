@@ -547,8 +547,6 @@ namespace Claims.Schduler.DaLegacyCommon
         }
         public void AssignExitCode(JobStatus jobStatus) => m_ExitCode = jobStatus;
 
-        public void AssignExitCode(JobStatus jobStatus) => m_ExitCode = jobStatus;
-
         public void AssignUNCPath(string path) => m_FilePathUNC = path;
 
         /// <summary>
