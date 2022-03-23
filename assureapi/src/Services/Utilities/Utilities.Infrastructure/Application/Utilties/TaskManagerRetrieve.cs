@@ -404,7 +404,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case "running":
                     {
                         jobState = "Running";
-                        jobType = "warning";
+                        jobType = "warning progress-bar-animated";
                     }
                     break;
                 case "completed":
