@@ -404,7 +404,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case "running":
                     {
                         jobState = "Running";
-                        jobType = "info";
+                        jobType = "warning";
                     }
                     break;
                 case "completed":
