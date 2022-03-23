@@ -126,9 +126,11 @@ export class SchedulerComponent implements OnInit, OnChanges {
         }
         else {
           this.hideToolbarButton("ADD", true);
+          this.cronType = 'expression'
         }
       }
     }
+
     if (this.isPermissionEnabled == false) {
       this.hideToolbarButton("ADD", true);
       this.hideToolbarButton("SAVE", true);
@@ -168,6 +170,7 @@ export class SchedulerComponent implements OnInit, OnChanges {
           this.cronType = 'cust';
           setTimeout(() => {
             this.cronType = 'expression';
+
           }, 100);
         }
         else {

@@ -42,6 +42,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   dataSubscription: Subscription;
   isPermissionEnabled: boolean = false;
   public claimsForm: FormGroup;
+  private isAfterEdit = false;
 
   constructor(private resizeSvc: DxcResizeService,
     private helper: TaskManagerHelperService, private fb: FormBuilder,
@@ -109,9 +110,15 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
           break;
       }
       this.selectedSectionName = this.currentSelectionSection?.name;
-      this.selectedSectionId= this.currentSelectionSection?.id;
+      this.selectedSectionId = this.currentSelectionSection?.id;
     }
-
+    if (!this.isAfterEdit) {
+      this.editJobId = -2;
+      setTimeout(() => {
+        this.editJobId = -1;
+      }, 100);
+    }
+    this.isAfterEdit = false;
     this.getSchedulerData();
   }
 
@@ -122,6 +129,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
       this.editJobId = currentTab?.data?.scheduleId == null || currentTab?.data?.scheduleId == '' ? -1 : currentTab?.data?.scheduleId;
     }, 100);
     this.isFormDataLoaded = true;
+    this.isAfterEdit = true;
   }
 
   selectedSection = (section, changeTab = false) => {
@@ -132,7 +140,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     setTimeout(() => {
       this.selectedSectionName = section.name;
-      this.selectedSectionId=section.id;
+      this.selectedSectionId = section.id;
     }, 100);
     if (this.size <= 2) { this.hideSection = true; }
   }
@@ -155,7 +163,6 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private getSchedulerData = () => {
-    this.editJobId = -1;
     this.helper.getSettings().pipe(take(1)).subscribe((response) => {
       this.helper.setFormBuilder(response);
       this.helper.options = response._options;
@@ -177,7 +184,7 @@ export class TaskManagerComponent implements OnInit, AfterViewInit, OnDestroy {
   getPeriodicDashboardData() {
     const slow$ = interval(this.taskRefreshDuration);
     slow$.pipe(takeUntil(this.periodicStopper)).subscribe(value => {
-       this.getSectionInfoData(true);
+      this.getSectionInfoData(true);
     }, error => { console.error('error') });
   }
 
