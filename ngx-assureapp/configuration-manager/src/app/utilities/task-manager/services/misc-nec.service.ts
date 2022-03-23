@@ -239,7 +239,7 @@ export class MiscNecService implements IEvent {
     dateRange = dateRange == null ? response.data : dateRange;
     if (dateRange == true) {
       response.form.get('dateFrom').enable({ emitEvent: false });
-      response.form.get('dateTo').enable({ emitEvent: false });
+      response.form.get('dateTo').enable({ emitEvent: false });    
       response.form.get('weeklyExtract').disable({ emitEvent: false });
       response.form.get('monthlyExtract').disable({ emitEvent: false });
       response.form.get('fiscalYear').setValue('');
@@ -248,8 +248,6 @@ export class MiscNecService implements IEvent {
     else if (dateRange == false) {
       response.form.get('dateFrom').disable({ emitEvent: false });
       response.form.get('dateTo').disable({ emitEvent: false });
-      response.form.get('dateFrom').setValue('');
-      response.form.get('dateTo').setValue('');
       response.form.get('weeklyExtract').enable({ emitEvent: false });
       response.form.get('monthlyExtract').enable({ emitEvent: false });
       response.form.get('fiscalYear').enable({ emitEvent: false });

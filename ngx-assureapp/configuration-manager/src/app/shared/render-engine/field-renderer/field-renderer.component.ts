@@ -23,7 +23,7 @@ export class FieldRendererComponent implements OnInit, AfterViewInit, OnChanges,
 
   lookupRequest: LookupRequest = null;
   //userLookupRequest: UserRequest = null;
-  constructor(private eventsService: EventsService, private config: ConfigurationsetupService,
+  constructor(private eventsService: EventsService, public config: ConfigurationsetupService,
     private requestService: RequestService) {
     this.resource = config.configservice.Resources;
   }
