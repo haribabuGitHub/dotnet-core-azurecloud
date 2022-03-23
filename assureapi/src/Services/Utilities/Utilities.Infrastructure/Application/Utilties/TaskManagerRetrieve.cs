@@ -164,7 +164,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string jobState = objTmp.InnerText = objDataset.Tables[0].Rows[i]["JOB_STATE"].ToString();
                     objTmpElement.AppendChild(objTmp);
 
-                    jobState = GetStatus(jobState, out string type);
+                    this.GetStatus(jobState, out string type);
                     objTmp = xmlDocument.CreateElement("status");
                     objTmp.SetAttribute("type", type);
                     objTmp.SetAttribute("state", jobState);
@@ -271,7 +271,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string jobState = objTmp.InnerText = objDataset.Tables[0].Rows[i]["JOB_STATE"].ToString();
                 objTmpElement.AppendChild(objTmp);
 
-                jobState = GetStatus(jobState, out string type);
+                this.GetStatus(jobState, out string type);
                 objTmp = xmlDocument.CreateElement("status");
                 objTmp.SetAttribute("type", type);
                 objTmp.SetAttribute("state", jobState);
@@ -384,50 +384,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-        private static string GetStatus(string jobState, out string jobType)
+        private void GetStatus(string jobState, out string jobType)
         {
             jobType = "light";
             switch (jobState.ToLower())
             {
                 case "failure to launch":
                     {
-                        jobState = "Failure to Launch";
                         jobType = "danger";
                     }
                     break;
                 case "aborted":
                     {
-                        jobState = "Aborted";
                         jobType = "secondary";
                     }
                     break;
                 case "running":
                     {
-                        jobState = "Running";
                         jobType = "warning progress-bar-animated";
                     }
                     break;
                 case "completed":
                     {
-                        jobState = "Completed";
                         jobType = "success";
                     }
                     break;
                 case "scheduled to run":
                     {
-                        jobState = "Scheduled To Run";
                         jobType = "dark";
                     }
                     break;
                 case "completed with error":
                     {
-                        jobState = "Completed With Error";
                         jobType = "danger";
                     }
                     break;
+                case "scheduled to abort":
+                    {
+                        jobType = "secondary";
+                    }
+                    break;
+                case "completed with validation errors":
+                    {
+                        jobType = "warning";
+                    }
+                    break;
+                case "pending user verification":
+                    {
+                        jobType = "warning";
+                    }
+                    break;
+                case "disabled":
+                    {
+                        jobType = "secondary";
+                    }
+                    break;
             }
-
-            return jobState;
         }
 
         public XmlDocument GetAccList(XmlDocument xmlDocument)
