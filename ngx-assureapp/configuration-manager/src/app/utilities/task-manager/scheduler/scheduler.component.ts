@@ -36,7 +36,6 @@ export class SchedulerComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() isFormLoaded: boolean = false;
   @Input() editRecordId: number = -1;
-  @Input() tabIndex: number = -1;
   @Input() isPermissionEnabled: boolean;
   @Output() afterSave = new EventEmitter<any>();
   taskList: any = [];
