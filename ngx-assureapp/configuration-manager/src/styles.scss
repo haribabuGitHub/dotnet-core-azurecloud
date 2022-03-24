@@ -2785,3 +2785,14 @@ input:-webkit-autofill {
 .mde-popover-content dxc-box {
   background-color: var(--modal-bg) !important;
 }
+
+.mdi-folder-zip:before {
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.bg-validation-error {
+  background-color: #8ddb9f !important;
+}
+.grid-status-box {
+  width: 150px !important;
+}

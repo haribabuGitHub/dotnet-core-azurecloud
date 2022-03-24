@@ -419,7 +419,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case "pending user verification":
                 case "completed with validation errors":
                     {
-                        jobType = "warning";
+                        jobType = "validation-error";
                     }
                     break;
                 default:
