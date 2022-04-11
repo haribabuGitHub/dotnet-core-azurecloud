@@ -1,13 +1,13 @@
 
-# Assure Claims Dev  ## 
+# claims-api  ## 
 
 ### Access ### #
 
-We can access or clone AssureClaimsDev repository via HTTPS or SSH url..
+We can access or clone claims-api repository via HTTPS or SSH url..
 
 * HTTPS - Create Personal Access Token and copy in system for usage as github password. Your DXC global
-shortname will be github username to connect with AssureClaimsDev repository via HTTPS path, git@github.dxc.com:insurance/AssureClaimsDev.git.
-* SSH - Create [SSH key in local] (https://help.github.com/enterprise/2.6/user/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/) and add the same in github to connect with  Assure Claims Dev repository via SSH path, git@github.dxc.com:insurance/AssureClaimsDev.git
+shortname will be github username to connect with claims-api repository via HTTPS path, git@github.dxc.com:insurance/claims-api.git.
+* SSH - Create [SSH key in local] (https://help.github.com/enterprise/2.6/user/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/) and add the same in github to connect with  Assure Claims Dev repository via SSH path, git@github.dxc.com:insurance/claims-api.git
 
 
 ### Initial Setup ###
@@ -17,7 +17,7 @@ Clone the repository to your computer :
  
 ```
 
-    $ git clone git@github.dxc.com:insurance/AssureClaimsDev.git
+    $ git clone git@github.dxc.com:insurance/claims-api.git
 	
 ```
 
@@ -63,7 +63,7 @@ Once you're ready to have your task/bug merged back in with the master branch, 
 
 ### Review and Merge ###
 
-Once the review process has concluded, the pull request will be completed and the code will be merged back into master of AssureClaimsDev repository. At this point, please mark your task/bug resolved/completed, and once the next build is deployed, be prepared to assign the task/bug to the QA team.
+Once the review process has concluded, the pull request will be completed and the code will be merged back into master of claims-api repository. At this point, please mark your task/bug resolved/completed, and once the next build is deployed, be prepared to assign the task/bug to the QA team.
 
 ### Contact/Issues ###
 
