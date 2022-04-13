@@ -425,5 +425,44 @@ namespace Utilities.API.Controllers.Taskmanager
 
             return this.Ok(bESSchedular);
         }
+
+        /// <summary>
+        /// Create custom task.
+        /// </summary>
+        /// <param name="customTask">the customTask.</param>
+        /// <returns>model of custom task.</returns>
+        [Route("customtask", Name = "custom_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateCustomTask(CustomTask customTask)
+        {
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin), out _, false, false, customTask);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(customTask);
+        }
+
+        /// <summary>
+        /// Update custom task.
+        /// </summary>
+        /// <param name="customTask">the customTask.</param>
+        /// <returns>model of custom task.</returns>
+        [Route("customtask", Name = "custom_Save")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult SaveCustomTask(CustomTask customTask)
+        {
+            XElement xElement = new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin);
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", xElement, out _, false, false, customTask);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(customTask);
+        }
     }
 }

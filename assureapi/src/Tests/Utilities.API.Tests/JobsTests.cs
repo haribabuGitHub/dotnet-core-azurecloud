@@ -269,6 +269,52 @@ namespace Utilities.API.Tests
         }
 
         /// <summary>
+        /// Test_CreateCustomTask_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_CreateCustomTask_NullResponse()
+        {
+            this.SetUpMockJob();
+            Dictionary<string, string> valuePairs = new Dictionary<string, string>
+            {
+                { "test", "test" },
+            };
+            CustomTask customTask = new CustomTask
+            {
+                CustomParameter = valuePairs,
+            };
+            OkObjectResult result = this.controller.CreateCustomTask(customTask) as OkObjectResult;
+            CustomTask listResponse = result.Value as CustomTask;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual(true, listResponse.CustomParameter.ContainsKey("test"));
+            Assert.Pass();
+        }
+
+        /// <summary>
+        /// Test_SaveCustomTask_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_SaveCustomTask_NullResponse()
+        {
+            this.SetUpMockJob();
+            Dictionary<string, string> valuePairs = new Dictionary<string, string>
+            {
+                { "test_up", "test_up" },
+            };
+            CustomTask customTask = new CustomTask
+            {
+                CustomParameter = valuePairs,
+            };
+            OkObjectResult result = this.controller.SaveCustomTask(customTask) as OkObjectResult;
+            CustomTask listResponse = result.Value as CustomTask;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual(true, listResponse.CustomParameter.ContainsKey("test_up"));
+            Assert.Pass();
+        }
+
+        /// <summary>
         /// Sets up mock delete job.
         /// </summary>
         private void SetUpMockDeleteJob()

@@ -934,6 +934,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                             default:
                                 SetDefaultData(ref xmlDocument, ref scheduleDetails, xmlDoc, ref objTmpElement, ref objArgElement, ref argument);
+                                string systemModuleName = xmlDocument.SelectSingleNode("//SystemModuleName").InnerText;
+                                if (systemModuleName.Equals("custom") && xmlDocument.SelectSingleNode("//customparameter") != null && xmlDocument.SelectSingleNode("//customparameter/Args") != null)
+                                {
+                                    xmlDoc.DocumentElement.RemoveChild(xmlDoc.DocumentElement.ChildNodes[0]);
+                                    XmlNode updatedArguments = xmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
+                                    xmlDoc.DocumentElement.AppendChild(updatedArguments);
+                                }
 
                                 objTmpElement = xmlDoc.CreateElement("EmailNotificationArgs");
                                 xmlDoc.DocumentElement.AppendChild(objTmpElement);
@@ -1164,7 +1171,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.SetParameters(xmlDoc, out objTmpElement, out objArgElement);
                     break;
                 default:
-                    if (xmlDocument.SelectSingleNode("//bParams").InnerText != string.Empty)
+                    if (xmlDocument.SelectSingleNode("//bParams") != null && xmlDocument.SelectSingleNode("//bParams").InnerText != string.Empty)
                     {
                         objTmpElement = xmlDoc.CreateElement("Args");
                         xmlDoc.DocumentElement.AppendChild(objTmpElement);

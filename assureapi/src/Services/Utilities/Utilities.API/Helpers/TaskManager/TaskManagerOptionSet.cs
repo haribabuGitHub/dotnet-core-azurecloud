@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
+    using System.Xml;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -68,25 +69,6 @@ namespace Utilities.API.Helpers.TaskManager
             this.Add1099Fields(rM1099, sXml);
             sXml.Append("</RM1099>");
             return sXml.ToString();
-        }
-
-        private void Add1099Fields(RM1099 rM1099, StringBuilder sXml)
-        {
-            sXml.AppendFormat("<RollUp_Payments>{0}</RollUp_Payments>", rM1099.RollUpPayments ? 1 : 0);
-            sXml.AppendFormat("<Ignore_TaxID_Errors>{0}</Ignore_TaxID_Errors>", rM1099.IgnoreTaxIDErrors ? 1 : 0);
-            sXml.AppendFormat("<Check_RM1099_Flag>{0}</Check_RM1099_Flag>", rM1099.CheckRM1099Flag ? 1 : 0);
-            sXml.AppendFormat("<Include_EID_In_Payee_File>{0}</Include_EID_In_Payee_File>", rM1099.IncludeEIDInPayeeFile ? 1 : 0);
-            sXml.AppendFormat("<ExportAllPymts>{0}</ExportAllPymts>", rM1099.ExportAllPymts ? 1 : 0);
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionType) ? "<Transaction_Type/>" : $"<Transaction_Type>{rM1099.TransactionType}</Transaction_Type>");
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ReserveType) ? "<Reserve_Type/>" : $"<Reserve_Type>{rM1099.ReserveType}</Reserve_Type>");
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.LineOfBusiness) ? "<Line_Of_Business/>" : $"<Line_Of_Business>{rM1099.LineOfBusiness}</Line_Of_Business>");
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionTypeBox13) ? "<Transaction_Type_Box13/>" : $"<Transaction_Type_Box13>{rM1099.TransactionTypeBox13}</Transaction_Type_Box13>");
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionTypeBox14) ? "<Transaction_Type_Box14/>" : $"<Transaction_Type_Box14>{rM1099.TransactionTypeBox14}</Transaction_Type_Box14>");
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.MedicalReserveTypeBox6) ? "<Medical_Reserve_Type_Box6/>" : $"<Medical_Reserve_Type_Box6>{rM1099.MedicalReserveTypeBox6}</Medical_Reserve_Type_Box6>");
-            sXml.AppendFormat("<Use_Double_Quotes>{0}</Use_Double_Quotes>", rM1099.UseDoubleQuotes ? 1 : 0);
-            sXml.AppendFormat("<Monthly_Extract>{0}</Monthly_Extract>", rM1099.MonthlyExtract ? 1 : 0);
-            sXml.AppendFormat("<Weekly_Extract>{0}</Weekly_Extract>", rM1099.WeeklyExtract ? 1 : 0);
-            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ExcludeTransactionType) ? "<Exclude_Transaction_Type/>" : $"<Exclude_Transaction_Type>{rM1099.ExcludeTransactionType}</Exclude_Transaction_Type>");
         }
 
         /// <summary>
@@ -188,6 +170,72 @@ namespace Utilities.API.Helpers.TaskManager
             List<string> lstModuleName = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStrings).Where(x => x.Label.Replace(" ", string.Empty).Equals(taskTypeText, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.SystemModuleName).ToList();
             isAllowed = lstModuleName[0].Equals("ToolsPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase) || lstModuleName[0].Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase);
             return isAllowed;
+        }
+
+        /// <summary>
+        /// Get Custom Task Details.
+        /// </summary>
+        /// <param name="taskId">The task id.</param>
+        /// <param name="connectionString">connectionString.</param>
+        /// <returns>list of Custom Task.</returns>
+        public Tasks GetCustomTaskDetails(int taskId, string connectionString)
+        {
+            Tasks taskType = default;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "tasktypeid", taskId },
+            };
+            string sql = "SELECT NAME, SYSTEM_MODULE_NAME, CONFIG, TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND TASK_TYPE_ID =~tasktypeid~";
+            using DbReader reader = DbFactory.ExecuteReader(connectionString, sql, dictParams);
+            while (reader.Read())
+            {
+                taskType = new Tasks
+                {
+                    TaskName = reader.GetString("NAME"),
+                    TaskId = reader.GetInt32("TASK_TYPE_ID"),
+                    Arguments = this.ConvertXMLToDictionary(reader.GetString("CONFIG")),
+                };
+            }
+
+            return taskType;
+        }
+
+        /// <summary>
+        /// Convert XML To Dictionary.
+        /// </summary>
+        /// <param name="configXML">The configXML.</param>
+        /// <returns>Custom Task.</returns>
+        private Dictionary<string, string> ConvertXMLToDictionary(string configXML)
+        {
+            XmlDocument xml = new XmlDocument();
+            xml.LoadXml(configXML);
+            XmlNodeList resources = xml.SelectNodes("Task/Args/arg");
+            Dictionary<string, string> dictionary = new Dictionary<string, string>();
+            foreach (XmlNode node in resources)
+            {
+                dictionary.Add(node.Attributes["key"].Value, node.InnerText);
+            }
+
+            return dictionary;
+        }
+
+        private void Add1099Fields(RM1099 rM1099, StringBuilder sXml)
+        {
+            sXml.AppendFormat("<RollUp_Payments>{0}</RollUp_Payments>", rM1099.RollUpPayments ? 1 : 0);
+            sXml.AppendFormat("<Ignore_TaxID_Errors>{0}</Ignore_TaxID_Errors>", rM1099.IgnoreTaxIDErrors ? 1 : 0);
+            sXml.AppendFormat("<Check_RM1099_Flag>{0}</Check_RM1099_Flag>", rM1099.CheckRM1099Flag ? 1 : 0);
+            sXml.AppendFormat("<Include_EID_In_Payee_File>{0}</Include_EID_In_Payee_File>", rM1099.IncludeEIDInPayeeFile ? 1 : 0);
+            sXml.AppendFormat("<ExportAllPymts>{0}</ExportAllPymts>", rM1099.ExportAllPymts ? 1 : 0);
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionType) ? "<Transaction_Type/>" : $"<Transaction_Type>{rM1099.TransactionType}</Transaction_Type>");
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ReserveType) ? "<Reserve_Type/>" : $"<Reserve_Type>{rM1099.ReserveType}</Reserve_Type>");
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.LineOfBusiness) ? "<Line_Of_Business/>" : $"<Line_Of_Business>{rM1099.LineOfBusiness}</Line_Of_Business>");
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionTypeBox13) ? "<Transaction_Type_Box13/>" : $"<Transaction_Type_Box13>{rM1099.TransactionTypeBox13}</Transaction_Type_Box13>");
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.TransactionTypeBox14) ? "<Transaction_Type_Box14/>" : $"<Transaction_Type_Box14>{rM1099.TransactionTypeBox14}</Transaction_Type_Box14>");
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.MedicalReserveTypeBox6) ? "<Medical_Reserve_Type_Box6/>" : $"<Medical_Reserve_Type_Box6>{rM1099.MedicalReserveTypeBox6}</Medical_Reserve_Type_Box6>");
+            sXml.AppendFormat("<Use_Double_Quotes>{0}</Use_Double_Quotes>", rM1099.UseDoubleQuotes ? 1 : 0);
+            sXml.AppendFormat("<Monthly_Extract>{0}</Monthly_Extract>", rM1099.MonthlyExtract ? 1 : 0);
+            sXml.AppendFormat("<Weekly_Extract>{0}</Weekly_Extract>", rM1099.WeeklyExtract ? 1 : 0);
+            sXml.AppendFormat(string.IsNullOrEmpty(rM1099.ExcludeTransactionType) ? "<Exclude_Transaction_Type/>" : $"<Exclude_Transaction_Type>{rM1099.ExcludeTransactionType}</Exclude_Transaction_Type>");
         }
     }
 }

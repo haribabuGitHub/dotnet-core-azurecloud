@@ -6,6 +6,7 @@ namespace Utilities.Application
 {
     using Claims.Models;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using System.Collections.Generic;
     using Utilities.Application.Models.TaskManager;
@@ -42,5 +43,47 @@ namespace Utilities.Application
         /// <param name="clientId">The client identifier.</param>
         /// <returns></returns>
         public JobFile RetrieveJobFile(long jobId, string taskMgrConnectionString, int clientId);
+
+        /// <summary>
+        /// Create TaskType.
+        /// </summary>
+        /// <param name="tasks"></param>
+        /// <param name="connectionStrings"></param>
+        /// <param name="hostEnvironment"></param>
+        /// <returns></returns>
+        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment);
+
+        /// <summary>
+        /// Update TaskType.
+        /// </summary>
+        /// <param name="tasks"></param>
+        /// <param name="connectionStrings"></param>
+        /// <param name="hostEnvironment"></param>
+        /// <returns></returns>
+        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment);
+
+        /// <summary>
+        /// Delete CustomTask.
+        /// </summary>
+        /// <param name="taskId"></param>
+        /// <param name="connectionString"></param>
+        /// <returns></returns>
+        public bool DeleteCustomTask(int taskId, string connectionString);
+
+        /// <summary>
+        /// Get CustomTask List.
+        /// </summary>
+        /// <param name="connectionString"></param>
+        /// <returns></returns>
+        public CustomTasks GetCustomTaskList(string connectionString);
+
+        /// <summary>
+        /// Get Emai lOption List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin);
     }
 }

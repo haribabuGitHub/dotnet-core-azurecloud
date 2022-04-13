@@ -287,7 +287,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     XmlSettingsName = miscAndNecUxJobName,
                     OptionSetXml = this.Get1099XML(rM1099),
-                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForOptionSet(rM1099.TaskManager, userLogin),
+                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(rM1099.TaskManager, userLogin),
                     OptionSetName = rM1099.OptionSetName,
                     OptionSetId = rM1099.TaskManager.OptionSetId,
                     ModuleName = "RM1099",
@@ -297,24 +297,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return success;
-        }
-
-        /// <summary>
-        /// Get Emai lOption List.
-        /// </summary>
-        /// <param name="connectionStrings">The Connection Strings.</param>
-        /// <param name="configuration">The Configrations.</param>
-        /// <param name="userLogin">The UserLogin.</param>
-        /// <returns>TaskType list.</returns>
-        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            List<TaskType> lstOption = new List<TaskType>
-            {
-                new TaskType { Label = this.GetMLText("lblTasksExecutedWithError", PageIdentifier, connectionStrings, configuration, userLogin), Value = 0 },
-                new TaskType { Label = this.GetMLText("lblAllTasksStatuses", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
-            };
-
-            return lstOption;
         }
 
         /// <summary>
@@ -617,6 +599,36 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get ML Text.
+        /// </summary>
+        /// <param name="key">key.</param>
+        /// <param name="pageId">pageId.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string value.</returns>
+        public string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            string data;
+            try
+            {
+                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
+                {
+                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+                }
+
+                return data;
+            }
+            catch (RMAppException p_objRMExp)
+            {
+                RMAppException p_objRMExp1 = p_objRMExp;
+                throw p_objRMExp1;
+            }
+        }
+
+        /// <summary>
         /// Get Setting XML.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -727,7 +739,7 @@ namespace Utilities.API.Helpers.TaskManager
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
         {
             data.TaskManager.SubTaskList = this.BindSubTaskListData();
-            data.TaskManager.SendEmailOptionsList = this.GetEmailOptionList(connectionStringKeys, configuration, userLogin);
+            data.TaskManager.SendEmailOptionsList = new TaskManagerImplementation().GetEmailOptionList(connectionStringKeys, configuration, userLogin);
             data.TaskManager.TaskTypeList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStringKeys);
             data.Options.Links = links;
             if (links.Where(x => x.Rel.Equals("self")).Select(x => x.Href).Any())
@@ -971,27 +983,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return sql;
-        }
-
-        private string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            string data;
-            try
-            {
-                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
-                {
-                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
-                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
-                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
-                }
-
-                return data;
-            }
-            catch (RMAppException p_objRMExp)
-            {
-                RMAppException p_objRMExp1 = p_objRMExp;
-                throw p_objRMExp1;
-            }
         }
 
         /// <summary>
