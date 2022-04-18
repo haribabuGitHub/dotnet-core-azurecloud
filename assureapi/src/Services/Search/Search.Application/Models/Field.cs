@@ -425,5 +425,273 @@ namespace Search.Application.Models
         /// The  SearchInputValue.
         /// </value>
         public List<CodeValue> CodeValues { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CodeIDValues.
+        /// </summary>
+        public List<CodeIdValues> CodeIDValues { get; set; }
+
+        /// <summary>
+        /// ShouldSerializeCodeIDValues.
+        /// </summary>
+        /// <returns>SetPropAccount.</returns>
+        public bool ShouldSerializeCodeIDValues()
+        {
+            return this.SetPropAccount(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropAccount.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropAccount(string sFieldType)
+        {
+            switch (sFieldType)
+            {
+                case "14":
+                    if (this.CodeTable.ToUpper() == "ACCOUNT")
+                    {
+                        return true;
+                    }
+                    else
+                    {
+                        return false;
+                    }
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// ShouldSerializeStartCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeStartCurrency()
+        {
+            return this.SetPropCurrency(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeEndCurrency()
+        {
+            return this.SetPropCurrency(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropCurrency.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropCurrency(string sFieldType)
+        {
+            switch (sFieldType)
+            {
+                case "2":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// ShouldSerializeCodeValues.
+        /// </summary>
+        /// <returns>SetPropCodeValues.</returns>
+        public bool ShouldSerializeCodeValues()
+        {
+            return this.SetPropCodeValues(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropCodeValues.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropCodeValues(string sFieldType)
+        {
+            if (sFieldType != "8" && this.CodeTable.ToUpper() != "ACCOUNT")
+            {
+                switch (sFieldType)
+                {
+                    case "14":
+                    case "15":
+                    case "16":
+                    case "3":
+                    case "4":
+                    case "6":
+                    case "9":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (sFieldType)
+                {
+                    case "14":
+                    case "15":
+                    case "16":
+                    case "6":
+                    case "8":
+                    case "9":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// ShouldSerializeSearchInputValue.
+        /// </summary>
+        /// <returns>SetPropSearchInputValue.</returns>
+        public bool ShouldSerializeSearchInputValue()
+        {
+            return this.SetPropSearchInputValue(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropSearchInputValue.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropSearchInputValue(string sFieldType)
+        {
+            if (sFieldType != "8")
+            {
+                switch (sFieldType)
+                {
+                    case "0": //// Text
+                    case "1":
+                    case "5":
+                    case "10":
+                    case "11":
+                    case "12":
+                    case "13":
+                    case "18":
+                    case "19":
+                    case "42":
+                    case "21":
+                    case "31":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (sFieldType)
+                {
+                    case "5":
+                    case "10":
+                    case "11":
+                    case "21":
+                    case "1":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sho.uldSerializeStartTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeStartTime()
+        {
+            return this.SetPropTime(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeEndTime()
+        {
+            return this.SetPropTime(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropTime.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropTime(string sFieldType)
+        {
+            if (sFieldType != "8")
+            {
+                switch (sFieldType)
+                {
+                    case "35":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (sFieldType)
+                {
+                    case "4":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// ShouldSerializeStartDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeStartDate()
+        {
+            return this.SetPropDate(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeEndDate()
+        {
+            return this.SetPropDate(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropDate.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        public bool SetPropDate(string sFieldType)
+        {
+            if (sFieldType != "8")
+            {
+                switch (sFieldType)
+                {
+                    case "7":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (sFieldType)
+                {
+                    case "3":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
     }
 }
