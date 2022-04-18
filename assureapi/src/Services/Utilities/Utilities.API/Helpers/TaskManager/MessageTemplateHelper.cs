@@ -253,11 +253,7 @@ namespace Utilities.API.Helpers.TaskManager
                             sXml = sXml.Append(string.Format($"<arg key=\"{key}\" value=\"{inputDict[key]}\" ></arg>"));
                         }
 
-                        sXml = sXml.Append(string.Format($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\" ></arg>"));
-                        sXml = sXml.Append(string.Format($"<arg key=\"loginname\" value=\"{userlogin.LoginName}\" ></arg>"));
-                        sXml = sXml.Append(string.Format($"<arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\" ></arg>"));
-                        sXml = sXml.Append(string.Format($"<arg key=\"clientid\" value=\"{userlogin.ClientId}\" ></arg>"));
-                        sXml = sXml.Append("</Args></customparameter>");
+                        sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
                     }
 
                     break;

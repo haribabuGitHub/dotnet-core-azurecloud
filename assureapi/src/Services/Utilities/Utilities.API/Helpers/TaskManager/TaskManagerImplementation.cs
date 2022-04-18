@@ -191,10 +191,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="tasks">the task.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="hostEnvironment">the hostEnvironment.</param>
+        /// <param name="configuration">the configuration.</param>
+        /// <param name="userLogin">the userlogin.</param>
         /// <returns>true/false.</returns>
-        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment)
+        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
         {
-            return this.InsertTaskType(tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment);
+            return this.InsertTaskType(tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment, configuration, userLogin);
         }
 
         /// <summary>
@@ -203,10 +205,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="tasks">the task.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="hostEnvironment">the hostEnvironment.</param>
+        /// <param name="configuration">the configuration.</param>
+        /// <param name="userLogin">the userlogin.</param>
         /// <returns>true/false.</returns>
-        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment)
+        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
         {
-            return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment);
+            return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment, configuration, userLogin);
         }
 
         /// <summary>
@@ -294,16 +298,16 @@ namespace Utilities.API.Helpers.TaskManager
             return outElm.ToString();
         }
 
-        private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment)
+        private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
         {
             string taskName = tasks.TaskName;
             if (this.IsDuplicateCustomTask(taskName, connectionStrings.TaskManagerDataSource))
             {
-                throw new RMAppException("Duplicate task Name.");
+                throw new RMAppException(new TaskManagerHelper().GetMLText("duplicateTaskName", PageIdentifier, connectionStrings, configuration, userLogin));
             }
             else if (tasks.Arguments.Count < 1)
             {
-                throw new RMAppException("Please add atleast one custom task parameter to proceed.");
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
             }
 
             bool success;
@@ -328,13 +332,13 @@ namespace Utilities.API.Helpers.TaskManager
             return success;
         }
 
-        private bool SaveTaskType(int taskTypeId, Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment)
+        private bool SaveTaskType(int taskTypeId, Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
         {
             bool success;
             string taskName = tasks.TaskName;
             if (tasks.Arguments.Count < 1)
             {
-                throw new RMAppException("Please add atleast one custom task parameter to proceed.");
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
             }
 
             using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))

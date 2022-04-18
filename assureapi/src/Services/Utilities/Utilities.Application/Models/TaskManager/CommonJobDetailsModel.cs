@@ -1,0 +1,88 @@
+﻿// <copyright company="DXC" file="Jobs.cs">
+// Copyright © 2020, DXC
+// [Copyright]
+// </copyright>
+namespace Utilities.Application.Models.TaskManager
+{
+    using System.Xml.Serialization;
+
+    [XmlRoot(ElementName = "Details")]
+    public class CommonJobDetailsModel
+    {
+        [XmlElement(ElementName = "CustomParameter")]
+        public CustomParameter CustomParameter { get; set; }
+
+        [XmlElement(ElementName = "ZeroBasedFinHist")]
+        public string ZeroBasedFinHist { get; set; }
+
+        [XmlElement(ElementName = "ReCreateFinHist")]
+        public string ReCreateFinHist { get; set; }
+
+        [XmlElement(ElementName = "ClaimBasedFinHist")]
+        public string ClaimBasedFinHist { get; set; }
+
+        [XmlElement(ElementName = "EventBasedFinHist")]
+        public string EventBasedFinHist { get; set; }
+
+        [XmlElement(ElementName = "AdminPassword")]
+        public string AdminPassword { get; set; }
+
+        [XmlElement(ElementName = "AdminLogin")]
+        public string AdminLogin { get; set; }
+
+        [XmlElement(ElementName = "chkFirstTimeExecuteAfterUpgrade")]
+        public bool FirstTimeExecuteAfterUpgrade { get; set; }
+
+        [XmlElement(ElementName = "CronExpression")]
+        public string CronExpression { get; set; }
+
+        [XmlElement(ElementName = "ScheduleId")]
+        public int ScheduleId { get; set; }
+
+        [XmlElement(ElementName = "TaskType")]
+        public int TaskType { get; set; }
+
+        [XmlElement(ElementName = "TaskName")]
+        public string TaskName { get; set; }
+
+        [XmlElement(ElementName = "TaskNameLabel")]
+        public string TaskLabel { get; set; }
+
+        [XmlElement(ElementName = "SubTaskNameLabel")]
+        public string SubTaskLabel { get; set; }
+
+        [XmlElement(ElementName = "SubTaskValue")]
+        public int SubTaskType { get; set; }
+
+
+        [XmlElement(ElementName = "OptionsetId")]
+        public int OptionSetId { get; set; }
+
+        [XmlElement(ElementName = "chkAdd_EmailNotification")]
+        public bool SendEmailNotification { get; set; }
+
+        [XmlElement(ElementName = "rbStatus_TMEmailNotification")]
+        public int SendEmailOptions { get; set; }
+
+        [XmlElement(ElementName = "LoginUserNameToEmail")]
+        public string SendNotificationTo { get; set; } = string.Empty;
+
+        [XmlElement(ElementName = "chkRemove_JobFiles")]
+        public bool SendJobFilesInEmail { get; set; }
+
+        [XmlElement(ElementName = "TaskTypeText")]
+        public string TaskTypeText { get; set; }
+
+        [XmlElement(ElementName = "IsDataIntegratorTask")]
+        public bool IsDataIntegratorTask { get; set; }
+
+        [XmlElement(ElementName = "SystemModuleName")]
+        public string SystemModuleName { get; set; }
+
+        [XmlElement(ElementName = "SystemTimeZone")]
+        public string SystemTimeZone { get; set; }
+
+        [XmlElement(ElementName = "TimeZoneOffset")]
+        public int TimeZoneOffset { get; set; }
+    }
+}

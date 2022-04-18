@@ -552,11 +552,11 @@ namespace Utilities.API.Helpers.TaskManager
 
                         default:
                             {
-                                if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
+                                if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
                                 {
                                     CustomTask customTask = new CustomTask
                                     {
-                                        CustomParameter = commonJobDocumentResultMessage.Document.Details.CustomParameter.Task.Args.Arg.ToDictionary(x => x.Key, x => x.Value),
+                                        CustomParameter = commonJobDocumentResultMessage.Document.Details.CustomParameter.Task.Args.Arg.Where(x => !x.Key.Equals("datasource") && !x.Key.Equals("loginname") && !x.Key.Equals("password") && !x.Key.Equals("clientid")).ToDictionary(x => x.Key, x => x.Value),
                                     };
                                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, customTask);
                                     customTask.View = this.GetTaskView(taskTypeText, xslJsonTransform);
@@ -622,23 +622,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>string value.</returns>
         public string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
-            string data;
-            try
-            {
-                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
-                {
-                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
-                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
-                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
-                }
-
-                return data;
-            }
-            catch (RMAppException p_objRMExp)
-            {
-                RMAppException p_objRMExp1 = p_objRMExp;
-                throw p_objRMExp1;
-            }
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+            Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+            return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
         }
 
         /// <summary>
