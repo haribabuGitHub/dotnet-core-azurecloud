@@ -240,6 +240,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case TASK_GMAILSYNC:
                     this.UpdateGmailSyncTask(xmlDocument, ref objXmlDoc, true);
                     break;
+                case "custom":
+                    if (xmlDocument.SelectSingleNode("//customparameter") != null && xmlDocument.SelectSingleNode("//customparameter/Args") != null)
+                    {
+                        objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.DocumentElement.ChildNodes[0]);
+                        XmlNode updatedArguments = objXmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
+                        objXmlDoc.DocumentElement.AppendChild(updatedArguments);
+                    }
+                    break;
                 default:
                     if (xmlDocument.SelectSingleNode("//SystemModuleName").InnerText == TASK_DOWNSIZEUTILITY)
                     {

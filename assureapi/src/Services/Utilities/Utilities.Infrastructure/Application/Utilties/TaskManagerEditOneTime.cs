@@ -31,6 +31,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string subTaskName = "None";
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             XmlDocument xmlDoc;
+            string configXml = string.Empty;
             try
             {
                 xmlDoc = new XmlDocument();
@@ -42,6 +43,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL, dictParams);
                 if (reader.Read())
                 {
+                    configXml = reader.GetString("CONFIG");
                     this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, subTaskName, reader);
                     bool bIsDataIntegratorTask = this.IsDetailedStatusDisabled(Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId));
                     this.ProcessTaskTypeData(xmlDoc, objTmpElement, taskType, ref objTmp);
@@ -69,6 +71,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                             break;
                     }
+                }
+
+                if (!string.IsNullOrEmpty(configXml) && xmlDoc.SelectSingleNode("//SystemModuleName").InnerText.Equals("custom"))
+                {
+                    XmlDocument xmlTempDoc = new XmlDocument();
+                    xmlTempDoc.LoadXml(configXml);
+
+                    XmlElement objXmlElem = xmlDoc.CreateElement("CustomParameter");
+                    objTmpElement.AppendChild(objXmlElem);
+
+                    XmlNode updatedArguments = xmlDoc.ImportNode(xmlTempDoc.SelectSingleNode("//Task"), true);
+                    xmlDoc.DocumentElement.SelectSingleNode("//Details/CustomParameter").AppendChild(updatedArguments);
                 }
 
                 this.AddTimeZoneDetails(xmlDoc);
@@ -143,7 +157,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.UpdateImportPackage(xmlDoc, objTmpElement, tempXmlDoc);
                     break;
                 default:
-                    SetMiscData(out objTmp, ref xmlDoc, objTmpElement, langCode, out tempXmlElement, ref tempXmlDoc);
+                    if (!moduleName.Equals("custom"))
+                    {
+                        SetMiscData(out objTmp, ref xmlDoc, objTmpElement, langCode, out tempXmlElement, ref tempXmlDoc);
+                    }
+
                     break;
             }
         }

@@ -530,7 +530,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
-                    taskManagerCommonModel.View = this.GetScheduledTaskView(taskTypeText, xslJsonTransform);
+                    taskManagerCommonModel.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                     return taskManagerCommonModel;
                 }
                 else
@@ -546,20 +546,33 @@ namespace Utilities.API.Helpers.TaskManager
                                     FirstTimeExecuteAfterUpgrade = commonJobDocumentResultMessage.Document.Details.FirstTimeExecuteAfterUpgrade,
                                 };
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, bESSchedular);
-                                bESSchedular.View = this.GetScheduledTaskView(taskTypeText, xslJsonTransform);
+                                bESSchedular.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                                 return bESSchedular;
                             }
 
                         default:
                             {
-                                var jsonSerializerSettings = new JsonSerializerSettings
+                                if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
                                 {
-                                    Formatting = Newtonsoft.Json.Formatting.Indented,
-                                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
-                                };
-                                var interimObject = JsonConvert.DeserializeObject<ExpandoObject>(JsonConvert.SerializeXNode(XDocument.Parse(returnValue)));
-                                var myJsonOutput = JsonConvert.SerializeObject(interimObject, jsonSerializerSettings);
-                                return Regex.Replace(myJsonOutput, "(?<=\")(@)(?!.*\":\\s )", string.Empty, RegexOptions.IgnoreCase);
+                                    CustomTask customTask = new CustomTask
+                                    {
+                                        CustomParameter = commonJobDocumentResultMessage.Document.Details.CustomParameter.Task.Args.Arg.ToDictionary(x => x.Key, x => x.Value),
+                                    };
+                                    this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, customTask);
+                                    customTask.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                    return customTask;
+                                }
+                                else
+                                {
+                                    var jsonSerializerSettings = new JsonSerializerSettings
+                                    {
+                                        Formatting = Newtonsoft.Json.Formatting.Indented,
+                                        ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                                    };
+                                    var interimObject = JsonConvert.DeserializeObject<ExpandoObject>(JsonConvert.SerializeXNode(XDocument.Parse(returnValue)));
+                                    var myJsonOutput = JsonConvert.SerializeObject(interimObject, jsonSerializerSettings);
+                                    return Regex.Replace(myJsonOutput, "(?<=\")(@)(?!.*\":\\s )", string.Empty, RegexOptions.IgnoreCase);
+                                }
                             }
                     }
                 }
@@ -706,7 +719,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="taskTypeText">taskTypeText.</param>
         /// <param name="xslJsonTransform">xslJsonTransform.</param>
         /// <returns>object.</returns>
-        private dynamic GetScheduledTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
+        private dynamic GetTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
         {
             XmlDocument viewXmlDoc = new XmlDocument();
             switch (taskTypeText.ToLower())
@@ -721,6 +734,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                default:
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", $"customxml/{taskTypeText.Trim().Replace(" ", "_").Replace("  ", "_")}.xml"));
                     }
 
                     break;

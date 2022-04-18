@@ -45,14 +45,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objXmlElement);
             }
 
-                objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='AfterUpgrade']");
-                if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
-                {
-                    objXmlElement = xmlDoc.CreateElement("chkFirstTimeExecuteAfterUpgrade");
-                    objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-FU") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
-                    objTmpElement.AppendChild(objXmlElement);
-                }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='AfterUpgrade']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("chkFirstTimeExecuteAfterUpgrade");
+                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-FU") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
             }
+        }
 
         /// <summary>
         /// Updates the financial history.

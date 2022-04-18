@@ -182,7 +182,9 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(userlogin.objUser.NlsCode);
             sXml = sXml.Append("</LangCode><CronExpression>");
             sXml = sXml.Append(jobDetails.TaskManager.CronExpression);
-            sXml = sXml.Append("</CronExpression><TaskTypeText>");
+            sXml = sXml.Append("</CronExpression><CronType>");
+            sXml = sXml.Append(jobDetails.TaskManager.CronType);
+            sXml = sXml.Append("</CronType><TaskTypeText>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskName);
             sXml = sXml.Append("</TaskTypeText><TaskNameLabel>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskLabel);

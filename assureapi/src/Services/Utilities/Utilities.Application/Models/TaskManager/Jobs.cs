@@ -4,6 +4,7 @@
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
+    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -37,6 +38,48 @@ namespace Utilities.Application.Models.TaskManager
         public JobDocument Document { get; set; }
     }
 
+    [XmlRoot(ElementName = "arg")]
+    public class Arg
+    {
+        [XmlAttribute(AttributeName = "key")]
+        public string Key { get; set; }
+
+        [XmlAttribute(AttributeName = "value")]
+        public string Value { get; set; }
+
+        [XmlAttribute(AttributeName = "type")]
+        public string Type { get; set; }
+
+        public string Text { get; set; }
+    }
+    [XmlRoot(ElementName = "Task")]
+    public class Task
+    {
+        [XmlElement(ElementName = "Args")]
+        public Args Args { get; set; }
+
+        [XmlElement(ElementName = "EmailNotificationArgs")]
+        public EmailNotificationArgs EmailNotificationArgs { get; set; }
+
+        [XmlAttribute(AttributeName = "Name")]
+        public string Name { get; set; }
+
+        public string Text { get; set; }
+    }
+
+    [XmlRoot(ElementName = "CustomParameter")]
+    public class CustomParameter
+    {
+
+        [XmlElement(ElementName = "Task")]
+        public Task Task { get; set; }
+    }
+    [XmlRoot(ElementName = "Args")]
+    public class Args
+    {
+        [XmlElement(ElementName = "arg")]
+        public List<Arg> Arg { get; set; }
+    }
 
     [XmlRoot(ElementName = "Document")]
     public class CommonJobDocument
@@ -75,6 +118,9 @@ namespace Utilities.Application.Models.TaskManager
     [XmlRoot(ElementName = "Details")]
     public class CommonJobDetailsModel
     {
+        [XmlElement(ElementName = "CustomParameter")]
+        public CustomParameter CustomParameter { get; set; }
+
         [XmlElement(ElementName = "ZeroBasedFinHist")]
         public string ZeroBasedFinHist { get; set; }
 
@@ -148,7 +194,12 @@ namespace Utilities.Application.Models.TaskManager
         [XmlElement(ElementName = "TimeZoneOffset")]
         public int TimeZoneOffset { get; set; }
     }
-
+    [XmlRoot(ElementName = "EmailNotificationArgs")]
+    public class EmailNotificationArgs
+    {
+        [XmlElement(ElementName = "arg")]
+        public List<Arg> Arg { get; set; }
+    }
     /// <summary>
     /// ListheadJob class.
     /// </summary>

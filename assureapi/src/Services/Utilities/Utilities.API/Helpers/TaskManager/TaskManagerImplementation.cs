@@ -285,7 +285,7 @@ namespace Utilities.API.Helpers.TaskManager
             foreach (string key in keys)
             {
                 XElement inner = new XElement("arg");
-                inner.Add(new XAttribute("key", key));
+                inner.Add(new XAttribute("key", key.Trim()));
                 inner.Add(new XAttribute("value", string.Empty));
                 argsInner.Add(inner);
             }
@@ -387,7 +387,7 @@ namespace Utilities.API.Helpers.TaskManager
                     Name = entry.Key.Trim().Replace(" ", "_").Replace("  ", "_"),
                     Type = "text",
                     Title = entry.Key,
-                    Ref = $"/Instance/{form.Name}/{entry.Key.Trim().Replace(" ", "_").Replace("  ", "_")}",
+                    Ref = $"/Instance/customParameter/{form.Name}/{entry.Key.Trim().Replace(" ", "_").Replace("  ", "_")}",
                     Columnsize = 3,
                 };
                 lstControl.Add(control);
