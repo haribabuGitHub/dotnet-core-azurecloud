@@ -176,7 +176,7 @@ namespace Search.API.Helpers
         /// <param name="formname">form name.</param>
         /// <param name="viewId">viewId.</param>
         /// <returns>search view definition.</returns>
-        public ApiResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
+        public SearchRun GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
         {
             int catId = this.SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);

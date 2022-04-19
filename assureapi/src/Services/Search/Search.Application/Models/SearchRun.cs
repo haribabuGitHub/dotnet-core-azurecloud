@@ -566,5 +566,11 @@ namespace Search.Application.Models
         /// The Send All Results.
         /// </value>
         public bool SendAllResults { get; set; }
+
+        /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonProperty("_links")]
+        public NavigationItems Links { get; set; }
     }
 }
