@@ -652,8 +652,11 @@ namespace Search.Infrastructure.Helpers
                     FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdr.GetString("FIELD_TABLE").ToString().ToUpper() + "|" + objRdr.GetString("FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
+                    CodeIDValues = new List<CodeIdValues>(),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
+                field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
+
                 searchFields.Add(field);
             }
             else
@@ -677,7 +680,7 @@ namespace Search.Infrastructure.Helpers
 
                         Field field = new Field
                         {
-                            FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
+                            FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
                             Text = userPrompt,
                             Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
                             IsSupp = true,

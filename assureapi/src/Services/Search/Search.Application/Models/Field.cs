@@ -425,5 +425,249 @@ namespace Search.Application.Models
         /// The  SearchInputValue.
         /// </value>
         public List<CodeValue> CodeValues { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CodeIDValues.
+        /// </summary>
+        public List<CodeIdValues> CodeIDValues { get; set; }
+
+        /// <summary>
+        /// ShouldSerializeCodeIDValues.
+        /// </summary>
+        /// <returns>SetPropAccount.</returns>
+        public bool ShouldSerializeCodeIDValues()
+        {
+            return this.SetPropAccount();
+        }
+
+        /// <summary>
+        /// ShouldSerializeStartCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeStartCurrency()
+        {
+            return this.SetPropCurrency();
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeEndCurrency()
+        {
+            return this.SetPropCurrency();
+        }
+
+        /// <summary>
+        /// ShouldSerializeCodeValues.
+        /// </summary>
+        /// <returns>SetPropCodeValues.</returns>
+        public bool ShouldSerializeCodeValues()
+        {
+            return this.SetPropCodeValues();
+        }
+
+        /// <summary>
+        /// ShouldSerializeSearchInputValue.
+        /// </summary>
+        /// <returns>SetPropSearchInputValue.</returns>
+        public bool ShouldSerializeSearchInputValue()
+        {
+            return this.SetPropSearchInputValue();
+        }
+
+        /// <summary>
+        /// Sho.uldSerializeStartTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeStartTime()
+        {
+            return this.SetPropTime();
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeEndTime()
+        {
+            return this.SetPropTime();
+        }
+
+        /// <summary>
+        /// ShouldSerializeStartDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeStartDate()
+        {
+            return this.SetPropDate();
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeEndDate()
+        {
+            return this.SetPropDate();
+        }
+
+        /// <summary>
+        /// SetPropDate.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropDate()
+        {
+            if (!this.IsSupp)
+            {
+                return this.FieldType == "7";
+            }
+            else
+            {
+                return this.FieldType == "3";
+            }
+        }
+
+        /// <summary>
+        /// SetPropAccount.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropAccount()
+        {
+            switch (this.FieldType)
+            {
+                case "14":
+                    return this.CodeTable.ToUpper() == "ACCOUNT";
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// SetPropCurrency.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropCurrency()
+        {
+            return this.FieldType == "2";
+        }
+
+        /// <summary>
+        /// SetPropCodeValues.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropCodeValues()
+        {
+            if (!this.IsSupp && this.CodeTable.ToUpper() != "ACCOUNT")
+            {
+                switch (this.FieldType)
+                {
+                    case "14":
+                    case "15":
+                    case "16":
+                    case "3":
+                    case "4":
+                    case "6":
+                    case "9":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else if (this.IsSupp)
+            {
+                switch (this.FieldType)
+                {
+                    case "14":
+                    case "15":
+                    case "16":
+                    case "6":
+                    case "8":
+                    case "9":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// SetPropSearchInputValue.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropSearchInputValue()
+        {
+            if (!this.IsSupp)
+            {
+                switch (this.FieldType)
+                {
+                    case "0": //// Text
+                    case "1":
+                    case "5":
+                    case "10":
+                    case "11":
+                    case "12":
+                    case "13":
+                    case "18":
+                    case "19":
+                    case "42":
+                    case "21":
+                    case "31":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (this.FieldType)
+                {
+                    case "5":
+                    case "0":
+                    case "10":
+                    case "11":
+                    case "21":
+                    case "1":
+                    case "12":
+                    case "13":
+                    case "18":
+                    case "19":
+                    case "42":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// SetPropTime.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropTime()
+        {
+            if (!this.IsSupp)
+            {
+                return this.FieldType == "35";
+            }
+            else if (this.IsSupp)
+            {
+                return this.FieldType == "4";
+            }
+            else
+            {
+                return false;
+            }
+        }
     }
 }
