@@ -104,22 +104,23 @@ namespace Search.Infrastructure.Helpers
         /// <param name="viewId">search view name.</param>
         /// <param name="formname">form name.</param>
         /// <returns>Search Dictionary.</returns>
-        public ApiResponse<SearchRunObject> GetSearchRunObject(int searchCategoryId, int viewId, string formname)
+        public SearchRun GetSearchRunObject(int searchCategoryId, int viewId, string formname)
         {
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
             List<HrefLink> itemHref = new List<HrefLink>();
-            SearchRun objsearchRun = new SearchRun();
+            SearchRun objsearchRunTemplate = new SearchRun();
+
             List<DisplayField> fields = new List<DisplayField>();
             DisplayField fieldObj = null;
-            objsearchRun.ViewId = viewId;
-            objsearchRun.CatId = searchCategoryId;
-            objsearchRun.LookUpId = "0";
-            bool isDynamicSearch = this.IsDynamicSearchView(objsearchRun.ViewId);
-            objsearchRun.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
-            objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
+            objsearchRunTemplate.LookUpId = "0";
+            objsearchRunTemplate.ViewId = viewId;
+            objsearchRunTemplate.CatId = searchCategoryId;
+            bool isDynamicSearch = this.IsDynamicSearchView(objsearchRunTemplate.ViewId);
+            objsearchRunTemplate.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
+            objsearchRunTemplate.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
             if ((viewId == 0 && searchCategoryId != 20) || isDynamicSearch)
             {
-                objsearchRun.SearchFields.ForEach(searchproperty =>
+                objsearchRunTemplate.SearchFields.ForEach(searchproperty =>
                 {
                     fieldObj = new DisplayField
                     {
@@ -133,16 +134,11 @@ namespace Search.Infrastructure.Helpers
                     };
                     fields.Add(fieldObj);
                 });
-                objsearchRun.DisplayFields = fields;
+                objsearchRunTemplate.DisplayFields = fields;
             }
 
-            SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
-            ApiResponse<SearchRunObject> searchRunResponse = new ApiResponse<SearchRunObject>
-            {
-                Embedded = objEmbedded,
-                Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration),
-            };
-            return searchRunResponse;
+            objsearchRunTemplate.Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration);
+            return objsearchRunTemplate;
         }
 
         /// <summary>
