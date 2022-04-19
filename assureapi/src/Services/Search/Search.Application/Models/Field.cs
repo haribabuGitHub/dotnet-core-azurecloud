@@ -441,11 +441,112 @@ namespace Search.Application.Models
         }
 
         /// <summary>
+        /// ShouldSerializeStartCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeStartCurrency()
+        {
+            return this.SetPropCurrency(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndCurrency.
+        /// </summary>
+        /// <returns>SetPropCurrency.</returns>
+        public bool ShouldSerializeEndCurrency()
+        {
+            return this.SetPropCurrency(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeCodeValues.
+        /// </summary>
+        /// <returns>SetPropCodeValues.</returns>
+        public bool ShouldSerializeCodeValues()
+        {
+            return this.SetPropCodeValues(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeSearchInputValue.
+        /// </summary>
+        /// <returns>SetPropSearchInputValue.</returns>
+        public bool ShouldSerializeSearchInputValue()
+        {
+            return this.SetPropSearchInputValue(this.FieldType);
+        }
+
+        /// <summary>
+        /// Sho.uldSerializeStartTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeStartTime()
+        {
+            return this.SetPropTime(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndTime.
+        /// </summary>
+        /// <returns>SetPropTime.</returns>
+        public bool ShouldSerializeEndTime()
+        {
+            return this.SetPropTime(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeStartDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeStartDate()
+        {
+            return this.SetPropDate(this.FieldType);
+        }
+
+        /// <summary>
+        /// ShouldSerializeEndDate.
+        /// </summary>
+        /// <returns>SetPropDate.</returns>
+        public bool ShouldSerializeEndDate()
+        {
+            return this.SetPropDate(this.FieldType);
+        }
+
+        /// <summary>
+        /// SetPropDate.
+        /// </summary>
+        /// <param name="sFieldType">sFieldType.</param>
+        /// <returns>true/false.</returns>
+        private bool SetPropDate(string sFieldType)
+        {
+            if (sFieldType != "8")
+            {
+                switch (sFieldType)
+                {
+                    case "7":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (sFieldType)
+                {
+                    case "3":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        /// <summary>
         /// SetPropAccount.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        public bool SetPropAccount(string sFieldType)
+        private bool SetPropAccount(string sFieldType)
         {
             switch (sFieldType)
             {
@@ -465,29 +566,11 @@ namespace Search.Application.Models
         }
 
         /// <summary>
-        /// ShouldSerializeStartCurrency.
-        /// </summary>
-        /// <returns>SetPropCurrency.</returns>
-        public bool ShouldSerializeStartCurrency()
-        {
-            return this.SetPropCurrency(this.FieldType);
-        }
-
-        /// <summary>
-        /// ShouldSerializeEndCurrency.
-        /// </summary>
-        /// <returns>SetPropCurrency.</returns>
-        public bool ShouldSerializeEndCurrency()
-        {
-            return this.SetPropCurrency(this.FieldType);
-        }
-
-        /// <summary>
         /// SetPropCurrency.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        public bool SetPropCurrency(string sFieldType)
+        private bool SetPropCurrency(string sFieldType)
         {
             switch (sFieldType)
             {
@@ -499,20 +582,11 @@ namespace Search.Application.Models
         }
 
         /// <summary>
-        /// ShouldSerializeCodeValues.
-        /// </summary>
-        /// <returns>SetPropCodeValues.</returns>
-        public bool ShouldSerializeCodeValues()
-        {
-            return this.SetPropCodeValues(this.FieldType);
-        }
-
-        /// <summary>
         /// SetPropCodeValues.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        public bool SetPropCodeValues(string sFieldType)
+        private bool SetPropCodeValues(string sFieldType)
         {
             if (sFieldType != "8" && this.CodeTable.ToUpper() != "ACCOUNT")
             {
@@ -548,20 +622,11 @@ namespace Search.Application.Models
         }
 
         /// <summary>
-        /// ShouldSerializeSearchInputValue.
-        /// </summary>
-        /// <returns>SetPropSearchInputValue.</returns>
-        public bool ShouldSerializeSearchInputValue()
-        {
-            return this.SetPropSearchInputValue(this.FieldType);
-        }
-
-        /// <summary>
         /// SetPropSearchInputValue.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        public bool SetPropSearchInputValue(string sFieldType)
+        private bool SetPropSearchInputValue(string sFieldType)
         {
             if (sFieldType != "8")
             {
@@ -601,29 +666,11 @@ namespace Search.Application.Models
         }
 
         /// <summary>
-        /// Sho.uldSerializeStartTime.
-        /// </summary>
-        /// <returns>SetPropTime.</returns>
-        public bool ShouldSerializeStartTime()
-        {
-            return this.SetPropTime(this.FieldType);
-        }
-
-        /// <summary>
-        /// ShouldSerializeEndTime.
-        /// </summary>
-        /// <returns>SetPropTime.</returns>
-        public bool ShouldSerializeEndTime()
-        {
-            return this.SetPropTime(this.FieldType);
-        }
-
-        /// <summary>
         /// SetPropTime.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        public bool SetPropTime(string sFieldType)
+        private bool SetPropTime(string sFieldType)
         {
             if (sFieldType != "8")
             {
@@ -640,53 +687,6 @@ namespace Search.Application.Models
                 switch (sFieldType)
                 {
                     case "4":
-                        return true;
-                    default:
-                        return false;
-                }
-            }
-        }
-
-        /// <summary>
-        /// ShouldSerializeStartDate.
-        /// </summary>
-        /// <returns>SetPropDate.</returns>
-        public bool ShouldSerializeStartDate()
-        {
-            return this.SetPropDate(this.FieldType);
-        }
-
-        /// <summary>
-        /// ShouldSerializeEndDate.
-        /// </summary>
-        /// <returns>SetPropDate.</returns>
-        public bool ShouldSerializeEndDate()
-        {
-            return this.SetPropDate(this.FieldType);
-        }
-
-        /// <summary>
-        /// SetPropDate.
-        /// </summary>
-        /// <param name="sFieldType">sFieldType.</param>
-        /// <returns>true/false.</returns>
-        public bool SetPropDate(string sFieldType)
-        {
-            if (sFieldType != "8")
-            {
-                switch (sFieldType)
-                {
-                    case "7":
-                        return true;
-                    default:
-                        return false;
-                }
-            }
-            else
-            {
-                switch (sFieldType)
-                {
-                    case "3":
                         return true;
                     default:
                         return false;
