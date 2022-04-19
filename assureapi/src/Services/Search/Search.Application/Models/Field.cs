@@ -437,7 +437,7 @@ namespace Search.Application.Models
         /// <returns>SetPropAccount.</returns>
         public bool ShouldSerializeCodeIDValues()
         {
-            return this.SetPropAccount(this.FieldType);
+            return this.SetPropAccount();
         }
 
         /// <summary>
@@ -446,7 +446,7 @@ namespace Search.Application.Models
         /// <returns>SetPropCurrency.</returns>
         public bool ShouldSerializeStartCurrency()
         {
-            return this.SetPropCurrency(this.FieldType);
+            return this.SetPropCurrency();
         }
 
         /// <summary>
@@ -455,7 +455,7 @@ namespace Search.Application.Models
         /// <returns>SetPropCurrency.</returns>
         public bool ShouldSerializeEndCurrency()
         {
-            return this.SetPropCurrency(this.FieldType);
+            return this.SetPropCurrency();
         }
 
         /// <summary>
@@ -464,7 +464,7 @@ namespace Search.Application.Models
         /// <returns>SetPropCodeValues.</returns>
         public bool ShouldSerializeCodeValues()
         {
-            return this.SetPropCodeValues(this.FieldType);
+            return this.SetPropCodeValues();
         }
 
         /// <summary>
@@ -473,7 +473,7 @@ namespace Search.Application.Models
         /// <returns>SetPropSearchInputValue.</returns>
         public bool ShouldSerializeSearchInputValue()
         {
-            return this.SetPropSearchInputValue(this.FieldType);
+            return this.SetPropSearchInputValue();
         }
 
         /// <summary>
@@ -482,7 +482,7 @@ namespace Search.Application.Models
         /// <returns>SetPropTime.</returns>
         public bool ShouldSerializeStartTime()
         {
-            return this.SetPropTime(this.FieldType);
+            return this.SetPropTime();
         }
 
         /// <summary>
@@ -491,7 +491,7 @@ namespace Search.Application.Models
         /// <returns>SetPropTime.</returns>
         public bool ShouldSerializeEndTime()
         {
-            return this.SetPropTime(this.FieldType);
+            return this.SetPropTime();
         }
 
         /// <summary>
@@ -500,7 +500,7 @@ namespace Search.Application.Models
         /// <returns>SetPropDate.</returns>
         public bool ShouldSerializeStartDate()
         {
-            return this.SetPropDate(this.FieldType);
+            return this.SetPropDate();
         }
 
         /// <summary>
@@ -509,7 +509,7 @@ namespace Search.Application.Models
         /// <returns>SetPropDate.</returns>
         public bool ShouldSerializeEndDate()
         {
-            return this.SetPropDate(this.FieldType);
+            return this.SetPropDate();
         }
 
         /// <summary>
@@ -517,27 +517,15 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropDate(string sFieldType)
+        private bool SetPropDate()
         {
-            if (sFieldType != "8")
+            if (!this.IsSupp)
             {
-                switch (sFieldType)
-                {
-                    case "7":
-                        return true;
-                    default:
-                        return false;
-                }
+                return this.FieldType == "7";
             }
             else
             {
-                switch (sFieldType)
-                {
-                    case "3":
-                        return true;
-                    default:
-                        return false;
-                }
+                return this.FieldType == "3";
             }
         }
 
@@ -546,20 +534,12 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropAccount(string sFieldType)
+        private bool SetPropAccount()
         {
-            switch (sFieldType)
+            switch (this.FieldType)
             {
                 case "14":
-                    if (this.CodeTable.ToUpper() == "ACCOUNT")
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
-
+                    return this.CodeTable.ToUpper() == "ACCOUNT";
                 default:
                     return false;
             }
@@ -570,15 +550,9 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropCurrency(string sFieldType)
+        private bool SetPropCurrency()
         {
-            switch (sFieldType)
-            {
-                case "2":
-                    return true;
-                default:
-                    return false;
-            }
+            return this.FieldType == "2";
         }
 
         /// <summary>
@@ -586,11 +560,11 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropCodeValues(string sFieldType)
+        private bool SetPropCodeValues()
         {
-            if (sFieldType != "8" && this.CodeTable.ToUpper() != "ACCOUNT")
+            if (!this.IsSupp && this.CodeTable.ToUpper() != "ACCOUNT")
             {
-                switch (sFieldType)
+                switch (this.FieldType)
                 {
                     case "14":
                     case "15":
@@ -604,9 +578,9 @@ namespace Search.Application.Models
                         return false;
                 }
             }
-            else
+            else if (this.IsSupp)
             {
-                switch (sFieldType)
+                switch (this.FieldType)
                 {
                     case "14":
                     case "15":
@@ -619,6 +593,10 @@ namespace Search.Application.Models
                         return false;
                 }
             }
+            else
+            {
+                return false;
+            }
         }
 
         /// <summary>
@@ -626,11 +604,11 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropSearchInputValue(string sFieldType)
+        private bool SetPropSearchInputValue()
         {
-            if (sFieldType != "8")
+            if (!this.IsSupp)
             {
-                switch (sFieldType)
+                switch (this.FieldType)
                 {
                     case "0": //// Text
                     case "1":
@@ -651,13 +629,19 @@ namespace Search.Application.Models
             }
             else
             {
-                switch (sFieldType)
+                switch (this.FieldType)
                 {
                     case "5":
+                    case "0":
                     case "10":
                     case "11":
                     case "21":
                     case "1":
+                    case "12":
+                    case "13":
+                    case "18":
+                    case "19":
+                    case "42":
                         return true;
                     default:
                         return false;
@@ -670,27 +654,19 @@ namespace Search.Application.Models
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropTime(string sFieldType)
+        private bool SetPropTime()
         {
-            if (sFieldType != "8")
+            if (!this.IsSupp)
             {
-                switch (sFieldType)
-                {
-                    case "35":
-                        return true;
-                    default:
-                        return false;
-                }
+                return this.FieldType == "35";
+            }
+            else if (this.IsSupp)
+            {
+                return this.FieldType == "4";
             }
             else
             {
-                switch (sFieldType)
-                {
-                    case "4":
-                        return true;
-                    default:
-                        return false;
-                }
+                return false;
             }
         }
     }
