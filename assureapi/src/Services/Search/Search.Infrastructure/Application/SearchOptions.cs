@@ -137,14 +137,6 @@ namespace Search.Infrastructure.Helpers
                 objsearchRunTemplate.DisplayFields = fields;
             }
 
-            //SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRunTemplate };
-            //ApiResponse<SearchRunObject> searchRunRgesponse = new ApiResponse<SearchRunObject>
-            //{
-            //    Embedded = objEmbedded,
-            //    Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration),
-            //};
-            //return searchRunResponse;
-
             objsearchRunTemplate.Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration);
             return objsearchRunTemplate;
         }
