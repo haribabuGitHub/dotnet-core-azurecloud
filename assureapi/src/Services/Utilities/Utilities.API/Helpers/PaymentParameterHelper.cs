@@ -213,6 +213,12 @@ namespace Utilities.API.Helpers
                         lstItem.Add(objItem);
                         break;
 
+                    case "printCheck_option7":
+                        objItem.Add("value", (int)ConstantId.Six);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+
                     case "financialKeyFilter_option2":
                         objItem.Add("value", (int)ConstantId.MinusOne);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
