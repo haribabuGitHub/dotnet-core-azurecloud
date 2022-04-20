@@ -32,6 +32,7 @@ namespace Utilities.Application.Models.TaskManager
             this.SendNotificationTo = string.Empty;
             this.IsDataIntegratorTask = false;
             this.TaskTypeText = string.Empty;
+            this.CronType = string.Empty;
         }
 
         /// <summary>

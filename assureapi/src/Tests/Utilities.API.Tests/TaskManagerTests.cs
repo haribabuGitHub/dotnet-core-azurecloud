@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Tests
 {
+    using System;
     using System.Collections.Generic;
     using Claims.Core;
     using Claims.Models;
@@ -89,7 +90,9 @@ namespace Utilities.API.Tests
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
             List<TaskTypeOption> taskTypeOptions = new List<TaskTypeOption>();
+            List<TaskType> lstTaskType = new List<TaskType>();
             this.taskManager.Setup(a => a.GetTaskList(It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>(), false)).Returns(taskTypeOptions);
+            this.taskManager.Setup(a => a.GetEmailOptionList(It.IsAny<ConnectionStrings>(), It.IsAny<IConfiguration>(), It.IsAny<UserLogin>())).Returns(lstTaskType);
             this.controller = new TaskManagerController(
                 this.taskManager.Object,
                 mockSharedservices.Object,
@@ -134,6 +137,63 @@ namespace Utilities.API.Tests
             Assert.AreEqual(false, listResponse.IsDataIntegratorTask);
             Assert.IsNotNull(listResponse.SubTaskList, "the SubTaskList property is not null");
             Assert.IsTrue(!listResponse.SubTaskList.Count.Equals(default), "the Sub TaskList count is not equal to zero.");
+            Assert.Pass();
+        }
+
+        /// <summary>
+        /// Test_CreateTasks_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_CreateTasks_NullResponse()
+        {
+            Tasks tasks = new Tasks
+            {
+                TaskName = "test",
+                TaskId = 1,
+            };
+            this.taskManager.Setup(a => a.CreateTaskType(tasks, null, null, null, null)).Returns(true);
+            OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
+            Tasks listResponse = result.Value as Tasks;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual("test", listResponse.TaskName);
+            Assert.AreEqual(1, listResponse.TaskId);
+            Assert.Pass();
+        }
+
+        /// <summary>
+        /// Test_UpdateTaskType_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_UpdateTaskType_NullResponse()
+        {
+            Tasks tasks = new Tasks
+            {
+                TaskName = "test_up",
+                TaskId = 1,
+            };
+            this.taskManager.Setup(a => a.UpdateTaskType(tasks, null, null, null, null)).Returns(true);
+            OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
+            Tasks listResponse = result.Value as Tasks;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual("test_up", listResponse.TaskName);
+            Assert.AreEqual(1, listResponse.TaskId);
+            Assert.Pass();
+        }
+
+        /// <summary>
+        /// Test_TaskManager_DeleteCustomTask_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_TaskManager_DeleteCustomTask_NullResponse()
+        {
+            this.taskManager.Setup(a => a.DeleteCustomTask(0, " ")).Returns(false);
+            OkObjectResult result = this.controller.DeleteCustomTask(0) as OkObjectResult;
+            bool response = Convert.ToBoolean(result.Value);
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is not ok");
+            Assert.IsTrue(!response, "the expected result met.");
             Assert.Pass();
         }
     }

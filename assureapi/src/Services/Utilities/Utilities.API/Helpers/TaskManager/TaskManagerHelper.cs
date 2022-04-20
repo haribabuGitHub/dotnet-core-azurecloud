@@ -287,7 +287,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     XmlSettingsName = miscAndNecUxJobName,
                     OptionSetXml = this.Get1099XML(rM1099),
-                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForOptionSet(rM1099.TaskManager, userLogin),
+                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(rM1099.TaskManager, userLogin),
                     OptionSetName = rM1099.OptionSetName,
                     OptionSetId = rM1099.TaskManager.OptionSetId,
                     ModuleName = "RM1099",
@@ -297,24 +297,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return success;
-        }
-
-        /// <summary>
-        /// Get Emai lOption List.
-        /// </summary>
-        /// <param name="connectionStrings">The Connection Strings.</param>
-        /// <param name="configuration">The Configrations.</param>
-        /// <param name="userLogin">The UserLogin.</param>
-        /// <returns>TaskType list.</returns>
-        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            List<TaskType> lstOption = new List<TaskType>
-            {
-                new TaskType { Label = this.GetMLText("lblTasksExecutedWithError", PageIdentifier, connectionStrings, configuration, userLogin), Value = 0 },
-                new TaskType { Label = this.GetMLText("lblAllTasksStatuses", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
-            };
-
-            return lstOption;
         }
 
         /// <summary>
@@ -548,7 +530,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
-                    taskManagerCommonModel.View = this.GetScheduledTaskView(taskTypeText, xslJsonTransform);
+                    taskManagerCommonModel.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                     return taskManagerCommonModel;
                 }
                 else
@@ -564,20 +546,33 @@ namespace Utilities.API.Helpers.TaskManager
                                     FirstTimeExecuteAfterUpgrade = commonJobDocumentResultMessage.Document.Details.FirstTimeExecuteAfterUpgrade,
                                 };
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, bESSchedular);
-                                bESSchedular.View = this.GetScheduledTaskView(taskTypeText, xslJsonTransform);
+                                bESSchedular.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                                 return bESSchedular;
                             }
 
                         default:
                             {
-                                var jsonSerializerSettings = new JsonSerializerSettings
+                                if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
                                 {
-                                    Formatting = Newtonsoft.Json.Formatting.Indented,
-                                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
-                                };
-                                var interimObject = JsonConvert.DeserializeObject<ExpandoObject>(JsonConvert.SerializeXNode(XDocument.Parse(returnValue)));
-                                var myJsonOutput = JsonConvert.SerializeObject(interimObject, jsonSerializerSettings);
-                                return Regex.Replace(myJsonOutput, "(?<=\")(@)(?!.*\":\\s )", string.Empty, RegexOptions.IgnoreCase);
+                                    CustomTask customTask = new CustomTask
+                                    {
+                                        CustomParameter = commonJobDocumentResultMessage.Document.Details.CustomParameter.Task.Args.Arg.Where(x => !x.Key.Equals("datasource") && !x.Key.Equals("loginname") && !x.Key.Equals("password") && !x.Key.Equals("clientid")).ToDictionary(x => x.Key, x => x.Value),
+                                    };
+                                    this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, customTask);
+                                    customTask.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                    return customTask;
+                                }
+                                else
+                                {
+                                    var jsonSerializerSettings = new JsonSerializerSettings
+                                    {
+                                        Formatting = Newtonsoft.Json.Formatting.Indented,
+                                        ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                                    };
+                                    var interimObject = JsonConvert.DeserializeObject<ExpandoObject>(JsonConvert.SerializeXNode(XDocument.Parse(returnValue)));
+                                    var myJsonOutput = JsonConvert.SerializeObject(interimObject, jsonSerializerSettings);
+                                    return Regex.Replace(myJsonOutput, "(?<=\")(@)(?!.*\":\\s )", string.Empty, RegexOptions.IgnoreCase);
+                                }
                             }
                     }
                 }
@@ -614,6 +609,23 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return lstJobs;
+        }
+
+        /// <summary>
+        /// Get ML Text.
+        /// </summary>
+        /// <param name="key">key.</param>
+        /// <param name="pageId">pageId.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string value.</returns>
+        public string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+            Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+            return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
         }
 
         /// <summary>
@@ -694,7 +706,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="taskTypeText">taskTypeText.</param>
         /// <param name="xslJsonTransform">xslJsonTransform.</param>
         /// <returns>object.</returns>
-        private dynamic GetScheduledTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
+        private dynamic GetTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
         {
             XmlDocument viewXmlDoc = new XmlDocument();
             switch (taskTypeText.ToLower())
@@ -709,6 +721,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                default:
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", $"customxml/{taskTypeText.Trim().Replace(" ", "_").Replace("  ", "_")}.xml"));
                     }
 
                     break;
@@ -727,7 +745,7 @@ namespace Utilities.API.Helpers.TaskManager
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
         {
             data.TaskManager.SubTaskList = this.BindSubTaskListData();
-            data.TaskManager.SendEmailOptionsList = this.GetEmailOptionList(connectionStringKeys, configuration, userLogin);
+            data.TaskManager.SendEmailOptionsList = new TaskManagerImplementation().GetEmailOptionList(connectionStringKeys, configuration, userLogin);
             data.TaskManager.TaskTypeList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStringKeys);
             data.Options.Links = links;
             if (links.Where(x => x.Rel.Equals("self")).Select(x => x.Href).Any())
@@ -971,27 +989,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return sql;
-        }
-
-        private string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            string data;
-            try
-            {
-                using (LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings))
-                {
-                    string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
-                    Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
-                    data = ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
-                }
-
-                return data;
-            }
-            catch (RMAppException p_objRMExp)
-            {
-                RMAppException p_objRMExp1 = p_objRMExp;
-                throw p_objRMExp1;
-            }
         }
 
         /// <summary>

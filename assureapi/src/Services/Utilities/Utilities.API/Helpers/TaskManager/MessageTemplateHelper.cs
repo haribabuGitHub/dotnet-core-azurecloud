@@ -25,6 +25,8 @@ namespace Utilities.API.Helpers.TaskManager
     /// </summary>
     public class MessageTemplateHelper
     {
+        private const string RMXTMPWD = "NOPWD4TM";
+
         /// <summary>
         /// configKeys.
         /// </summary>
@@ -85,7 +87,7 @@ namespace Utilities.API.Helpers.TaskManager
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
                 taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
-                taskManagers.SendEmailOptionsList = taskManagerHelper.GetEmailOptionList(connectionStringKeys, configJson, userLogin);
+                taskManagers.SendEmailOptionsList = taskManager.GetEmailOptionList(connectionStringKeys, configJson, userLogin);
                 taskManagers.SubTaskList = taskManagerHelper.BindSubTaskListData();
                 taskManagers.IsMultiCovOn = taskManagerSettings.Document.Details.IsMultiCovOn != "0";
                 taskManagers.SystemTimeZone = taskManagerSettings.Document.Details.SystemTimeZone;
@@ -168,7 +170,7 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Messages the template for create BES task.
+        /// Messages template for task.
         /// </summary>
         /// <param name="taskName">taskName.</param>
         /// <param name="jobDetails">The job details.</param>
@@ -180,7 +182,9 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(userlogin.objUser.NlsCode);
             sXml = sXml.Append("</LangCode><CronExpression>");
             sXml = sXml.Append(jobDetails.TaskManager.CronExpression);
-            sXml = sXml.Append("</CronExpression><TaskTypeText>");
+            sXml = sXml.Append("</CronExpression><CronType>");
+            sXml = sXml.Append(jobDetails.TaskManager.CronType);
+            sXml = sXml.Append("</CronType><TaskTypeText>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskName);
             sXml = sXml.Append("</TaskTypeText><TaskNameLabel>");
             sXml = sXml.Append(jobDetails.TaskManager.TaskLabel);
@@ -239,6 +243,20 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     break;
+                case "custom":
+                    {
+                        Dictionary<string, string> inputDict = jobDetails.CustomParameter;
+                        Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
+                        sXml = sXml.Append("<customparameter><Args>");
+                        foreach (string key in keys)
+                        {
+                            sXml = sXml.Append(string.Format($"<arg key=\"{key}\" value=\"{inputDict[key]}\" ></arg>"));
+                        }
+
+                        sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
+                    }
+
+                    break;
             }
 
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
@@ -247,12 +265,12 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Message Template For OptionSet.
+        /// Message Template For Task manager.
         /// </summary>
         /// <param name="jobDetails">jobDetails.</param>
         /// <param name="userlogin">userlogin.</param>
         /// <returns>string value.</returns>
-        internal string MessageTemplateForOptionSet(TaskManagers jobDetails, UserLogin userlogin)
+        internal string MessageTemplateForTaskManager(TaskManagers jobDetails, UserLogin userlogin)
         {
             StringBuilder sXml = new StringBuilder("<Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText>");
             sXml.Append("<LangCode>");

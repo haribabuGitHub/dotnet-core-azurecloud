@@ -240,6 +240,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 case TASK_GMAILSYNC:
                     this.UpdateGmailSyncTask(xmlDocument, ref objXmlDoc, true);
                     break;
+                case "custom":
+                    if (xmlDocument.SelectSingleNode("//customparameter") != null && xmlDocument.SelectSingleNode("//customparameter/Args") != null)
+                    {
+                        objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.DocumentElement.ChildNodes[0]);
+                        XmlNode updatedArguments = objXmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
+                        objXmlDoc.DocumentElement.AppendChild(updatedArguments);
+                    }
+                    break;
                 default:
                     if (xmlDocument.SelectSingleNode("//SystemModuleName").InnerText == TASK_DOWNSIZEUTILITY)
                     {
@@ -410,9 +418,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string cronExpressionString = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
             if (!string.IsNullOrEmpty(cronExpressionString))
             {
-                if (cronExpressionString.Equals("-1"))
+                if (!string.IsNullOrEmpty(cronType) && cronType.Equals("-1"))
                 {
-                    DateTime date = Convert.ToDateTime(dateTime).AddMinutes(2);
+                    DateTime date;
+                    string[] immidiateCron = cronExpressionString.Split("/");
+                    string cronUnit = immidiateCron[0].ToString();
+                    int cronValue = Conversion.ConvertObjToInt(immidiateCron[1], this.clientId);
+                    date = GetImmiadiateCron(cronUnit, cronValue, dateTime);
                     cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
                     xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
                 }

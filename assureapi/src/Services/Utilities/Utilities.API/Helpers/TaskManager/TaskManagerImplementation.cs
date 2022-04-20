@@ -7,13 +7,18 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Data;
     using System.IO;
+    using System.Xml;
+    using System.Xml.Linq;
+    using System.Xml.Serialization;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
@@ -23,6 +28,16 @@ namespace Utilities.API.Helpers.TaskManager
     /// </summary>
     public class TaskManagerImplementation : ITaskManager
     {
+        /// <summary>
+        /// page Identifier.
+        /// </summary>
+        private const int PageIdentifier = 650;
+
+        /// <summary>
+        /// CUSTOM TASK.
+        /// </summary>
+        private const string CUSTOMTASK = "custom";
+
         /// <summary>
         /// Initializes a new instance of the <see cref="TaskManagerImplementation"/> class.
         /// </summary>
@@ -168,6 +183,247 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 return objJobFile;
             }
+        }
+
+        /// <summary>
+        /// Create Task Type.
+        /// </summary>
+        /// <param name="tasks">the task.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="hostEnvironment">the hostEnvironment.</param>
+        /// <param name="configuration">the configuration.</param>
+        /// <param name="userLogin">the userlogin.</param>
+        /// <returns>true/false.</returns>
+        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
+        {
+            return this.InsertTaskType(tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment, configuration, userLogin);
+        }
+
+        /// <summary>
+        /// Update Task Type.
+        /// </summary>
+        /// <param name="tasks">the task.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="hostEnvironment">the hostEnvironment.</param>
+        /// <param name="configuration">the configuration.</param>
+        /// <param name="userLogin">the userlogin.</param>
+        /// <returns>true/false.</returns>
+        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
+        {
+            return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, hostEnvironment, configuration, userLogin);
+        }
+
+        /// <summary>
+        /// Get Custom Task List.
+        /// </summary>
+        /// <param name="connectionString">connectionStringKeys.</param>
+        /// <returns>list of Custom Task.</returns>
+        public CustomTasks GetCustomTaskList(string connectionString)
+        {
+            CustomTasks lstTaskType = new CustomTasks();
+            List<CustomTasksOption> customTasksOptions = new List<CustomTasksOption>();
+            string sql = "SELECT NAME, SYSTEM_MODULE_NAME, DESCRIPTION, TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND SYSTEM_MODULE_NAME NOT IN ('DAPageAPIRedirection','BES')";
+            using DbReader reader = DbFactory.ExecuteReader(connectionString, sql);
+            while (reader.Read())
+            {
+                CustomTasksOption taskType = new CustomTasksOption
+                {
+                    TaskTypeId = reader.GetInt32("TASK_TYPE_ID"),
+                    Name = reader.GetString("NAME"),
+                    Description = reader.GetString("DESCRIPTION"),
+                };
+                customTasksOptions.Add(taskType);
+            }
+
+            CustomTasksList customTasksList = new CustomTasksList
+            {
+                CustomTasks = customTasksOptions,
+            };
+            lstTaskType.Embedded = customTasksList;
+            return lstTaskType;
+        }
+
+        /// <summary>
+        /// Get Custom Task Details.
+        /// </summary>
+        /// <param name="taskId">The task id.</param>
+        /// <param name="connectionString">connectionString.</param>
+        /// <returns>Custom Task.</returns>
+        public bool DeleteCustomTask(int taskId, string connectionString)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "tasktypeid", taskId },
+            };
+            string sql = "DELETE FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND TASK_TYPE_ID =~tasktypeid~";
+            DbFactory.ExecuteNonQuery(connectionString, sql, dictParams);
+            return true;
+        }
+
+        /// <summary>
+        /// Get Emai lOption List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            List<TaskType> lstOption = new List<TaskType>
+            {
+                new TaskType { Label = new TaskManagerHelper().GetMLText("lblTasksExecutedWithError", PageIdentifier, connectionStrings, configuration, userLogin), Value = 0 },
+                new TaskType { Label = new TaskManagerHelper().GetMLText("lblAllTasksStatuses", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+            };
+
+            return lstOption;
+        }
+
+        private string GetTaskXmlByDictionary(Tasks tasks)
+        {
+            Dictionary<string, string> inputDict = tasks.Arguments;
+            XElement outElm = new XElement("Task");
+            outElm.SetAttributeValue("Name", tasks.TaskName.Replace(" ", string.Empty).Trim());
+            Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
+            XElement argsInner = new XElement("Args");
+
+            foreach (string key in keys)
+            {
+                XElement inner = new XElement("arg");
+                inner.Add(new XAttribute("key", key.Trim()));
+                inner.Add(new XAttribute("value", string.Empty));
+                argsInner.Add(inner);
+            }
+
+            outElm.Add(argsInner);
+            return outElm.ToString();
+        }
+
+        private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
+        {
+            string taskName = tasks.TaskName;
+            if (this.IsDuplicateCustomTask(taskName, connectionStrings.TaskManagerDataSource))
+            {
+                throw new RMAppException(new TaskManagerHelper().GetMLText("duplicateTaskName", PageIdentifier, connectionStrings, configuration, userLogin));
+            }
+            else if (tasks.Arguments.Count < 1)
+            {
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
+            }
+
+            bool success;
+            using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))
+            {
+                objConn.Open();
+                using DbCommand objCommand = objConn.CreateCommand();
+                string sqlmaxid = "(Select(MAX(TASK_TYPE_ID) + 1) from TM_TASK_TYPE)";
+                string sQL = "INSERT INTO TM_TASK_TYPE (TASK_TYPE_ID, NAME, DESCRIPTION, CONFIG, DISABLE_DETAILED_STATUS, SYSTEM_MODULE_NAME, IS_UX_JOB) VALUES(" + Convert.ToInt32(objConn.ExecuteScalar(sqlmaxid)) + ", ~name~, ~description~, ~config~, ~status~, ~modulename~, " + 1 + ")";
+                objCommand.Parameters.Clear();
+                this.AddInputParameter(taskName, objCommand, "name", "NAME");
+                this.AddInputParameter(taskName, objCommand, "description", "DESCRIPTION");
+                this.AddInputParameter(xmlString, objCommand, "config", "CONFIG");
+                this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
+                objCommand.CommandText = sQL;
+                objCommand.ExecuteNonQuery();
+                this.CreateXML(tasks, hostEnvironment);
+                success = true;
+            }
+
+            return success;
+        }
+
+        private bool SaveTaskType(int taskTypeId, Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IWebHostEnvironment hostEnvironment, IConfiguration configuration, UserLogin userLogin)
+        {
+            bool success;
+            string taskName = tasks.TaskName;
+            if (tasks.Arguments.Count < 1)
+            {
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
+            }
+
+            using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))
+            {
+                objConn.Open();
+                using DbCommand objCommand = objConn.CreateCommand();
+                string sQL = "UPDATE TM_TASK_TYPE SET DISABLE_DETAILED_STATUS = ~status~, NAME = ~name~, DESCRIPTION = ~description~, CONFIG = ~config~, SYSTEM_MODULE_NAME=~modulename~ WHERE TASK_TYPE_ID=" + taskTypeId;
+                objCommand.Parameters.Clear();
+                this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                this.AddInputParameter(taskName, objCommand, "name", "NAME");
+                this.AddInputParameter(taskName, objCommand, "description", "DESCRIPTION");
+                this.AddInputParameter(xmlString, objCommand, "config", "CONFIG");
+                this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
+                objCommand.CommandText = sQL;
+                objCommand.ExecuteNonQuery();
+                this.CreateXML(tasks, hostEnvironment);
+                success = true;
+            }
+
+            return success;
+        }
+
+        private bool IsDuplicateCustomTask(string taskName, string connectionString)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "tasktypename", taskName },
+            };
+            string sql = "Select NAME FROM TM_TASK_TYPE WHERE NAME =~tasktypename~";
+            using DbReader reader = DbFactory.ExecuteReader(connectionString, sql, dictParams);
+            bool success = reader.Read();
+            return success;
+        }
+
+        private void CreateXML(Tasks tasks, IWebHostEnvironment hostEnvironment)
+        {
+            XmlDocument xmlDoc = new XmlDocument();
+            Form form = new Form
+            {
+                Name = tasks.TaskName.Trim().Replace(" ", "_").Replace("  ", "_"),
+                Title = tasks.TaskName,
+            };
+            form.Group.Name = tasks.TaskName.Trim().Replace(" ", "_").Replace("  ", "_");
+            form.Group.Title = tasks.TaskName;
+            List<Control> lstControl = new List<Control>();
+            foreach (KeyValuePair<string, string> entry in tasks.Arguments)
+            {
+                Control control = new Control()
+                {
+                    Name = entry.Key.Trim().Replace(" ", "_").Replace("  ", "_"),
+                    Type = "text",
+                    Title = entry.Key,
+                    Ref = $"/Instance/customParameter/{form.Name}/{entry.Key.Trim().Replace(" ", "_").Replace("  ", "_")}",
+                    Columnsize = 3,
+                };
+                lstControl.Add(control);
+            }
+
+            form.Group.Displaycolumn.Control = lstControl;
+            string xml = this.Serialize<Form>(form);
+            if (!string.IsNullOrEmpty(xml))
+            {
+                string fileName = $"{tasks.TaskName.Trim().Replace(" ", string.Empty).Replace("  ", string.Empty).ToLower()}.xml";
+                xmlDoc.LoadXml(xml);
+                Directory.CreateDirectory(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "customxml")));
+                xmlDoc.Save(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "customxml", fileName)));
+            }
+        }
+
+        private void AddInputParameter(object value, DbCommand objCommand, string parameterName, string sourceColumn)
+        {
+            DbParameter objParam = objCommand.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.Value = value;
+            objParam.ParameterName = parameterName;
+            objParam.SourceColumn = sourceColumn;
+            objCommand.Parameters.Add(objParam);
+        }
+
+        private string Serialize<T>(T dataToSerialize)
+        {
+            var stringwriter = new System.IO.StringWriter();
+            var serializer = new XmlSerializer(typeof(T));
+            serializer.Serialize(stringwriter, dataToSerialize);
+            return stringwriter.ToString();
         }
     }
 }

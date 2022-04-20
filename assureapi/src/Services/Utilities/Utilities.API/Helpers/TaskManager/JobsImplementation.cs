@@ -328,6 +328,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 return "supplementals";
             }
+            else if (refPath.ToLower().Contains("customparameter"))
+            {
+                return "customParameter";
+            }
 
             string firstRef = refPath.Split('|').First();
 
