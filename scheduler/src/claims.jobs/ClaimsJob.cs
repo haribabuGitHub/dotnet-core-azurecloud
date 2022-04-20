@@ -797,6 +797,7 @@ namespace Claims.Scheduler
                     string key = objArg.Attributes["key"]?.Value;
                     string value = objArg.Attributes["type"]?.Value == "password" || objArg.Attributes["type"]?.Value == "connectionstring" ?
                         RMCryptography.DecryptString(objArg.InnerText) : objArg.InnerText;
+                    value = string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(objArg.Attributes["value"]?.Value) ? objArg.Attributes["value"]?.Value : value;
                     args.Add(key, value);
                 }
             }
