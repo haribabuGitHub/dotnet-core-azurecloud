@@ -416,6 +416,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private ScheduleDetails SetCron(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, string dateTime)
         {
             string cronExpressionString = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
+            string cronType = xmlDocument.SelectSingleNode("//CronType").InnerText;
             if (!string.IsNullOrEmpty(cronExpressionString))
             {
                 if (!string.IsNullOrEmpty(cronType) && cronType.Equals("-1"))
@@ -456,6 +457,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return scheduleDetails;
+        }
+
+        /// <summary>
+        /// sets and gets the immidiate cron expression
+        /// </summary>
+        /// <param name="cronUnit">The object schedule.</param>
+        /// <param name="cronValue">The object schedule.</param>
+        /// <param name="dateTime">The object schedule.</param>
+        /// <returns></returns>
+        private DateTime GetImmiadiateCron(string cronUnit, int cronValue, string dateTime)
+        {
+            DateTime objDate = new DateTime();
+            switch (cronUnit)
+            {
+                case "hour":
+                    objDate = Convert.ToDateTime(dateTime).AddHours(cronValue);
+                    break;
+                case "day":
+                    objDate = Convert.ToDateTime(dateTime).AddDays(cronValue);
+                    break;
+                case "minute":
+                    objDate = Convert.ToDateTime(dateTime).AddMinutes(cronValue);
+                    break;
+            }
+            return objDate;
         }
 
         /// <summary>
