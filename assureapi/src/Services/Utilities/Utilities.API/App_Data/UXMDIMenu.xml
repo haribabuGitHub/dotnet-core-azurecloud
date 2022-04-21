@@ -48,7 +48,7 @@
 		<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate'/>
 		<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
     </item>
-    <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
+    <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="">
 
       <item title='Query Designer' visible='True' active='True' sysName='UTILITIES' sysModuleName='querydesigner' href='/utilities/querydesigner'></item>
       <item title='Auto Diary Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='autodiary' href='/utilities/autodiary'></item>
