@@ -584,9 +584,7 @@ namespace Search.Application.Models
                 {
                     case "14":
                     case "15":
-                    case "16":
                     case "6":
-                    case "8":
                     case "9":
                         return true;
                     default:
@@ -632,16 +630,19 @@ namespace Search.Application.Models
                 switch (this.FieldType)
                 {
                     case "5":
+                    case "8":
                     case "0":
                     case "10":
                     case "11":
                     case "21":
+                    case "16":
                     case "1":
                     case "12":
                     case "13":
                     case "18":
                     case "19":
                     case "42":
+                    case "31":
                         return true;
                     default:
                         return false;
