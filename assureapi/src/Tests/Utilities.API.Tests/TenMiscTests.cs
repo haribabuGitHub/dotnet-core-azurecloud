@@ -87,7 +87,7 @@ namespace Utilities.API.Tests
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
             TMModel tMModel = new TMModel();
-            this.mock.Setup(a => a.ProcessRequest(ref tMModel, string.Empty, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>())).Returns(true);
+            this.mock.Setup(a => a.ProcessRequest(ref tMModel, string.Empty, string.Empty, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>())).Returns(true);
             this.controller = new TenMiscController(
                 this.mock.Object,
                 mockSharedservices.Object,

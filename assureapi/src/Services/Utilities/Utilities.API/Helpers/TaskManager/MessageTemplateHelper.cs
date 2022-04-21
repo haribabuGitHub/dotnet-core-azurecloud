@@ -279,7 +279,9 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.Append(userlogin.objUser.Email);
             sXml.Append("</LoginUserNameToEmail><CronExpression>");
             sXml.Append(jobDetails.CronExpression);
-            sXml.Append("</CronExpression><TaskTypeText>");
+            sXml.Append("</CronExpression><CronType>");
+            sXml.Append(jobDetails.CronType);
+            sXml.Append("</CronType><TaskTypeText>");
             sXml.Append(jobDetails.TaskName);
             sXml.Append("</TaskTypeText><TaskNameLabel>");
             sXml.Append(jobDetails.TaskLabel);
@@ -520,21 +522,59 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configuration">the configuration.</param>
         /// <param name="connectionStrings">the connectionStrings.</param>
         /// <returns>string value.</returns>
-        internal string GetCronDescription(string cronExpression, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
+        internal TaskOccurrence GetCronDescription(string cronExpression, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             string dateTime = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
-            string cronDescription;
+            TaskOccurrence occrList = new TaskOccurrence();
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
-                cronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+                occrList = this.GetNextOccurrence(Convert.ToDateTime(dateTime), cronExpression);
+                occrList.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
             }
             catch
             {
-                cronDescription = Globalization.GetString("invalidCronExpression", clientId);
+                occrList.CronDescription = Globalization.GetString("invalidCronExpression", clientId);
             }
 
-            return cronDescription;
+            return occrList;
+        }
+
+        /// <summary>
+        /// return the next occurance.
+        /// </summary>
+        /// <param name="dateTime">current time.</param>
+        /// <param name="cronExpression">Cron expression.</param>
+        /// <param name="occrcount">Occurance count.</param>
+        /// <param name="taskOccurrence">Occurance.</param>
+        /// <returns>list of occurances.</returns>
+        internal TaskOccurrence GetNextOccurrence(DateTime? dateTime, string cronExpression, int occrcount = 0, TaskOccurrence taskOccurrence = null)
+        {
+            int count = occrcount;
+            TaskType occurrence = new TaskType();
+            if (taskOccurrence == null)
+            {
+                taskOccurrence = new TaskOccurrence();
+                taskOccurrence.OccurrenceList = new List<TaskType>();
+            }
+
+            try
+            {
+                if (count < 10)
+                {
+                    DateTime? nextUtc1 = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                    occurrence.Value = count + 1;
+                    occurrence.Label = nextUtc1.ToString();
+                    taskOccurrence.OccurrenceList.Add(occurrence);
+                    this.GetNextOccurrence(nextUtc1, cronExpression, count + 1, taskOccurrence);
+                }
+            }
+            catch
+            {
+                taskOccurrence.OccurrenceList = null;
+            }
+
+            return taskOccurrence;
         }
 
         /// <summary>

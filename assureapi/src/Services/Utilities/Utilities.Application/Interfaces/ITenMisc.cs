@@ -23,6 +23,6 @@ namespace Utilities.Application
         /// <param name="configKeys"></param>
         /// <param name="connectionStrings"></param>
         /// <returns></returns>
-        public bool ProcessRequest(ref TMModel tMModel, string cronExpressionString, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings);
+        public bool ProcessRequest(ref TMModel tMModel, string cronExpressionString, string cronType, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings);
     }
 }

@@ -29,15 +29,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="tMModel">Request Model.</param>
         /// <param name="cronExpressionString">the cronExpressionString.</param>
+        /// <param name="cronType">the cron Type.</param>
         /// <param name="objUser">User Information.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>List of Errors while processing Request.</returns>
-        public bool ProcessRequest(ref TMModel tMModel, string cronExpressionString, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings)
+        public bool ProcessRequest(ref TMModel tMModel, string cronExpressionString, string cronType, UserLogin objUser, IConfiguration configKeys, ConnectionStrings connectionStrings)
         {
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
             string dateTime = Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(objUser.ClientId, configKeys, connectionStrings).ToShortTimeString();
-            if (!string.IsNullOrEmpty(cronExpressionString) && !cronExpressionString.Equals("-1"))
+            if (!string.IsNullOrEmpty(cronExpressionString) && !cronType.Equals("-1"))
             {
                 try
                 {
