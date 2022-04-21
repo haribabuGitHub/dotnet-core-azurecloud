@@ -293,7 +293,7 @@ namespace Utilities.API.Helpers.TaskManager
                     ModuleName = "RM1099",
                 };
 
-                success = tenMisc.ProcessRequest(ref objTMModel, rM1099.TaskManager.CronExpression, userLogin, configuration, connectionStrings);
+                success = tenMisc.ProcessRequest(ref objTMModel, rM1099.TaskManager.CronExpression, rM1099.TaskManager.CronType, userLogin, configuration, connectionStrings);
             }
 
             return success;
