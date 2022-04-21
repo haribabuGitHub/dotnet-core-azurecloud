@@ -222,7 +222,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             CustomTasks lstTaskType = new CustomTasks();
             List<CustomTasksOption> customTasksOptions = new List<CustomTasksOption>();
-            string sql = "SELECT NAME, SYSTEM_MODULE_NAME, DESCRIPTION, TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND SYSTEM_MODULE_NAME NOT IN ('DAPageAPIRedirection','BES')";
+            string sql = "SELECT NAME, SYSTEM_MODULE_NAME, DESCRIPTION, TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND SYSTEM_MODULE_NAME ='custom'";
             using DbReader reader = DbFactory.ExecuteReader(connectionString, sql);
             while (reader.Read())
             {
