@@ -226,5 +226,13 @@ namespace Utilities.Application.Models.TaskManager
         /// The filtered task type list.
         /// </value>
         public List<TaskTypeOption> TaskTypeFilteredList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CronType.
+        /// </summary>
+        /// <value>
+        /// The option set view.
+        /// </value>
+        public string CronType { get; set; }
     }
 }
