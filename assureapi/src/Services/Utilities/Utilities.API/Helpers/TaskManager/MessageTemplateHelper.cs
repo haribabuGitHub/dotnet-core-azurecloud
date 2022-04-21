@@ -525,7 +525,7 @@ namespace Utilities.API.Helpers.TaskManager
         internal TaskOccurrence GetCronDescription(string cronExpression, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             string dateTime = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
-            TaskOccurrence occrList = new TaskOccurrence();
+            TaskOccurrence occrList = null;
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
