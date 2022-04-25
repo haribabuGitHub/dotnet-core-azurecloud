@@ -584,7 +584,10 @@ namespace Search.Application.Models
                 {
                     case "14":
                     case "15":
+                    case "16":
+                    case "8":
                     case "6":
+                    case "22":
                     case "9":
                         return true;
                     default:
