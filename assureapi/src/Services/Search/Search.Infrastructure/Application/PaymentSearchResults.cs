@@ -132,11 +132,22 @@ namespace Search.Infrastructure.Helpers
             {
                 objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
                 objSearchResults.CreateOuterJoin("FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
+                bAccountAdded = true;
             }
 
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
             objSearchResults.Tablelist.Add("FUNDS_ACCOUNT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.BANK_EID", "ENTITY FUNDS_ACCOUNT_ENTITY");
+
+            if (!bAccountAdded && (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "FUNDS_ACCOUNT_ORG_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY")))
+            {
+                objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
+                objSearchResults.CreateOuterJoin("FUNDS.ACCOUNT_ID", "FUNDS_ACCOUNT.ACCOUNT_ID", " ACCOUNT FUNDS_ACCOUNT");
+            }
+
+            objSearchResults.Tablelist.Add("FUNDS_ACCOUNT");
+            objSearchResults.Tablelist.Add("FUNDS_ACCOUNT_ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.OWNER_EID", "ENTITY FUNDS_ACCOUNT_ORG_ENTITY");
         }
 
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
