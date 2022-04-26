@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.Core;
     using Claims.ExceptionTypes;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -34,6 +35,7 @@ namespace Utilities.API.Controllers
         /// Get Utilities Zone Menu.
         /// </summary>
         /// <returns>Return Utilities Zone.</returns>
+        [Authorize]
         [Route("menu")]
         [HttpGet]
         public async Task<IActionResult> GetMenuAsync()
