@@ -519,21 +519,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlElement objTmpElement = xmlDocument.CreateElement("Args");
             xmlDocument.DocumentElement.AppendChild(objTmpElement);
+
             XmlElement objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.InnerText = string.Format("-ds {0}", this.dataSourceName);
+            objArgElement.SetAttribute("key", "datasource");
+            objArgElement.InnerText = this.dataSourceName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.InnerText = string.Format("-ru {0}", this.loginName);
+            objArgElement.SetAttribute("key", "loginname");
+            objArgElement.InnerText = this.loginName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDocument.CreateElement("arg");
             objArgElement.SetAttribute("type", "password");
-            objArgElement.InnerText = RMCryptography.EncryptString(string.Format("-rp {0}", RMX_TM_PWD));
+            objArgElement.SetAttribute("key", "password");
+            this.password = RMX_TM_PWD;
+            objArgElement.InnerText = RMCryptography.EncryptString(this.password);
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.SetAttribute("type", "Resbal");
+            objArgElement.SetAttribute("type", "resbal");
+            objArgElement.SetAttribute("key", "resbal");
             objArgElement.InnerText = "-j jobid";
             objTmpElement.AppendChild(objArgElement);
 
@@ -544,8 +550,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (!string.IsNullOrEmpty(resBalOption))
                 {
                     objArgElement = xmlDocument.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "ResbalOption");
-                    objArgElement.InnerText = string.Format("-op {0}", resBalOption);
+                    objArgElement.SetAttribute("type", "resbaloption");
+                    objArgElement.SetAttribute("key", "resbaloption");
+                    objArgElement.InnerText = resBalOption;
                     objTmpElement.AppendChild(objArgElement);
 
                     switch (resBalOption)
@@ -557,8 +564,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             if (objNode != null)
                             {
                                 objArgElement = xmlDocument.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "ClaimNumber");
-                                objArgElement.InnerText = string.Format("-cn {0}", "\"" + objNode.InnerText + "\"");
+                                objArgElement.SetAttribute("type", "claimnumber");
+                                objArgElement.SetAttribute("key", "claimnumber");
+                                objArgElement.InnerText = objNode.InnerText;
                                 objTmpElement.AppendChild(objArgElement);
                             }
                             break;
@@ -576,14 +584,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objNode is object)
             {
                 objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "CorrectReserveHistory");
-                objArgElement.InnerText = string.Format("-rh {0}", objNode.InnerText);
+                objArgElement.SetAttribute("type", "correctreservehistory");
+                objArgElement.SetAttribute("key", "correctreservehistory");
+                objArgElement.InnerText = objNode.InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
             objArgElement = xmlDocument.CreateElement("arg");
             objArgElement.SetAttribute("type", "clientid");
-            objArgElement.InnerText = string.Format("-ci {0}", Convert.ToString(this.clientId));
+            objArgElement.SetAttribute("key", "clientid");
+            objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
         }
 
@@ -593,8 +603,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objNode != null)
             {
                 objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "FromDate");
-                objArgElement.InnerText = string.Format("-fd {0}", Conversion.GetDate(Conversion.GetDateInServerFormat((xmlDoc.SelectSingleNode("//FromDate").InnerText), this.languageCode, this.clientId, this.configKeys, this.connectionStrings)));
+                objArgElement.SetAttribute("type", "fromdate");
+                objArgElement.SetAttribute("key", "fromdate");
+                objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(xmlDoc.SelectSingleNode("//FromDate").InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
                 objTmpElement.AppendChild(objArgElement);
             }
 
@@ -602,8 +613,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objNode != null)
             {
                 objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "ToDate");
-                objArgElement.InnerText = string.Format("-td {0}", Conversion.GetDate(Conversion.GetDateInServerFormat((xmlDoc.SelectSingleNode("//ToDate").InnerText), this.languageCode, this.clientId, this.configKeys, this.connectionStrings)));
+                objArgElement.SetAttribute("type", "todate");
+                objArgElement.SetAttribute("key", "todate");
+                objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(xmlDoc.SelectSingleNode("//ToDate").InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
                 objTmpElement.AppendChild(objArgElement);
             }
         }
