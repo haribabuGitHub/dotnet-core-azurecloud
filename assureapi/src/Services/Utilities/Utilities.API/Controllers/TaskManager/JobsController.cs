@@ -489,7 +489,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// </summary>
         /// <param name="reserveBalance">the reservebalance.</param>
         /// <returns>model of reservebalance.</returns>
-        [Route("reservebalance", Name = "BESScheduler_Save")]
+        [Route("reservebalance", Name = "ReserveBalance_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult SaveJobReserveBalance(ReserveBalance reserveBalance)

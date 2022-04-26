@@ -611,6 +611,19 @@ namespace Utilities.API.Helpers.TaskManager
                                 return bESSchedular;
                             }
 
+                        case "reservebalance":
+                            {
+                                ReserveBalance reserveBalance = new ReserveBalance
+                                {
+                                    FromDate = commonJobDocumentResultMessage.Document.Details.AdminPassword,
+                                    ToDate = commonJobDocumentResultMessage.Document.Details.AdminLogin,
+                                    CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.FirstTimeExecuteAfterUpgrade,
+                                };
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
+                                reserveBalance.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return reserveBalance;
+                            }
+
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
@@ -687,6 +700,25 @@ namespace Utilities.API.Helpers.TaskManager
             string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
             Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
             return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+        }
+
+        /// <summary>
+        /// Get Reserve Balance Options List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetReserveBalanceOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            List<TaskType> lstOption = new List<TaskType>
+            {
+                new TaskType { Label = "Update Current Reserve Amount For All Claims", Value = 1 },
+                new TaskType { Label = "Update Current Reserve Amount For A Specific Claim", Value = 2 },
+                new TaskType { Label = "Update Current Reserve Amount Based On Claim Date", Value = 3 },
+            };
+
+            return lstOption;
         }
 
         /// <summary>

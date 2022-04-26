@@ -199,6 +199,24 @@ namespace Utilities.API.Controllers.Taskmanager
                         return this.Ok(scheduler);
                     }
 
+                case "reservebalance":
+                    {
+                        XmlDocument viewXmlDoc = new XmlDocument();
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/ReserveBalance.xml"));
+                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                        XsltArgumentList xsltArgs = new XsltArgumentList();
+                        JobsImplementation obj2 = new JobsImplementation(document);
+                        StringWriter sw = new StringWriter();
+                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                        ReserveBalance reserveBalance = new ReserveBalance();
+                        reserveBalance.ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(this.ConnectionStrings, this.Configuration, this.UserLogin);
+                        Scheduler<ReserveBalance> scheduler = new Scheduler<ReserveBalance>(reserveBalance);
+                        scheduler.Models.Options.Links = this.UpdateLinks("ReserveBalance");
+                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                        return this.Ok(scheduler);
+                    }
+
                 default:
                     {
                         if (taskManagerHelper.IsOptionSetAllowed(taskTypeText, this.UserLogin, this.Configuration, this.ConnectionStrings))

@@ -39,6 +39,7 @@
     <None Remove="App_Data\SecurityPermissions.xml" />
     <None Remove="App_Data\SupplementalUpgradeList.xml" />
     <None Remove="App_Data\TaskManagerJsonTransformer.xslt" />
+    <None Remove="App_Data\taskmanagerxml\ReserveBalance.xml" />
     <None Remove="App_Data\UXMDIMenu.xml" />
   </ItemGroup>
 

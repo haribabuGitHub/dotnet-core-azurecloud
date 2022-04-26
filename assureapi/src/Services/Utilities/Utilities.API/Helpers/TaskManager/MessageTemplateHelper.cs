@@ -255,6 +255,20 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     break;
+                case "Reserve Balance":
+                    {
+                        sXml.Append("<AdminLogin1>");
+                        string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
+                        sXml.Append(adminLogin);
+                        sXml.Append("</AdminLogin><AdminPassword>");
+                        string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
+                        sXml.Append(adminPassword);
+                        sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
+                        sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
+                        sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
+                    }
+
+                    break;
             }
 
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
