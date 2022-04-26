@@ -1215,8 +1215,6 @@ namespace Search.Infrastructure.Helpers
             {
                 case "FUNDS":
                     return this.ProcessMultiCurrencyFieldsForFunds(searchJustFieldNames, objField, cnt, objSearchRun);
-                case "CLAIM_X_LC":
-                    return this.ProcessMultiCurrencyFieldsForLifeClaim(searchJustFieldNames, objField, cnt, objSearchRun);
                 case "FUNDS_TRANS_SPLIT":
                     return this.ProcessMultiCurrencyFieldsForFundsSplit(searchJustFieldNames, objField, cnt, objSearchRun);
                 case "FUNDS_TRANS_SPLIT_BENEFIT":
@@ -1239,26 +1237,6 @@ namespace Search.Infrastructure.Helpers
                    break;
                 default:
                    return searchJustFieldNames;
-            }
-
-            return searchJustFieldNames;
-        }
-
-        private string ProcessMultiCurrencyFieldsForLifeClaim(string searchJustFieldNames, Field objField, int cnt, SearchRun objSearchRun)
-        {
-            switch (objField.Name.ToUpper())
-            {
-                case "CLAIM_NET_AMOUNT":
-                case "CLAIM_REMAINING_BALANCE":
-                case "CLAIM_GROSS_AMOUNT":
-                    string claimCurrencyCodeAlias = "FLD" + cnt + "_CLAIM_CURRENCY_CODE";
-                    string claimCurrencyCodeField = "CLAIM.CLAIM_CURRENCY_CODE " + claimCurrencyCodeAlias;
-                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                    searchJustFieldNames += claimCurrencyCodeField;
-                    objSearchRun.MultiCurrencyCodeFields.Add(claimCurrencyCodeAlias);
-                    break;
-                default:
-                    return searchJustFieldNames;
             }
 
             return searchJustFieldNames;
