@@ -255,17 +255,23 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     break;
-                case "Reserve Balance":
+                case "reserve balance":
                     {
-                        sXml.Append("<AdminLogin1>");
-                        string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
-                        sXml.Append(adminLogin);
-                        sXml.Append("</AdminLogin><AdminPassword>");
-                        string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
-                        sXml.Append(adminPassword);
-                        sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
-                        sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
-                        sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
+                        sXml.Append("<ResbalOption>");
+                        string resbalOption = !string.IsNullOrEmpty(jobDetails.ResbalOption) ? jobDetails.ResbalOption : string.Empty;
+                        sXml.Append(resbalOption);
+                        sXml.Append("</ResbalOption><ResbalClaimNumber>");
+                        string resbalClaimNumber = !string.IsNullOrEmpty(jobDetails.ResbalClaimNumber) ? jobDetails.ResbalClaimNumber : string.Empty;
+                        sXml.Append(resbalClaimNumber);
+                        sXml.Append("</ResbalClaimNumber><CorrectReserveHistory>");
+                        sXml.Append(jobDetails.CorrectReserveHistory);
+                        sXml.Append("</CorrectReserveHistory><FromDate>");
+                        string fromDate = !string.IsNullOrEmpty(jobDetails.FromDate) ? jobDetails.FromDate : string.Empty;
+                        sXml.Append(fromDate);
+                        sXml.Append("</FromDate><ToDate>");
+                        string toDate = !string.IsNullOrEmpty(jobDetails.ToDate) ? jobDetails.ToDate : string.Empty;
+                        sXml.Append(toDate);
+                        sXml.Append("</ToDate>");
                     }
 
                     break;

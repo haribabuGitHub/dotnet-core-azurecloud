@@ -615,9 +615,11 @@ namespace Utilities.API.Helpers.TaskManager
                             {
                                 ReserveBalance reserveBalance = new ReserveBalance
                                 {
-                                    FromDate = commonJobDocumentResultMessage.Document.Details.AdminPassword,
-                                    ToDate = commonJobDocumentResultMessage.Document.Details.AdminLogin,
-                                    CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.FirstTimeExecuteAfterUpgrade,
+                                    ToDate = commonJobDocumentResultMessage.Document.Details.ToDate,
+                                    FromDate = commonJobDocumentResultMessage.Document.Details.FromDate,
+                                    CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.CorrectReserveHistory.Equals("True"),
+                                    ResbalClaimNumber = commonJobDocumentResultMessage.Document.Details.ResbalClaimNumber,
+                                    ResbalOption = commonJobDocumentResultMessage.Document.Details.ResbalOption,
                                 };
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
                                 reserveBalance.View = this.GetTaskView(taskTypeText, xslJsonTransform);
@@ -814,6 +816,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                case "reservebalance":
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/ReserveBalance.xml"));
                     }
 
                     break;

@@ -9,6 +9,21 @@ namespace Utilities.Application.Models.TaskManager
     [XmlRoot(ElementName = "Details")]
     public class CommonJobDetailsModel
     {
+        [XmlElement(ElementName = "ResbalOption")]
+        public string ResbalOption { get; set; }
+
+        [XmlElement(ElementName = "ResbalClaimNumber")]
+        public string ResbalClaimNumber { get; set; }
+
+        [XmlElement(ElementName = "CorrectReserveHistory")]
+        public string CorrectReserveHistory { get; set; }
+
+        [XmlElement(ElementName = "FromDate")]
+        public string FromDate { get; set; }
+
+        [XmlElement(ElementName = "ToDate")]
+        public string ToDate { get; set; }
+
         [XmlElement(ElementName = "CustomParameter")]
         public CustomParameter CustomParameter { get; set; }
 

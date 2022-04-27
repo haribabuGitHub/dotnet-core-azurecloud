@@ -1106,7 +1106,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     break;
                 case TASK_RESERVE_BALANCE:
                     this.GetUserDateFormat(xmlDocument);
-                    this.CreateReserveBalanceOption(xmlDocument, xmlDoc);
+                    this.CreateReserveBalanceOption(xmlDoc, xmlDocument);
                     break;
                 case TASK_WCRECALC_UTILITY:
                     this.CreateWcRecalcOption(xmlDoc, xmlDocument);
