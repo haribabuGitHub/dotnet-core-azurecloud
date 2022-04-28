@@ -607,7 +607,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sbSql.Append("WHEN PRINT_OPTION = 3 THEN 'To Custom File Only' ");
             sbSql.Append("WHEN PRINT_OPTION = 4 THEN 'To Printer and Custom File Only' ");
             sbSql.Append("WHEN PRINT_OPTION = 5 THEN 'To ViewPost Only' ");
-            sbSql.Append("WHEN PRINT_OPTION = 6 THEN 'To Extract Tool Only' ");
+            sbSql.Append("WHEN PRINT_OPTION = 7 THEN 'To Extract Tool Only' ");
             sbSql.Append("END PRINT_OPTION_NAME ");
             sbSql.Append("From CHECK_PRINT_OPTIONS CPO INNER JOIN CODES_TEXT CT ");
             sbSql.Append("ON CPO.DSTRBN_TYPE_CODE = CT.CODE_ID");
