@@ -620,7 +620,7 @@ namespace Utilities.API.Helpers.TaskManager
                                     CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.CorrectReserveHistory.Equals("True"),
                                     ResbalClaimNumber = commonJobDocumentResultMessage.Document.Details.ResbalClaimNumber,
                                     ResbalOption = commonJobDocumentResultMessage.Document.Details.ResbalOption,
-                                    ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(),
+                                    ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(connectionStringKeys, configuration, this.userLogin),
                                 };
 
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
@@ -713,13 +713,13 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configuration">The Configrations.</param>
         /// <param name="userLogin">The UserLogin.</param>
         /// <returns>TaskType list.</returns>
-        public List<TaskType> GetReserveBalanceOptionList()
+        public List<TaskType> GetReserveBalanceOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
             List<TaskType> lstOption = new List<TaskType>
             {
-                new TaskType { Label = "Update Current Reserve Amount For All Claims", Value = 1 },
-                new TaskType { Label = "Update Current Reserve Amount For A Specific Claim", Value = 2 },
-                new TaskType { Label = "Update Current Reserve Amount Based On Claim Date", Value = 3 },
+                new TaskType { Label = this.GetMLText("reservebalance.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("reservebalance.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
+                new TaskType { Label = this.GetMLText("reservebalance.optionthree", PageIdentifier, connectionStrings, configuration, userLogin), Value = 3 },
             };
 
             return lstOption;
