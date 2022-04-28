@@ -213,8 +213,8 @@ namespace Utilities.API.Helpers
                         lstItem.Add(objItem);
                         break;
 
-                    case "printCheck_option7":
-                        objItem.Add("value", (int)ConstantId.Six);
+                    case "printCheck_option8":
+                        objItem.Add("value", (int)ConstantId.Seven);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
                         break;
