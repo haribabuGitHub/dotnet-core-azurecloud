@@ -466,7 +466,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 xmlDocument.DocumentElement.RemoveChild(xmlDocument.SelectSingleNode("//Args"));
             }
 
-            this.CreateReserveBalanceOption(xmlDoc, xmlDocument);
+#pragma warning disable S2234 // Parameters should be passed in the correct order
+            this.CreateReserveBalanceOption(xmlDocument, xmlDoc);
+#pragma warning restore S2234 // Parameters should be passed in the correct order
         }
 
         /// <summary>
@@ -574,7 +576,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             break;
 
                         case "3":
-                            SetReserveBalanceDate(xmlDocument, xmlDoc, objTmpElement, ref objArgElement);
+                            SetReserveBalanceDate(xmlDoc, xmlDocument, objTmpElement, ref objArgElement);
                             break;
                         default:
                             break;
@@ -599,25 +601,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
         }
 
-        private void SetReserveBalanceDate(XmlDocument xmlDocument, XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objArgElement)
+        private void SetReserveBalanceDate(XmlDocument xmlDoc, XmlDocument xmlDocument, XmlElement objTmpElement, ref XmlElement objArgElement)
         {
-            XmlNode objNode = xmlDoc.SelectSingleNode("//FromDate");
+            XmlNode objNode = xmlDocument.SelectSingleNode("//FromDate");
             if (objNode != null)
             {
-                objArgElement = xmlDocument.CreateElement("arg");
+                objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "fromdate");
                 objArgElement.SetAttribute("key", "fromdate");
-                objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(xmlDoc.SelectSingleNode("//FromDate").InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//FromDate").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            objNode = xmlDoc.SelectSingleNode("//ToDate");
+            objNode = xmlDocument.SelectSingleNode("//ToDate");
             if (objNode != null)
             {
-                objArgElement = xmlDocument.CreateElement("arg");
+                objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "todate");
                 objArgElement.SetAttribute("key", "todate");
-                objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(xmlDoc.SelectSingleNode("//ToDate").InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ToDate").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
         }
@@ -684,16 +686,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
                 objTmp = xmlDocument.CreateElement("FromDate");
-
-                if (objTmpArgElement.InnerXml.Contains("/"))
-                {
-                    objTmp.InnerXml = objTmpArgElement.InnerText;
-                }
-                else
-                {
-                    objTmp.InnerXml = Conversion.GetUIDate(objTmpArgElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings);
-                }
-
+                objTmp.InnerXml = objTmpArgElement.InnerText;
                 objTmpElement.AppendChild(objTmp);
             }
 
@@ -701,20 +694,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
                 objTmp = xmlDocument.CreateElement("ToDate");
-                SetXmlInnerNode(objTmp, objTmpArgElement);
-                objTmpElement.AppendChild(objTmp);
-            }
-        }
-
-        private void SetXmlInnerNode(XmlElement objTmp, XmlElement objTmpArgElement)
-        {
-            if (objTmpArgElement.InnerXml.Contains("/"))
-            {
                 objTmp.InnerXml = objTmpArgElement.InnerText;
-            }
-            else
-            {
-                objTmp.InnerXml = Conversion.GetUIDate(objTmpArgElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings);
+                objTmpElement.AppendChild(objTmp);
             }
         }
 

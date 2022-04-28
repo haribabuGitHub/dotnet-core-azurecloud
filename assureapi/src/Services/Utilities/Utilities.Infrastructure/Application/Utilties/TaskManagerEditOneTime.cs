@@ -105,7 +105,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.UpdateFASData(xmlDoc, objTmpElement, ref objTmp, ref objTemp, tempXmlDoc);
                     break;
                 case TASK_RESERVE_BALANCE:
-                    this.GetUserDateFormat(xmlDoc);
+                    this.ValidateUserDateFormat(xmlDoc);
                     this.LoadReserveBalanceOptions(xmlDoc, objTmpElement, tempXmlDoc);
                     break;
                 case TASK_WCRECALC_UTILITY:
@@ -1105,7 +1105,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     scheduleDetails.Config = xmlDoc.OuterXml;
                     break;
                 case TASK_RESERVE_BALANCE:
-                    this.GetUserDateFormat(xmlDocument);
+                    this.ValidateUserDateFormat(xmlDocument);
                     this.CreateReserveBalanceOption(xmlDoc, xmlDocument);
                     break;
                 case TASK_WCRECALC_UTILITY:

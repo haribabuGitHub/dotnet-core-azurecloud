@@ -22,6 +22,7 @@
         private DbCommand m_objSecDbCommand = null;
         private DbCommand m_objCmd = null;
         private string sClaimNumber;
+        private int clientId = default;
         private string resBalOption;
         private string resHistOption;
         private readonly string resballob = "0";
@@ -31,6 +32,7 @@
         private readonly IConfiguration configKeys;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly ILogger jobLogger;
+        int languageCode = 1033;
 
         public ReserveBalance(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, ILogger logger)
         {
@@ -50,13 +52,14 @@
                     GetParameters();
                 }
 
-                int clientId = Conversion.ConvertStrToInteger(this.parms["clientid"]);
+                clientId = Conversion.ConvertStrToInteger(this.parms["clientid"]);
                 if (argCount > 0)
                 {
                     UserLogin oUserLogin = new UserLogin(m_sLoginName, m_sDataSource, clientId, configKeys, connectionStringKeys);
+                    languageCode = oUserLogin.objUser.NlsCode;
                     if (oUserLogin.DatabaseId <= 0)
                     {
-                        throw new RMAppException("Authentication failure.");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.AuthenticationFailure", clientId, languageCode.ToString()));
                     }
 
                     Initalize(oUserLogin);
@@ -153,12 +156,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -185,12 +188,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -211,7 +214,7 @@
                 objParamout.ParameterName = "@p_sqlerrm";
                 m_objCmd.Parameters.Add(objParamout);
                 m_objCmd.CommandText = sSQL;
-                this.jobLogger.LogInformation("0 ^*^*^ Started procedure RESERVE_BALANCE_UTILITY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedReserveBalance", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
                 serr_msg = objParamout.Value.ToString();
@@ -238,11 +241,10 @@
                     }
                 }
 
-                this.jobLogger.LogInformation("0 ^*^*^ Completed procedure RESERVE_BALANCE_UTILITY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.CompletedReserveBalance", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
             {
-                this.jobLogger.LogError("1001 ^*^*^ {0} ", "Error occured in RESERVE_BALANCE_UTILITY");
                 this.jobLogger.LogError(ex.Message);
             }
         }
@@ -293,14 +295,14 @@
                 case "2":
                     if (string.IsNullOrEmpty(this.parms["clientid"]))
                     {
-                        throw new RMAppException("Invalid arguments provided.");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidArguments", clientId, languageCode.ToString()));
                     }
                     sClaimNumber = this.parms["clientid"];
                     break;
                 case "3":
                     if (string.IsNullOrEmpty(this.parms["fromdate"]) || string.IsNullOrEmpty(this.parms["todate"]))
                     {
-                        throw new RMAppException("Invalid arguments provided.");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidArguments", clientId, languageCode.ToString()));
                     }
 
                     sFromDate = this.parms["fromdate"];
@@ -357,12 +359,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -390,12 +392,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -410,7 +412,7 @@
                 m_objCmd.Parameters.Add(objParamout);
                 m_objCmd.CommandText = sSQL;
 
-                this.jobLogger.LogInformation("0 ^*^*^ Started procedure CHANGE_AMOUNT_UTILITY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedChangeAmount", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
                 serr_msg = objParamout.Value.ToString();
@@ -435,11 +437,11 @@
                             this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
                     }
                 }
-                this.jobLogger.LogInformation("0 ^*^*^ Completed procedure CHANGE_AMOUNT_UTILITY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.CompletedChangeAmount", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
             {
-                this.jobLogger.LogError("1001 ^*^*^ {0} ", "Error occured in CHANGE_AMOUNT_UTILITY");
+                this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInChangeAmount", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
             }
@@ -493,12 +495,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -525,12 +527,12 @@
                         }
                         else
                         {
-                            throw new RMAppException("Invalid Claim Date in the argument");
+                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                         }
                     }
                     else
                     {
-                        throw new RMAppException("Invalid Claim Date in the argument");
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
                     }
                 }
                 else
@@ -544,7 +546,7 @@
                 objParamout.ParameterName = "@p_sqlerrm";
                 m_objCmd.Parameters.Add(objParamout);
                 m_objCmd.CommandText = sSQL;
-                this.jobLogger.LogInformation("0 ^*^*^ Started procedure UPDATE_RESERVE_HISTORY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedReserveHistory", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
                 bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
                 serr_msg = objParamout.Value.ToString();
@@ -553,7 +555,7 @@
                 {
                     if (!string.IsNullOrEmpty(s))
                     {
-                        if (sDisplayTimeStamp)//nagarwal42 RMA-49465 
+                        if (sDisplayTimeStamp)
                         {
                             try
                             {
@@ -566,14 +568,16 @@
                             }
                         }
                         else
+                        {
                             this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                        }
                     }
                 }
-                this.jobLogger.LogInformation("0 ^*^*^ Completed procedure UPDATE_RESERVE_HISTORY ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.UpdatedReserveHistory", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
             {
-                this.jobLogger.LogError("1001 ^*^*^ {0} ", "Error occured in UPDATE_RESERVE_HISTORY");
+                this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInUpdateReserveHistory", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
             }

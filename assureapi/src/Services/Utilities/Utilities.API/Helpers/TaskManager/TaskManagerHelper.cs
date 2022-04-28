@@ -620,7 +620,9 @@ namespace Utilities.API.Helpers.TaskManager
                                     CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.CorrectReserveHistory.Equals("True"),
                                     ResbalClaimNumber = commonJobDocumentResultMessage.Document.Details.ResbalClaimNumber,
                                     ResbalOption = commonJobDocumentResultMessage.Document.Details.ResbalOption,
+                                    ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(),
                                 };
+
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
                                 reserveBalance.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                                 return reserveBalance;
@@ -711,7 +713,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configuration">The Configrations.</param>
         /// <param name="userLogin">The UserLogin.</param>
         /// <returns>TaskType list.</returns>
-        public List<TaskType> GetReserveBalanceOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        public List<TaskType> GetReserveBalanceOptionList()
         {
             List<TaskType> lstOption = new List<TaskType>
             {
