@@ -228,15 +228,15 @@
                             try
                             {
                                 string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation("0 ^*^*^ [" + sDatetime + "] " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
                             }
                             catch
                             {
-                                this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation(s.Split(':')[1]);
                             }
                         }
                         else
-                            this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                            this.jobLogger.LogInformation(s.Split(':')[1]);
 
                     }
                 }
@@ -426,15 +426,15 @@
                             try
                             {
                                 string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation("0 ^*^*^ [" + sDatetime + "] " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
                             }
                             catch
                             {
-                                this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation(s.Split(':')[1]);
                             }
                         }
                         else
-                            this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                            this.jobLogger.LogInformation(s.Split(':')[1]);
                     }
                 }
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.CompletedChangeAmount", clientId, languageCode.ToString()));
@@ -560,16 +560,16 @@
                             try
                             {
                                 string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation("0 ^*^*^ [" + sDatetime + "] " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation($" [ {sDatetime} ] {s.Split(':')[1]}");
                             }
                             catch
                             {
-                                this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                                this.jobLogger.LogInformation(s.Split(':')[1]);
                             }
                         }
                         else
                         {
-                            this.jobLogger.LogInformation("0 ^*^*^ " + s.Split(':')[1]);
+                            this.jobLogger.LogInformation(s.Split(':')[1]);
                         }
                     }
                 }
