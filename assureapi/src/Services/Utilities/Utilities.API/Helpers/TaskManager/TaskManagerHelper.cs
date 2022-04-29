@@ -138,7 +138,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<JobState> lstBindList = new List<JobState>();
             string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (2,3,4,6)";
-            string[] graphLabel = { "Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7" };
+            string[] graphLabel = this.GetDates();
             string[] graphDescription =
             {
                 this.GetMLText("lblScheduledJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
@@ -215,6 +215,17 @@ namespace Utilities.API.Helpers.TaskManager
             lstBindList.ForEach(x => x.Color = this.jobDashboardColor[x.Name]);
 
             return lstBindList;
+        }
+
+        private string[] GetDates()
+        {
+            List<string> dates = new List<string>();
+            for (int i = 0; i < 7; i++)
+            {
+                dates.Add(DateTime.Now.AddDays(-i).ToString("dd MMM"));
+            }
+
+            return dates.ToArray();
         }
 
         /// <summary>
@@ -886,27 +897,28 @@ namespace Utilities.API.Helpers.TaskManager
 
         private List<int> GetWeekJobsCountByJobStatus(int jobStateId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
-            int[] days = { 1, 2, 3, 4, 5, 6, 7 };
-            List<int> lstJobs = new List<int>();
+            int[] days = { 0, 1, 2, 3, 4, 5, 6 };
+            List<int> jobs = new List<int>();
+            List<string> jobsInLastSevenDays = this.GetJobsCountByJobStatus(jobStateId, connectionStrings, configuration, userLogin);
+            DateTime endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings);
             foreach (var day in days)
             {
-                lstJobs.Add(this.GetJobsCountByJobStatus(jobStateId, day, connectionStrings, configuration, userLogin));
+                jobs.Add(jobsInLastSevenDays.FindAll(x => x.Equals(endDateTime.AddDays(-day).ToString("yyyyMMdd"))).ToList().Count);
             }
 
-            return lstJobs;
+            return jobs;
         }
 
         /// <summary>
         /// Get Jobs Count By Job Status.
         /// </summary>
         /// <param name="jobStateId">The job identifier.</param>
-        /// <param name="jobsInterval">The jobs interval.</param>
         /// <param name="connectionStrings">The connectionStrings.</param>
         /// <param name="configuration">the configuration.</param>
         /// <param name="userLogin">The userlogin.</param>
         /// <param name="taskTypeId">The task type identifier.</param>
         /// <returns>jobs count.</returns>
-        private int GetJobsCountByJobStatus(int jobStateId, int jobsInterval, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin, long taskTypeId = 0)
+        private List<string> GetJobsCountByJobStatus(int jobStateId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin, long taskTypeId = 0)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string sql = this.UpdateQuery(jobStateId, userLogin, configuration);
@@ -931,6 +943,10 @@ namespace Utilities.API.Helpers.TaskManager
                 sql += " AND TM.TASK_TYPE_ID = ~tasktypeid~";
             }
 
+            string endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings).AddDays(-6).Date.AddSeconds(-1).ToString("yyyyMMddHHmmss");
+            dictParams.Add("endDate", endDateTime);
+            sql += " AND TM.END_DTTM > ~endDate~";
+
             List<string> lstJobs = new List<string>();
             using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, dictParams))
             {
@@ -940,8 +956,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            string endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings).AddDays(-jobsInterval).ToString("yyyyMMdd");
-            return lstJobs.FindAll(x => x.Equals(endDateTime)).ToList().Count;
+            return lstJobs;
         }
 
         private string UpdateQuery(int jobStateId, UserLogin userLogin, IConfiguration configuration)
