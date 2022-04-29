@@ -293,11 +293,11 @@
             switch (resBalOption)
             {
                 case "2":
-                    if (string.IsNullOrEmpty(this.parms["clientid"]))
+                    if (string.IsNullOrEmpty(this.parms["claimnumber"]))
                     {
                         throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidArguments", clientId, languageCode.ToString()));
                     }
-                    sClaimNumber = this.parms["clientid"];
+                    sClaimNumber = this.parms["claimnumber"];
                     break;
                 case "3":
                     if (string.IsNullOrEmpty(this.parms["fromdate"]) || string.IsNullOrEmpty(this.parms["todate"]))
