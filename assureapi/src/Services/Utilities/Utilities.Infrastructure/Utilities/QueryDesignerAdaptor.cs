@@ -16,7 +16,6 @@ namespace Utilities.Infrastructure
     ///	This class is used to call the application layer component for RM Utilities
     ///	which implements the functionality of Query Designer Form.
     /// </summary>
-    [RegisterAsTransient]
     public class QueryDesignerAdaptor : BusinessAdaptorBase, IQueryDesignerAdaptor
 	{
 		#region Constructor

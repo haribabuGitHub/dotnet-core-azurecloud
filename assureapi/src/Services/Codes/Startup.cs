@@ -5,13 +5,10 @@
 
 namespace Claims.CodesAPI
 {
-    using Claims.CodesAPI.Helpers;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Claims.Models;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -46,9 +43,7 @@ namespace Claims.CodesAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<ICodesListManager, CodesListManager>();
-            services.AddTransient<IUsersGroups, UsersGroups>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.RegisterServices(this.Configuration);
         }
 
         /// <summary>
@@ -72,7 +67,6 @@ namespace Claims.CodesAPI
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.CoreLib encapsulates the all common functions.</Description>
+    <Description>Claims.CoreLib encapsulates the all common functions. Ignore</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>Claims.CoreLib.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>

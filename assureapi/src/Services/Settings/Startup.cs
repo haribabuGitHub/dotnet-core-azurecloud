@@ -1,6 +1,7 @@
 namespace SharedFileAPI
 {
     using System;
+    using System.Reflection;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Claims.Models;
@@ -12,6 +13,7 @@ namespace SharedFileAPI
     using Microsoft.Extensions.Logging;
     using Serilog;
     using Serilog.Extensions.Logging;
+    using Settings.API.Controllers;
     using SettingsAPI.Helper;
 
     /// <summary>
@@ -43,8 +45,7 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<ISettingsHelper, SettingsHelper>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.RegisterServices(this.Configuration);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

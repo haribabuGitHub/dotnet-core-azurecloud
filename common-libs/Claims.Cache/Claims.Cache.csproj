@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.Cache encapsulates the entities to maintain the state in cache.</Description>
+    <Description>Claims.Cache encapsulates the entities to maintain the state in cache. Ignore.</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>Claims.Cache.ruleset</CodeAnalysisRuleSet>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>

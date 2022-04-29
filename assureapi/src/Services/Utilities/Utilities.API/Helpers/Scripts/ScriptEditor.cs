@@ -26,7 +26,6 @@ namespace Utilities.API.Helpers.Scripts
     /// <summary>
     /// Script Ediot.
     /// </summary>
-    [RegisterAsTransient]
     public class ScriptEditor : IScript
     {
         private const string DEFAULTSUBCODE = @"Sub {0}{1}( obj{1} As Riskmaster.Datamodel.{1} )

@@ -5,8 +5,6 @@ namespace Claims.ResourceAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Claims.ResourceAPI.Helpers;
-    using Claims.ResourceAPI.Resources;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -43,9 +41,7 @@ namespace Claims.ResourceAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IResources, ResourceProvider>();
-            services.AddTransient<IFormats, FormatHelper>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.RegisterServices(this.Configuration);
         }
 
         /// <summary>

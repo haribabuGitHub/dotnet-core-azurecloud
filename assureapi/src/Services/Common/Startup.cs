@@ -12,8 +12,9 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.Logging;
     using Serilog;
     using Serilog.Extensions.Logging;
-     using Search.API.Helpers;
-    using Search.Infrastructure.Interface;
+    using Utilities.Application;
+    using Claims.Core.Installers;
+    using NetCore.AutoRegisterDi;
 
     /// <summary>
     /// The startup class.
@@ -44,7 +45,8 @@ namespace Claims.CommonAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.RegisterServiceLayerDi(this.Configuration);
+            services.RegisterServices(this.Configuration)
+                .IgnoreThisInterface<IBusinessAdaptor>();
         }
 
         /// <summary>

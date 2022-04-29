@@ -67,4 +67,9 @@
     <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>

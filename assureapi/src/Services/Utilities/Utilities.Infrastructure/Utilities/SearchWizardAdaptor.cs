@@ -15,7 +15,6 @@ namespace Utilities.Infrastructure
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities	which implements the functionality of Search Wizard Form.
     /// </summary>
-    [RegisterAsTransient]
     public class SearchWizardAdaptor : BusinessAdaptorBase, ISearchWizardAdaptor
     {
         #region Constructor

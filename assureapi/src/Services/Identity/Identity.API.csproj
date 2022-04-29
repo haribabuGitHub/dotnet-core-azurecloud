@@ -6,6 +6,7 @@
     <DockerfileContext>..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
     <CodeAnalysisRuleSet>Identity.API.ruleset</CodeAnalysisRuleSet>
+    <Description>Ignore</Description>
   </PropertyGroup>
 
   <ItemGroup>

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.Common encapsulates the claims basic and common entities.</Description>
+    <Description>Claims.Common encapsulates the claims basic and common entities. Ignore</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>Claims.Common.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
