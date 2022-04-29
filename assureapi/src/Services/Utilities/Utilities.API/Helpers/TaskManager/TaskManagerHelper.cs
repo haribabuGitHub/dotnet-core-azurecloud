@@ -22,6 +22,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -86,13 +87,77 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// BindSubTaskListData.
         /// </summary>
-        /// <returns>list data of ListDataBindModel model class.</returns>
-        public List<TaskType> BindSubTaskListData()
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="taskTypeID">TaskTypeID.</param>
+        /// <returns>lstBindList.</returns>
+        public List<SubTaskType> BindSubTaskListData(UserLogin userLogin, ConnectionStrings connectionStrings, int taskTypeID)
+        {
+            List<SubTaskType> lstBindList = new List<SubTaskType>();
+            SysSettings objSettings = null;
+            string sTemp = string.Empty;
+            objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+
+            StringBuilder sql = new StringBuilder();
+            sql.Append(@"select S.SUB_TASK_NAME , S.SUB_TASK_NAME_ID,TT.NAME  from TM_SUB_TASK_TYPE  S ");
+            sql.Append(@"left join  TM_TASK_TYPE TT on S.TASK_TYPE_ID =TT.TASK_TYPE_ID ");
+            sql.AppendFormat("WHERE S.TASK_TYPE_ID = {0} ", taskTypeID);
+
+            using (DbReader reader = DbFactory.GetDbReader(connectionStrings.TaskManagerDataSource, sql.ToString()))
+            {
+                while (reader.Read())
+                {
+                    SubTaskType objBindList = new SubTaskType();
+                    objBindList = this.BindSubTask(reader, objBindList, objSettings);
+                    if (objBindList.Value != null && objBindList.Label != null)
+                    {
+                        lstBindList.Add(objBindList);
+                    }
+                }
+            }
+
+            return lstBindList;
+        }
+
+        private SubTaskType BindSubTask(DbReader reader, SubTaskType objBindList, SysSettings objSettings)
+        {
+            switch (reader.GetString("NAME").ToLower())
+            {
+                case "mbr":
+                case "positivepay":
+                    {
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "IMPORT" && objSettings.EnableImportTool)
+                        {
+                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        }
+
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "EXTRACT" && objSettings.EnableExtractTool)
+                        {
+                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        }
+
+                        return objBindList;
+                    }
+
+                default:
+                    {
+                        objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                        objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        return objBindList;
+                    }
+            }
+        }
+
+        /// <summary>
+        /// BindExportTypeListData.
+        /// </summary>
+        /// <returns>lstBindList.</returns>
+        public List<TaskType> BindExportTypeListData()
         {
             List<TaskType> lstBindList = new List<TaskType>();
-            TaskType objBindList = new TaskType() { Label = "Setup and Populate Data", Value = 1 };
-            lstBindList.Add(objBindList);
-            objBindList = new TaskType() { Label = "Purge Data", Value = 2 };
+            TaskType objBindList = new TaskType() { Label = "Claim", Value = 0 };
             lstBindList.Add(objBindList);
             objBindList = new TaskType() { Label = "Setup;Populate and Purge", Value = 3 };
             lstBindList.Add(objBindList);
@@ -744,7 +809,6 @@ namespace Utilities.API.Helpers.TaskManager
 
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
         {
-            data.TaskManager.SubTaskList = this.BindSubTaskListData();
             data.TaskManager.SendEmailOptionsList = new TaskManagerImplementation().GetEmailOptionList(connectionStringKeys, configuration, userLogin);
             data.TaskManager.TaskTypeList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStringKeys);
             data.Options.Links = links;
