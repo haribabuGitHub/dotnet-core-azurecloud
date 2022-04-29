@@ -458,17 +458,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Updates the resbal option.
         /// </summary>
-        /// <param name="xmlDocument">The object XML document.</param>
-        private void UpdateResbalOption(XmlDocument xmlDocument, XmlDocument xmlDoc)
+        /// <param name="xmlDoc">The object XML document.</param>
+        private void UpdateResbalOption(XmlDocument xmlDoc, XmlDocument xmlDocument)
         {
-            if (xmlDocument.SelectSingleNode("//Args") is object)
+            if (xmlDoc.SelectSingleNode("//Args") is object)
             {
-                xmlDocument.DocumentElement.RemoveChild(xmlDocument.SelectSingleNode("//Args"));
+                xmlDoc.DocumentElement.RemoveChild(xmlDoc.SelectSingleNode("//Args"));
             }
 
-#pragma warning disable S2234 // Parameters should be passed in the correct order
-            this.CreateReserveBalanceOption(xmlDocument, xmlDoc);
-#pragma warning restore S2234 // Parameters should be passed in the correct order
+            this.CreateReserveBalanceOption(xmlDoc, xmlDocument);
         }
 
         /// <summary>

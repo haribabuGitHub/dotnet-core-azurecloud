@@ -208,8 +208,10 @@ namespace Utilities.API.Controllers.Taskmanager
                         JobsImplementation obj2 = new JobsImplementation(document);
                         StringWriter sw = new StringWriter();
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                        ReserveBalance reserveBalance = new ReserveBalance();
-                        reserveBalance.ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(this.ConnectionStrings, this.Configuration, this.UserLogin);
+                        ReserveBalance reserveBalance = new ReserveBalance
+                        {
+                            ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(this.ConnectionStrings, this.Configuration, this.UserLogin),
+                        };
                         Scheduler<ReserveBalance> scheduler = new Scheduler<ReserveBalance>(reserveBalance);
                         scheduler.Models.Options.Links = this.UpdateLinks("ReserveBalance");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
