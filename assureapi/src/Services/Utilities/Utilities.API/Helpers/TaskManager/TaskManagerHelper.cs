@@ -95,15 +95,16 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<SubTaskType> lstBindList = new List<SubTaskType>();
             SysSettings objSettings = null;
-            string sTemp = string.Empty;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            dictParams.Add("taskTypeID", taskTypeID);
             objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
 
             StringBuilder sql = new StringBuilder();
-            sql.Append(@"select S.SUB_TASK_NAME , S.SUB_TASK_NAME_ID,TT.NAME  from TM_SUB_TASK_TYPE  S ");
-            sql.Append(@"left join  TM_TASK_TYPE TT on S.TASK_TYPE_ID =TT.TASK_TYPE_ID ");
-            sql.AppendFormat("WHERE S.TASK_TYPE_ID = {0} ", taskTypeID);
+            sql.Append(@"SELECT TM_SUB_TASK_TYPE.SUB_TASK_NAME , TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID,TM_TASK_TYPE.NAME  from TM_SUB_TASK_TYPE ");
+            sql.Append(@"LEFT JOIN  TM_TASK_TYPE on TM_SUB_TASK_TYPE.TASK_TYPE_ID =TM_TASK_TYPE.TASK_TYPE_ID ");
+            sql.Append("WHERE TM_SUB_TASK_TYPE.TASK_TYPE_ID = ~taskTypeID~");
 
-            using (DbReader reader = DbFactory.GetDbReader(connectionStrings.TaskManagerDataSource, sql.ToString()))
+            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
             {
                 while (reader.Read())
                 {
@@ -148,21 +149,6 @@ namespace Utilities.API.Helpers.TaskManager
                         return objBindList;
                     }
             }
-        }
-
-        /// <summary>
-        /// BindExportTypeListData.
-        /// </summary>
-        /// <returns>lstBindList.</returns>
-        public List<TaskType> BindExportTypeListData()
-        {
-            List<TaskType> lstBindList = new List<TaskType>();
-            TaskType objBindList = new TaskType() { Label = "Claim", Value = 0 };
-            lstBindList.Add(objBindList);
-            objBindList = new TaskType() { Label = "Setup;Populate and Purge", Value = 3 };
-            lstBindList.Add(objBindList);
-
-            return lstBindList;
         }
 
         /// <summary>

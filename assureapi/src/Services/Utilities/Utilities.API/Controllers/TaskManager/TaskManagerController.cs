@@ -344,7 +344,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// </summary>
         /// <param name="taskTypeId">The taskTypeId.</param>
         /// <returns>model of a task.</returns>
-        [Route("tasktypes/{taskTypeId}/subtasktype", Name = "SubTaskList")]
+        [Route("tasktypes/{taskTypeId}/subtasktypes", Name = "SubTaskList")]
         [HttpGet]
         public IActionResult SubTaskList(int taskTypeId)
         {
