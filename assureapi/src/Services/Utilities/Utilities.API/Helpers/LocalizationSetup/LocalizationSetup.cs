@@ -558,6 +558,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             string taskName = this.GetTaskName(taskId, connectionStrings);
             string taskPrefix = this.GetTaskPrefix(taskName);
+            if (string.IsNullOrEmpty(taskPrefix))
+            {
+                return new List<IDictionary<string, object>>();
+            }
+
             return this.GetTaskMessages(resourceType, languageCode, connectionStrings, taskPrefix, configuration);
         }
 
