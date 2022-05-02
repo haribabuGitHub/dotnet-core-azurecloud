@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\data-exchange-libs\Claims.ExtractTool\Claims.ExtractTool.csproj" />
+  </ItemGroup>
+
+</Project>
