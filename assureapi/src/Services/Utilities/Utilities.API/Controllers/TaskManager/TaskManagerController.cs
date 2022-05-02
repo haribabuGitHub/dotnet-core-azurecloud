@@ -350,7 +350,7 @@ namespace Utilities.API.Controllers.Taskmanager
         {
             TaskManagers taskManagers = new TaskManagers();
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
-            taskManagers.SubTaskList = taskManagerHelper.BindSubTaskListData(this.UserLogin, this.ConnectionStrings, taskTypeId);
+            taskManagers.SubTaskList = taskManagerHelper.BindSubTaskListData(this.UserLogin, taskTypeId);
             return this.Ok(taskManagers.SubTaskList);
         }
 

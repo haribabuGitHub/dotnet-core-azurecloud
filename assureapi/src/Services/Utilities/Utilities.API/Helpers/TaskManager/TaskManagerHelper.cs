@@ -88,10 +88,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// BindSubTaskListData.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="taskTypeID">TaskTypeID.</param>
         /// <returns>lstBindList.</returns>
-        public List<SubTaskType> BindSubTaskListData(UserLogin userLogin, ConnectionStrings connectionStrings, int taskTypeID)
+        public List<SubTaskType> BindSubTaskListData(UserLogin userLogin, int taskTypeID)
         {
             List<SubTaskType> lstBindList = new List<SubTaskType>();
             SysSettings objSettings = null;
@@ -101,10 +100,10 @@ namespace Utilities.API.Helpers.TaskManager
 
             StringBuilder sql = new StringBuilder();
             sql.Append(@"SELECT TM_SUB_TASK_TYPE.SUB_TASK_NAME , TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID,TM_TASK_TYPE.NAME  from TM_SUB_TASK_TYPE ");
-            sql.Append(@"LEFT JOIN  TM_TASK_TYPE on TM_SUB_TASK_TYPE.TASK_TYPE_ID =TM_TASK_TYPE.TASK_TYPE_ID ");
+            sql.Append(@"INNER JOIN  TM_TASK_TYPE on TM_SUB_TASK_TYPE.TASK_TYPE_ID =TM_TASK_TYPE.TASK_TYPE_ID ");
             sql.Append("WHERE TM_SUB_TASK_TYPE.TASK_TYPE_ID = ~taskTypeID~");
 
-            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParams))
             {
                 while (reader.Read())
                 {
