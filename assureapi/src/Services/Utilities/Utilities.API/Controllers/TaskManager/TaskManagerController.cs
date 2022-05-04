@@ -108,6 +108,15 @@ namespace Utilities.API.Controllers.Taskmanager
                     Schema = NJsonSchema.JsonSchema.FromType<object>().ActualProperties,
                     Title = $"{taskType.Label} Model",
                 };
+                link = new Link
+                {
+                    Method = HttpMethod.Get.Method,
+                    Rel = "fetch",
+                    Href = CommonFunctions.FormatHref(this.Url.Link("SubTaskList", new { tasktypeid = taskType.Value.Replace(" ", string.Empty).ToLower() }), this.Configuration, this.IsHttps),
+                    Schema = NJsonSchema.JsonSchema.FromType<object>().ActualProperties,
+                    Title = $"{taskType.Label} Model",
+                };
+
                 links.Add(link);
             }
 
@@ -328,6 +337,21 @@ namespace Utilities.API.Controllers.Taskmanager
         {
             bool success = this.taskManager.DeleteCustomTask(taskid, this.ConnectionStrings.TaskManagerDataSource);
             return this.Ok(success);
+        }
+
+        /// <summary>
+        /// Tasks manager model.
+        /// </summary>
+        /// <param name="taskTypeId">The taskTypeId.</param>
+        /// <returns>model of a task.</returns>
+        [Route("tasktypes/{taskTypeId}/subtasktypes", Name = "SubTaskList")]
+        [HttpGet]
+        public IActionResult SubTaskList(int taskTypeId)
+        {
+            TaskManagers taskManagers = new TaskManagers();
+            TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
+            taskManagers.SubTaskList = taskManagerHelper.BindSubTaskListData(this.UserLogin, taskTypeId);
+            return this.Ok(taskManagers.SubTaskList);
         }
 
         /// <summary>

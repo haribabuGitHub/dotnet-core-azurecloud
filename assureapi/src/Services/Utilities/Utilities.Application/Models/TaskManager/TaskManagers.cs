@@ -185,7 +185,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The sub task list.
         /// </value>
-        public List<TaskType> SubTaskList { get; set; }
+        public List<SubTaskType> SubTaskList { get; set; }
 
         /// <summary>
         /// Gets or sets the send Email OptionsList.
