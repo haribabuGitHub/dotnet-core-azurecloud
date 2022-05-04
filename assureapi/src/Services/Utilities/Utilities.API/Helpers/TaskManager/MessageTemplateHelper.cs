@@ -80,7 +80,6 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>object of TaskManagers.</returns>
         internal TaskManagers FormatResponseForTaskData(UserLogin userLogin, IConfiguration configJson, ITaskManager taskManager, ConnectionStrings connectionStringKeys, string returnValue)
         {
-            TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
             TaskManagers taskManagers = new TaskManagers();
             if (!string.IsNullOrEmpty(returnValue))
             {
