@@ -1,0 +1,620 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using Claims.ExtractTool.Interfaces;
+using Claims.ExtractTool.Models;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+
+namespace Claims.ExtractTool.Services
+{
+    class HelperService : IHelperService
+    {
+        private readonly Mapping _mapping;
+        private readonly IAssureClaimsService _claimsService;
+        public HelperService(IOptions<Mapping> mapping, IAssureClaimsService claimsService)
+        {
+            _mapping = mapping.Value;
+            _claimsService = claimsService;
+        }
+
+        public void DeepCopy(object src, object dest)
+        {
+            var srcprops = src.GetType().GetProperties();
+            foreach (var prop in srcprops)
+            {
+                var destprop = dest.GetType().GetProperties().FirstOrDefault(x => x.Name == prop.Name);
+                if (destprop != null)
+                {
+                    destprop.SetValue(dest, prop.GetValue(src));
+                }                
+            }
+        }        
+
+        public object ProcessProfile(Profile profile, JToken token)
+        {
+            switch (token.Type)
+            {
+                case JTokenType.String:
+                    {
+                        return this.ProcessStringProfile(profile, token.ToString());
+                    }
+                default:
+                    {
+                        return null;
+                    }
+            }
+        }
+
+        public string ProcessProfile(Profile profile, string value)
+        {
+            profile.DataType = string.IsNullOrEmpty(profile.DataType) ? string.Empty : profile.DataType;
+            switch (profile.DataType.ToLower())
+            {
+                case "number":
+                    {
+                        return this.ProcessNumberProfile(profile, value);
+                    }
+                default:
+                    {
+                        return this.ProcessStringProfile(profile, value);
+                    }
+            }            
+        }
+
+        public string GetOutputFileExtension()
+        {
+            switch (_mapping.ExportType.ToUpper())
+            {
+                case "CSV":
+                    {
+                        return ".csv";
+                    }
+                case "JSON":
+                    {
+                        return ".json";
+                    }
+                default:
+                    {
+                        return ".txt";
+                    }
+            }
+        }
+               
+        public string GetPrimaryFieldValue(JObject obj, string primaryFieldHeader)
+        {
+            var property = obj.Property(Common.ReplaceSpecialCharacterToWords(primaryFieldHeader));
+            var value = property == null ? string.Empty : property.Value.ToString();
+            return value;
+        }
+
+        public string GetPrimaryFieldValue(Dictionary<string,object> obj, string primaryFieldHeader)
+        {
+            string key = Common.ReplaceSpecialCharacterToWords(primaryFieldHeader);
+            return obj.ContainsKey(key) ? Convert.ToString(obj[key]) : string.Empty;
+        }
+
+        public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue)
+        {
+            LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + Common.GetCommaSeparatedString(missingValues));
+        }        
+
+        private string ProcessStringProfile(Profile profile, string value)
+        {
+            if (profile.IgnoreInExtract)
+                return string.Empty;
+            StringBuilder sb = new StringBuilder();
+
+            value = ProcessReplaceString(profile, value);
+            value = ProcessShortCodeProfile(profile, value);
+            value = ProcessDeptAbbrivationProfile(profile, value);
+            value = ProcessDefaultValue(profile, value);
+            value = ProcessDateFormat(profile, value);
+            value = ProcessDateTimeFormat(profile, value);
+            sb.Append(value);
+
+            if (profile.Length == sb.Length)
+            {
+                return sb.ToString();
+            }
+
+            if (sb.Length < profile.Length && profile.Position != null)
+            {
+                while (sb.Length != profile.Length)
+                {
+                    if (profile.Position.ToLower() == "prepend")
+                    {
+                        sb.Insert(0, profile.CharToAppend);
+                    }
+                    else
+                    {
+                        sb.Append(profile.CharToAppend);
+                    }
+                }
+
+                return sb.ToString();
+            }
+            else if (sb.Length > profile.Length)
+            {
+                int StartIndex = 0;                
+                if (profile.LeftTrim)
+                {
+                    StartIndex = sb.Length - profile.Length;                    
+                }
+                return sb.ToString().Substring(StartIndex, profile.Length);
+            }
+            else
+            {
+                return sb.ToString();
+            }
+        }
+
+        private string ProcessDeptAbbrivationProfile(Profile profile, string value)
+        {
+            if (profile.DeptAbbrivationOnly)
+            {
+                string[] arr = value.Split("-");
+                if (arr.Length == 2)
+                {
+                    return arr[0].Trim();
+                }
+                else if (arr.Length > 2)
+                {
+                    string abbr = string.Empty;
+                    for (int i = 0; i < arr.Length - 1; i++)
+                    {
+                        abbr = string.IsNullOrEmpty(abbr) ? arr[i] : abbr + "-" + arr[i];
+                    }
+                    value = abbr;
+                }
+            }
+            return value;
+        }
+
+        private string ProcessShortCodeProfile(Profile profile, string value)
+        {
+            if (profile.DisplayShortcodeOnly)
+            {
+                string[] arr = value.Split("-");
+                if (arr.Length >= 1)
+                {
+                    return arr[0].Trim();
+                }                
+            }
+            return value;
+        }
+
+        private string ProcessReplaceString(Profile profile, string value)
+        {
+            if (profile.Replace != null)
+            {
+                profile.Replace.ForEach(r =>
+                {
+                    if (!string.IsNullOrEmpty(r.ReplaceWhat) && r.ReplaceWith != null)
+                    {
+                        value = value.Replace(r.ReplaceWhat, r.ReplaceWith);
+                    }
+                });
+            }
+            return value;
+        }
+
+        private string ProcessDefaultValue(Profile profile, string value)
+        {
+            if (!string.IsNullOrEmpty(profile.DefaultValue) && string.IsNullOrEmpty(value))
+            {
+                value = profile.DefaultValue;
+            }
+            return value;
+        }
+
+        private string ProcessNumberProfile(Profile profile, string value)
+        {
+            string val = ProcessDecimalProfile(profile, value);
+            return val;
+        }
+
+        private string ProcessDecimalProfile(Profile profile, string value)
+        {
+            int Length = string.IsNullOrEmpty(profile.Length.ToString()) ? 0 : profile.Length;
+            int WholeNumberLength = string.IsNullOrEmpty(profile.WholeNumberLength.ToString()) ? 0 : profile.WholeNumberLength;
+            int FractionLength = string.IsNullOrEmpty(profile.FractionLength.ToString()) ? 0 : profile.FractionLength;
+            string returnVal = value;
+
+            if (Length > 0 && WholeNumberLength > 0 && FractionLength > 0 && !string.IsNullOrEmpty(value))
+            {
+                CalculateValue(profile, WholeNumberLength, FractionLength, value, Length, ref returnVal);
+
+            }
+            return returnVal;
+        }
+
+        private void CalculateValue(Profile profile, int WholeNumberLength, int FractionLength, string value, int Length, ref string returnVal)
+        {
+            int MaxLength = string.IsNullOrEmpty(profile.MaxLength.ToString()) ? 0 : profile.MaxLength;
+            string wholeNumber = value;
+            string fractionNumber = string.Empty;
+            string[] arr = value.Split(".");
+            if (arr.Length > 1)
+            {
+                wholeNumber = arr[0];
+                fractionNumber = arr[1];
+            }
+            int TotalLength = fractionNumber.Length > 0 ? wholeNumber.Length + fractionNumber.Length : wholeNumber.Length + FractionLength;
+            if ((TotalLength > Length || (MaxLength > 0 && TotalLength > MaxLength)) && !string.IsNullOrEmpty(profile.InvalidNumberFormat))
+            {
+                returnVal = profile.InvalidNumberFormat;
+            }
+            else if (WholeNumberLength > 0 && FractionLength > 0)
+            {
+                Profile newProfile = new Profile();
+                this.DeepCopy(profile, newProfile);
+                newProfile.Length = WholeNumberLength;
+                string processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
+                newProfile.Length = FractionLength;
+                newProfile.Position = "append";
+                string processedFractionNumberValue = ProcessStringProfile(newProfile, fractionNumber);
+                returnVal = processedWholeNumberValue + processedFractionNumberValue;
+            }
+        }
+
+
+        private string ProcessDateFormat(Profile profile, string value)
+        {
+            if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value))
+            {
+                DateTime dtValue = DateTime.ParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture);
+                value = dtValue.ToString(profile.DateFormat);
+            }
+            return value;
+        }
+
+        private string ProcessDateTimeFormat(Profile profile, string value)
+        {
+            if (!string.IsNullOrEmpty(profile.DateTimeFormat) && !string.IsNullOrEmpty(value))
+            {                
+                DateTime dtValue = DateTime.ParseExact(value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+                value = dtValue.ToString(profile.DateTimeFormat);
+            }
+            return value;
+        }
+
+        public void UpdateJsonProperty(JProperty property, object value)
+        {
+            switch (property.Value.Type)
+            {
+                case JTokenType.String:
+                    {
+                        property.Value = (string)value;
+                        break;
+                    }
+            }
+        }
+        public string GetPropertryValue(JObject objProperty, string PropertyName, Profile profile)
+        {
+            var property = objProperty.Property(Common.ReplaceSpecialCharacterToWords(PropertyName));
+            string value = property == null ? string.Empty : property.Value.ToString();
+            if (profile != null && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(profile.FallBackPropertyName))
+            {
+                var fallbackProperty = objProperty.Property(Common.ReplaceSpecialCharacterToWords(profile.FallBackPropertyName));
+                value = fallbackProperty == null ? string.Empty : fallbackProperty.Value.ToString();
+            }
+            return value;
+        }
+
+        public string GetPropertryValue(Dictionary<string, object> objProperty, DisplayField field,  Profile profile)
+        {
+            string PropertyName = field.Text;
+            string Source = string.IsNullOrEmpty(field.Source) ? string.Empty : field.Source;
+            switch (Source.ToLower())
+            {
+                case "optionset.additionalsettings":
+                    return GetValueFromOptionSetAddSettingsSource(field.FieldLink, field.ValueFn);
+                default:
+                    string key = Common.ReplaceSpecialCharacterToWords(PropertyName);
+                    var value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
+
+                    if (profile != null && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(profile.FallBackPropertyName))
+                    {
+                        key = Common.ReplaceSpecialCharacterToWords(profile.FallBackPropertyName);
+                        value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
+                    }
+                    return value;
+            }            
+        }
+
+        public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, Dictionary<string,object> RuleEngineObject)
+        {
+            Source = string.IsNullOrEmpty(Source) ? string.Empty : Source;
+            switch (Source.ToLower())
+            {
+                case "extractlist":
+                    return GetValueFromExtractListSource(FieldLink, ValueFn, List);
+                case "system":
+                    return GetValueFromSystemSource(FieldLink, ValueFn);
+                case "optionset.additionalsettings":
+                    return GetValueFromOptionSetAddSettingsSource(FieldLink, ValueFn);
+                case "ruleengine":
+                    return GetValueFromRuleEngineSource(FieldLink, ValueFn, RuleEngineObject);
+                default:
+                    return string.Empty;                    
+            }
+        }
+
+        public string GetValueFromExtractListSource(string FieldLink, string ValueFn, JArray List)
+        {
+            try
+            {
+                ValueFn = string.IsNullOrEmpty(ValueFn) ? string.Empty : ValueFn;
+                switch (ValueFn.ToLower())
+                {
+                    case "self":
+                        return GetValueFromExtractListForSelf(FieldLink, List);
+                    case "sum":
+                        return GetValueFromExtractListForSum(FieldLink, List).ToString();
+                    case "count":
+                        return GetValueFromExtractListForTotalCount(List).ToString();
+                    default:
+                        return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.AddProcessLog("Error while getting value from the ExtractList source." + ex.Message);
+            }
+            return string.Empty;
+        }
+
+        public string GetValueFromSystemSource(string FieldLink, string ValueFn)
+        {
+            try
+            {
+                ValueFn = string.IsNullOrEmpty(ValueFn) ? string.Empty : ValueFn;
+                switch (ValueFn.ToLower())
+                {
+                    case "currentdate":
+                        return GetCurrentDate();
+                    case "currenttime":
+                        return GetCurrentTime();
+                    case "totalrows":
+                        return (Globals.TotalRows +1).ToString();
+                    default:
+                        return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.AddProcessLog("Error while getting value from the System source." + ex.Message);
+            }
+            return string.Empty;
+        }
+
+        public string GetValueFromOptionSetAddSettingsSource(string FieldLink, string ValueFn)
+        {
+            try
+            {
+                ValueFn = string.IsNullOrEmpty(ValueFn) ? string.Empty : ValueFn;
+                switch (ValueFn.ToLower())
+                {
+                    case "self":
+                        return GetValueFromAdditionalSettingsForSelf(FieldLink);                    
+                    default:
+                        return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source." + ex.Message);
+            }
+            return string.Empty;
+        }
+
+        public string GetValueFromRuleEngineSource(string FieldLink, string ValueFn, Dictionary<string,object> RuleEngineObject)
+        {
+            try
+            {
+                ValueFn = string.IsNullOrEmpty(ValueFn) ? string.Empty : ValueFn;
+                switch (ValueFn.ToLower())
+                {
+                    case "self":
+                        return GetValueFromRuleEngineForSelf(FieldLink, RuleEngineObject);
+                    default:
+                        return string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogService.AddProcessLog("Error while getting value from the RuleEngine source." + ex.Message);
+            }
+            return string.Empty;
+        }
+
+        private string GetCurrentDate()
+        {
+            return System.DateTime.Now.ToString("yyyyMMdd");
+        }
+
+        private string GetCurrentTime()
+        {
+            return System.DateTime.Now.ToString("yyyyMMddHHmmss");
+        }
+
+        private string GetValueFromExtractListForSelf(string FieldLink, JArray List)
+        {
+            return List.Where(x=>x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault().ToString();
+        }
+
+        public double GetValueFromExtractListForSum(string FieldLink, JArray List)
+        {
+            return List.Where(x => x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower()).Sum(x => Convert.ToDouble(x[FieldLink].ToString().Trim()));
+        }
+        public int GetValueFromExtractListForTotalCount(JArray List)
+        {
+            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower());
+        }
+
+        public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, Dictionary<string, object> RuleEngineObject)
+        {
+            Profile profile = null;
+            if (_profile.Profiles.ContainsKey(_field.Profile))
+            {
+                profile = _profile.Profiles[_field.Profile];
+            }
+            var value = GetValueFromSource(_field.Source, _field.FieldLink, _field.ValueFn, _list, RuleEngineObject);
+            var pvalue = ProcessProfile(profile, value);
+            value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
+            return value.ToString();
+        }
+
+        public bool GenerateRowForExtract(Dictionary<string, object> obj, ModificationProfile _profile, List<string> _headers, List<string> missingValues, List<string> values)
+        {                    
+            bool addRow = true;
+            bool addValue = true;
+            missingValues = new List<string>();
+            _mapping.DisplayFields.ForEach(x =>
+            {
+                addValue = true;
+                Profile profile = null;
+                var value = "";
+
+                if (_profile.Profiles.ContainsKey(x.Profile))
+                {
+                    profile = _profile.Profiles[x.Profile];
+                }                
+                value = GetPropertryValue(obj, x, profile);
+                addRow = CheckForRequiredField(x, value, missingValues);
+
+                if (addRow && profile != null)
+                {
+                    addValue = !profile.IgnoreInExtract;
+                    var pvalue = ProcessProfile(profile, value);
+                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
+                    if (_headers != null)
+                    {
+                        ProcessHeaderProfile(_headers, x.Text, profile);
+                    }
+                }
+
+                if (addValue)
+                {
+                    values.Add(value);
+                }
+            });
+            return addRow;
+        }
+        public Dictionary<string, object> CallRuleEngineForTrailer(TrailerRecords trailer, JArray List)
+        {
+            Dictionary<string, object> TrailerObject = new Dictionary<string, object>();
+            bool ruleEngineSource = false;
+            trailer.TrailerFields.ForEach(field =>
+            {
+                TrailerObject.Add(field.Key, string.Empty);
+                if (!string.IsNullOrEmpty(field.Source))
+                {
+                    ruleEngineSource = field.Source.ToLower().Trim() == "ruleengine";
+                }
+            });
+            if (ruleEngineSource)
+            {
+                var ruleEngine = new RuleEngine
+                {
+                    TrailerObject = TrailerObject,
+                    ResultList = List,
+                    OptionSet = Globals.OptionSet,
+                    Errors = new Dictionary<string, List<string>>()
+                };
+                var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttooltrailermanipulation", HttpMethod.Post, ruleEngine).Result;
+                
+                if (reResponse != null && reResponse.TrailerObject != null)
+                {
+                    JObject json = (JObject)JsonConvert.DeserializeObject(reResponse.TrailerObject.ToString());
+                    TrailerObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
+                }
+            }
+            return TrailerObject;
+        }
+
+        public Dictionary<string, object> CallRuleEngineForHeader(HeaderRecords header, JArray List)
+        {
+            Dictionary<string, object> HeaderObject = new Dictionary<string, object>();
+            bool ruleEngineSource = false;
+            header.HeaderFields.ForEach(field =>
+            {
+                HeaderObject.Add(field.Key, string.Empty);
+                if (!string.IsNullOrEmpty(field.Source))
+                {                    
+                    ruleEngineSource = field.Source.ToLower().Trim() == "ruleengine";
+                }
+            });
+            if (ruleEngineSource)
+            {
+                var ruleEngine = new RuleEngine
+                {
+                    HeaderObject = header,
+                    ResultList = List,
+                    OptionSet = Globals.OptionSet,
+                    Errors = new Dictionary<string, List<string>>()
+                };
+                var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolheadermanipulation", HttpMethod.Post, ruleEngine).Result;
+                
+                if (reResponse != null && reResponse.TrailerObject != null)
+                {
+                    JObject json = (JObject)JsonConvert.DeserializeObject(reResponse.TrailerObject.ToString());
+                    HeaderObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
+                }
+            }
+            return HeaderObject;
+        }
+        private void ProcessHeaderProfile(List<string> _headers, string Text, Profile profile)
+        {
+            if (_headers != null)
+            {
+                var index = _headers.IndexOf(Text);
+                if (index > -1)
+                {
+                    _headers[index] = ProcessProfile(profile, _headers[index]);
+                }
+            }
+        }
+
+        private bool CheckForRequiredField(DisplayField x, string value, List<string> missingValues)
+        {
+            if (x.IsRequiredField && string.IsNullOrEmpty(value))
+            {
+                missingValues.Add(x.Text);
+                return false;
+            }
+            return true;
+        }
+
+        public string GetValueFromAdditionalSettingsForSelf(string FieldLink)
+        {
+            string value = string.Empty;
+            Globals.OptionSet.FilterCriteria.ForEach(criteria =>
+                {
+                    var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == FieldLink);
+                    if (Setting != null)
+                    {
+                        value = Setting.Value.ToString();                        
+                    }
+                });
+
+            return value;
+        }
+
+        private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string,object> RuleEngineObject)
+        {
+            string value = string.Empty;
+            if (RuleEngineObject != null)
+            {
+                value = RuleEngineObject.ContainsKey(FieldLink) ? RuleEngineObject[FieldLink].ToString() : string.Empty;
+            }
+            return value;
+        }
+    }
+}

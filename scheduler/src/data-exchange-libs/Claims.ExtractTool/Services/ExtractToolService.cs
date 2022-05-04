@@ -1,0 +1,310 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using Claims.ExtractTool.Interfaces;
+using Claims.ExtractTool.Models;
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace Claims.ExtractTool.Services
+{
+    public class ExtractToolService : IExtractToolService
+    {
+        private readonly IHelperService _helper;
+        private readonly IAssureClaimsService _claimsService;
+        private readonly Mapping _mapping;        
+        private readonly IFormatterService _formatter;
+        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, IOptions<Mapping> mapping, IFormatterService formatter)
+        {
+            _helper = helper;
+            _claimsService = claimsService;
+            _mapping = mapping.Value;            
+            _formatter = formatter;
+        }
+        public void Begin()
+        {
+            CallSearchAPI();
+        }
+        private void CallSearchAPI()
+        {
+            LogService.AddProcessLog("Extract Service Started.");
+            AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
+            LogService.AddProcessLog(" Preparing Search Request.");
+            Globals.OptionSet.FilterCriteria.ForEach(criteria =>
+            {
+                var search = new Search() { SearchMain = new SearchMain() { SearchFields = new List<Field>() } };
+                MappingForSearchFields(criteria, search);
+                search.SearchMain.DisplayFields = new List<Field>();
+                MappingForDisplayFields(criteria, search);
+                search.SearchMain.ViewName = "";
+                search.SearchMain.LookUpId = "0";
+                search.SearchMain.IgnoreDynamiSearchSsnMask = true;
+                search.SearchMain.DoNotFormatCurrencyAmount = _mapping.DoNotFormatCurrencyAmount;
+                search.SearchMain.SendAllResults = true;
+
+                string url = $"/{_mapping.SearchCategory.ToLower()}";
+                if (!string.IsNullOrEmpty(_mapping.SortColumns))
+                {
+                    url += $"?_sort={_mapping.SortColumns}";
+                }
+                LogService.AddProcessLog(" Sending Extract Request.");
+                AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search.SearchMain).Result;
+                if (result.Response != null && result.Response.List != null)
+                {
+
+                    if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
+                    {
+                        JArray Finallist = (JArray)finalResults.Response.List;
+                        Finallist.Merge((JArray)result.Response.List);
+                    }
+                    else
+                    {
+                        finalResults.Response.List = result.Response.List;
+                    }
+                }
+            });
+            TransformExtract(finalResults);
+        }
+        private void MappingForSearchFields(FilterCriteria criteria, Search search)
+        {
+            _mapping.SearchFields.ForEach(f =>
+            {
+                Field field = new Field()
+                {
+                    Operation = "="
+                };
+                _helper.DeepCopy(f, field);
+                var optionsetMapping = criteria.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                if (optionsetMapping != null)
+                {
+                    _helper.DeepCopy(optionsetMapping, field);
+                }
+                field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+                search.SearchMain.SearchFields.Add(field);
+            });
+        }
+        private void MappingForDisplayFields(FilterCriteria criteria, Search search)
+        {
+            _mapping.DisplayFields.ForEach(f =>
+            {
+                DisplayField optionsetMapping = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                if (ShouldAddDisplayField(optionsetMapping, f.FieldLink))
+                {
+                    Field field = new Field();
+                    _helper.DeepCopy(f, field);
+                    field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+                    search.SearchMain.DisplayFields.Add(field);
+                }
+            });
+        }
+        private void TransformExtract(AssureClaimsResponse<SearchResult> result)
+        {
+            LogService.AddProcessLog("Extract Response Received.");
+            if (result.Response != null && result.Response.List != null)
+            {
+                var list = (JArray)result.Response.List;
+                var preResponse = ProcessPreExtractEvents(result);
+                if (preResponse != null && preResponse.ResultList != null)
+                {
+                    list = (JArray)preResponse.ResultList;
+                }
+                if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
+                {
+                    LogService.AddProcessLog(" Error Occured while executing rule engine script for pre extract. " + Common.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)));
+                }
+
+                ProcessDataManipulation(list);               
+                ProcessPostExtractEvents();
+                WriteDocument(result);
+            }
+            else
+            {
+                LogService.AddProcessLog(" No records found for the extract.");
+            }           
+        }
+        private bool ShouldAddDisplayField(DisplayField displayField, string fieldLink)
+        {
+            if (displayField != null && !displayField.Visible)
+            {
+                return false;
+            }
+            else if (string.IsNullOrEmpty(fieldLink))
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+        private List<string> GetScriptErrors(Dictionary<string, List<string>> errors)
+        {
+            List<string> ValidationError = new List<string>();
+            if (errors != null && errors.ContainsKey("validationerrors"))
+            {
+                ValidationError = errors["validationerrors"];
+            }
+            return ValidationError;
+        }
+        private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result)
+        {
+            if (_mapping.PreExtractRuleEngine)
+            {
+                var ruleEnginePreExtract = new RuleEngine
+                {
+                    OptionSet = Globals.OptionSet,
+                    ResultList = result.Response.List,
+                    Errors = new Dictionary<string, List<string>>()
+                };
+                return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
+            }
+            else
+            {
+                return null;
+            }
+        }
+        private void ProcessPostExtractEvents()
+        {
+            if (_mapping.PostExtractRuleEngine)
+            {
+                var ruleEnginePostExtract = new RuleEngine
+                {
+                    OptionSet = Globals.OptionSet,
+                    Errors = new Dictionary<string, List<string>>()
+                };
+                var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
+                if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
+                {
+                    LogService.AddProcessLog(" Error Occured executing rule engine script for post extract events." + Common.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)));
+                }
+            }   
+        }
+        private void ProcessDataManipulation(JArray list)
+        {
+            if (!string.IsNullOrEmpty(_mapping.GroupBy))
+            {
+                var distictGroupByValues = list.Select(x => x[_mapping.GroupBy].ToString()).Distinct().ToList();
+                
+                distictGroupByValues.ForEach(a =>
+                {
+                    ProcessEachRecordManipulation(list, a);
+                    var grpRecords = list.Where(x => x[_mapping.GroupBy].ToString() == a);
+                    var groupedList = new JArray(grpRecords);
+                    ProcessHeaderRecord(groupedList, true);
+                    ProcessTrailerRecord(groupedList);
+                    MergeAllData();                    
+                });
+
+                MergeGroupStaticHeaders(list);
+                //ProcessHeaderRecord(list, _mapping.IsGroupHeader);
+                //MergeAllData();
+            }
+            else
+            {
+                ProcessEachRecordManipulation(list, string.Empty);
+                ProcessHeaderRecord(list);
+                ProcessTrailerRecord(list);
+                MergeAllData();
+            }
+        }
+        private void ProcessEachRecordManipulation(JArray List, string GroupByFieldValue)
+        {
+            bool IsValidRecord = true;
+            foreach (var e in List)
+            {
+                if (!string.IsNullOrEmpty(GroupByFieldValue) && e.Value<string>(_mapping.GroupBy) != GroupByFieldValue)
+                {
+                    continue;
+                }
+                var InputObject = e;
+                var ruleEngine = new RuleEngine
+                {
+                    InputObject = InputObject,
+                    OptionSet = Globals.OptionSet,
+                    Errors = new Dictionary<string, List<string>>()
+                };
+                if (_mapping.DataManipulatiOnRuleEngine)
+                {
+                    var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttooldatamanipulation", HttpMethod.Post, ruleEngine).Result;
+
+                    if (reResponse != null && reResponse.InputObject != null)
+                    {
+                        InputObject = reResponse.InputObject;
+                    }
+                    WriteScriptErrorsForDataManipulation(reResponse);
+                }
+                
+                if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    _formatter.FormatDocument((JObject)InputObject);
+                }
+                else
+                {
+                    JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
+                    Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
+                    _formatter.FormatDocument(dInputObject, ref IsValidRecord);
+                    e["IsValidRecord"] = IsValidRecord;
+                    DeepCopyJObjects(dInputObject, (JObject)e);
+                }               
+                
+            }
+        }
+
+        private void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
+        {            
+            foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
+            {
+                var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
+                if (!string.IsNullOrEmpty(srcKey.Key))
+                {
+                    destObj[destKey] = srcKey.Value.ToString();
+                }                
+            }
+        }
+
+        private void ProcessHeaderRecord(JArray List, bool IsGroupHeader = false)
+        {
+            _formatter.FormatHeader(List, IsGroupHeader);
+        }
+        private void ProcessTrailerRecord(JArray List)
+        {
+            _formatter.FormatTrailer(List);
+        }
+        private void MergeAllData()
+        {
+            _formatter.MergeAllStrings();
+        }
+
+        private void WriteDocument(AssureClaimsResponse<SearchResult> result)
+        {
+            if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
+            {
+                LogService.AddProcessLog(" Saving Extract Response in Json Format.");
+                var jsonstr = JsonConvert.SerializeObject(result);
+                _formatter.WriteDocument(jsonstr);
+            }
+            else
+            {
+                _formatter.WriteDocument();
+            }
+        }
+
+        private void WriteScriptErrorsForDataManipulation(RuleEngine reResponse)
+        {            
+            if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
+            {
+                LogService.AddProcessLog(" Error Occured while executing rule engine script for data manipulation. " + Common.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
+            }
+        }
+
+        private void MergeGroupStaticHeaders(JArray list)
+        {
+            ProcessHeaderRecord(list, false);
+            _formatter.MergeStaticHeadersWithGroupedData();
+        }
+
+    }
+}
+
