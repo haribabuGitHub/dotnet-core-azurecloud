@@ -115,7 +115,6 @@
         /// </summary>
         private void ProcessReserveBalanceUtility()
         {
-            string serr_msg;
             try
             {
                 m_objCmd = m_objDbConnection.CreateCommand();
@@ -123,92 +122,30 @@
                 m_objCmd.CommandText = sSQL;
                 m_objCmd.CommandType = CommandType.StoredProcedure;
                 DbParameter objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.Int32;
                 objParam.Size = 100;
                 objParam.ParameterName = "@psnglclaims";
                 objParam.Value = resBalOption.Equals("2") ? 1 : 0;
                 m_objCmd.Parameters.Add(objParam);
                 objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.String;
                 objParam.Size = 100;
                 objParam.ParameterName = "@pClaimNumber";
                 objParam.Value = sClaimNumber;
                 m_objCmd.Parameters.Add(objParam);
+                this.AddFromDateParameter();
+                this.AddToDateParameter();
                 objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psFrom";
-                if (string.IsNullOrEmpty(sFromDate))
-                {
-                    objParam.Value = Conversion.GetDate(sFromDate);
-                }
-                else if (sFromDate.Contains("/"))
-                {
-                    if (sFromDate.Length == 10)
-                    {
-                        string[] arrDate = sFromDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sFromDate;
-
-                m_objCmd.Parameters.Add(objParam);
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psTo";
-                if (string.IsNullOrEmpty(sToDate))
-                {
-                    objParam.Value = Conversion.GetDate(sToDate);
-                }
-                else if (sToDate.Contains("/"))
-                {
-                    if (sToDate.Length == 10)
-                    {
-                        string[] arrDate = sToDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sToDate;
-
-                m_objCmd.Parameters.Add(objParam);
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.Int32;
                 objParam.Size = 100;
                 objParam.ParameterName = "@pclaimlob";
                 objParam.Value = Conversion.ConvertStrToInteger(resballob);
                 m_objCmd.Parameters.Add(objParam);
                 DbParameter objParamout = m_objCmd.CreateParameter();
-                objParamout.Direction = System.Data.ParameterDirection.Output;
+                objParamout.Direction = ParameterDirection.Output;
                 objParamout.DbType = DbType.String;
                 objParamout.Size = 4000;
                 objParamout.ParameterName = "@p_sqlerrm";
@@ -216,31 +153,7 @@
                 m_objCmd.CommandText = sSQL;
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedReserveBalance", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
-                bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
-                serr_msg = objParamout.Value.ToString();
-                string[] sOut = serr_msg.Split('|');
-                foreach (string s in sOut)
-                {
-                    if (!string.IsNullOrEmpty(s))
-                    {
-                        if (sDisplayTimeStamp)
-                        {
-                            try
-                            {
-                                string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
-                            }
-                            catch
-                            {
-                                this.jobLogger.LogInformation(s.Split(':')[1]);
-                            }
-                        }
-                        else
-                            this.jobLogger.LogInformation(s.Split(':')[1]);
-
-                    }
-                }
-
+                this.DisplayLogs(objParamout);
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.CompletedReserveBalance", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
@@ -325,118 +238,31 @@
                 m_objCmd.CommandText = sSQL;
                 m_objCmd.CommandType = CommandType.StoredProcedure;
                 DbParameter objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.Int32;
                 objParam.Size = 100;
                 objParam.ParameterName = "@psnglclaims";
                 objParam.Value = resBalOption.Equals("2") ? 1 : 0;
                 m_objCmd.Parameters.Add(objParam);
-
                 objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.String;
                 objParam.Size = 100;
                 objParam.ParameterName = "@pClaimNumber";
                 objParam.Value = sClaimNumber;
                 m_objCmd.Parameters.Add(objParam);
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psFrom";
-                if (string.IsNullOrEmpty(sFromDate))
-                {
-                    objParam.Value = Conversion.GetDate(sFromDate);
-                }
-                else if (sFromDate.Contains("/"))
-                {
-                    if (sFromDate.Length == 10)
-                    {
-                        string[] arrDate = sFromDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sFromDate;
-
-                m_objCmd.Parameters.Add(objParam);
-
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psTo";
-                if (string.IsNullOrEmpty(sToDate))
-                {
-                    objParam.Value = Conversion.GetDate(sToDate);
-                }
-                else if (sToDate.Contains("/"))
-                {
-                    if (sToDate.Length == 10)
-                    {
-                        string[] arrDate = sToDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sToDate;
-                //nagarwal42 RMA-48291 ends
-                m_objCmd.Parameters.Add(objParam);
+                this.AddFromDateParameter();
+                this.AddToDateParameter();
                 DbParameter objParamout = m_objCmd.CreateParameter();
-                objParamout.Direction = System.Data.ParameterDirection.Output;
+                objParamout.Direction = ParameterDirection.Output;
                 objParamout.DbType = DbType.String;
                 objParamout.Size = 4000;
                 objParamout.ParameterName = "@p_sqlerrm";
                 m_objCmd.Parameters.Add(objParamout);
                 m_objCmd.CommandText = sSQL;
-
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedChangeAmount", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
-                bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
-                serr_msg = objParamout.Value.ToString();
-                string[] sOut = serr_msg.Split('|');
-                foreach (string s in sOut)
-                {
-                    if (!string.IsNullOrEmpty(s))
-                    {
-                        if (sDisplayTimeStamp)
-                        {
-                            try
-                            {
-                                string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
-                            }
-                            catch
-                            {
-                                this.jobLogger.LogInformation(s.Split(':')[1]);
-                            }
-                        }
-                        else
-                            this.jobLogger.LogInformation(s.Split(':')[1]);
-                    }
-                }
+                this.DisplayLogs(objParamout);
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.CompletedChangeAmount", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
@@ -461,86 +287,23 @@
                 m_objCmd.CommandText = sSQL;
                 m_objCmd.CommandType = CommandType.StoredProcedure;
                 DbParameter objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.Int32;
                 objParam.Size = 100;
                 objParam.ParameterName = "@psnglclaims";
                 objParam.Value = resBalOption.Equals("2") ? 1 : 0;
                 m_objCmd.Parameters.Add(objParam);
-
                 objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
+                objParam.Direction = ParameterDirection.Input;
                 objParam.DbType = DbType.String;
                 objParam.Size = 100;
                 objParam.ParameterName = "@pClaimNumber";
                 objParam.Value = sClaimNumber;
                 m_objCmd.Parameters.Add(objParam);
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psFrom";
-                if (string.IsNullOrEmpty(sFromDate))
-                {
-                    objParam.Value = Conversion.GetDate(sFromDate);
-                }
-                else if (sFromDate.Contains("/"))
-                {
-                    if (sFromDate.Length == 10)
-                    {
-                        string[] arrDate = sFromDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sFromDate;
-
-                m_objCmd.Parameters.Add(objParam);
-                objParam = m_objCmd.CreateParameter();
-                objParam.Direction = System.Data.ParameterDirection.Input;
-                objParam.DbType = DbType.String;
-                objParam.Size = 100;
-                objParam.ParameterName = "@psTo";
-                if (string.IsNullOrEmpty(sToDate))
-                {
-                    objParam.Value = Conversion.GetDate(sToDate);
-                }
-                else if (sToDate.Contains("/"))
-                {
-                    if (sToDate.Length == 10)
-                    {
-                        string[] arrDate = sToDate.Split('/');
-                        if (arrDate.Length == 3)
-                        {
-                            objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                        }
-                    }
-                    else
-                    {
-                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
-                    }
-                }
-                else
-                    objParam.Value = sToDate;
-
-                m_objCmd.Parameters.Add(objParam);
+                this.AddFromDateParameter();
+                this.AddToDateParameter();
                 DbParameter objParamout = m_objCmd.CreateParameter();
-                objParamout.Direction = System.Data.ParameterDirection.Output;
+                objParamout.Direction = ParameterDirection.Output;
                 objParamout.DbType = DbType.String;
                 objParamout.Size = 4000;
                 objParamout.ParameterName = "@p_sqlerrm";
@@ -548,31 +311,7 @@
                 m_objCmd.CommandText = sSQL;
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.StartedReserveHistory", clientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
-                bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
-                serr_msg = objParamout.Value.ToString();
-                string[] sOut = serr_msg.Split('|');
-                foreach (string s in sOut)
-                {
-                    if (!string.IsNullOrEmpty(s))
-                    {
-                        if (sDisplayTimeStamp)
-                        {
-                            try
-                            {
-                                string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation($" [ {sDatetime} ] {s.Split(':')[1]}");
-                            }
-                            catch
-                            {
-                                this.jobLogger.LogInformation(s.Split(':')[1]);
-                            }
-                        }
-                        else
-                        {
-                            this.jobLogger.LogInformation(s.Split(':')[1]);
-                        }
-                    }
-                }
+                this.DisplayLogs(objParamout);
                 this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ReserveBalance.UpdatedReserveHistory", clientId, languageCode.ToString()));
             }
             catch (Exception ex)
@@ -580,6 +319,109 @@
                 this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInUpdateReserveHistory", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
+            }
+        }
+
+        private void AddFromDateParameter()
+        {
+            DbParameter objParam = m_objCmd.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.DbType = DbType.String;
+            objParam.Size = 100;
+            objParam.ParameterName = "@psFrom";
+            if (string.IsNullOrEmpty(sFromDate))
+            {
+                objParam.Value = Conversion.GetDate(sFromDate);
+            }
+            else if (sFromDate.Contains("/"))
+            {
+                if (sFromDate.Length == 10)
+                {
+                    string[] arrDate = sFromDate.Split('/');
+                    if (arrDate.Length == 3)
+                    {
+                        objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
+                    }
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
+                }
+            }
+            else
+            {
+                objParam.Value = sFromDate;
+            }
+
+            m_objCmd.Parameters.Add(objParam);
+        }
+
+        private void AddToDateParameter()
+        {
+            DbParameter objParam = m_objCmd.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.DbType = DbType.String;
+            objParam.Size = 100;
+            objParam.ParameterName = "@psTo";
+            if (string.IsNullOrEmpty(sToDate))
+            {
+                objParam.Value = Conversion.GetDate(sToDate);
+            }
+            else if (sToDate.Contains("/"))
+            {
+                if (sToDate.Length == 10)
+                {
+                    string[] arrDate = sToDate.Split('/');
+                    if (arrDate.Length == 3)
+                    {
+                        objParam.Value = arrDate[2] + arrDate[0] + arrDate[1];
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
+                    }
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.InvalidClaimDate", clientId, languageCode.ToString()));
+                }
+            }
+            else
+                objParam.Value = sToDate;
+
+            m_objCmd.Parameters.Add(objParam);
+        }
+
+        private void DisplayLogs(DbParameter objParamout)
+        {
+            bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
+            string serr_msg = objParamout.Value.ToString();
+            string[] sOut = serr_msg.Split('|');
+            foreach (string s in sOut)
+            {
+                if (!string.IsNullOrEmpty(s))
+                {
+                    if (sDisplayTimeStamp)
+                    {
+                        try
+                        {
+                            string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
+                            this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
+                        }
+                        catch
+                        {
+                            this.jobLogger.LogInformation(s.Split(':')[1]);
+                        }
+                    }
+                    else
+                    {
+                        this.jobLogger.LogInformation(s.Split(':')[1]);
+                    }
+                }
             }
         }
     }
