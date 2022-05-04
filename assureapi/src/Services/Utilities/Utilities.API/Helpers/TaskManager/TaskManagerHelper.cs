@@ -611,6 +611,23 @@ namespace Utilities.API.Helpers.TaskManager
                                 return bESSchedular;
                             }
 
+                        case "reservebalance":
+                            {
+                                ReserveBalance reserveBalance = new ReserveBalance
+                                {
+                                    ToDate = commonJobDocumentResultMessage.Document.Details.ToDate,
+                                    FromDate = commonJobDocumentResultMessage.Document.Details.FromDate,
+                                    CorrectReserveHistory = commonJobDocumentResultMessage.Document.Details.CorrectReserveHistory.Equals("True"),
+                                    ResbalClaimNumber = commonJobDocumentResultMessage.Document.Details.ResbalClaimNumber,
+                                    ResbalOption = commonJobDocumentResultMessage.Document.Details.ResbalOption,
+                                    ReserveBalanceOptionsList = new TaskManagerHelper().GetReserveBalanceOptionList(connectionStringKeys, configuration, this.userLogin),
+                                };
+
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
+                                reserveBalance.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return reserveBalance;
+                            }
+
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
@@ -687,6 +704,25 @@ namespace Utilities.API.Helpers.TaskManager
             string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
             Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
             return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+        }
+
+        /// <summary>
+        /// Get Reserve Balance Options List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetReserveBalanceOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            List<TaskType> lstOption = new List<TaskType>
+            {
+                new TaskType { Label = this.GetMLText("reservebalance.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("reservebalance.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
+                new TaskType { Label = this.GetMLText("reservebalance.optionthree", PageIdentifier, connectionStrings, configuration, userLogin), Value = 3 },
+            };
+
+            return lstOption;
         }
 
         /// <summary>
@@ -782,6 +818,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                case "reservebalance":
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/ReserveBalance.xml"));
                     }
 
                     break;

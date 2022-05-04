@@ -766,7 +766,7 @@ namespace Utilities.Infrastructure
             try
             {
                 TaskManager objTaskManagement = new TaskManager(userLogin, base.ClientId, configKeys, connectionStringKeys);
-                objTaskManagement.GetUserDateFormat(p_objXmlIn);
+                objTaskManagement.ValidateUserDateFormat(p_objXmlIn);
                 p_objXmlOut = p_objXmlIn;
             }
             catch (RMAppException objException)

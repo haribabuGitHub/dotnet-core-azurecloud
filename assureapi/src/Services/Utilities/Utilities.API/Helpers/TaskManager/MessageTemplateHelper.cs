@@ -211,52 +211,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
             sXml = sXml.Append(jobDetails.TaskManager.IsDataIntegratorTask ? "-1" : "0");
             sXml = sXml.Append("</IsDataIntegratorTask>");
-            switch (taskName.ToLower())
-            {
-                case "bes scheduler":
-                    {
-                        sXml.Append("<AdminLogin>");
-                        string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
-                        sXml.Append(adminLogin);
-                        sXml.Append("</AdminLogin><AdminPassword>");
-                        string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
-                        sXml.Append(adminPassword);
-                        sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
-                        sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
-                        sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
-                    }
-
-                    break;
-                case "financial history processing":
-                    {
-                        sXml = sXml.Append("<ZeroBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.ZeroBasedFinHist);
-                        sXml = sXml.Append("</ZeroBasedFinHist><ClaimBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.ClaimBasedFinHist);
-                        sXml = sXml.Append("</ClaimBasedFinHist><EventBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.EventBasedFinHist);
-                        sXml = sXml.Append("</EventBasedFinHist><RecreateFinHist>");
-                        sXml = sXml.Append(jobDetails.ReCreateFinHist);
-                        sXml = sXml.Append("</RecreateFinHist>");
-                    }
-
-                    break;
-                case "custom":
-                    {
-                        Dictionary<string, string> inputDict = jobDetails.CustomParameter;
-                        Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
-                        sXml = sXml.Append("<customparameter><Args>");
-                        foreach (string key in keys)
-                        {
-                            sXml = sXml.Append(string.Format($"<arg key=\"{key}\" value=\"{inputDict[key]}\" ></arg>"));
-                        }
-
-                        sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
-                    }
-
-                    break;
-            }
-
+            sXml = this.UpdateXmlByTaskName(taskName, jobDetails, userlogin, sXml);
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
@@ -552,8 +507,10 @@ namespace Utilities.API.Helpers.TaskManager
             TaskType occurrence = new TaskType();
             if (taskOccurrence == null)
             {
-                taskOccurrence = new TaskOccurrence();
-                taskOccurrence.OccurrenceList = new List<TaskType>();
+                taskOccurrence = new TaskOccurrence
+                {
+                    OccurrenceList = new List<TaskType>(),
+                };
             }
 
             try
@@ -625,6 +582,77 @@ namespace Utilities.API.Helpers.TaskManager
                 };
                 links.Add(link);
             }
+        }
+
+        private StringBuilder UpdateXmlByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, StringBuilder sXml)
+        {
+            switch (taskName.ToLower())
+            {
+                case "bes scheduler":
+                    {
+                        sXml.Append("<AdminLogin>");
+                        string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
+                        sXml.Append(adminLogin);
+                        sXml.Append("</AdminLogin><AdminPassword>");
+                        string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
+                        sXml.Append(adminPassword);
+                        sXml.Append("</AdminPassword><chkFirstTimeExecuteAfterUpgrade>");
+                        sXml.Append(jobDetails.FirstTimeExecuteAfterUpgrade);
+                        sXml.Append("</chkFirstTimeExecuteAfterUpgrade>");
+                    }
+
+                    break;
+                case "financial history processing":
+                    {
+                        sXml = sXml.Append("<ZeroBasedFinHist>");
+                        sXml = sXml.Append(jobDetails.ZeroBasedFinHist);
+                        sXml = sXml.Append("</ZeroBasedFinHist><ClaimBasedFinHist>");
+                        sXml = sXml.Append(jobDetails.ClaimBasedFinHist);
+                        sXml = sXml.Append("</ClaimBasedFinHist><EventBasedFinHist>");
+                        sXml = sXml.Append(jobDetails.EventBasedFinHist);
+                        sXml = sXml.Append("</EventBasedFinHist><RecreateFinHist>");
+                        sXml = sXml.Append(jobDetails.ReCreateFinHist);
+                        sXml = sXml.Append("</RecreateFinHist>");
+                    }
+
+                    break;
+                case "custom":
+                    {
+                        Dictionary<string, string> inputDict = jobDetails.CustomParameter;
+                        Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
+                        sXml = sXml.Append("<customparameter><Args>");
+                        foreach (string key in keys)
+                        {
+                            sXml = sXml.Append(string.Format($"<arg key=\"{key}\" value=\"{inputDict[key]}\" ></arg>"));
+                        }
+
+                        sXml = sXml.Append($"<arg key=\"datasource\" value=\"{userlogin.objRiskmasterDatabase.DataSourceName}\"></arg><arg key=\"loginname\" value=\"{userlogin.LoginName}\"></arg><arg key=\"password\" value=\"{Claims.Security.Encryption.RMCryptography.EncryptString(RMXTMPWD)}\"></arg><arg key=\"clientid\" value=\"{userlogin.ClientId}\"></arg></Args></customparameter>");
+                    }
+
+                    break;
+                case "reserve balance":
+                    {
+                        sXml.Append("<ResbalOption>");
+                        string resbalOption = !string.IsNullOrEmpty(jobDetails.ResbalOption) ? jobDetails.ResbalOption : string.Empty;
+                        sXml.Append(resbalOption);
+                        sXml.Append("</ResbalOption><ResbalClaimNumber>");
+                        string resbalClaimNumber = !string.IsNullOrEmpty(jobDetails.ResbalClaimNumber) ? jobDetails.ResbalClaimNumber : string.Empty;
+                        sXml.Append(resbalClaimNumber);
+                        sXml.Append("</ResbalClaimNumber><CorrectReserveHistory>");
+                        sXml.Append(jobDetails.CorrectReserveHistory);
+                        sXml.Append("</CorrectReserveHistory><FromDate>");
+                        string fromDate = !string.IsNullOrEmpty(jobDetails.FromDate) ? jobDetails.FromDate : string.Empty;
+                        sXml.Append(fromDate);
+                        sXml.Append("</FromDate><ToDate>");
+                        string toDate = !string.IsNullOrEmpty(jobDetails.ToDate) ? jobDetails.ToDate : string.Empty;
+                        sXml.Append(toDate);
+                        sXml.Append("</ToDate>");
+                    }
+
+                    break;
+            }
+
+            return sXml;
         }
     }
 }

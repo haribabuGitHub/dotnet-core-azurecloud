@@ -604,7 +604,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// To get the date of user in a particular format.
         /// </summary>
         /// <param name="xmlDocument"></param>
-        public void GetUserDateFormat(XmlDocument xmlDocument)
+        public void ValidateUserDateFormat(XmlDocument xmlDocument)
         {
             ScheduleDetails scheduleDetails;
             try

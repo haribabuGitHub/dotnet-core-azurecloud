@@ -464,5 +464,44 @@ namespace Utilities.API.Controllers.Taskmanager
 
             return this.Ok(customTask);
         }
+
+        /// <summary>
+        /// Create Job Reserve Balance.
+        /// </summary>
+        /// <param name="reserveBalance">the reserveBalance.</param>
+        /// <returns>model of reserveBalance.</returns>
+        [Route("reservebalance", Name = "ReserveBalance_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateJobReserveBalance(ReserveBalance reserveBalance)
+        {
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("Reserve Balance", reserveBalance, this.UserLogin), out _, false, false, reserveBalance);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(reserveBalance);
+        }
+
+        /// <summary>
+        /// Update Job Reserve Balance.
+        /// </summary>
+        /// <param name="reserveBalance">the reservebalance.</param>
+        /// <returns>model of reservebalance.</returns>
+        [Route("reservebalance", Name = "ReserveBalance_Save")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult SaveJobReserveBalance(ReserveBalance reserveBalance)
+        {
+            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("Reserve Balance", reserveBalance, this.UserLogin);
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, reserveBalance);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(reserveBalance);
+        }
     }
 }

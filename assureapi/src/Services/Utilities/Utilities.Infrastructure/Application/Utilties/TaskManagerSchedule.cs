@@ -458,15 +458,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Updates the resbal option.
         /// </summary>
-        /// <param name="xmlDocument">The object XML document.</param>
-        private void UpdateResbalOption(XmlDocument xmlDocument, XmlDocument xmlDoc)
+        /// <param name="xmlDoc">The object XML document.</param>
+        private void UpdateResbalOption(XmlDocument xmlDoc, XmlDocument xmlDocument)
         {
-            if (xmlDocument.SelectSingleNode("//Args") is object)
+            if (xmlDoc.SelectSingleNode("//Args") is object)
             {
-                xmlDocument.DocumentElement.RemoveChild(xmlDocument.SelectSingleNode("//Args"));
+                xmlDoc.DocumentElement.RemoveChild(xmlDoc.SelectSingleNode("//Args"));
             }
 
-            this.CreateReserveBalanceOption(xmlDocument, xmlDoc);
+            this.CreateReserveBalanceOption(xmlDoc, xmlDocument);
         }
 
         /// <summary>
@@ -514,38 +514,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Creates the resbal option.
         /// </summary>
-        /// <param name="xmlDocument">The object XML document.</param>
-        private void CreateReserveBalanceOption(XmlDocument xmlDocument, XmlDocument xmlDoc)
+        /// <param name="xmlDoc">The object XML document.</param>
+        private void CreateReserveBalanceOption(XmlDocument xmlDoc, XmlDocument xmlDocument)
         {
-            XmlElement objTmpElement = xmlDocument.CreateElement("Args");
-            xmlDocument.DocumentElement.AppendChild(objTmpElement);
-            XmlElement objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.InnerText = string.Format("-ds {0}", this.dataSourceName);
+            XmlElement objTmpElement = xmlDoc.CreateElement("Args");
+            xmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+            XmlElement objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "datasource");
+            objArgElement.SetAttribute("key", "datasource");
+            objArgElement.InnerText = this.dataSourceName;
             objTmpElement.AppendChild(objArgElement);
 
-            objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.InnerText = string.Format("-ru {0}", this.loginName);
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "loginname");
+            objArgElement.SetAttribute("key", "loginname");
+            objArgElement.InnerText = this.loginName;
             objTmpElement.AppendChild(objArgElement);
 
-            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement = xmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "password");
-            objArgElement.InnerText = RMCryptography.EncryptString(string.Format("-rp {0}", RMX_TM_PWD));
+            objArgElement.SetAttribute("key", "password");
+            this.password = RMX_TM_PWD;
+            objArgElement.InnerText = RMCryptography.EncryptString(this.password);
             objTmpElement.AppendChild(objArgElement);
 
-            objArgElement = xmlDocument.CreateElement("arg");
-            objArgElement.SetAttribute("type", "Resbal");
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "resbal");
+            objArgElement.SetAttribute("key", "resbal");
             objArgElement.InnerText = "-j jobid";
             objTmpElement.AppendChild(objArgElement);
 
-            XmlNode objNode = xmlDoc.SelectSingleNode("//ResbalOption");
+            XmlNode objNode = xmlDocument.SelectSingleNode("//ResbalOption");
             if (objNode != null)
             {
                 string resBalOption = objNode.InnerText;
                 if (!string.IsNullOrEmpty(resBalOption))
                 {
-                    objArgElement = xmlDocument.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "ResbalOption");
-                    objArgElement.InnerText = string.Format("-op {0}", resBalOption);
+                    objArgElement = xmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "resbaloption");
+                    objArgElement.SetAttribute("key", "resbaloption");
+                    objArgElement.InnerText = resBalOption;
                     objTmpElement.AppendChild(objArgElement);
 
                     switch (resBalOption)
@@ -553,18 +562,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case "1":
                             break;
                         case "2":
-                            objNode = xmlDoc.SelectSingleNode("//ResbalClaimNumber");
+                            objNode = xmlDocument.SelectSingleNode("//ResbalClaimNumber");
                             if (objNode != null)
                             {
-                                objArgElement = xmlDocument.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "ClaimNumber");
-                                objArgElement.InnerText = string.Format("-cn {0}", "\"" + objNode.InnerText + "\"");
+                                objArgElement = xmlDoc.CreateElement("arg");
+                                objArgElement.SetAttribute("type", "claimnumber");
+                                objArgElement.SetAttribute("key", "claimnumber");
+                                objArgElement.InnerText = objNode.InnerText;
                                 objTmpElement.AppendChild(objArgElement);
                             }
                             break;
 
                         case "3":
-                            SetReserveBalanceDate(xmlDocument, xmlDoc, objTmpElement, ref objArgElement);
+                            SetReserveBalanceDate(xmlDoc, xmlDocument, objTmpElement, ref objArgElement);
                             break;
                         default:
                             break;
@@ -572,38 +582,42 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
-            objNode = xmlDoc.SelectSingleNode("//CorrectReserveHistory");
+            objNode = xmlDocument.SelectSingleNode("//CorrectReserveHistory");
             if (objNode is object)
             {
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "CorrectReserveHistory");
-                objArgElement.InnerText = string.Format("-rh {0}", objNode.InnerText);
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "correctreservehistory");
+                objArgElement.SetAttribute("key", "correctreservehistory");
+                objArgElement.InnerText = objNode.InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            objArgElement = xmlDocument.CreateElement("arg");
+            objArgElement = xmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "clientid");
-            objArgElement.InnerText = string.Format("-ci {0}", Convert.ToString(this.clientId));
+            objArgElement.SetAttribute("key", "clientid");
+            objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
         }
 
-        private void SetReserveBalanceDate(XmlDocument xmlDocument, XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objArgElement)
+        private void SetReserveBalanceDate(XmlDocument xmlDoc, XmlDocument xmlDocument, XmlElement objTmpElement, ref XmlElement objArgElement)
         {
-            XmlNode objNode = xmlDoc.SelectSingleNode("//FromDate");
+            XmlNode objNode = xmlDocument.SelectSingleNode("//FromDate");
             if (objNode != null)
             {
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "FromDate");
-                objArgElement.InnerText = string.Format("-fd {0}", Conversion.GetDate(Conversion.GetDateInServerFormat((xmlDoc.SelectSingleNode("//FromDate").InnerText), this.languageCode, this.clientId, this.configKeys, this.connectionStrings)));
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "fromdate");
+                objArgElement.SetAttribute("key", "fromdate");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//FromDate").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            objNode = xmlDoc.SelectSingleNode("//ToDate");
+            objNode = xmlDocument.SelectSingleNode("//ToDate");
             if (objNode != null)
             {
-                objArgElement = xmlDocument.CreateElement("arg");
-                objArgElement.SetAttribute("type", "ToDate");
-                objArgElement.InnerText = string.Format("-td {0}", Conversion.GetDate(Conversion.GetDateInServerFormat((xmlDoc.SelectSingleNode("//ToDate").InnerText), this.languageCode, this.clientId, this.configKeys, this.connectionStrings)));
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "todate");
+                objArgElement.SetAttribute("key", "todate");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ToDate").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
         }
@@ -616,11 +630,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objTmpXmlDoc">The object temporary XML document.</param>
         private void LoadReserveBalanceOptions(XmlDocument xmlDocument, XmlElement objTmpElement, XmlDocument objTmpXmlDoc)
         {
-            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='ResbalOption']");
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='resbaloption']");
             XmlElement objTmp = null;
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
-                string resbalOption = objTmpArgElement.InnerText.Contains("-op") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                string resbalOption = objTmpArgElement.InnerText;
                 objTmp = xmlDocument.CreateElement("ResbalOption");
                 objTmp.InnerXml = resbalOption;
                 objTmpElement.AppendChild(objTmp);
@@ -630,11 +644,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     case "1":
                         break;
                     case "2":
-                        objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='ClaimNumber']");
+                        objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='claimnumber']");
                         if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
                         {
                             objTmp = xmlDocument.CreateElement("ResbalClaimNumber");
-                            objTmp.InnerXml = objTmpArgElement.InnerText.Contains("-cn") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                            objTmp.InnerXml = objTmpArgElement.InnerText;
                             objTmpElement.AppendChild(objTmp);
                         }
 
@@ -654,10 +668,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SetCorrectReserveHistory(XmlDocument xmlDocument, XmlElement objTmpElement, XmlDocument objTmpXmlDoc, ref XmlElement objTmp)
         {
-            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='CorrectReserveHistory']");
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='correctreservehistory']");
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
-                string resHistOption = objTmpArgElement.InnerText.Contains("-rh") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                string resHistOption = objTmpArgElement.InnerText;
                 objTmp = xmlDocument.CreateElement("CorrectReserveHistory");
                 objTmp.InnerXml = resHistOption;
                 objTmpElement.AppendChild(objTmp);
@@ -666,41 +680,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SetReserveBalanceData(XmlDocument xmlDocument, XmlElement objTmpElement, XmlDocument objTmpXmlDoc, ref XmlElement objTmp)
         {
-            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='FromDate']");
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='fromdate']");
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
                 objTmp = xmlDocument.CreateElement("FromDate");
-
-                if (objTmpArgElement.InnerXml.Contains("/"))
-                {
-                    objTmp.InnerXml = objTmpArgElement.InnerText.Contains("-fd") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
-                }
-                else
-                {
-                    objTmp.InnerXml = objTmpArgElement.InnerText.Contains("-fd") ? Conversion.GetUIDate(objTmpArgElement.InnerText.Remove(0, 3).Trim(), this.languageCode, this.clientId, this.configKeys, this.connectionStrings) : Conversion.GetUIDate(objTmpArgElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings);
-                }
-
+                objTmp.InnerXml = objTmpArgElement.InnerText;
                 objTmpElement.AppendChild(objTmp);
             }
 
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='ToDate']");
+            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='todate']");
             if (objTmpArgElement != null && !string.IsNullOrEmpty(objTmpArgElement.InnerXml))
             {
                 objTmp = xmlDocument.CreateElement("ToDate");
-                SetXmlInnerNode(objTmp, objTmpArgElement);
+                objTmp.InnerXml = objTmpArgElement.InnerText;
                 objTmpElement.AppendChild(objTmp);
-            }
-        }
-
-        private void SetXmlInnerNode(XmlElement objTmp, XmlElement objTmpArgElement)
-        {
-            if (objTmpArgElement.InnerXml.Contains("/"))
-            {
-                objTmp.InnerXml = objTmpArgElement.InnerText.Contains("-td") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
-            }
-            else
-            {
-                objTmp.InnerXml = objTmpArgElement.InnerText.Contains("-td") ? Conversion.GetUIDate(objTmpArgElement.InnerText.Remove(0, 3).Trim(), this.languageCode, this.clientId, this.configKeys, this.connectionStrings) : Conversion.GetUIDate(objTmpArgElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings);
             }
         }
 
