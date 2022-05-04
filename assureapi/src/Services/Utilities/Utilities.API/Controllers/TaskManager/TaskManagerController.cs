@@ -108,6 +108,9 @@ namespace Utilities.API.Controllers.Taskmanager
                     Schema = NJsonSchema.JsonSchema.FromType<object>().ActualProperties,
                     Title = $"{taskType.Label} Model",
                 };
+
+                links.Add(link);
+
                 link = new Link
                 {
                     Method = HttpMethod.Get.Method,
