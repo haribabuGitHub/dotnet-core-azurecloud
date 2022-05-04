@@ -10,11 +10,6 @@ namespace Claims.ExtractTool.Models
         {
             IsGroupHeader = true;
         }
-    }
-
-    public class TrailerRecords
-    {
-        public List<HeaderTrailerFields> TrailerFields { get; set; }
-    }
+    }  
 
 }

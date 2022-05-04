@@ -253,15 +253,13 @@ namespace Claims.ExtractTool.Services
         }
 
         private void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
-        {
-#pragma warning disable S3267 // Loops should be simplified with "LINQ" expressions
-            foreach (var destKey in destObj)
-#pragma warning restore S3267 // Loops should be simplified with "LINQ" expressions
+        {            
+            foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
             {
-                var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.Key.ToLower());
+                var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
                 if (!string.IsNullOrEmpty(srcKey.Key))
                 {
-                    destObj[destKey.Key] = srcKey.Value.ToString();
+                    destObj[destKey] = srcKey.Value.ToString();
                 }                
             }
         }
