@@ -33,8 +33,8 @@ namespace Utilities.Application.Models.TaskManager
         [XmlElement(ElementName = "ReCreateFinHist")]
         public string ReCreateFinHist { get; set; }
 
-        [XmlElement(ElementName = "ClaimBasedFinHist")]
-        public string ClaimBasedFinHist { get; set; }
+        [XmlElement(ElementName = "ZeroBasedFinHistOptionValue")]
+        public string ZeroBasedFinHistOptionValue { get; set; }
 
         [XmlElement(ElementName = "EventBasedFinHist")]
         public string EventBasedFinHist { get; set; }

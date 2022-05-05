@@ -503,5 +503,44 @@ namespace Utilities.API.Controllers.Taskmanager
 
             return this.Ok(reserveBalance);
         }
+
+        /// <summary>
+        /// Create Job Financial History Processing.
+        /// </summary>
+        /// <param name="financialHistoryProcessing">the financialHistoryProcessing.</param>
+        /// <returns>model of financialHistoryProcessing.</returns>
+        [Route("financialhistoryprocessing", Name = "FinancialHistoryProcessing_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateJobFinancialHistoryProcessing(FinancialHistoryProcessing financialHistoryProcessing)
+        {
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("Financial History Processing", financialHistoryProcessing, this.UserLogin), out _, false, false, financialHistoryProcessing);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(financialHistoryProcessing);
+        }
+
+        /// <summary>
+        /// Update Job Financial History Processing.
+        /// </summary>
+        /// <param name="financialHistoryProcessing">the financialHistoryProcessing.</param>
+        /// <returns>model of financialHistoryProcessing.</returns>
+        [Route("financialhistoryprocessing", Name = "FinancialHistoryProcessing_Save")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult SaveJobFinancialHistoryProcessing(FinancialHistoryProcessing financialHistoryProcessing)
+        {
+            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("Financial History Processing", financialHistoryProcessing, this.UserLogin);
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, financialHistoryProcessing);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(financialHistoryProcessing);
+        }
     }
 }

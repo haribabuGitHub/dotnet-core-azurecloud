@@ -1,0 +1,9 @@
+<form name="Financial_History_Processing" title="Financial History Processing">
+  <group name="parameters" title="Financial History Processing Related Parameters" >
+    <displaycolumn>
+      <control name="ZeroBasedFinHist" type="checkbox" title="Create Zero-Based Financial History" columnsize="4" ref="/Instance/Financial_History_Processing/ZeroBasedFinHist" />
+      <control name="ZeroBasedFinHistOptionValue" type="combobox" onchange="" itemsetref ="zeroBasedFinHistOptionsList" firstfield="1" title="Zero-Based Financial History Options" columnsize="4" ref="/Instance/Financial_History_Processing/ZeroBasedFinHistOptionValue" />
+      <control name="RecreateFinHist" type="checkbox" title="Recreate Financial History" columnsize="4" ref="/Instance/Financial_History_Processing/RecreateFinHist" />
+    </displaycolumn>
+  </group>
+</form>

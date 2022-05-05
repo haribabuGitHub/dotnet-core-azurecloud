@@ -127,12 +127,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTmp;
             if (objTmpArgElement.InnerText.ToLower().Contains(CLAIM_BASED_FIN_HIST))
             {
-                objTmp = objXmlDocument.CreateElement("ClaimBasedFinHist");
+                objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
                 objTmp.InnerText = "1";
             }
             else
             {
-                objTmp = objXmlDocument.CreateElement("EventBasedFinHist");
+                objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
                 objTmp.InnerText = "2";
             }
         }

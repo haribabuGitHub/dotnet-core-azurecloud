@@ -14,61 +14,84 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public partial class TaskManager
     {
-        private ScheduleDetails EditFinancialHistory(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
+        private void EditFinancialHistory(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, XmlDocument objXmlDoc)
         {
-            objTmpElement = objXmlDoc.CreateElement("Args");
+            XmlElement objTmpElement = objXmlDoc.CreateElement("Args");
             objXmlDoc.DocumentElement.AppendChild(objTmpElement);
 
-            objArgElement = objXmlDoc.CreateElement("arg");
+            XmlElement objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "datasource");
+            objArgElement.SetAttribute("key", "datasource");
             objArgElement.InnerText = this.dataSourceName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "loginname");
+            objArgElement.SetAttribute("key", "loginname");
             objArgElement.InnerText = this.loginName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "password");
+            objArgElement.SetAttribute("key", "password");
             objArgElement.InnerText = RMCryptography.EncryptString(RMX_TM_PWD);
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "clientid");
+            objArgElement.SetAttribute("key", "clientid");
             objArgElement.InnerText = Convert.ToString(this.clientId);
             objTmpElement.AppendChild(objArgElement);
+
+            if (xmlDocument.SelectSingleNode("//ZeroBasedFinHistOptionValue").InnerText != "")
+            {
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "zerobasedoptionvalue");
+                objArgElement.SetAttribute("key", "zerobasedoptionvalue");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ZeroBasedFinHistOptionValue").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
 
             if (xmlDocument.SelectSingleNode("//UserArguments").InnerText != "")
             {
                 objArgElement = objXmlDoc.CreateElement("arg");
-                objArgElement.SetAttribute("type", "user");
+                objArgElement.SetAttribute("type", "userparameter");
+                objArgElement.SetAttribute("key", "userparameter");
                 objArgElement.InnerText = xmlDocument.SelectSingleNode("//UserArguments").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
             objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
-            objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-            objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+            this.SetEmailNotificationParameter(scheduleDetails, objXmlDoc);
+        }
 
-            objArgElement = objXmlDoc.CreateElement("arg");
+        private void SetEmailNotificationParameter(ScheduleDetails scheduleDetails, XmlDocument objXmlDoc)
+        {
+            XmlElement objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
+            objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+            XmlElement objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "EmailSend");
-            objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
+            objArgElement.SetAttribute("key", "EmailSend");
+            objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "EmailTaskStatus");
-            objArgElement.InnerText = "-ETT " + scheduleDetails.EmailTaskStatus.ToString();
+            objArgElement.SetAttribute("key", "EmailTaskStatus");
+            objArgElement.InnerText = scheduleDetails.EmailTaskStatus.ToString();
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "EmailToAddr");
-            objArgElement.InnerText = "-EToAdd " + scheduleDetails.EmailToUser.ToString();
+            objArgElement.SetAttribute("key", "EmailToAddr");
+            objArgElement.InnerText = scheduleDetails.EmailToUser.ToString();
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "JobFilesSend");
-            objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
+            objArgElement.SetAttribute("key", "JobFilesSend");
+            objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
             objTmpElement.AppendChild(objArgElement);
-            return scheduleDetails;
         }
 
         private void EditBES(XmlDocument xmlDocument, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)

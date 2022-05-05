@@ -946,7 +946,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 break;
                             case TASK_FINHIST:
                             case TASK_BILL:
-                                this.EditFinancialHistory(xmlDocument, scheduleDetails, xmlDoc, out objTmpElement, out objArgElement);
+                                this.EditFinancialHistory(xmlDocument, scheduleDetails, xmlDoc);
                                 scheduleDetails.Config = xmlDoc.OuterXml;
                                 break;
 
@@ -960,28 +960,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     xmlDoc.DocumentElement.AppendChild(updatedArguments);
                                 }
 
-                                objTmpElement = xmlDoc.CreateElement("EmailNotificationArgs");
-                                xmlDoc.DocumentElement.AppendChild(objTmpElement);
-                                objArgElement = xmlDoc.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "EmailSend");
-                                objArgElement.SetAttribute("key", "EmailSend");
-                                objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
-                                objTmpElement.AppendChild(objArgElement);
-                                objArgElement = xmlDoc.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "EmailTaskStatus");
-                                objArgElement.SetAttribute("key", "EmailTaskStatus");
-                                objArgElement.InnerText = scheduleDetails.EmailTaskStatus.ToString();
-                                objTmpElement.AppendChild(objArgElement);
-                                objArgElement = xmlDoc.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "EmailToAddr");
-                                objArgElement.SetAttribute("key", "EmailToAddr");
-                                objArgElement.InnerText = scheduleDetails.EmailToUser.ToString();
-                                objTmpElement.AppendChild(objArgElement);
-                                objArgElement = xmlDoc.CreateElement("arg");
-                                objArgElement.SetAttribute("type", "JobFilesSend");
-                                objArgElement.SetAttribute("key", "JobFilesSend");
-                                objArgElement.InnerText = Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
-                                objTmpElement.AppendChild(objArgElement);
+                                this.SetEmailNotificationParameter(scheduleDetails, xmlDoc);
                                 scheduleDetails.Config = xmlDoc.OuterXml;
                                 break;
                         }

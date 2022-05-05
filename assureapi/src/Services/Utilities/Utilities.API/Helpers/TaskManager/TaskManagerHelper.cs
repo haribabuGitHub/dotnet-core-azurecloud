@@ -628,6 +628,21 @@ namespace Utilities.API.Helpers.TaskManager
                                 return reserveBalance;
                             }
 
+                        case "financialhistoryprocessing":
+                            {
+                                FinancialHistoryProcessing financialHistoryProcessing = new FinancialHistoryProcessing
+                                {
+                                    ZeroBasedFinHist = commonJobDocumentResultMessage.Document.Details.ZeroBasedFinHist.Equals("True"),
+                                    ZeroBasedFinHistOptionValue = commonJobDocumentResultMessage.Document.Details.ZeroBasedFinHistOptionValue,
+                                    ReCreateFinHist = commonJobDocumentResultMessage.Document.Details.ReCreateFinHist.Equals("True"),
+                                    ZeroBasedFinHistOptionsList = new TaskManagerHelper().GetFinancialHistoryOptionList(connectionStringKeys, configuration, this.userLogin),
+                                };
+
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, financialHistoryProcessing);
+                                financialHistoryProcessing.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return financialHistoryProcessing;
+                            }
+
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
@@ -726,6 +741,24 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get Financial History Option List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetFinancialHistoryOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            List<TaskType> lstOption = new List<TaskType>
+            {
+                new TaskType { Label = this.GetMLText("financialhistory.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("financialhistory.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
+            };
+
+            return lstOption;
+        }
+
+        /// <summary>
         /// Get Setting XML.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -818,6 +851,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                case "financialhistoryprocessing":
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FinancialHistoryProcessing.xml"));
                     }
 
                     break;
