@@ -15,7 +15,7 @@ namespace Utilities.Infrastructure
     ///	This class is used to call the application layer component for RM Utilities
     ///	which implements the functionality of Techician.
     /// </summary>
-    public class RmUtilAdaptor : BusinessAdaptorBase, IRebuildGlossaryValues
+    public class RmUtilAdaptor : BusinessAdaptorBase, IRebuildGlossaryValues, IRebuildOrghLookupValues
 	{
 		#region Constructor
 		/// <summary>
