@@ -9,6 +9,7 @@ using Claims.Settings;
 using Claims.Security.Encryption;
 using Claims.Models;
 using System.Security.Cryptography;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -118,9 +119,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
 		/// <param name="p_sFileName">File Name</param>
-        public static void RebuildGlossValues(string p_sConnString, int p_iClientId)  //psharma206 jira 93
+        public static void RebuildGlossValues(string p_sConnString, int p_iClientId, List<string> correctedTables)  //psharma206 jira 93
 		{
-			
 			string sTableName = "";
 			string sFieldName = "";
 			DbConnection objConn = null;			
@@ -143,7 +143,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						count = Convert.ToInt32(objConn.ExecuteScalar(string.Format("SELECT Count(NEXT_UNIQUE_ID) FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '{0}'", sTableName)));
 						if (count > 0)
 						{
-						  UpdateGlossaryValues(sTableName, sFieldName, objConn);							
+						  UpdateGlossaryValues(sTableName, sFieldName, objConn, correctedTables);							
 						}
 					}
 				}
@@ -163,7 +163,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="sTableName"></param>
 		/// <param name="sFieldName"></param>
 		/// <param name="objConn"></param>
-		public static void UpdateGlossaryValues(string sTableName, string sFieldName, DbConnection objConn)
+		public static void UpdateGlossaryValues(string sTableName, string sFieldName, DbConnection objConn, List<string> correctedTables)
 		{
 			long lMaxId = 0;
 			long lNextUid = 0;
@@ -175,7 +175,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			catch (Exception ex)
 			{
-				new RMAppException(sTableName + " table not found while rebuilding glossary", ex);				
+				throw new RMAppException(sTableName + " table not found while rebuilding glossary", ex);				
 			}
 			if (lMaxId > 0)
 			{
@@ -185,8 +185,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					objConn.ExecuteNonQuery("UPDATE GLOSSARY SET NEXT_UNIQUE_ID = " +
 						lMaxId + " WHERE SYSTEM_TABLE_NAME = '" + sTableName + "'");
+					correctedTables.Add(sTableName);
 				}
 			}
+			
 		}
 
 		/// <summary>
