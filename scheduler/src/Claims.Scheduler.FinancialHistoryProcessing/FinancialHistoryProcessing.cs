@@ -1,5 +1,9 @@
 ﻿namespace Claims.Scheduler.FinancialHistoryProcessing
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Globalization;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -7,10 +11,6 @@
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Globalization;
 
     public class FinancialHistoryProcessing
     {
@@ -30,6 +30,7 @@
         private readonly IConfiguration configKeys;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly ILogger jobLogger;
+        private int languageCode = 1033;
 
         public FinancialHistoryProcessing(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, ILogger logger)
         {
@@ -44,12 +45,14 @@
             try
             {
                 GetParameters();
-                UserLogin oUserLogin = new UserLogin(m_sLoginName, m_sDataSource, m_iClientId, configKeys, connectionStringKeys);
-                if (oUserLogin.DatabaseId <= 0)
+                UserLogin userLogin = new UserLogin(m_sLoginName, m_sDataSource, m_iClientId, configKeys, connectionStringKeys);
+                languageCode = userLogin.objUser.NlsCode;
+                if (userLogin.DatabaseId <= 0)
                 {
-                    throw new RMAppException("Authentication failure.");
+                    throw new RMAppException(Globalization.GetString("Claims.Scheduler.FinancialHistoryProcessing.AuthenticationFailure", m_iClientId, languageCode.ToString()));
                 }
-                Initalize(oUserLogin);
+
+                Initalize(userLogin);
                 OpenDbConnection();
                 ProcessFinancialHistoryRebuild();
             }
@@ -65,11 +68,13 @@
                     m_objDbConnection.Close();
                     m_objDbConnection.Dispose();
                 }
+
                 if (m_objSecDbConnection != null)
                 {
                     m_objSecDbConnection.Close();
                     m_objDbConnection.Dispose();
                 }
+
                 if (m_objCmd != null)
                     m_objCmd = null;
 
@@ -81,7 +86,7 @@
         }
 
         /// <summary>
-        /// OpenDbConnection
+        /// Open DbConnection.
         /// </summary>
         private void OpenDbConnection()
         {
@@ -149,38 +154,43 @@
                 objParamout.ParameterName = "@p_sqlerrm";
                 m_objCmd.Parameters.Add(objParamout);
                 m_objCmd.CommandText = sSQL;
-
-                this.jobLogger.LogInformation("Started procedure FINANCIAL_HISTORY_REBUILD ");
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.FinancialHistoryProcessing.StartedFinancialHistoryRebuild", m_iClientId, languageCode.ToString()));
                 m_objCmd.ExecuteNonQuery();
-                bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
-                string serr_msg = objParamout.Value.ToString();
-                string[] sOut = serr_msg.Split('|');
-                foreach (string s in sOut)
-                {
-                    if (!string.IsNullOrEmpty(s))
-                    {
-                        if (sDisplayTimeStamp)
-                        {
-                            try
-                            {
-                                string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
-                                this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
-                            }
-                            catch
-                            {
-                                this.jobLogger.LogInformation(s.Split(':')[1]);
-                            }
-                        }
-                        else
-                            this.jobLogger.LogInformation(s.Split(':')[1]);
-                    }
-                }
-                this.jobLogger.LogInformation("Completed procedure FINANCIAL_HISTORY_REBUILD ");
+                this.DisplayLogs(objParamout);
+                this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.FinancialHistoryProcessing.CompletedFinancialHistoryRebuild", m_iClientId, languageCode.ToString()));
             }
             catch (Exception ex)
             {
-                this.jobLogger.LogError("Error occured in FINANCIAL_HISTORY_REBUILD");
                 this.jobLogger.LogError(ex.Message);
+            }
+        }
+
+        private void DisplayLogs(DbParameter objParamout)
+        {
+            bool sDisplayTimeStamp = this.configKeys.GetValue<bool>("DisplayTimeStamp");
+            string serr_msg = objParamout.Value.ToString();
+            string[] sOut = serr_msg.Split('|');
+            foreach (string s in sOut)
+            {
+                if (!string.IsNullOrEmpty(s))
+                {
+                    if (sDisplayTimeStamp)
+                    {
+                        try
+                        {
+                            string sDatetime = DateTime.ParseExact(s.Split(':')[0], "yyyyMMddHHmmss", CultureInfo.InvariantCulture).ToString("dd-MMM-yyyy");
+                            this.jobLogger.LogInformation($"[ {sDatetime} ] {s.Split(':')[1]}");
+                        }
+                        catch
+                        {
+                            this.jobLogger.LogInformation(s.Split(':')[1]);
+                        }
+                    }
+                    else
+                    {
+                        this.jobLogger.LogInformation(s.Split(':')[1]);
+                    }
+                }
             }
         }
 
@@ -202,17 +212,16 @@
         /// <summary>
         /// Initialze Global Varriables.
         /// </summary>
-        /// <param name="p_oUserLogin">User Login Object</param>
-        private void Initalize(UserLogin p_oUserLogin)
+        /// <param name="userLogin">User Login Object</param>
+        private void Initalize(UserLogin userLogin)
         {
-            m_sDbConnstring = p_oUserLogin.objRiskmasterDatabase.ConnectionString;
+            m_sDbConnstring = userLogin.objRiskmasterDatabase.ConnectionString;
             m_sDatabaseType = DbFactory.GetDatabaseType(m_sDbConnstring);
         }
 
         /// <summary>
-        /// GetParameters
+        /// Get Parameters.
         /// </summary>
-        /// <param name="p_args"></param>
         private void GetParameters()
         {
             #region Args Passed
