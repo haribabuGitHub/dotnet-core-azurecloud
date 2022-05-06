@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers
 {
+    using Claims.ExceptionTypes;
     using Claims.Security;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
@@ -25,6 +26,11 @@ namespace Utilities.API.Helpers
             RebuildGlossaryValues glossaryvalue;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             glossaryvalue = rebuildglossary.RebuildGrossValues(ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
             return glossaryvalue;
         }
     }
