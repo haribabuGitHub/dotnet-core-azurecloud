@@ -150,7 +150,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			catch(Exception p_objEx)
 			{
-                new RMAppException(Globalization.GetString("RMUTIL.RebuildGlossValues.DataErr", m_iClientId), p_objEx); 
+               throw new RMAppException(Globalization.GetString("RMUTIL.RebuildGlossValues.DataErr", m_iClientId), p_objEx); 
 			}
 			finally
 			{	
