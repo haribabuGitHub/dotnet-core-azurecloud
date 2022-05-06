@@ -65,7 +65,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="CLAIM_BASED_FIN_HIST">The claim based fin hist.</param>
         private void UpdateFinancialHistory(XmlDocument objXmlDocument, XmlElement objTmpElement, out XmlElement objTmp, out XmlElement objTmpArgElement, XmlDocument objTmpXmlDoc, string CLAIM_BASED_FIN_HIST)
         {
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='user']");
+            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='userparameter']");
 
             if (objTmpArgElement != null && objTmpArgElement.InnerText.Contains("zerobasedfinhist"))
             {
@@ -73,10 +73,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = "True";
                 objTmpElement.AppendChild(objTmp);
 
-                this.SetClaimBasedFinHist(objXmlDocument, objTmpArgElement, CLAIM_BASED_FIN_HIST);
-
-                objTmpElement.AppendChild(objTmp);
-
+                this.SetClaimBasedFinHist(objXmlDocument, objTmpArgElement, objTmpElement, CLAIM_BASED_FIN_HIST);
                 if (objTmpArgElement.InnerText.Contains("-full"))
                 {
                     objTmp = objXmlDocument.CreateElement("RecreateFinHist");
@@ -112,6 +109,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
+                objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
+                objTmp.InnerText = string.Empty;
+                objTmpElement.AppendChild(objTmp);
+
                 objTmp = objXmlDocument.CreateElement("ZeroBasedFinHist");
                 objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
@@ -122,18 +123,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void SetClaimBasedFinHist(XmlDocument objXmlDocument, XmlElement objTmpArgElement, string CLAIM_BASED_FIN_HIST)
+        private void SetClaimBasedFinHist(XmlDocument objXmlDocument, XmlElement objTmpArgElement, XmlElement objTmpElement, string CLAIM_BASED_FIN_HIST)
         {
             XmlElement objTmp;
             if (objTmpArgElement.InnerText.ToLower().Contains(CLAIM_BASED_FIN_HIST))
             {
                 objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
                 objTmp.InnerText = "1";
+                objTmpElement.AppendChild(objTmp);
             }
             else
             {
                 objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
                 objTmp.InnerText = "2";
+                objTmpElement.AppendChild(objTmp);
             }
         }
     }

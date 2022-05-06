@@ -584,10 +584,10 @@ namespace Utilities.API.Helpers.TaskManager
             string formatedData = string.Empty;
             CommonJobDocumentResultMessage commonJobDocumentResultMessage = returnValue.DeserializeXML<CommonJobDocumentResultMessage>();
             string taskTypeText = !string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.TaskTypeText) ? commonJobDocumentResultMessage.Document.Details.TaskTypeText.Replace(" ", string.Empty) : string.Empty;
-            if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && !string.IsNullOrEmpty(taskTypeText))
+            if (!string.IsNullOrEmpty(taskTypeText))
             {
                 new TaskManagerHelper().GetJobsLinks(jobid, links, configuration, url, isHttps, connectionStringKeys.TaskManagerDataSource);
-                if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase))
+                if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase))
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);

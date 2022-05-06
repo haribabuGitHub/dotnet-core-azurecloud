@@ -61,7 +61,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
+            if (objXmlDoc.SelectSingleNode("//EmailNotificationArgs") != null)
+            {
+                objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
+            }
+
             this.SetEmailNotificationParameter(scheduleDetails, objXmlDoc);
         }
 
@@ -727,16 +731,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="scheduleDetails">The object schedule.</param>
         private void ScheduleImportToolTask(XmlDocument xmlDocument, XmlDocument inXML, ScheduleDetails scheduleDetails)
         {
-            XmlElement objTmpElement = null;
-            XmlElement objArgElement = null;
-            SysSettings objSettings = null;
-            string sTemp = string.Empty;
-            objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
-            objTmpElement = xmlDocument.CreateElement("Args");
+            SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+            XmlElement objTmpElement = xmlDocument.CreateElement("Args");
             xmlDocument.DocumentElement.AppendChild(objTmpElement);
             int iOptionsetId = Conversion.ConvertStrToInteger(inXML.SelectSingleNode("//OptionsetId").InnerText);
             scheduleDetails.OptionsetId = iOptionsetId;
-            objArgElement = xmlDocument.CreateElement("arg");
+            XmlElement objArgElement = xmlDocument.CreateElement("arg");
             objArgElement.InnerText = "false";
             objTmpElement.AppendChild(objArgElement);
             objArgElement = xmlDocument.CreateElement("arg");
@@ -757,6 +757,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDocument.CreateElement("arg");
+            string sTemp;
             if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
             {
                 sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;

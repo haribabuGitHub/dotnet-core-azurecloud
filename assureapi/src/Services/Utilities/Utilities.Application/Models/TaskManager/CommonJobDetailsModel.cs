@@ -30,7 +30,7 @@ namespace Utilities.Application.Models.TaskManager
         [XmlElement(ElementName = "ZeroBasedFinHist")]
         public string ZeroBasedFinHist { get; set; }
 
-        [XmlElement(ElementName = "ReCreateFinHist")]
+        [XmlElement(ElementName = "RecreateFinHist")]
         public string ReCreateFinHist { get; set; }
 
         [XmlElement(ElementName = "ZeroBasedFinHistOptionValue")]
