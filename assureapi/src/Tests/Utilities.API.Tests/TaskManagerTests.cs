@@ -135,7 +135,6 @@ namespace Utilities.API.Tests
             Assert.AreEqual("1033", listResponse.LanguageCode);
             Assert.IsNotNull(listResponse.IsDataIntegratorTask, "the IsDataIntegratorTask property is not null");
             Assert.AreEqual(false, listResponse.IsDataIntegratorTask);
-            Assert.IsNotNull(listResponse.SubTaskList, "the SubTaskList property is not null");
             Assert.IsTrue(!listResponse.SubTaskList.Count.Equals(default), "the Sub TaskList count is not equal to zero.");
             Assert.Pass();
         }

@@ -584,10 +584,10 @@ namespace Utilities.API.Helpers.TaskManager
             string formatedData = string.Empty;
             CommonJobDocumentResultMessage commonJobDocumentResultMessage = returnValue.DeserializeXML<CommonJobDocumentResultMessage>();
             string taskTypeText = !string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.TaskTypeText) ? commonJobDocumentResultMessage.Document.Details.TaskTypeText.Replace(" ", string.Empty) : string.Empty;
-            if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && !string.IsNullOrEmpty(taskTypeText))
+            if (!string.IsNullOrEmpty(taskTypeText))
             {
                 new TaskManagerHelper().GetJobsLinks(jobid, links, configuration, url, isHttps, connectionStringKeys.TaskManagerDataSource);
-                if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase))
+                if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase))
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
@@ -626,6 +626,21 @@ namespace Utilities.API.Helpers.TaskManager
                                 this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, reserveBalance);
                                 reserveBalance.View = this.GetTaskView(taskTypeText, xslJsonTransform);
                                 return reserveBalance;
+                            }
+
+                        case "financialhistoryprocessing":
+                            {
+                                FinancialHistoryProcessing financialHistoryProcessing = new FinancialHistoryProcessing
+                                {
+                                    ZeroBasedFinHist = commonJobDocumentResultMessage.Document.Details.ZeroBasedFinHist.Equals("True"),
+                                    ZeroBasedFinHistOptionValue = commonJobDocumentResultMessage.Document.Details.ZeroBasedFinHistOptionValue,
+                                    ReCreateFinHist = commonJobDocumentResultMessage.Document.Details.ReCreateFinHist.Equals("True"),
+                                    ZeroBasedFinHistOptionsList = new TaskManagerHelper().GetFinancialHistoryOptionList(connectionStringKeys, configuration, this.userLogin),
+                                };
+
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, financialHistoryProcessing);
+                                financialHistoryProcessing.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return financialHistoryProcessing;
                             }
 
                         default:
@@ -726,6 +741,24 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get Financial History Option List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetFinancialHistoryOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            List<TaskType> lstOption = new List<TaskType>
+            {
+                new TaskType { Label = this.GetMLText("financialhistory.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("financialhistory.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
+            };
+
+            return lstOption;
+        }
+
+        /// <summary>
         /// Get Setting XML.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -818,6 +851,12 @@ namespace Utilities.API.Helpers.TaskManager
                 case "1099-miscandnec":
                     {
                         viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                    }
+
+                    break;
+                case "financialhistoryprocessing":
+                    {
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FinancialHistoryProcessing.xml"));
                     }
 
                     break;

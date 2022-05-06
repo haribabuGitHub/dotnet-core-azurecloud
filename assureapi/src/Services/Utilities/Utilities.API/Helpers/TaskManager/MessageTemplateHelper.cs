@@ -604,15 +604,7 @@ namespace Utilities.API.Helpers.TaskManager
                     break;
                 case "financial history processing":
                     {
-                        sXml = sXml.Append("<ZeroBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.ZeroBasedFinHist);
-                        sXml = sXml.Append("</ZeroBasedFinHist><ClaimBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.ClaimBasedFinHist);
-                        sXml = sXml.Append("</ClaimBasedFinHist><EventBasedFinHist>");
-                        sXml = sXml.Append(jobDetails.EventBasedFinHist);
-                        sXml = sXml.Append("</EventBasedFinHist><RecreateFinHist>");
-                        sXml = sXml.Append(jobDetails.ReCreateFinHist);
-                        sXml = sXml.Append("</RecreateFinHist>");
+                        sXml = this.SetFinancialHistoryParameter(jobDetails, sXml);
                     }
 
                     break;
@@ -652,6 +644,36 @@ namespace Utilities.API.Helpers.TaskManager
                     break;
             }
 
+            return sXml;
+        }
+
+        private StringBuilder SetFinancialHistoryParameter(dynamic jobDetails, StringBuilder sXml)
+        {
+            string userArguments = string.Empty;
+            if (jobDetails.ZeroBasedFinHist)
+            {
+                if (jobDetails.ZeroBasedFinHistOptionValue == "1")
+                {
+                    userArguments = "-zerobasedfinhist zerobasedcrit=claim";
+                }
+                else if (jobDetails.ZeroBasedFinHistOptionValue == "2")
+                {
+                    userArguments = "-zerobasedfinhist zerobasedcrit=event";
+                }
+            }
+
+            if (jobDetails.ReCreateFinHist)
+            {
+                userArguments = !string.IsNullOrEmpty(userArguments) ? $"{userArguments} -full" : "-full";
+            }
+
+            sXml = sXml.Append("<ZeroBasedFinHistOptionValue>");
+            string zeroBasedFinHistOptionValue = !string.IsNullOrEmpty(jobDetails.ZeroBasedFinHistOptionValue) ? jobDetails.ZeroBasedFinHistOptionValue : string.Empty;
+            sXml = sXml.Append(zeroBasedFinHistOptionValue);
+            sXml = sXml.Append("</ZeroBasedFinHistOptionValue>");
+            sXml = sXml.Append("<UserArguments>");
+            sXml = sXml.Append(userArguments);
+            sXml = sXml.Append("</UserArguments>");
             return sXml;
         }
     }

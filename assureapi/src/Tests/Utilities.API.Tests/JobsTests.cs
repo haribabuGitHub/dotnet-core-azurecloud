@@ -34,6 +34,7 @@ namespace Utilities.API.Tests
         private readonly string scheduledTaskreturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd></MsgStatusCd></MsgStatus><Document><TaskDocument><TaskInfoList><listhead><taskname></taskname><description></description><taskstate></taskstate><startdttm></startdttm><enddttm></enddttm><jobstateid></jobstateid></listhead></TaskInfoList><ArchivedTaskInfoList ><option><taskname>BES Scheduler</taskname><description>Build BES groups</description><taskstate>Completed With Error</taskstate><status type=\"warning\" state=\"Completed With Error\" /><startdttm>01-13-2022 8:27 PM</startdttm><enddttm>01-13-2022 8:27 PM</enddttm><jobid>23019</jobid><dataintegratorjob>False</dataintegratorjob><jobstateid>4</jobstateid></option></ArchivedTaskInfoList></TaskDocument></Document></ResultMessage>";
         private readonly string jobsreturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><TaskDocument><TaskInfoList><listhead><taskname></taskname><description></description><taskstate></taskstate><startdttm></startdttm><enddttm></enddttm><jobstateid>Job State Id</jobstateid></listhead></TaskInfoList><ArchivedTaskInfoList rowstart=\"0\" rowend=\"14\" totalrecords=\"14\" pagesize=\"50\" pagenumber=\"1\" totalpages=\"1\"><listhead><taskname></taskname><description></description><taskstate></taskstate><startdttm></startdttm><enddttm></enddttm><dataintegratorjob>Data Integrator Job</dataintegratorjob><jobstateid>Job State Id</jobstateid></listhead><option><taskname>BES Scheduler</taskname><description>Build BES groups</description><taskstate>Completed With Error</taskstate><status type=\"warning\" state=\"Completed With Error\" /><startdttm>01-11-2022 2:44 PM</startdttm><enddttm>01-11-2022 2:44 PM</enddttm><jobid>23017</jobid><dataintegratorjob>False</dataintegratorjob><jobstateid>4</jobstateid></option></ArchivedTaskInfoList></TaskDocument></Document></ResultMessage>";
         private readonly string reservebalancereturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText><LangCode>1033</LangCode><CronExpression>0 4 20 28 4 ? 2022</CronExpression><CronType>-1</CronType><TaskTypeText>Reserve Balance</TaskTypeText><TaskNameLabel></TaskNameLabel><SubTaskNameLabel></SubTaskNameLabel><ScheduleId>0</ScheduleId><chkAdd_EmailNotification>False</chkAdd_EmailNotification><rbStatus_TMEmailNotification>1</rbStatus_TMEmailNotification><LoginUserNameToEmail></LoginUserNameToEmail><chkRemove_JobFiles>False</chkRemove_JobFiles><TaskType>14</TaskType><TaskName>Reserve Balance</TaskName><SubTaskValue>0</SubTaskValue><OptionsetId>0</OptionsetId><SystemModuleName>Resbal</SystemModuleName><IsDataIntegratorTask>0</IsDataIntegratorTask><ResbalOption>2</ResbalOption><ResbalClaimNumber>test</ResbalClaimNumber><CorrectReserveHistory>False</CorrectReserveHistory><FromDate></FromDate><ToDate></ToDate><saved>true</saved></Details></Document></ResultMessage>";
+        private readonly string finhistoryreturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><Details><ScheduleTypeId></ScheduleTypeId><ScheduleTypeText></ScheduleTypeText><LangCode>1033</LangCode><CronExpression>* 0 0 ? * * *</CronExpression><CronType></CronType><TaskTypeText>Financial History Processing</TaskTypeText><TaskNameLabel></TaskNameLabel><SubTaskNameLabel></SubTaskNameLabel><ScheduleId>0</ScheduleId><chkAdd_EmailNotification>False</chkAdd_EmailNotification><rbStatus_TMEmailNotification>1</rbStatus_TMEmailNotification><LoginUserNameToEmail></LoginUserNameToEmail><chkRemove_JobFiles>False</chkRemove_JobFiles><TaskType>2</TaskType><TaskName>Financial History Processing</TaskName><SubTaskValue>0</SubTaskValue><OptionsetId>0</OptionsetId><SystemModuleName>custom</SystemModuleName><IsDataIntegratorTask>0</IsDataIntegratorTask><ZeroBasedFinHistOptionValue>1</ZeroBasedFinHistOptionValue><UserArguments>-full</UserArguments><saved>true</saved></Details></Document></ResultMessage>";
         private readonly string jobStatusReturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><Status><JobId>23018</JobId><StatusDetails>The system cannot find the file specified</StatusDetails></Status></Document></ResultMessage>";
         private JobsController controller;
         private IConfiguration mockConfiguration;
@@ -358,6 +359,44 @@ namespace Utilities.API.Tests
         }
 
         /// <summary>
+        /// Test_CreateJobFinancialHistoryProcessing.
+        /// </summary>
+        [Test]
+        public void Test_CreateJobFinancialHistoryProcessing_NullResponse()
+        {
+            this.SetUpMockFinHistoryJob();
+            FinancialHistoryProcessing financialHistoryProcessing = new FinancialHistoryProcessing
+            {
+                ZeroBasedFinHistOptionValue = "1",
+            };
+            OkObjectResult result = this.controller.CreateJobFinancialHistoryProcessing(financialHistoryProcessing) as OkObjectResult;
+            FinancialHistoryProcessing listResponse = result.Value as FinancialHistoryProcessing;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual("1", listResponse.ZeroBasedFinHistOptionValue);
+            Assert.Pass();
+        }
+
+        /// <summary>
+        /// Test_SaveJobFinancialHistoryProcessing.
+        /// </summary>
+        [Test]
+        public void Test_SaveJobFinancialHistoryProcessing_NullResponse()
+        {
+            this.SetUpMockFinHistoryJob();
+            FinancialHistoryProcessing financialHistoryProcessing = new FinancialHistoryProcessing
+            {
+                ZeroBasedFinHistOptionValue = "1",
+            };
+            OkObjectResult result = this.controller.SaveJobFinancialHistoryProcessing(financialHistoryProcessing) as OkObjectResult;
+            FinancialHistoryProcessing listResponse = result.Value as FinancialHistoryProcessing;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is ok");
+            Assert.AreEqual("1", listResponse.ZeroBasedFinHistOptionValue);
+            Assert.Pass();
+        }
+
+        /// <summary>
         /// Sets up mock delete job.
         /// </summary>
         private void SetUpMockDeleteJob()
@@ -374,11 +413,19 @@ namespace Utilities.API.Tests
         }
 
         /// <summary>
-        /// Sets up mock delete job.
+        /// Sets up mock reserve balance job.
         /// </summary>
         private void SetUpMockReservebalanceJob()
         {
             this.commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.reservebalancereturnResponse);
+        }
+
+        /// <summary>
+        /// SetUp Mock FinHistory Job.
+        /// </summary>
+        private void SetUpMockFinHistoryJob()
+        {
+            this.commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.finhistoryreturnResponse);
         }
 
         /// <summary>

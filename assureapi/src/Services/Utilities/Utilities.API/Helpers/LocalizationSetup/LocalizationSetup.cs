@@ -624,6 +624,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case "Reserve Balance":
                     taskPrefix = "Claims.Scheduler.ReserveBalance";
                     break;
+                case "Financial History Processing":
+                    taskPrefix = "Claims.Scheduler.FinancialHistoryProcessing";
+                    break;
             }
 
             return taskPrefix;

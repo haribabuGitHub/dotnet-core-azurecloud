@@ -103,36 +103,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case TASK_FINHIST:
                         case TASK_BILL:
                             objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
-                            scheduleDetails = this.EditFinancialHistory(xmlDocument, scheduleDetails, objXmlDoc, out objTmpElement, out objArgElement);
+                            this.EditFinancialHistory(xmlDocument, scheduleDetails, objXmlDoc);
                             scheduleDetails.Config = objXmlDoc.OuterXml;
                             break;
                         default:
                             this.SetXMLData(ref xmlDocument, ref scheduleDetails, ref arguments, languageCode, ref objArgElement, ref objTmpElement, ref objXmlDoc);
-
                             objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
-                            objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-                            objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                            objArgElement = objXmlDoc.CreateElement("arg");
-                            objArgElement.SetAttribute("type", "EmailSend");
-                            objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(scheduleDetails.EmailSend, this.clientId).ToString();
-                            objTmpElement.AppendChild(objArgElement);
-
-                            objArgElement = objXmlDoc.CreateElement("arg");
-                            objArgElement.SetAttribute("type", "EmailTaskStatus");
-                            objArgElement.InnerText = "-ETT " + scheduleDetails.EmailTaskStatus.ToString();
-                            objTmpElement.AppendChild(objArgElement);
-
-                            objArgElement = objXmlDoc.CreateElement("arg");
-                            objArgElement.SetAttribute("type", "EmailToAddr");
-                            objArgElement.InnerText = "-EToAdd " + scheduleDetails.EmailToUser.ToString();
-                            objTmpElement.AppendChild(objArgElement);
-
-                            objArgElement = objXmlDoc.CreateElement("arg");
-                            objArgElement.SetAttribute("type", "JobFilesSend");
-                            objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
-                            objTmpElement.AppendChild(objArgElement);
-
+                            this.SetEmailNotificationParameter(scheduleDetails, objXmlDoc);
                             scheduleDetails.Config = objXmlDoc.OuterXml;
                             break;
                     }

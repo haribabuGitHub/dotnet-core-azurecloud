@@ -219,6 +219,26 @@ namespace Utilities.API.Controllers.Taskmanager
                         return this.Ok(scheduler);
                     }
 
+                case "financialhistoryprocessing":
+                    {
+                        XmlDocument viewXmlDoc = new XmlDocument();
+                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FinancialHistoryProcessing.xml"));
+                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                        XsltArgumentList xsltArgs = new XsltArgumentList();
+                        JobsImplementation obj2 = new JobsImplementation(document);
+                        StringWriter sw = new StringWriter();
+                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                        FinancialHistoryProcessing financialHistoryProcessing = new FinancialHistoryProcessing
+                        {
+                            ZeroBasedFinHistOptionsList = new TaskManagerHelper().GetFinancialHistoryOptionList(this.ConnectionStrings, this.Configuration, this.UserLogin),
+                        };
+                        Scheduler<FinancialHistoryProcessing> scheduler = new Scheduler<FinancialHistoryProcessing>(financialHistoryProcessing);
+                        scheduler.Models.Options.Links = this.UpdateLinks("FinancialHistoryProcessing");
+                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                        return this.Ok(scheduler);
+                    }
+
                 default:
                     {
                         if (taskManagerHelper.IsOptionSetAllowed(taskTypeText, this.UserLogin, this.Configuration, this.ConnectionStrings))
