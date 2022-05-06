@@ -621,6 +621,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case "1099-MISC And NEC":
                     taskPrefix = "Claims.Scheduler.1099";
                     break;
+                case "Reserve Balance":
+                    taskPrefix = "Claims.Scheduler.ReserveBalance";
+                    break;
             }
 
             return taskPrefix;
