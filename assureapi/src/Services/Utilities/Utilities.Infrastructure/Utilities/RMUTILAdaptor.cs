@@ -6,18 +6,22 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using System.Collections.Generic;
+    using Utilities.Application.Models;
 
-	/// <summary>	
-	///	This class is used to call the application layer component for RM Utilities
-	///	which implements the functionality of Techician.
-	/// </summary>
-	public class RMUTILAdaptor : BusinessAdaptorBase
+    /// <summary>	
+    ///	This class is used to call the application layer component for RM Utilities
+    ///	which implements the functionality of Techician.
+    /// </summary>
+    public class RmUtilAdaptor : BusinessAdaptorBase, IRebuildGlossaryValues
 	{
 		#region Constructor
 		/// <summary>
 		/// Default Constructor
 		/// </summary>
-		public RMUTILAdaptor(){}
+		public RmUtilAdaptor(){}
 
 		#endregion
 
@@ -52,19 +56,16 @@ namespace Utilities.Infrastructure
 		}
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.RMUTIL.RebuildOrgHierarchy() method.		
-		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document
-		/// </param>
-		/// <param name="p_objXmlOut">There is no xml to be returned.
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		///	This method is a wrapper to Riskmaster.Application.RMUtilities.RMUTIL.RebuildOrgHierarchy() method.		
+		/// </summary>		
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>
+		/// <param name="userLogin">User Login.</param>
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool RebuildOrgHierarchy(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, 
-			ref BusinessAdaptorErrors p_objErrOut)
+		public bool RebuildOrgHierarchy(ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
 		{
 			try
 			{
-                RMUTIL.RebuildOrgHierarchy(connectionString, base.ClientId);  
+                RMUTIL.RebuildOrgHierarchy(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);  
 				return true;
 			}
 			catch(RMAppException p_objException)
@@ -80,31 +81,29 @@ namespace Utilities.Infrastructure
 		}
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.RMUTIL.RebuildGlossValues() method.		
-		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document
-		/// </param>
-		/// <param name="p_objXmlOut">There is no xml to be returned.
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// This method is a wrapper to Riskmaster.Application.RMUtilities.RMUTIL.RebuildGlossValues() method.		
+		/// </summary>		
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>	
+		/// <param name="userLogin">User Login.</param>
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool RebuildGlossValues(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, 
-			ref BusinessAdaptorErrors p_objErrOut)
+		public RebuildGlossaryValues RebuildGrossValues(ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
 		{
+			RebuildGlossaryValues rebuild = new RebuildGlossaryValues();
+			rebuild.CorrectedTables = new List<string>();
 			try
 			{
-                RMUTIL.RebuildGlossValues(connectionString, base.ClientId);
-				return true;
+               RMUTIL.RebuildGlossValues(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, rebuild.CorrectedTables);
+			   rebuild.RebuildGlossaryValuesFlag = true;
 			}
 			catch(RMAppException p_objException)
 			{
 				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
-				return false;
 			}
 			catch(Exception p_objException)
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("RMUTILAdaptor.RebuildGlossValues.Error", base.ClientId), BusinessAdaptorErrorType.Error);
-				return false;
 			}
+			return rebuild;
 		}
 		#endregion
 	}
