@@ -229,7 +229,7 @@ namespace Claims.Scheduler
                         int returnValue = 3;
                         if (jobConfiguration == null)
                         {
-                            string assemblyName = sJobName.Replace(" ", "");
+                            string assemblyName = this.CheckTaskName(sJobName).Replace(" ", "");
 #pragma warning disable S3885 // "Assembly.Load" should be used
                             assembly = Assembly.LoadFrom(AppDomain.CurrentDomain.BaseDirectory + $"Claims.Scheduler.{assemblyName}.dll");
 #pragma warning restore S3885 // "Assembly.Load" should be used
@@ -270,6 +270,20 @@ namespace Claims.Scheduler
             }, TaskCreationOptions.LongRunning));
 
             taskInQueue.Remove($"{sJobName}_{clientId}");
+        }
+
+        private string CheckTaskName(string sJobName)
+        {
+            switch (sJobName.ToLower())
+            {
+                case "finhist":
+                    {
+                        sJobName = "FinancialHistoryProcessing";
+                    }
+                    break;
+            }
+
+            return sJobName;
         }
 
         private void AddLanguageCode(int jobID, Dictionary<string, string> args, int clientId)

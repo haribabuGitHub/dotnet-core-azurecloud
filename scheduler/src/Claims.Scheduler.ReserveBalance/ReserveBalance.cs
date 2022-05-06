@@ -33,6 +33,7 @@
         private readonly ConnectionStrings connectionStringKeys;
         private readonly ILogger jobLogger;
         int languageCode = 1033;
+        private bool isError = false;
 
         public ReserveBalance(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, ILogger logger)
         {
@@ -72,12 +73,16 @@
                     ProcessUpdateReserveHistory();
                     ProcessChangeAmountUtility();
                 }
+
+                if (isError)
+                {
+                    throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorOccured", clientId, languageCode.ToString()));
+                }
             }
             catch (Exception exc)
             {
-                string smsg = exc.Message;
-                FormatAndDisplayExcMsg(smsg);
-                this.jobLogger.LogError(exc.Message);
+                FormatAndDisplayExcMsg(exc.Message);
+                throw;
             }
             finally
             {
@@ -159,6 +164,7 @@
             catch (Exception ex)
             {
                 this.jobLogger.LogError(ex.Message);
+                throw;
             }
         }
 
@@ -270,6 +276,7 @@
                 this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInChangeAmount", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
+                throw;
             }
         }
 
@@ -319,6 +326,7 @@
                 this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInUpdateReserveHistory", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
+                throw;
             }
         }
 
@@ -421,6 +429,8 @@
                     {
                         this.jobLogger.LogInformation(s.Split(':')[1]);
                     }
+
+                    isError = true;
                 }
             }
         }
