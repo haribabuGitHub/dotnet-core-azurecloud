@@ -78,6 +78,7 @@
                 string smsg = exc.Message;
                 FormatAndDisplayExcMsg(smsg);
                 this.jobLogger.LogError(exc.Message);
+                throw;
             }
             finally
             {
@@ -159,6 +160,7 @@
             catch (Exception ex)
             {
                 this.jobLogger.LogError(ex.Message);
+                throw;
             }
         }
 
@@ -270,6 +272,7 @@
                 this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInChangeAmount", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
+                throw;
             }
         }
 
@@ -319,6 +322,7 @@
                 this.jobLogger.LogError(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorInUpdateReserveHistory", clientId, languageCode.ToString()));
                 serr_msg = ex.Message;
                 this.jobLogger.LogError(serr_msg);
+                throw;
             }
         }
 
