@@ -670,8 +670,7 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append("<ZeroBasedFinHistOptionValue>");
             string zeroBasedFinHistOptionValue = !string.IsNullOrEmpty(jobDetails.ZeroBasedFinHistOptionValue) ? jobDetails.ZeroBasedFinHistOptionValue : string.Empty;
             sXml = sXml.Append(zeroBasedFinHistOptionValue);
-            sXml = sXml.Append("</ZeroBasedFinHistOptionValue>");
-            sXml = sXml.Append("<UserArguments>");
+            sXml = sXml.Append("</ZeroBasedFinHistOptionValue><UserArguments>");
             sXml = sXml.Append(userArguments);
             sXml = sXml.Append("</UserArguments>");
             return sXml;
