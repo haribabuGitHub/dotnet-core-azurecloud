@@ -433,7 +433,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of custom task.</returns>
         [Route("customtask", Name = "custom_Create")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult CreateCustomTask(CustomTask customTask)
         {
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin), out _, false, false, customTask);
@@ -452,7 +452,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <returns>model of custom task.</returns>
         [Route("customtask", Name = "custom_Save")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult SaveCustomTask(CustomTask customTask)
         {
             XElement xElement = new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin);
