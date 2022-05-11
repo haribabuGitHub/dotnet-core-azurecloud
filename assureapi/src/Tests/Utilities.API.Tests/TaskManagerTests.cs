@@ -135,64 +135,6 @@ namespace Utilities.API.Tests
             Assert.AreEqual("1033", listResponse.LanguageCode);
             Assert.IsNotNull(listResponse.IsDataIntegratorTask, "the IsDataIntegratorTask property is not null");
             Assert.AreEqual(false, listResponse.IsDataIntegratorTask);
-            Assert.IsTrue(!listResponse.SubTaskList.Count.Equals(default), "the Sub TaskList count is not equal to zero.");
-            Assert.Pass();
-        }
-
-        /// <summary>
-        /// Test_CreateTasks_NullResponse.
-        /// </summary>
-        [Test]
-        public void Test_CreateTasks_NullResponse()
-        {
-            Tasks tasks = new Tasks
-            {
-                TaskName = "test",
-                TaskId = 1,
-            };
-            this.taskManager.Setup(a => a.CreateTaskType(tasks, null, null, null, null)).Returns(true);
-            OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
-            Tasks listResponse = result.Value as Tasks;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result.Value, "the response is ok");
-            Assert.AreEqual("test", listResponse.TaskName);
-            Assert.AreEqual(1, listResponse.TaskId);
-            Assert.Pass();
-        }
-
-        /// <summary>
-        /// Test_UpdateTaskType_NullResponse.
-        /// </summary>
-        [Test]
-        public void Test_UpdateTaskType_NullResponse()
-        {
-            Tasks tasks = new Tasks
-            {
-                TaskName = "test_up",
-                TaskId = 1,
-            };
-            this.taskManager.Setup(a => a.UpdateTaskType(tasks, null, null, null, null)).Returns(true);
-            OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
-            Tasks listResponse = result.Value as Tasks;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result.Value, "the response is ok");
-            Assert.AreEqual("test_up", listResponse.TaskName);
-            Assert.AreEqual(1, listResponse.TaskId);
-            Assert.Pass();
-        }
-
-        /// <summary>
-        /// Test_TaskManager_DeleteCustomTask_NullResponse.
-        /// </summary>
-        [Test]
-        public void Test_TaskManager_DeleteCustomTask_NullResponse()
-        {
-            this.taskManager.Setup(a => a.DeleteCustomTask(0, " ")).Returns(false);
-            OkObjectResult result = this.controller.DeleteCustomTask(0) as OkObjectResult;
-            bool response = Convert.ToBoolean(result.Value);
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result.Value, "the response is not ok");
-            Assert.IsTrue(!response, "the expected result met.");
             Assert.Pass();
         }
     }

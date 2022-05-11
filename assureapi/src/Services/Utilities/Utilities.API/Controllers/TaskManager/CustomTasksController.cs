@@ -5,16 +5,10 @@ namespace Utilities.API.Controllers.Taskmanager
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
     using System.Linq;
-    using System.Net.Http;
-    using System.Xml;
     using System.Xml.Linq;
-    using System.Xml.Xsl;
-    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
