@@ -74,12 +74,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
 
                 this.SetClaimBasedFinHist(objXmlDocument, objTmpArgElement, objTmpElement, CLAIM_BASED_FIN_HIST);
-                if (objTmpArgElement.InnerText.Contains("-full"))
-                {
-                    objTmp = objXmlDocument.CreateElement("RecreateFinHist");
-                    objTmp.InnerText = "True";
-                    objTmpElement.AppendChild(objTmp);
-                }
+                
+                objTmp = objXmlDocument.CreateElement("RecreateFinHist");
+                objTmp.InnerText = objTmpArgElement.InnerText.Contains("-full") ? "True" : "False";
+                objTmpElement.AppendChild(objTmp);
 
                 if (objTmpArgElement.InnerText.Contains("-log"))
                 {
@@ -92,6 +90,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objTmp = objXmlDocument.CreateElement("RecreateFinHist");
                 objTmp.InnerText = "True";
+                objTmpElement.AppendChild(objTmp);
+
+                objTmp = objXmlDocument.CreateElement("ZeroBasedFinHist");
+                objTmp.InnerText = "False";
+                objTmpElement.AppendChild(objTmp);
+
+                objTmp = objXmlDocument.CreateElement("ZeroBasedFinHistOptionValue");
+                objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
 
                 if (objTmpArgElement.InnerText.Contains("-log"))
