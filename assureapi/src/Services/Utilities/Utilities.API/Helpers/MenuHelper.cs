@@ -278,6 +278,11 @@ namespace Utilities.API.Helpers
         private const int TASKMANGERFUNCID = 59170;
 
         /// <summary>
+        /// Custom Tasks.
+        /// </summary>
+        private const int CUSTOMTASKSFUNCID = 59180;
+
+        /// <summary>
         /// Hippa Activity Log.
         /// </summary>
         private const int HIPPAACTIVITYLOGFUNCID = 4039;
@@ -429,7 +434,7 @@ namespace Utilities.API.Helpers
                 "iaiabcfunds" => objHelper.GetSecuritySettings(IAIABCFUNDSID, 1, userLogin.ClientId, userLogin),
                 "oshaavailablereport" => objHelper.GetSecuritySettings(OSHAAVAILABLEREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
-                "customtasks" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
+                "customtasks" => objHelper.GetSecuritySettings(CUSTOMTASKSFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,

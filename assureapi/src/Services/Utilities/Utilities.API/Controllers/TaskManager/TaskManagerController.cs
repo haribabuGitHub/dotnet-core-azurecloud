@@ -32,6 +32,11 @@ namespace Utilities.API.Controllers.Taskmanager
     public class TaskManagerController : NonFdmBaseController
     {
         /// <summary>
+        /// CUSTOM TASK.
+        /// </summary>
+        private const int CUSTOMTASKFUNCID = 59180;
+
+        /// <summary>
         /// Task manager.
         /// </summary>
         private const int TASKMANGERFUNCID = 59170;
@@ -282,7 +287,7 @@ namespace Utilities.API.Controllers.Taskmanager
                             xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                             Scheduler<CustomTask> scheduler = new Scheduler<CustomTask>(new CustomTask());
                             scheduler.Models.JobsParameter.CustomParameter = new TaskManagerHelper().GetCustomTaskDetails(Convert.ToInt32(lstTaskTypeId[0]), this.ConnectionStrings.TaskManagerDataSource).Arguments;
-                            scheduler.Models.Options.Links = this.UpdateLinks("custom");
+                            scheduler.Models.Options.Links = this.UpdateLinks("custom", true);
                             this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                             scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                             return this.Ok(scheduler);
@@ -316,73 +321,6 @@ namespace Utilities.API.Controllers.Taskmanager
         }
 
         /// <summary>
-        /// Create the task type.
-        /// </summary>
-        /// <param name="tasks">tasks.</param>
-        /// <returns>tasks data.</returns>
-        [Route("tasks", Name = "createtasks")]
-        [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult CreateTasks(Tasks tasks)
-        {
-            this.taskManager.CreateTaskType(tasks, this.ConnectionStrings, this.HostEnvironment, this.Configuration, this.UserLogin);
-            return this.Ok(tasks);
-        }
-
-        /// <summary>
-        /// Update the task type.
-        /// </summary>
-        /// <param name="tasks">tasks.</param>
-        /// <returns>tasks data.</returns>
-        [Route("tasks", Name = "updatetasks")]
-        [HttpPut]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdateTasks(Tasks tasks)
-        {
-            return this.Ok(this.taskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.HostEnvironment, this.Configuration, this.UserLogin));
-        }
-
-        /// <summary>
-        /// Get Custom Task List.
-        /// </summary>
-        /// <returns>custom tasks list.</returns>
-        [Route("tasks", Name = "customtasks")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
-        public IActionResult GetCustomTaskList()
-        {
-            CustomTasks customTasks = this.taskManager.GetCustomTaskList(this.ConnectionStrings.TaskManagerDataSource);
-            return this.Ok(customTasks);
-        }
-
-        /// <summary>
-        /// Get Custom Task details.
-        /// </summary>
-        /// <param name="taskid">the task id.</param>
-        /// <returns>custom tasks list.</returns>
-        [Route("tasks/{taskid}", Name = "customtaskdetails")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
-        public IActionResult GetCustomTaskDetails(int taskid)
-        {
-            return this.Ok(new TaskManagerHelper().GetCustomTaskDetails(taskid, this.ConnectionStrings.TaskManagerDataSource));
-        }
-
-        /// <summary>
-        /// Delete Custom Task.
-        /// </summary>
-        /// <param name="taskid">tasks id.</param>
-        /// <returns>tasks data.</returns>
-        [Route("tasks/{taskid}", Name = "deltecustomtasks")]
-        [HttpDelete]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult DeleteCustomTask(int taskid)
-        {
-            bool success = this.taskManager.DeleteCustomTask(taskid, this.ConnectionStrings.TaskManagerDataSource);
-            return this.Ok(success);
-        }
-
-        /// <summary>
         /// Tasks manager model.
         /// </summary>
         /// <param name="taskTypeId">The taskTypeId.</param>
@@ -401,11 +339,12 @@ namespace Utilities.API.Controllers.Taskmanager
         /// Update Links.
         /// </summary>
         /// <param name="url">the url.</param>
+        /// <param name="isCustomTask">the is custom task.</param>
         /// <returns>List of link.</returns>
-        private List<Link> UpdateLinks(string url)
+        private List<Link> UpdateLinks(string url, bool isCustomTask = false)
         {
             List<Link> lstLink = new List<Link>();
-            if (this.UserLogin.IsAllowedEx(TASKMANGERFUNCID, 2))
+            if (this.UserLogin.IsAllowedEx(isCustomTask ? CUSTOMTASKFUNCID : TASKMANGERFUNCID, 2))
             {
                 Link link = new Link()
                 {
