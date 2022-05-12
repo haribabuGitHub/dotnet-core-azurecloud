@@ -179,7 +179,7 @@
             int iLengthofArray = sMsgArray.Length;
             for (int i = 0; i < iLengthofArray; i++)
             {
-                this.jobLogger.LogError("1001 ^*^*^ {0} ", sMsgArray[i].Replace("'", "").Replace("-", " "));
+                this.jobLogger.LogError(sMsgArray[i].Replace("'", "").Replace("-", " "));
             }
         }
 
