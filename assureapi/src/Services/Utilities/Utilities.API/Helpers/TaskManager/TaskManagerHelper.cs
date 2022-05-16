@@ -119,37 +119,6 @@ namespace Utilities.API.Helpers.TaskManager
             return lstBindList;
         }
 
-        private SubTaskType BindSubTask(DbReader reader, SubTaskType objBindList, SysSettings objSettings)
-        {
-            switch (reader.GetString("NAME").ToLower())
-            {
-                case "mbr":
-                case "positivepay":
-                    {
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "IMPORT" && objSettings.EnableImportTool)
-                        {
-                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
-                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
-                        }
-
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "EXTRACT" && objSettings.EnableExtractTool)
-                        {
-                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
-                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
-                        }
-
-                        return objBindList;
-                    }
-
-                default:
-                    {
-                        objBindList.Label = reader.GetString("SUB_TASK_NAME");
-                        objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
-                        return objBindList;
-                    }
-            }
-        }
-
         /// <summary>
         /// Gets the system modulename.
         /// </summary>
@@ -265,17 +234,6 @@ namespace Utilities.API.Helpers.TaskManager
             lstBindList.ForEach(x => x.Color = this.jobDashboardColor[x.Name]);
 
             return lstBindList;
-        }
-
-        private string[] GetDates()
-        {
-            List<string> dates = new List<string>();
-            for (int i = 0; i < 7; i++)
-            {
-                dates.Add(DateTime.Now.AddDays(-i).ToString("dd MMM"));
-            }
-
-            return dates.ToArray();
         }
 
         /// <summary>
@@ -825,6 +783,48 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return xml;
+        }
+
+        private string[] GetDates()
+        {
+            List<string> dates = new List<string>();
+            for (int i = 0; i < 7; i++)
+            {
+                dates.Add(DateTime.Now.AddDays(-i).ToString("dd MMM"));
+            }
+
+            return dates.ToArray();
+        }
+
+        private SubTaskType BindSubTask(DbReader reader, SubTaskType objBindList, SysSettings objSettings)
+        {
+            switch (reader.GetString("NAME").ToLower())
+            {
+                case "mbr":
+                case "positivepay":
+                    {
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "IMPORT" && objSettings.EnableImportTool)
+                        {
+                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        }
+
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "EXTRACT" && objSettings.EnableExtractTool)
+                        {
+                            objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                            objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        }
+
+                        return objBindList;
+                    }
+
+                default:
+                    {
+                        objBindList.Label = reader.GetString("SUB_TASK_NAME");
+                        objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
+                        return objBindList;
+                    }
+            }
         }
 
         /// <summary>

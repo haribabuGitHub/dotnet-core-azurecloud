@@ -19,7 +19,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
