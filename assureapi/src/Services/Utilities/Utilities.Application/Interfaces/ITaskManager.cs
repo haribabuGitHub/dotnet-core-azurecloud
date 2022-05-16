@@ -6,7 +6,6 @@ namespace Utilities.Application
 {
     using Claims.Models;
     using Claims.Security;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using System.Collections.Generic;
     using Utilities.Application.Models.TaskManager;
