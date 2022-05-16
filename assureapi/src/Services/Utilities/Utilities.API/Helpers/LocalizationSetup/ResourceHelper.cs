@@ -12,17 +12,13 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
-    using System.Xml.Linq;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using DocumentFormat.OpenXml.Wordprocessing;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using NuGet.Frameworks;
     using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
@@ -149,7 +145,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 foreach (XmlNode parentNode in rootnodes)
                 {
                     AddNodeToList(parentNode, ref lstParentNode);
-
                 }
 
                 rootnodeValue = string.Join(", ", from l in lstParentNode select string.Format("'{0}'", l));
@@ -381,6 +376,17 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
         }
 
+        /// <summary>
+        /// Save Resource Item.
+        /// </summary>
+        /// <param name="objResourceItem">ResourceItem instance.</param>
+        /// <param name="viewConStr">view connection string.</param>
+        /// <param name="clientId">Client Id.</param>
+        internal void SaveTasks(ResourceOption objResourceItem, string viewConStr, int clientId)
+        {
+            this.TaskXml(objResourceItem, viewConStr, clientId);
+        }
+
         private void MDImenuXml(ResourceOption objResourceItem, string baseLangCode, string viewConStr, int clientId)
         {
             int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
@@ -459,6 +465,37 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
                 dbWriter.Fields.Add("UX_CHILDSCREEN_XML", objResourceItem.ResourceValue);
                 dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+        }
+
+        private void TaskXml(ResourceOption objResourceItem, string viewConStr, int clientId)
+        {
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            {
+                { "LANGCODE", objResourceItem.LanguageId },
+                { "TASKXML", objResourceItem.ResourceKey },
+            };
+
+            int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM SCHEDULER_TASK_VIEWS WHERE LANGUAGE_CODE = ~LANGCODE~ AND TASK_NAME = ~TASKXML~", sqlParameters), clientId);
+            if (count > 0)
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("SCHEDULER_TASK_VIEWS");
+                dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0} AND", objResourceItem.LanguageId));
+                dbWriter.Where.Add(string.Format("TASK_NAME='{0}'", objResourceItem.ResourceKey));
+                dbWriter.Fields.Add("TASK_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("LAST_UPDATED", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+            else
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("SCHEDULER_TASK_VIEWS");
+                dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
+                dbWriter.Fields.Add("TASK_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("TASK_NAME", objResourceItem.ResourceKey);
+                dbWriter.Fields.Add("LAST_UPDATED", Conversion.ToDbDateTime(DateTime.Now));
                 dbWriter.Execute();
             }
         }

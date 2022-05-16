@@ -191,7 +191,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 case "historytracking":
                     {
                         XmlDocument viewXmlDoc = new XmlDocument();
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/BES.xml"));
+                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                         XsltArgumentList xsltArgs = new XsltArgumentList();
                         JobsImplementation obj2 = new JobsImplementation(document);
@@ -207,7 +207,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 case "reservebalance":
                     {
                         XmlDocument viewXmlDoc = new XmlDocument();
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/ReserveBalance.xml"));
+                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                         XsltArgumentList xsltArgs = new XsltArgumentList();
                         JobsImplementation obj2 = new JobsImplementation(document);
@@ -227,7 +227,7 @@ namespace Utilities.API.Controllers.Taskmanager
                 case "financialhistoryprocessing":
                     {
                         XmlDocument viewXmlDoc = new XmlDocument();
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FinancialHistoryProcessing.xml"));
+                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                         XsltArgumentList xsltArgs = new XsltArgumentList();
                         JobsImplementation obj2 = new JobsImplementation(document);
@@ -257,7 +257,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                 case "1099-miscandnec":
                                     {
                                         int optionSetId = 0;
-                                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                                         JobsImplementation obj2 = new JobsImplementation(document);
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
@@ -279,7 +279,7 @@ namespace Utilities.API.Controllers.Taskmanager
                         {
                             List<string> lstTaskTypeId = new TaskManagerImplementation().GetTaskList(this.UserLogin, this.Configuration, this.ConnectionStrings).Where(x => x.Label.Replace(" ", string.Empty).Equals(taskTypeText, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.Value).ToList();
                             XmlDocument viewXmlDoc = new XmlDocument();
-                            viewXmlDoc.Load(Path.Combine("App_Data", $"customxml/{taskTypeText.Trim().Replace(" ", "_").Replace("  ", "_")}.xml"));
+                            viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                             XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                             XsltArgumentList xsltArgs = new XsltArgumentList();
                             JobsImplementation obj2 = new JobsImplementation(document);

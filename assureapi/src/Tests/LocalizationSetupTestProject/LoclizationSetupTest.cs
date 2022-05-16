@@ -234,6 +234,30 @@ namespace LocalizationSetupTestProject
         }
 
         [Test]
+        public void GetTaskXml_Test()
+        {
+            OkObjectResult result = controller.GetTaskXml(1033, 4) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not ok");
+        }
+
+        [Test]
+        public void GetTasks_Test()
+        {
+            OkObjectResult result = controller.GetTasks() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not ok");
+        }
+
+        [Test]
+        public void GetTaskResources_Test()
+        {
+            OkObjectResult result = controller.GetTaskResources(1033, 4, 5) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not ok");
+        }
+
+        [Test]
         public void SaveRegionalConfigurations_Test()
         {
             RegionalFormat objRegionalFormat = new RegionalFormat();
@@ -243,6 +267,19 @@ namespace LocalizationSetupTestProject
             objRegionalFormat = result.Value as RegionalFormat;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
+        }
+
+        [Test]
+        public void SaveTaskXml_Test()
+        {
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("task", 4);
+
+            ResourceOption resourceOptions = new ResourceOption();
+            resourceOptions.LanguageId = 1033;
+            resourceOptions.ResourceValue = "xyz";
+            resourceOptions.ResourceKey = "test";
+            OkObjectResult result = controller.SaveTaskXml(1033, 4, resourceOptions) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
         }
     }
 }
