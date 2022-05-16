@@ -326,7 +326,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
                 objCommand.CommandText = sQL;
                 objCommand.ExecuteNonQuery();
-                this.CreateXML(tasks, hostEnvironment, userLogin);
+                this.CreateXML(tasks, userLogin);
                 success = true;
             }
 
@@ -355,7 +355,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
                 objCommand.CommandText = sQL;
                 objCommand.ExecuteNonQuery();
-                this.CreateXML(tasks, hostEnvironment, userLogin);
+                this.CreateXML(tasks, userLogin);
                 success = true;
             }
 
@@ -374,7 +374,7 @@ namespace Utilities.API.Helpers.TaskManager
             return success;
         }
 
-        private void CreateXML(Tasks tasks, IWebHostEnvironment hostEnvironment, UserLogin userLogin)
+        private void CreateXML(Tasks tasks, UserLogin userLogin)
         {
             XmlDocument xmlDoc = new XmlDocument();
             string sQL;
