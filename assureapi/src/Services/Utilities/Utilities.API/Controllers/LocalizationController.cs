@@ -163,6 +163,20 @@ namespace UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the Task Xml.
+        /// </summary>
+        /// <param name="langid">Language Id.</param>
+        /// <param name="taskid">Task Id.</param>
+        /// <returns>Task Xml.</returns>
+        [Route("{langid:int}/task/{taskid:int}")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetTaskXml([FromRoute] int langid, [FromRoute] int taskid)
+        {
+            return this.Ok(this.localizationSetup.LoadTaskXml(langid, taskid, this.Configuration, this.ConnectionStrings));
+        }
+
+        /// <summary>
         /// Gets the language specific SearchCategory options.
         /// </summary>
         /// <param name="langid">Language Id.</param>
@@ -238,6 +252,21 @@ namespace UtilitiesAPI.Controllers
         {
             resourceInstance.LanguageId = langid;
             return new OkObjectResult(this.localizationSetup.SaveLocalResource(resourceitemid, resourcetypeid, resourceInstance, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken));
+        }
+
+        /// <summary>
+        /// Save Task Xml.
+        /// </summary>
+        /// <param name="langid">Language Id.</param>
+        /// <param name="taskid">Resource Type Id.</param>
+        /// <param name="resourceInstance">ResourceInstance.</param>
+        /// <returns>Task Xml.</returns>
+        [Route("{langid:int}/task/{taskid:int}")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult SaveTaskXml([FromRoute] int langid, [FromRoute] int taskid, [FromBody] ResourceOption resourceInstance)
+        {
+            return this.Ok(this.localizationSetup.SaveSchedulerTasks(langid, taskid, resourceInstance, this.UserLogin, this.AuthenticationToken));
         }
 
         /// <summary>

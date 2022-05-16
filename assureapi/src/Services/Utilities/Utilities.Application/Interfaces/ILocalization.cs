@@ -79,6 +79,16 @@
         string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
 
         /// <summary>
+        /// Loads Task Xml.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="taskId">Task Id.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>Load Task Xml.</returns>
+        string LoadTaskXml(int langId, int taskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
         /// Loads Search Category List.
         /// </summary>
         /// <param name="langId">Language Id.</param>
@@ -166,6 +176,19 @@
 		/// <param name="authToken">Authorization Token.</param>
         /// <returns>Saves Localization Resources.</returns>
         ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Saves Task Xml.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="taskId">Task id.</param>
+        /// <param name="objResourceItem">ResourceItem instance.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">App setting keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <param name="authToken">Authorization Token.</param>
+        /// <returns>Save TaskXml .</returns>
+        ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken);
 
     }
 }

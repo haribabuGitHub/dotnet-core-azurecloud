@@ -7,6 +7,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Text.RegularExpressions;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
@@ -184,6 +185,29 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
 
             string menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
+
+            return menuResource;
+        }
+
+        /// <summary>
+        /// Loads Task Xml.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="taskId">Resource Type.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>Task Xml.</returns>
+        public string LoadTaskXml(int langId, int taskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
+            string taskName = this.GetTaskName(taskId, connectionStringKeys);
+            taskName = Regex.Replace(taskName, @"\s", string.Empty);
+            string menuXmlQuery;
+            LocalizationHelper localizationHelper = new LocalizationHelper();
+
+            menuXmlQuery = "SELECT TASK_XML FROM SCHEDULER_TASK_VIEWS WHERE LANGUAGE_CODE= ~LANGCODE~ AND TASK_NAME = ~TASKNAME~";
+
+            string menuResource = localizationHelper.GetFormattedMenuXMLForTask(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString(), taskName);
 
             return menuResource;
         }
@@ -515,6 +539,30 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
                     break;
             }
+
+            return objResourceItem;
+        }
+
+        /// <summary>
+        /// Saves Scheduler Tasks.
+        /// </summary>
+        /// <param name="langId">LANG id.</param>
+        /// <param name="taskId">Task id.</param>
+        /// <param name="objResourceItem">ResourceItem instance.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="authToken">Authorization Token.</param>
+        /// <returns>Save Scheduler Tasks.</returns>
+        public ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken)
+        {
+            ResourceHelper objResourceHelper = new ResourceHelper();
+            XmlDocument objDoc = new XmlDocument();
+            string taskName = this.GetTaskName(taskId, objUserLogin.ConnectionStrings);
+            taskName = Regex.Replace(taskName, @"\s", string.Empty);
+
+            objResourceItem.ResourceKey = taskName;
+            objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
+            objResourceItem.ResourceValue = objDoc.OuterXml;
+            objResourceHelper.SaveTasks(objResourceItem, objUserLogin.ConnectionStrings.ViewDataSource, objUserLogin.ClientId);
 
             return objResourceItem;
         }

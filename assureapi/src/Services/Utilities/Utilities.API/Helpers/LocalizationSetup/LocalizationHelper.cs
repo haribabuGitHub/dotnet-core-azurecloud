@@ -89,6 +89,38 @@ namespace Utilities.API.Helpers.LocalizationSetup
         }
 
         /// <summary>
+        /// Gets the LoadXmlForTen99.
+        /// </summary>
+        /// <param name="menuQuery">The menu query.</param>
+        /// <param name="viewConStr">The view con string.</param>
+        /// <param name="baseLangCode">The base language code.</param>
+        /// <param name="selectedLangCode">The selected language code.</param>
+        /// <param name="taskName">The taskName.</param>
+        /// <returns>Formatted XML for Ten99.</returns>
+        public string GetFormattedMenuXMLForTask(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode, string taskName)
+        {
+            string sMDIXml = string.Empty;
+            Dictionary<string, object> parms = new Dictionary<string, object>
+            {
+                { "LANGCODE", selectedLangCode },
+                { "TASKNAME", taskName },
+            };
+            DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
+            if (objReader.Read())
+            {
+                sMDIXml = objReader.GetString("TASK_XML");
+            }
+
+            if (string.IsNullOrEmpty(sMDIXml))
+            {
+                parms["LANGCODE"] = baseLangCode;
+                sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
+            }
+
+            return this.FormatXml(sMDIXml);
+        }
+
+        /// <summary>
         /// Formats the XML.
         /// </summary>
         /// <param name="sUnformattedXml">The s unformatted XML.</param>

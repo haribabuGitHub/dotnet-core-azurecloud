@@ -22,7 +22,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -722,6 +721,47 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get Xml Scheduler Task.
+        /// </summary>
+        /// <param name="taskName">The taskName.</param>
+        /// <param name="userLogin">userlogin.</param>
+        /// <returns>Task Xml.</returns>
+        public string GetXmlSchedulerTask(string taskName, UserLogin userLogin)
+        {
+            string baseLangCode = userLogin.Configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
+
+            Dictionary<string, object> parms = new Dictionary<string, object>
+            {
+                { "LANGCODE", userLogin.objUser.NlsCode },
+                { "TASKNAME", taskName },
+            };
+
+            string sql = "SELECT TASK_XML FROM SCHEDULER_TASK_VIEWS WHERE LANGUAGE_CODE = ~LANGCODE~ AND TASK_NAME = ~TASKNAME~";
+            string result = string.Empty;
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, sql, parms))
+            {
+                while (reader.Read())
+                {
+                    result = reader.GetString("TASK_XML");
+                }
+            }
+
+            if (string.IsNullOrEmpty(result))
+            {
+                parms["LANGCODE"] = baseLangCode;
+                using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, sql, parms))
+                {
+                    while (reader.Read())
+                    {
+                        result = reader.GetString("TASK_XML");
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Get Reserve Balance Options List.
         /// </summary>
         /// <param name="connectionStrings">The Connection Strings.</param>
@@ -839,41 +879,8 @@ namespace Utilities.API.Helpers.TaskManager
         private dynamic GetTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
         {
             XmlDocument viewXmlDoc = new XmlDocument();
-            switch (taskTypeText.ToLower())
-            {
-                case "besscheduler":
-                case "historytracking":
-                    {
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/BES.xml"));
-                    }
 
-                    break;
-                case "1099-miscandnec":
-                    {
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/1099-MISCAndNEC.xml"));
-                    }
-
-                    break;
-                case "financialhistoryprocessing":
-                    {
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/FinancialHistoryProcessing.xml"));
-                    }
-
-                    break;
-                case "reservebalance":
-                    {
-                        viewXmlDoc.Load(Path.Combine("App_Data", "taskmanagerxml/ReserveBalance.xml"));
-                    }
-
-                    break;
-                default:
-                    {
-                        viewXmlDoc.Load(Path.Combine("App_Data", $"customxml/{taskTypeText.Trim().Replace(" ", "_").Replace("  ", "_")}.xml"));
-                    }
-
-                    break;
-            }
-
+            viewXmlDoc.LoadXml(this.GetXmlSchedulerTask(taskTypeText, this.userLogin));
             XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
             XsltArgumentList xsltArgs = new XsltArgumentList();
             JobsImplementation obj2 = new JobsImplementation(document);

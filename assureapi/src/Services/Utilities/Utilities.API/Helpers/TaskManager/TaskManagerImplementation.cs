@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Collections.Generic;
     using System.Data;
     using System.IO;
+    using System.Text.RegularExpressions;
     using System.Xml;
     using System.Xml.Linq;
     using System.Xml.Serialization;
@@ -325,7 +326,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
                 objCommand.CommandText = sQL;
                 objCommand.ExecuteNonQuery();
-                this.CreateXML(tasks, hostEnvironment);
+                this.CreateXML(tasks, hostEnvironment, userLogin);
                 success = true;
             }
 
@@ -354,7 +355,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
                 objCommand.CommandText = sQL;
                 objCommand.ExecuteNonQuery();
-                this.CreateXML(tasks, hostEnvironment);
+                this.CreateXML(tasks, hostEnvironment, userLogin);
                 success = true;
             }
 
@@ -373,9 +374,10 @@ namespace Utilities.API.Helpers.TaskManager
             return success;
         }
 
-        private void CreateXML(Tasks tasks, IWebHostEnvironment hostEnvironment)
+        private void CreateXML(Tasks tasks, IWebHostEnvironment hostEnvironment, UserLogin userLogin)
         {
             XmlDocument xmlDoc = new XmlDocument();
+            string sQL;
             Form form = new Form
             {
                 Name = tasks.TaskName.Trim().Replace(" ", "_").Replace("  ", "_"),
@@ -401,10 +403,40 @@ namespace Utilities.API.Helpers.TaskManager
             string xml = this.Serialize<Form>(form);
             if (!string.IsNullOrEmpty(xml))
             {
-                string fileName = $"{tasks.TaskName.Trim().Replace(" ", string.Empty).Replace("  ", string.Empty).ToLower()}.xml";
                 xmlDoc.LoadXml(xml);
-                Directory.CreateDirectory(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "customxml")));
-                xmlDoc.Save(Path.Combine(hostEnvironment.ContentRootPath, Path.Combine("App_Data", "customxml", fileName)));
+                string taskName = Regex.Replace(tasks.TaskName, @"\s", string.Empty);
+                Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            {
+                { "LANGCODE", userLogin.objUser.NlsCode },
+                { "TASKNAME",  taskName },
+            };
+                using DbConnection objConn = DbFactory.GetDbConnection(userLogin.ConnectionStrings.ViewDataSource);
+                objConn.Open();
+                using DbCommand objCommand = objConn.CreateCommand();
+                int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.ConnectionStrings.ViewDataSource, "SELECT COUNT(1) FROM SCHEDULER_TASK_VIEWS WHERE LANGUAGE_CODE = ~LANGCODE~ AND TASK_NAME = ~TASKNAME~", sqlParameters), userLogin.ClientId);
+
+                if (count > 0)
+                {
+                    sQL = "UPDATE SCHEDULER_TASK_VIEWS SET TASK_XML = ~xml~, LAST_UPDATED = ~lastupdated~  WHERE LANGUAGE_CODE = ~langcode~ AND TASK_NAME = ~taskname~";
+                    objCommand.Parameters.Clear();
+                    this.AddInputParameter(userLogin.objUser.NlsCode, objCommand, "langcode", "LANGUAGE_CODE");
+                    this.AddInputParameter(taskName, objCommand, "taskname", "TASK_NAME");
+                    this.AddInputParameter(xmlDoc.InnerXml, objCommand, "xml", "TASK_XML");
+                    this.AddInputParameter(Conversion.GetDateTime(DateTime.Now.ToString()), objCommand, "lastupdated", "LAST_UPDATED");
+                    objCommand.CommandText = sQL;
+                    objCommand.ExecuteNonQuery();
+                }
+                else
+                {
+                    sQL = "INSERT INTO SCHEDULER_TASK_VIEWS VALUES( ~langcode~, ~taskname~, ~xml~, ~lastupdated~)";
+                    objCommand.Parameters.Clear();
+                    this.AddInputParameter(userLogin.objUser.NlsCode, objCommand, "langcode", "LANGUAGE_CODE");
+                    this.AddInputParameter(taskName, objCommand, "taskname", "TASK_NAME");
+                    this.AddInputParameter(xmlDoc.InnerXml, objCommand, "xml", "TASK_XML");
+                    this.AddInputParameter(Conversion.GetDateTime(DateTime.Now.ToString()), objCommand, "lastupdated", "LAST_UPDATED");
+                    objCommand.CommandText = sQL;
+                    objCommand.ExecuteNonQuery();
+                }
             }
         }
 
