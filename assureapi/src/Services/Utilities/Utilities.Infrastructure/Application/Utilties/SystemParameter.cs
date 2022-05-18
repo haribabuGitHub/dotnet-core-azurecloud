@@ -712,6 +712,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.SetAdjtrnsferPayHistoryUserLimit(p_objXmlDocument, objCon);
                     this.SetRecentEventNotesLimit(p_objXmlDocument, objCon);
                     this.SetRecentAttachConLimit(p_objXmlDocument,objCon);
+                    this.SetRecentClaimsLimit(p_objXmlDocument, objCon);
                     this.SetPolicySystemCoverageValue(p_objXmlDocument, objCon);
                     this.SetFasSystemValue(p_objXmlDocument, objCon);
                     this.SetEntityRoleValue(p_objXmlDocument, objCon);
@@ -1137,6 +1138,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objElm != null)
             {
                 objElm.InnerText = SetLimitvalue(iDbData, "1");
+            }
+        }
+
+        private void SetRecentClaimsLimit(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm;
+            int iDbData;
+
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RECENT_CLAIM_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentClaims']");
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "10");
             }
         }
         private string SetLimitvalue(int iDbData, string dlimit)
@@ -1729,6 +1743,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 this.UpdateAdjusterTransferGridLimitValue(p_objXmlDocument,  dictParams, objCmd);
                 this.UpdatePaymentHistoryLimitValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateRecentEventsValue(p_objXmlDocument, dictParams, objCmd);
+                this.UpdateRecentClaimsValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateRecentNotesConversationValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateAttachmentsConversationValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateQualityMgtValue(p_objXmlDocument, objCon);
@@ -2169,6 +2184,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void UpdateRecentClaimsValue(XmlDocument p_objXmlDocument, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL;
+            XmlElement objElm;
+            string sSQL;
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = ";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentClaims']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'RECENT_CLAIM_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+        }
         private void UpdateRecentNotesConversationValue(XmlDocument p_objXmlDocument, Dictionary<string, object> dictParams, DbCommand objCmd)
         {
             XmlElement objElm;

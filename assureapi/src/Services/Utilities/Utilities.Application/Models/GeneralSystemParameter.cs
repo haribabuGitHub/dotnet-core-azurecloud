@@ -1476,6 +1476,15 @@ namespace Utilities.Application.Models
         public int RecentEvents { get; set; }
 
         /// <summary>
+        /// Gets or sets the RecentClaims.
+        /// </summary>
+        /// <value>
+        /// The RecentClaims.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentClaims']")]
+        public int RecentClaims { get; set; }
+
+        /// <summary>
         /// Gets or sets the AdjusterTransfer.
         /// </summary>
         /// <value>
