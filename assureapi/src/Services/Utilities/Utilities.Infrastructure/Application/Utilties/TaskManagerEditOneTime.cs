@@ -12,6 +12,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System;
     using System.Linq;
     using Claims.Security.Encryption;
+    using Utilities.API.Helpers;
+
 
     /// <summary>
     /// TaskManager class.
@@ -39,8 +41,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 xmlDoc.AppendChild(objTmpElement);
                 string langCode = xmlDocument.SelectSingleNode("//LangCode") != null ? xmlDocument.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 dictParams.Add("scheduleId", xmlDocument.SelectSingleNode("//ScheduleId").InnerText);
-                string querySQL = "SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, CONFIG, TASK_NAME, OPTIONSET_ID, CRON_EXPRESSION FROM TM_SCHEDULE WHERE IS_UX_JOB = 1 AND SCHEDULE_ID = ~scheduleId~";
-                using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL, dictParams);
+                StringBuilder querySQL = new StringBuilder();
+                querySQL.Append("SELECT TM_SCHEDULE.SCHEDULE_ID, TM_SCHEDULE.TASK_TYPE_ID, TM_SCHEDULE.SUB_TASK_ID, TM_SCHEDULE.SCHEDULE_TYPE_ID, TM_SCHEDULE.NEXT_RUN_DTTM, TM_SCHEDULE.CONFIG, TM_SCHEDULE.TASK_NAME, TM_SCHEDULE.OPTIONSET_ID,TM_SCHEDULE.CRON_EXPRESSION ");
+                querySQL.Append(" ,TM_TASK_TYPE.NAME TASK_TYPE_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID ");
+                querySQL.Append(" FROM TM_SCHEDULE LEFT OUTER JOIN TM_TASK_TYPE ON TM_SCHEDULE.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID");
+                querySQL.Append(" LEFT OUTER JOIN TM_SUB_TASK_TYPE ON TM_SCHEDULE.SUB_TASK_ID = TM_SUB_TASK_TYPE.SUB_TASK_ID");
+                querySQL.Append(" WHERE TM_SCHEDULE.IS_UX_JOB = 1 AND SCHEDULE_ID = ~scheduleId~");
+
+                using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL.ToString(), dictParams);
                 if (reader.Read())
                 {
                     configXml = reader.GetString("CONFIG");
@@ -1002,6 +1010,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objArgElement.SetAttribute("key", "clientid");
                 objArgElement.InnerText = Convert.ToString(this.clientId);
                 objTmpElement.AppendChild(objArgElement);
+                SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement);
+                scheduleDetails.Config = xmlDoc.OuterXml;
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)
             {
@@ -1180,6 +1190,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objTmpElement.AppendChild(objArgElement);
                         }
                     }
+                    break;
+            }
+        }
+
+        private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement)
+        {            
+            string sTaskTypeName = inXML.SelectSingleNode("//TaskTypeText").InnerText;
+            switch (sTaskTypeName.ToUpper())
+            {
+                case "MBR":
+                    ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
                     break;
             }
         }

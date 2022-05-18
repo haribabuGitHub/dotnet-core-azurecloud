@@ -21,7 +21,7 @@ namespace Utilities.Application.Models.TaskManager
             this.TaskType = 0;
             this.TaskName = string.Empty;
             this.TaskLabel = string.Empty;
-            this.SubTaskType = 0;
+            this.SubTaskType = string.Empty;
             this.SubTaskLabel = string.Empty;
             this.SubTaskName = string.Empty;
             this.CronExpression = string.Empty;
@@ -33,6 +33,7 @@ namespace Utilities.Application.Models.TaskManager
             this.IsDataIntegratorTask = false;
             this.TaskTypeText = string.Empty;
             this.CronType = string.Empty;
+            this.SubTaskId = 0;
         }
 
         /// <summary>
@@ -113,7 +114,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The sub task value.
         /// </value>
-        public int SubTaskType { get; set; }
+        public string SubTaskType { get; set; }
 
         /// <summary>
         /// Gets or sets the Cron Expression.
@@ -234,5 +235,10 @@ namespace Utilities.Application.Models.TaskManager
         /// The option set view.
         /// </value>
         public string CronType { get; set; }
+
+        /// <summary>
+        /// Gets or Sets SubTaskId.
+        /// </summary>
+        public int SubTaskId { get; set; }
     }
 }

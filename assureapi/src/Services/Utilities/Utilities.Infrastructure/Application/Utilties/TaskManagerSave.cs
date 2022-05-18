@@ -377,7 +377,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.ScheduleState = 1;
             scheduleDetails.ScheduleTypeId = scheduleTypeId;
             scheduleDetails.TaskTypeId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//TaskType").InnerText);
-            scheduleDetails.TaskName = xmlDocument.SelectSingleNode("//SubTaskNameLabel") != null && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText != "None" && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText.Trim() != string.Empty ? $"{xmlDocument.SelectSingleNode("//TaskName").InnerText} - {xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText}" : xmlDocument.SelectSingleNode("//TaskName").InnerText;
+            if (scheduleDetails.ScheduleId == 0)
+            {
+                scheduleDetails.TaskName = xmlDocument.SelectSingleNode("//SubTaskNameLabel") != null && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText != "None" && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText.Trim() != string.Empty ? $"{xmlDocument.SelectSingleNode("//TaskName").InnerText} - {xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText}" : xmlDocument.SelectSingleNode("//TaskName").InnerText;
+
+            }
+            scheduleDetails.SubTaskId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//SubTaskId").InnerText);
             if (xmlDocument.SelectSingleNode("//CronExpression") != null && xmlDocument.SelectSingleNode("//CronExpression").InnerText != "" && xmlDocument.SelectSingleNode("//CronExpression").InnerText.Trim() != string.Empty)
             {
                 scheduleDetails.CronExpression = xmlDocument.SelectSingleNode("//CronExpression").InnerText;

@@ -1,0 +1,25 @@
+﻿<form name="MBR_Scheduler" title="MBR Scheduler">  
+  <group name="OptionSet" title="Medical Bill Review -> Optionset Parameters" info="Medical Bill Review." display="true">
+    <displaycolumn>
+      <control name="OptionSetName" type="text" required="yes" title="Optionset Name" columnsize="3" ref="/Instance/MBR_Scheduler/OptionSetName"  />
+      <control name="ExportType" type="code" codetable="MBR_EXTRACT_TYPE" title="Export Type" columnsize="3" ref="/Instance/MBR_Scheduler/ExportTypeA" itemsetref="/Instance/MBR_Scheduler/ExportTypeLink" onchange=""  />
+      <control name="ExportDateOnUIForEntity" type="text" disabled="true" title="Entity Export Last Run Date" columnsize="3" ref="/Instance/MBR_Scheduler/ExportDateOnUIForEntity"  />
+      <control name="ExportFromDate" type="date" title="Export From Date" columnsize="3" ref="/Instance/MBR_Scheduler/ExportFromDate" />
+    </displaycolumn>
+  </group>
+  <group name="Entity" title="Medical Bill Review -> Entity Extract" info="Medical Bill Review." display="true">
+		<displaycolumn>			
+			<control name="EntityCategory" type="codelist"  codetable="glossary_7" title="Entity Category" columnsize="3" ref="/Instance/MBR_Scheduler/Entity_Category" itemsetref="/Instance/MBR_Scheduler/EntityCategory" />						
+			<control name="PeopleType" type="codelist" codetable="glossary_7" title="People Type" columnsize="3" ref="/Instance/MBR_Scheduler/PeopleTableIds" itemsetref="/Instance/MBR_Scheduler/PeopleType" />
+			<control name="EntityType" type="codelist"  codetable="glossary_4" title="Entity Type" columnsize="3" ref="/Instance/MBR_Scheduler/EntityTableIds" itemsetref="/Instance/MBR_Scheduler/EntityType" />
+			<control name="IncludeSuffix" type="checkbox" title="Include Entity Suffix in File" columnsize="3" ref="/Instance/MBR_Scheduler/IncludeSuffix" onchange="" />
+			<control name="UpdAllSuffixes" type="checkbox"  title="Update Entity Suffix for All Entities" columnsize="3" ref="/Instance/MBR_Scheduler/UpdAllSuffixes" visible="true"  onchange="" />
+		</displaycolumn>
+	</group>
+  <group name="Claim" title="Medical Bill Review -> Claim Extract" info="Medical Bill Review." display="true">
+    <displaycolumn>
+      <control name="ServiceCode" type="codelist"  codetable="SERVICE_CODE" title="Service Code" columnsize="3" ref="/Instance/MBR_Scheduler/ServiceCodeA" itemsetref="/Instance/MBR_Scheduler/ServiceCodeLink" />
+      
+    </displaycolumn>
+  </group>
+</form>

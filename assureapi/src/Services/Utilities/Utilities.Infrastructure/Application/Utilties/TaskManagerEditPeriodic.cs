@@ -44,22 +44,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sTaskType = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
-            sTaskName = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
-            int subTaskValue = this.GetSubTaskId(ref sTaskName, ref sSubTaskName);
+            objXmlElement = xmlDoc.CreateElement("SubTaskId");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_ID"));            
+            objTmpElement.AppendChild(objXmlElement);
+
+            //sTaskName = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
+            //int subTaskValue = this.GetSubTaskId(ref sTaskName, ref sSubTaskName);
             objXmlElement = xmlDoc.CreateElement("TaskName");
-            objXmlElement.InnerText = sTaskName;
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("TaskNameLabel");
-            objXmlElement.InnerText = sTaskName;
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_NAME")); 
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("SubTaskNameLabel");
-            objXmlElement.InnerText = sSubTaskName;
-            objTmpElement.AppendChild(objXmlElement);
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME"));
+            objTmpElement.AppendChild(objXmlElement);         
 
             objXmlElement = xmlDoc.CreateElement("SubTaskValue");
-            objXmlElement.InnerText = subTaskValue.ToString();
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("ScheduleTypeId");

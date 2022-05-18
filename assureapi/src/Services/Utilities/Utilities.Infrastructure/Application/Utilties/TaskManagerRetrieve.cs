@@ -935,11 +935,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string sSQL;
                 if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
                 {
-                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID,SUB_TASK_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
                 }
                 else
                 {
-                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
+                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID,SUB_TASK_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
                 }
 
                 if (!string.IsNullOrEmpty(searchFilter))

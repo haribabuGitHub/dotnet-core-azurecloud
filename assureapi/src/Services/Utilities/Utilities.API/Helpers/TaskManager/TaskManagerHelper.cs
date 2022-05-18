@@ -687,6 +687,14 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>Task Xml.</returns>
         public string GetXmlSchedulerTask(string taskName, UserLogin userLogin)
         {
+            if (taskName.ToUpper() == "MBR")
+            {
+
+                XmlDocument viewXmlDoc = new XmlDocument();
+                viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/MBR-EXTRACT.xml"));
+                return viewXmlDoc.InnerXml.ToString();
+            }
+
             string baseLangCode = userLogin.Configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
 
             Dictionary<string, object> parms = new Dictionary<string, object>
@@ -803,13 +811,13 @@ namespace Utilities.API.Helpers.TaskManager
                 case "mbr":
                 case "positivepay":
                     {
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "IMPORT" && objSettings.EnableImportTool)
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SUBTASK_IMPORT && objSettings.EnableImportTool)
                         {
                             objBindList.Label = reader.GetString("SUB_TASK_NAME");
                             objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
                         }
 
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "EXTRACT" && objSettings.EnableExtractTool)
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SUBTASK_EXTRACT && objSettings.EnableExtractTool)
                         {
                             objBindList.Label = reader.GetString("SUB_TASK_NAME");
                             objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");

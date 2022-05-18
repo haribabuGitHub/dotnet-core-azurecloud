@@ -20,6 +20,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
+    using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -184,6 +185,8 @@ namespace Utilities.API.Controllers.Taskmanager
         [HttpGet]
         public IActionResult TaskManagerModel(string taskTypeText)
         {
+            string subTaskType = CommonFunctions.GetQueryString(this.Request, "SubTaskType");
+            string configName = CommonFunctions.GetQueryString(this.Request, "ConfigName");
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
             switch (taskTypeText.ToLower())
             {
@@ -269,6 +272,32 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "mbr":
+                                    {
+                                        int optionSetId = 0;
+                                        if (subTaskType.ToUpper() == TMConstants.SUBTASK_EXTRACT)
+                                        {
+                                            taskTypeText = taskTypeText + "-" + TMConstants.SUBTASK_EXTRACT;
+                                            viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/MBR-EXTRACT.xml"));
+                                        }
+                                        else
+                                        {
+                                            taskTypeText = taskTypeText + "-" + TMConstants.SUBTASK_IMPORT;
+                                            viewXmlDoc.Load(Path.Combine("App_Data", "taskmanageroptionsetxml/MBR-IMPORT.xml"));
+                                        }
+                                        
+                                        //viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        MbrHelper mbrHelper = new MbrHelper();
+                                        MBR mbr = mbrHelper.GetMBRData(optionSetId, this.UserLogin, this.Configuration, subTaskType,  configName, true);
+                                        DataIntegratorScheduler<MBR> scheduler = new DataIntegratorScheduler<MBR>(mbr);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("mbr");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
                                 default:
                                     {
                                         return this.Ok(true);

@@ -31,6 +31,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public int TaskTypeId { get; set; }
 
         /// <summary>
+        /// Gets or sets the sub task type identifier.
+        /// </summary>
+        /// <value>
+        /// The Sub task type identifier.
+        /// </value>
+        public int SubTaskId { get; set; }
+
+        /// <summary>
         /// Gets or sets the schedule type identifier.
         /// </summary>
         /// <value>
