@@ -263,6 +263,11 @@ namespace Utilities.API.Helpers
         private const int TRANSRESERVEMAPPINGFUNCID = 7300000;
 
         /// <summary>
+        /// Holiday Setup.
+        /// </summary>
+        private const int HOLIDAYSETUPFUNCID = 724700;
+
+        /// <summary>
         /// Claim type Vs Acord Form Mapping.
         /// </summary>
         private const int CLAIMTYPEVSACFORMFUNCID = 8200000;
@@ -410,6 +415,7 @@ namespace Utilities.API.Helpers
                 "coderelationships" => objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin),
                 "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
                 "leaveplan" => objHelper.GetSecuritySettings(LPFUNCID, 1, userLogin.ClientId, userLogin),
+                "holidaysetup" => objHelper.GetSecuritySettings(HOLIDAYSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 "reportaccessrights" => objHelper.GetSecuritySettings(RARFUNCID, 1, userLogin.ClientId, userLogin),
                 "nccistatemappings" => objHelper.GetSecuritySettings(NCCIFUNCID, 1, userLogin.ClientId, userLogin),
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
