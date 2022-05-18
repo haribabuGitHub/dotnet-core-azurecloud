@@ -6,13 +6,14 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
 
-	
-	/// <summary>	
-	///	This class is used to call the application layer component for RM Utilities
-	///	which implements the functionality of Holiday form.
-	/// </summary>
-	public class HolidayAdaptor :  BusinessAdaptorBase
+
+    /// <summary>	
+    ///	This class is used to call the application layer component for RM Utilities
+    ///	which implements the functionality of Holiday form.
+    /// </summary>
+    public class HolidayAdaptor :  BusinessAdaptorBase, IHolidaySetupAdaptor
 	{
 		#region Constructor
 		/// <summary>
@@ -35,10 +36,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			Holiday objHol=null; 			
 			try
 			{
-                objHol = new Holiday(connectionString, base.ClientId, configKeys, connectionStringKeys);//sonali
+				Holiday objHol = new Holiday(connectionString, base.ClientId, configKeys, connectionStringKeys);//sonali
 				p_objXmlOut=objHol.New(p_objXmlIn);
 				return true;
 			}
@@ -52,10 +52,7 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.New.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objHol = null;
-			}
+			
 		}
 
 		/// <summary>
@@ -69,10 +66,9 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			Holiday objHol=null; 			
 			try
 			{
-                objHol = new Holiday(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
+				Holiday objHol = new Holiday(connectionString, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objHol.Get(p_objXmlIn);
 				return true;
 			}
@@ -83,13 +79,10 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objHol = null;
-			}
+			
 		}
 
 		/// <summary>
@@ -101,12 +94,11 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.Holiday.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId)
 		{
-			Holiday objHol=null; 			
 			try
 			{
-                objHol = new Holiday(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
+				Holiday objHol = new Holiday(userLogin);
 				p_objXmlOut=objHol.Save(p_objXmlIn);
 				return true;
 			}
@@ -117,13 +109,10 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Save.Error",base.ClientId),BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Save.Error", clientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objHol = null;
-			}
+			
 		}
 
 		/// <summary>
@@ -135,12 +124,11 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.Holiday.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId)
 		{
-			Holiday objHol=null; 			
 			try
 			{
-                objHol = new Holiday(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				Holiday objHol = new Holiday(userLogin);
 				p_objXmlOut=objHol.Delete(p_objXmlIn);
 				return true;
 			}
@@ -151,13 +139,10 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Delete.Error",base.ClientId),BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("HolidayAdaptor.Delete.Error", clientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objHol = null;
-			}
+			
 		}
 
 		#endregion

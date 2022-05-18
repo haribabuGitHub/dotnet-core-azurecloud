@@ -6,13 +6,13 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
-
+	using Claims.Security;
 	
 	/// <summary>	
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of Holidays List.
 	/// </summary>
-	public class HolidaysAdaptor :  BusinessAdaptorBase
+	public class HolidaysAdaptor :  BusinessAdaptorBase, IHolidaysSetupAdaptor
 	{
 		#region Constructor
 		/// <summary>
@@ -33,13 +33,12 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.Holidays.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId)
 		{
-			Holidays objHolLst=null; 			
 			try
 			{
-                
-                objHolLst = new Holidays(connectionString, base.ClientId, userLogin, configKeys, connectionStringKeys);
+
+				Holidays objHolLst = new Holidays(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
 				p_objXmlOut=objHolLst.Get(p_objXmlIn);
 				return true;
 			}
@@ -53,10 +52,7 @@ namespace Utilities.Infrastructure
 				p_objErrOut.Add(p_objException, Globalization.GetString("HolidaysAdaptor.Get.Error",base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objHolLst = null;
-			}
+			
 		}
 
 		#endregion

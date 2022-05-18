@@ -105,7 +105,8 @@ namespace Utilities.API
             services.AddTransient<IFundsDormancySetup, FundsDormancyAdaptor>();
             services.AddTransient<IRebuildGlossaryValues, RmUtilAdaptor>();
             services.AddTransient<IRebuildOrghLookupValues, RmUtilAdaptor>();
-
+            services.AddTransient<IHolidaysSetupAdaptor, HolidaysAdaptor>();
+            services.AddTransient<IHolidaySetupAdaptor, HolidayAdaptor>();
         }
 
         /// <summary>

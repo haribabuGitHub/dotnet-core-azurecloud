@@ -21,6 +21,7 @@
 		<item title='Exchange Rate Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='exchangeratesetup' href='/utilities/exchangeratesetup'/>
       <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
 	  <item title='Claim Type Change Option Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='claimtypechangeoption' href='/utilities/claimtypechangeoptions'/>
+	  <item title='Holiday Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="holidaysetup" params="" href="/utilities/holidaysetup"/>
 	  <item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog'/>
       <item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup'/>
 		<item title='Auto Discount Transaction-Reserve Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='transreservemapping' href='/utilities/transreservemappings'/>

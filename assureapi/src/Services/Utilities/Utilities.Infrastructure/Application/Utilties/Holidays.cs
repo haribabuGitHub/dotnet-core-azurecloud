@@ -6,6 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
 using Claims.Cache;
+using System.Text;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -17,22 +18,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Private database field mapping string array
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"Date","HOL_DATE"},
 			{"Desc","DESCRIPTION"},
 			{"OrgId","ORG_EID"}                                          
 									  };
-        private int m_iClientId = 0; 
+        private readonly int m_iClientId = 0; 
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
@@ -79,9 +80,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			LocalCache objCache=null;
-			XmlNodeList objNodLst = null;
-			XmlElement objElement=null;
-			string sOrgID=string.Empty;
+			XmlNodeList objNodLst ;
+			XmlElement objElement;
+			StringBuilder sOrgID = new StringBuilder();
 
 			try
 			{
@@ -95,15 +96,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						if (objChildElement.Name=="OrgId")
 						{	
-							sOrgID=objChildElement.InnerText;
+							sOrgID = new StringBuilder(objChildElement.InnerText);
                             objChildElement.InnerText = UTILITY.GetOrg(objChildElement.InnerText, base.ConnectString, m_iClientId, localConfig, connectionStrings);
 						}
 						else if (objChildElement.Name=="RowId")
 						{
 							objElement=objChildElement;
+							objElement.InnerText = objChildElement.InnerText + "|" + sOrgID;
 						}
 					}
-					objElement.InnerText=objElement.InnerText + "|" + sOrgID;
 				}
 				return p_objXmlDocument;
 			}
@@ -116,9 +117,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if(objCache!=null)
 				{
 					objCache.Dispose();
-					objCache=null;
 				}
-				objNodLst = null;
 			}
 		}
 	}

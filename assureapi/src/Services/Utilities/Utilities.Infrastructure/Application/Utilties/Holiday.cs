@@ -6,6 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Db;
 using Claims.Security;
 using Claims.Models;
+using System.Text;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -24,19 +25,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"Org", "ORG_EID"}
 		};
         private readonly int m_iClientId = 0;
-        readonly UserLogin m_oUserlogin = null;
 
-		/// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private readonly IConfiguration localConfig;
-
-		/// <summary>
-		/// Connection String List property
-		/// </summary>
-		private readonly ConnectionStrings connectionStrings;
-
-		
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
@@ -46,19 +35,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
-			localConfig = configJson;
-			connectionStrings = ConnectionStringKeys;
 			this.Initialize(); 
 		}
 
-        public Holiday(UserLogin p_oUserLogin, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-            : base(p_oUserLogin, p_sConnString, p_iClientId, configJson, ConnectionStringKeys) 
+        public Holiday(UserLogin p_oUserLogin)
+            : base(p_oUserLogin, p_oUserLogin.objRiskmasterDatabase.ConnectionString, p_oUserLogin.ClientId, p_oUserLogin.Configuration, p_oUserLogin.ConnectionStrings) 
         {
-            m_oUserlogin = p_oUserLogin; 
-            ConnectString = p_sConnString;
-            m_iClientId = p_iClientId;
-			localConfig = configJson;
-			connectionStrings = ConnectionStringKeys;
+            ConnectString = p_oUserLogin.objRiskmasterDatabase.ConnectionString;
+            m_iClientId = p_oUserLogin.ClientId;
 			this.Initialize();
         }
 
@@ -133,15 +117,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Delete(XmlDocument p_objXmlDocument)
 		{
 			XmlElement objElm;
+			StringBuilder sql = new StringBuilder();
+			string date = string.Empty;
+			string orgId = string.Empty;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
+				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Date']");
+				if (objElm != null)
+				{
+					date = objElm.GetAttribute("codeid");
+				}
+
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
 				if (objElm != null)
 				{
-					base.WhereClause = "ORG_EID=" + objElm.InnerText;
+					orgId = objElm.InnerText;
 				}
-				base.Delete();
+				sql.Append("DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE = ~date~ AND ORG_EID = ~orgId~ ");
+				this.dictParams.Add("date", date);
+				this.dictParams.Add("orgId", orgId);
+				DbFactory.ExecuteScalar(ConnectString, sql.ToString(), this.dictParams);
+				this.dictParams.Clear();
 				return XMLDoc;
 			}
 			catch (Exception p_objEx)
@@ -173,9 +170,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sRowId = Conversion.GetDate(objElm.InnerText);
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Date']");
-                if (objElm != null)
-
-                    sDate = Conversion.GetDate(Conversion.GetDateInServerFormat((objElm.InnerText), m_oUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+				if (objElm != null)
+					sDate = objElm.InnerText;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Desc']");
                 if (objElm != null)
@@ -197,7 +193,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 SaveHoliday(arrId, sRowId, sDesc, sDate, sCurrentId);
                 return XMLDoc;
             }
-            catch (Exception p_objEx)
+			catch (RMAppException)
+			{
+				throw;
+			}
+
+			catch (Exception p_objEx)
             {                
 				throw new RMAppException(Globalization.GetString("Holiday.Save.Err",m_iClientId), p_objEx);
             }
@@ -206,7 +207,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveHoliday(string[] arrId, string sRowId, string sDesc, string sDate, string sCurrentId)
         {
 			string sSQL;
-			int iCounter = 0;
 			DbConnection objConn = null;
 			Claims.Db.DbReader objReader;
 			try
@@ -219,9 +219,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString()))
 					{
 						if (objReader.Read())
-							iCounter = 1;
+						{
+							throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
+						}
 					}
-
+                }
+				if (sRowId != "")
+				{
+					sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "' AND ORG_EID IN ("+ string.Join(" ,", arrId) + ")" ;
+					using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString()))
+					{
+						if (objReader.Read())
+						{
+							throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
+						}
+					}
 					sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sRowId + "' AND ORG_EID=" + sCurrentId;
 					objConn.ExecuteNonQuery(sSQL);
 				}
@@ -235,16 +247,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 			}
+
+			catch (RMAppException)
+			{
+				throw;
+			}
+
 			catch (Exception p_objEx)
 			{
-				if (iCounter != 0)
-				{
-					throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId), p_objEx);
-				}
-				else
-				{
-					throw new RMAppException(Globalization.GetString("Holiday.Save.Err", m_iClientId), p_objEx);
-				}
+				
+			   throw new RMAppException(Globalization.GetString("Holiday.Save.Err", m_iClientId), p_objEx);
 			}
 			finally
 			{
