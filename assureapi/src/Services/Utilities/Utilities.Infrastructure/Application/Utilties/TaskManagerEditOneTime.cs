@@ -1,5 +1,4 @@
-namespace Utilities.Infrastructure.UtilitiesAdaptor
-{
+namespace Utilities.Infrastructure.UtilitiesAdaptor{
     using System.Collections.Generic;
     using System.Data;
     using System.Text;
@@ -9,12 +8,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using Claims.Db;
     using Claims.Settings;
     using Claims.ExceptionTypes;
-    using System;
-    using System.Linq;
+    using System;    
     using Claims.Security.Encryption;
-    using Utilities.API.Helpers;
-
-
+    
     /// <summary>
     /// TaskManager class.
     /// </summary>
@@ -30,7 +26,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTmp = null;
             XmlElement objTemp = null;
             const string CLAIM_BASED_FIN_HIST = "-zerobasedfinhist zerobasedcrit=claim";
-            string subTaskName = "None";
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             XmlDocument xmlDoc;
             string configXml = string.Empty;
@@ -52,7 +47,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (reader.Read())
                 {
                     configXml = reader.GetString("CONFIG");
-                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, subTaskName, reader);
+                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, reader);
                     bool bIsDataIntegratorTask = this.IsDetailedStatusDisabled(Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId));
                     this.ProcessTaskTypeData(xmlDoc, objTmpElement, taskType, ref objTmp);
                     switch (Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId))
@@ -845,42 +840,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             using DbConnection objConn = DbFactory.GetDbConnection(this.ConnectionString);
             objConn.Open();
             return Convert.ToString(objConn.ExecuteScalar("SELECT SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = " + taskTypeId));
-        }
-
-        /// <summary>
-        /// Get Sub Task Id.
-        /// </summary>
-        /// <param name="taskName"></param>
-        /// <param name="subTaskName"></param>
-        /// <returns></returns>
-        private int GetSubTaskId(ref string taskName, ref string subTaskName)
-        {
-            int subTaskValue = default;
-            if (taskName.Contains("-"))
-            {
-                string[] sTask = taskName.Split('-');
-                string originalTaskName = taskName;
-                taskName = string.Join("-", sTask, 0, sTask.Length - 1);
-                subTaskName = sTask.LastOrDefault();
-                switch (subTaskName.Trim())
-                {
-                    case "Setup and Populate Data":
-                        subTaskValue = 1;
-                        break;
-                    case "Purge Data":
-                        subTaskValue = 2;
-                        break;
-                    case "Setup,Populate and Purge":
-                        subTaskValue = 3;
-                        break;
-                    default:
-                        taskName = originalTaskName;
-                        subTaskName = "None";
-                        break;
-                }
-            }
-
-            return subTaskValue;
         }
 
         /// <summary>

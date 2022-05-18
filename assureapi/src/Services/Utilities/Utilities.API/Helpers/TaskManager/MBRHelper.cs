@@ -1,8 +1,9 @@
-﻿namespace Utilities.API.Helpers.TaskManager
+﻿// <copyright file="MBRHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Utilities.API.Helpers.TaskManager
 {
     using System.Collections.Generic;
-    using Claims.Cache;
-    using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -21,7 +22,7 @@
         /// <param name="userLogin">user login.</param>
         /// <param name="configKeys">config keys.</param>
         /// <returns>return true or false.</returns>
-        public bool SaveMBR(MBR mbr, UserLogin userLogin, IConfiguration configKeys)
+        public bool SaveMBR(Mbr mbr, UserLogin userLogin, IConfiguration configKeys)
         {
             mbr.TaskManager.SystemModuleName = TMConstants.MBRConst;
             ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
@@ -40,13 +41,13 @@
                 ModuleName = TMConstants.MBRConst,
             };
 
-            if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SUBTASK_EXTRACT)
+            if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
                 objTMModel.SubModule = mbr.ExportTypeA.Desc.ToUpper();
-                objTMModel.ConfigName = mbr.ExportTypeA.ShortCode;
+                objTMModel.ConfigName = TMConstants.MBRConst;
                 objTMModel.ExtractToolOptionSet = this.MBRExtractOptionSet(mbr);
             }
-            else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SUBTASK_IMPORT)
+            else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
                 // for import
             }
@@ -61,22 +62,18 @@
         /// <param name="optionsetId">optionsetId.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="subTaskType">subtasktype.</param>
-        /// <param name="configName">config name.</param>
-        /// <param name="isNew">Auto Populate Option set value.</param>
+        /// <param name="configName">configName.</param>
         /// <returns>oject of MBR class.</returns>
-        public MBR GetMBRData(int optionsetId, UserLogin userLogin, IConfiguration configuration, string subTaskType, string configName, bool isNew = false)
+        public Mbr GetMBRData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
-            
-            MBR mbr = new MBR();
+            Mbr mbr = new Mbr();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string optionSetName = string.Empty;
-            string json = helper.GetOptionsetConfigJson(optionsetId, "MBR", subTaskType, ref configName, out optionSetName);
+            string json = helper.GetOptionsetConfigJson(optionsetId, "MBR", subTaskType, configName, out string optionSetName);
+
             if (!string.IsNullOrEmpty(json))
             {
-                mbr = JsonConvert.DeserializeObject<MBR>(json);
+                mbr = JsonConvert.DeserializeObject<Mbr>(json);
                 mbr.OptionSetName = optionSetName;
-                mbr.ExportTypeA.Desc = configName;
-                LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, userLogin.ConnectionStrings);
             }
 
             return mbr;
@@ -97,44 +94,44 @@
             return lstBindList;
         }
 
-
         /// <summary>
         /// Get mbr json option set model.
         /// </summary>
         /// <param name="mbr">mbr.</param>
         /// <returns>string.</returns>
-        public string GetMBRJson(MBR mbr)
+        public string GetMBRJson(Mbr mbr)
         {
             return JsonConvert.SerializeObject(mbr);
         }
 
-        private ExtractToolsOptionset MBRExtractOptionSet(MBR mbr)
+        private ExtractToolsOptionset MBRExtractOptionSet(Mbr mbr)
         {
             ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
             this.SetOptionSetForClaim(mbr, optionSet);
             return optionSet;
         }
 
-        private void SetOptionSetForClaim(MBR mbr, ExtractToolsOptionset optionSet)
+        private void SetOptionSetForClaim(Mbr mbr, ExtractToolsOptionset optionSet)
         {
             FilterCriteria filterCriteria = new FilterCriteria();
-            filterCriteria.SearchFields.Add(this.AddOptionsetField("d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c", ">=", "", "", mbr.ExportDateOnUIForEntity, "Claim Search->Claim->Claim Info->Claim Last Updated Date"));
+            filterCriteria.SearchFields.Add(this.AddOptionsetField("d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c", ">=", string.Empty, string.Empty, mbr.ExportDateOnUIForEntity, "Claim Search->Claim->Claim Info->Claim Last Updated Date"));
             optionSet.filterCriteria.Add(filterCriteria);
         }
 
         private OptionsetField AddOptionsetField(string fieldLink, string operation, string codeId, string codeTable, string startDate, string fieldDescription)
         {
-            OptionsetField objOptionsetField = new OptionsetField();
-            objOptionsetField.FieldLink = fieldLink;
-            objOptionsetField.Operation = operation;
-            objOptionsetField.StartDate = startDate;
-            objOptionsetField.CodeTable = codeTable;
-            //objOptionsetField.CodeValues = addCodeValues(codeId);
-            objOptionsetField.FieldDescription = fieldDescription;
+            OptionsetField objOptionsetField = new OptionsetField
+            {
+                FieldLink = fieldLink,
+                Operation = operation,
+                StartDate = startDate,
+                CodeTable = codeTable,
+                FieldDescription = fieldDescription,
+            };
 
             if (codeId.Contains(","))
             {
-                objOptionsetField.CodeList = codeId;//With comma
+                objOptionsetField.CodeList = codeId;
             }
             else
             {

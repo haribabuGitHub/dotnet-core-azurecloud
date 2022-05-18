@@ -1,6 +1,5 @@
 ﻿namespace Utilities.Application.Interfaces
-{
-    using Claims.Models;
+{    
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.TaskManager;
@@ -14,7 +13,7 @@
         /// <param name="userLogin">userlogin.</param>
         /// <param name="configKeys">config keys./</param>
         /// <returns></returns>
-        public bool SaveMBR(MBR mbr, UserLogin userLogin, IConfiguration configKeys);
+        public bool SaveMBR(Mbr mbr, UserLogin userLogin, IConfiguration configKeys);
 
         /// <summary>
         /// Get MBR Data.
@@ -22,9 +21,8 @@
         /// <param name="optionsetId">optionsetId.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="subTaskType">subtasktype.</param>
-        /// <param name="configName">config name.</param>
-        /// <param name="isNew">Auto Populate Option set value.</param>
+        /// <param name="configName">configName.</param>
         /// <returns>oject of MBR class.</returns>
-        public MBR GetMBRData(int optionsetId, UserLogin userLogin, IConfiguration configuration, string subTaskType, string configName, bool isNew = false);
+        public Mbr GetMBRData(int optionsetId, UserLogin userLogin, string subTaskType, string configName);
     }
 }

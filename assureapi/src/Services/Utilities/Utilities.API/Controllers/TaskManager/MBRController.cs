@@ -20,19 +20,16 @@ namespace Utilities.API.Controllers.TaskManager
     [ApiController]
     public class MbrController : NonFdmBaseController
     {
-        private const string MBRUXJobName = "MBR";
         /// <summary>
         /// The mbr.
         /// </summary>
 
         /// <summary>
         /// Initializes a new instance of the <see cref="MbrController"/> class.
-        /// Initializes a new instance of the<see cref="TaskManagerController"/> class.
         /// </summary>
         /// <param name="mbr">mbr.</param>
         /// <param name="sharedServices">sharedServices.</param>
         /// <param name="commonService">commonService.</param>
-        /// 
         private readonly IMbr mbr;
 
         /// <summary>
@@ -56,7 +53,7 @@ namespace Utilities.API.Controllers.TaskManager
         [Route("mbr", Name = "mbr_Create")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult CreateMBR(MBR oMBR)
+        public IActionResult CreateMBR(Mbr oMBR)
         {
             this.mbr.SaveMBR(oMBR, this.UserLogin, this.Configuration);
             return this.Ok(oMBR);
@@ -70,7 +67,7 @@ namespace Utilities.API.Controllers.TaskManager
         [Route("mbr", Name = "mbr_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdateMBR(MBR oMBR)
+        public IActionResult UpdateMBR(Mbr oMBR)
         {
             UserLogin oUser = this.UserLogin;
             this.mbr.SaveMBR(oMBR, oUser, this.Configuration);
@@ -87,7 +84,7 @@ namespace Utilities.API.Controllers.TaskManager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult MBRData(int optionsetId)
         {
-            MBR mbrObj = this.mbr.GetMBRData(optionsetId, this.UserLogin, this.Configuration, string.Empty, string.Empty);
+            Mbr mbrObj = this.mbr.GetMBRData(optionsetId, this.UserLogin, string.Empty, string.Empty);
             return this.Ok(mbrObj);
         }
     }

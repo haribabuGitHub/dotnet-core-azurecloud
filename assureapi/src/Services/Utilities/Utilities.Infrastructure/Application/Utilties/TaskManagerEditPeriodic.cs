@@ -27,9 +27,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sLangCode">The s language code.</param>
         /// <param name="objReader">The object reader.</param>
         /// <param name="scheduleType">Type of the schedule.</param>
-        private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, string sSubTaskName, DbReader objReader)
-        {
-            string sTaskName;
+        private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, DbReader objReader)
+        {            
             string config;
             XmlElement objXmlElement = xmlDoc.CreateElement("CronExpression");
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("CRON_EXPRESSION"));
@@ -48,8 +47,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_ID"));            
             objTmpElement.AppendChild(objXmlElement);
 
-            //sTaskName = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
-            //int subTaskValue = this.GetSubTaskId(ref sTaskName, ref sSubTaskName);
             objXmlElement = xmlDoc.CreateElement("TaskName");
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
             objTmpElement.AppendChild(objXmlElement);

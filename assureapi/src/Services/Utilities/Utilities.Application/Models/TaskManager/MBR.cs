@@ -1,14 +1,13 @@
-﻿using Claims.Models;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Xml.Serialization;
-
-namespace Utilities.Application.Models.TaskManager
+﻿namespace Utilities.Application.Models.TaskManager
 {
-    public class MBR : ViewModel
+    using Claims.Models;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Xml.Serialization;
+
+    public class Mbr : ViewModel
     {
-        public MBR()
+        public Mbr()
         {
             this.TaskManager = new TaskManagers();
             this.OptionSetName = string.Empty;            

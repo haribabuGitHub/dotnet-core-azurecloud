@@ -1,8 +1,11 @@
-﻿namespace Utilities.API.Helpers.TaskManager
+﻿// <copyright file="ImportExtractHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
-    using System.Data;
     using System.Text;
     using System.Xml;
     using Claims.Common;
@@ -12,7 +15,6 @@
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Quartz;
-    using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -61,11 +63,11 @@
 
             if (!string.IsNullOrEmpty(tMModel.SubTaskNameId))
             {
-                if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SUBTASK_EXTRACT)
+                if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)
                 {
                     tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
                 }
-                else if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SUBTASK_IMPORT)
+                else if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)
                 {
                     // ADD FOR IMPORT
                 }
@@ -84,12 +86,10 @@
         /// <param name="configName">config name.</param>
         /// <param name="optionSetName">objoptionSetNameUser.</param>
         /// <returns>option set config json.</returns>
-        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, ref string configName, out string optionSetName)
+        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, string configName, out string optionSetName)
         {
             string configJson = string.Empty;
             optionSetName = string.Empty;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            dictParams.Add("optionsetid", iOptionsetId);
             StringBuilder sql = new StringBuilder();
 
             if (iOptionsetId > 0)
@@ -117,7 +117,6 @@
                     if (iOptionsetId > 0)
                     {
                         optionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
-                        configName = Conversion.ConvertObjToStr(reader.GetValue("CONFIG_NAME"));
                     }
                 }
             }
@@ -136,9 +135,11 @@
         {
             int taskTypeId = 0;
             subTaskTypeId = 0;
-            Dictionary<string, string> dictParams = new Dictionary<string, string>();
-            dictParams.Add("TASK_NAME", taskTypeText.Trim());
-            dictParams.Add("subTaskType", subTaskType.Trim());
+            Dictionary<string, string> dictParams = new Dictionary<string, string>
+            {
+                { "TASK_NAME", taskTypeText.Trim() },
+                { "subTaskType", subTaskType.Trim() },
+            };
             string sSQL = "SELECT TM_TASK_TYPE.TASK_TYPE_ID, TM_SUB_TASK_TYPE.SUB_TASK_ID FROM TM_TASK_TYPE LEFT OUTER JOIN TM_SUB_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM_SUB_TASK_TYPE.TASK_TYPE_ID AND TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID= ~subTaskType~  WHERE TM_TASK_TYPE.NAME = ~TASK_NAME~ ";
             using DbReader objReader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sSQL, dictParams);
             if (objReader.Read())
@@ -161,9 +162,11 @@
         {
             int subTaskTypeId = 0;
             subTaskName = string.Empty;
-            Dictionary<string, string> dictParams = new Dictionary<string, string>();
-            dictParams.Add("TASK_TYPE_ID", taskTypeId.ToString());
-            dictParams.Add("subTaskType", subTaskType.Trim());
+            Dictionary<string, string> dictParams = new Dictionary<string, string>
+            {
+                { "TASK_TYPE_ID", taskTypeId.ToString() },
+                { "subTaskType", subTaskType.Trim() },
+            };
             string sSQL = "SELECT TM_SUB_TASK_TYPE.SUB_TASK_ID,TM_SUB_TASK_TYPE.SUB_TASK_NAME FROM TM_SUB_TASK_TYPE WHERE TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID= ~subTaskType~  AND TM_SUB_TASK_TYPE.TASK_TYPE_ID = ~TASK_TYPE_ID~ ";
             using DbReader objReader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sSQL, dictParams);
             if (objReader.Read())
@@ -201,6 +204,7 @@
                 {
                     maxid++;
                 }
+
                 dictParam.Add("CONFIG_ID", maxid);
                 dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
@@ -209,93 +213,6 @@
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("IS_DELETED", 0);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
-            }
-        }
-
-        /// <summary>
-        /// Update the Task Manager XML when editing the option set settings.
-        /// </summary>
-        /// <param name="tMModel">Option Set Preferences.</param>
-        /// <param name="this.objUser">User Information.</param>
-        private void UpdateTaskManagerXML(ImportExtractOptions tMModel)
-        {
-            this.SaveXML2DB(this.objUser.UserId, tMModel, this.objUser.objRiskmasterDatabase.ConnectionString);
-        }
-
-        /// <summary>
-        /// Gets or sets the fields.
-        /// </summary>
-        /// <param name="userId">"The user".</param>
-        /// <param name="tMModel">"The tMModel".</param>
-        /// <param name="connectionString">"The connection".</param>
-        private void SaveXML2DB(int userId, ImportExtractOptions tMModel, string connectionString)
-        {
-            using DbConnection objConn = DbFactory.GetDbConnection(connectionString);
-            if (DbFactory.IsOracleDatabase(connectionString))
-            {
-                try
-                {
-                    objConn.Open();
-                    using DbCommand odbCommand = objConn.CreateCommand();
-                    odbCommand.CommandText = "USP_INS_DATA_INTEGRATOR_ORACLE";
-                    odbCommand.Connection = objConn;
-                    odbCommand.CommandType = CommandType.StoredProcedure;
-                    DbParameter oparam = odbCommand.CreateParameter();
-                    oparam.SourceColumn = "P_OPTIONSET_ID";
-                    oparam.Value = string.Empty;
-                    oparam.Direction = ParameterDirection.Input;
-                    DbParameter oparam1 = odbCommand.CreateParameter();
-                    oparam1.SourceColumn = "P_USER_ID";
-                    oparam1.Value = userId;
-                    oparam1.Direction = ParameterDirection.Input;
-                    DbParameter oparam2 = odbCommand.CreateParameter();
-                    oparam2.SourceColumn = "P_MODULE_NAME";
-                    oparam2.Value = tMModel.ModuleName;
-                    oparam2.Direction = ParameterDirection.Input;
-                    DbParameter oparam3 = odbCommand.CreateParameter();
-                    oparam3.SourceColumn = "P_OPTIONSET_NAME";
-                    oparam3.Value = tMModel.OptionSetName;
-                    oparam3.Direction = ParameterDirection.Input;
-                    DbParameter oparam4 = odbCommand.CreateParameter();
-                    oparam4.SourceColumn = "P_XML_STRING";
-                    oparam4.Value = tMModel.OptionSetXml;
-                    oparam4.Direction = ParameterDirection.Input;
-                    DbParameter oparam5 = odbCommand.CreateParameter();
-                    oparam5.SourceColumn = "P_INPUT_TYPE";
-                    oparam5.Value = 'U';
-                    oparam5.Direction = ParameterDirection.Input;
-                    DbParameter oparam6 = odbCommand.CreateParameter();
-                    oparam6.SourceColumn = "P_IS_UX";
-                    oparam6.Value = 1;
-                    oparam6.Direction = ParameterDirection.Input;
-                    odbCommand.Parameters.Add(oparam);
-                    odbCommand.Parameters.Add(oparam1);
-                    odbCommand.Parameters.Add(oparam2);
-                    odbCommand.Parameters.Add(oparam3);
-                    odbCommand.Parameters.Add(oparam4);
-                    odbCommand.Parameters.Add(oparam5);
-                    odbCommand.Parameters.Add(oparam6);
-                    odbCommand.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    System.Console.WriteLine("Exception: {0}", ex.ToString());
-                }
-            }
-            else
-            {
-                StringBuilder sql = new StringBuilder();
-                Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-                sql.Append("UPDATE DATA_INTEGRATOR SET XML_STRING=~xmlstring~");
-                dictParam.Add("xmlstring", tMModel.OptionSetXml);
-                sql.Append(" where USER_ID=~userId~");
-                dictParam.Add("userId", userId);
-                sql.Append(" AND MODULE_NAME=~m_moduleName~");
-                dictParam.Add("m_moduleName", tMModel.ModuleName);
-                sql.Append(" AND OPTIONSET_NAME=~optionSetName~");
-                dictParam.Add("optionSetName", tMModel.OptionSetName);
-                sql.Append(" AND IS_UX_JOB=1");
-                DbFactory.ExecuteNonQuery(connectionString, sql.ToString(), dictParam);
             }
         }
 
@@ -351,6 +268,7 @@
                         xmlnode1.InnerText = xmlnode1.InnerText + "-OP-" + objJobPreferences.OptionSetId.ToString();
                     }
                 }
+
                 XmlElement objSubModuleElement = objXmlIn.CreateElement("SubModule");
                 objSubModuleElement.InnerText = objJobPreferences.SubModule;
                 objXmlIn.DocumentElement.AppendChild(objSubModuleElement);
@@ -362,15 +280,16 @@
         /// Saves the option set and returns the option set id.
         /// </summary>
         /// <param name="extractToolOption">extractToolOption.</param>
-        /// <param name="this.objUser">user login.</param>
         /// <returns>Option Set Id from Tm_optionset table.</returns>
         private int SaveTMOptionsetForExtract(ImportExtractOptions extractToolOption)
         {
             string sOptionsetName = extractToolOption.OptionSetName;
-            Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-            dictParam.Add(extractToolOption.ModuleName.ToUpper(), extractToolOption.ExtractToolOptionSet);
+            Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
+            {
+                { extractToolOption.ModuleName.ToUpper(), extractToolOption.ExtractToolOptionSet },
+            };
             string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-            return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId );
+            return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId);
         }
 
         /// <summary>
@@ -381,7 +300,6 @@
         /// <param name="importExtractOptionSetJson">importExtractOptionSetJson.</param>
         /// <param name="configJson">configJson.</param>
         /// <param name="iTaskTypeId">iTaskTypeId.</param>
-        /// <param name="this.objUser">usr log in.</param>
         /// <returns>Option Set Id from Tm_optionset table.</returns>
         private int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId)
         {
@@ -389,7 +307,7 @@
             dbWriter.Tables.Add("TM_OPTIONSET");
             dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
             dbWriter.Fields.Add("JSON_STRING", importExtractOptionSetJson);
-            dbWriter.Fields.Add("DSNID" ,this.objUser.DatabaseId);
+            dbWriter.Fields.Add("DSNID", this.objUser.DatabaseId);
             dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
             dbWriter.Fields.Add("DTTM_LAST_RUN", null);
             dbWriter.Fields.Add("CONFIG_JSON", configJson);
@@ -414,9 +332,7 @@
         /// <returns>NextOptionsetId.</returns>
         private int GetNextOptionsetId()
         {
-            return Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUser.ConnectionStrings.TaskManagerDataSource, "SELECT MAX(OPTIONSET_ID) FROM TM_OPTIONSET") ,this.objUser.ClientId) + 1;
+            return Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUser.ConnectionStrings.TaskManagerDataSource, "SELECT MAX(OPTIONSET_ID) FROM TM_OPTIONSET"), this.objUser.ClientId) + 1;
         }
-
-       
     }
 }
