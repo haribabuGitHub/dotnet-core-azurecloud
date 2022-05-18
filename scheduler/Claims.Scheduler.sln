@@ -55,7 +55,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Scheduler.ExtractToo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Claims.ImportTool", "src\data-exchange-libs\Claims.ImportTool\Claims.ImportTool.csproj", "{A5E2D596-C3C7-4E52-A14F-D730C25D7828}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ImportTool", "src\ImportTool\ImportTool.csproj", "{2E601145-4A0B-4505-BF87-606204E7749A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Claims.Scheduler.ImportTool", "src\ImportTool\Claims.Scheduler.ImportTool.csproj", "{2E601145-4A0B-4505-BF87-606204E7749A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
