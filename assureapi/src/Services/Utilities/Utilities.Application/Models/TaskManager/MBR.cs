@@ -1,4 +1,8 @@
-﻿namespace Utilities.Application.Models.TaskManager
+﻿// <copyright file="MBR.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.Application.Models.TaskManager
 {
     using Claims.Models;
     using Newtonsoft.Json;

@@ -1,11 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// <copyright file="FilterCriteria.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Utilities.Application.Models.TaskManager
 {
+    using System.Collections.Generic;
+
     /// <summary>
-    /// 
+    /// FilterCriteria Class.
     /// </summary>
     public class FilterCriteria
     {

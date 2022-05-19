@@ -1,4 +1,8 @@
-﻿namespace Utilities.Application.Models.TaskManager
+﻿// <copyright file="ImportExtractOptions.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.Application.Models.TaskManager
 {
     // <summary>
     ///  ExtractToolOptions Class

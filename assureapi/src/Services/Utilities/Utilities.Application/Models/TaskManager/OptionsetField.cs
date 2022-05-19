@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// <copyright file="OptionsetField.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Utilities.Application.Models.TaskManager
 {
-
+    using System.Collections.Generic;
     /// <summary>
     /// Contains the Optionset Field
     /// </summary>
