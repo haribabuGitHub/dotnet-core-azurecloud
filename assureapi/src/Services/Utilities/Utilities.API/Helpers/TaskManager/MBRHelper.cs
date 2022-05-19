@@ -4,6 +4,8 @@
 namespace Utilities.API.Helpers.TaskManager
 {
     using System.Collections.Generic;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -18,12 +20,18 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Saves MBR Job.
         /// </summary>
+        /// <param name="scheduleId">ScheduleId.</param>
         /// <param name="mbr">MBR model.</param>
         /// <param name="userLogin">user login.</param>
         /// <param name="configKeys">config keys.</param>
         /// <returns>return true or false.</returns>
-        public bool SaveMBR(Mbr mbr, UserLogin userLogin, IConfiguration configKeys)
+        public bool SaveMBR(int scheduleId, Mbr mbr, UserLogin userLogin, IConfiguration configKeys)
         {
+            if (scheduleId != mbr.TaskManager.ScheduleId)
+            {
+                throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
+            }
+
             mbr.TaskManager.SystemModuleName = TMConstants.MBRConst;
             ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
             mbr.TaskManager.SubTaskId = importExtract.GetSubTaskId(mbr.TaskManager.TaskType, mbr.TaskManager.SubTaskType, out string subTaskName);
@@ -47,10 +55,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objTMModel.SubModule = mbr.ExportTypeA.Desc.ToUpper();
                 objTMModel.ExtractToolOptionSet = this.MBRExtractOptionSet(mbr);
-            }
-            else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
-            {
-                // for import
             }
 
             importExtract.ProcessRequest(objTMModel, mbr.TaskManager.CronExpression, mbr.TaskManager.CronType, configKeys);

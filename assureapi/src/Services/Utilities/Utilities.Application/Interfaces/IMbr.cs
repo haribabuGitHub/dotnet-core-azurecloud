@@ -7,13 +7,14 @@
     public interface IMbr
     {
         /// <summary>
-        /// save MBR.
+        /// Saves MBR Job.
         /// </summary>
-        /// <param name="mbr">mbr.</param>
-        /// <param name="userLogin">userlogin.</param>
-        /// <param name="configKeys">config keys./</param>
-        /// <returns></returns>
-        public bool SaveMBR(Mbr mbr, UserLogin userLogin, IConfiguration configKeys);
+        /// <param name="scheduleId">ScheduleId.</param>
+        /// <param name="mbr">MBR model.</param>
+        /// <param name="userLogin">user login.</param>
+        /// <param name="configKeys">config keys.</param>
+        /// <returns>return true or false.</returns>
+        public bool SaveMBR(int scheduleId, Mbr mbr, UserLogin userLogin, IConfiguration configKeys);
 
         /// <summary>
         /// Get MBR Data.

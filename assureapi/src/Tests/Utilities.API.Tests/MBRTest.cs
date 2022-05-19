@@ -146,7 +146,7 @@ namespace Utilities.API.Tests
                 IncludeSuffix = false,
             };
             mbr.TaskManager.OptionSetId = 0;
-            OkObjectResult result = this.controller.UpdateMBR(mbr) as OkObjectResult;
+            OkObjectResult result = this.controller.UpdateMBR(0, mbr) as OkObjectResult;
             Mbr listResponse = result.Value as Mbr;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");

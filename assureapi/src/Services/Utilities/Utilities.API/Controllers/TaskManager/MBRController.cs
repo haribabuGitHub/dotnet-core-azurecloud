@@ -55,27 +55,29 @@ namespace Utilities.API.Controllers.TaskManager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult CreateMBR(Mbr oMBR)
         {
-            this.mbr.SaveMBR(oMBR, this.UserLogin, this.Configuration);
+            int iScheduleId = 0;
+            this.mbr.SaveMBR(iScheduleId, oMBR, this.UserLogin, this.Configuration);
             return this.Ok(oMBR);
         }
 
         /// <summary>
         /// Save MBR data.
         /// </summary>
+        /// <param name="scheduleId">scheduleId.</param>
         /// <param name="oMBR">oMBR.</param>
         /// <returns>model of MBR class.</returns>
-        [Route("mbr", Name = "mbr_Save")]
+        [Route("mbr/{scheduleId:int}", Name = "mbr_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdateMBR(Mbr oMBR)
+        public IActionResult UpdateMBR([FromRoute] int scheduleId, Mbr oMBR)
         {
             UserLogin oUser = this.UserLogin;
-            this.mbr.SaveMBR(oMBR, oUser, this.Configuration);
+            this.mbr.SaveMBR(scheduleId, oMBR, oUser, this.Configuration);
             return this.Ok(oMBR);
         }
 
         /// <summary>
-        /// MBR Data.
+        /// MBR Data.]
         /// </summary>
         /// <param name="optionsetId">the optionsetId.</param>
         /// <returns>model of mbr class.</returns>
