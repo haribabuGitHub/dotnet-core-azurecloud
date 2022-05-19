@@ -83,10 +83,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <param name="taskTypeText">taskTypeText.</param>
         /// <param name="subTaskType">subTaskType.</param>
-        /// <param name="configName">config name.</param>
         /// <param name="optionSetName">objoptionSetNameUser.</param>
+        /// <param name="configName">config name.</param>
+        /// <param name="UserId">UserID.</param>
         /// <returns>option set config json.</returns>
-        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, string configName, out string optionSetName)
+        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, out string optionSetName, string configName = "", int UserId = 0)
         {
             string configJson = string.Empty;
             optionSetName = string.Empty;
@@ -104,6 +105,11 @@ namespace Utilities.API.Helpers.TaskManager
                 if (!string.IsNullOrEmpty(configName))
                 {
                     sql.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
+                }
+
+                if (UserId != 0)
+                {
+                    sql.AppendFormat(@" AND USERID = '{0}'", UserId);
                 }
 
                 sql.Append(" ORDER BY CONFIG_ID DESC ");
@@ -184,8 +190,21 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="tMModel">tMModel.</param>
         private void SaveOptionSetSettings(ImportExtractOptions tMModel)
         {
+            StringBuilder configWhereClause = new StringBuilder();
+            configWhereClause.AppendFormat(@" TASK_TYPE_ID = {0}", tMModel.TaskTypeId);
+            configWhereClause.AppendFormat(@" AND SUB_TASK_ID = {0} ", tMModel.SubTaskTypeId);
+            if (!string.IsNullOrEmpty(tMModel.ConfigName))
+            {
+                configWhereClause.AppendFormat(@" AND CONFIG_NAME = '{0}'", tMModel.ConfigName);
+            }
+
+            if (tMModel.ConfigUserId != 0)
+            {
+                configWhereClause.AppendFormat(@" AND CONFIG_NAME = {0}", tMModel.ConfigUserId);
+            }
+
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-            if (this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", this.objUser.ConnectionStrings.TaskManagerDataSource, "TASK_TYPE_ID = " + tMModel.TaskTypeId + " AND SUB_TASK_ID = " + tMModel.SubTaskTypeId + " AND CONFIG_NAME = '" + tMModel.ConfigName + "'"))
+            if (this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()))
             {
                 string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND CONFIG_NAME = ~CONFIG_NAME~ ";
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);

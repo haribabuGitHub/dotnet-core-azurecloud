@@ -67,6 +67,14 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public int SubTaskTypeId { get; set; }
 
+        /// <summary>
+        /// Gets or Sets SubTaskNameId
+        /// </summary>
         public string SubTaskNameId { get; set; }
+
+        /// <summary>
+        /// Gets or Sets ConfigUserId
+        /// </summary>
+        public int ConfigUserId { get; set; }
     }
 }

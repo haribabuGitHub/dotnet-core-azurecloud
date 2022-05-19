@@ -39,12 +39,13 @@ namespace Utilities.API.Helpers.TaskManager
                 SubTaskTypeId = mbr.TaskManager.SubTaskId,
                 SubTaskNameId = mbr.TaskManager.SubTaskType,
                 ModuleName = TMConstants.MBRConst,
+                ConfigUserId = 0,
+                ConfigName = TMConstants.MBRConst,
             };
 
             if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
                 objTMModel.SubModule = mbr.ExportTypeA.Desc.ToUpper();
-                objTMModel.ConfigName = TMConstants.MBRConst;
                 objTMModel.ExtractToolOptionSet = this.MBRExtractOptionSet(mbr);
             }
             else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
@@ -68,7 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             Mbr mbr = new Mbr();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string json = helper.GetOptionsetConfigJson(optionsetId, "MBR", subTaskType, configName, out string optionSetName);
+            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, out string optionSetName, configName);
 
             if (!string.IsNullOrEmpty(json))
             {

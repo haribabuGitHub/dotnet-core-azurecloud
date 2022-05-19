@@ -78,7 +78,7 @@ namespace Utilities.API.Controllers.TaskManager
         /// MBR Data.
         /// </summary>
         /// <param name="optionsetId">the optionsetId.</param>
-        /// <returns>model of RM1099 class.</returns>
+        /// <returns>model of mbr class.</returns>
         [Route("mbr/{optionsetId:int}", Name = "MBRData")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
