@@ -61,16 +61,9 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.SaveOptionSetSettings(tMModel);
 
-            if (!string.IsNullOrEmpty(tMModel.SubTaskNameId))
+            if (!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract))
             {
-                if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)
-                {
-                    tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
-                }
-                else if (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)
-                {
-                    // ADD FOR IMPORT
-                }
+                tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
 
             this.SaveTaskmanagerXML(tMModel, configKeys);
