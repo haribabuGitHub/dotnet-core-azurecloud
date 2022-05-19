@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿// <copyright file="CodeValue.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Utilities.Application.Models.TaskManager
 {
-        /// <summary>
-        /// CodeValue.
-        /// </summary>
+    /// <summary>
+    /// CodeValue.
+    /// </summary>
     public class CodeValue
     {   /// <summary>
         /// Gets or Sets ShortCodes.
