@@ -95,6 +95,8 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendEmailOptions = taskManagerSettings.Document.Details.SendEmailOptions;
                 taskManagers.SendJobFilesInEmail = taskManagerSettings.Document.Details.SendJobFilesInEmail.Equals(1);
                 taskManagers.TaskType = -1;
+                taskManagers.SubTaskId = 0;
+                taskManagers.SubTaskType = string.Empty;
             }
 
             return taskManagers;
@@ -204,7 +206,10 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(jobDetails.TaskManager.TaskName);
             sXml = sXml.Append("</TaskName><SubTaskValue>");
             sXml = sXml.Append(jobDetails.TaskManager.SubTaskType);
-            sXml = sXml.Append("</SubTaskValue><OptionsetId>");
+            sXml = sXml.Append("</SubTaskValue>");
+            sXml = sXml.Append("<SubTaskId>");
+            sXml = sXml.Append(jobDetails.TaskManager.SubTaskId);
+            sXml = sXml.Append("</SubTaskId><OptionsetId>");
             sXml = sXml.Append(jobDetails.TaskManager.OptionSetId);
             sXml = sXml.Append("</OptionsetId><SystemModuleName>");
             sXml = sXml.Append(jobDetails.TaskManager.SystemModuleName);
@@ -256,13 +261,16 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.Append(jobDetails.TaskName);
             sXml.Append("</TaskName><SubTaskValue>");
             sXml.Append(jobDetails.SubTaskType);
-            sXml.Append("</SubTaskValue><OptionsetId>");
+            sXml.Append("</SubTaskValue>");
+            sXml.Append("<SubTaskId>");
+            sXml.Append(jobDetails.SubTaskId);
+            sXml.Append("</SubTaskId><OptionsetId>");
             sXml.Append(jobDetails.OptionSetId);
-            sXml.Append("</OptionsetId><SubTaskValue>");
+            sXml.Append("</OptionsetId><SystemModuleName>");
             sXml.Append(jobDetails.SystemModuleName);
-            sXml.Append("</SubTaskValue><IsDataIntegratorTask>");
+            sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
             sXml.Append(-1);
-            sXml.Append("</IsDataIntegratorTask><saved></saved><SystemModuleName></SystemModuleName></Details>");
+            sXml.Append("</IsDataIntegratorTask><saved></saved></Details>");
             return sXml.ToString();
         }
 

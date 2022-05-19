@@ -130,6 +130,7 @@ namespace Utilities.API.Helpers.TaskManager
             bool success = default;
             string[] scheduleIds = scheduledjobIds.Split(',');
             int scheduledjobId;
+
             if (scheduleIds.Length > 0)
             {
                 TaskManagerHelper objTaskManagerHelper = new TaskManagerHelper();
@@ -138,9 +139,16 @@ namespace Utilities.API.Helpers.TaskManager
                 foreach (string jobId in scheduleIds)
                 {
                     scheduledjobId = Conversion.ConvertObjToInt(jobId, userLogin.ClientId);
+
+                    using DbCommand optionSetcommand = dbConnection.CreateCommand();
+                    objTaskManagerHelper.DeleteDAStagingDatabaseEntries(scheduledjobId, tmConnectionString);
+                    string sSQL = "DELETE FROM TM_OPTIONSET WHERE OPTIONSET_ID = " + this.GetOptionSetIdFromScheduleJobId(scheduledjobId, userLogin, tmConnectionString);
+                    optionSetcommand.CommandText = sSQL;
+                    optionSetcommand.ExecuteNonQuery();
+
                     using DbCommand command = dbConnection.CreateCommand();
                     objTaskManagerHelper.DeleteDAStagingDatabaseEntries(scheduledjobId, tmConnectionString);
-                    string sSQL = "DELETE FROM TM_SCHEDULE WHERE SCHEDULE_ID = " + scheduledjobId;
+                    sSQL = "DELETE FROM TM_SCHEDULE WHERE SCHEDULE_ID = " + scheduledjobId;
                     command.CommandText = sSQL;
                     command.ExecuteNonQuery();
                     success = true;
@@ -453,6 +461,23 @@ namespace Utilities.API.Helpers.TaskManager
             var serializer = new XmlSerializer(typeof(T));
             serializer.Serialize(stringwriter, dataToSerialize);
             return stringwriter.ToString();
+        }
+
+        /// <summary>
+        /// Returns OptionSet Id from schedule id.
+        /// </summary>
+        /// <param name="scheduleId">ScheduleId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="tmConnectionString">tmConnectionString.</param>
+        /// <returns>Optionset Id.</returns>
+        private int GetOptionSetIdFromScheduleJobId(int scheduleId, UserLogin userLogin, string tmConnectionString)
+        {
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            {
+                { "SCHEDULE_ID", scheduleId },
+            };
+
+            return Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(tmConnectionString, "SELECT OPTIONSET_ID FROM TM_SCHEDULE WHERE SCHEDULE_ID = ~SCHEDULE_ID~", sqlParameters), userLogin.ClientId);
         }
     }
 }

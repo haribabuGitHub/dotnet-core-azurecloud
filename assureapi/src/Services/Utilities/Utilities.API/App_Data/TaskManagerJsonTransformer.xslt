@@ -287,7 +287,10 @@
         }
       </xsl:when>
       <xsl:when test=".='code' or .='codewithdes'">
-        "type": "codelookuptext",
+        "type": "codelookup",
+        "mode": 1,
+        "viewMode": 1,
+        "selectionType": 0,
         "params": {
         "tableName": "<xsl:value-of select="$codetable" />",
         "key": "codes"

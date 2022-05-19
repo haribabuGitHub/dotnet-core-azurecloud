@@ -184,6 +184,8 @@ namespace Utilities.API.Controllers.Taskmanager
         [HttpGet]
         public IActionResult TaskManagerModel(string taskTypeText)
         {
+            string subTaskType = CommonFunctions.GetQueryString(this.Request, "SubTaskType");
+            string configName = CommonFunctions.GetQueryString(this.Request, "ConfigName");
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
             switch (taskTypeText.ToLower())
             {
@@ -264,6 +266,24 @@ namespace Utilities.API.Controllers.Taskmanager
                                         RM1099 rM1099 = taskManagerHelper.Get1099Data(optionSetId, this.UserLogin, this.Configuration, this.Url, false, "1099-MISC_UX", true);
                                         DataIntegratorScheduler<RM1099> scheduler = new DataIntegratorScheduler<RM1099>(rM1099);
                                         scheduler.Models.Options.Links = this.UpdateLinks("tenmisc");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
+
+                                case "mbr":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        MbrHelper mbrHelper = new MbrHelper();
+                                        Mbr mbr = mbrHelper.GetMBRData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<Mbr> scheduler = new DataIntegratorScheduler<Mbr>(mbr);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("mbr");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                                         return this.Ok(scheduler);

@@ -93,10 +93,11 @@ namespace Utilities.API.Helpers.TaskManager
         public List<SubTaskType> BindSubTaskListData(UserLogin userLogin, int taskTypeID)
         {
             List<SubTaskType> lstBindList = new List<SubTaskType>();
-            SysSettings objSettings = null;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            dictParams.Add("taskTypeID", taskTypeID);
-            objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "taskTypeID", taskTypeID },
+            };
+            SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
 
             StringBuilder sql = new StringBuilder();
             sql.Append(@"SELECT TM_SUB_TASK_TYPE.SUB_TASK_NAME , TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID,TM_TASK_TYPE.NAME  from TM_SUB_TASK_TYPE ");
@@ -542,6 +543,8 @@ namespace Utilities.API.Helpers.TaskManager
             string formatedData = string.Empty;
             CommonJobDocumentResultMessage commonJobDocumentResultMessage = returnValue.DeserializeXML<CommonJobDocumentResultMessage>();
             string taskTypeText = !string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.TaskTypeText) ? commonJobDocumentResultMessage.Document.Details.TaskTypeText.Replace(" ", string.Empty) : string.Empty;
+            string subTaskType = commonJobDocumentResultMessage.Document.Details.SubTaskType;
+
             if (!string.IsNullOrEmpty(taskTypeText))
             {
                 new TaskManagerHelper().GetJobsLinks(jobid, links, configuration, url, isHttps, connectionStringKeys.TaskManagerDataSource);
@@ -549,7 +552,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
-                    taskManagerCommonModel.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                    taskManagerCommonModel.View = this.GetTaskView(taskTypeText, xslJsonTransform, subTaskType);
                     return taskManagerCommonModel;
                 }
                 else
@@ -758,6 +761,17 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Returns task name combined with subtask if any.
+        /// </summary>
+        /// <param name="taskTypeText">taskTypeText.</param>
+        /// <param name="subTaskType">subTask name id.</param>
+        /// <returns>task name.</returns>
+        public string GetTaskNameForSchedulerXML(string taskTypeText, string subTaskType)
+        {
+            return string.IsNullOrEmpty(subTaskType) ? taskTypeText : taskTypeText + "-" + subTaskType;
+        }
+
+        /// <summary>
         /// Get Setting XML.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
@@ -803,13 +817,13 @@ namespace Utilities.API.Helpers.TaskManager
                 case "mbr":
                 case "positivepay":
                     {
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "IMPORT" && objSettings.EnableImportTool)
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SubTaskImport && objSettings.EnableImportTool)
                         {
                             objBindList.Label = reader.GetString("SUB_TASK_NAME");
                             objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
                         }
 
-                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == "EXTRACT" && objSettings.EnableExtractTool)
+                        if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SubTaskExtract && objSettings.EnableExtractTool)
                         {
                             objBindList.Label = reader.GetString("SUB_TASK_NAME");
                             objBindList.Value = reader.GetString("SUB_TASK_NAME_ID");
@@ -877,10 +891,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="taskTypeText">taskTypeText.</param>
         /// <param name="xslJsonTransform">xslJsonTransform.</param>
         /// <returns>object.</returns>
-        private dynamic GetTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform)
+        private dynamic GetTaskView(string taskTypeText, XslCompiledTransform xslJsonTransform, string subTaskType = "")
         {
             XmlDocument viewXmlDoc = new XmlDocument();
-
+            taskTypeText = this.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
             viewXmlDoc.LoadXml(this.GetXmlSchedulerTask(taskTypeText, this.userLogin));
             XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
             XsltArgumentList xsltArgs = new XsltArgumentList();

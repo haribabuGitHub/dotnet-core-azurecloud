@@ -801,5 +801,81 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             this.CreateExecSummOption(xmlDocument);
         }
+
+        /// <summary>
+        /// ScheduleExtractToolTask.
+        /// </summary>
+        /// <param name="xmlConfig">objXmlDoc.</param>
+        /// <param name="inXML">inXML.</param>
+        public void ScheduleExtractToolTask(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
+        {
+            string sTemp = string.Empty;
+            SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+            if (xmlConfig.SelectSingleNode("//Path") != null)
+            {
+                xmlConfig.SelectSingleNode("//Path").InnerText = "ExtractTool.exe";
+            }
+
+            //silenmt mode
+            XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "silentmode");
+            objNestedArgElement.InnerText = "false";
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //login name
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "username");
+            objNestedArgElement.InnerText = this.loginName;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //password
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "password");            
+            objNestedArgElement.InnerText = this.password;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //SystemModuleName
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "module");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "submodule");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //dsn name
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "dsn");
+            objNestedArgElement.InnerText = this.dataSourceName;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+
+            //import tool remote file config info
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "fc");
+            if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
+            {
+                sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
+            }
+            else if (objSettings.ImportToolFileLocSelection.Equals("S3AWS", StringComparison.InvariantCultureIgnoreCase))
+            {
+                sTemp = objSettings.ImportExtractToolAccesKey + "--" + objSettings.ImportExtractToolBucketName + "--" + objSettings.ImportExtractToolFilepath + "--" + objSettings.ImportExtractToolRegion + "--" + objSettings.ImportExtractToolSecretKey;
+            }
+            else
+            {
+                sTemp = objSettings.ImportToolSharedLocation;
+            }
+            objNestedArgElement.InnerText = sTemp.Replace(" ", "#^#replacespace#^#");
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //Extract tool file loc section
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "fl");
+            objNestedArgElement.InnerText = objSettings.ImportToolFileLocSelection;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+        }
     }
 }

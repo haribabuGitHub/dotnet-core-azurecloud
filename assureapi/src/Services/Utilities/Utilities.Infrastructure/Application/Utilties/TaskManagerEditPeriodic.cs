@@ -27,9 +27,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sLangCode">The s language code.</param>
         /// <param name="objReader">The object reader.</param>
         /// <param name="scheduleType">Type of the schedule.</param>
-        private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, string sSubTaskName, DbReader objReader)
-        {
-            string sTaskName;
+        private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, DbReader objReader)
+        {            
             string config;
             XmlElement objXmlElement = xmlDoc.CreateElement("CronExpression");
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("CRON_EXPRESSION"));
@@ -44,22 +43,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sTaskType = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
-            sTaskName = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
-            int subTaskValue = this.GetSubTaskId(ref sTaskName, ref sSubTaskName);
+            objXmlElement = xmlDoc.CreateElement("SubTaskId");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_ID"));            
+            objTmpElement.AppendChild(objXmlElement);
+
             objXmlElement = xmlDoc.CreateElement("TaskName");
-            objXmlElement.InnerText = sTaskName;
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_NAME"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("TaskNameLabel");
-            objXmlElement.InnerText = sTaskName;
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_NAME")); 
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("SubTaskNameLabel");
-            objXmlElement.InnerText = sSubTaskName;
-            objTmpElement.AppendChild(objXmlElement);
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME"));
+            objTmpElement.AppendChild(objXmlElement);         
 
             objXmlElement = xmlDoc.CreateElement("SubTaskValue");
-            objXmlElement.InnerText = subTaskValue.ToString();
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("ScheduleTypeId");

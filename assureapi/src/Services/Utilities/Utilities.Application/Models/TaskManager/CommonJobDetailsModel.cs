@@ -67,7 +67,7 @@ namespace Utilities.Application.Models.TaskManager
         public string SubTaskLabel { get; set; }
 
         [XmlElement(ElementName = "SubTaskValue")]
-        public int SubTaskType { get; set; }
+        public string SubTaskType { get; set; }
 
 
         [XmlElement(ElementName = "OptionsetId")]

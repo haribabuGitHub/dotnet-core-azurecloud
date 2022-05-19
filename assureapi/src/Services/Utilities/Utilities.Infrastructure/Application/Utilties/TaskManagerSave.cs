@@ -376,8 +376,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.TrigDirectory = string.Empty;
             scheduleDetails.ScheduleState = 1;
             scheduleDetails.ScheduleTypeId = scheduleTypeId;
-            scheduleDetails.TaskTypeId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//TaskType").InnerText);
-            scheduleDetails.TaskName = xmlDocument.SelectSingleNode("//SubTaskNameLabel") != null && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText != "None" && xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText.Trim() != string.Empty ? $"{xmlDocument.SelectSingleNode("//TaskName").InnerText} - {xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText}" : xmlDocument.SelectSingleNode("//TaskName").InnerText;
+            scheduleDetails.TaskTypeId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//TaskType").InnerText);            
+            scheduleDetails.TaskName = this.GetTaskName(xmlDocument);
+            scheduleDetails.SubTaskId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//SubTaskId").InnerText);
             if (xmlDocument.SelectSingleNode("//CronExpression") != null && xmlDocument.SelectSingleNode("//CronExpression").InnerText != "" && xmlDocument.SelectSingleNode("//CronExpression").InnerText.Trim() != string.Empty)
             {
                 scheduleDetails.CronExpression = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
@@ -388,6 +389,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.EmailToUser = xmlDocument.SelectSingleNode("//LoginUserNameToEmail") != null ? xmlDocument.SelectSingleNode("//LoginUserNameToEmail").InnerText : string.Empty;
             scheduleDetails.JobFilesSend = xmlDocument.SelectSingleNode("//chkRemove_JobFiles") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkRemove_JobFiles").InnerText) && xmlDocument.SelectSingleNode("//chkRemove_JobFiles").InnerText.Trim() != string.Empty;
             return scheduleDetails;
+        }
+
+        private string GetTaskName(XmlDocument xmlDocument)
+        {
+            string TaskName = xmlDocument.SelectSingleNode("//TaskName").InnerText;
+            string SubTaskName = xmlDocument.SelectSingleNode("//SubTaskNameLabel") != null ? xmlDocument.SelectSingleNode("//SubTaskNameLabel").InnerText : string.Empty;
+            SubTaskName = SubTaskName == "None" ? string.Empty : SubTaskName;
+            if (!TaskName.Contains(SubTaskName))
+            {
+                TaskName = SubTaskName != string.Empty ? $"{TaskName}-{SubTaskName}" : TaskName;
+            }
+            return TaskName;
         }
 
         private ScheduleDetails SetCron(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, string dateTime)

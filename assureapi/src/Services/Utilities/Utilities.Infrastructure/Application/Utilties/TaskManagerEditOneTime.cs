@@ -1,5 +1,4 @@
-namespace Utilities.Infrastructure.UtilitiesAdaptor
-{
+namespace Utilities.Infrastructure.UtilitiesAdaptor{
     using System.Collections.Generic;
     using System.Data;
     using System.Text;
@@ -9,10 +8,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using Claims.Db;
     using Claims.Settings;
     using Claims.ExceptionTypes;
-    using System;
-    using System.Linq;
+    using System;    
     using Claims.Security.Encryption;
-
+    
     /// <summary>
     /// TaskManager class.
     /// </summary>
@@ -28,7 +26,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTmp = null;
             XmlElement objTemp = null;
             const string CLAIM_BASED_FIN_HIST = "-zerobasedfinhist zerobasedcrit=claim";
-            string subTaskName = "None";
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             XmlDocument xmlDoc;
             string configXml = string.Empty;
@@ -39,12 +36,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 xmlDoc.AppendChild(objTmpElement);
                 string langCode = xmlDocument.SelectSingleNode("//LangCode") != null ? xmlDocument.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 dictParams.Add("scheduleId", xmlDocument.SelectSingleNode("//ScheduleId").InnerText);
-                string querySQL = "SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, CONFIG, TASK_NAME, OPTIONSET_ID, CRON_EXPRESSION FROM TM_SCHEDULE WHERE IS_UX_JOB = 1 AND SCHEDULE_ID = ~scheduleId~";
-                using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL, dictParams);
+                StringBuilder querySQL = new StringBuilder();
+                querySQL.Append("SELECT TM_SCHEDULE.SCHEDULE_ID, TM_SCHEDULE.TASK_TYPE_ID, TM_SCHEDULE.SUB_TASK_ID, TM_SCHEDULE.SCHEDULE_TYPE_ID, TM_SCHEDULE.NEXT_RUN_DTTM, TM_SCHEDULE.CONFIG, TM_SCHEDULE.TASK_NAME, TM_SCHEDULE.OPTIONSET_ID,TM_SCHEDULE.CRON_EXPRESSION ");
+                querySQL.Append(" ,TM_TASK_TYPE.NAME TASK_TYPE_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID ");
+                querySQL.Append(" FROM TM_SCHEDULE LEFT OUTER JOIN TM_TASK_TYPE ON TM_SCHEDULE.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID");
+                querySQL.Append(" LEFT OUTER JOIN TM_SUB_TASK_TYPE ON TM_SCHEDULE.SUB_TASK_ID = TM_SUB_TASK_TYPE.SUB_TASK_ID");
+                querySQL.Append(" WHERE TM_SCHEDULE.IS_UX_JOB = 1 AND SCHEDULE_ID = ~scheduleId~");
+
+                using DbReader reader = DbFactory.ExecuteReader(this.ConnectionString, querySQL.ToString(), dictParams);
                 if (reader.Read())
                 {
                     configXml = reader.GetString("CONFIG");
-                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, subTaskName, reader);
+                    this.ProcessTaskManagerData(xmlDoc, objTmpElement, out XmlElement tempXmlElement, out XmlDocument tempXmlDoc, out string taskType, reader);
                     bool bIsDataIntegratorTask = this.IsDetailedStatusDisabled(Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId));
                     this.ProcessTaskTypeData(xmlDoc, objTmpElement, taskType, ref objTmp);
                     switch (Conversion.ConvertObjToInt(reader.GetValue("TASK_TYPE_ID"), this.clientId))
@@ -840,42 +843,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// Get Sub Task Id.
-        /// </summary>
-        /// <param name="taskName"></param>
-        /// <param name="subTaskName"></param>
-        /// <returns></returns>
-        private int GetSubTaskId(ref string taskName, ref string subTaskName)
-        {
-            int subTaskValue = default;
-            if (taskName.Contains("-"))
-            {
-                string[] sTask = taskName.Split('-');
-                string originalTaskName = taskName;
-                taskName = string.Join("-", sTask, 0, sTask.Length - 1);
-                subTaskName = sTask.LastOrDefault();
-                switch (subTaskName.Trim())
-                {
-                    case "Setup and Populate Data":
-                        subTaskValue = 1;
-                        break;
-                    case "Purge Data":
-                        subTaskValue = 2;
-                        break;
-                    case "Setup,Populate and Purge":
-                        subTaskValue = 3;
-                        break;
-                    default:
-                        taskName = originalTaskName;
-                        subTaskName = "None";
-                        break;
-                }
-            }
-
-            return subTaskValue;
-        }
-
-        /// <summary>
         /// Gets the tmui date.
         /// </summary>
         /// <param name="date">The database date.</param>
@@ -1002,6 +969,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objArgElement.SetAttribute("key", "clientid");
                 objArgElement.InnerText = Convert.ToString(this.clientId);
                 objTmpElement.AppendChild(objArgElement);
+                SetImportExtractTasks(xmlDocument, xmlDoc, objTmpElement);
+                scheduleDetails.Config = xmlDoc.OuterXml;
             }
             else if (xmlDocument.SelectSingleNode("//TaskNameLabel").InnerText == TASK_DateValidation)
             {
@@ -1180,6 +1149,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objTmpElement.AppendChild(objArgElement);
                         }
                     }
+                    break;
+            }
+        }
+
+        private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement)
+        {            
+            string sTaskTypeName = inXML.SelectSingleNode("//TaskTypeText").InnerText;
+            switch (sTaskTypeName.ToUpper())
+            {
+                case "MBR":
+                    ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
                     break;
             }
         }
