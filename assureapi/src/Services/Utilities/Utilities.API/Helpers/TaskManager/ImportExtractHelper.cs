@@ -78,9 +78,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="subTaskType">subTaskType.</param>
         /// <param name="optionSetName">objoptionSetNameUser.</param>
         /// <param name="configName">config name.</param>
-        /// <param name="UserId">UserID.</param>
+        /// <param name="userId">UserID.</param>
         /// <returns>option set config json.</returns>
-        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, out string optionSetName, string configName = "", int UserId = 0)
+        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, out string optionSetName, string configName = "", int userId = 0)
         {
             string configJson = string.Empty;
             optionSetName = string.Empty;
@@ -100,9 +100,9 @@ namespace Utilities.API.Helpers.TaskManager
                     sql.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
                 }
 
-                if (UserId != 0)
+                if (userId != 0)
                 {
-                    sql.AppendFormat(@" AND USERID = '{0}'", UserId);
+                    sql.AppendFormat(@" AND USERID = '{0}'", userId);
                 }
 
                 sql.Append(" ORDER BY CONFIG_ID DESC ");
