@@ -1,4 +1,4 @@
-﻿// <copyright file="MbrController.cs" company="PlaceholderCompany">
+﻿// <copyright file="MBRController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Utilities.API.Controllers.TaskManager
