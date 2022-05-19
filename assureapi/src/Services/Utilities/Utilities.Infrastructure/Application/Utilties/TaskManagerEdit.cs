@@ -834,18 +834,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.InnerText = this.password;
             ArgsElement.AppendChild(objNestedArgElement);
 
-            //clientid
-            //objArgElement = objXmlDoc.CreateElement("arg");
-
-            //string sClientId = this.clientId > 0 ? RMCryptography.EncryptString(Convert.ToString(this.clientId)) : Convert.ToString(this.clientId);
-            //objArgElement.InnerText = "--clientid " + sClientId;
-            //objTmpElement.AppendChild(objArgElement);
-
-            //optionsetid
-            //objArgElement = objXmlDoc.CreateElement("arg");
-            //objArgElement.InnerText = "--optionsetid " + inXML.SelectSingleNode("//OptionsetId").InnerText;
-            //objTmpElement.AppendChild(objArgElement);
-
             //SystemModuleName
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "module");
@@ -856,13 +844,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.SetAttribute("key", "submodule");
             objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
             ArgsElement.AppendChild(objNestedArgElement);
-
-            //jobid
-            //objArgElement = objXmlDoc.CreateElement("arg");
-            //objArgElement.SetAttribute("type", "di");
-            //objArgElement.SetAttribute("type", "");
-            //objArgElement.InnerText = "-j jobid";
-            //objTmpElement.AppendChild(objArgElement);
 
             //dsn name
             objNestedArgElement = xmlConfig.CreateElement("arg");
@@ -895,15 +876,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.InnerText = objSettings.ImportToolFileLocSelection;
             ArgsElement.AppendChild(objNestedArgElement);
 
-            ////mapping.json Location
-            //objArgElement = objXmlDoc.CreateElement("arg");
-            //objArgElement.InnerText = "--mappingfile " + RMConfigurator.AppFilesPath.Replace(" ", "#^#replacespace#^#") + @"\ExtractTool\mapping.json";
-            //objTmpElement.AppendChild(objArgElement);
-
-            ////optionset.json Location
-            //objArgElement = objXmlDoc.CreateElement("arg");
-            //objArgElement.InnerText = "--optionfile " + RMConfigurator.AppFilesPath.Replace(" ", "#^#replacespace#^#") + @"\ExtractTool\optionset.json";
-            //objTmpElement.AppendChild(objArgElement);
         }
     }
 }
