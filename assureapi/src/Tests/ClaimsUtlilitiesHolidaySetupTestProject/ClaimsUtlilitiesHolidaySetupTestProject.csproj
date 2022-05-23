@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Services\Utilities\Utilities.API\Utilities.API.csproj" />
+    <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
   </ItemGroup>
 
 </Project>
