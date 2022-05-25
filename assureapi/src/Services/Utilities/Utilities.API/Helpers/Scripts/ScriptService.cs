@@ -7,7 +7,6 @@
     using System.Xml.Linq;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
-    using NetCore.AutoRegisterDi;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
 

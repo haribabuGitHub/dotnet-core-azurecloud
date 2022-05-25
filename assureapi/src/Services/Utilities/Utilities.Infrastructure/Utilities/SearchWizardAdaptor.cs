@@ -7,7 +7,6 @@ namespace Utilities.Infrastructure
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using NetCore.AutoRegisterDi;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
     using Utilities.Infrastructure.UtilitiesAdaptor;

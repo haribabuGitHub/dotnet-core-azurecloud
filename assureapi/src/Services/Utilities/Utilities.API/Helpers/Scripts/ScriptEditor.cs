@@ -18,11 +18,10 @@ namespace Utilities.API.Helpers.Scripts
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
-    using NetCore.AutoRegisterDi;
     using Newtonsoft.Json;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
-    
+
     /// <summary>
     /// Script Ediot.
     /// </summary>
