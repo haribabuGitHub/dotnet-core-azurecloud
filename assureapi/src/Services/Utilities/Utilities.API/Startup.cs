@@ -4,9 +4,6 @@
 
 namespace Utilities.API
 {
-    using Claims.BusinessAdaptor;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
-    using Claims.Core;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Microsoft.AspNetCore.Builder;
@@ -14,16 +11,9 @@ namespace Utilities.API
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using NetCore.AutoRegisterDi;
     using Serilog;
-    using Utilities.API.Helpers;
-    using Utilities.API.Helpers.LocalizationSetup;
-    using Utilities.API.Helpers.Scripts;
-    using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
-    using Utilities.Application.Interfaces;
-    using Utilities.Infrastructure;
-    using Utilities.Infrastructure.Global360;
-    using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// The startup class.
@@ -54,59 +44,9 @@ namespace Utilities.API
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IScript, ScriptEditor>();
-            services.AddTransient<IScriptModel, ScriptModel>();
-            services.AddTransient<IScriptService, ScriptService>();
-            services.AddTransient<IScriptTemplate, ScriptTemplate>();
-            services.AddTransient<IGlobal360, Global360Helper>();
-            services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
-            services.AddTransient<IOshaAvailableReportAdaptor, OshaAvailableReportAdaptor>();
-            services.AddTransient<IAutoDiaryAdaptor, WpaAutoDiaryAdaptor>();
-            services.AddTransient<IAutoDiaryWizardAdaptor, WpaAutoDiarySetupAdaptor>();
-            services.AddTransient<IAutoDiaryFilterWizardAdaptor, WpaAutoDiaryFilterSetupAdaptor>();
-            services.AddTransient<ISearchWizardAdaptor, SearchWizardAdaptor>();
-            services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
-            services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
-            services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
-            services.AddTransient<IMaintenanceModeAdaptor, MaintenanceModeAdaptor>();
-            services.AddTransient<ILeavePlanAdaptor, LeavePlanAdaptor>();
-            services.AddTransient<IGrantReportAccessRightsAdaptor, GrantReportAccessAdaptor>();
-            services.AddTransient<IRemoveReportAccessRightsAdaptor, ReportAccessMgmtAdaptor>();
-            services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
-            services.AddScoped<ILocalization, LocalizationSetup>();
-            services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
-            services.AddTransient<IExchangeRateSetup, MultiCurrencyAdaptor>();
-            services.AddTransient<IWorkLossRestrictions, WorkLossRestrictionsAdaptor>();
-            services.AddTransient<IWorkLossRestriction, WorkLossRestrictionAdaptor>();
-            services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
-            services.AddTransient<INcciStateManagersAdaptor, NcciStateManagersAdaptor>();
-            services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
-            services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
-            services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
-            services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
-            services.AddTransient<IClientInformationSetup, ClientInformationSetup>();
-            services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
-            services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
-            services.AddTransient<IClaimsActivityLog, ClaimsActivityLogHelper>();
-            services.AddTransient<IAutoFroiAcord, AutoFroiSetupHelper>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
-            services.AddTransient<ICommonService, CommonService>();
-            services.AddSingleton<ISharedServices, SharedServices>();
-            services.AddTransient<ITransReserveMappingAdaptor, AutoDiscTransReserveMappingAdapter>();
-            services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
-            services.AddTransient<ICheckStubTextsAdaptor, CheckStubTextsAdaptor>();
-            services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
-            services.AddTransient<IClaimTypeVsAcordFormSetupAdaptor, ClaimTypeVsAcordFormSetupAdaptor>();
-            services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
-            services.AddTransient<IIaIabcFunds, IaiabcFundsTransMappingAdaptor>();
-            services.AddTransient<ITaskManager, TaskManagerImplementation>();
-            services.AddTransient<IAutoAssignAdjusterCustomization, AutoAssignAdjusterCustomizationAdaptor>();
-            services.AddTransient<ITenMisc, DataAnalyticsImplementation>();
-            services.AddTransient<IFundsDormancySetup, FundsDormancyAdaptor>();
-            services.AddTransient<IRebuildGlossaryValues, RmUtilAdaptor>();
-            services.AddTransient<IRebuildOrghLookupValues, RmUtilAdaptor>();
-            services.AddTransient<IHolidaysSetupAdaptor, HolidaysAdaptor>();
-            services.AddTransient<IHolidaySetupAdaptor, HolidayAdaptor>();
+            services.RegisterServices(this.Configuration)
+                .IgnoreThisInterface<IBusinessAdaptor>();
+
         }
 
         /// <summary>

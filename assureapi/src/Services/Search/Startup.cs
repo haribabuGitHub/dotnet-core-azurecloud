@@ -11,8 +11,6 @@ namespace Search.API
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
-    using Search.API.Helpers;
-    using Search.Infrastructure.Interface;
     using Serilog;
 
     /// <summary>
@@ -41,9 +39,7 @@ namespace Search.API
         /// <param name="services">services.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<ISearchHelper, SearchHelper>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
-            services.AddControllers();
+            services.RegisterServices(this.Configuration);
         }
 
         /// <summary>

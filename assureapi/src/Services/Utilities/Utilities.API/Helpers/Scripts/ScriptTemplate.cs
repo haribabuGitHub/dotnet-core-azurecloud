@@ -17,7 +17,6 @@ namespace Utilities.API.Helpers.Scripts
     /// <summary>
     /// Script Template.
     /// </summary>
-    [RegisterAsTransient]
     public class ScriptTemplate : IScriptTemplate
     {
         /// <summary>

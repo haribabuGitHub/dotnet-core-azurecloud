@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>Utilities.Application.ruleset</CodeAnalysisRuleSet>
+    <Description>Ignore</Description>
   </PropertyGroup>
 
   <ItemGroup>

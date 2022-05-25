@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.Security encapsulates the entities related to claims application security and users.</Description>
+    <Description>Claims.Security encapsulates the entities related to claims application security and users. Ignore</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>Claims.Security.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>

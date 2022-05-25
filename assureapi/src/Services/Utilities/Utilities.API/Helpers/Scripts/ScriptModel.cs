@@ -25,7 +25,6 @@
     /// <summary>
     /// Script Model.
     /// </summary>
-    [RegisterAsTransient]
     public class ScriptModel : IScriptModel
     {
         /// <summary>

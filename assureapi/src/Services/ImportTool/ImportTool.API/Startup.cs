@@ -1,7 +1,5 @@
 using Claims.Core.Handlers;
 using Claims.Core.Installers;
-using ImportTool.API.Helpers;
-using ImportTool.Infrastructure.Interface;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -23,9 +21,7 @@ namespace ImportTool.API
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IPostgreHelper, PostgreHelper>();
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
-            services.AddControllers();
+            services.RegisterServices(this.Configuration);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

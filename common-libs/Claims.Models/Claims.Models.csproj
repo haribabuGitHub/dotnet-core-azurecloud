@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.Models encapsulates the properties, attributes and enums related to claims microservice and applications.</Description>
+    <Description>Claims.Models encapsulates the properties, attributes and enums related to claims microservice and applications. Ignore</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>Claims.Models.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>

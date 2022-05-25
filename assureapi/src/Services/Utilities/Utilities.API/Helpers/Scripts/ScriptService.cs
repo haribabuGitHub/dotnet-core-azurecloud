@@ -11,7 +11,6 @@
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
 
-    [RegisterAsTransient]
     public class ScriptService : IScriptService
     {
         private XDocument xDoc;
