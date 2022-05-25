@@ -1,20 +1,13 @@
 namespace SharedFileAPI
 {
-    using System;
-    using System.Reflection;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Claims.Models;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
-    using Microsoft.Extensions.Logging;
     using Serilog;
-    using Serilog.Extensions.Logging;
-    using Settings.API.Controllers;
-    using SettingsAPI.Helper;
 
     /// <summary>
     /// The startup class.
@@ -64,7 +57,6 @@ namespace SharedFileAPI
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

@@ -10,7 +10,6 @@ namespace Utilities.API.Helpers.Scripts
     using Claims.Security;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using NetCore.AutoRegisterDi;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
 
