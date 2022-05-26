@@ -635,14 +635,13 @@ namespace Claims.Scheduler
 
         private bool GetNextValidTime(ref DateTime nextDateTime, string sTempDTTM, CronExpression cronExpression)
         {
-            bool returnValue;
             DateTime currentSystemDateTime = Convert.ToDateTime(sTempDTTM);
             try
             {
                 if (nextDateTime < currentSystemDateTime)
                 {
                     nextDateTime = cronExpression.GetNextValidTimeAfter(currentSystemDateTime).Value.LocalDateTime;
-                    returnValue = GetNextValidTime(ref nextDateTime, sTempDTTM, cronExpression);
+                    GetNextValidTime(ref nextDateTime, sTempDTTM, cronExpression);
                 }
                 else
                 {
