@@ -34,6 +34,8 @@ namespace Utilities.Application.Models.TaskManager
             this.TaskTypeText = string.Empty;
             this.CronType = string.Empty;
             this.SubTaskId = 0;
+			this.StartDate = string.Empty;
+            this.EndDate = string.Empty;
         }
 
         /// <summary>
@@ -240,5 +242,9 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets SubTaskId.
         /// </summary>
         public int SubTaskId { get; set; }
+		
+		public string StartDate { get; set; }
+		
+		public string EndDate { get; set; }
     }
 }

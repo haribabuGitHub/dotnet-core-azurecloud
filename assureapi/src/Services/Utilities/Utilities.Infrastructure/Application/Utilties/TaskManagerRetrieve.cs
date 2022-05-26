@@ -935,11 +935,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string sSQL;
                 if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
                 {
-                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID,SUB_TASK_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
                 }
                 else
                 {
-                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID,SUB_TASK_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
+                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} ", this.dataSourceId);
                 }
 
                 if (!string.IsNullOrEmpty(searchFilter))
@@ -992,7 +992,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmp.InnerText = objDataset.Tables[0].Rows[i]["SCHEDULE_ID"].ToString();
                     objTmpElement.AppendChild(objTmp);
                     objTmp = objXmlDoc.CreateElement("crondescription");
-                    objTmp.InnerText = objDataset.Tables[0].Rows[i]["CRON_DESCRIPTION"].ToString();
+                    objTmp.InnerText = this.FormatCronDescription(objDataset.Tables[0].Rows[i]["CRON_DESCRIPTION"].ToString(), Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["START_DATE"]), Conversion.ConvertObjToStr(objDataset.Tables[0].Rows[i]["END_DATE"]), languageCode);
                     objTmpElement.AppendChild(objTmp);
                 }
             }
@@ -1141,6 +1141,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return messages;
+        }
+
+        private string FormatCronDescription(string cronDescription, string startDate, string endDate, string languageCode)
+        {
+            string formatedCronDescription = cronDescription;
+            if (!string.IsNullOrEmpty(startDate))
+            {
+                formatedCronDescription += $" {CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblStarting", 0, "650", this.clientId), this.configKeys)} {Conversion.GetUIDate(Conversion.GetDate(Conversion.ToDate(startDate).ToShortDateString()), languageCode, clientId, configKeys, connectionStrings)}";
+            }
+
+            if (!string.IsNullOrEmpty(endDate))
+            {
+                formatedCronDescription += $" {CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblEnding", 0, "650", this.clientId), this.configKeys)} {Conversion.GetUIDate(Conversion.GetDate(Conversion.ToDate(endDate).ToShortDateString()), languageCode, clientId, configKeys, connectionStrings)}";
+            }
+
+            return formatedCronDescription;
         }
     }
 }

@@ -517,8 +517,7 @@ namespace Claims.Scheduler
 
         private void CheckSchedule(int clientId, ConnectionStrings connectionStrings)
         {
-            string sTempDTTM = string.Empty;
-            string tmScheduleSql = $"SELECT SCHEDULE_ID,TASK_TYPE_ID,NEXT_RUN_DTTM,CONFIG,TM_DSN,TASK_NAME,CRON_EXPRESSION FROM TM_SCHEDULE WHERE SCHEDULE_STATE<> 10 AND IS_UX_JOB = 1 AND CRON_EXPRESSION IS NOT NULL";
+            string tmScheduleSql = $"SELECT SCHEDULE_ID,TASK_TYPE_ID,NEXT_RUN_DTTM,CONFIG,TM_DSN,TASK_NAME,CRON_EXPRESSION, END_DATE FROM TM_SCHEDULE WHERE SCHEDULE_STATE<> 10 AND IS_UX_JOB = 1 AND CRON_EXPRESSION IS NOT NULL";
             using DbReader objReader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, tmScheduleSql);
             while (objReader.Read())
             {
@@ -539,11 +538,12 @@ namespace Claims.Scheduler
                     continue;
                 }
 
+                string endDate = objReader.GetString("END_DATE");
+                DateTime endDateTime = string.IsNullOrEmpty(endDate) ? DateTime.MaxValue : Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1);
                 sNextRunDttm = Conversion.ToDate(sNextRunDttm).ToShortDateString() + " " + Conversion.ToDate(sNextRunDttm).ToLongTimeString();
-                bool isRecurringJob = true;
                 string cronExpressionString = objReader.GetString("CRON_EXPRESSION");
                 string sNewNextRunDttm = string.Empty;
-                GetNextRunTime(clientId, connectionStrings, sNextRunDttm, ref sNewNextRunDttm, ref sTempDTTM, ref isRecurringJob, cronExpressionString);
+                GetNextRunTime(clientId, connectionStrings, sNextRunDttm, ref sNewNextRunDttm, cronExpressionString, endDateTime);
                 MoveJobForPick(clientId, connectionStrings, sNewNextRunDttm, iScheduleId, iTaskTypeId, ref sConfig, sNextRunDttm);
             }
         }
@@ -577,13 +577,18 @@ namespace Claims.Scheduler
             objConnection.Open();
             if (objConnection.ExecuteNonQuery(sSQL) == 1)
             {
-                sSQL = "DELETE FROM TM_SCHEDULE WHERE SCHEDULE_ID=" + iScheduleId;
-                objConnection.ExecuteNonQuery(sSQL);
+                RemoveJob(iScheduleId, objConnection);
             }
             if (objConnection.State.Equals(ConnectionState.Open))
             {
                 objConnection.Close();
             }
+        }
+
+        private void RemoveJob(int iScheduleId, DbConnection objConnection)
+        {
+            string sSQL = "DELETE FROM TM_SCHEDULE WHERE SCHEDULE_ID=" + iScheduleId;
+            objConnection.ExecuteNonQuery(sSQL);
         }
 
         private void MovePreodicJob(int clientId, ConnectionStrings connectionStrings, string sNewNextRunDttm, int iScheduleId, int iTaskTypeId, ref string config, string sNextRunDttm)
@@ -613,33 +618,43 @@ namespace Claims.Scheduler
             }
         }
 
-        private void GetNextRunTime(int clientId, ConnectionStrings connectionStrings, string sNextRunDttm, ref string sNewNextRunDttm, ref string sTempDTTM, ref bool isRecurringJob, string cronExpressionString)
+        private void GetNextRunTime(int clientId, ConnectionStrings connectionStrings, string sNextRunDttm, ref string sNewNextRunDttm, string cronExpressionString, DateTime endDateTime)
         {
             CronExpression cronExpression = new CronExpression(cronExpressionString);
-            DateTime dateTimeOffset;
-            try
-            {
-                _ = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(sNextRunDttm)).Value.LocalDateTime;
-            }
-            catch
-            {
-                isRecurringJob = false;
-            }
+            bool isRecurringJob;
+            string sTempDTTM = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
+
+            DateTime nextDateTime = Convert.ToDateTime(sNextRunDttm);
+            isRecurringJob = GetNextValidTime(ref nextDateTime, sTempDTTM, cronExpression) && endDateTime > Convert.ToDateTime(sTempDTTM) && endDateTime > nextDateTime;
 
             if (isRecurringJob)
             {
-                sTempDTTM = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
-                DateTimeOffset? nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(sTempDTTM));
-                if (nextDateTimeOffset == null)
+                sNewNextRunDttm = nextDateTime.ToString("yyyyMMddHHmmss");
+            }
+        }
+
+        private bool GetNextValidTime(ref DateTime nextDateTime, string sTempDTTM, CronExpression cronExpression)
+        {
+            bool returnValue;
+            DateTime currentSystemDateTime = Convert.ToDateTime(sTempDTTM);
+            try
+            {
+                if (nextDateTime < currentSystemDateTime)
                 {
-                    sNewNextRunDttm = string.Empty;
+                    nextDateTime = cronExpression.GetNextValidTimeAfter(currentSystemDateTime).Value.LocalDateTime;
+                    returnValue = GetNextValidTime(ref nextDateTime, sTempDTTM, cronExpression);
                 }
                 else
                 {
-                    dateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(sTempDTTM)).Value.LocalDateTime;
-                    sNewNextRunDttm = dateTimeOffset.ToString("yyyyMMddHHmmss");
+                    return true;
                 }
             }
+            catch
+            {
+                return false;
+            }
+
+            return true;
         }
 
         internal bool IsPrintCheckBatch(int p_iTaskTypeId, int clientId, ConnectionStrings connectionStrings)

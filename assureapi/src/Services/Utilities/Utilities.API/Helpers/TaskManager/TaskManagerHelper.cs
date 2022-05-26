@@ -932,6 +932,8 @@ namespace Utilities.API.Helpers.TaskManager
             data.TaskManager.TaskTypeText = commonJobDocumentResultMessage.Document.Details.TaskTypeText;
             data.TaskManager.SystemModuleName = commonJobDocumentResultMessage.Document.Details.SystemModuleName;
             data.TaskManager.SystemTimeZone = commonJobDocumentResultMessage.Document.Details.SystemTimeZone;
+            data.TaskManager.StartDate = commonJobDocumentResultMessage.Document.Details.StartDate;
+            data.TaskManager.EndDate = commonJobDocumentResultMessage.Document.Details.EndDate;
         }
 
         private int GetInterval(string type)

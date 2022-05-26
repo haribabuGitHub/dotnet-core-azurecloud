@@ -215,7 +215,11 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(jobDetails.TaskManager.SystemModuleName);
             sXml = sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
             sXml = sXml.Append(jobDetails.TaskManager.IsDataIntegratorTask ? "-1" : "0");
-            sXml = sXml.Append("</IsDataIntegratorTask>");
+            sXml = sXml.Append("</IsDataIntegratorTask><StartDate>");
+            sXml = sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.StartDate) ? string.Empty : jobDetails.TaskManager.StartDate);
+            sXml = sXml.Append("</StartDate><EndDate>");
+            sXml = sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.EndDate) ? string.Empty : jobDetails.TaskManager.EndDate);
+            sXml = sXml.Append("</EndDate>");
             sXml = this.UpdateXmlByTaskName(taskName, jobDetails, userlogin, sXml);
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -268,7 +272,11 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.Append(jobDetails.OptionSetId);
             sXml.Append("</OptionsetId><SystemModuleName>");
             sXml.Append(jobDetails.SystemModuleName);
-            sXml.Append("</SystemModuleName><IsDataIntegratorTask>");
+            sXml.Append("</SystemModuleName><StartDate>");
+            sXml.Append(string.IsNullOrEmpty(jobDetails.StartDate) ? string.Empty : jobDetails.StartDate);
+            sXml.Append("</StartDate><EndDate>");
+            sXml.Append(string.IsNullOrEmpty(jobDetails.EndDate) ? string.Empty : jobDetails.EndDate);
+            sXml.Append("</EndDate><IsDataIntegratorTask>");
             sXml.Append(-1);
             sXml.Append("</IsDataIntegratorTask><saved></saved></Details>");
             return sXml.ToString();
@@ -479,65 +487,36 @@ namespace Utilities.API.Helpers.TaskManager
         /// Get Cron Description.
         /// </summary>
         /// <param name="cronExpression">the cronExpression.</param>
-        /// <param name="clientId">the clientId.</param>
-        /// <param name="configuration">the configuration.</param>
-        /// <param name="connectionStrings">the connectionStrings.</param>
+        /// <param name="startDate">the start Date.</param>
+        /// <param name="endDate">the end Date.</param>
+        /// <param name="userLogin">the user login.</param>
         /// <returns>string value.</returns>
-        internal TaskOccurrence GetCronDescription(string cronExpression, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
+        internal TaskOccurrence GetCronDescription(string cronExpression, string startDate, string endDate, UserLogin userLogin)
         {
-            string dateTime = Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortDateString() + " " + Conversion.GetOverRideDate(clientId, configuration, connectionStrings).ToShortTimeString();
+            DateTime currentDateTime = Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            DateTime dateTime = DateTime.MinValue;
+            if (!string.IsNullOrEmpty(startDate))
+            {
+                dateTime = Conversion.ToDate(startDate);
+            }
+
+            DateTime effectiveStartDateTime = currentDateTime > dateTime ? currentDateTime : dateTime;
+
+            DateTime effectiveEndDate = !string.IsNullOrEmpty(endDate) ? Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1) : DateTime.MaxValue;
+
             TaskOccurrence occrList = null;
             try
             {
-                _ = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
-                occrList = this.GetNextOccurrence(Convert.ToDateTime(dateTime), cronExpression);
-                occrList.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+                _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
+                occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate);
+                occrList.CronDescription = this.FormatCronDescription(cronExpression, effectiveStartDateTime, effectiveEndDate, userLogin);
             }
             catch
             {
-                occrList.CronDescription = Globalization.GetString("invalidCronExpression", clientId);
+                occrList.CronDescription = Globalization.GetString("invalidCronExpression", userLogin.ClientId);
             }
 
             return occrList;
-        }
-
-        /// <summary>
-        /// return the next occurance.
-        /// </summary>
-        /// <param name="dateTime">current time.</param>
-        /// <param name="cronExpression">Cron expression.</param>
-        /// <param name="occrcount">Occurance count.</param>
-        /// <param name="taskOccurrence">Occurance.</param>
-        /// <returns>list of occurances.</returns>
-        internal TaskOccurrence GetNextOccurrence(DateTime? dateTime, string cronExpression, int occrcount = 0, TaskOccurrence taskOccurrence = null)
-        {
-            int count = occrcount;
-            TaskType occurrence = new TaskType();
-            if (taskOccurrence == null)
-            {
-                taskOccurrence = new TaskOccurrence
-                {
-                    OccurrenceList = new List<TaskType>(),
-                };
-            }
-
-            try
-            {
-                if (count < 10)
-                {
-                    DateTime? nextUtc1 = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
-                    occurrence.Value = count + 1;
-                    occurrence.Label = nextUtc1.ToString();
-                    taskOccurrence.OccurrenceList.Add(occurrence);
-                    this.GetNextOccurrence(nextUtc1, cronExpression, count + 1, taskOccurrence);
-                }
-            }
-            catch
-            {
-                taskOccurrence.OccurrenceList = null;
-            }
-
-            return taskOccurrence;
         }
 
         /// <summary>
@@ -578,7 +557,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             TaskManagerHelper taskManagerHelper = new TaskManagerHelper();
             List<TaskTypeOption> taskList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStrings);
-            foreach (TaskTypeOption taskType in taskList)
+            taskList.ForEach(taskType =>
             {
                 Link link = new Link
                 {
@@ -589,7 +568,63 @@ namespace Utilities.API.Helpers.TaskManager
                     Title = $"Create {taskType.Label}",
                 };
                 links.Add(link);
+            });
+        }
+
+        private string FormatCronDescription(string cronExpression, DateTime startDate, DateTime endDate, UserLogin userLogin)
+        {
+            string formatedCronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+            if (startDate != DateTime.MinValue)
+            {
+                formatedCronDescription += $" {CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblStarting", 0, "650", userLogin.ClientId), userLogin.Configuration)} {Conversion.GetUIDate(startDate.ToShortDateString(), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)}";
             }
+
+            if (endDate != DateTime.MaxValue)
+            {
+                formatedCronDescription += $" {CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("lblEnding", 0, "650", userLogin.ClientId), userLogin.Configuration)} {Conversion.GetUIDate(endDate.ToShortDateString(), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings)}";
+            }
+
+            return formatedCronDescription;
+        }
+
+        /// <summary>
+        /// return the next occurance.
+        /// </summary>
+        /// <param name="dateTime">current time.</param>
+        /// <param name="cronExpression">Cron expression.</param>
+        /// <param name="enddateTime">end Date Time.</param>
+        /// <param name="occrcount">Occurance count.</param>
+        /// <param name="taskOccurrence">Occurance.</param>
+        /// <returns>list of occurances.</returns>
+        private TaskOccurrence GetNextOccurrence(DateTime? dateTime, string cronExpression, DateTime enddateTime, int occrcount = 0, TaskOccurrence taskOccurrence = null)
+        {
+            int count = occrcount;
+            TaskType occurrence = new TaskType();
+            if (taskOccurrence == null)
+            {
+                taskOccurrence = new TaskOccurrence
+                {
+                    OccurrenceList = new List<TaskType>(),
+                };
+            }
+
+            try
+            {
+                DateTime? nextUtc1 = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                if (nextUtc1.Value.Date <= enddateTime.Date && count < 10)
+                {
+                    occurrence.Value = count + 1;
+                    occurrence.Label = nextUtc1.ToString();
+                    taskOccurrence.OccurrenceList.Add(occurrence);
+                    this.GetNextOccurrence(nextUtc1, cronExpression, enddateTime, count + 1, taskOccurrence);
+                }
+            }
+            catch
+            {
+                taskOccurrence.OccurrenceList = null;
+            }
+
+            return taskOccurrence;
         }
 
         private StringBuilder UpdateXmlByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, StringBuilder sXml)

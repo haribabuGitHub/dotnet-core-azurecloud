@@ -369,9 +369,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 scheduleDetails.ScheduleId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//ScheduleId").InnerText);
             }
+            string startdateTime = $"{Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortTimeString()}";
+            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//StartDate").InnerText))
+            {
+                startdateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//StartDate").InnerText).ToString();
+            }
 
-            string dateTime = $"{Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortTimeString()}";
-            scheduleDetails = this.SetCron(xmlDocument, scheduleDetails, dateTime);
+            string enddateTime = xmlDocument.SelectSingleNode("//EndDate").InnerText;
+
+            scheduleDetails = this.SetCron(xmlDocument, scheduleDetails, startdateTime, enddateTime);
 
             scheduleDetails.TrigDirectory = string.Empty;
             scheduleDetails.ScheduleState = 1;
@@ -388,7 +394,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.EmailTaskStatus = xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification") != null && xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText == "0" && xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText.Trim() != string.Empty ? 0 : 1;
             scheduleDetails.EmailToUser = xmlDocument.SelectSingleNode("//LoginUserNameToEmail") != null ? xmlDocument.SelectSingleNode("//LoginUserNameToEmail").InnerText : string.Empty;
             scheduleDetails.JobFilesSend = xmlDocument.SelectSingleNode("//chkRemove_JobFiles") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkRemove_JobFiles").InnerText) && xmlDocument.SelectSingleNode("//chkRemove_JobFiles").InnerText.Trim() != string.Empty;
+            scheduleDetails.StartDate = xmlDocument.SelectSingleNode("//StartDate").InnerText != "" ? Conversion.ToDate(xmlDocument.SelectSingleNode("//StartDate").InnerText).ToString("yyyyMMddHHmmss") : "";
+            scheduleDetails.EndDate = xmlDocument.SelectSingleNode("//EndDate").InnerText != "" ? Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString("yyyyMMddHHmmss") : "";
+            string finalRunDateTime = GetFinalRunDTTM(startdateTime, scheduleDetails.CronExpression, enddateTime);
+            scheduleDetails.FinalRunDTTM = finalRunDateTime;
             return scheduleDetails;
+        }
+
+        internal string GetFinalRunDTTM(string dateTime, string cronExpression, string enddateTime)
+        {
+            string finalDTTM = string.Empty;
+            try
+            {
+                DateTime? nextUtc1 = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                if (nextUtc1.Value.Date <= Conversion.ToDate(enddateTime).Date)
+                {
+                    this.GetFinalRunDTTM(nextUtc1.ToString(), cronExpression, enddateTime);
+                    finalDTTM = nextUtc1.ToString();
+                    return finalDTTM;
+                }
+            }
+            catch
+            {
+                finalDTTM = "";
+            }
+
+            return finalDTTM;
         }
 
         private string GetTaskName(XmlDocument xmlDocument)
@@ -403,28 +434,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return TaskName;
         }
 
-        private ScheduleDetails SetCron(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, string dateTime)
+
+        private ScheduleDetails SetCron(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, string dateTime, string endDate)
         {
             string cronExpressionString = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
             string cronType = xmlDocument.SelectSingleNode("//CronType").InnerText;
             if (!string.IsNullOrEmpty(cronExpressionString))
             {
+                string immidateTime = $"{Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortTimeString()}";
                 if (!string.IsNullOrEmpty(cronType) && cronType.Equals("-1"))
                 {
-                    DateTime date;
-                    string[] immidiateCron = cronExpressionString.Split("/");
-                    string cronUnit = immidiateCron[0].ToString();
-                    int cronValue = Conversion.ConvertObjToInt(immidiateCron[1], this.clientId);
-                    date = GetImmiadiateCron(cronUnit, cronValue, dateTime);
+                    DateTime date = Convert.ToDateTime(immidateTime).AddMinutes(2);
                     cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
                     xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
+                    dateTime = immidateTime;
                 }
 
                 try
                 {
+                    DateTime endDateTime = DateTime.MaxValue;
+                    if (!string.IsNullOrEmpty(endDate))
+                    {
+                        endDateTime = Convert.ToDateTime(endDate).AddDays(1).AddSeconds(-1);
+                    }
+
+                    string effectiveDateTime = MaxDateTime(immidateTime, dateTime);
                     CronExpression cronExpression = new CronExpression(cronExpressionString);
-                    DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                    DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(effectiveDateTime)).Value.LocalDateTime;
+                    if (nextDateTimeOffset > endDateTime)
+                    {
+                        throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("msgnonextdate", 1, "650", this.clientId), this.configKeys));
+                    }
+
                     scheduleDetails.NextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
+                }
+                catch (RMAppException)
+                {
+                    throw;
                 }
                 catch
                 {
@@ -447,31 +493,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return scheduleDetails;
-        }
-
-        /// <summary>
-        /// sets and gets the immidiate cron expression
-        /// </summary>
-        /// <param name="cronUnit">The object schedule.</param>
-        /// <param name="cronValue">The object schedule.</param>
-        /// <param name="dateTime">The object schedule.</param>
-        /// <returns></returns>
-        private DateTime GetImmiadiateCron(string cronUnit, int cronValue, string dateTime)
-        {
-            DateTime objDate = new DateTime();
-            switch (cronUnit)
-            {
-                case "hour":
-                    objDate = Convert.ToDateTime(dateTime).AddHours(cronValue);
-                    break;
-                case "day":
-                    objDate = Convert.ToDateTime(dateTime).AddDays(cronValue);
-                    break;
-                case "minute":
-                    objDate = Convert.ToDateTime(dateTime).AddMinutes(cronValue);
-                    break;
-            }
-            return objDate;
         }
 
         /// <summary>
@@ -958,5 +979,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
             return scheduleDetails;
         }
+
+        private readonly Func<string, string, string> MaxDateTime = (currentDate, startDate) => Convert.ToDateTime(currentDate) > Convert.ToDateTime(startDate) ? currentDate : startDate;
     }
 }

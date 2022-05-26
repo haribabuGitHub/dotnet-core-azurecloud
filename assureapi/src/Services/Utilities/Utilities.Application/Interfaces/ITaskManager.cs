@@ -35,6 +35,15 @@ namespace Utilities.Application
         public bool DeleteSchedule(string scheduledjobIds, UserLogin userLogin, string tmConnectionString);
 
         /// <summary>
+        /// Run Immediate the scheduled job.
+        /// </summary>
+        /// <param name="scheduledjobId">The scheduledjob identifier.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="tmConnectionString">The tm connection string.</param>
+        /// <returns></returns>
+        public bool RunImmediateScheduledJob(int scheduledjobId, int clientId, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
         /// Retrieves the job file.
         /// </summary>
         /// <param name="jobId">The job identifier.</param>
