@@ -117,9 +117,54 @@ namespace Utilities.Application.Models.TaskManager
         public List<Codes> EntityTableIds { get; set; } = new List<Codes>();
 
         #endregion
-
+        /// <summary>
+        ///  Gets or sets Bank ServiceCodeA.
+        /// </summary>
         public List<Codes> ServiceCodeA { get; set; } = new List<Codes>();
 
+        /// <summary>
+        ///  Gets or sets Bank DeptEid.
+        /// </summary>
+        public List<Codes> DeptEid { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets ClaimExportLastRunDate
+        /// </summary>
+        public string ClaimExportLastRunDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets ExportDateOnUIForClaim
+        /// </summary>
+        public string ExportDateOnUIForClaim { get; set; }
+
+        /// <summary>
+        /// Gets or sets LOBCodeA
+        /// </summary>
+        public List<Codes> LOBCodeA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets RemoveSSN
+        /// </summary>
+        public bool RemoveSSN { get; set; }
+
+        /// <summary>
+        /// Gets or sets ClaimStatusA
+        /// </summary>
+        public List<Codes> ClaimStatusA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets ClaimAjusterA
+        /// </summary>
+        public List<Codes> ClaimAjusterA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets OrganizationHirearchyA
+        /// </summary>
+        public List<Codes> OrganizationHirearchyA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets TaskManager
+        /// </summary>
         public TaskManagers TaskManager { get; set; }
 
         [XmlIgnore]
