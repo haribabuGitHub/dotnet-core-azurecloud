@@ -837,13 +837,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string querySQL = string.Format("INSERT INTO TM_SCHEDULE (SCHEDULE_ID, SCHEDULE_STATE, SCHEDULE_TYPE_ID, TASK_TYPE_ID, "
                     + "INTERVAL_TYPE_ID, INTERVAL, TRIGGER_DIRECTORY, TIME_TO_RUN, DAY_OF_MON_TO_RUN, NEXT_RUN_DTTM, "
                     + "FINAL_RUN_DTTM, CONFIG, MON_RUN, TUE_RUN, WED_RUN, THU_RUN, FRI_RUN, SAT_RUN, SUN_RUN, JAN_RUN, "
-                    + "FEB_RUN, MAR_RUN, APR_RUN, MAY_RUN, JUN_RUN, JUL_RUN, AUG_RUN, SEP_RUN, OCT_RUN, NOV_RUN, DEC_RUN, TASK_NAME, OPTIONSET_ID,TM_USER,TM_DSN,TM_DSNID,CRON_EXPRESSION,IS_UX_JOB,CRON_DESCRIPTION, SUB_TASK_ID) VALUES(" +
+                    + "FEB_RUN, MAR_RUN, APR_RUN, MAY_RUN, JUN_RUN, JUL_RUN, AUG_RUN, SEP_RUN, OCT_RUN, NOV_RUN, DEC_RUN, TASK_NAME, OPTIONSET_ID,TM_USER,TM_DSN,TM_DSNID,CRON_EXPRESSION,IS_UX_JOB,CRON_DESCRIPTION, SUB_TASK_ID, START_DATE, END_DATE) VALUES(" +
                 this.GetNextUID("TM_SCHEDULE").ToString() + ", {0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13},{14},{15},{16},{17},{18},{19},{20},{21},{22}," +
-                "{23},{24},{25},{26},{27},{28},{29},{30},{31},{32},{33},{34},{35},{36},{37},{38}",
+                "{23},{24},{25},{26},{27},{28},{29},{30},{31},{32},{33},{34},{35},{36},{37},{38},{39},{40}",
                 "~ScheduleState~", "~ScheduleTypeId~", "~TaskTypeId~", "~IntervalTypeId~", "~Interval~", "~TrigDirectory~", "~TimeToRun~",
                 "~DayOfMonth~", "~NextRunDTTM~", "~FinalRunDTTM~", "~Config~", "~Mon~", "~Tue~", "~Wed~", "~Thu~", "~Fri~", "~Sat~", "~Sun~", "~Jan~", "~Feb~"
                 , "~Mar~", "~Apr~", "~May~", "~Jun~", "~Jul~", "~Aug~", "~Sep~", "~Oct~", "~Nov~", "~Dec~", "~TaskName~", "~OptionsetId~",
-                "~m_sLoginName~", "~m_sDataSourceName~", "~m_iDataSourceId~", "~cron_expression~", "~is_ux_job~", "~cron_description~" ,"~Sub_task_id~" + ")");
+                "~m_sLoginName~", "~m_sDataSourceName~", "~m_iDataSourceId~", "~cron_expression~", "~is_ux_job~", "~cron_description~" ,"~Sub_task_id~", "~start_date~", "~end_date~" + ")");
                 dictParams.Add("ScheduleState", scheduleDetails.ScheduleState.ToString());
                 dictParams.Add("ScheduleTypeId", scheduleDetails.ScheduleTypeId);
                 dictParams.Add("TaskTypeId", scheduleDetails.TaskTypeId.ToString());
@@ -883,6 +883,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("is_ux_job", 1);
                 dictParams.Add("cron_description", scheduleDetails.CronDescription);
                 dictParams.Add("Sub_task_id", scheduleDetails.SubTaskId);
+				dictParams.Add("start_date", scheduleDetails.StartDate);
+                dictParams.Add("end_date", scheduleDetails.EndDate);
                 
                 objCommand.CommandText = querySQL;
                 DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, querySQL, dictParams);

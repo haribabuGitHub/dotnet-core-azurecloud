@@ -99,5 +99,11 @@ namespace Utilities.Application.Models.TaskManager
 
         [XmlElement(ElementName = "TimeZoneOffset")]
         public int TimeZoneOffset { get; set; }
+
+        [XmlElement(ElementName = "StartDate")]
+        public string StartDate { get; set; }
+
+        [XmlElement(ElementName = "EndDate")]
+        public string EndDate { get; set; }
     }
 }

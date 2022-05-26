@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 string langCode = xmlDocument.SelectSingleNode("//LangCode") != null ? xmlDocument.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 dictParams.Add("scheduleId", xmlDocument.SelectSingleNode("//ScheduleId").InnerText);
                 StringBuilder querySQL = new StringBuilder();
-                querySQL.Append("SELECT TM_SCHEDULE.SCHEDULE_ID, TM_SCHEDULE.TASK_TYPE_ID, TM_SCHEDULE.SUB_TASK_ID, TM_SCHEDULE.SCHEDULE_TYPE_ID, TM_SCHEDULE.NEXT_RUN_DTTM, TM_SCHEDULE.CONFIG, TM_SCHEDULE.TASK_NAME, TM_SCHEDULE.OPTIONSET_ID,TM_SCHEDULE.CRON_EXPRESSION ");
+                querySQL.Append("SELECT TM_SCHEDULE.SCHEDULE_ID, TM_SCHEDULE.TASK_TYPE_ID, TM_SCHEDULE.SUB_TASK_ID, TM_SCHEDULE.SCHEDULE_TYPE_ID, TM_SCHEDULE.NEXT_RUN_DTTM, TM_SCHEDULE.CONFIG, TM_SCHEDULE.TASK_NAME, TM_SCHEDULE.OPTIONSET_ID,TM_SCHEDULE.CRON_EXPRESSION, TM_SCHEDULE.START_DATE, TM_SCHEDULE.END_DATE ");
                 querySQL.Append(" ,TM_TASK_TYPE.NAME TASK_TYPE_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME, TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID ");
                 querySQL.Append(" FROM TM_SCHEDULE LEFT OUTER JOIN TM_TASK_TYPE ON TM_SCHEDULE.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID");
                 querySQL.Append(" LEFT OUTER JOIN TM_SUB_TASK_TYPE ON TM_SCHEDULE.SUB_TASK_ID = TM_SUB_TASK_TYPE.SUB_TASK_ID");
@@ -819,6 +819,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                       "CRON_DESCRIPTION = '" + scheduleDetails.CronDescription + "' ," +
                       "IS_UX_JOB = 1," +
                       "TM_DSNID = " + this.dataSourceId +
+                      $", START_DATE= '{scheduleDetails.StartDate}'"+
+                      $", END_DATE= '{scheduleDetails.EndDate}'" +
                       " WHERE SCHEDULE_ID = " + scheduleDetails.ScheduleId.ToString();
 
                 objCommand.CommandText = querySQL;

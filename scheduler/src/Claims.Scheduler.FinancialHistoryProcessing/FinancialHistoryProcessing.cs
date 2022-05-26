@@ -60,6 +60,7 @@
             {
                 FormatAndDisplayExcMsg(exc.Message);
                 jobLogger.LogError(exc.Message);
+                throw;
             }
             finally
             {

@@ -333,5 +333,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// The name of the Cron description.
         /// </value>
         public string CronDescription { get; set; }
+
+        public string StartDate { get; set; }
+        public string EndDate { get; set; }
     }
 }

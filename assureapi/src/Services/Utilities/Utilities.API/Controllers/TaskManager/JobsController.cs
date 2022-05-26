@@ -297,6 +297,19 @@ namespace Utilities.API.Controllers.Taskmanager
         }
 
         /// <summary>
+        /// update the schedule job immediatly.
+        /// </summary>
+        /// <param name="scheduleId">the job Id.</param>
+        /// <returns>The task manager job details.</returns>
+        [Route("runimmediate/{scheduleId}", Name = "RunImmediateJob")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult RunImmediateJob(int scheduleId)
+        {
+            return this.Ok(this.taskManager.RunImmediateScheduledJob(scheduleId, this.ClientId, this.UserLogin, this.Configuration, this.ConnectionStrings));
+        }
+
+        /// <summary>
         /// gets the task manager job status.
         /// </summary>
         /// <param name="jobid">the job Id.</param>
@@ -379,12 +392,14 @@ namespace Utilities.API.Controllers.Taskmanager
         /// Get Cron Description.
         /// </summary>
         /// <param name="cronExpression">the cronExpression.</param>
+        /// <param name="startDate">the start Date.</param>
+        /// <param name="endDate">the end Date.</param>
         /// <returns>cron description.</returns>
         [Route("crondescription", Name = "GetCronDescription")]
         [HttpGet]
-        public IActionResult GetCronDescription([FromQuery] string cronExpression)
+        public IActionResult GetCronDescription([FromQuery] string cronExpression, [FromQuery] string startDate, [FromQuery] string endDate)
         {
-            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression, this.UserLogin.ClientId, this.Configuration, this.ConnectionStrings));
+            return this.Ok(new MessageTemplateHelper().GetCronDescription(cronExpression, startDate, endDate, this.UserLogin));
         }
 
         /// <summary>

@@ -19,9 +19,12 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using CronExpressionDescriptor;
     using Microsoft.Extensions.Configuration;
+    using Quartz;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>
     /// TaskManager Implementation class.
@@ -156,6 +159,85 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return success;
+        }
+
+        /// <summary>
+        /// Run Immediate scheduled job.
+        /// </summary>
+        /// <param name="scheduledjobId">The scheduledjob identifier.</param>
+        /// <param name="clientId">The Client Id.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configuration">The Configuration.</param>
+        /// <param name="connectionStringKeys">The connection strings.</param>
+        /// <returns>bool value.</returns>
+        public bool RunImmediateScheduledJob(int scheduledjobId, int clientId, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            ScheduleDetails scheduleDetails;
+            if (scheduledjobId > 0)
+            {
+                TaskManager objTaskManager = new TaskManager(userLogin, clientId, configuration, connectionStringKeys);
+                DateTime date;
+                string dateTime = $"{Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortTimeString()}";
+                date = Convert.ToDateTime(dateTime).AddMinutes(2);
+                string cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
+                CronExpression cronExpression = new CronExpression(cronExpressionString);
+                DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
+                string nextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
+                string cronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
+                scheduleDetails = new ScheduleDetails();
+                dictParams.Add("SCHEDULE_ID", scheduledjobId);
+                string sSQL = "SELECT SCHEDULE_ID, SCHEDULE_STATE, SCHEDULE_TYPE_ID, TASK_TYPE_ID, "
+                    + "INTERVAL_TYPE_ID, INTERVAL, TRIGGER_DIRECTORY, TIME_TO_RUN, DAY_OF_MON_TO_RUN, NEXT_RUN_DTTM, "
+                    + "FINAL_RUN_DTTM, CONFIG, MON_RUN, TUE_RUN, WED_RUN, THU_RUN, FRI_RUN, SAT_RUN, SUN_RUN, JAN_RUN, "
+                    + "FEB_RUN, MAR_RUN, APR_RUN, MAY_RUN, JUN_RUN, JUL_RUN, AUG_RUN, SEP_RUN, OCT_RUN, NOV_RUN, DEC_RUN, TASK_NAME, OPTIONSET_ID,TM_USER,TM_DSN,TM_DSNID,CRON_EXPRESSION,IS_UX_JOB,CRON_DESCRIPTION FROM TM_SCHEDULE "
+                    + "WHERE SCHEDULE_ID = ~SCHEDULE_ID~";
+
+                DbFactory.ExecuteNonQuery(connectionStringKeys.TaskManagerDataSource, sSQL, dictParams);
+                using DbReader reader = DbFactory.ExecuteReader(connectionStringKeys.TaskManagerDataSource, sSQL, dictParams);
+                if (reader.Read())
+                {
+                    scheduleDetails.ScheduleId = 0;
+                    scheduleDetails.ScheduleState = reader.GetInt32("SCHEDULE_STATE");
+                    scheduleDetails.ScheduleTypeId = reader.GetInt32("SCHEDULE_TYPE_ID");
+                    scheduleDetails.TaskTypeId = reader.GetInt32("TASK_TYPE_ID");
+                    scheduleDetails.IntervalTypeId = reader.GetInt32("INTERVAL_TYPE_ID");
+                    scheduleDetails.Interval = reader.GetInt32("INTERVAL");
+                    scheduleDetails.TrigDirectory = reader.GetString("TRIGGER_DIRECTORY");
+                    scheduleDetails.TimeToRun = reader.GetString("TIME_TO_RUN");
+                    scheduleDetails.DayOfMonth = reader.GetInt32("DAY_OF_MON_TO_RUN");
+                    scheduleDetails.NextRunDTTM = nextRunDTTM;
+                    scheduleDetails.FinalRunDTTM = reader.GetString("FINAL_RUN_DTTM");
+                    scheduleDetails.Config = reader.GetString("CONFIG");
+                    scheduleDetails.Mon = reader.GetInt32("MON_RUN");
+                    scheduleDetails.Tue = reader.GetInt32("TUE_RUN");
+                    scheduleDetails.Wed = reader.GetInt32("WED_RUN");
+                    scheduleDetails.Thu = reader.GetInt32("THU_RUN");
+                    scheduleDetails.Fri = reader.GetInt32("FRI_RUN");
+                    scheduleDetails.Sat = reader.GetInt32("SAT_RUN");
+                    scheduleDetails.Sun = reader.GetInt32("SUN_RUN");
+                    scheduleDetails.Jan = reader.GetInt32("JAN_RUN");
+                    scheduleDetails.Feb = reader.GetInt32("FEB_RUN");
+                    scheduleDetails.Mar = reader.GetInt32("MAR_RUN");
+                    scheduleDetails.Apr = reader.GetInt32("APR_RUN");
+                    scheduleDetails.May = reader.GetInt32("MAY_RUN");
+                    scheduleDetails.Jun = reader.GetInt32("JUN_RUN");
+                    scheduleDetails.Jul = reader.GetInt32("JUL_RUN");
+                    scheduleDetails.Aug = reader.GetInt32("AUG_RUN");
+                    scheduleDetails.Sep = reader.GetInt32("SEP_RUN");
+                    scheduleDetails.Oct = reader.GetInt32("OCT_RUN");
+                    scheduleDetails.Nov = reader.GetInt32("NOV_RUN");
+                    scheduleDetails.Dec = reader.GetInt32("DEC_RUN");
+                    scheduleDetails.TaskName = reader.GetString("TASK_NAME");
+                    scheduleDetails.OptionsetId = reader.GetInt32("OPTIONSET_ID");
+                    scheduleDetails.CronExpression = cronExpressionString;
+                    scheduleDetails.CronDescription = cronDescription;
+                }
+
+                objTaskManager.SaveSettings(scheduleDetails);
+            }
+
+            return true;
         }
 
         /// <summary>
