@@ -8,6 +8,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -61,6 +62,10 @@ namespace Utilities.API.Helpers.TaskManager
                 objTMModel.SubModule = mbr.ExportTypeA.Desc.ToUpper();
                 objTMModel.ExtractToolOptionSet = this.MBRExtractOptionSet(mbr, userLogin);
             }
+            else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                objTMModel.ImportToolsOptionset = this.MBRImportOptionSet(mbr);
+            }
 
             importExtract.ProcessRequest(objTMModel, mbr.TaskManager.CronExpression, mbr.TaskManager.CronType, configKeys);
             return false;
@@ -79,11 +84,16 @@ namespace Utilities.API.Helpers.TaskManager
             Mbr mbr = new Mbr();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, out string optionSetName, configName);
-
             if (!string.IsNullOrEmpty(json))
             {
                 mbr = JsonConvert.DeserializeObject<Mbr>(json);
                 mbr.OptionSetName = optionSetName;
+                subTaskType = mbr.TaskManager.SubTaskType;
+            }
+
+            if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                this.BindImportData(mbr, userLogin);
             }
 
             return mbr;
@@ -105,6 +115,55 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// AppendMedicalReserveByList.
+        /// </summary>
+        /// <param name="connectionString">connectionString.</param>
+        /// <param name="val">val.</param>
+        /// <returns>return list of transaction type.</returns>
+        public List<SubTaskType> AppendMedicalReserveByList(string connectionString, string val)
+        {
+            List<SubTaskType> lstItem = new List<SubTaskType>();
+
+            string sql = "SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC "
+                        + " FROM CODES, CODES_TEXT , CODES CODES1, GLOSSARY "
+                        + " WHERE CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.RELATED_CODE_ID = CODES1.CODE_ID "
+                        + "AND UPPER(SYSTEM_TABLE_NAME) = 'RESERVE_TYPE' AND CODES.DELETED_FLAG <> -1 AND CODES1.TABLE_ID = GLOSSARY.TABLE_ID ";
+            if (val == "M")
+            {
+                sql = sql + "AND UPPER(CODES1.SHORT_CODE) = 'M'";
+            }
+            else
+            {
+                sql = sql + "AND UPPER(CODES1.SHORT_CODE) != 'M'";
+            }
+
+            sql = sql + "  ORDER BY CODES.SHORT_CODE";
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    SubTaskType objItem = new SubTaskType();
+                    objItem.Value = objReader.GetString("SHORT_CODE");
+                    objItem.Label = objReader.GetString("CODE_DESC");
+                    lstItem.Add(objItem);
+                }
+            }
+
+            return lstItem;
+        }
+
+        /// <summary>
+        /// Get Bind Import Data.
+        /// </summary>
+        /// <param name="objRequest">objRequest.</param>
+        /// <param name="userlogin">userlogin.</param>
+        public void BindImportData(Mbr objRequest, UserLogin userlogin)
+        {
+            objRequest.MedTransactionTypeList = this.AppendMedicalReserveByList(userlogin.objRiskmasterDatabase.ConnectionString, "M");
+            objRequest.OthTransactionTypeList = this.AppendMedicalReserveByList(userlogin.objRiskmasterDatabase.ConnectionString, "O");
+        }
+
+        /// <summary>
         /// Get mbr json option set model.
         /// </summary>
         /// <param name="mbr">mbr.</param>
@@ -112,6 +171,49 @@ namespace Utilities.API.Helpers.TaskManager
         public string GetMBRJson(Mbr mbr)
         {
             return JsonConvert.SerializeObject(mbr);
+        }
+
+        private ImportToolsOptionset MBRImportOptionSet(Mbr mbr)
+        {
+            ImportToolsOptionset optionSet = new ImportToolsOptionset();
+            optionSet.MainTab = new ImportToolsMainTab();
+            optionSet.GlobalTab = new ImportToolsGlobalTab();
+            optionSet.PaymentTab = new ImportToolsPaymentTab();
+            optionSet.MainTab.ImportTaskType = mbr.ImportTaskType;
+            optionSet.MainTab.FileFormat = mbr.FileFormat;
+            optionSet.MainTab.ImportType = mbr.ImportType;
+            optionSet.MainTab.OptionsetName = mbr.OptionSetName;
+            optionSet.MainTab.Mode = mbr.ModeType.ShortCode.ToUpper();
+            optionSet.GlobalTab.AllowCreationOfNewEntities = mbr.NewEntities;
+            optionSet.GlobalTab.BypassActivityLogs = mbr.ByPassActivityLogs;
+            optionSet.GlobalTab.BypassScriptEditor = mbr.ByPassScriptEditor;
+            optionSet.GlobalTab.UseSuffixCode = mbr.SuffixCode;
+            optionSet.GlobalTab.PerformDataVerification = mbr.PerformVerification;
+            optionSet.GlobalTab.UseZipForPayee = mbr.ZipCode;
+            optionSet.GlobalTab.FileName = mbr.FileName;
+            optionSet.GlobalTab.EntityMatchByName = mbr.Name;
+            optionSet.GlobalTab.EntityMatchByTaxId = mbr.TaxID;
+            optionSet.GlobalTab.UseFirstEntity = mbr.FirstMatchingRecord;
+            optionSet.PaymentTab.ImportMedicalData = mbr.ImportMedicalData;
+            optionSet.PaymentTab.ImportPrintedChecks = mbr.ImportPrintedChecks;
+            optionSet.PaymentTab.ImportProviderInvNumber = mbr.ImportProvidersInvoiceNumber;
+            optionSet.PaymentTab.ImportReason = mbr.ImportReason;
+            optionSet.PaymentTab.JurisdictionalMedicalReserve = mbr.JurisdictionalMedical;
+            optionSet.PaymentTab.JurisdictionalOtherReserve = mbr.JurisdictionalOther;
+            optionSet.PaymentTab.MedIdentifier = mbr.MedIdentifier;
+            optionSet.PaymentTab.OthIdentifier = mbr.OthIdentifier;
+            optionSet.PaymentTab.MedPrintedStatus = mbr.MedPrintedStatus;
+            optionSet.PaymentTab.OthPrintedStatus = mbr.OthPrintedStatus;
+            optionSet.PaymentTab.MedTransactionType = mbr.MedTransactionType;
+            optionSet.PaymentTab.OthTransactionType = mbr.OthTransactionType;
+            optionSet.PaymentTab.UseFeePayments = mbr.UseFeePayments;
+            optionSet.PaymentTab.QueuedPayments = mbr.QueuedPayments;
+            optionSet.PaymentTab.SetEnclosureFlagforFeePayments = mbr.EnclosureFlag;
+            optionSet.PaymentTab.UseImportPayeeInfoForPayment = mbr.ImportPayeeInfo;
+            optionSet.PaymentTab.DistributionTypeCode = mbr.DistributionTypeCode;
+            optionSet.PaymentTab.MedPaymentDateList = mbr.MedPaymentDate;
+            optionSet.PaymentTab.OthPaymentDateList = mbr.OthPaymentDate;
+            return optionSet;
         }
 
         private ExtractToolsOptionset MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
