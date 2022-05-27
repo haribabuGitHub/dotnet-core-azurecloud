@@ -280,12 +280,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="tasks">the task.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="configuration">the configuration.</param>
         /// <param name="userLogin">the userlogin.</param>
         /// <returns>true/false.</returns>
-        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
-            return this.InsertTaskType(tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, configuration, userLogin);
+            return this.InsertTaskType(tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, userLogin);
         }
 
         /// <summary>
@@ -293,12 +292,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="tasks">the task.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="configuration">the configuration.</param>
         /// <param name="userLogin">the userlogin.</param>
         /// <returns>true/false.</returns>
-        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
-            return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, configuration, userLogin);
+            return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, userLogin);
         }
 
         /// <summary>
@@ -386,7 +384,7 @@ namespace Utilities.API.Helpers.TaskManager
             return outElm.ToString();
         }
 
-        private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             string taskName = tasks.TaskName;
             if (this.IsDuplicateCustomTask(taskName, connectionStrings.TaskManagerDataSource))
@@ -420,7 +418,7 @@ namespace Utilities.API.Helpers.TaskManager
             return success;
         }
 
-        private bool SaveTaskType(int taskTypeId, Tasks tasks, string xmlString, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        private bool SaveTaskType(int taskTypeId, Tasks tasks, string xmlString, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             bool success;
             string taskName = tasks.TaskName;

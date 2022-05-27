@@ -52,7 +52,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult CreateTasks(Tasks tasks)
         {
-            this.taskManager.CreateTaskType(tasks, this.ConnectionStrings, this.Configuration, this.UserLogin);
+            this.taskManager.CreateTaskType(tasks, this.ConnectionStrings, this.UserLogin);
             return this.Ok(tasks);
         }
 
@@ -66,7 +66,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult UpdateTasks(Tasks tasks)
         {
-            return this.Ok(this.taskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.Configuration, this.UserLogin));
+            return this.Ok(this.taskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.UserLogin));
         }
 
         /// <summary>

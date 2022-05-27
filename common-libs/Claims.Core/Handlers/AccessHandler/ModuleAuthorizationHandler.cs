@@ -199,7 +199,6 @@ namespace Claims.Core.Handlers.AccessHandler
             var sSecParam = string.Empty;
             string recordId = string.Empty;
             string tableName = string.Empty;
-            UserLogin userLogin = null;
             string sql = string.Empty;
             this.AccessLevel = accessLevel;
             try
@@ -214,11 +213,11 @@ namespace Claims.Core.Handlers.AccessHandler
 
                 if (string.IsNullOrEmpty(accessTypeAttribute.TableName))
                 {
-                    sSecParam = this.GetSecurityParameterValue(smsFuncName, controllerActionDescriptor, actionName, userLogin, securityHelper , bodyData);
+                    sSecParam = this.GetSecurityParameterValue(smsFuncName, controllerActionDescriptor, actionName, this.UserLogin, securityHelper , bodyData);
 
                     this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
-                    Tuple<bool, bool> isAuthorizise = await this.CheckAuthority(smsFuncName, userLogin, securityHelper, sFuncId);
+                    Tuple<bool, bool> isAuthorizise = await this.CheckAuthority(smsFuncName, this.UserLogin, securityHelper, sFuncId);
 
                     if (!isAuthorizise.Item1)
                     {
@@ -256,7 +255,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
                 // search for admin tracking tables permission
-                this.AdminTrackingPermisson(smsFuncName, nonMCMFormName, tableName, userLogin, ref sFuncId);
+                this.AdminTrackingPermisson(smsFuncName, nonMCMFormName, tableName, this.UserLogin, ref sFuncId);
 
                 Tuple<bool, bool> auth = await this.ValidatePermisson(sFuncId, smsFuncName, securityHelper);
 
