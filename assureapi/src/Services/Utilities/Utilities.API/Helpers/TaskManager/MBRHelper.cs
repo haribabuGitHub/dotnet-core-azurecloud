@@ -51,7 +51,7 @@ namespace Utilities.API.Helpers.TaskManager
                 TaskTypeId = mbr.TaskManager.TaskType,
                 SubTaskTypeId = mbr.TaskManager.SubTaskId,
                 SubTaskNameId = mbr.TaskManager.SubTaskType,
-                ModuleName = mbr.TaskManager.SystemModuleName.ToUpper() + "-" + mbr.ExportTypeA.ShortCode.ToUpper(),
+                ModuleName = TMConstants.MBRConst,
                 ConfigUserId = 0,
                 ConfigName = TMConstants.MBRConst,
             };
@@ -177,20 +177,9 @@ namespace Utilities.API.Helpers.TaskManager
             FilterCriteria filterCriteria = new FilterCriteria();
             OptionsetField objOptionsetField = new OptionsetField();
             Dictionary<string, object> dictParams;
-            List<Codes> lstCodeId = new List<Codes>();
+            List<Codes> lstCodeId;
 
-            if (mbr.PeopleTableIds.Count > 0 && mbr.EntityTableIds.Count == 0)
-            {
-                lstCodeId = mbr.PeopleTableIds;
-            }
-            else if (mbr.EntityTableIds.Count > 0 && mbr.PeopleTableIds.Count == 0)
-            {
-                lstCodeId = mbr.EntityTableIds;
-            }
-            else if (mbr.PeopleTableIds.Count > 0 && mbr.EntityTableIds.Count > 0)
-            {
-                lstCodeId = mbr.PeopleTableIds.Concat(mbr.EntityTableIds).ToList();
-            }
+            lstCodeId = mbr.PeopleTableIds.Concat(mbr.EntityTableIds).ToList();
 
             if (mbr.IncludeSuffix)
             {
@@ -284,7 +273,7 @@ namespace Utilities.API.Helpers.TaskManager
             else
             {
                 DateTime dt = Convert.ToDateTime(Conversion.GetDateInServerFormat(lastRunDate, objUser.objUser.NlsCode.ToString(), objUser.ClientId, null, null));
-                fromDate = Conversion.GetUIDate(Convert.ToString(dt), objUser.objUser.NlsCode.ToString(), objUser.Configuration, objUser.ConnectionStrings);
+                fromDate = Conversion.ToDbDate(dt);
             }
 
             return fromDate;
