@@ -376,7 +376,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             string enddateTime = xmlDocument.SelectSingleNode("//EndDate").InnerText;
-
+            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//EndDate").InnerText))
+            {
+                enddateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString();
+            }
             scheduleDetails = this.SetCron(xmlDocument, scheduleDetails, startdateTime, enddateTime);
 
             scheduleDetails.TrigDirectory = string.Empty;
