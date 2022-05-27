@@ -15,6 +15,7 @@ using Ganss.XSS;
 using Claims.Models;
 using System.Xml;
 using System.Collections;
+using Claims.Security.Encryption;
 
 namespace Claims.Common
 {
@@ -3605,5 +3606,17 @@ namespace Claims.Common
 
             return sReturnValue;
         }
+
+        /// <summary>
+        /// GetEncryptedSearchFieldLink
+        /// </summary>
+        /// <param name="serachCat"></param>
+        /// <param name="fieldTable"></param>
+        /// <param name="fieldName"></param>
+        /// <returns></returns>
+        public static string GetEncryptedSearchFieldLink(string serachCat ,string fieldTable, string fieldName) {
+            return RMCryptography.EncryptString(serachCat.ToUpper() + "|" + fieldTable.ToUpper() + "|" + fieldName.ToUpper());
+        }
+
     }
 }

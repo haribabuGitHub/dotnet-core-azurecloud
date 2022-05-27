@@ -649,7 +649,7 @@ namespace Search.Infrastructure.Helpers
                     Text = objRdr.GetString("FIELD_DESC").ToString(),
                     CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
                     Operation = "=",
-                    FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdr.GetString("FIELD_TABLE").ToString().ToUpper() + "|" + objRdr.GetString("FIELD_NAME").ToString().ToUpper()),
+                    FieldLink = CommonFunctions.GetEncryptedSearchFieldLink(formname, objRdr.GetString("FIELD_TABLE").ToString(), objRdr.GetString("FIELD_NAME").ToString()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                     CodeIDValues = new List<CodeIdValues>(),
