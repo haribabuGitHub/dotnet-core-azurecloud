@@ -134,8 +134,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					orgId = objElm.InnerText;
 				}
-				sql.Append("DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE = ~date~ AND ORG_EID = ~orgId~ ");
-				this.dictParams.Add("date", date);
+				sql.Append("DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE = ~holdate~ AND ORG_EID = ~orgId~ ");
+				this.dictParams.Add("holdate", date);
 				this.dictParams.Add("orgId", orgId);
 				DbFactory.ExecuteScalar(ConnectString, sql.ToString(), this.dictParams);
 				this.dictParams.Clear();
