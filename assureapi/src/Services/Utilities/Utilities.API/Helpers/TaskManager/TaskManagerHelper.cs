@@ -54,6 +54,8 @@ namespace Utilities.API.Helpers.TaskManager
             { "archivejobs", "info" },
         };
 
+        private bool? showNonMigratedTMJobs;
+
         /// <summary>
         /// Get 1099 Data.
         /// </summary>
@@ -150,73 +152,79 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Get All Jobs Dashboard Data.
         /// </summary>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="configuration">configuration.</param>
         /// <param name="userLogin">userLogin.</param>
+        /// <param name="token">token.</param>
         /// <returns>JobState list.</returns>
-        public List<JobState> GetAllJobsDashboardData(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        public List<JobState> GetAllJobsDashboardData(UserLogin userLogin, string token)
         {
             List<JobState> lstBindList = new List<JobState>();
-            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (2,3,4,6)";
             string[] graphLabel = this.GetDates();
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             string[] graphDescription =
             {
-                this.GetMLText("lblScheduledJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
-                this.GetMLText("lblCompletedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
-                this.GetMLText("lblErrorJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
-                this.GetMLText("lblAbortedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
-                this.GetMLText("lblArchivedJobInfo", PageIdentifier, connectionStrings, configuration, userLogin),
+                this.GetMLText("lblScheduledJobInfo", PageIdentifier, userLogin, localCache),
+                this.GetMLText("lblCompletedJobInfo", PageIdentifier,  userLogin, localCache),
+                this.GetMLText("lblErrorJobInfo", PageIdentifier,  userLogin, localCache),
+                this.GetMLText("lblAbortedJobInfo", PageIdentifier,  userLogin, localCache),
+                this.GetMLText("lblArchivedJobInfo", PageIdentifier,  userLogin, localCache),
             };
 
             DateTime startDateTime = DateTime.Today;
             DateTime endDateTime = DateTime.Today.AddDays(1).AddTicks(-1);
-            List<DateTime> dateTimes = this.GetAllScheduledJobs(connectionStrings, userLogin, configuration);
+            List<DateTime> dateTimes = this.GetAllScheduledJobs(userLogin, token);
             lstBindList.Add(new JobState()
             {
                 IsVisibleInDashboard = true,
                 Name = "scheduledtorun",
-                DashboardTitle = this.GetMLText("lblScheduledTaskToday", PageIdentifier, connectionStrings, configuration, userLogin),
-                Title = this.GetMLText("lblScheduledTask", PageIdentifier, connectionStrings, configuration, userLogin),
+                DashboardTitle = this.GetMLText("lblScheduledTaskToday", PageIdentifier, userLogin, localCache),
+                Title = this.GetMLText("lblScheduledTask", PageIdentifier, userLogin, localCache),
                 TodayJobCount = dateTimes.Where(x => x.Date >= startDateTime && x.Date <= endDateTime).Select(y => y.Date).ToList().Count,
                 Count = dateTimes.Count,
             });
 
-            using (DbReader objDbReader = DbFactory.GetDbReader(connectionStrings.TaskManagerDataSource, sSQL))
+            string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (2,3,4,6)";
+            var jobStates = new List<(int jobStateId, string state)>();
+            using (DbReader reader = DbFactory.GetDbReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL))
             {
-                int count = 0;
-                while (objDbReader.Read())
+                while (reader.Read())
                 {
-                    List<DashboardJobData> lstJobData = new List<DashboardJobData>
+                    jobStates.Add((reader.GetInt("JOB_STATE_ID"), reader.GetString("JOB_STATE")));
+                }
+            }
+
+            int count = 0;
+            jobStates.ForEach(jobState =>
+            {
+                List<DashboardJobData> lstJobData = new List<DashboardJobData>
                     {
                         new DashboardJobData
                         {
-                            Data = this.GetWeekJobsCountByJobStatus(objDbReader.GetInt32("JOB_STATE_ID"), connectionStrings, configuration,  userLogin),
+                            Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
                             Label = "Jobs",
                         },
                     };
-                    string jobState = objDbReader.GetString("JOB_STATE");
-                    jobState = this.GetMLText($"tm_{jobState.Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin);
-                    JobState objBindList = new JobState()
-                    {
-                        IsVisibleInDashboard = !jobState.Equals("running", StringComparison.InvariantCultureIgnoreCase),
-                        Name = jobState.Trim().Replace(" ", string.Empty).ToLower(),
-                        Title = jobState,
-                        Count = this.GetJobsCount(objDbReader.GetInt32("JOB_STATE_ID"), connectionStrings.TaskManagerDataSource, configuration, userLogin),
-                        GraphData = lstJobData,
-                        Description = graphDescription[count],
-                        GraphLabel = graphLabel.ToList(),
-                        Id = objDbReader.GetInt32("JOB_STATE_ID"),
-                    };
-                    lstBindList.Add(objBindList);
-                    count++;
-                }
-            }
+
+                string state = this.GetMLText($"tm_{jobState.state.Replace(" ", "-")}", PageIdentifier, userLogin, localCache);
+                JobState objBindList = new JobState()
+                {
+                    IsVisibleInDashboard = !state.Equals("running", StringComparison.InvariantCultureIgnoreCase),
+                    Name = state.Trim().Replace(" ", string.Empty).ToLower(),
+                    Title = state,
+                    Count = this.GetJobsCount(jobState.jobStateId, userLogin, token),
+                    GraphData = lstJobData,
+                    Description = graphDescription[count],
+                    GraphLabel = graphLabel.ToList(),
+                    Id = jobState.jobStateId,
+                };
+                lstBindList.Add(objBindList);
+                count++;
+            });
 
             List<DashboardJobData> lstArchivedJobData = new List<DashboardJobData>
             {
                 new DashboardJobData
                 {
-                    Data = this.GetWeekJobsCountByJobStatus(0,  connectionStrings,  configuration,  userLogin),
+                    Data = this.GetWeekJobsCountByJobStatus(0, userLogin, token),
                     Label = "Jobs",
                 },
             };
@@ -225,8 +233,8 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 IsVisibleInDashboard = true,
                 Name = "archivejobs",
-                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, connectionStrings, configuration, userLogin),
-                Count = this.GetJobsCount(0, connectionStrings.TaskManagerDataSource, configuration, userLogin),
+                Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin, localCache),
+                Count = this.GetJobsCount(0, userLogin, token),
                 GraphData = lstArchivedJobData,
                 Description = graphDescription[4],
                 GraphLabel = graphLabel.ToList(),
@@ -240,29 +248,29 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Get DashboardData By TaskType.
         /// </summary>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="configuration">configuration.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="taskTypeId">taskTypeId.</param>
         /// <param name="jobsIntervalType">jobsIntervalType.</param>
+        /// <param name="token">token.</param>
         /// <returns>object of DashBoardJobData.</returns>
-        public DashBoardJobData GetDashboardDataByTaskType(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin, long taskTypeId, string jobsIntervalType)
+        public DashBoardJobData GetDashboardDataByTaskType(UserLogin userLogin, long taskTypeId, string jobsIntervalType, string token)
         {
             DashBoardJobData objDashBoardJobData = new DashBoardJobData();
             int jobsInterval = this.GetInterval(jobsIntervalType);
             string sSQL = "SELECT JOB_STATE,JOB_STATE_ID FROM TM_JOB_STATE WHERE JOB_STATE_ID IN (3,4,6)";
-            using (DbReader objDbReader = DbFactory.GetDbReader(connectionStrings.TaskManagerDataSource, sSQL))
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            using (DbReader objDbReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL))
             {
                 List<int> lstStringData = new List<int>();
                 List<JobData> lstJobData = new List<JobData>();
                 while (objDbReader.Read())
                 {
-                    lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, connectionStrings, configuration, userLogin, taskTypeId));
-                    objDashBoardJobData.FilteredJobsLabel.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, connectionStrings, configuration, userLogin));
+                    lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, userLogin, token, taskTypeId));
+                    objDashBoardJobData.FilteredJobsLabel.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, userLogin, localCache));
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                lstJobData.Add(new JobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, connectionStrings.TaskManagerDataSource) });
+                lstJobData.Add(new JobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource) });
                 objDashBoardJobData.FilteredJobsData = lstJobData;
             }
 
@@ -638,16 +646,15 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Get All Scheduled Jobs.
         /// </summary>
-        /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="userLogin">userlogin.</param>
-        /// <param name="configuration">configuration.</param>
+        /// <param name="token">token.</param>
         /// <returns>datetime list.</returns>
-        public List<DateTime> GetAllScheduledJobs(ConnectionStrings connectionStrings, UserLogin userLogin, IConfiguration configuration)
+        public List<DateTime> GetAllScheduledJobs(UserLogin userLogin, string token)
         {
             List<DateTime> lstJobs = new List<DateTime>();
             string subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
             string sql;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+            if (this.GetShowNonMigratedTMJobs(userLogin, token))
             {
                 sql = $"SELECT NEXT_RUN_DTTM FROM TM_SCHEDULE WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
             }
@@ -656,30 +663,13 @@ namespace Utilities.API.Helpers.TaskManager
                 sql = $"SELECT NEXT_RUN_DTTM FROM TM_SCHEDULE WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId}";
             }
 
-            using DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql);
+            using DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql);
             while (reader.Read())
             {
                 lstJobs.Add(Conversion.ToDate(reader.GetString("NEXT_RUN_DTTM")));
             }
 
             return lstJobs;
-        }
-
-        /// <summary>
-        /// Get ML Text.
-        /// </summary>
-        /// <param name="key">key.</param>
-        /// <param name="pageId">pageId.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <returns>string value.</returns>
-        public string GetMLText(string key, int pageId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
-            string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
-            Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
-            return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
         }
 
         /// <summary>
@@ -711,12 +701,10 @@ namespace Utilities.API.Helpers.TaskManager
             if (string.IsNullOrEmpty(result))
             {
                 parms["LANGCODE"] = baseLangCode;
-                using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, sql, parms))
+                using DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.ViewDataSource, sql, parms);
+                while (reader.Read())
                 {
-                    while (reader.Read())
-                    {
-                        result = reader.GetString("TASK_XML");
-                    }
+                    result = reader.GetString("TASK_XML");
                 }
             }
 
@@ -734,9 +722,9 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<TaskType> lstOption = new List<TaskType>
             {
-                new TaskType { Label = this.GetMLText("reservebalance.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
-                new TaskType { Label = this.GetMLText("reservebalance.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
-                new TaskType { Label = this.GetMLText("reservebalance.optionthree", PageIdentifier, connectionStrings, configuration, userLogin), Value = 3 },
+                new TaskType { Label = this.GetMLText("reservebalance.optionone", PageIdentifier, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("reservebalance.optiontwo", PageIdentifier, userLogin), Value = 2 },
+                new TaskType { Label = this.GetMLText("reservebalance.optionthree", PageIdentifier, userLogin), Value = 3 },
             };
 
             return lstOption;
@@ -753,8 +741,8 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<TaskType> lstOption = new List<TaskType>
             {
-                new TaskType { Label = this.GetMLText("financialhistory.optionone", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
-                new TaskType { Label = this.GetMLText("financialhistory.optiontwo", PageIdentifier, connectionStrings, configuration, userLogin), Value = 2 },
+                new TaskType { Label = this.GetMLText("financialhistory.optionone", PageIdentifier, userLogin), Value = 1 },
+                new TaskType { Label = this.GetMLText("financialhistory.optiontwo", PageIdentifier, userLogin), Value = 2 },
             };
 
             return lstOption;
@@ -769,6 +757,36 @@ namespace Utilities.API.Helpers.TaskManager
         public string GetTaskNameForSchedulerXML(string taskTypeText, string subTaskType)
         {
             return string.IsNullOrEmpty(subTaskType) ? taskTypeText : taskTypeText + "-" + subTaskType;
+        }
+
+        /// <summary>
+        /// Get ML Text.
+        /// </summary>
+        /// <param name="key">key.</param>
+        /// <param name="pageId">pageId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string value.</returns>
+        internal string GetMLText(string key, int pageId, UserLogin userLogin)
+        {
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+            Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+            return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
+        }
+
+        /// <summary>
+        /// Get the multilingual text.
+        /// </summary>
+        /// <param name="key">The resource key.</param>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="localCache">The local cache.</param>
+        /// <returns>The multilingual text.</returns>
+        internal string GetMLText(string key, int pageId, UserLogin userLogin, LocalCache localCache)
+        {
+            string sKey = string.Format("local_{0}_{1}_{2}", pageId, userLogin.ClientId, userLogin.objUser.NlsCode);
+            Dictionary<string, object> valuePairs = localCache.GetLocalResourcesByPage(sKey, pageId, string.Empty, userLogin.objUser.NlsCode.ToString());
+            return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
         }
 
         /// <summary>
@@ -974,9 +992,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// Gets the jobs count.
         /// </summary>
         /// <param name="jobStateId">The job identifier.</param>
-        /// <param name="taskmanagerConnectionString">The tm connection string.</param>
+        /// <param name="userLogin">The user login .</param>
+        /// <param name="token">The auth token.</param>
         /// <returns>int value.</returns>
-        private int GetJobsCount(int jobStateId, string taskmanagerConnectionString, IConfiguration configuration, UserLogin userLogin)
+        private int GetJobsCount(int jobStateId, UserLogin userLogin, string token)
         {
             int count = default;
             Dictionary<string, object> dictParams = new Dictionary<string, object>
@@ -987,11 +1006,11 @@ namespace Utilities.API.Helpers.TaskManager
             string sql;
             if (jobStateId.Equals(2) || jobStateId.Equals(6))
             {
-                sql = this.GetTMJobsData(configuration, userLogin);
+                sql = this.GetTMJobsData(userLogin, token);
             }
             else if (jobStateId.Equals(1))
             {
-                if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (this.GetShowNonMigratedTMJobs(userLogin, token))
                 {
                     sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_SCHEDULE WHERE SCHEDULE_STATE = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
                 }
@@ -1002,7 +1021,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else
             {
-                if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (this.GetShowNonMigratedTMJobs(userLogin, token))
                 {
                     sql = $"SELECT COUNT(JOB_STATE) JOBS_COUNT FROM TM_JOBS_HIST INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
                 }
@@ -1017,7 +1036,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            using (DbReader reader = DbFactory.ExecuteReader(taskmanagerConnectionString, sql, dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql, dictParams))
             {
                 if (reader.Read())
                 {
@@ -1031,13 +1050,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Gets the TM jobs count.
         /// </summary>
-        /// <param name="configuration">Configuration.</param>
         /// <param name="userLogin">UserLogin.</param>
         /// <returns>Sql Query.</returns>
-        private string GetTMJobsData(IConfiguration configuration, UserLogin userLogin)
+        private string GetTMJobsData(UserLogin userLogin, string token)
         {
             string sql;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+            if (this.GetShowNonMigratedTMJobs(userLogin, token))
             {
                 sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
             }
@@ -1049,12 +1067,23 @@ namespace Utilities.API.Helpers.TaskManager
             return sql;
         }
 
-        private List<int> GetWeekJobsCountByJobStatus(int jobStateId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        private bool GetShowNonMigratedTMJobs(UserLogin userLogin, string token)
+        {
+            if (this.showNonMigratedTMJobs.HasValue)
+            {
+                return this.showNonMigratedTMJobs.Value;
+            }
+
+            this.showNonMigratedTMJobs = string.Equals(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowNonMigratedTMJobs", userLogin.ClientId, authToken: token), "true", StringComparison.OrdinalIgnoreCase);
+            return this.showNonMigratedTMJobs.Value;
+        }
+
+        private List<int> GetWeekJobsCountByJobStatus(int jobStateId, UserLogin userLogin, string token)
         {
             int[] days = { 0, 1, 2, 3, 4, 5, 6 };
             List<int> jobs = new List<int>();
-            List<string> jobsInLastSevenDays = this.GetJobsCountByJobStatus(jobStateId, connectionStrings, configuration, userLogin);
-            DateTime endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings);
+            List<string> jobsInLastSevenDays = this.GetJobsCountByJobStatus(jobStateId, userLogin, token);
+            DateTime endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             foreach (var day in days)
             {
                 jobs.Add(jobsInLastSevenDays.FindAll(x => x.Equals(endDateTime.AddDays(-day).ToString("yyyyMMdd"))).ToList().Count);
@@ -1067,15 +1096,13 @@ namespace Utilities.API.Helpers.TaskManager
         /// Get Jobs Count By Job Status.
         /// </summary>
         /// <param name="jobStateId">The job identifier.</param>
-        /// <param name="connectionStrings">The connectionStrings.</param>
-        /// <param name="configuration">the configuration.</param>
         /// <param name="userLogin">The userlogin.</param>
         /// <param name="taskTypeId">The task type identifier.</param>
         /// <returns>jobs count.</returns>
-        private List<string> GetJobsCountByJobStatus(int jobStateId, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin, long taskTypeId = 0)
+        private List<string> GetJobsCountByJobStatus(int jobStateId, UserLogin userLogin, string token, long taskTypeId = 0)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            string sql = this.UpdateQuery(jobStateId, userLogin, configuration);
+            string sql = this.UpdateQuery(jobStateId, userLogin, token);
 
             if (jobStateId > 0)
             {
@@ -1097,12 +1124,12 @@ namespace Utilities.API.Helpers.TaskManager
                 sql += " AND TM.TASK_TYPE_ID = ~tasktypeid~";
             }
 
-            string endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings).AddDays(-6).Date.AddSeconds(-1).ToString("yyyyMMddHHmmss");
+            string endDateTime = Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).AddDays(-6).Date.AddSeconds(-1).ToString("yyyyMMddHHmmss");
             dictParams.Add("endDate", endDateTime);
             sql += " AND TM.END_DTTM > ~endDate~";
 
             List<string> lstJobs = new List<string>();
-            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql, dictParams))
             {
                 while (reader.Read())
                 {
@@ -1113,7 +1140,7 @@ namespace Utilities.API.Helpers.TaskManager
             return lstJobs;
         }
 
-        private string UpdateQuery(int jobStateId, UserLogin userLogin, IConfiguration configuration)
+        private string UpdateQuery(int jobStateId, UserLogin userLogin, string token)
         {
             string sql;
             string subQuery;
@@ -1130,7 +1157,7 @@ namespace Utilities.API.Helpers.TaskManager
                 case 1:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
-                        if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+                        if (this.GetShowNonMigratedTMJobs(userLogin, token))
                         {
                             sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
                         }
@@ -1144,7 +1171,7 @@ namespace Utilities.API.Helpers.TaskManager
                 default:
                     {
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(END_DTTM,'0') <> '0'" : "ISNULL(END_DTTM,'0') <> '0'";
-                        if (string.Equals(RMConfigurationManager.GetAppSetting(configuration, "ShowNonMigratedTMJobs", userLogin.ClientId), "true", StringComparison.OrdinalIgnoreCase))
+                        if (this.GetShowNonMigratedTMJobs(userLogin, token))
                         {
                             sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0 ";
                         }
@@ -1165,15 +1192,14 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="jobStateId">The job identifier.</param>
         /// <param name="jobsInterval">The jobs interval.</param>
-        /// <param name="connectionStrings">The connection string.</param>
-        /// <param name="configuration">the configuration.</param>
         /// <param name="userLogin">The userlogin.</param>
+        /// <param name="token">The auth token.</param>
         /// <param name="taskTypeId">The task type identifier.</param>
         /// <returns>jobs count.</returns>
-        private int GetJobsCountByTaskAndInterval(int jobStateId, int jobsInterval, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin, long taskTypeId = 0)
+        private int GetJobsCountByTaskAndInterval(int jobStateId, int jobsInterval, UserLogin userLogin, string token, long taskTypeId = 0)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            string sql = this.UpdateQuery(jobStateId, userLogin, configuration);
+            string sql = this.UpdateQuery(jobStateId, userLogin, token);
 
             if (jobStateId > 0)
             {
@@ -1196,7 +1222,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             List<long> lstJobs = new List<long>();
-            using (DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql, dictParams))
             {
                 while (reader.Read())
                 {
@@ -1204,7 +1230,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            long endDateTime = Conversion.ConvertStrToLong(Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings).AddDays(-jobsInterval).ToString("yyyyMMdd"));
+            long endDateTime = Conversion.ConvertStrToLong(Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).AddDays(-jobsInterval).ToString("yyyyMMdd"));
             return lstJobs.FindAll(x => x > endDateTime).ToList().Count;
         }
     }

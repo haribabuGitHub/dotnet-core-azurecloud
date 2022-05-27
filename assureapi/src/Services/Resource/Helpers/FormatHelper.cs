@@ -66,7 +66,7 @@ namespace Claims.ResourceAPI.Helpers
                 settings.ToasterDisplayTime = toasterDisplayTime;
             }
 
-            settings.TaskRefreshDuration = configuration.GetValue<int>("TaskRefreshDuration").Equals(default) ? 9000 : configuration.GetValue<int>("TaskRefreshDuration");
+            settings.TaskRefreshDuration = configuration.GetValue<int>("TaskRefreshDuration").Equals(default) ? 120000 : configuration.GetValue<int>("TaskRefreshDuration");
             using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT DTG_PRODUCT, DTG_VERSION, RELEASE_NUMBER, PRODUCT_BUILD from SYS_PARMS"))
             {
                 while (objReader.Read())
