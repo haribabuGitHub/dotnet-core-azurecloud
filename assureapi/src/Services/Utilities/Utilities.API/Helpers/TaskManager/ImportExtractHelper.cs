@@ -298,7 +298,7 @@ namespace Utilities.API.Helpers.TaskManager
             string sOptionsetName = extractToolOption.OptionSetName;
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
             {
-                { extractToolOption.ModuleName.ToUpper() +"-" + extractToolOption.SubModule.ToUpper(), extractToolOption.ExtractToolOptionSet },
+                { extractToolOption.ModuleName.ToUpper() + "-" + extractToolOption.SubModule.ToUpper(), extractToolOption.ExtractToolOptionSet },
             };
             string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
             return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId);
