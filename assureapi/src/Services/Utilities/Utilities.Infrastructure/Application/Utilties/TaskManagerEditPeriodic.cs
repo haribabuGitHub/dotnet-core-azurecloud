@@ -75,6 +75,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("OPTIONSET_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
+            objXmlElement = xmlDoc.CreateElement("StartDate");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("START_DATE"));
+            objTmpElement.AppendChild(objXmlElement);
+
+            objXmlElement = xmlDoc.CreateElement("EndDate");
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("END_DATE"));
+            objTmpElement.AppendChild(objXmlElement);
+
             this.SetEmailNotification(xmlDoc, objTmpElement, ref objXmlElement, objTmpXmlDoc);
 
             objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='EmailTaskStatus']");
