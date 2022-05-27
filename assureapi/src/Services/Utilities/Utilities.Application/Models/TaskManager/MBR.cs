@@ -14,9 +14,29 @@ namespace Utilities.Application.Models.TaskManager
         public Mbr()
         {
             this.TaskManager = new TaskManagers();
-            this.OptionSetName = string.Empty;            
+            this.OptionSetName = string.Empty;
             this.ExportDateOnUIForEntity = default;
-            this.ExportFromDate = string.Empty;            
+            this.ExportFromDate = string.Empty;
+            this.ByPassActivityLogs = false;
+            this.ByPassScriptEditor = false;
+            this.EnclosureFlag = false;
+            this.EntityCategory = string.Empty;
+            this.FileName = string.Empty;
+            this.FirstMatchingRecord = false;
+            this.ImportMedicalData = false;
+            this.ImportPayeeInfo = false;
+            this.ImportPrintedChecks = false;
+            this.ImportProvidersInvoiceNumber = false;
+            this.ImportReason = false;
+            this.IncludeSuffix = false;
+            this.Name = false;
+            this.NewEntities = false;
+            this.PerformVerification = false;
+            this.QueuedPayments = false;
+            this.SuffixCode = false;
+            this.TaxID = false;
+            this.UseFeePayments = false;
+            this.ZipCode = false;
         }
 
         /// <summary>
@@ -86,7 +106,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         ///   <c>true</c> if [Suffix]; otherwise, <c>false</c>.
         /// </value>
-        
+
         [XmlElement("IncludeSuffix")]
         public bool IncludeSuffix { get; set; }
 
@@ -117,6 +137,191 @@ namespace Utilities.Application.Models.TaskManager
         public List<Codes> EntityTableIds { get; set; } = new List<Codes>();
 
         #endregion
+
+        #region MBR Import Fields
+        /// <summary>
+        /// Gets or sets File Name.
+        /// </summary>
+        public string FileName { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ByPassScriptEditor { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool NewEntities { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool PerformVerification { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ByPassActivityLogs { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool TaxID { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool FirstMatchingRecord { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool SuffixCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ZipCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ImportReason { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ImportMedicalData { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ImportPrintedChecks { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ImportProvidersInvoiceNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool QueuedPayments { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool ImportPayeeInfo { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool UseFeePayments { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool EnclosureFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets Medical Identifier.
+        /// </summary>
+        public string MedIdentifier { get; set; }
+
+        /// <summary>
+        /// Gets or sets the MedTransactionType.
+        /// </summary>
+        /// <value>
+        /// MedTransactionType.
+        /// </value>
+        public string MedTransactionType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the OthTransactionType.
+        /// </summary>
+        /// <value>
+        /// Other Transaction Type.
+        /// </value>
+        public string OthTransactionType { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool MedPrintedStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets Identifier.
+        /// </summary>
+        public string OthIdentifier { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool OthPrintedStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets Import Task Type Code.
+        /// </summary>
+        public Codes ImportTaskType { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets File Format Code.
+        /// </summary>
+        public Codes FileFormat { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Import Type Code.
+        /// </summary>
+        public Codes ImportType { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Mode Type Code.
+        /// </summary>
+        public Codes ModeType { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Distribution Type Code.
+        /// </summary>
+        public Codes DistributionTypeCode { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Jurisdictional Medical Code.
+        /// </summary>
+        public List<Codes> JurisdictionalMedical { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets Jurisdictional Other Reserve.
+        /// </summary>
+        public List<Codes> JurisdictionalOther { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets Medical Transaction Type Code.
+        /// </summary>
+        public List<SubTaskType> MedTransactionTypeList { get; set; } = new List<SubTaskType>();
+
+        /// <summary>
+        /// Gets or sets Medical Payment Date.
+        /// </summary>
+        public Codes MedPaymentDate { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Other Transaction Type.
+        /// </summary>
+        public List<SubTaskType> OthTransactionTypeList { get; set; } = new List<SubTaskType>();
+
+        /// <summary>
+        /// Gets or sets Other Payment Date.
+        /// </summary>
+        public Codes OthPaymentDate { get; set; } = new Codes();
+
+        #endregion
+
         /// <summary>
         ///  Gets or sets Bank ServiceCodeA.
         /// </summary>
@@ -177,7 +382,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The option set view.
         /// </value>
-        public dynamic View { get; set; }        
+        public dynamic View { get; set; }
 
     }
 }
