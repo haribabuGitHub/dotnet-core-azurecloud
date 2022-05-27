@@ -57,11 +57,9 @@ namespace Utilities.Application
         /// </summary>
         /// <param name="tasks"></param>
         /// <param name="connectionStrings"></param>
-        /// <param name="hostEnvironment"></param>
-        /// <param name="configuration"></param>
         /// <param name="userLogin"></param>
         /// <returns></returns>
-        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin);
+        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin);
 
         /// <summary>
         /// Update TaskType.
@@ -72,7 +70,7 @@ namespace Utilities.Application
         /// <param name="configuration"></param>
         /// <param name="userLogin"></param>
         /// <returns></returns>
-        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin);
+        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin);
 
         /// <summary>
         /// Delete CustomTask.

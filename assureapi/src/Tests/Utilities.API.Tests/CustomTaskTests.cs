@@ -131,7 +131,7 @@ namespace Utilities.API.Tests
                 TaskName = "test",
                 TaskId = 1,
             };
-            this.taskManager.Setup(a => a.CreateTaskType(tasks, null, null, null)).Returns(true);
+            this.taskManager.Setup(a => a.CreateTaskType(tasks, null, null)).Returns(true);
             OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
             Tasks listResponse = result.Value as Tasks;
             Assert.AreEqual(200, result.StatusCode);
@@ -152,7 +152,7 @@ namespace Utilities.API.Tests
                 TaskName = "test_up",
                 TaskId = 1,
             };
-            this.taskManager.Setup(a => a.UpdateTaskType(tasks, null, null, null)).Returns(true);
+            this.taskManager.Setup(a => a.UpdateTaskType(tasks, null, null)).Returns(true);
             OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
             Tasks listResponse = result.Value as Tasks;
             Assert.AreEqual(200, result.StatusCode);
