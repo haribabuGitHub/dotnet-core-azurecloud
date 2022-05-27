@@ -359,8 +359,8 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<TaskType> lstOption = new List<TaskType>
             {
-                new TaskType { Label = new TaskManagerHelper().GetMLText("lblTasksExecutedWithError", PageIdentifier, connectionStrings, configuration, userLogin), Value = 0 },
-                new TaskType { Label = new TaskManagerHelper().GetMLText("lblAllTasksStatuses", PageIdentifier, connectionStrings, configuration, userLogin), Value = 1 },
+                new TaskType { Label = new TaskManagerHelper().GetMLText("lblTasksExecutedWithError", PageIdentifier, userLogin), Value = 0 },
+                new TaskType { Label = new TaskManagerHelper().GetMLText("lblAllTasksStatuses", PageIdentifier, userLogin), Value = 1 },
             };
 
             return lstOption;
@@ -391,11 +391,11 @@ namespace Utilities.API.Helpers.TaskManager
             string taskName = tasks.TaskName;
             if (this.IsDuplicateCustomTask(taskName, connectionStrings.TaskManagerDataSource))
             {
-                throw new RMAppException(new TaskManagerHelper().GetMLText("duplicateTaskName", PageIdentifier, connectionStrings, configuration, userLogin));
+                throw new RMAppException(new TaskManagerHelper().GetMLText("duplicateTaskName", PageIdentifier, userLogin));
             }
             else if (tasks.Arguments.Count < 1)
             {
-                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, userLogin));
             }
 
             bool success;
@@ -426,7 +426,7 @@ namespace Utilities.API.Helpers.TaskManager
             string taskName = tasks.TaskName;
             if (tasks.Arguments.Count < 1)
             {
-                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, connectionStrings, configuration, userLogin));
+                throw new RMAppException(new TaskManagerHelper().GetMLText("addAtleastOneParameter", PageIdentifier, userLogin));
             }
 
             using (DbConnection objConn = DbFactory.GetDbConnection(connectionStrings.TaskManagerDataSource))

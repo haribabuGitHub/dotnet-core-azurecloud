@@ -46,6 +46,7 @@ namespace Claims.Core.Handlers.AccessHandler
         private Dictionary<string, string> requestParams = null;
         private Dictionary<string, string> dict = null;
         private ModuleAuthorizeHelper authorizeHelper = null;
+        private UserLogin userLogin = default;
 
         /// <summary>
         /// Dont Have Authority Message
@@ -95,7 +96,11 @@ namespace Claims.Core.Handlers.AccessHandler
         {
             get
             {
-                return !(this.httpContext.Items["UserLogin"] is UserLogin) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.httpContext.Items["UserLogin"] as UserLogin;
+                if (this.userLogin == null)
+                {
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+                return this.userLogin;
             }
         }
 
