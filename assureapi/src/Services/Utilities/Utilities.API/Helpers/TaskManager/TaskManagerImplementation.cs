@@ -178,6 +178,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 TaskManager objTaskManager = new TaskManager(userLogin, clientId, configuration, connectionStringKeys);
                 DateTime date;
+                scheduleDetails = default(ScheduleDetails);
                 string dateTime = $"{Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortTimeString()}";
                 date = Convert.ToDateTime(dateTime).AddMinutes(2);
                 string cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
@@ -185,7 +186,6 @@ namespace Utilities.API.Helpers.TaskManager
                 DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
                 string nextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
                 string cronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
-                scheduleDetails = new ScheduleDetails();
                 dictParams.Add("SCHEDULE_ID", scheduledjobId);
                 string sSQL = "SELECT SCHEDULE_ID, SCHEDULE_STATE, SCHEDULE_TYPE_ID, TASK_TYPE_ID, "
                     + "INTERVAL_TYPE_ID, INTERVAL, TRIGGER_DIRECTORY, TIME_TO_RUN, DAY_OF_MON_TO_RUN, NEXT_RUN_DTTM, "
