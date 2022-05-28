@@ -1,0 +1,5000 @@
+{
+  "Tools": {
+    "MBR-CLAIM": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "preextractruleengine": true,
+      "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "displayFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "ClaimId"
+        },
+        {
+          "fieldLink": "d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326",
+          "fieldDescription": "Claim Search->Claimant->Primary Claimant Flag",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "PrimaryClaimant"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
+          "fieldDescription": "Claim Search->Adjuster->Current Adjuster?",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "CurrentAdjuster"
+        },
+        {
+          "fieldLink": "590a4679fdb156bd8c9894eab20cb755cd33b66416a2f481a6f862fa385c280e",
+          "fieldDescription": "Claim Search->Person Involved->Pi EId?",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "PIEId"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d8808de8a4f3de3760d",
+          "fieldDescription": "Claim Search->Claimant->Claimant EId",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "ClaimantEId"
+        },
+        {
+          "fieldLink": "",
+          "Text": "machine",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2e76f1d3737f545842af7f4b59b0b291b0c0a139228518c3f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->WC Jurisdiction",
+          "profile": "Fixed2Length",
+          "Text": "State",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "",
+          "Text": "MBRTansType",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "profile": "Fixed25Length",
+          "IsRequiredField": true,
+          "IsPrimaryField": true,
+          "Text": "Claim Number"
+        },
+        {
+          "fieldLink": "",
+          "Text": "INSTaxId",
+          "profile": "Fixed7SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "INSClient",
+          "profile": "Fixed4SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ee3ea5649785e591440f5672b5b1e785",
+          "fieldDescription": "Claim Search->Claim->Claim Info->File Number",
+          "Text": "StateClaimIdFileNumber",
+          "profile": "Fixed18Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+          "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+          "Text": "PatientSSN",
+          "profile": "Fixed9LengthTaxId",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+          "Text": "DOI",
+          "profile": "Fixed8Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "0067c548553cbfccd9ad64a108aa99876d24ab669881e1bdeaeb35915d54475167ddfab7a9de4c0e",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Org Entity Abbrivation",
+          "Text": "AempIdNum",
+          "profile": "Fixed18LengthDept"
+        },
+        {
+          "fieldLink": "",
+          "Text": "MinorMed",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
+          "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number",
+          "Text": "PolicyNum",
+          "profile": "Fixed15paceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "CarrierNum",
+          "profile": "Fixed15paceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "LOBCode",
+          "profile": "Fixed3SpaceProfile"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d293c706963a5d94746e74c859969e6b5a4b0a2aeaa473483",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster AKA",
+          "Text": "AdjusterID",
+          "profile": "Fixed5Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d347c9e840bf2306d9356f4294cc0b840",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name",
+          "Text": "AdjusterLastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AddlRef",
+          "profile": "Fixed8SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "LossCoverage",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "BodyPart",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "LossNature",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "LossCause",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "BodySide",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "Memo",
+          "profile": "Fixed100SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "PatIdNum",
+          "profile": "Fixed9SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "PatAbbrev",
+          "profile": "Fixed12SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+          "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+          "Text": "PatSocSecNum",
+          "profile": "Fixed9LengthTaxId",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "",
+          "Text": "PolicyHolderName",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+          "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+          "Text": "DOB",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+          "fieldDescription": "Claim Search->Claimant->Claimant Gender",
+          "Text": "Sex",
+          "profile": "Fixed1Length"
+        },
+        {
+          "fieldLink": "",
+          "Text": "employer",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99296453b36dc6cc9114d43cc068cb0e61ac",
+          "fieldDescription": "Claim Search->Claimant->Claimant Address 1",
+          "Text": "PatAddr",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a992930f0c2533a20a62c312320d034ee2fb7",
+          "fieldDescription": "Claim Search->Claimant->Claimant City",
+          "Text": "PatCity",
+          "profile": "Fixed16Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929b3ba795971f19138871fb991cc9ddacf",
+          "fieldDescription": "Claim Search->Claimant->Claimant State",
+          "Text": "PatState",
+          "profile": "Fixed2Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99299bff3543f28557154eaafa849e3b24ca",
+          "fieldDescription": "Claim Search->Claimant->Claimant ZIP Code",
+          "Text": "PatZip",
+          "profile": "Fixed9Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
+          "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
+          "Text": "PatLastName",
+          "profile": "Fixed20Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+          "Text": "PatFirstName",
+          "profile": "Fixed20Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "",
+          "Text": "PatMidInit",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "PatSuffix",
+          "profile": "Fixed3SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "PatMisc",
+          "profile": "Fixed6SpaceProfile"
+        },
+        {
+          "fieldLink": "0067c548553cbfcc76028068e716c65c245a5e419b28c5a2f90a190a86153e94",
+          "fieldDescription": "Claim Search->Organization Heirarchy->Org Hier. - Abbreviation",
+          "Text": "EmpIdNum",
+          "profile": "Fixed9Length"
+        },
+        {
+          "fieldLink": "0067c548553cbfcc76028068e716c65c4ad13cf5745ca0d2",
+          "fieldDescription": "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID",
+          "Text": "EmpTaxId",
+          "profile": "Fixed9LengthTaxId"
+        },
+        {
+          "fieldLink": "0067c548553cbfcc76028068e716c65c7201bc639acdb92004aa2a996b877b44",
+          "fieldDescription": "Claim Search->Organization Heirarchy->Org Hier. - Name",
+          "Text": "EmpName",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "",
+          "Text": "EmpAddress",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "EmpMailAdd",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "EmpCity",
+          "profile": "Fixed20SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "EmpState",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "EmpZipCode",
+          "profile": "Fixed9SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AdjLastName",
+          "profile": "Fixed20SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AdjFirstName",
+          "profile": "Fixed15SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AdjPhone",
+          "profile": "Fixed10SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AdjPhoneExt",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AddDate",
+          "profile": "Fixed8SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "Updated",
+          "profile": "Fixed8SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "ExtDate",
+          "profile": "Fixed8SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyFirmName",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyLastName",
+          "profile": "Fixed20SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyFirstName",
+          "profile": "Fixed15SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyAddress",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyCity",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyState",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyZipCode",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyZipExt",
+          "profile": "Fixed4SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "Text": "AttorneyPhone",
+          "profile": "Fixed10SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+          "Text": "Claim Status",
+          "profile": "Fixed25LengthAndShortCode"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454dfdcf2bc443e8e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Date Closed",
+          "Text": "Date Claim Closed",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
+          "Text": "Claim Type ",
+          "profile": "Fixed25LengthAndShortCode"
+        },
+        {
+          "fieldLink": "fa28b2b575784bed2312b0c39011431eccbab074cc61c311746ae81ae56e2590",
+          "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Effective Date",
+          "Text": "Policy Effective Date ",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "b152dc36f00b27a6235ac8fd5d08f728cdafb67fd3d882731756dc46620be58833c1b7d4b2f7516a",
+          "fieldDescription": "Claim Search->PI_X_BODY_PART->Person Involved->PI Body Part",
+          "Text": "BodyPartCodes",
+          "profile": "Fixed200Length"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeTable": "LINE_OF_BUSINESS",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "Text": "LOB"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+          "CodeTable": "SERVICE_CODE",
+          "Text": "Service Code",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+          "CodeTable": "CLAIM_STATUS",
+          "CodeId": "",
+          "Text": "Claim Status",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "CodeTable": "DEPARTMENT",
+          "Text": "Department",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+          "CodeTable": "ADJUSTERS",
+          "Text": "Claim Adjuster",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
+          "Text": "ClaimLastUpdated"
+        }
+      ]
+    },
+    "MBR-ENTITY": {
+      "exportType": "CSV",
+      "displayColumnHeads": false,
+      "searchCategory": "entity",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "displayFields": [
+        {
+          "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Id",
+          "Text": "Internal Entity Id",
+          "profile": "MaxLength10"
+        },
+        {
+          "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Tax Id",
+          "Text": "Tax ID with hyphens",
+          "profile": "MaxLength12",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
+          "Text": "Entity Last Name",
+          "profile": "MaxLength255",
+          "IsRequiredField": true,
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->First Name",
+          "Text": "Entity First Name",
+          "profile": "MaxLength255"
+        },
+        {
+          "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
+          "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 1",
+          "Text": "Address line one",
+          "profile": "MaxLength50"
+        },
+        {
+          "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cf7b4da2beea479a",
+          "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 2",
+          "Text": "Address line two",
+          "profile": "MaxLength50"
+        },
+        {
+          "fieldLink": "dca88cfbe4a18f67307ebf6a5ff3da1fa91d4b9771047669",
+          "fieldDescription": "People/Entity Search->Address->Addresses->Entity City",
+          "Text": "City",
+          "profile": "MaxLength50"
+        },
+        {
+          "fieldLink": "dca88cfbe4a18f679ef03bd8374536ab075afbb93d8abcec",
+          "fieldDescription": "People/Entity Search->Address->Addresses->State",
+          "Text": "State",
+          "profile": "MaxLength4"
+        },
+        {
+          "fieldLink": "dca88cfbe4a18f67f5e787a6aa7580a89982a379ba78fa5f",
+          "fieldDescription": "People/Entity Search->Address->Addresses->Zip Code",
+          "Text": "Zip Code",
+          "profile": "MaxLength10"
+        },
+        {
+          "fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
+          "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
+          "Text": "Type of entity in Riskmaster",
+          "profile": "MaxLength18"
+        },
+        {
+          "fieldLink": "5b18733b9227b143d815e25b9272f94d2f1ff0afafd2663edcbf4284e4e10045",
+          "fieldDescription": "People/Entity Search->Entity Supp->Entity Suffix",
+          "Text": "EntitySuffix",
+          "profile": "MaxLength10"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
+          "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id"
+        },
+        {
+          "fieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
+          "fieldDescription": "People/Entity Search->Entity->Entity Last Updated Date"
+        },
+        {
+          "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
+          "fieldDescription": "People/Entity Search->Entity->Entity Category code id"
+        }
+      ]
+    },
+    "PPY-BOAEC": {
+      "description": "Bank of America East Cost",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "groupBy": "AccountNumber",
+      "DisplayTrailerRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "Text": "Check Control Number",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "IsPrimaryField": true,
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "FixedLength2"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYBOAEC"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Is Valid Record For Extract",
+          "Text": "IsValidRecord",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "DefaultConstantT",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantT"
+            },
+            {
+              "key": "Space",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed2SpaceProfile"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYBOAEC"
+            },
+            {
+              "key": "Filter",
+              "fieldLink": "",
+              "profile": "Fixed210"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-BOAEC12": {
+      "description": "Bank of America East Cost-12",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "DisplayTrailerRecord": false,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "Text": "Check Control Number",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "IsPrimaryField": true,
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed12Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNoWith2"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "FixedLength2"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYBOAEC"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8LengthMMDDYYYY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-COM": {
+	  "description": "Comerica",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "DisplayTrailerRecord": false,
+      "groupBy": "AccountNumber",
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "RecordType",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10PadLeftBlankSpace",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed6DateFormat"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYLength10"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Empty Space",
+          "Text": "Space",
+          "profile": "Fixed17SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "MaxLength100"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-NT": {
+	  "description": "Northern Trust",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "donotformatcurrencyamount": true,
+      "DisplayTrailerRecord": true,
+      "DisplayHeaderRecord": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantH"
+            },
+            {
+              "key": "AccountName",
+              "source": "ExtractList",
+              "fieldLink": "AccountName",
+              "ValueFn": "self",
+              "profile": "Fixed33Length"
+            },
+            {
+              "key": "IssueOrVoidDate",
+              "source": "ExtractList",
+              "fieldLink": "IssueOrVoidDate",
+              "ValueFn": "self",
+              "profile": "Fixed8LengthMMDDYYYY"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "Text": "Check Control Number",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "IsPrimaryField": true,
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Constant",
+          "profile": "DefaultConstantR"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYLength10"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8LengthMMDDYYYY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength2ReplaceYesNoWithSAandSD"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a25556297fc7b8ea4",
+          "fieldDescription": "Payment Search->Funds->Account Name",
+          "Text": "AccountName",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "DefaultConstantT",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantT"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYNTTrailor"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-CITI": {
+	  "description": "Citibank",
+      "exportType": "FIXEDLENGTH",
+      "displayHeaders": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "groupBy": "AccountNumber",
+      "displaytrailer": true,
+      "donotformatcurrencyamounts": false,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "DisplayTrailerRecord": true,
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "profile": "Fixed8Pad0",
+          "Text": "AccountNumber",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYCITI"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "profile": "CheckNumberPPY",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "profile": "Fixed6DateFormatCiti",
+          "Text": "IssueOrVoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "profile": "FixedLength30",
+          "Text": "Additional Data"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "profile": "FixedLength1ReplaceYesNo",
+          "Text": "VoidIndicator"
+        },
+        {
+          "fieldLink": "",
+          "profile": "FixedLength134",
+          "Text": "Filler"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Is Valid Record For Extract",
+          "Text": "IsValidRecord",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "DefaultConstantT",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantT"
+            },
+            {
+              "key": "TrailerAmount",
+              "source": "ExtractList",
+              "ValueFn": "sum",
+              "profile": "AmountPPYCITI",
+              "fieldLink": "PaymentCurrencyAmount"
+            },
+            {
+              "key": "TrailerItemCount",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "Filler",
+              "fieldLink": "",
+              "profile": "Fixed12"
+            },
+            {
+              "key": "Filler",
+              "fieldLink": "",
+              "profile": "Fixed166"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-MT": {
+	  "description": "M and T Bank",
+      "exportType": "FIXEDLENGTH",
+      "displayHeaders": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "groupBy": "AccountNumber",
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "profile": "Fixed15Pad0",
+          "Text": "AccountNumber",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "profile": "CheckNumberPPY",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYMT"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "profile": "Fixed6DateFormat",
+          "Text": "IssueOrVoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "MaxLength100"
+        },
+        {
+          "fieldLink": "",
+          "profile": "Fixed4SpaceProfile",
+          "Text": "Filler"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceByStar"
+        }
+
+
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-WAC": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecord": false,
+      "DisplayHeaderRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantWACHeader"
+            },
+            {
+              "key": "BankHeaderConstant",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantWACBankConstant"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed13Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYWACHeader"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed5Pad0"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed13Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPYWAC",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYWAC"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "Fixed15"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Is Valid Record For Extract",
+          "Text": "IsValidRecord",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-KEY": {
+	  "description": "Key Bank",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "donotformatcurrencyamount": true,
+      "DisplayTrailerRecord": false,
+      "DisplayHeaderRecord": false,
+      "groupBy": "AccountNumber",
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "displayFields": [
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Constant",
+          "profile": "DefaultConstant00"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed15Pad0PPYKEY",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYKEY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNoWithC"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Filler",
+          "profile": "Fixed15SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "MaxLength75"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-CORP": {
+	  "description": "Corporate Claim",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "donotformatcurrencyamount": true,
+      "DisplayTrailerRecord": true,
+      "DisplayHeaderRecord": false,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYCORP"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Filler",
+          "profile": "Fixed15SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Constant",
+          "profile": "DefaultConstant000"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "DefaultConstantT",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantT"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed9Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYCORPTrailor"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-WACALT": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecord": false,
+      "DisplayHeaderRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "groupBy": "AccountNumber",
+      "datamanipulationruleengine": true,
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantWACHeader"
+            },
+            {
+              "key": "BankHeaderConstant",
+              "source": "ExtractList",
+              "fieldLink": "BankAccountCode",
+              "ValueFn": "self",
+              "profile": "DefaultConstantWFBankConstant"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed13Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYWACHeader"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed5Pad0"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
+          "fieldDescription": "Payment Search->Funds->Funds->Account State",
+          "Text": "AccountState",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
+          "fieldDescription": "Payment Search->Funds->Funds->Account State",
+          "Text": "BankAccountCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed13Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPYWAC",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYWAC"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "e52bd1bed6d245c03566436a3eda63ed9114cadae17ffb4cf9b7445dc2d9b450",
+          "fieldDescription": "Payment Search->Funds->Payee SSN/Tax ID",
+          "Text": "PayeeTaxId",
+          "profile": "Fixed30SSNPPY"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Filler",
+          "Text": "Filler",
+          "profile": "Filler8"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "FixedLength50"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-WF": {
+	  "description": "Wells Fargo",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecord": false,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "groupBy": "AccountNumber",
+      "DisplayHeaderRecord": true,
+      "datamanipulationruleengine": true,
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantWACHeader"
+            },
+            {
+              "key": "BankHeaderConstant",
+              "source": "ExtractList",
+              "fieldLink": "BankAccountCode",
+              "ValueFn": "self",
+              "profile": "DefaultConstantWFBankConstant"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed13Pad0"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYWFHeader"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed5Pad0"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
+          "fieldDescription": "Payment Search->Funds->Funds->Account State",
+          "Text": "AccountState",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
+          "fieldDescription": "Payment Search->Funds->Funds->Account State",
+          "Text": "BankAccountCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed13Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYLength10"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8Length"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "VoidIndicator",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "e52bd1bed6d245c03566436a3eda63ed9114cadae17ffb4cf9b7445dc2d9b450",
+          "fieldDescription": "Payment Search->Funds->Payee SSN/Tax ID",
+          "Text": "PayeeTaxId",
+          "profile": "Fixed30SSNPPY"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Filler",
+          "Text": "Filler",
+          "profile": "Filler8"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "FixedLength50"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-ST": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "groupBy": "AccountNumber",
+      "DisplayTrailerRecord": false,
+      "DoNotFormatCurrencyAmount": true,
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed13PadSpace",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "Text": "CheckNumber",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "profile": "CheckNumberST",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "Amount",
+          "profile": "AmountPPYST"
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8LengthMMDDYYYY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "Text": "Filler",
+          "fieldLink": "",
+          "profile": "Fixed15SpaceProfile"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode",
+          "profile": "FixedLength1ReplaceYesNo"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "FirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "LastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "FirstAndLastName",
+          "profile": "MaxLength80"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+
+      ]
+    },
+    "PPY-WFHT": {
+      "description": "Wells Fargo HT",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "groupBy": "AccountNumber",
+      "DisplayHeaderRecord": true,
+      "datamanipulationruleengine": true,
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "Constant",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantWFHTHeader"
+            },
+            {
+              "key": "BankId",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBankIdWFHTHeader"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Fixed15Pad0PPYKEY"
+            },
+            {
+              "key": "FileStatus",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultZeroValue"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPY",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed6DateFormat"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "VoidIndicator",
+          "profile": "FixedLength3ReplaceYesNoWith320and370"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYKEY"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "Constant",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantTrailor"
+            },
+            {
+              "key": "Space",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed14Length"
+            },
+            {
+              "key": "Count",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed5Pad0"
+            },
+            {
+              "key": "Space1",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed3SpaceProfile"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYKEY"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-BNYCOMP": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecordRecord": false,
+      "DisplayHeaderRecordRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": true,
+      "datamanipulationruleengine": false,
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "RecordType1",
+              "profile": "Fixed1LenthBNYValue1"
+            },
+            {
+              "key": "filler2",
+              "profile": "Fixed2SpaceProfile"
+            },
+            {
+              "key": "Destination",
+              "profile": "Fixed10BNYConstant"
+            },
+            {
+              "key": "CompanyName",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "CompanyName",
+              "valueFn": "self",
+              "profile": "Fixed10SpaceProfile"
+            },
+            {
+              "key": "TransmissionDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "fieldLink": "",
+              "profile": "Fixed6DateFormatCiti"
+            },
+            {
+              "key": "TransmissionTime",
+              "source": "system",
+              "valueFn": "currenttime",
+              "fieldLink": "",
+              "profile": "Fixed2TimeFormat"
+            },
+            {
+              "key": "filler47",
+              "fieldLink": "",
+              "profile": "Fixed47Filler"
+            }
+          ]
+        },
+        {
+          "headerFields": [
+            {
+              "key": "RecordType2",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed1LenthBNYValue2"
+            },
+            {
+              "key": "Filler",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed30Length"
+            },
+            {
+              "key": "ServiceType",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed3LengthBNY100"
+            },
+            {
+              "key": "RecordSize",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed3LengthBNY080"
+            },
+            {
+              "key": "BlockingFactor",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed4LengthBNY0080"
+            },
+            {
+              "key": "FormatCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed1LenthBNYValue1"
+            },
+            {
+              "key": "Filler38",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed38Filler"
+            }
+          ]
+        },
+        {
+          "headerFields": [
+            {
+              "key": "RecordType5",
+              "profile": "Fixed1LenthBNYValue5"
+            },
+            {
+              "key": "CompanyName",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "CompanyName",
+              "valueFn": "self",
+              "profile": "Fixed10SpaceProfile"
+            },
+            {
+              "key": "Destination",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "Destination",
+              "valueFn": "self",
+              "profile": "Fixed10SpaceProfile"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "valueFn": "self",
+              "fieldLink": "AccountNumber",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "filler49",
+              "profile": "Fixed49Filler"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "RecordType6",
+          "Text": "RecordType6",
+          "profile": "Fixed1LenthBNYValue6"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "StatusCode",
+          "profile": "FixedLength1ReplaceYesNoWith6or2"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPYWAC",
+          "IsPrimaryField": true,
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PayentCurrencyAmount",
+          "profile": "AmountPPYBNY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed6DateFormatCiti"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerFields": [
+            {
+              "key": "RecordType8",
+              "profile": "Fixed1LenthBNYValue8"
+            },
+            {
+              "key": "TotalAddCount",
+              "source": "ruleengine",
+              "fieldLink": "TotalAddCount",
+              "valueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalAddAmount",
+              "source": "ruleengine",
+              "fieldLink": "TotalAddAmount",
+              "valueFn": "self",
+              "profile": "AmountPPYBNYTotal"
+            },
+            {
+              "key": "TotalVoidCount",
+              "source": "ruleengine",
+              "fieldLink": "TotalVoidCount",
+              "valueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalVoidAmount",
+              "source": "ruleengine",
+              "fieldLink": "TotalVoidAmount",
+              "valueFn": "self",
+              "profile": "AmountPPYBNYTotal"
+            },
+            {
+              "key": "Filler35",
+              "profile": "Fixed35Filler"
+            }
+          ]
+        },
+        {
+          "trailerFields": [
+            {
+              "key": "RecordType9",
+              "profile": "Fixed1LenthBNYValue9"
+            },
+            {
+              "key": "TotalRows",
+              "source": "system",
+              "fieldLink": "TotalRows",
+              "valueFn": "totalrows",
+              "profile": "Fixed6Pad0"
+            },
+            {
+              "key": "Filler73",
+              "profile": "Fixed73Filler"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-BNYDET": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecordRecord": false,
+      "DisplayHeaderRecordRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": true,
+      "datamanipulationruleengine": false,
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "RecordType1",
+              "profile": "Fixed1LenthBNYValue1"
+            },
+            {
+              "key": "filler2",
+              "profile": "Fixed2SpaceProfile"
+            },
+            {
+              "key": "Destination",
+              "profile": "Fixed10BNYConstant"
+            },
+            {
+              "key": "CompanyName",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "CompanyName",
+              "valueFn": "self",
+              "profile": "Fixed10SpaceProfile"
+            },
+            {
+              "key": "TransmissionDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "fieldLink": "",
+              "profile": "Fixed6DateFormatCiti"
+            },
+            {
+              "key": "TransmissionTime",
+              "source": "system",
+              "valueFn": "currenttime",
+              "fieldLink": "",
+              "profile": "Fixed2TimeFormat"
+            },
+            {
+              "key": "filler47",
+              "fieldLink": "",
+              "profile": "Fixed47Filler"
+            }
+          ]
+        },
+        {
+          "headerFields": [
+            {
+              "key": "RecordType2",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed1LenthBNYValue2"
+            },
+            {
+              "key": "Filler",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed30Length"
+            },
+            {
+              "key": "ServiceType",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed3LengthBNY100"
+            },
+            {
+              "key": "RecordSize",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed3LengthBNY080"
+            },
+            {
+              "key": "BlockingFactor",
+              "source": "",
+              "fieldLink": "",
+              "ValueFn": "",
+              "profile": "Fixed4LengthBNY0080"
+            },
+            {
+              "key": "FormatCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed1LenthBNYValue1"
+            },
+            {
+              "key": "Filler38",
+              "source": "",
+              "fieldLink": "",
+              "profile": "Fixed38Filler"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "RecordType6",
+          "Text": "RecordType6",
+          "profile": "Fixed1LenthBNYValue6"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "StatusCode",
+          "profile": "FixedLength1ReplaceYesNoWith6or2"
+        },
+        {          
+          "source": "OptionSet.AdditionalSettings",
+          "fieldLink": "CompanyName",
+          "valueFn": "self",
+          "profile": "Fixed10SpaceProfile",
+          "visible": false
+        },
+        {
+          "source": "OptionSet.AdditionalSettings",
+          "fieldLink": "Destination",
+          "valueFn": "self",
+          "profile": "Fixed10SpaceProfile",
+          "visible": false
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed10Pad0",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "CheckNumberPPYWAC",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PayentCurrencyAmount",
+          "profile": "AmountPPYBNY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed6DateFormatCiti"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerFields": [
+            {
+              "key": "RecordType8",
+              "profile": "Fixed1LenthBNYValue8"
+            },
+            {
+              "key": "TotalAddCount",
+              "source": "ruleengine",
+              "fieldLink": "TotalAddCount",
+              "valueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalAddAmount",
+              "source": "ruleengine",
+              "fieldLink": "TotalAddAmount",
+              "valueFn": "self",
+              "profile": "AmountPPYBNYTotal"
+            },
+            {
+              "key": "TotalVoidCount",
+              "source": "ruleengine",
+              "fieldLink": "TotalVoidCount",
+              "valueFn": "self",
+              "profile": "Fixed10Pad0"
+            },
+            {
+              "key": "TotalVoidAmount",
+              "source": "ruleengine",
+              "fieldLink": "TotalVoidAmount",
+              "valueFn": "self",
+              "profile": "AmountPPYBNYTotal"
+            },
+            {
+              "key": "Filler35",
+              "profile": "Fixed35Filler"
+            }
+          ]
+        },
+        {
+          "trailerFields": [
+            {
+              "key": "RecordType9",
+              "profile": "Fixed1LenthBNYValue9"
+            },
+            {
+              "key": "TotalRows",
+              "source": "system",
+              "fieldLink": "TotalRows",
+              "valueFn": "totalrows",
+              "profile": "Fixed6Pad0"
+            },
+            {
+              "key": "Filler73",
+              "profile": "Fixed73Filler"
+            }
+          ]
+        }
+      ]
+    },
+    "PPY-US": {
+      "description": "US Bank",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "groupBy": "AccountNumber",
+      "DisplayTrailerRecord": false,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "JoinCharactor": ",",
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "Fixed12PadSpace",
+          "IsRequiredField": true
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber",
+          "profile": "Fixed10",
+          "IsPrimaryField": true
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "AmountPPYUS"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "Fixed8LengthMMDDYYYY"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "Action",
+          "profile": "FixedLength2ReplaceISCN"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "Payee1",
+          "profile": "Fixed42USLastName"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8671d3189d3757a676e1247f4f7c9f40197",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee First Name",
+          "Text": "Payee2",
+          "profile": "Fixed42USFirstName"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Date",
+          "Text": "CheckDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Date",
+          "Text": "VoidDate"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+          "fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+          "Text": "ClearFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ]
+    },
+    "PPY-COMBZ": {
+      "description": "CommBiz",
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "DisplayTrailerRecord": true,
+      "DoNotFormatCurrencyAmount": true,
+      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "groupBy": "PayeeEid",
+      "DisplayHeaderRecord": true,
+      "datamanipulationruleengine": false,
+      "JoinCharactor": ",",
+      "headerRecords": [
+        {
+          "IsGroupHeader": false,
+          "headerFields": [
+            {
+              "key": "ConstantRecordType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultRecordTypeCBHeader"
+            },
+            {
+              "key": "ConstantProductType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultProductTypeCBHeader"
+            },
+            {
+              "key": "ConstantVersionNumber",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultVersionNumCBHeader"
+            },
+            {
+              "key": "DateOfProcessing",
+              "source": "system",
+              "fieldLink": "DateOfProcessing",
+              "ValueFn": "currentdate",
+              "profile": "Fixed10LengthDDMMYYYY"
+            },
+            {
+              "key": "ConstantStartCheckNumber",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ConstantSeqCheckNumCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ConstantMailBoxIdCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultMailBoxIdCBHeader"
+            },
+            {
+              "key": "ConstantAPCANumCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultAPCANumCBHeader"
+            },
+            {
+              "key": "UserFileIdentification",
+              "source": "system",
+              "fieldLink": "UserFileIdentification",
+              "ValueFn": "currenttime",
+              "profile": "Fixed14LengthUniqueNum"
+            },
+            {
+              "key": "ConstantImportCodeCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultImportCodeCBHeader"
+            },
+            {
+              "key": "ConstantCountryCodeCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultCountryCodeCBHeader"
+            },
+            {
+              "key": "ConstantPaymentCurrencyCodeCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPaymentCurrencyCodeCBHeader"
+            },
+            {
+              "key": "ConstantPayCurrencyDecimalCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPaymentCurrencyDecimalCBHeader"
+            },
+            {
+              "key": "ConstantProdIndicatorCBHeader",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultProdIndicatorCBHeader"
+            }
+          ]
+        },
+        {
+          "IsGroupHeader": false,
+          "headerFields": [
+            {
+              "key": "ConstantRecordType2",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPayerRecordTypeCBHeader"
+            },
+            {
+              "key": "BankCode",
+              "source": "ExtractList",
+              "fieldLink": "BankCode",
+              "ValueFn": "self",
+              "profile": "Max16Length"
+            },
+            {
+              "key": "BankName",
+              "source": "ExtractList",
+              "fieldLink": "BankName",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "PayerAddressLine1",
+              "source": "ExtractList",
+              "fieldLink": "AccountAddress1",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "PayerAddressLine2",
+              "source": "ExtractList",
+              "fieldLink": "AccountAddress2",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "PayerCity",
+              "source": "ExtractList",
+              "fieldLink": "AccountCity",
+              "ValueFn": "self",
+              "profile": "Max19Length"
+            },
+            {
+              "key": "PayerState",
+              "source": "ExtractList",
+              "fieldLink": "AccountState",
+              "ValueFn": "self",
+              "profile": "Max4Length"
+            },
+            {
+              "key": "PayerZipCode",
+              "source": "ExtractList",
+              "fieldLink": "AccountZipCode",
+              "ValueFn": "self",
+              "profile": "Max8Length"
+            },
+            {
+              "key": "PayerCountryCodeConstant",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultCountryCodeCBHeader"
+            },
+            {
+              "key": "BuisnessAddressLine1",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BuisnessAddressLine2",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BuisnessAddressLine3",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ChequeTypeIndicator",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ClientsAccBankName",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ClientsBankBSBCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ClientsAccountNumber",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ClientsBankAccountName",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BChqAccountBranchName",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BChqAccountBSBCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BChqAccountNumber",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "BChqAccountName",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PayersBankAccountCurrencyCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPaymentCurrencyCodeCBHeader"
+            },
+            {
+              "key": "PayersBranchNumber",
+              "source": "ExtractList",
+              "fieldLink": "RoutingNumber",
+              "ValueFn": "self",
+              "profile": "Max6Length"
+            },
+            {
+              "key": "PayersAccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Max9Length"
+            },
+            {
+              "key": "MICRReference",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PayersReference",
+              "source": "ruleengine",
+              "fieldLink": "PayersReference",
+              "ValueFn": "self",
+              "profile": "PayersReferenceCBHeader"
+            },
+            {
+              "key": "AccountOwnerName",
+              "source": "ExtractList",
+              "fieldLink": "AccountOwnerName",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "AccountOwnerContact",
+              "source": "ExtractList",
+              "fieldLink": "AccountOwnerContact",
+              "ValueFn": "self",
+              "profile": "Max21Length"
+            },
+            {
+              "key": "AccountOwnerFaxPhone",
+              "source": "ruleengine",
+              "fieldLink": "AccountOwnerFaxPhone",
+              "ValueFn": "self",
+              "profile": "Max21Length"
+            },
+            {
+              "key": "AccountOwnerEmailAddress",
+              "source": "ExtractList",
+              "fieldLink": "AccountOwnerEmailAddress",
+              "ValueFn": "self",
+              "profile": "Max60Length"
+            }
+          ]
+        },
+        {
+          "IsGroupHeader": true,
+          "headerFields": [
+            {
+              "key": "ConstantRecordType3",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPayeeRecordTypeCBHeader"
+            },
+            {
+              "key": "PaymentReference",
+              "source": "ExtractList",
+              "fieldLink": "PayeeEntityIDNumber",
+              "ValueFn": "self",
+              "profile": "Max20Length"
+            },
+            {
+              "key": "AddresseeName",
+              "source": "ExtractList",
+              "fieldLink": "PayToTheOrderOf",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "AddressLine1",
+              "source": "ExtractList",
+              "fieldLink": "PayeeAddress1",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "AddressLine2",
+              "source": "ExtractList",
+              "fieldLink": "PayeeAddress2",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "AddressLine3",
+              "source": "ExtractList",
+              "fieldLink": "PayeeAddress3",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "AddressLine4",
+              "source": "ExtractList",
+              "fieldLink": "PayeeAddress4",
+              "ValueFn": "self",
+              "profile": "Max40Length"
+            },
+            {
+              "key": "Suburb/Town",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "State",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PostCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "CountryCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PayeeFaxPhone",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PayeeEmailAddress",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "PaymentOption",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPayeePaymentOptionCBHeader"
+            },
+            {
+              "key": "RemittanceOption",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "InsertFlyerInstructions",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "DPID",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            }
+          ]
+        },
+        {
+          "IsGroupHeader": true,
+          "headerFields": [
+            {
+              "key": "ConstantRecordType4",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultPayeePaymentOptionCBHeader"
+            },
+            {
+              "key": "PaymentReference",
+              "source": "ExtractList",
+              "fieldLink": "PayeeEntityIDNumber",
+              "ValueFn": "self",
+              "profile": "Max20Length"
+            },
+            {
+              "key": "BSB",
+              "source": "ExtractList",
+              "fieldLink": "RoutingNumber",
+              "ValueFn": "self",
+              "profile": "Max6Length"
+            },
+            {
+              "key": "AccountNumber",
+              "source": "ExtractList",
+              "fieldLink": "AccountNumber",
+              "ValueFn": "self",
+              "profile": "Max9Length"
+            },
+            {
+              "key": "PaymentAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYCombiz"
+            },
+            {
+              "key": "AmountTitle",
+              "source": "ExtractList",
+              "fieldLink": "AccountName",
+              "ValueFn": "self",
+              "profile": "Max32Length"
+            },
+            {
+              "key": "TransactionCode",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultEFTTransactionCodeCBHeader"
+            },
+            {
+              "key": "LodgementReference",
+              "source": "ruleengine",
+              "fieldLink": "LodgementReference",
+              "ValueFn": "self",
+              "profile": "ClaimNumberEFTCBHeader"
+            },
+            {
+              "key": "ReturnAccountBSB",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ReturnAccountNumber",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            },
+            {
+              "key": "ReturnAccountTitle",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultBlankCBHeader"
+            }
+          ]
+        }
+
+      ],
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
+          "Text": "PayeeEid",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c2380a6367fc479ee5215d759dbab7664",
+          "fieldDescription": "Payment Search->Funds->Bank Code",
+          "Text": "BankCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445db5a92224c5c2a2450be77cb8f036a230",
+          "fieldDescription": "Payment Search->Funds->Bank Name",
+          "Text": "BankName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445dd83cbe7009976359",
+          "fieldDescription": "Payment Search->Funds->Account Address 1",
+          "Text": "AccountAddress1",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d322fe230e2abccec",
+          "fieldDescription": "Payment Search->Funds->Account Address 2",
+          "Text": "AccountAddress2",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d79c14d4a266f1941",
+          "fieldDescription": "Payment Search->Funds->Account City",
+          "Text": "AccountCity",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445d652e392b856e8b9dc91167428438b0f8",
+          "fieldDescription": "Payment Search->Funds->Account State",
+          "Text": "AccountState",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c85aca6f6adb7445dc092a0dd7188419392788cab965463b4",
+          "fieldDescription": "Payment Search->Funds->Account Zip Code",
+          "Text": "AccountZipCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c71a0712e2b079d609b89153bc20804a3512fb85e65248694",
+          "fieldDescription": "Payment Search->Funds->Transit/Routing Number",
+          "Text": "RoutingNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
+          "fieldDescription": "Payment Search->Funds->Account Number",
+          "Text": "AccountNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c13c89d49ebb2ee39a1aebf6bcd19da1406ff8b4fc1ff56fd",
+          "fieldDescription": "Payment Search->Funds->Account Owner Name",
+          "Text": "AccountOwnerName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c13c89d49ebb2ee39df7947992f8e13a2dc5443a713ecb936",
+          "fieldDescription": "Payment Search->Funds->Account Owner Contact",
+          "Text": "AccountOwnerContact",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c13c89d49ebb2ee391f14eff9cd618f4e16a6c685bd32ab4a0d4e5475ea515405",
+          "fieldDescription": "Payment Search->Funds->Account Owner Email Address",
+          "Text": "AccountOwnerEmailAddress",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c13c89d49ebb2ee3908620482ff72a98cc7d2f0aa2de0b97f6beb86e0446573fe",
+          "fieldDescription": "Payment Search->Funds->Account Owner Fax Phone",
+          "Text": "AccountOwnerFaxPhone",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "e52bd1bed6d245c002e21af62c06738f1f801131aa211904ff2c4a9a4bb34602",
+          "fieldDescription": "Payment Search->Funds->Payee Entity ID Number",
+          "Text": "PayeeEntityIDNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8675ae3a4afe955f6027642e34b535498b6461b70349ca917e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Pay To The Order Of",
+          "Text": "PayToTheOrderOf",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86705eab5ef8974ca0cca685d81be01ded7",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Address 1",
+          "Text": "PayeeAddress1",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86705eab5ef8974ca0c6fe432359217599f",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Address 2",
+          "Text": "PayeeAddress2",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86705eab5ef8974ca0cf727ca52a4446e7c",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Address 3",
+          "Text": "PayeeAddress3",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a86705eab5ef8974ca0cf4e78b1381f9b59e",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Address 4",
+          "Text": "PayeeAddress4",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "e52bd1bed6d245c03566436a3eda63ed5e86a1165f354684d9e8131e3de336e2",
+          "fieldDescription": "Payment Search->Funds->Payee Email Address",
+          "Text": "PayeeEmailAddress",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8676ca538b0f9f231acccce426bc7ebbcebd792e8873ebc0f23",
+          "fieldDescription": "Payment Search->Funds->Funds->Check - Payment Currency Amount",
+          "Text": "PaymentCurrencyAmount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a25556297fc7b8ea4",
+          "fieldDescription": "Payment Search->Funds->Account Name",
+          "Text": "AccountName",
+          "profile": "IgnoreFieldInExtract",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
+          "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
+          "Text": "PayeeLastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "b58cc59c6c47341006d71e51f1cc53ac5e2f2b9ef3951f33",
+          "fieldDescription": "Payment Search->Claim->Claim Info->Claim Number",
+          "Text": "ClaimNumber",
+          "profile": "IgnoreFieldInExtract"
+        }
+
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+          "fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+          "Text": "Account Lookup"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867e3f4a6095d2556c9ca3fb24d30a88d58",
+          "fieldDescription": "Payment Search->Funds->Funds->Batch Number",
+          "Text": "BatchNumber"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "IsGroupTrailor": false,
+          "trailerFields": [
+            {
+              "key": "ConstantRecordType5",
+              "profile": "DefaultCBTrailor"
+            },
+            {
+              "key": "ConstanProductionOptionChq",
+              "profile": "DefaultCHQCBTrailor"
+            },
+            {
+              "key": "NumberCHQ",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "AmountCHQ",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "ProductionOptionEFT",
+              "profile": "DefaultPayeePaymentOptionCBHeader"
+            },
+            {
+              "key": "NumberEFT",
+              "source": "ruleengine",
+              "fieldLink": "NumberEFT",
+              "valueFn": "self",
+              "profile": "DefaultEFTCountCBTrailor"
+            },
+            {
+              "key": "AmountEFT",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "ValueFn": "sum",
+              "profile": "AmountPPYCombiz"
+            },
+            {
+              "key": "NumberFAX",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "NumberPOST",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "NumberHOLD",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "TotalNumberRemittances",
+              "profile": "DefaultZeroCBTrailor"
+            },
+            {
+              "key": "AllOptions",
+              "profile": "DefaultAllCBTrailor"
+            },
+            {
+              "key": "TotalNumber",
+              "source": "ruleengine",
+              "fieldLink": "TotalNumber",
+              "valueFn": "self",
+              "profile": "Max8Length"
+            },
+            {
+              "key": "TotalAmount",
+              "source": "ExtractList",
+              "fieldLink": "PaymentCurrencyAmount",
+              "valueFn": "sum",
+              "profile": "TotalAmountPPYCombiz"
+            },
+            {
+              "key": "ControlTotal",
+              "source": "ruleengine",
+              "fieldLink": "ControlTotal",
+              "valueFn": "self",
+              "profile": "Max15Length"
+            },
+            {
+              "key": "NumberEmail",
+              "profile": "DefaultZeroCBTrailor"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ModificationProfile": {
+    "Profiles": {
+      "Fixed2SpaceProfile": {
+        "length": 2,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed2Length": {
+        "length": 2,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
+      "Fixed1SpaceProfile": {
+        "length": 1,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed25LengthAndShortCode": {
+        "length": 25,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
+      "Fixed25Length": {
+        "length": 25,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed7SpaceProfile": {
+        "length": 7,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed4SpaceProfile": {
+        "length": 4,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1S8paceProfile": {
+        "length": 18,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed9LengthTaxId": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append",
+        "Replace": [
+          {
+            "replacewhat": "-",
+            "replacewith": ""
+          }
+        ]
+      },
+      "Fixed9Length": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed8Length": {
+        "length": 8,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed200Length": {
+        "length": 200,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed18Length": {
+        "length": 18,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed18LengthDept": {
+        "length": 18,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed9LengthDept": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append",
+        "deptabbrivationonly": true
+      },
+      "Fixed30LengthDeptName": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append",
+        "deptabbrivationonly": true
+      },
+      "Fixed15paceProfile": {
+        "length": 15,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed3SpaceProfile": {
+        "length": 3,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed5Length": {
+        "length": 5,
+        "chartoappend": " ",
+        "position": "append",
+        "fallbackpropertyname": "AdjusterLastName",
+        "DefaultValue": "Unknown"
+      },
+      "Fixed8SpaceProfile": {
+        "length": 8,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "IgnoreFieldInExtract": {
+        "ignoreinextract": true
+      },
+      "Fixed100SpaceProfile": {
+        "length": 100,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed9SpaceProfile": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed12SpaceProfile": {
+        "length": 12,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed30SpaceProfile": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1Length": {
+        "length": 1,
+        "chartoappend": " ",
+        "position": "append",
+        "displayshortcodeonly": true
+      },
+      "Fixed30Length": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed16Length": {
+        "length": 16,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed20Length": {
+        "length": 20,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed6SpaceProfile": {
+        "length": 6,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed20SpaceProfile": {
+        "length": 20,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed15SpaceProfile": {
+        "length": 15,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed10SpaceProfile": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed5SpaceProfile": {
+        "length": 5,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed50SpaceProfile": {
+        "length": 50,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "MaxLength10": {
+        "length": 10
+      },
+      "MaxLength12": {
+        "length": 12
+      },
+      "MaxLength255": {
+        "length": 225,
+        "Replace": [
+          {
+            "replacewhat": ",",
+            "replacewith": " "
+          }
+        ]
+      },
+      "MaxLength50": {
+        "length": 50,
+        "Replace": [
+          {
+            "replacewhat": ",",
+            "replacewith": " "
+          }
+        ]
+      },
+      "MaxLength4": {
+        "length": 4,
+        "displayshortcodeonly": true
+      },
+      "MaxLength18": {
+        "length": 18
+      },
+      "Fixed10Pad0": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed9Pad0": {
+        "length": 9,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed10PadLeftBlankSpace": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "FixedLength1ReplaceYesNo": {
+        "length": 1,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "V"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": " "
+          }
+        ]
+      },
+      "FixedLength1ReplaceYesNoWith2": {
+        "length": 1,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "2"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": " "
+          }
+        ]
+      },
+      "FixedLength2ReplaceYesNoWithSAandSD": {
+        "length": 2,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "SD"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": "SA"
+          }
+        ]
+      },
+      "FixedLength2ReplaceISCN": {
+        "length": 2,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "CN"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": "IS"
+          }
+        ]
+      },
+      "FixedLength1ReplaceYesNoWithC": {
+        "length": 1,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "C"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": " "
+          }
+        ]
+      },
+      "FixedLength3ReplaceYesNoWith320and370": {
+        "length": 3,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "370"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": "320"
+          }
+        ]
+      },
+      "FixedLength2": {
+        "length": 2,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "CheckNumberPPY": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "AmountPPYBOAEC": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 9,
+        "fallbackpropertyname": "Amount",
+        "invalidNumberFormat": "0###########"
+      },
+      "Fixed6DateFormat": {
+        "length": 6,
+        "dateformat": "MMddyy"
+      },
+      "Fixed17SpaceProfile": {
+        "length": 17,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "MaxLength100": {
+        "length": 100
+      },
+      "AmountPPYLength10": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 9,
+        "invalidNumberFormat": "##########",
+        "fallbackpropertyname": "Amount"
+      },
+      "AmountPPYKEY": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "invalidNumberFormat": "##########",
+        "fallbackpropertyname": "Amount"
+      },
+      "AmountPPYCORP": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 9,
+        "invalidNumberFormat": "0###########",
+        "fallbackpropertyname": "Amount"
+      },
+      "AmountPPYNTTrailor": {
+        "length": 13,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 11,
+        "FractionLength": 2,
+        "MaxLength": 12,
+        "datatype": "number",
+        "invalidNumberFormat": "#############",
+        "fallbackpropertyname": "Amount"
+      },
+      "AmountPPYCORPTrailor": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "MaxLength": 9,
+        "datatype": "number",
+        "invalidNumberFormat": "############",
+        "fallbackpropertyname": "Amount"
+      },
+      "Fixed12Pad0": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "DefaultConstantT": {
+        "length": 1,
+        "DefaultValue": "T"
+      },
+      "Fixed210": {
+        "length": 21,
+        "chartoappend": "0",
+        "position": "append"
+      },
+      "Fixed8LengthMMDDYYYY": {
+        "length": 8,
+        "dateformat": "MMddyyyy"
+      },
+      "DefaultConstantR": {
+        "length": 1,
+        "DefaultValue": "R"
+      },
+
+      "Fixed6DateFormatCiti": {
+        "length": 6,
+        "dateformat": "yyMMdd"
+      },
+      "Fixed8Pad0": {
+        "length": 8,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+
+      "AmountPPYCITI": {
+        "length": 11,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 9,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 11,
+        "fallbackpropertyname": "Amount",
+        "invalidNumberFormat": "###########"
+
+      },
+
+      "FixedLength30": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "append"
+      },
+
+      "FixedLength134": {
+        "length": 134,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed12": {
+        "length": 12,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed166": {
+        "length": 166,
+        "chartoappend": " ",
+        "position": "append"
+      },
+
+      "AmountPPYMT": {
+        "righttrim": true,
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 8,
+        "fallbackpropertyname": "Amount",
+        "invalidNumberFormat": "##########"
+      },
+      "FixedLength4": {
+        "length": 4,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed15Pad0": {
+        "length": 15,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed15Pad0PPYKEY": {
+        "length": 15,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "AmountPPYCITItrailer": {
+        "righttrim": true,
+        "length": 13,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 11,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 11,
+        "fallbackpropertyname": "Amount"
+
+      },
+      "DefaultConstantWACHeader": {
+        "length": 20,
+        "DefaultValue": "RECONCILIATIONHEADER"
+      },
+      "Fixed13Pad0": {
+        "length": 13,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "AmountPPYWAC": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "maxlength": 9,
+        "invalidNumberFormat": "##########"
+      },
+      "Fixed15": {
+        "length": 15
+      },
+      "DefaultConstantWACBankConstant": {
+        "length": 4,
+        "DefaultValue": "0075"
+      },
+      "DefaultConstantWFBankConstant": {
+        "length": 4,
+        "DefaultValue": "0000"
+      },
+      "AmountPPYWACHeader": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "maxlength": 10,
+        "invalidNumberFormat": "############"
+      },
+      "AmountPPYWFHeader": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "invalidNumberFormat": "############"
+      },
+      "Fixed5Pad0": {
+        "length": 5,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "CheckNumberPPYWAC": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "DefaultConstant00": {
+        "length": 2,
+        "DefaultValue": "00"
+      },
+      "DefaultConstant000": {
+        "length": 3,
+        "DefaultValue": "000"
+      },
+      "MaxLength75": {
+        "length": 75
+      },
+      "DefaultConstantH": {
+        "length": 1,
+        "DefaultValue": "H"
+      },
+      "Fixed33Length": {
+        "length": 33,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed30SSNPPY": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Filler8": {
+        "length": 8,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "FixedLength50": {
+        "length": 50
+      },
+      "Fixed13PadSpace": {
+        "length": 13,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "CheckNumberST": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+
+      "AmountPPYST": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "MaxLength": 10,
+        "invalidNumberFormat": "##########",
+        "fallbackpropertyname": "Amount"
+      },
+      "MaxLength80": {
+        "length": 80
+      },
+      "DefaultConstantTrailor": {
+        "length": 1,
+        "DefaultValue": "&"
+      },
+      "Fixed14Length": {
+        "length": 14,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LenthBNYValue2": {
+        "length": 1,
+        "DefaultValue": "2"
+      },
+      "Fixed3LengthBNY100": {
+        "length": 3,
+        "DefaultValue": "100"
+      },
+      "Fixed3LengthBNY080": {
+        "length": 3,
+        "DefaultValue": "080"
+      },
+      "Fixed4LengthBNY0080": {
+        "length": 4,
+        "DefaultValue": "0080"
+      },
+      "Fixed1LenthBNYValue1": {
+        "length": 1,
+        "DefaultValue": "1"
+      },
+      "Fixed38Filler": {
+        "length": 38,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed10BNYConstant": {
+        "length": 10,
+        "DefaultValue": "MELLONBANK"
+      },
+      "Fixed47Filler": {
+        "length": 47,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LenthBNYValue5": {
+        "length": "1",
+        "DefaultValue": "5"
+      },
+      "Fixed49Filler": {
+        "length": 49,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LenthBNYValue6": {
+        "length": 1,
+        "DefaultValue": "6"
+      },
+      "FixedLength1ReplaceYesNoWith6or2": {
+        "length": 1,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "6"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": "2"
+          }
+        ]
+      },
+      "Fixed2TimeFormat": {
+        "length": 4,
+        "datetimeformat": "HHmm"
+      },
+      "AmountPPYBNY": {
+        "length": 10,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 8,
+        "FractionLength": 2,
+        "datatype": "number",
+        "maxlength": 10,
+        "invalidNumberFormat": "##########"
+      },
+      "Fixed1LenthBNYValue8": {
+        "length": 1,
+        "DefaultValue": "8"
+      },
+      "Fixed1LenthBNYValue9": {
+        "length": 1,
+        "DefaultValue": "9"
+      },
+      "AmountPPYBNYTotal": {
+        "length": 12,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "invalidNumberFormat": "############"
+      },
+      "Fixed35Filler": {
+        "length": 35,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed73Filler": {
+        "length": 73,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed6Pad0": {
+        "length": 6,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "FixedLength1ReplaceByStar": {
+        "length": 1,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "*"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": " "
+          }
+        ]
+      },
+      "Fixed12PadSpace": {
+        "length": 12,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed10": {
+        "length": 10,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed42USFirstName": {
+        "length": 42
+      },
+      "Fixed42USLastName": {
+        "length": 42
+      },
+      "AmountPPYUS": {
+        "length": 12,
+        "chartoappend": " ",
+        "position": "append",
+        "WholeNumberLength": 10,
+        "FractionLength": 2,
+        "datatype": "number",
+        "fallbackpropertyname": "Amount",
+        "invalidNumberFormat": "############"
+      },
+      "DefaultConstantWFHTHeader": {
+        "length": 3,
+        "DefaultValue": "*03"
+      },
+      "DefaultBankIdWFHTHeader": {
+        "length": 5,
+        "DefaultValue": "00259"
+      },
+      "DefaultZeroValue": {
+        "length": 1,
+        "DefaultValue": "0"
+      },
+      "DefaultRecordTypeCBHeader": {
+        "DefaultValue": "HEDR",
+        "length": 4,
+        "WrapFormat": "\""
+      },
+      "DefaultProductTypeCBHeader": {
+        "length": 35,
+        "DefaultValue": "Diammond Cheque",
+        "WrapFormat": "\""
+      },
+      "DefaultVersionNumCBHeader": {
+        "length": 3,
+        "DefaultValue": "001",
+        "WrapFormat": "\""
+      },
+      "Fixed10LengthDDMMYYYY": {
+        "length": 10,
+        "dateformat": "dd/MM/yyyy",
+        "WrapFormat": "\""
+      },
+      "PayersReferenceCBHeader": {
+        "length": 19,
+        "WrapFormat": "\""
+      },
+      "Fixed14LengthUniqueNum": {
+        "length": 14,
+        "WrapFormat": "\""
+      },
+      "DefaultMailBoxIdCBHeader": {
+        "length": 8,
+        "DefaultValue": "MARSHDXC",
+        "WrapFormat": "\""
+      },
+      "DefaultAPCANumCBHeader": {
+        "length": 6,
+        "DefaultValue": "208424",
+        "WrapFormat": "\""
+      },
+      "DefaultImportCodeCBHeader": {
+        "length": 4,
+        "DefaultValue": "AUTH",
+        "WrapFormat": "\""
+      },
+      "DefaultCountryCodeCBHeader": {
+        "length": 4,
+        "DefaultValue": "AU",
+        "WrapFormat": "\""
+      },
+      "DefaultPaymentCurrencyCodeCBHeader": {
+        "length": 4,
+        "DefaultValue": "AUD",
+        "WrapFormat": "\""
+      },
+      "DefaultPaymentCurrencyDecimalCBHeader": {
+        "length": 2,
+        "DefaultValue": "2",
+        "WrapFormat": "\""
+      },
+      "DefaultProdIndicatorCBHeader": {
+        "length": 1,
+        "DefaultValue": "P",
+        "WrapFormat": "\""
+      },
+      "DefaultPayerRecordTypeCBHeader": {
+        "length": 5,
+        "DefaultValue": "PAYER",
+        "WrapFormat": "\""
+      },
+      "DefaultPayeeRecordTypeCBHeader": {
+        "length": 5,
+        "DefaultValue": "PAYEE",
+        "WrapFormat": "\""
+      },
+      "ClaimNumberEFTCBHeader": {
+        "length": 18,
+        "WrapFormat": "\""
+      },
+
+      "Max16Length": {
+        "length": 16,
+        "chartoappend": "0",
+        "position": "prepend",
+        "WrapFormat": "\""
+      },
+      "Max40Length": {
+        "length": 40,
+        "WrapFormat": "\""
+      },
+      "Max19Length": {
+        "length": 19,
+        "WrapFormat": "\""
+      },
+      "Max4Length": {
+        "length": 4,
+        "WrapFormat": "\""
+      },
+      "Max8Length": {
+        "length": 8,
+        "WrapFormat": "\""
+      },
+      "DefaultBlankCBHeader": {
+        "length": 2,
+        "DefaultValue": "",
+        "WrapFormat": "\""
+      },
+      "Max6Length": {
+        "length": 6,
+        "WrapFormat": "\""
+      },
+      "Max9Length": {
+        "length": 9,
+        "WrapFormat": "\""
+      },
+      "AmountPPYCombiz": {
+        "length": 10,
+        "MultiplyWith": 100,
+        "datatype": "number",
+        "WrapFormat": "\""
+      },
+      "TotalAmountPPYCombiz": {
+        "length": 15,
+        "MultiplyWith": 100,
+        "datatype": "number",
+        "WrapFormat": "\""
+      },
+      "Max18Length": {
+        "length": 18,
+        "WrapFormat": "\""
+      },
+      "Max32Length": {
+        "length": 32,
+        "WrapFormat": "\""
+      },
+      "Max21Length": {
+        "length": 21,
+        "WrapFormat": "\""
+      },
+      "Max60Length": {
+        "length": 60,
+        "WrapFormat": "\""
+      },
+      "Max20Length": {
+        "length": 20,
+        "WrapFormat": "\""
+      },
+      "DefaultPayeePaymentOptionCBHeader": {
+        "length": 3,
+        "DefaultValue": "EFT",
+        "WrapFormat": "\""
+      },
+      "DefaultEFTTransactionCodeCBHeader": {
+        "length": 2,
+        "DefaultValue": "53",
+        "WrapFormat": "\""
+      },
+      "DefaultCBTrailor": {
+        "length": 4,
+        "DefaultValue": "TRLR",
+        "WrapFormat": "\""
+      },
+      "DefaultCHQCBTrailor": {
+        "length": 3,
+        "DefaultValue": "CHQ",
+        "WrapFormat": "\""
+      },
+      "DefaultZeroCBTrailor": {
+        "length": 3,
+        "DefaultValue": "0",
+        "WrapFormat": "\""
+      },
+      "DefaultEFTCountCBTrailor": {
+        "length": 6,
+        "DefaultValue": "0",
+        "WrapFormat": "\""
+      },
+      "DefaultAllCBTrailor": {
+        "length": 4,
+        "DefaultValue": "ALL",
+        "WrapFormat": "\""
+      },
+      "Max15Length": {
+        "length": 15,
+        "WrapFormat": "\""
+      }
+    }
+  }
+}

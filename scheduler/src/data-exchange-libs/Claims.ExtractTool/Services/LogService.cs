@@ -1,11 +1,17 @@
 using System;
 using System.IO;
 using Claims.ExtractTool.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Claims.ExtractTool.Services
 {
     static class LogService
     {
+        public static ILogger Logger { get; set; }
+        public  enum LogType
+        {
+            Error = 1, Information = 2, Vaildation=3
+        }
         public static void WriteProcessLog()
         {
             SetLogDirectory();
@@ -16,7 +22,7 @@ namespace Claims.ExtractTool.Services
             }
             
             var outfile = Path.Join(OutputLogDirectory, Globals.ProcessLogFileName);
-            AddProcessLog("Process log file location :" + outfile);
+            AddProcessLog("Process log file location :" + outfile, (int)LogService.LogType.Information);
             File.AppendAllLines(outfile, Globals.ProcessLogCollection);
             Globals.ProcessLogCollection.Clear();
         }
@@ -31,7 +37,7 @@ namespace Claims.ExtractTool.Services
             }
             var outfile = Path.Join(OutputLogDirectory, Globals.ValidationLogFileName);            
             File.AppendAllLines(outfile, Globals.ValidationLogCollection);
-            AddProcessLog("validation log file location :" + outfile);
+            AddProcessLog("validation log file location :" + outfile, (int)LogService.LogType.Vaildation);
             Globals.ValidationLogCollection.Clear();
             WriteProcessLog();            
         }
@@ -40,11 +46,23 @@ namespace Claims.ExtractTool.Services
         /// Build a string builder object for process log which will finally be written into the process log file.
         /// </summary>
         /// <param name="content"></param>
-        public static void AddProcessLog(string content, string MessageCode="")
+        /// <param name="MessageCode"></param>
+        public static void AddProcessLog(string content, int MessageCode=0)
         {
-            MessageCode = string.IsNullOrEmpty(MessageCode) ? "0 ^*^*^ " : MessageCode;
             Globals.ProcessLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
-            Console.WriteLine(MessageCode + System.DateTime.Now.ToString() + "---" + content + " ");
+            switch (MessageCode)
+            {
+                case 1:
+                    Logger.LogError(System.DateTime.Now.ToString() + "---" + content + " ");
+                    break;
+                case 2:
+                    Logger.LogInformation( System.DateTime.Now.ToString() + "---" + content + " ");
+                    break;
+                case 3:
+                    Logger.LogWarning(System.DateTime.Now.ToString() + "---" + content + " ");
+                    break;
+
+            }
         }
 
         public static void AddValidationLog(string content)
