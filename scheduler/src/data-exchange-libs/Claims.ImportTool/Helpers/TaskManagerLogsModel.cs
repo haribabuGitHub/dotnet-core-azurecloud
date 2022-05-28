@@ -1,0 +1,10 @@
+﻿namespace ImportTools.Helpers
+{
+    public class TaskManagerLogsModel
+    {
+        public string FileName { get; set; }
+        public string FileContent { get; set; }
+        public int JobId { get; set; }
+        public string FileExtension { get; set; }
+    }
+}

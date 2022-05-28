@@ -1,0 +1,774 @@
+﻿using ImportTools.Interfaces;
+using ImportTools.Models;
+using System;
+using System.Collections.Generic;
+using System.Dynamic;
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+
+namespace ImportTools.Helpers
+{
+    public class Common
+    {
+        public static string GetLocalIPAddress()
+        {
+            var host = Dns.GetHostEntry(Dns.GetHostName());
+            foreach (var ip in host.AddressList)
+            {
+                if (ip.AddressFamily == AddressFamily.InterNetwork)
+                {
+                    return ip.ToString();
+                }
+            }
+            return string.Empty;
+        }
+
+
+
+
+        public static void AddErrorsToDictionary(ImportToolDataModel importToolDataModel, string errortype, string error)
+        {
+            List<string> errorlist = null;
+
+            if (importToolDataModel.Errors == null)
+            {
+                importToolDataModel.Errors = new Dictionary<string, List<string>>();
+            }
+
+            if (importToolDataModel.Errors.ContainsKey(errortype))
+            {
+                errorlist = importToolDataModel.Errors[errortype];
+                errorlist.Add(error);
+                importToolDataModel.Errors[errortype] = errorlist;
+            }
+            else
+            {
+                errorlist = new List<string>();
+                errorlist.Add(error);
+                importToolDataModel.Errors.Add(errortype, errorlist);
+            }
+        }
+
+        //sbose34 modifies for RMA-94668
+        public static void AddProcessLog(dynamic inputobject, dynamic sourceobject, string message = "", string recordvalid = "", string recordimported = "", string errorreported = "")
+        {
+            string srecordname;
+            string fieldname;
+            string sourcekeyname;
+            string sourcekeyvalue;
+            //sbose34 added for PPY
+            dynamic srecordvalue;
+            dynamic obj;
+            obj = LoadInputObject(inputobject);
+
+            try
+            {
+
+                if (String.IsNullOrEmpty(Globals.Metadata.sURL) && String.IsNullOrEmpty(Globals.Metadata.HTTPMethods))
+                {
+                    sourcekeyname = RmAApi.GetSourceErrorField();
+                    sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
+                    srecordname = Convert.ToString(RmAApi.GetPropertyValue(inputobject, "ClaimsRefId"));
+                    fieldname = RmAApi.GetDisplayErrorField();
+
+                }
+                else
+                {
+                    fieldname = Globals.Metadata.Keyname;
+                    sourcekeyname = RmAApi.GetSourceErrorField();
+                    sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
+
+                    if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
+                    {
+                        srecordvalue = RmAApi.GetPropertyValue(obj, Globals.Metadata.Keyname);
+                        srecordname = GetRecordName(srecordvalue);
+                    }
+                    else
+                    {
+                        srecordname = Convert.ToString(RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Keyname));
+                    }
+
+
+                }
+
+                ProcessLogObject ProcessLogObject = null;
+
+                ProcessLogList();
+                if (Globals.ProcessLogList.ContainsKey(fieldname + srecordname + sourcekeyvalue))
+                {
+                    ProcessLogObject = Globals.ProcessLogList[fieldname + srecordname + sourcekeyvalue];
+                    if (!string.IsNullOrEmpty(recordimported))
+                    {
+                        ProcessLogObject.Recordimported = recordimported;
+                    }
+                    else if (!string.IsNullOrEmpty(recordvalid))
+                    {
+                        ProcessLogObject.Recordvalid = recordvalid;
+                    }
+                    else if (!string.IsNullOrEmpty(errorreported))
+                    {
+                        ProcessLogObject.Errorreported = errorreported;
+                    }
+
+                    if (!string.IsNullOrEmpty(message))
+                    {
+                        ProcessLogObject.Message = ProcessLogObject.Message + ". " + message;
+                    }
+                    Globals.ProcessLogList[fieldname + srecordname + sourcekeyvalue] = ProcessLogObject;
+                }
+                else
+                {
+                    ProcessLogObject = new ProcessLogObject()
+                    {
+
+                        Recordimported = recordimported,
+                        Recordvalid = recordvalid,
+
+                        Fieldname = fieldname,
+                        Recordname = srecordname,
+                        Message = message,
+                        Sourcekeyname = sourcekeyname,
+                        Sourcekeyvalue = sourcekeyvalue,
+
+                        Errorreported = errorreported,
+                        Jobid = Globals.JobId
+                    };
+                    Globals.ProcessLogList.Add(fieldname + srecordname + sourcekeyvalue, ProcessLogObject);
+                }
+            }
+            catch (Exception e)
+            {
+                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+
+        }
+
+
+        public static void ProcessLogList()
+        {
+            if (Globals.ProcessLogList == null)
+            {
+                Globals.ProcessLogList = new Dictionary<string, ProcessLogObject>();
+
+            }
+        }
+        public static dynamic LoadInputObject(dynamic inputobject)
+        {
+            dynamic obj;
+            System.Type type = inputobject.GetType();
+            if (((Globals.ImportToolsOptionset.MainTab.Mode == "BOTH") || (Globals.ImportToolsOptionset.MainTab.Mode == "DATAIMPORT")) && (type.Name == "ImportToolDataModel"))
+            {
+                obj = inputobject.InputObject;
+            }
+            else
+            {
+                obj = inputobject;
+            }
+
+            return obj;
+        }
+
+        public static string GetRecordName(dynamic srecordvalue)
+        {
+            string srecordname = string.Empty;
+            System.Type type = srecordvalue.GetType();
+
+            if (Globals.ImportToolsOptionset.MainTab.Mode != "VALIDATION" && type.Name != "String")
+            {
+                srecordname = String.Join("| ", srecordvalue.ToArray());
+            }
+
+
+            return srecordname;
+        }
+
+
+        public static bool PropertyExists(dynamic obj, string name)
+        {
+            if (obj == null) return false;
+            if (obj.GetType() == typeof(IDictionary<String, object>))
+            {
+                return obj.ContainsKey(name);
+            }
+            if (obj.GetType() == typeof(System.Dynamic.ExpandoObject))
+            {
+                return ((IDictionary<String, object>)obj).ContainsKey(name);
+            }
+            return obj.GetType().GetProperty(name) != null;
+        }
+
+        public delegate IProcessFile ServiceResolver(string key);
+
+
+        /// <summary>
+        /// Add Child property to object 
+        /// </summary>
+        public static void AddChildProperty(ExpandoObject expando, string propertyName, string sparentPropertyName, object propertyValue, bool islist, MappingConfigField mappingConfig)
+        {
+            try
+            {
+                var expandoDict = expando as IDictionary<string, object>;
+                if (!string.Equals(sparentPropertyName, "supplemental", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    GetChildProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, mappingConfig);
+                }
+                else
+                {
+                    dynamic tmpSupplemental = new ExpandoObject();
+                    tmpSupplemental.FieldName = mappingConfig.SuppFieldName;
+                    tmpSupplemental.FieldType = mappingConfig.SuppFieldType;
+                    tmpSupplemental.Value = propertyValue;
+                    if (expandoDict.ContainsKey("supplementals"))
+                    {
+                        List<dynamic> objlistDic = expandoDict["supplementals"] as List<dynamic>;
+                        objlistDic.Add(tmpSupplemental);
+                        expandoDict["supplementals"] = objlistDic;
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(propertyName))
+                        {
+                            List<dynamic> objList = null;
+                            objList = new List<dynamic>();
+                            objList.Add(tmpSupplemental);
+                            expandoDict.Add("supplementals", objList);
+                        }
+                        else
+                            expandoDict.Add(sparentPropertyName, tmpSupplemental);
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+        }
+        public static void GetChildProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, MappingConfigField mappingConfig)
+        {
+            if (sparentPropertyName.Contains('.'))
+            {
+                if (sparentPropertyName.Split('.').Length > 1)
+                {
+                    string stempPropertyName = sparentPropertyName.Substring(sparentPropertyName.IndexOf('.') + 1);
+                    dynamic tempexpando = new ExpandoObject();
+                    bool bproperExists = false;
+                    if (expandoDict.ContainsKey(sparentPropertyName.Split('.')[0]))
+                    {
+                        bproperExists = true;
+                        tempexpando = expandoDict[sparentPropertyName.Split('.')[0]];
+                    }
+                    AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, mappingConfig);
+                    if (!bproperExists)
+                        expandoDict.Add(sparentPropertyName.Split('.')[0], tempexpando);
+                }
+            }
+            else
+            {
+                AddToExpandolist(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, mappingConfig);
+            }
+        }
+
+        public static void AddToExpandolist(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, MappingConfigField mappingConfig)
+        {
+            if (Convert.ToBoolean(islist))
+            {
+                //sbose34 added for supplementals
+                List<dynamic> objList = null;
+                if (expandoDict.ContainsKey(sparentPropertyName))
+                {
+                    List<dynamic> objlistDic = expandoDict[sparentPropertyName] as List<dynamic>;
+                    objlistDic.Add(propertyValue);
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(propertyName))
+                    {
+                        objList = new List<dynamic>();
+                        objList.Add(propertyValue);
+                        expandoDict.Add(sparentPropertyName, objList);
+                    }
+                    else
+                        expandoDict.Add(sparentPropertyName, propertyValue);
+                }
+            }
+            else
+            {
+                CheckForParentProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, mappingConfig);
+            }
+        }
+
+        public static void CheckForParentProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, MappingConfigField mappingConfig)
+        {
+            if (!string.IsNullOrEmpty(sparentPropertyName))
+            {
+
+                if (expandoDict.ContainsKey(sparentPropertyName))
+                {
+                    dynamic objtempexpando = expandoDict[sparentPropertyName];
+
+                    AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, mappingConfig);
+                }
+                else
+                {
+                    dynamic tempexpando = new ExpandoObject();
+
+                    var tempexpandodict = tempexpando as IDictionary<string, object>;
+                    tempexpandodict.Add(propertyName, propertyValue);
+
+                    expandoDict.Add(sparentPropertyName, tempexpando);
+                }
+            }
+            else
+            {
+                if (expandoDict.ContainsKey(propertyName))
+                    expandoDict[propertyName] = propertyValue;
+                else
+                    expandoDict.Add(propertyName, propertyValue);
+            }
+        }
+
+        public static dynamic CallAPI(string sUrl, string methodtype, dynamic inputobject)
+        {
+            dynamic objreturn = new ExpandoObject();
+
+            try
+            {
+                if (string.IsNullOrEmpty(Globals.AuthToken))
+                {
+                    JwtTokenAuth.GetRMAJWT();
+                }
+                using (HttpClient client = new HttpClient())
+                {
+                    string sJsonString = string.Empty;
+                    string urlParameters = string.Empty;
+                    HttpResponseMessage response = null;
+                    try
+                    {
+
+                        client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
+                        client.BaseAddress = new Uri(Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + sUrl);
+                        client.DefaultRequestHeaders.Add("clientId", Globals.ClientId.ToString());
+                        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
+                        System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
+                        switch (methodtype.ToUpper())
+                        {
+                            case "GET":
+                                response = client.GetAsync(urlParameters).Result;
+                                break;
+                            case "DELETE":
+                                response = client.DeleteAsync(urlParameters).Result;
+                                break;
+                            case "POST":
+                                sJsonString = JsonSerializer.Serialize(inputobject);
+                                response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
+                                break;
+                        }
+                        try
+                        {
+                            if (response != null)
+                            {
+                                objreturn = response.Content.ReadAsStringAsync().Result;
+                            }
+
+                        }
+                        catch (Exception innerException)
+                        {
+                            LoggingProcess.ProcessLogger(innerException.Message, (int)LoggingProcess.LogType.Error);
+                            throw;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                        throw;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+            return objreturn;
+        }
+
+
+        public static void GetConfiguration()
+        {
+
+            LoggingProcess.ProcessLogger("Read Configuration. ", (int)LoggingProcess.LogType.Information);
+            Globals.appsettingsConfig = new AppsettingsConfig();
+            Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI;
+            Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);
+            Globals.appsettingsConfig.filedownloadpath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources");
+
+
+        }
+
+        public static object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation)
+        {
+            object propertyvalue = null;
+            if (config.Required && string.IsNullOrEmpty(spropertyvalue))
+            {
+                requiredfieldvalidation.Add("Field name " + config.SourceFieldName + " is required.");
+            }
+            switch (config.Type.ToUpper())
+            {
+                case "BOOL":
+                    if (string.Equals(spropertyvalue, "Y", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        propertyvalue = true;
+                    }
+                    else
+                    {
+                        propertyvalue = false;
+                    }
+                    break;
+                case "DOUBLE":
+                    propertyvalue = 0;
+                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    {
+                        propertyvalue = Convert.ToDouble(spropertyvalue);
+                    }
+                    break;
+                case "CODES":
+                    dynamic codes = new ExpandoObject();
+                    codes.id = 0;
+                    codes.desc = string.Empty;
+                    codes.CodeTable = config.CodesTable;
+                    codes.ShortCode = spropertyvalue;
+                    propertyvalue = codes;
+
+                    break;
+                case "INT":
+                    propertyvalue = 0;
+                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    {
+                        propertyvalue = Convert.ToInt32(spropertyvalue);
+                    }
+                    break;
+                case "LONG":
+                    propertyvalue = 0;
+                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    {
+                        propertyvalue = Convert.ToInt64(spropertyvalue);
+                    }
+                    break;
+                case "DATE":
+
+                    propertyvalue = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    break;
+
+                //sbose34 added for supplemental fields
+                case "SUPPTYPETEXT":
+                    dynamic supptypetext = new ExpandoObject();
+                    supptypetext.caption = config.Caption;
+                    supptypetext.fieldName = config.PropertyName;
+                    supptypetext.fieldType = config.Type;
+                    supptypetext.value = spropertyvalue;
+                    propertyvalue = supptypetext;
+                    break;
+                case "SUPPTYPECODE":
+                    dynamic code = new ExpandoObject();
+                    code.caption = config.Caption;
+                    code.fieldName = config.PropertyName;
+                    code.fieldType = config.Type;
+                    code.value = new ExpandoObject();
+                    code.value.id = 0;
+                    code.value.desc = String.Empty;
+                    code.value.ShortCode = spropertyvalue;
+                    propertyvalue = code;
+                    break;
+                case "SUPPTYPEDATE":
+                    dynamic date = new ExpandoObject();
+                    date.caption = config.Caption;
+                    date.fieldName = config.PropertyName;
+                    date.fieldType = config.Type;
+                    date.value = ValidateDate(spropertyvalue, config, requiredfieldvalidation, propertyvalue);
+                    propertyvalue = date;
+                    break;
+                case "SUPPTYPENUMBER":
+                    dynamic number = new ExpandoObject();
+                    number.caption = config.Caption;
+                    number.fieldName = config.PropertyName;
+                    number.fieldType = config.Type;
+                    number.value = spropertyvalue;
+                    propertyvalue = number;
+                    break;
+                case "SUPPTYPECURRENCY":
+                    dynamic currency = new ExpandoObject();
+                    currency.caption = config.Caption;
+                    currency.fieldName = config.PropertyName;
+                    currency.fieldType = config.Type;
+                    currency.value = spropertyvalue;
+                    propertyvalue = currency;
+                    break;
+                case "SUPPTYPECHECKBOX":
+                    dynamic checkbox = new ExpandoObject();
+                    checkbox.caption = config.Caption;
+                    checkbox.fieldName = config.PropertyName;
+                    checkbox.fieldType = config.Type;
+                    checkbox.value = spropertyvalue;
+                    propertyvalue = checkbox;
+                    break;
+                case "SUPPTYPEEMAIL":
+                    dynamic email = new ExpandoObject();
+                    email.caption = config.Caption;
+                    email.fieldName = config.PropertyName;
+                    email.fieldType = config.Type;
+                    email.value = spropertyvalue;
+                    propertyvalue = email;
+                    break;
+                case "SUPPTYPEFREETEXT":
+                    dynamic freetext = new ExpandoObject();
+                    freetext.caption = config.Caption;
+                    freetext.fieldName = config.PropertyName;
+                    freetext.fieldtype = config.Type;
+                    freetext.value = spropertyvalue;
+                    propertyvalue = freetext;
+                    break;
+                case "SUPPTYPEENTITY":
+                    dynamic entity = new ExpandoObject();
+                    entity.caption = config.Caption;
+                    entity.fieldName = config.PropertyName;
+                    entity.fieldType = config.Type;
+                    entity.value = new ExpandoObject();
+                    entity.value.id = spropertyvalue;
+                    entity.value.desc = String.Empty;
+                    propertyvalue = entity;
+                    break;
+                case "SUPPTYPEHTML":
+                    dynamic html = new ExpandoObject();
+                    html.caption = config.Caption;
+                    html.fieldName = config.PropertyName;
+                    html.fieldType = config.Type;
+                    html.value = spropertyvalue;
+                    propertyvalue = html;
+                    break;
+                case "SUPPTYPESTATE":
+                    dynamic state = new ExpandoObject();
+                    state.caption = config.Caption;
+                    state.fieldName = config.PropertyName;
+                    state.fieldType = config.Type;
+                    state.value = new ExpandoObject();
+                    state.value.id = 0;
+                    state.value.desc = String.Empty;
+                    state.value.ShortCode = spropertyvalue;
+                    propertyvalue = state;
+                    break;
+                case "SUPPTYPETIME":
+                    dynamic time = new ExpandoObject();
+                    time.caption = config.Caption;
+                    time.fieldName = config.PropertyName;
+                    time.fieldType = config.Type;
+                    time.value = spropertyvalue;
+                    propertyvalue = time;
+                    break;
+                case "SUPPTYPECLAIMLOOKUP":
+                    dynamic claimlookup = new ExpandoObject();
+                    claimlookup.caption = config.Caption;
+                    claimlookup.fieldName = config.PropertyName;
+                    claimlookup.fieldType = config.Type;
+                    claimlookup.value = new ExpandoObject();
+                    claimlookup.value.id = 0;
+                    claimlookup.value.desc = spropertyvalue;
+                    propertyvalue = claimlookup;
+                    break;
+                case "SUPPTYPEEVENTLOOKUP":
+                    dynamic eventlookup = new ExpandoObject();
+                    eventlookup.caption = config.Caption;
+                    eventlookup.fieldName = config.PropertyName;
+                    eventlookup.fieldType = config.Type;
+                    eventlookup.value = new ExpandoObject();
+                    eventlookup.value.id = 0;
+                    eventlookup.value.desc = spropertyvalue;
+                    propertyvalue = eventlookup;
+                    break;
+                case "SUPPTYPEVEHICLELOOKUP":
+                    dynamic vehiclelookup = new ExpandoObject();
+                    vehiclelookup.caption = config.Caption;
+                    vehiclelookup.fieldName = config.PropertyName;
+                    vehiclelookup.fieldType = config.Type;
+                    vehiclelookup.value = spropertyvalue;
+                    propertyvalue = vehiclelookup;
+                    break;
+                case "SUPPTYPEUSERLOOKUP":
+                    var userlookup = new ExpandoObject() as IDictionary<string, dynamic>;
+                    userlookup.Add("caption", config.Caption);
+                    userlookup.Add("fieldName", config.PropertyName);
+                    userlookup.Add("fieldType", config.Type);
+                    List<dynamic> objList = new List<dynamic>();
+                    userlookup.Add("values", objList);
+                    dynamic objdict = new ExpandoObject();
+                    objdict.name = String.Empty;
+                    objdict.groupID = spropertyvalue;
+                    objdict.userID = 0;
+                    objdict.type = string.Empty;
+                    objList.Add(objdict);
+                    propertyvalue = userlookup;
+                    break;
+                case "SUPPTYPEMEMO":
+                    dynamic memo = new ExpandoObject();
+                    memo.caption = config.Caption;
+                    memo.fieldName = config.PropertyName;
+                    memo.fieldType = config.Type;
+                    memo.value = spropertyvalue;
+                    propertyvalue = memo;
+                    break;
+                case "SUPPTYPEMULTIENTITY":
+                    var multientity = new ExpandoObject() as IDictionary<string, dynamic>;
+                    multientity.Add("caption", config.Caption);
+                    multientity.Add("fieldName", config.PropertyName);
+                    multientity.Add("fieldType", config.Type);
+                    List<dynamic> list = new List<dynamic>();
+                    multientity.Add("values", list);
+                    string[] split = spropertyvalue.Split(config.Delimeter);
+                    Multiplecodesupplemental(split, list, config.Type);
+                    propertyvalue = multientity;
+                    break;
+                case "SUPPTYPEMULTISTATE":
+                    var multistate = new ExpandoObject() as IDictionary<string, dynamic>;
+                    multistate.Add("caption", config.Caption);
+                    multistate.Add("fieldName", config.PropertyName);
+                    multistate.Add("fieldType", config.Type);
+                    List<dynamic> multilist = new List<dynamic>();
+                    multistate.Add("values", multilist);
+                    string[] multisplit = spropertyvalue.Split(config.Delimeter);
+                    Multiplecodesupplemental(multisplit, multilist, config.Type);
+                    propertyvalue = multistate;
+                    break;
+                case "SUPPTYPEMULTICODE":
+                    var multicode = new ExpandoObject() as IDictionary<string, dynamic>;
+                    multicode.Add("caption", config.Caption);
+                    multicode.Add("fieldName", config.PropertyName);
+                    multicode.Add("fieldType", config.Type);
+                    List<dynamic> multicodelist = new List<dynamic>();
+                    multicode.Add("values", multicodelist);
+                    string[] multicodesplit = spropertyvalue.Split(config.Delimeter);
+                    Multiplecodesupplemental(multicodesplit, multicodelist, config.Type);
+                    propertyvalue = multicode;
+                    break;
+
+                default:
+                    propertyvalue = spropertyvalue;
+                    break;
+            }
+            return propertyvalue;
+        }
+
+        //sbose34 added for multiple supplemental fields
+        public static void Multiplecodesupplemental(string[] multisplit, List<dynamic> multicodelist, string Type)
+        {
+
+            foreach (string split1 in multisplit)
+            {
+                dynamic obj = new ExpandoObject();
+                if (Type.ToUpper() == "SUPPTYPEMULTIENTITY")
+                {
+                    obj.id = split1;
+                    obj.shortCode = String.Empty;
+                }
+                else
+                {
+                    obj.id = 0;
+                    obj.shortCode = split1;
+                }
+                obj.desc = String.Empty;
+                multicodelist.Add(obj);
+            }
+        }
+
+        //sbose34 added for supplemental fields
+        public static object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue)
+        {
+
+            if (!string.IsNullOrEmpty(spropertyvalue))
+            {
+                switch (config.Format)
+                {
+                    case "yyyyMMdd":
+
+                        if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 8))
+                        {
+                            propertyvalue = spropertyvalue.Substring(4, 2) + "/" + spropertyvalue.Substring(6, 2) + "/" + spropertyvalue.Substring(0, 4);
+                        }
+                        else
+                        {
+                            requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
+                        }
+                        break;
+                    case "MMddYY":
+                        if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 6))
+                        {
+
+                            propertyvalue = spropertyvalue.Substring(0, 2) + "/" + spropertyvalue.Substring(2, 2) + "/" + spropertyvalue.Substring(4, 2);
+
+                        }
+                        else
+                        {
+                            requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
+                        }
+                        break;
+
+                    default:
+                        requiredfieldvalidation.Add("date format invalid for column " + config.SourceFieldName);
+                        break;
+                }
+            }
+            return propertyvalue;
+
+        }
+        //sbose34 added for Corvel MDB & PIPE
+        public static object GetPropertyValueCorvel(MappingConfigField config)
+        {
+            object propertyvalue = null;
+
+            switch (config.Type.ToUpper())
+            {
+                case "BOOL":
+
+                    propertyvalue = false;
+
+                    break;
+                case "DOUBLE":
+                    propertyvalue = 0;
+
+                    break;
+                case "CODES":
+                    dynamic codes = new ExpandoObject();
+                    codes.id = 0;
+                    codes.desc = string.Empty;
+                    codes.CodeTable = config.CodesTable;
+                    codes.ShortCode = string.Empty;
+                    propertyvalue = codes;
+
+                    break;
+                case "INT":
+                    propertyvalue = 0;
+
+                    break;
+                case "LONG":
+                    propertyvalue = 0;
+
+                    break;
+                case "DATE":
+                    propertyvalue = string.Empty;
+                    break;
+                default:
+                    propertyvalue = "";
+                    break;
+            }
+            return propertyvalue;
+        }
+
+    }
+}

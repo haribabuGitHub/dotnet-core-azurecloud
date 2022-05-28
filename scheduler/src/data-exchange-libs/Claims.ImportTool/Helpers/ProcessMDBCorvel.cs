@@ -1,0 +1,162 @@
+﻿using ImportTools.Interfaces;
+using ImportTools.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.OleDb;
+using System.Dynamic;
+using System.Linq;
+
+namespace ImportTools.Helpers
+{
+    public class ProcessMdbCorvel : IProcessFile
+    {
+       readonly IdatabaseCommonLayer _DbLayer;
+        readonly ILoggingProcess _Logger;
+        public ProcessMdbCorvel(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
+        {
+            _DbLayer = DbLayer;
+            _Logger = Logger;
+        }
+        /// <summary>
+        /// sbose34 changes for Process Mdb Corvel File Data To Object
+        /// </summary>
+        /// <returns></returns>
+        public void ProcessData(char separator)
+        {
+            string ConnectionString = string.Empty;
+
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            DataSet ds = null;
+            try
+            {
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                ConnectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Globals.FileName;
+                using (OleDbConnection connection = new OleDbConnection(ConnectionString))
+                {
+                    ds = new DataSet();
+                    string query = string.Format("SELECT * FROM {0} ", Globals.Metadata.TableName);
+                    using (OleDbCommand command = new OleDbCommand(query, connection))
+                    {
+                        using (OleDbDataAdapter adapter = new OleDbDataAdapter(command))
+                        {
+                            adapter.Fill(ds);
+                        }
+                    }
+                }
+
+                try
+                {
+                    if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                    {
+                        ds.Tables[0].AsEnumerable().AsParallel().ForAll(objrow =>
+                        {
+
+                            CreateJson(objrow, objBasehelp);
+                        });
+                    }
+                    else
+                    {
+                        foreach (DataRow objrow in ds.Tables[0].Rows)
+                        {
+                            CreateJson(objrow, objBasehelp);
+                        }
+                    }
+
+
+                }
+                catch (Exception ex)
+                {
+                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                    throw;
+                }
+            }
+            catch (Exception)
+            {
+                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+
+        }
+
+
+        public void CreateJson(DataRow objrow, BaseHelper objBasehelp)
+        {
+
+            object propertyvalue = null;
+            IDictionary<string, dynamic> RowObj = new ExpandoObject();
+            try
+            {
+                List<string> requiredfieldvalidation = new List<string>();
+
+                Globals.RawConfig.ForEach(
+                    config =>
+                    {
+
+                        if ((config.SourceFieldName.Split('.')[0] == Globals.Metadata.TableName) && (!string.IsNullOrEmpty(config.PropertyName)))
+                        {
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
+                            if (string.IsNullOrEmpty(config.ParentProperty))
+                            {
+
+                                (RowObj).Add(config.PropertyName, propertyvalue);
+
+                            }
+                            else
+                            {
+
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config);
+
+                            }
+                        }
+                    });
+
+                foreach (var child in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
+                {
+                    AddChildPropertyforCorvel(propertyvalue, RowObj, objrow, objBasehelp, requiredfieldvalidation, child);
+                }
+            }
+            catch (Exception e)
+            {
+              Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                throw;
+            }
+        }
+        public void AddChildPropertyforCorvel(Object propertyvalue, IDictionary<string, dynamic> RowObj, DataRow objrow, BaseHelper objBasehelp, List<string> requiredfieldvalidation, (string First, string Second) child)
+        {
+            List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
+            IDictionary<string, dynamic> childRecord = new ExpandoObject();
+            Tuple<string, string> parentProperty = null;
+            Globals.RawConfig.ForEach(
+                config =>
+                {
+
+                    if (!string.IsNullOrEmpty(config.PropertyName) && (config.SourceFieldName.Split('.')[0] == child.First))
+                    {
+
+                        if ((config.SourceFieldName.Split('.')[1]) == (Globals.Metadata.JoinColumn).Split('.')[1])
+                        {
+                            propertyvalue = objrow[Globals.Metadata.Primarykey];
+                        }
+                        else
+                        {
+                            propertyvalue = Common.GetPropertyValueCorvel(config);
+                        }
+
+                        childRecord.Add(config.PropertyName, propertyvalue);
+                        parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+                    }
+
+                });
+
+            childRecordList.Add(childRecord);
+            childRecord = new ExpandoObject();
+            Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+
+            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+
+        }
+    }
+
+}

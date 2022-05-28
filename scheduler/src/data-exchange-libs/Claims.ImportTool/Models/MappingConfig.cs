@@ -1,0 +1,125 @@
+﻿
+namespace ImportTools.Models
+{
+    public class MappingConfigField
+    {
+        /// <summary>
+        /// Gets or sets FieldName.
+        /// </summary>
+        public string SuppFieldName { get; set; }
+
+        /// <summary>
+        /// Gets or sets FieldType.
+        /// </summary>
+        public string SuppFieldType { get; set; }
+
+        /// <summary>
+        /// Gets or sets SourceFieldName.
+        /// </summary>
+        public string SourceFieldName { get; set; }
+
+        /// <summary>
+        /// Gets or sets Value.
+        /// </summary>
+        public string Value { get; set; }
+
+        /// <summary>
+        /// Gets or sets PropertyName.
+        /// </summary>
+        public string PropertyName { get; set; }
+
+        /// <summary>
+        /// Gets or sets Type.
+        /// </summary>
+        public string Type { get; set; }
+
+        /// <summary>
+        /// Gets or sets CodesTable.
+        /// </summary>
+        public string CodesTable { get; set; }
+
+        /// <summary>
+        /// Gets or sets Fieldlink.
+        /// </summary>
+        public string Fieldlink { get; set; }
+
+        /// <summary>
+        /// Gets or sets SearchArea.
+        /// </summary>
+        public string SearchArea { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Required is true.
+        /// </summary>
+        public bool Required { get; set; }
+
+        /// <summary>
+        /// Gets or sets ParentProperty.
+        /// </summary>
+        public string ParentProperty { get; set; }
+
+        /// <summary>
+        /// Gets or sets IsList.
+        /// </summary>
+        public string IsList { get; set; }
+
+        /// <summary>
+        /// Gets or sets ShowOnUI.
+        /// </summary>
+        public bool ShowOnUI { get; set; }
+
+        /// <summary>
+        /// Gets or sets Format.
+        /// </summary>
+        public string Format { get; set; }
+
+        //sbose34 added for PPY 
+
+        /// <summary>
+        /// Gets or sets Length.
+        /// </summary>
+        public string Length { get; set; }
+
+
+        //sbose34 added for Supplemental Fields
+        /// <summary>
+        /// Gets or sets Caption of Supplemental Fields.
+        /// </summary>
+        public string Caption { get; set; }
+
+        //sbose34 added for Supplemental Fields
+        /// <summary>
+        /// Gets or sets Delimeter of Supplemental Fields.
+        /// </summary>
+        public string Delimeter { get; set; }
+
+
+    }
+    public class MappingConfigMetadataContent
+    {
+        public string TableName { get; set; }
+        public string Primarykey { get; set; }
+        public string JoinTables { get; set; }
+        public string JoinColumn { get; set; }
+        public string SourceErrorField { get; set; }
+        public string SourceErrorValue { get; set; }
+        ////sbose34 added for PPY
+        public string sURL { get; set; }
+        public string HTTPMethods { get; set; }
+
+        public string Keyname { get; set;}
+        //sbose34 added for BEAKON
+        public string XPath { get; set; }
+
+        //sbose34 added for Generic API
+        public string Bodykey { get; set; }
+
+    }
+
+    public class FieldMapping
+    {
+        public string FieldName { get; set; }
+        public string PropertyName { get; set; }
+        public string ParentProperty { get; set; }
+    }
+}
