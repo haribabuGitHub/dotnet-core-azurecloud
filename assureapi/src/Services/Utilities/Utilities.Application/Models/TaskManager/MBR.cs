@@ -19,7 +19,7 @@ namespace Utilities.Application.Models.TaskManager
             this.ExportFromDate = string.Empty;
             this.ByPassActivityLogs = false;
             this.ByPassScriptEditor = false;
-            this.EnclosureFlag = false;
+            this.EnclosureFlagForFeePayments = false;
             this.EntityCategory = string.Empty;
             this.FileName = string.Empty;
             this.FirstMatchingRecord = false;
@@ -123,17 +123,17 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        
+
         public List<Codes> Entity_Category { get; set; } = new List<Codes>();
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        
+
         public List<Codes> PeopleTableIds { get; set; } = new List<Codes>();
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        
+
         public List<Codes> EntityTableIds { get; set; } = new List<Codes>();
 
         /// <summary>
@@ -270,11 +270,6 @@ namespace Utilities.Application.Models.TaskManager
         public bool UseFeePayments { get; set; }
 
         /// <summary>
-        /// Gets or sets check box.
-        /// </summary>
-        public bool EnclosureFlag { get; set; }
-
-        /// <summary>
         /// Gets or sets Medical Identifier.
         /// </summary>
         public string MedIdentifier { get; set; }
@@ -365,13 +360,17 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public Codes OthPaymentDate { get; set; } = new Codes();
 
-        #endregion
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool EnclosureFlagForFeePayments { get; set; }
 
-        
+        #endregion
 
         /// <summary>
         /// Gets or sets TaskManager
         /// </summary>
+        
         public TaskManagers TaskManager { get; set; }
 
         [XmlIgnore]
