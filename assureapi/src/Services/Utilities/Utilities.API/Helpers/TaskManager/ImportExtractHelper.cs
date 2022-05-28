@@ -66,7 +66,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-
+            else if (!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport))
+            {
+                tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
+            }
             this.SaveTaskmanagerXML(tMModel, configKeys);
             return true;
         }
@@ -497,6 +500,18 @@ namespace Utilities.API.Helpers.TaskManager
         private int GetNextOptionsetId()
         {
             return Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUser.ConnectionStrings.TaskManagerDataSource, "SELECT MAX(OPTIONSET_ID) FROM TM_OPTIONSET"), this.objUser.ClientId) + 1;
+        }
+
+        /// <summary>
+        /// Saves the option set and returns the option set id.
+        /// </summary>
+        /// <param name="importToolOption">extractToolOption.</param>
+        /// <returns>Option Set Id from Tm_optionset table.</returns>
+        private int SaveTMOptionsetForImport(ImportExtractOptions importToolOption)
+        {
+            string sOptionsetName = importToolOption.OptionSetName;
+            string importExtractOptionSetJson = JsonConvert.SerializeObject(importToolOption.ImportToolsOptionset);
+            return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importExtractOptionSetJson, importToolOption.OptionSetJson, importToolOption.TaskTypeId);
         }
     }
 }
