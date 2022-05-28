@@ -289,6 +289,22 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "positivepay":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        PositivePayHelper ppyHelper = new PositivePayHelper();
+                                        PositivePay ppy = ppyHelper.GetPositivePayData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<PositivePay> scheduler = new DataIntegratorScheduler<PositivePay>(ppy);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("positivepay");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
                                 default:
                                     {
                                         return this.Ok(true);

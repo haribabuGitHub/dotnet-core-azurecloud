@@ -40,11 +40,11 @@ namespace Utilities.API.Controllers.TaskManager
         /// </summary>
         /// <param name="oPPY">OPPy.</param>
         /// <returns>true or flase.</returns>
-        [Route("positivepay", Name = "ppy_Create")]
+        [Route("positivepay", Name = "positivepay_Create")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
 
-        public IActionResult CreatePPY(PositivePay oPPY)
+        public IActionResult CreatePositivePay(PositivePay oPPY)
         {
             int iScheduleId = 0;
             this.ppy.SavePositivePay(iScheduleId, oPPY, this.UserLogin, this.Configuration);
@@ -57,10 +57,10 @@ namespace Utilities.API.Controllers.TaskManager
         /// <param name="scheduleId">scheduleId.</param>
         /// <param name="oPPY">oPPy.</param>
         /// <returns>model of PPY class.</returns> 
-        [Route("positivepay/{scheduleId:int}", Name = "ppy_Save")]
+        [Route("positivepay/{scheduleId:int}", Name = "positivepay_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdatePPY([FromRoute] int scheduleId, PositivePay oPPY)
+        public IActionResult UpdatePositivePay([FromRoute] int scheduleId, PositivePay oPPY)
         {
             UserLogin oUser = this.UserLogin;
             this.ppy.SavePositivePay(scheduleId, oPPY, oUser, this.Configuration);
@@ -72,10 +72,10 @@ namespace Utilities.API.Controllers.TaskManager
         /// </summary>
         /// <param name="optionsetId">optionset.</param>
         /// <returns>true or false.</returns>
-        [Route("positivepay/{optionsetId:int}", Name = "GetPPYData")]
+        [Route("positivepay/{optionsetId:int}", Name = "GetPositivePayData")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
-        public IActionResult GetPPYData(int optionsetId)
+        public IActionResult GetPPYGetPositivePayDataData(int optionsetId)
         {
             PositivePay ppyObj = this.ppy.GetPositivePayData(optionsetId, this.UserLogin, string.Empty, string.Empty);
             return this.Ok(ppyObj);

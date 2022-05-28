@@ -125,7 +125,7 @@ namespace Utilities.API.Tests
             };
 
             ppy.TaskManager.OptionSetId = 0;
-            OkObjectResult result = this.controller.CreatePPY(ppy) as OkObjectResult;
+            OkObjectResult result = this.controller.CreatePositivePay(ppy) as OkObjectResult;
             PositivePay listResponse = result.Value as PositivePay;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
@@ -146,7 +146,7 @@ namespace Utilities.API.Tests
                 Filename = "abc",
             };
             ppy.TaskManager.OptionSetId = 0;
-            OkObjectResult result = this.controller.UpdatePPY(0, ppy) as OkObjectResult;
+            OkObjectResult result = this.controller.UpdatePositivePay(0, ppy) as OkObjectResult;
             PositivePay listResponse = result.Value as PositivePay;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
