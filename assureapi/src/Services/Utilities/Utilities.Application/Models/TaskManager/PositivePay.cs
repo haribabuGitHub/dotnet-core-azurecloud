@@ -1,4 +1,4 @@
-﻿// <copyright file="PPY.cs" company="PlaceholderCompany">
+﻿// <copyright file="PositivePay.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Utilities.Application.Models.TaskManager
@@ -7,9 +7,9 @@ namespace Utilities.Application.Models.TaskManager
     using System.Collections.Generic;
     using System.Xml.Serialization;
 
-    public class Ppy : OptionSetCommonModel
+    public class PositivePay : OptionSetCommonModel
     {
-        public Ppy()
+        public PositivePay()
         {
             this.TaskManager = new TaskManagers();
         }

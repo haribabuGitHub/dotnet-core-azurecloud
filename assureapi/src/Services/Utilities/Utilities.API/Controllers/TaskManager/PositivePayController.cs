@@ -1,7 +1,7 @@
-﻿// <copyright file="PPYController.cs" company="PlaceholderCompany">
+﻿// <copyright file="PositivePayController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Utilities.API.Controllers.TaskManager.PPY
+namespace Utilities.API.Controllers.TaskManager
 {
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
@@ -17,19 +17,19 @@ namespace Utilities.API.Controllers.TaskManager.PPY
     [Route("")]
     [Authorize]
     [ApiController]
-    public class PPYController : NonFdmBaseController
+    public class PositivePayController : NonFdmBaseController
     {
-        private readonly IPpy ppy;
+        private readonly IPositivePay ppy;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="PPYController"/> class.
+        /// Initializes a new instance of the <see cref="PositivePayController"/> class.
         /// PPYController.
         /// </summary>
         /// <param name="ppy">ppy.</param>
         /// <param name="sharedServices">shared.</param>
         /// <param name="commonService">commonservice.</param>
 
-        public PPYController(IPpy ppy, ISharedServices sharedServices, ICommonService commonService)
+        public PositivePayController(IPositivePay ppy, ISharedServices sharedServices, ICommonService commonService)
            : base(sharedServices, commonService)
         {
             this.ppy = ppy;
@@ -44,10 +44,10 @@ namespace Utilities.API.Controllers.TaskManager.PPY
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
 
-        public IActionResult CreatePPY(Ppy oPPY)
+        public IActionResult CreatePPY(PositivePay oPPY)
         {
             int iScheduleId = 0;
-            this.ppy.SavePPY(iScheduleId, oPPY, this.UserLogin, this.Configuration);
+            this.ppy.SavePositivePay(iScheduleId, oPPY, this.UserLogin, this.Configuration);
             return this.Ok(oPPY);
         }
 
@@ -60,10 +60,10 @@ namespace Utilities.API.Controllers.TaskManager.PPY
         [Route("positivepay/{scheduleId:int}", Name = "ppy_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdatePPY([FromRoute] int scheduleId, Ppy oPPY)
+        public IActionResult UpdatePPY([FromRoute] int scheduleId, PositivePay oPPY)
         {
             UserLogin oUser = this.UserLogin;
-            this.ppy.SavePPY(scheduleId, oPPY, oUser, this.Configuration);
+            this.ppy.SavePositivePay(scheduleId, oPPY, oUser, this.Configuration);
             return this.Ok(oPPY);
         }
 
@@ -77,7 +77,7 @@ namespace Utilities.API.Controllers.TaskManager.PPY
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult GetPPYData(int optionsetId)
         {
-            Ppy ppyObj = this.ppy.GetPPYData(optionsetId, this.UserLogin, string.Empty, string.Empty);
+            PositivePay ppyObj = this.ppy.GetPositivePayData(optionsetId, this.UserLogin, string.Empty, string.Empty);
             return this.Ok(ppyObj);
         }
     }

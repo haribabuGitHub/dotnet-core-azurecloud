@@ -1,4 +1,4 @@
-﻿// <copyright file="PPYHelper.cs" company="PlaceholderCompany">
+﻿// <copyright file="PositivePayHelper.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Utilities.API.Helpers.TaskManager
@@ -16,17 +16,17 @@ namespace Utilities.API.Helpers.TaskManager
     /// <summary>
     /// PositivePayHelper.
     /// </summary>
-    public class PpyHelper : IPpy
+    public class PositivePayHelper : IPositivePay
     {
         /// <summary>
-        /// SavePPY.
+        /// SavePositivePay.
         /// </summary>
         /// <param name="scheduleId">ScheduleId.</param>
         /// <param name="ppy">ppy model.</param>
         /// <param name="userLogin">user login.</param>
         /// <param name="configKeys">config keys.</param>
         /// <returns>return true or false.</returns>
-        public bool SavePPY(int scheduleId, Ppy ppy, UserLogin userLogin, IConfiguration configKeys)
+        public bool SavePositivePay(int scheduleId, PositivePay ppy, UserLogin userLogin, IConfiguration configKeys)
         {
             if (scheduleId != ppy.TaskManager.ScheduleId)
             {
@@ -61,21 +61,21 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// GetPPYData.
+        /// GetPositivePayData.
         /// </summary>
         /// <param name="optionsetId">optionsetId.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="subTaskType">subtasktype.</param>
         /// <param name="configName">configName.</param>
         /// <returns>return PPY object.</returns>
-        public Ppy GetPPYData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
+        public PositivePay GetPositivePayData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
-            Ppy ppy = new Ppy();
+            PositivePay ppy = new PositivePay();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PPYConst, subTaskType, out string optionSetName, configName);
             if (!string.IsNullOrEmpty(json))
             {
-                ppy = JsonConvert.DeserializeObject<Ppy>(json);
+                ppy = JsonConvert.DeserializeObject<PositivePay>(json);
                 ppy.OptionSetName = optionSetName;
             }
 
@@ -87,19 +87,19 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="ppy">ppy.</param>
         /// <returns>string.</returns>
-        public string GetPPYJson(Ppy ppy)
+        public string GetPPYJson(PositivePay ppy)
         {
             return JsonConvert.SerializeObject(ppy);
         }
 
-        private ExtractToolsOptionset PPYExtractOptionSet(Ppy ppy, UserLogin objUser)
+        private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
         {
             ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
             this.SetOptionSet(ppy, optionSet, objUser);
             return optionSet;
         }
 
-        private void SetOptionSet(Ppy ppy, ExtractToolsOptionset optionSet, UserLogin objUser)
+        private void SetOptionSet(PositivePay ppy, ExtractToolsOptionset optionSet, UserLogin objUser)
         {
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
