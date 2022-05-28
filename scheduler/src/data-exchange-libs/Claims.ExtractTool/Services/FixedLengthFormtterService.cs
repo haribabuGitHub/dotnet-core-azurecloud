@@ -77,26 +77,7 @@ namespace Claims.ExtractTool.Services
                
             }
         }
-        public void FormatHeader(JArray List, bool IsGroupHeader)
-        {
-            if (_mapping.DisplayHeaderRecord)
-            {  
-                _mapping.HeaderRecords.ForEach(header =>
-                {
-                    if (header.IsGroupHeader == IsGroupHeader)
-                    {
-                        Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
-                        List<string> values = new List<string>();
-                        header.HeaderFields.ForEach(field =>
-                        {
-                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
-                            values.Add(value);
-                        });
-                        AddHeaderRow(values);
-                    }
-                });                
-            }
-        }
+        
         public void MergeAllStrings()
         {
             
@@ -216,6 +197,26 @@ namespace Claims.ExtractTool.Services
             }
         }
 
+        public void FormatHeader(JArray List, bool IsGroupHeader)
+        {
+            if (_mapping.DisplayHeaderRecord)
+            {
+                _mapping.HeaderRecords.ForEach(header =>
+                {
+                    if (header.IsGroupHeader == IsGroupHeader)
+                    {
+                        Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
+                        List<string> values = new List<string>();
+                        header.HeaderFields.ForEach(field =>
+                        {
+                            string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
+                            values.Add(value);
+                        });
+                        AddHeaderRow(values);
+                    }
+                });
+            }
+        }
         public void FormatHeader(JArray List)
         {
             throw new System.NotImplementedException();
