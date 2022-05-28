@@ -1,0 +1,4810 @@
+{
+  "Mapping": {
+    "Tools": {
+      "MBR": {
+        "MDB": {
+
+          "FUNDS": {
+
+            "Metadata": {
+              "SourceErrorField": "BillDocumentNumber",
+              "SourceErrorValue": "BILL_DOC_NO_TEXT",
+              "TableName": "HEADER",
+              "Primarykey": "BILL_DOCUMENT_NUMBER",
+              "JoinTables": "LINEITEMS",
+              "JoinColumn": "LINEITEMS.BILL_DOCUMENT_NUMBER"
+            },
+
+            "Fields": [
+              {
+                "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
+                "Fieldlink": "SysTransactionType",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.CLAIM_NUMBER",
+                "Fieldlink": "claimNumber",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "BILL_DOC_NO_TEXT",
+                "Type": "supptypetext",
+                "Required": "true",
+                "IsList": "true",
+                "Caption": "Bill Document Number"
+              },
+              {
+                "SourceFieldName": "HEADER.ACCOUNT_NAME",
+                "Fieldlink": "AccountName",
+                //"ParentProperty": "sysExData.accountList",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
+                "Fieldlink": "lastName",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_FIRST_NAME",
+                "Fieldlink": "firstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_MI",
+                "Fieldlink": "ENTITY.MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS1",
+                "Fieldlink": "addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS2",
+                "Fieldlink": "addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_CITY",
+                "Fieldlink": "city",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_STATE",
+                "Fieldlink": "stateId",
+                "Type": "codes",
+                "CodesTable": "STATES"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ZIPCODE",
+                "Fieldlink": "zipCode",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
+                "Fieldlink": "FundsPayeeTaxId",
+                //"Fieldlink": "payeeTaxId",
+                //"ParentProperty": "fundsPayeeTaxId",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_BILLED",
+                "Fieldlink": "SysTotalInvoiceAmount",
+                //"ParentProperty": "sysExData.totalInvoiceAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_PAID",
+                "Fieldlink": "SysTotalPmtCurrencyAmount",
+                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILLS_PAID",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
+                "Fieldlink": "claimantLastname",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
+                "Fieldlink": "claimantFirstname",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_MI",
+                "Fieldlink": "MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SUFFIX",
+                "Fieldlink": "claimantNumber",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SSN",
+                "Fieldlink": "ClaimantTaxId",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+                //"Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_FLAG",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_REASON",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                //"Fieldlink": "checkMemo,transNumber",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
+                "Fieldlink": "totScheduledAmt",
+                //"ParentProperty": "sysExData.totScheduledAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
+                "Fieldlink": "totReductionAmt",
+                //"ParentProperty": "sysExData.totReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.PPO_REDUCTION",
+                "Fieldlink": "totPpoReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_REDUCTION",
+                "Fieldlink": "totOtherReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_ACCT_NO",
+                "Type": "string",
+                "Fieldlink": "patientAcctNo"
+              },
+              {
+                "SourceFieldName": "HEADER.PROV_INVOICE_NUMBER",
+                "Type": "string",
+                "Fieldlink": "provInvoiceNumber"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+                "Fieldlink": "BILL_RCVD_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Received"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+              //  "Fieldlink": "BILL_RCVD_DATE",
+              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SUPPLEMENTALFIELD": {
+              //  "SuppFieldName": "BILL_RCVD_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+                "Fieldlink": "BILL_RCDMBR_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Rcvd By Review Co"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+              //  "Fieldlink": "BILL_RCDMBR_DATE",
+              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "BILL_RCDMBR_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+                "Fieldlink": "OTH_VEN_DOC_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Other Vendor Document Number"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
+              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+                "Fieldlink": "ATTY_SUF_TEXT",
+                "ParentProperty": "supplementals",
+                "Type": "string"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+              //  "Fieldlink": "ATTY_SUF_TEXT",
+              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "ATTY_SUF_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.NPI_NUMBER",
+                "Fieldlink": "ENTITY.npiNumber",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_LINE_NUMBER",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "billDocNoText",
+                "IsList": "true",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
+                "Fieldlink": "billingCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
+                "Fieldlink": "billingCodeText",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
+                "Fieldlink": "placeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "PLACE_OF_SERVICE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
+                "Fieldlink": "typeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TYPE_OF_SERVICE"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_CHARGES",
+                "Fieldlink": "InvoiceAmount",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_PAID",
+                "Fieldlink": "pmtCurrencyAmount",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_UNITS",
+                "Fieldlink": "unitsBilledNum",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
+                "Fieldlink": "splitfromDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_END_DATE",
+                "Fieldlink": "splittoDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
+                "Fieldlink": "TransactionTypeCode",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TRANS_TYPES",
+                "Required": "true"
+              },
+
+              //VB : giving exception
+              //{
+              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
+              //  "PropertyName": "reserveTypeshortcode",
+              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+              //  "IsList": "true",
+              //  "Type": "Codes",
+              //  "CodesTable": "RESERVE_TYPE"
+              //},              
+              {
+                "SourceFieldName": "LINEITEMS.SUFFIX",
+                "Fieldlink": "PoNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "drugName",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
+                "Fieldlink": "splitinvoiceNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
+                "Fieldlink": "NetwrkSrvcCode",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "NETWRK_SRVCE_CODE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierList",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES",
+                "IsList": "true"
+              },
+              //EOBLIST
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "eobList",
+                "Type": "codes",
+                "CodesTable": "EOB_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
+                "Fieldlink": "diagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
+                "Fieldlink": "secdiagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_TYPE_CODE",
+                "Fieldlink": "TAXONOMY_TEXT",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
+                "Fieldlink": "diagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
+                "Fieldlink": "secDiagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              }
+              //Added by VB:
+              ,
+              {
+                "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
+                "Fieldlink": "ScheduledAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
+                "Fieldlink": "ReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
+                "Fieldlink": "OtherReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
+                "Fieldlink": "PpoReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              }
+              //End VB
+            ]
+          }
+        },
+        "PIPEMULTIPLESPLITS": {
+
+          "FUNDS": {
+
+            "Metadata": {
+              "SourceErrorField": "BillDocumentNumber",
+              "SourceErrorValue": "BILL_DOC_NO_TEXT",
+              "TableName": "HEADER",
+              "Primarykey": "BILL_DOCUMENT_NUMBER",
+              "JoinTables": "LINEITEMS",
+              "JoinColumn": "LINEITEMS.BILL_DOCUMENT_NUMBER"
+            },
+
+            "Fields": [
+              {
+                "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
+                "Fieldlink": "SysTransactionType",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.CLAIM_NUMBER",
+                "Fieldlink": "claimNumber",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "BILL_DOC_NO_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Required": "true",
+                "Caption": "Bill Document Number"
+              },
+              {
+                "SourceFieldName": "HEADER.ACCOUNT_NAME",
+                "Fieldlink": "AccountName",
+                //"ParentProperty": "sysExData.accountList",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
+                "Fieldlink": "lastName",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_FIRST_NAME",
+                "Fieldlink": "firstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_MI",
+                "Fieldlink": "ENTITY.MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS1",
+                "Fieldlink": "addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS2",
+                "Fieldlink": "addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_CITY",
+                "Fieldlink": "city",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_STATE",
+                "Fieldlink": "stateId",
+                "Type": "codes",
+                "CodesTable": "STATES"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ZIPCODE",
+                "Fieldlink": "zipCode",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
+                "Fieldlink": "FundsPayeeTaxId",
+                //"Fieldlink": "payeeTaxId",
+                //"ParentProperty": "fundsPayeeTaxId",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_BILLED",
+                "Fieldlink": "SysTotalInvoiceAmount",
+                //"ParentProperty": "sysExData.totalInvoiceAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_PAID",
+                "Fieldlink": "SysTotalPmtCurrencyAmount",
+                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILLS_PAID",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
+                "Fieldlink": "claimantLastname",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
+                "Fieldlink": "claimantFirstname",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_MI",
+                "Fieldlink": "MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SUFFIX",
+                "Fieldlink": "claimantNumber",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SSN",
+                "Fieldlink": "ClaimantTaxId",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+                //"Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_FLAG",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_REASON",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                //"Fieldlink": "checkMemo,transNumber",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
+                "Fieldlink": "totScheduledAmt",
+                //"ParentProperty": "sysExData.totScheduledAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
+                "Fieldlink": "totReductionAmt",
+                //"ParentProperty": "sysExData.totReductionAmt",
+                "Type": "double"
+              },
+              {
+
+                "SourceFieldName": "HEADER.PATIENT_ACCT_NO",
+                "Type": "string",
+                "Fieldlink": "patientAcctNo"
+              },
+              {
+                "SourceFieldName": "HEADER.PROV_INVOICE_NUMBER",
+                "Type": "string",
+                "Fieldlink": "provInvoiceNumber"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+                "Fieldlink": "BILL_RCVD_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Received"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+              //  "Fieldlink": "BILL_RCVD_DATE",
+              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SUPPLEMENTALFIELD": {
+              //  "SuppFieldName": "BILL_RCVD_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+                "Fieldlink": "BILL_RCDMBR_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Rcvd By Review Co"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+              //  "Fieldlink": "BILL_RCDMBR_DATE",
+              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "BILL_RCDMBR_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.PPO_REDUCTION",
+                "Fieldlink": "totPpoReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_REDUCTION",
+                "Fieldlink": "totOtherReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+                "Fieldlink": "OTH_VEN_DOC_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Other Vendor Document Number"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
+              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+                "Fieldlink": "ATTY_SUF_TEXT",
+                "ParentProperty": "supplementals",
+                "Type": "string"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+              //  "Fieldlink": "ATTY_SUF_TEXT",
+              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "ATTY_SUF_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.NPI_NUMBER",
+                "Fieldlink": "ENTITY.npiNumber",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_LINE_NUMBER",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "billDocNoText",
+                "IsList": "true",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
+                "Fieldlink": "billingCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
+                "Fieldlink": "billingCodeText",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
+                "Fieldlink": "placeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "PLACE_OF_SERVICE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
+                "Fieldlink": "typeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TYPE_OF_SERVICE"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_CHARGES",
+                "Fieldlink": "InvoiceAmount",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_PAID",
+                "Fieldlink": "pmtCurrencyAmount",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_UNITS",
+                "Fieldlink": "unitsBilledNum",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
+                "Fieldlink": "splitfromDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_END_DATE",
+                "Fieldlink": "splittoDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
+                "Fieldlink": "TransactionTypeCode",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TRANS_TYPES",
+                "Required": "true"
+              },
+
+              //VB : giving exception
+              //{
+              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
+              //  "PropertyName": "reserveTypeshortcode",
+              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+              //  "IsList": "true",
+              //  "Type": "Codes",
+              //  "CodesTable": "RESERVE_TYPE"
+              //},              
+              {
+                "SourceFieldName": "LINEITEMS.SUFFIX",
+                "Fieldlink": "PoNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
+                "Fieldlink": "ScheduledAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
+                "Fieldlink": "ReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "drugName",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              //EOBLIST //SB
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "eobList",
+                "Type": "codes",
+                "CodesTable": "EOB_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
+                "Fieldlink": "splitinvoiceNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
+                "Fieldlink": "PpoReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
+                "Fieldlink": "OtherReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+
+              },
+              {
+                "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
+                "Fieldlink": "NetwrkSrvcCode",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "NETWRK_SRVCE_CODE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierList",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
+                "Fieldlink": "diagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
+                "Fieldlink": "secdiagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_TYPE_CODE",
+                "Fieldlink": "TAXONOMY_TEXT",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
+                "Fieldlink": "diagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
+                "Fieldlink": "secDiagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              }
+              //Added by VB:
+
+              //End VB
+            ]
+          }
+
+        },
+        //sbose34 added for Corvel MDB
+        "MDBCORVEL": {
+
+          "FUNDS": {
+
+            "Metadata": {
+              "SourceErrorField": "BillDocumentNumber",
+              "SourceErrorValue": "BILL_DOC_NO_TEXT",
+              "TableName": "HEADER",
+              "Primarykey": "BILL_DOCUMENT_NUMBER",
+              "JoinTables": "LINEITEMS",
+              "JoinColumn": "LINEITEMS.BILL_DOCUMENT_NUMBER"
+            },
+
+            "Fields": [
+              {
+                "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
+                "Fieldlink": "SysTransactionType",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.CLAIM_NUMBER",
+                "Fieldlink": "claimNumber",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "BILL_DOC_NO_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Required": "true",
+                "Caption": "Bill Document Number"
+              },
+              {
+                "SourceFieldName": "HEADER.ACCOUNT_NAME",
+                "Fieldlink": "AccountName",
+                //"ParentProperty": "sysExData.accountList",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
+                "Fieldlink": "lastName",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_FIRST_NAME",
+                "Fieldlink": "firstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_MI",
+                "Fieldlink": "ENTITY.MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS1",
+                "Fieldlink": "addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS2",
+                "Fieldlink": "addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_CITY",
+                "Fieldlink": "city",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_STATE",
+                "Fieldlink": "stateId",
+                "Type": "codes",
+                "CodesTable": "STATES"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ZIPCODE",
+                "Fieldlink": "zipCode",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
+                "Fieldlink": "FundsPayeeTaxId",
+                //"Fieldlink": "payeeTaxId",
+                //"ParentProperty": "fundsPayeeTaxId"
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_BILLED",
+                "Fieldlink": "SysTotalInvoiceAmount",
+                //"ParentProperty": "sysExData.totalInvoiceAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_PAID",
+                "Fieldlink": "SysTotalPmtCurrencyAmount",
+                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILLS_PAID",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
+                "Fieldlink": "claimantLastname",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
+                "Fieldlink": "claimantFirstname",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_MI",
+                "Fieldlink": "MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SUFFIX",
+                "Fieldlink": "claimantNumber",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SSN",
+                "Fieldlink": "ClaimantTaxId",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+                //"Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_FLAG",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_REASON",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                //"Fieldlink": "checkMemo,transNumber",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
+                "Fieldlink": "totScheduledAmt",
+                //"ParentProperty": "sysExData.totScheduledAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
+                "Fieldlink": "totReductionAmt",
+                //"ParentProperty": "sysExData.totReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.PPO_REDUCTION",
+                "Fieldlink": "totPpoReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_REDUCTION",
+                "Fieldlink": "totOtherReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_ACCT_NO",
+                "Type": "string",
+                "Fieldlink": "patientAcctNo"
+              },
+              {
+                "SourceFieldName": "HEADER.PROV_INVOICE_NUMBER",
+                "Type": "string",
+                "Fieldlink": "provInvoiceNumber"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+                "Fieldlink": "BILL_RCVD_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Received"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+              //  "Fieldlink": "BILL_RCVD_DATE",
+              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SUPPLEMENTALFIELD": {
+              //  "SuppFieldName": "BILL_RCVD_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+                "Fieldlink": "BILL_RCDMBR_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Rcvd By Review Co"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+              //  "Fieldlink": "BILL_RCDMBR_DATE",
+              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "BILL_RCDMBR_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+                "Fieldlink": "OTH_VEN_DOC_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Other Vendor Document Number"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
+              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+                "Fieldlink": "ATTY_SUF_TEXT",
+                "ParentProperty": "supplementals",
+                "Type": "string"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+              //  "Fieldlink": "ATTY_SUF_TEXT",
+              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "ATTY_SUF_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.NPI_NUMBER",
+                "Fieldlink": "ENTITY.npiNumber",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_LINE_NUMBER",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "billDocNoText",
+                "IsList": "true",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
+                "Fieldlink": "billingCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
+                "Fieldlink": "billingCodeText",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
+                "Fieldlink": "placeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "PLACE_OF_SERVICE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
+                "Fieldlink": "typeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TYPE_OF_SERVICE"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_CHARGES",
+                "Fieldlink": "InvoiceAmount",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "false"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_PAID",
+                "Fieldlink": "pmtCurrencyAmount",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_UNITS",
+                "Fieldlink": "unitsBilledNum",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
+                "Fieldlink": "splitfromDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_END_DATE",
+                "Fieldlink": "splittoDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
+                "Fieldlink": "TransactionTypeCode",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TRANS_TYPES",
+                "Required": "true"
+              },
+
+              //VB : giving exception
+              //{
+              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
+              //  "PropertyName": "reserveTypeshortcode",
+              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+              //  "IsList": "true",
+              //  "Type": "Codes",
+              //  "CodesTable": "RESERVE_TYPE"
+              //},              
+              {
+                "SourceFieldName": "LINEITEMS.SUFFIX",
+                "Fieldlink": "PoNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "drugName",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
+                "Fieldlink": "splitinvoiceNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
+                "Fieldlink": "NetwrkSrvcCode",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "NETWRK_SRVCE_CODE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierList",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES",
+                "IsList": "true"
+              },
+              //EOBLIST
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "eobList",
+                "Type": "codes",
+                "CodesTable": "EOB_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
+                "Fieldlink": "diagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
+                "Fieldlink": "secdiagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_TYPE_CODE",
+                "Fieldlink": "TAXONOMY_TEXT",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
+                "Fieldlink": "diagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
+                "Fieldlink": "secDiagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              }
+              //Added by VB:
+              ,
+              {
+                "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
+                "Fieldlink": "ScheduledAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
+                "Fieldlink": "ReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
+                "Fieldlink": "OtherReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
+                "Fieldlink": "PpoReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              }
+              //End VB
+            ]
+          }
+        },
+        //sbose34 added for Corvel PIPE
+        "PIPECORVEL": {
+
+          "FUNDS": {
+
+            "Metadata": {
+              "SourceErrorField": "BillDocumentNumber",
+              "SourceErrorValue": "BILL_DOC_NO_TEXT",
+              "TableName": "HEADER",
+              "Primarykey": "BILL_DOCUMENT_NUMBER",
+              "JoinTables": "LINEITEMS",
+              "JoinColumn": "LINEITEMS.BILL_DOCUMENT_NUMBER"
+            },
+
+            "Fields": [
+              {
+                "SourceFieldName": "HEADER.PAY_OR_COLLECTION",
+                "Fieldlink": "SysTransactionType",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.CLAIM_NUMBER",
+                "Fieldlink": "claimNumber",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "BILL_DOC_NO_TEXT",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Required": "true",
+                "Caption": "Bill Document Number"
+              },
+              {
+                "SourceFieldName": "HEADER.ACCOUNT_NAME",
+                "Fieldlink": "AccountName",
+                //"ParentProperty": "sysExData.accountList",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_LAST_NAME",
+                "Fieldlink": "lastName",
+                
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_FIRST_NAME",
+                "Fieldlink": "firstName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_MI",
+                "Fieldlink": "ENTITY.MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS1",
+                "Fieldlink": "addr1",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ADDRESS2",
+                "Fieldlink": "addr2",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_CITY",
+                "Fieldlink": "city",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_STATE",
+                "Fieldlink": "stateId",
+                "Type": "codes",
+                "CodesTable": "STATES"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_ZIPCODE",
+                "Fieldlink": "zipCode",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PT_PROV_TAX_ID",
+                "Fieldlink": "FundsPayeeTaxId",
+                //"Fieldlink": "payeeTaxId",
+                //"ParentProperty": "fundsPayeeTaxId",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_BILLED",
+                "Fieldlink": "SysTotalInvoiceAmount",
+                //"ParentProperty": "sysExData.totalInvoiceAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.TOTAL_PAID",
+                "Fieldlink": "SysTotalPmtCurrencyAmount",
+                //"ParentProperty": "sysExData.totalPmtCurrencyAmount",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILLS_PAID",
+                "Fieldlink": "transDate",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
+                "Fieldlink": "claimantLastname",
+                //"parentproperty": "sysExData",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_FIRST_NAME",
+                "Fieldlink": "claimantFirstname",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_MI",
+                "Fieldlink": "MiddleName",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SUFFIX",
+                "Fieldlink": "claimantNumber",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.PATIENT_SSN",
+                "Fieldlink": "ClaimantTaxId",
+                //"parentproperty": "sysExData",
+                "Type": "string"
+                //"Required": "true"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_FLAG",
+                "Type": "bool"
+              },
+              {
+                "SourceFieldName": "HEADER.BAD_REASON",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                //"Fieldlink": "checkMemo,transNumber",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "HEADER.CHECK_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "format": "yyyyMMdd"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_SCHEDULED_AMT",
+                "Fieldlink": "totScheduledAmt",
+                //"ParentProperty": "sysExData.totScheduledAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.TOT_REDUCTION_AMT",
+                "Fieldlink": "totReductionAmt",
+                //"ParentProperty": "sysExData.totReductionAmt",
+                "Type": "double"
+              },
+              {
+
+                "SourceFieldName": "HEADER.PATIENT_ACCT_NO",
+                "Type": "string",
+                "Fieldlink": "patientAcctNo"
+              },
+              {
+                "SourceFieldName": "HEADER.PROV_INVOICE_NUMBER",
+                "Type": "string",
+                "Fieldlink": "provInvoiceNumber"
+              },
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+                "Fieldlink": "BILL_RCVD_DATE",
+                "isList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Received"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED",
+              //  "Fieldlink": "BILL_RCVD_DATE",
+              //  "PropertyName": "supplemental.BILL_RCVD_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SUPPLEMENTALFIELD": {
+              //  "SuppFieldName": "BILL_RCVD_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+                "Fieldlink": "BILL_RCDMBR_DATE",
+                "isList": "true",
+                "Type": "supptypedate",
+                "format": "yyyyMMdd",
+                "Caption": "Date Bill Rcvd By Review Co"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.DATE_BILL_RECEIVED_BY_MBR_CO",
+              //  "Fieldlink": "BILL_RCDMBR_DATE",
+              //  "PropertyName": "supplemental.BILL_RCDMBR_DATE",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "BILL_RCDMBR_DATE",
+              //  "SuppFieldType": "SuppTypeDate",
+              //  //},
+              //  "Type": "date",
+              //  "format": "yyyyMMdd"
+              //},
+              {
+                "SourceFieldName": "HEADER.PPO_REDUCTION",
+                "Fieldlink": "totPpoReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_REDUCTION",
+                "Fieldlink": "totOtherReductionAmt",
+                "Type": "double"
+              },
+              {
+                "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+                "Fieldlink": "OTH_VEN_DOC_TEXT",
+                "isList": "true",
+                "Type": "supptypetext",
+                "Caption": "Other Vendor Document Number"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.OTHER_VENDOR_DOC_NUM",
+              //  "Fieldlink": "OTH_VEN_DOC_TEXT",
+              //  "PropertyName": "supplemental.OTH_VEN_DOC_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "OTH_VEN_DOC_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+                "Fieldlink": "ATTY_SUF_TEXT",
+                "ParentProperty": "supplementals",
+                "Type": "string"
+              },
+              //{
+              //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
+              //  "Fieldlink": "ATTY_SUF_TEXT",
+              //  "PropertyName": "supplemental.ATTY_SUF_TEXT",
+              //  "ParentProperty": "supplemental",
+              //  //"SupplementalField": {
+              //  "SuppFieldName": "ATTY_SUF_TEXT",
+              //  "SuppFieldType": "SuppTypeText",
+              //  //},
+              //  "Type": "string"
+              //},
+              {
+                "SourceFieldName": "HEADER.NPI_NUMBER",
+                "Fieldlink": "ENTITY.npiNumber",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_LINE_NUMBER",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.BILL_DOCUMENT_NUMBER",
+                "Fieldlink": "billDocNoText",
+                "IsList": "true",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LINE_ITEM_CPT",
+                "Fieldlink": "billingCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.CPT_DESCRIPTION",
+                "Fieldlink": "billingCodeText",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_PLACE_OF_SER_CODE",
+                "Fieldlink": "placeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "PLACE_OF_SERVICE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_TYPE_OF_SER_CODE",
+                "Fieldlink": "typeOfSerCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TYPE_OF_SERVICE"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_CHARGES",
+                "Fieldlink": "InvoiceAmount",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "false"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.LI_PAID",
+                "Fieldlink": "pmtCurrencyAmount",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "double",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_UNITS",
+                "Fieldlink": "unitsBilledNum",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "int"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_BEGIN_DATE",
+                "Fieldlink": "splitfromDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.LI_END_DATE",
+                "Fieldlink": "splittoDate",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "date",
+                "format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.TRANS_TYPE_CODE",
+                "Fieldlink": "TransactionTypeCode",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "TRANS_TYPES",
+                "Required": "true"
+              },
+
+              //VB : giving exception
+              //{
+              //  "SourceFieldName": "LINEITEMS.RESERVE_TYPE_CODE",
+              //  "PropertyName": "reserveTypeshortcode",
+              //  "ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+              //  "IsList": "true",
+              //  "Type": "Codes",
+              //  "CodesTable": "RESERVE_TYPE"
+              //},              
+              {
+                "SourceFieldName": "LINEITEMS.SUFFIX",
+                "Fieldlink": "PoNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SCHEDULED_AMT",
+                "Fieldlink": "ScheduledAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REDUCTION_AMT",
+                "Fieldlink": "ReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "drugName",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "string"
+              },
+              //EOBLIST //SB
+              {
+                "SourceFieldName": "LINEITEMS.REASON",
+                "Fieldlink": "eobList",
+                "Type": "codes",
+                "CodesTable": "EOB_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_INVOICE_NUMBER",
+                "Fieldlink": "splitinvoiceNumber",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "IsList": "true",
+                "Type": "string"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PPO_REDUCTION",
+                "Fieldlink": "PpoReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.OTHER_REDUCTION",
+                "Fieldlink": "OtherReductionAmt",
+                //"ParentProperty": "sysExData.fundsSplits.gridState.dataField",
+                "Type": "double",
+                "IsList": "true"
+
+              },
+              {
+                "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
+                "Fieldlink": "NetwrkSrvcCode",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "NETWRK_SRVCE_CODE"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierCode",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
+                "Fieldlink": "modifierList",
+                "Type": "codes",
+                "CodesTable": "MODIFIER_CODES",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD9_DIAG_CODE",
+                "Fieldlink": "diagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD9_DIAG_CODE",
+                "Fieldlink": "secdiagnosisList",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "Type": "codes",
+                "CodesTable": "",
+                "IsList": "true"
+              },
+              {
+                "SourceFieldName": "LINEITEMS.PROV_TYPE_CODE",
+                "Fieldlink": "TAXONOMY_TEXT",
+                "IsList": "true",
+                "Type": "string"
+              },
+
+              {
+                "SourceFieldName": "LINEITEMS.PRIM_ICD10_DIAG_CODE",
+                "Fieldlink": "diagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              },
+              {
+                "SourceFieldName": "LINEITEMS.SEC_ICD10_DIAG_CODE",
+                "Fieldlink": "secDiagnosisListicd10",
+                //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail",
+                "IsList": "true",
+                "Type": "codes",
+                "CodesTable": ""
+              }
+              //Added by VB:
+
+              //End VB
+            ]
+          }
+
+        }
+
+
+
+      },
+      //sbose34 added for PPY
+      "PPY": {
+        "ACCOUNT_NUMBER_LENGTH_10": {
+
+          "CLEARCHECK": {
+            "Metadata": {
+              "sURL": "markchecksclear",
+              "HTTPMethods": "POST",
+              "Keyname": "transId",
+              "SourceErrorField": "CHECK_NUMBER",
+              "SourceErrorValue": "transNumber",
+              "Bodykey": "transId"
+
+            },
+
+
+            "Fields": [
+              {
+                "SourceFieldName": "ACCOUNT_NUMBER",
+                "Fieldlink": "AccountNumber",
+                "Type": "string",
+                "Required": "true",
+                "Length": "10"
+              },
+              {
+                "SourceFieldName": "FILLER",
+                "Type": "Filler",
+                "Length": "13"
+
+              },
+              {
+                "SourceFieldName": "CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                "Type": "int",
+                "Required": "true",
+                "Length": "23"
+              },
+              {
+                "SourceFieldName": "CHECK_AMOUNT",
+                "Fieldlink": "Amount",
+                "Type": "double",
+                "Required": "true",
+                "Length": "35"
+              },
+              {
+                "SourceFieldName": "PAID_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "Required": "true",
+                "format": "MMddYY",
+                "Length": "41"
+              },
+              {
+                "SourceFieldName": "TRANS_ID",
+                "Fieldlink": "TransId",
+                "Type": "string",
+                "Required": "false",
+                "IsList": "true"
+
+              }
+            ]
+          }
+        },
+        "ACCOUNT_NUMBER_LENGTH_13": {
+
+          "CLEARCHECK": {
+            "Metadata": {
+              "sURL": "markchecksclear",
+              "HTTPMethods": "POST",
+              "Keyname": "transId",
+              "SourceErrorField": "CHECK_NUMBER",
+              "SourceErrorValue": "transNumber"
+            },
+
+
+            "Fields": [
+              {
+                "SourceFieldName": "ACCOUNT_NUMBER",
+                "Fieldlink": "AccountNumber",
+                "Type": "string",
+                "Required": "true",
+                "Length": "13"
+              },
+
+              {
+                "SourceFieldName": "CHECK_NUMBER",
+                "Fieldlink": "transNumber",
+                "Type": "int",
+                "Required": "true",
+                "Length": "23"
+              },
+              {
+                "SourceFieldName": "PAID_DATE",
+                "Fieldlink": "dateOfCheck",
+                "Type": "date",
+                "Required": "true",
+                "format": "MMddYY",
+                "Length": "29"
+              },
+              {
+                "SourceFieldName": "CHECK_AMOUNT",
+                "Fieldlink": "Amount",
+                "Type": "double",
+                "Required": "true",
+                "Length": "39"
+              },
+
+              {
+                "SourceFieldName": "TRANS_ID",
+                "Fieldlink": "TransId",
+                "Type": "string",
+                "Required": "false",
+                "IsList": "true"
+
+              }
+            ]
+          }
+        }
+
+      },
+      //sbose34 added for BEAKON
+      "CUSTOM IMPORT": {
+        "XML": {
+          "CLAIMSGC": {
+            "Metadata": {
+              "sURL": "events/0/claimgc",
+              "HTTPMethods": "POST",
+              "Keyname": "claimNumber",
+              "SourceErrorField": "FormID",
+              "SourceErrorValue": "formID",
+              "XPath": "/incidents/incident",
+              "Bodykey": ""
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "EventNumber",
+                "Fieldlink": "eventNumber",
+                "Type": "string",
+                "Required": "false"
+                
+              },
+              {
+                "SourceFieldName": "ClaimNumber",
+                "Fieldlink": "claimNumber",
+                "Type": "string",
+                "Required": "false"
+                
+              },
+              {
+                "SourceFieldName": "Department_Abbreviation",
+                "Fieldlink": "deptEid",
+                "Type": "codes",
+                "Required": "True",
+                "CodesTable": "DEPARTMENT"
+              },
+              {
+                "SourceFieldName": "Department_LastName",
+                "Fieldlink": "Department_LastName",
+                "Type": "string",
+                "Required": "True"
+              },
+              {
+                "SourceFieldName": "LineOfBusCode",
+                "Fieldlink": "lineOfBusCode",
+                "Type": "codes",
+                "Required": "True",
+                "CodesTable": "LINE_OF_BUSINESS"
+              },
+              {
+                "SourceFieldName": "DateOfEvent",
+                "Fieldlink": "DateOfEvent",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "TimeOfEvent",
+                "Fieldlink": "TimeOfEvent",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "DateOfClaim",
+                "Fieldlink": "dateOfClaim",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "TimeOfClaim",
+                "Fieldlink": "timeOfClaim",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "ClaimTypeCode",
+                "Fieldlink": "ClaimTypeCode",
+                "Type": "codes",
+                "Required": "true",
+                "CodesTable": "CLAIM_TYPE"
+              },
+              {
+                "SourceFieldName": "ClaimStatusCode",
+                "Fieldlink": "ClaimStatusCode",
+                "Type": "codes",
+                "Required": "true",
+                "CodesTable": "CLAIM_STATUS"
+              },
+              {
+                "SourceFieldName": "currencyType",
+                "Fieldlink": "CURRENCYTYPE",
+                "Type": "codes",
+                "Required": "true",
+                "CodesTable": "CURRENCY_TYPE"
+              },
+              {
+                "SourceFieldName": "FormID",
+                "Fieldlink": "formID",
+                "Type": "string",
+                "Required": "true"
+              },
+              {
+                "SourceFieldName": "CLAIM_NARR",
+                "Fieldlink": "CLAIM_NARR",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "EDI Narrative For Claim (DN0431)"
+              },
+              {
+                "SourceFieldName": "SUSPN_CODE_PART",
+                "Fieldlink": "SUSPN_CODE_PART",
+                "IsList": "true",
+                "Type": "supptypecode",
+                "Caption": "EDI Suspension Reason Code Part(DN0419)"
+              },
+              {
+                "SourceFieldName": "CANCEL_NARR",
+                "Fieldlink": "CANCEL_NARR",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "EDI Cancel Reason Narrative (DN0402)"
+              },
+              {
+                "SourceFieldName": "TC_REPORTED_NAME",
+                "Fieldlink": "TC_REPORTED_NAME",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "TC Reported Name"
+              },
+              {
+                "SourceFieldName": "EMPLOYER_UI_NUM",
+                "Fieldlink": "EMPLOYER_UI_NUM",
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "EDI Employer Unemployment Insurance No. (DN0329)"
+              },
+              {
+                "SourceFieldName": "DENIAL_REAS3",
+                "Fieldlink": "DENIAL_REAS3",
+                "IsList": "true",
+                "Type": "supptypecode",
+                "Caption": "EDI Denial Reason 3"
+              },
+              {
+                "SourceFieldName": "CALC_WKLY_AMT",
+                "Fieldlink": "CALC_WKLY_AMT",
+                "IsList": "true",
+                "Type": "supptypecurrency",
+                "Caption": "EDI Cal. Weekly Compensation Amt. (DN0134)"
+              },
+              {
+                "SourceFieldName": "RE_AMOUNT",
+                "Fieldlink": "RE_AMOUNT",
+                "IsList": "true",
+                "Type": "supptypecurrency",
+                "Caption": "EDI Reduced Earnings Amount (DN0096)"
+              },
+              {
+                "SourceFieldName": "IN_DISABILITY_DATE",
+                "Fieldlink": "IN_DISABILITY_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "Format": "yyyyMMdd",
+                "Caption": "EDI Current Date Disability Began(DN0144)"
+              },
+              {
+                "SourceFieldName": "SUSPND_DT",
+                "Fieldlink": "SUSPND_DT",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "Format": "yyyyMMdd",
+                "Caption": "EDI Suspension Effect. Date (DN0193)"
+              },
+              {
+                "SourceFieldName": "IMPAIR_PCNT",
+                "Fieldlink": "IMPAIR_PCNT",
+                "IsList": "true",
+                "Type": "supptypenumber",
+                "Caption": "EDI Permanent Impairment Percentage (DN0084)"
+              },
+              {
+                "SourceFieldName": "CCTV_AVAIL_FLAG",
+                "Fieldlink": "CCTV_AVAIL_FLAG",
+                "IsList": "true",
+                "Type": "supptypecheckbox",
+                "Caption": "CCTV Available?"
+              },
+              {
+                "SourceFieldName": "INVOICE_REC_FLAG",
+                "Fieldlink": "INVOICE_REC_FLAG",
+                "IsList": "true",
+                "Type": "supptypecheckbox",
+                "Caption": "Invoice Received?"
+              },
+              {
+                "SourceFieldName": "WITNESS_EMA_EMAIL",
+                "Fieldlink": "WITNESS_EMA_EMAIL",
+                "IsList": "true",
+                "Type": "supptypeemail",
+                "Caption": "Witness Email"
+              },
+              {
+                "SourceFieldName": "CLAIM_COMME_MEMO",
+                "Fieldlink": "CLAIM_COMME_MEMO",
+                "IsList": "true",
+                "Type": "supptypefreetext",
+                "Caption": "Claim Comment"
+              },
+              {
+                "SourceFieldName": "DEF_SOL_EID",
+                "Fieldlink": "DEF_SOL_EID",
+                "IsList": "true",
+                "Type": "supptypeentity",
+                "Caption": "Defendant's Solicitor"
+              },
+              {
+                "SourceFieldName": "HTML_TEXT_S_HTML",
+                "Fieldlink": "HTML_TEXT_S_HTML",
+                "IsList": "true",
+                "Type": "supptypehtml",
+                "Caption": "HTML Text SB"
+              },
+              {
+                "SourceFieldName": "STATE_SB_STATE",
+                "Fieldlink": "STATE_SB_STATE",
+                "IsList": "true",
+                "Type": "supptypestate",
+                "Caption": "State SB"
+              },
+              {
+                "SourceFieldName": "TIME_SB_TIME",
+                "Fieldlink": "TIME_SB_TIME",
+                "IsList": "true",
+                "Type": "supptypetime",
+                "Caption": "Time SB"
+              },
+              {
+                "SourceFieldName": "CLAIM_SB_TEXT",
+                "Fieldlink": "CLAIM_SB_TEXT",
+                "IsList": "true",
+                "Type": "supptypeclaimlookup",
+                "Caption": "Claim SB"
+              },
+              {
+                "SourceFieldName": "EVENT_SB_TEXT",
+                "Fieldlink": "EVENT_SB_TEXT",
+                "IsList": "true",
+                "Type": "supptypeeventlookup",
+                "Caption": "Event SB"
+              },
+              {
+                "SourceFieldName": "VEHICLE_SB_TEXT",
+                "Fieldlink": "VEHICLE_SB_TEXT",
+                "IsList": "true",
+                "Type": "supptypevehiclelookup",
+                "Caption": "Vehicle SB"
+              },
+              {
+                "SourceFieldName": "USER_SB_USRGRP",
+                "Fieldlink": "USER_SB_USRGRP",
+                "IsList": "true",
+                "Type": "supptypeuserlookup",
+                "Caption": "User SB"
+              },
+              {
+                "SourceFieldName": "USER_GROUP__USRGRP",
+                "Fieldlink": "USER_GROUP__USRGRP",
+                "IsList": "true",
+                "Type": "supptypeuserlookup",
+                "Caption": "User Group SB"
+              },
+              {
+                "SourceFieldName": "MULTI_TEXT__TXCD",
+                "Fieldlink": "MULTI_TEXT__TXCD",
+                "IsList": "true",
+                "Type": "supptypememo",
+                "Caption": "Multi Text/Codes SB"
+              },
+              {
+                "SourceFieldName": "MULTI_ENTIT",
+                "Fieldlink": "MULTI_ENTIT",
+                "IsList": "true",
+                "Type": "supptypemultientity",
+                "Caption": "Multi Entity SB",
+                "Delimeter": "|"
+              },
+              {
+                "SourceFieldName": "MULTI_STATE",
+                "Fieldlink": "MULTI_STATE",
+                "IsList": "true",
+                "Type": "supptypemultistate",
+                "Caption": "Multi State SB",
+                "CodesTable": "STATES",
+                "Delimeter": "|"
+              },
+              {
+                "SourceFieldName": "MULTI_CODEN",
+                "Fieldlink": "MULTI_CODEN",
+                "IsList": "true",
+                "Type": "supptypemulticode",
+                "Caption": "MULTI CODE NEW SB",
+                "Delimeter": "|"
+              }
+            ]
+          }
+        }
+
+
+      }
+    },
+    "FieldMapping": {
+      "FUNDS": {
+
+        "Fields": [
+
+          {
+            "FieldName": "ctlNumber",
+            "propertyname": "ctlNumber"
+          },
+          {
+            "FieldName": "addr1",
+            "propertyname": "addr1"
+          },
+          {
+            "FieldName": "city",
+            "propertyname": "city"
+          },
+          {
+            "FieldName": "clearedFlag",
+            "propertyname": "clearedFlag"
+          },
+          {
+            "FieldName": "voidDate",
+            "propertyname": "voidDate"
+          },
+          {
+            "FieldName": "dateOfCheck",
+            "propertyname": "dateOfCheck"
+          },
+          {
+            "FieldName": "zipCode",
+            "propertyname": "zipCode"
+          },
+          {
+            "FieldName": "stateId",
+            "propertyname": "stateId"
+          },
+          {
+            "FieldName": "addr2",
+            "propertyname": "addr2"
+          },
+          {
+            "FieldName": "voidReason",
+            "propertyname": "voidReason"
+          },
+          {
+            "FieldName": "voidReason_HTMLComments",
+            "propertyname": "voidReason_HTMLComments"
+          },
+          {
+            "FieldName": "addr3",
+            "propertyname": "addr3"
+          },
+          {
+            "FieldName": "addr4",
+            "propertyname": "addr4"
+          },
+          {
+            "FieldName": "SysRecordType",
+            "propertyname": "recordType",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "SystypeFlag",
+            "propertyname": "typeFlag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "SysTransactionType",
+            "propertyname": "transactionType",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "SysPayeeTypeCode",
+            "propertyname": "payeeTypeCode",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "CollectionFlag",
+            "propertyname": "collectionFlag"
+          },
+          {
+            "FieldName": "payToTheOrderOf",
+            "propertyname": "payToTheOrderOf"
+          },
+          {
+
+            "FieldName": "PaymentFlag",
+            "propertyname": "paymentFlag"
+          },
+          {
+
+            "FieldName": "SysIsDuplicatePayment",
+            "propertyname": "isDuplicatePayment",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimNumber",
+            "propertyname": "claimNumber"
+          },
+          {
+
+            "FieldName": "transDate",
+            "propertyname": "transDate"
+          },
+          {
+
+            "FieldName": "checkMemo",
+            "propertyname": "checkMemo"
+          },
+          {
+
+            "FieldName": "checkMemo_HTMLComments",
+            "propertyname": "checkMemo_HTMLComments"
+          },
+          {
+
+            "FieldName": "ClaimId",
+            "propertyname": "claimId"
+          },
+          {
+
+            "FieldName": "SysClaimid",
+            "propertyname": "claimid",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "SysPayeeTaxId",
+            "propertyname": "payeeTaxId",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "transNumber",
+            "propertyname": "transNumber"
+          },
+          {
+
+            "FieldName": "SysAccountId",
+            "propertyname": "accountId",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "FundsPayeeTaxId",
+            "propertyname": "payeeTaxId",
+            "parentproperty": "sysExData.fundsPayeeTaxId"
+          },
+          {
+
+            "FieldName": "AccountNumber",
+            "propertyname": "accountNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "SubAccNumber",
+            "propertyname": "subAccNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "SubAccountId",
+            "propertyname": "subAccountId"
+          },
+          {
+
+            "FieldName": "AccountId",
+            "propertyname": "accountId"
+          },
+          {
+
+            "FieldName": "statusCode",
+            "propertyname": "statusCode"
+          },
+          {
+
+            "FieldName": "ClaimantNumber",
+            "propertyname": "claimantNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "memoPhrase",
+            "propertyname": "memoPhrase",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimantLastname",
+            "propertyname": "claimantLastname",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimantFirstname",
+            "propertyname": "claimantFirstname",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "EmployeeNumber",
+            "propertyname": "employeeNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimantTaxId",
+            "propertyname": "claimantTaxId",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimantTaxId",
+            "propertyname": "claimantTaxId",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ClaimantEid",
+            "propertyname": "claimantEid",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "PayeeTypeCode",
+            "propertyname": "payeeTypeCode"
+          },
+          {
+
+            "FieldName": "lastName",
+            "propertyname": "lastName"
+          },
+          {
+
+            "FieldName": "firstName",
+            "propertyname": "firstName"
+          },
+          {
+
+            "FieldName": "IsClaimClosed",
+            "propertyname": "isClaimClosed",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "hdnIsEFTPayment",
+            "propertyname": "hdnIsEFTPayment",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "mailToSamePayee",
+            "propertyname": "mailToSamePayee",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "LineOfBusCode",
+            "propertyname": "lineOfBusCode",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "EventID",
+            "propertyname": "eventID",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "claimlob",
+            "propertyname": "claimlob",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "PayeeEid",
+            "propertyname": "payeeEid"
+          },
+          {
+
+            "FieldName": "MailToEid",
+            "propertyname": "mailToEid"
+          },
+          {
+
+            "FieldName": "fundsXPayeeList",
+            "propertyname": "fundsXPayeeList",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "dstrbnType",
+            "propertyname": "dstrbnType"
+          },
+          {
+
+            "FieldName": "pmtCurrencyType",
+            "propertyname": "pmtCurrencyType"
+          },
+          {
+
+            "FieldName": "TransType",
+            "propertyname": "transType",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ParentId",
+            "propertyname": "parentId",
+            "parentproperty": "sysExData"
+          },
+          {
+
+            "FieldName": "ParentName",
+            "propertyname": "parentName",
+            "parentproperty": "sysExData"
+          },
+
+          {
+
+            "FieldName": "pmtCurrencyAmount",
+            "propertyname": "pmtCurrencyAmount",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "TransactionTypeCode",
+            "propertyname": "transactionTypeCode",
+            "ParentProperty": "temp"
+
+          },
+          {
+
+            "FieldName": "splitfromDate",
+            "propertyname": "fromDate",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splittoDate",
+            "propertyname": "toDate",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitinvoiceNumber",
+            "propertyname": "invoiceNumber",
+            "ParentProperty": "temp"
+
+          },
+          {
+
+            "FieldName": "splitunitType",
+            "propertyname": "unitType",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitpolicyName",
+            "propertyname": "policyName",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitunitNumber",
+            "propertyname": "unitNumber",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitCoverageTypeShortCode",
+            "propertyname": "coverageTypeShortCode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitlossTypeShortCode",
+            "propertyname": "lossTypeShortCode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitreservesubtypecode",
+            "propertyname": "reservesubtypecode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitpolicymoduleNo",
+            "propertyname": "policymoduleNo",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitclassCode",
+            "propertyname": "classCode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splitcovgSeqNum",
+            "propertyname": "covgSeqNum",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "splittransSeqNum",
+            "propertyname": "transSeqNum",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "statUnitNumber",
+            "propertyname": "statUnitNumber",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "policyCvgSeqNo",
+            "propertyname": "policyCvgSeqNo",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "PolicyNumber",
+            "propertyname": "policyNumber",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "reserveTypeshortcode",
+            "propertyname": "reserveTypeshortcode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "MasterCompany",
+            "propertyname": "masterCompany",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "LocationCompany",
+            "propertyname": "locationCompany",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "Vin",
+            "propertyname": "vin",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "BILL_DOC_NO_TEXT",
+            "propertyname": "BILL_DOC_NO_TEXT",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "AccountName",
+            "propertyname": "accountName",
+            "parentproperty": "sysExData.accountList"
+          },
+          {
+
+            "FieldName": "ENTITY.MiddleName",
+            "propertyname": "MiddleName"
+          },
+          {
+
+            "FieldName": "payeeTaxId",
+            "propertyname": "payeeTaxId",
+            "parentproperty": "sysExData.fundsPayeeTaxId"
+          },
+          {
+
+            "FieldName": "InvoiceAmount",
+            "propertyname": "InvoiceAmount",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "ENTITY.npiNumber",
+            "propertyname": "npiNumber"
+          },
+          {
+
+            "FieldName": "fromDate",
+            "propertyname": "fromDate",
+            "ParentProperty": "temp"
+            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+
+            "FieldName": "toDate",
+            "propertyname": "toDate",
+            "ParentProperty": "temp"
+            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+
+            "FieldName": "PoNumber",
+            "propertyname": "PoNumber",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "InvoiceNumber",
+            "propertyname": "InvoiceNumber",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "billingCode",
+            "propertyname": "billingCode",
+            "ParentProperty": "temp"
+          },
+          {
+
+            "FieldName": "billingCodeText",
+            "propertyname": "billingCodeText",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField.brsInvoiceDetail"
+          },
+          {
+
+            "FieldName": "placeOfSerCode",
+            "propertyname": "placeOfSerCode",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+
+            "FieldName": "typeOfSerCode",
+            "propertyname": "typeOfSerCode",
+            "ParentProperty": "temp"
+          },
+
+          {
+
+            "FieldName": "unitsBilledNum",
+            "propertyname": "unitsBilledNum",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "drugName",
+            "propertyname": "drugName",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            //"ParentProperty": "sysExData.fundsSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "NetwrkSrvcCode",
+            "propertyname": "NETWRK_SRVC_CODE",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "modifierCode",
+            "propertyname": "modifierCode",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "modifierList",
+            "propertyname": "modifierList",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          //EOBLIST
+          {
+            "FieldName": "eobList",
+            "propertyname": "eobList",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "diagnosisList",
+            "propertyname": "diagnosisList",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "secdiagnosisList",
+            "propertyname": "secdiagnosisList",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "TAXONOMY_TEXT",
+            "propertyname": "TAXONOMY_TEXT",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "diagnosisListicd10",
+            "propertyname": "diagnosisListicd10",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "secdiagnosisListicd10",
+            "propertyname": "secdiagnosisListicd10",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+
+          //added by VB:
+
+          {
+            "FieldName": "BILL_RCVD_DATE",
+            "propertyname": "BILL_RCVD_DATE",
+            "ParentProperty": "supplementals"
+          },
+          {
+            "FieldName": "BILL_RCDMBR_DATE",
+            "propertyname": "BILL_RCDMBR_DATE",
+            "ParentProperty": "supplementals"
+          },
+
+          {
+            "FieldName": "OTH_VEN_DOC_TEXT",
+            "propertyname": "OTH_VEN_DOC_TEXT",
+            "ParentProperty": "supplementals"
+          },
+          {
+            "FieldName": "ATTY_SUF_TEXT",
+            "propertyname": "ATTY_SUF_TEXT",
+            "ParentProperty": "supplementals"
+          },
+          {
+            "FieldName": "brsfromDate",
+            "propertyname": "fromDate",
+            "ParentProperty": "temp"
+            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "brstoDate",
+            "propertyname": "toDate",
+            "ParentProperty": "temp"
+            //"ParentProperty": "sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "invoiceDate",
+            "propertyname": "invoiceDate",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "zipCodeBrsInvoiceDetail",
+            "propertyname": "zipCode",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "tableCode",
+            "propertyname": "tableCode",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "feeTableState",
+            "propertyname": "feeTableState",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "billType",
+            "propertyname": "billType",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "feeSched",
+            "propertyname": "feeSched",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "billTypeCode",
+            "propertyname": "billTypeCode",
+            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+          },
+          {
+            "FieldName": "ScheduledAmt",
+            "propertyname": "ScheduledAmt",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "ReductionAmt",
+            "propertyname": "ReductionAmt",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "OtherReductionAmt",
+            "propertyname": "OtherReductionAmt",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "PpoReductionAmt",
+            "propertyname": "PpoReductionAmt",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "totScheduledAmt",
+            "propertyname": "totScheduledAmt",
+            "ParentProperty": "sysExData.totScheduledAmt"
+          },
+          {
+            "FieldName": "totReductionAmt",
+            "propertyname": "totReductionAmt",
+            "ParentProperty": "sysExData.totReductionAmt"
+          },
+          {
+            "FieldName": "totPpoReductionAmt",
+            "propertyname": "totPpoReductionAmt",
+            "ParentProperty": "sysExData.totPpoReductionAmt"
+          },
+          {
+            "FieldName": "totOtherReductionAmt",
+            "propertyname": "totOtherReductionAmt",
+            "ParentProperty": "sysExData.totOtherReductionAmt"
+          },
+          {
+            "FieldName": "SysAccountName",
+            "propertyname": "accountName",
+            "parentproperty": "sysExData.accountName"
+          },
+          {
+            "FieldName": "SysRcRowId",
+            "propertyname": "rcRowid",
+            "ParentProperty": "sysExData.rcRowid"
+          },
+          {
+            "FieldName": "SysParentName",
+            "propertyname": "parentName",
+            "ParentProperty": "sysExData.parentName"
+          },
+          {
+            "FieldName": "SysParentId",
+            "propertyname": "parentId",
+            "ParentProperty": "sysExData.parentId"
+          },
+          {
+            "FieldName": "SysRcSplitRowId",
+            "propertyname": "splitRcRowID",
+            "ParentProperty": "sysExData.splitRcRowID"
+          },
+          {
+            "FieldName": "SysTransType",
+            "propertyname": "transType",
+            "parentproperty": "sysExData.transType"
+          },
+          {
+            "FieldName": "SysClaimId",
+            "propertyname": "claimId",
+            "parentproperty": "sysExData.claimId"
+          },
+          {
+            "FieldName": "SysfundsPayee",
+            "propertyname": "payeeTypeCode",
+            "parentproperty": "sysExData.fundsPayee.payeeTypeCode"
+          },
+          {
+            "FieldName": "SyspayeeTypeCode",
+            "propertyname": "payeeTypeCode",
+            "parentproperty": "sysExData.payeeTypeCode"
+          },
+          {
+            "FieldName": "billDocNoText",
+            "propertyname": "BILL_DOC_NO_TEXT",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "splitrsvBalance",
+            "propertyname": "rsvBalance",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "splitrsvPaid",
+            "propertyname": "rsvPaid",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "splitcmbReserveType",
+            "propertyname": "cmbReserveType",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "splittransTypeCodeDesc",
+            "propertyname": "transTypeCodeDesc",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "splitreserveTypeCodeDesc",
+            "propertyname": "reserveTypeCodeDesc",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "cmbTransactionType",
+            "propertyname": "cmbTransactionType",
+            "ParentProperty": "temp"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListrowId",
+            "propertyname": "rowId",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListname",
+            "propertyname": "name",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListvalue",
+            "propertyname": "value",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListseqNumber",
+            "propertyname": "seqNumber",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListpayeeTypeCode",
+            "propertyname": "payeeTypeCode",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysfundsXPayeeListselected",
+            "propertyname": "selected",
+            "ParentProperty": "sysExData.fundsXPayeeList"
+          },
+          {
+            "FieldName": "SysbaseCurrencyType",
+            "propertyname": "baseCurrencyType",
+            "ParentProperty": "sysExData.baseCurrencyType"
+          },
+          {
+            "FieldName": "SysunitId",
+            "propertyname": "unitId",
+            "ParentProperty": "sysExData.unitId"
+          },
+          {
+            "FieldName": "SyseventId",
+            "propertyname": "eventId",
+            "ParentProperty": "sysExData.eventId"
+          },
+          {
+            "FieldName": "SysaccountID",
+            "propertyname": "accountID",
+            "parentproperty": "sysExData.accountID"
+          },
+          {
+            "FieldName": "SyscmbTransactionType",
+            "propertyname": "cmbTransactionType",
+            "parentproperty": "sysExData.cmbTransactionType"
+          },
+          {
+            "FieldName": "SystransTypeCodeDesc",
+            "propertyname": "transTypeCodeDesc",
+            "parentproperty": "sysExData.transTypeCodeDesc"
+          },
+          {
+            "FieldName": "SyscmbReserveType",
+            "propertyname": "cmbReserveType",
+            "parentproperty": "sysExData.cmbReserveType"
+          },
+          {
+            "FieldName": "Systranstypecode",
+            "propertyname": "transtypecode",
+            "parentproperty": "sysExData.transtypecode"
+          },
+          {
+            "FieldName": "SysTotalInvoiceAmount",
+            "propertyname": "totalBilled",
+            "parentproperty": "sysExData.totalBilled"
+          },
+          {
+            "FieldName": "SysTotalPmtCurrencyAmount",
+            "propertyname": "totalPaid",
+            "parentproperty": "sysExData.totalPaid"
+          },
+          {
+            "FieldName": "fundsSplits",
+            "propertyname": "sysExData.fundsSplits.gridState.dataField",
+            "ParentProperty": ""
+          },
+          {
+            "FieldName": "fundsBRSSplits",
+            "propertyname": "sysExData.fundsBRSSplits.gridState.dataField",
+            "ParentProperty": ""
+          }
+        ]
+      },
+      "CLEARCHECK": {
+        "Fields": [
+          //sbose34 added for PPY
+          {
+
+            "FieldName": "AccountNumber",
+            "propertyname": "accountNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "Amount",
+            "propertyname": "Amount"
+          },
+          {
+            "FieldName": "dateOfCheck",
+            "propertyname": "dateOfCheck"
+          },
+          {
+
+            "FieldName": "transNumber",
+            "propertyname": "transNumber"
+          },
+          {
+
+            "FieldName": "TransId",
+            "propertyname": "TransId"
+          }
+
+
+        ]
+
+      },
+      "CLAIMSGC": {
+        "Fields": [
+          //sbose34 added for BEAKON
+          {
+            "FieldName": "CURRENCYTYPE",
+            "propertyname": "CURRENCYTYPE"
+          },
+          {
+            "FieldName": "formID",
+            "propertyname": "formID"
+          },
+          {
+
+            "FieldName": "claimNumber",
+            "propertyname": "claimNumber"
+          },
+          {
+            "FieldName": "Department_LastName",
+            "propertyname": "Department_LastName"
+          },
+          {
+
+            "FieldName": "dateOfClaim",
+            "propertyname": "dateOfClaim"
+          },
+          {
+
+            "FieldName": "timeOfClaim",
+            "propertyname": "timeOfClaim"
+          },
+          {
+
+            "FieldName": "ClaimTypeCode",
+            "propertyname": "ClaimTypeCode"
+          },
+          {
+
+            "FieldName": "ClaimStatusCode",
+            "propertyname": "ClaimStatusCode"
+          },
+          //added for claimsAPI object
+          {
+
+            "FieldName": "primaryPiEmployee",
+            "propertyname": "primaryPiEmployee"
+          },
+          {
+
+            "FieldName": "unitStat",
+            "propertyname": "unitStat"
+          },
+          {
+
+            "FieldName": "propRowId",
+            "propertyname": "propRowId"
+          },
+          {
+
+            "FieldName": "claimId",
+            "propertyname": "claimId"
+          },
+          {
+
+            "FieldName": "lineOfBusCode",
+            "propertyname": "lineOfBusCode"
+          },
+          {
+
+            "FieldName": "claimReviewCode",
+            "propertyname": "claimReviewCode"
+          },
+          {
+
+            "FieldName": "openFlag",
+            "propertyname": "openFlag"
+          },
+          {
+
+            "FieldName": "dttmClosed",
+            "propertyname": "dttmClosed"
+          },
+          {
+
+            "FieldName": "fileNumber",
+            "propertyname": "fileNumber"
+          },
+          {
+
+            "FieldName": "methodClosedCode",
+            "propertyname": "methodClosedCode"
+          },
+          {
+
+            "FieldName": "paymntFrozenFlag",
+            "propertyname": "paymntFrozenFlag"
+          },
+          {
+
+            "FieldName": "leaveOnlyFlag",
+            "propertyname": "leaveOnlyFlag"
+          },
+          {
+
+            "FieldName": "lssClaimInd",
+            "propertyname": "lssClaimInd"
+          },
+          {
+
+            "FieldName": "vssClaimInd",
+            "propertyname": "vssClaimInd"
+          },
+          {
+
+            "FieldName": "emailAddresses",
+            "propertyname": "emailAddresses"
+          },
+          {
+
+            "FieldName": "mailSent",
+            "propertyname": "mailSent"
+          },
+          {
+
+            "FieldName": "submitToISOFlag",
+            "propertyname": "submitToISOFlag"
+          },
+          {
+
+            "FieldName": "currencyType",
+            "propertyname": "currencyType"
+          },
+          {
+
+            "FieldName": "policyLOBCode",
+            "propertyname": "policyLOBCode"
+          },
+          {
+
+            "FieldName": "countryOfDeathCode",
+            "propertyname": "countryOfDeathCode"
+          },
+          {
+
+            "FieldName": "notificationMethodCode",
+            "propertyname": "notificationMethodCode"
+          },
+          {
+
+            "FieldName": "primaryPolicyId",
+            "propertyname": "primaryPolicyId"
+          },
+          {
+
+            "FieldName": "primaryPolicyIdEnh",
+            "propertyname": "primaryPolicyIdEnh"
+          },
+          {
+
+            "FieldName": "serviceCode",
+            "propertyname": "serviceCode"
+          },
+          {
+
+            "FieldName": "accidentDescCode",
+            "propertyname": "accidentDescCode"
+          },
+          {
+
+            "FieldName": "accidentTypeCode",
+            "propertyname": "accidentTypeCode"
+          },
+          {
+
+            "FieldName": "dateFddotRpt",
+            "propertyname": "dateFddotRpt"
+          },
+          {
+
+            "FieldName": "dateStdotRpt",
+            "propertyname": "dateStdotRpt"
+          },
+          {
+
+            "FieldName": "inTrafficFlag",
+            "propertyname": "inTrafficFlag"
+          },
+          {
+
+            "FieldName": "policeAgencyEid",
+            "propertyname": "policeAgencyEid"
+          },
+          {
+
+            "FieldName": "preventableFlag",
+            "propertyname": "preventableFlag"
+          },
+          {
+
+            "FieldName": "reportableFlag",
+            "propertyname": "reportableFlag"
+          },
+          {
+
+            "FieldName": "stDotRptId",
+            "propertyname": "stDotRptId"
+          },
+          {
+
+            "FieldName": "estCollection",
+            "propertyname": "estCollection"
+          },
+          {
+
+            "FieldName": "dateRptdToRm",
+            "propertyname": "dateRptdToRm"
+          },
+          {
+
+            "FieldName": "duration",
+            "propertyname": "duration"
+          },
+          {
+
+            "FieldName": "filingStateId",
+            "propertyname": "filingStateId"
+          },
+          {
+
+            "FieldName": "mcoEid",
+            "propertyname": "mcoEid"
+          },
+          {
+
+            "FieldName": "rateTableId",
+            "propertyname": "rateTableId"
+          },
+          {
+
+            "FieldName": "planId",
+            "propertyname": "planId"
+          },
+          {
+
+            "FieldName": "classRowId",
+            "propertyname": "classRowId"
+          },
+          {
+
+            "FieldName": "disabilFromDate",
+            "propertyname": "disabilFromDate"
+          },
+          {
+
+            "FieldName": "disabilToDate",
+            "propertyname": "disabilToDate"
+          },
+          {
+
+            "FieldName": "benefitsStart",
+            "propertyname": "benefitsStart"
+          },
+          {
+
+            "FieldName": "benefitsThrough",
+            "propertyname": "benefitsThrough"
+          },
+          {
+
+            "FieldName": "disTypeCode",
+            "propertyname": "disTypeCode"
+          },
+          {
+
+            "FieldName": "benCalcPayStart",
+            "propertyname": "benCalcPayStart"
+          },
+          {
+
+            "FieldName": "benCalcPayTo",
+            "propertyname": "benCalcPayTo"
+          },
+          {
+
+            "FieldName": "taxFlags",
+            "propertyname": "taxFlags"
+          },
+          {
+
+            "FieldName": "pensionAmt",
+            "propertyname": "pensionAmt"
+          },
+          {
+
+            "FieldName": "ssAmt",
+            "propertyname": "ssAmt"
+          },
+          {
+
+            "FieldName": "compRate",
+            "propertyname": "compRate"
+          },
+          {
+
+            "FieldName": "otherAmt",
+            "propertyname": "otherAmt"
+          },
+          {
+
+            "FieldName": "otherOffset1",
+            "propertyname": "otherOffset1"
+          },
+          {
+
+            "FieldName": "otherOffset2",
+            "propertyname": "otherOffset2"
+          },
+          {
+
+            "FieldName": "otherOffset3",
+            "propertyname": "otherOffset3"
+          },
+          {
+
+            "FieldName": "postTaxDed1",
+            "propertyname": "postTaxDed1"
+          },
+          {
+
+            "FieldName": "postTaxDed2",
+            "propertyname": "postTaxDed2"
+          },
+          {
+
+            "FieldName": "aiaCode12",
+            "propertyname": "aiaCode12"
+          },
+          {
+
+            "FieldName": "aiaCode34",
+            "propertyname": "aiaCode34"
+          },
+          {
+
+            "FieldName": "aiaCode56",
+            "propertyname": "aiaCode56"
+          },
+          {
+
+            "FieldName": "spHandlingFlag",
+            "propertyname": "spHandlingFlag"
+          },
+          {
+
+            "FieldName": "selfInsuredFlag",
+            "propertyname": "selfInsuredFlag"
+          },
+          {
+
+            "FieldName": "dateOfDiscovery",
+            "propertyname": "dateOfDiscovery"
+          },
+          {
+
+            "FieldName": "reportNumber",
+            "propertyname": "reportNumber"
+          },
+          {
+
+            "FieldName": "adjustPrintDatesFlag",
+            "propertyname": "adjustPrintDatesFlag"
+          },
+          {
+
+            "FieldName": "catastropheCode",
+            "propertyname": "catastropheCode"
+          },
+          {
+
+            "FieldName": "catastropheRowId",
+            "propertyname": "catastropheRowId"
+          },
+          {
+
+            "FieldName": "catstropheDecisionFlag",
+            "propertyname": "catstropheDecisionFlag"
+          },
+          {
+
+            "FieldName": "confRecFlag",
+            "propertyname": "confRecFlag"
+          },
+          {
+
+            "FieldName": "claimDescriptionCode",
+            "propertyname": "claimDescriptionCode"
+          },
+          {
+
+            "FieldName": "lossDescription",
+            "propertyname": "lossDescription"
+          },
+          {
+
+            "FieldName": "lossDescription_HTMLComments",
+            "propertyname": "lossDescription_HTMLComments"
+          },
+          {
+
+            "FieldName": "claimCategoryCode",
+            "propertyname": "claimCategoryCode"
+          },
+          {
+
+            "FieldName": "noticeDate",
+            "propertyname": "noticeDate"
+          },
+          {
+
+            "FieldName": "errorDate",
+            "propertyname": "errorDate"
+          },
+          {
+
+            "FieldName": "underlyingLossDate",
+            "propertyname": "underlyingLossDate"
+          },
+          {
+
+            "FieldName": "insuredClaimDeptEid",
+            "propertyname": "insuredClaimDeptEid"
+          },
+          {
+
+            "FieldName": "clueFaultInd",
+            "propertyname": "clueFaultInd"
+          },
+          {
+
+            "FieldName": "clueLossofDispos",
+            "propertyname": "clueLossofDispos"
+          },
+          {
+
+            "FieldName": "clueReportingStatus",
+            "propertyname": "clueReportingStatus"
+          },
+          {
+
+            "FieldName": "clueRemovalReason",
+            "propertyname": "clueRemovalReason"
+          },
+          //acord node is missing for now.
+          {
+
+            "FieldName": "claimLC",
+            "propertyname": "claimLC"
+          },
+          {
+
+            "FieldName": "propertyClaim",
+            "propertyname": "propertyClaim"
+          },
+          {
+
+            "FieldName": "docRetentionDate",
+            "propertyname": "docRetentionDate"
+          },
+          {
+
+            "FieldName": "exclDeletionFlag",
+            "propertyname": "exclDeletionFlag"
+          },
+          {
+
+            "FieldName": "beneficiaryKnownByCallerFlag",
+            "propertyname": "beneficiaryKnownByCallerFlag"
+          },
+          {
+
+            "FieldName": "minorInvolvedFlag",
+            "propertyname": "minorInvolvedFlag"
+          },
+          {
+
+            "FieldName": "highPriorityFlag",
+            "propertyname": "highPriorityFlag"
+          },
+          {
+
+            "FieldName": "jurisdictionals",
+            "propertyname": "jurisdictionals"
+          },
+          {
+
+            "FieldName": "claimSupervisorId",
+            "propertyname": "claimSupervisorId"
+          },
+          {
+
+            "FieldName": "customHierarchy",
+            "propertyname": "customHierarchy"
+          },
+          {
+
+            "FieldName": "informationReqDate",
+            "propertyname": "informationReqDate"
+          },
+          {
+
+            "FieldName": "proofofLossDate",
+            "propertyname": "proofofLossDate"
+          },
+          {
+
+            "FieldName": "causeOfDeath",
+            "propertyname": "causeOfDeath"
+          },
+          {
+
+            "FieldName": "channelCode",
+            "propertyname": "channelCode"
+          },
+          {
+
+            "FieldName": "fraudScore",
+            "propertyname": "fraudScore"
+          },
+          {
+
+            "FieldName": "cluePolicyType",
+            "propertyname": "cluePolicyType"
+          },
+          {
+
+            "FieldName": "clientProgramID",
+            "propertyname": "clientProgramID"
+          },
+          {
+
+            "FieldName": "jurisCounty",
+            "propertyname": "jurisCounty"
+          },
+          //supplementals node-start
+          {
+            "FieldName": "CLAIM_NARR",
+            "propertyname": "CLAIM_NARR",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "SUSPN_CODE_PART",
+            "propertyname": "SUSPN_CODE_PART",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "CANCEL_NARR",
+            "propertyname": "CANCEL_NARR",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "TC_REPORTED_NAME",
+            "propertyname": "TC_REPORTED_NAME",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "EMPLOYER_UI_NUM",
+            "propertyname": "EMPLOYER_UI_NUM",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "DENIAL_REAS3",
+            "propertyname": "DENIAL_REAS3",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "CALC_WKLY_AMT",
+            "propertyname": "CALC_WKLY_AMT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "RE_AMOUNT",
+            "propertyname": "RE_AMOUNT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "IN_DISABILITY_DATE",
+            "propertyname": "IN_DISABILITY_DATE",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "SUSPND_DT",
+            "propertyname": "SUSPND_DT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "IMPAIR_PCNT",
+            "propertyname": "IMPAIR_PCNT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "CCTV_AVAIL_FLAG",
+            "propertyname": "CCTV_AVAIL_FLAG",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "INVOICE_REC_FLAG",
+            "propertyname": "INVOICE_REC_FLAG",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "WITNESS_EMA_EMAIL",
+            "propertyname": "WITNESS_EMA_EMAIL",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "CLAIM_COMME_MEMO",
+            "propertyname": "CLAIM_COMME_MEMO",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "DEF_SOL_EID",
+            "propertyname": "DEF_SOL_EID",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "HTML_TEXT_S_HTML",
+            "propertyname": "HTML_TEXT_S_HTML",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "STATE_SB_STATE",
+            "propertyname": "STATE_SB_STATE",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "TIME_SB_TIME",
+            "propertyname": "TIME_SB_TIME",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "CLAIM_SB_TEXT",
+            "propertyname": "CLAIM_SB_TEXT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "EVENT_SB_TEXT",
+            "propertyname": "EVENT_SB_TEXT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "VEHICLE_SB_TEXT",
+            "propertyname": "VEHICLE_SB_TEXT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "USER_SB_USRGRP",
+            "propertyname": "USER_SB_USRGRP",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "USER_GROUP__USRGRP",
+            "propertyname": "USER_GROUP__USRGRP",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "MULTI_TEXT__TXCD",
+            "propertyname": "MULTI_TEXT__TXCD",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "MULTI_ENTIT",
+            "propertyname": "MULTI_ENTIT",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "MULTI_STATE",
+            "propertyname": "MULTI_STATE",
+            "parentproperty": "supplementals"
+          },
+          {
+            "FieldName": "MULTI_CODEN",
+            "propertyname": "MULTI_CODEN",
+            "parentproperty": "supplementals"
+          },
+
+          //supplementals node-ends
+          {
+
+            "FieldName": "dttmRcdLastUpd",
+            "propertyname": "dttmRcdLastUpd"
+          },
+          {
+
+            "FieldName": "links",
+            "propertyname": "links"
+          },
+          {
+
+            "FieldName": "associatedEntities",
+            "propertyname": "associatedEntities"
+          },
+          {
+
+            "FieldName": "channelCode",
+            "propertyname": "channelCode"
+          },
+          //SysEx data added
+          
+          {
+            "FieldName": "isTempAccess",
+            "propertyname": "isTempAccess",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "isDataCollection",
+            "propertyname": "isDataCollection",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "useCaptchaReporter",
+            "propertyname": "useCaptchaReporter",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "useCaptchaApprover",
+            "propertyname": "useCaptchaApprover",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "openCatestrophy",
+            "propertyname": "openCatestrophy",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimLetterTmplId",
+            "propertyname": "claimLetterTmplId",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "downloadedEntitiesIds",
+            "propertyname": "downloadedEntitiesIds",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "downloadedVehicleIds",
+            "propertyname": "downloadedVehicleIds",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "downloadedPropertyIds",
+            "propertyname": "downloadedPropertyIds",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "checkPolicyValidation",
+            "propertyname": "checkPolicyValidation",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hdnEditClaimEvtDate",
+            "propertyname": "hdnEditClaimEvtDate",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hdnselectedpermsusers",
+            "propertyname": "hdnselectedpermsusers",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hidden_DataChanged",
+            "propertyname": "hidden_DataChanged",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "reviewReason",
+            "propertyname": "reviewReason",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "reviewDateChg",
+            "propertyname": "reviewDateChg",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "typeReason",
+            "propertyname": "typeReason",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "typeDateChg",
+            "propertyname": "typeDateChg",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "litigationListCount",
+            "propertyname": "litigationListCount",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "useEnhPolFlag",
+            "propertyname": "useEnhPolFlag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "useAdvancedClaim",
+            "propertyname": "useAdvancedClaim",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "newClaim",
+            "propertyname": "newClaim",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "allCodes",
+            "propertyname": "allCodes",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "currentAdjuster",
+            "propertyname": "currentAdjuster",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "eventOnPremiseChecked",
+            "propertyname": "eventOnPremiseChecked",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "primaryPolicyExpirationDate",
+            "propertyname": "primaryPolicyExpirationDate",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "primaryPolicyEffectiveDate",
+            "propertyname": "primaryPolicyEffectiveDate",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimTriggerClaimFlag",
+            "propertyname": "claimTriggerClaimFlag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "subTitle",
+            "propertyname": "subTitle",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "diaryMessage",
+            "propertyname": "diaryMessage",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimNumber",
+            "propertyname": "claimNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "dupeoverride",
+            "propertyname": "dupeoverride",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "statusApprovedBy",
+            "propertyname": "statusApprovedBy",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "statusDateChg",
+            "propertyname": "statusDateChg",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "statusReason",
+            "propertyname": "statusReason",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "systemcurdate",
+            "propertyname": "systemcurdate",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "backdtClaimSetting",
+            "propertyname": "backdtClaimSetting",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "displayBackButton",
+            "propertyname": "displayBackButton",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "closeDiary",
+            "propertyname": "closeDiary",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "containsOpenDiaries",
+            "propertyname": "containsOpenDiaries",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "deleteAutoCheck",
+            "propertyname": "deleteAutoCheck",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimStatusCode",
+            "propertyname": "claimStatusCode",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "containsAutoChecks",
+            "propertyname": "containsAutoChecks",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "deleteAllClaimDiaries",
+            "propertyname": "deleteAllClaimDiaries",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "insuredClaimDeptFlag",
+            "propertyname": "insuredClaimDeptFlag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "insuredClaimDeptFlag",
+            "propertyname": "insuredClaimDeptFlag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_FACILITY_EID",
+            "propertyname": "oH_FACILITY_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_LOCATION_EID",
+            "propertyname": "oH_LOCATION_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_DIVISION_EID",
+            "propertyname": "oH_DIVISION_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_REGION_EID",
+            "propertyname": "oH_REGION_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_OPERATION_EID",
+            "propertyname": "oH_OPERATION_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_COMPANY_EID",
+            "propertyname": "oH_COMPANY_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "oH_CLIENT_EID",
+            "propertyname": "oH_CLIENT_EID",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "useLegacyComments",
+            "propertyname": "useLegacyComments",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimRptDateType",
+            "propertyname": "claimRptDateType",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "isAutoPopulateDpt",
+            "propertyname": "isAutoPopulateDpt",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimPolicyListCodeId",
+            "propertyname": "claimPolicyListCodeId",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "claimPolicyList",
+            "propertyname": "claimPolicyList",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hdn_policyDetails",
+            "propertyname": "hdn_policyDetails",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "baseCurrencyType",
+            "propertyname": "baseCurrencyType",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "policybtn",
+            "propertyname": "policybtn",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "noreqfieldsforpolsearch",
+            "propertyname": "noreqfieldsforpolsearch",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "reserveExistOnPolicy",
+            "propertyname": "reserveExistOnPolicy",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "policyFromStaging",
+            "propertyname": "policyFromStaging",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "transStatus",
+            "propertyname": "transStatus",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "makePolicyLOBMandatory",
+            "propertyname": "makePolicyLOBMandatory",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "catastropheNumber",
+            "propertyname": "catastropheNumber",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "catastropheDescription",
+            "propertyname": "catastropheDescription",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "addPolicyInsuredAsClaimant",
+            "propertyname": "addPolicyInsuredAsClaimant",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "addNotesForExcludedDriver",
+            "propertyname": "addNotesForExcludedDriver",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "irdrawer",
+            "propertyname": "irdrawer",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "irfiletype",
+            "propertyname": "irfiletype",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "generateFUPFile",
+            "propertyname": "generateFUPFile",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "updateflag",
+            "propertyname": "updateflag",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "internalCarrierPolicySystemId",
+            "propertyname": "internalCarrierPolicySystemId",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "filterfinancialkeywithPolicyLOB",
+            "propertyname": "filterfinancialkeywithPolicyLOB",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hdn_ClaimDate",
+            "propertyname": "hdn_ClaimDate",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "hdn_EventDate",
+            "propertyname": "hdn_EventDate",
+            "parentproperty": "sysExData"
+          },
+          // event node is added-start
+          {
+            "FieldName": "eventId",
+            "propertyname": "eventId",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "countyOfInjury",
+            "propertyname": "countyOfInjury",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventNumber",
+            "propertyname": "eventNumber",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventTypeCode",
+            "propertyname": "eventTypeCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventStatusCode",
+            "propertyname": "eventStatusCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventIndCode",
+            "propertyname": "eventIndCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventDescription",
+            "propertyname": "eventDescription",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "briefDesc",
+            "propertyname": "briefDesc",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "deptEid",
+            "propertyname": "deptEid",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "deptInvolvedEid",
+            "propertyname": "deptInvolvedEid",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "addr1",
+            "propertyname": "addr1",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "addr2",
+            "propertyname": "addr2",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "addr3",
+            "propertyname": "addr3",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "addr4",
+            "propertyname": "addr4",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "city",
+            "propertyname": "city",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "stateId",
+            "propertyname": "stateId",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "zipCode",
+            "propertyname": "zipCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "countryCode",
+            "propertyname": "countryCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "locationAreaDesc",
+            "propertyname": "locationAreaDesc",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "primaryLocCode",
+            "propertyname": "primaryLocCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "locationTypeCode",
+            "propertyname": "locationTypeCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "onPremiseFlag",
+            "propertyname": "onPremiseFlag",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "noOfInjuries",
+            "propertyname": "noOfInjuries",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "noOfFatalities",
+            "propertyname": "noOfFatalities",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "causeCode",
+            "propertyname": "causeCode",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dateOfEvent",
+            "propertyname": "dateOfEvent",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "timeOfEvent",
+            "propertyname": "timeOfEvent",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dateReported",
+            "propertyname": "dateReported",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "timeReported",
+            "propertyname": "timeReported",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "rptdByEid",
+            "propertyname": "rptdByEid",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dateRptdToRm",
+            "propertyname": "dateRptdToRm",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dateToFollowUp",
+            "propertyname": "dateToFollowUp",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "accountId",
+            "propertyname": "accountId",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "datePhysAdvised",
+            "propertyname": "datePhysAdvised",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "timePhysAdvised",
+            "propertyname": "timePhysAdvised",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "treatmentGiven",
+            "propertyname": "treatmentGiven",
+            "parentproperty": "sysExData.event"
+
+          },
+          {
+            "FieldName": "releaseSigned",
+            "propertyname": "releaseSigned",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "deptHeadAdvised",
+            "propertyname": "deptHeadAdvised",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "physNotes",
+            "propertyname": "physNotes",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dateCarrierNotif",
+            "propertyname": "dateCarrierNotif",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "injuryFromDate",
+            "propertyname": "injuryFromDate",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "injuryToDate",
+            "propertyname": "injuryToDate",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventDescription_HTMLComments",
+            "propertyname": "eventDescription_HTMLComments",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "locationAreaDesc_HTMLComments",
+            "propertyname": "locationAreaDesc_HTMLComments",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "requireIntervention",
+            "propertyname": "requireIntervention",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "isRecipient",
+            "propertyname": "isRecipient",
+            "parentproperty": "sysExData.event"
+          },
+
+          {
+            "FieldName": "confRecFlag",
+            "propertyname": "confRecFlag",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "catastropheNumber",
+            "propertyname": "catastropheNumber",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventXAction",
+            "propertyname": "eventXAction",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventXOutcome",
+            "propertyname": "eventXOutcome",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "eventQM",
+            "propertyname": "eventQM",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "reporterEntity",
+            "propertyname": "reporterEntity",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "clientProgramID",
+            "propertyname": "clientProgramID",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "supplementals",
+            "propertyname": "supplementals",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "dttmRcdLastUpd",
+            "propertyname": "dttmRcdLastUpd",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "links",
+            "propertyname": "links",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "associatedEntities",
+            "propertyname": "associatedEntities",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "sysExData",
+            "propertyname": "sysExData",
+            "parentproperty": "sysExData.event"
+          },
+          {
+            "FieldName": "sysExDataIC",
+            "propertyname": "sysExDataIC",
+            "parentproperty": "sysExData.event"
+          },
+
+          //event node is added-end
+          {
+            "FieldName": "openPremonitionInNewWindow",
+            "propertyname": "openPremonitionInNewWindow",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "open360GlobalNetWin",
+            "propertyname": "open360GlobalNetWin",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "sysFormIdName",
+            "propertyname": "sysFormIdName",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "sysSid",
+            "propertyname": "sysSid",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "sysRequired",
+            "propertyname": "sysRequired",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "sysNotRequired",
+            "propertyname": "sysNotRequired",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "isNew",
+            "propertyname": "isNew",
+            "parentproperty": "sysExData"
+          },
+          {
+            "FieldName": "sysExDataIC",
+            "propertyname": "sysExDataIC"
+          }
+        ]
+
+      }
+    }
+  }
+}

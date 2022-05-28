@@ -1,0 +1,246 @@
+﻿using ImportTools.Interfaces;
+using ImportTools.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Dynamic;
+using System.Linq;
+
+
+namespace ImportTools.Helpers
+{
+    //sbose34 for pipe
+    public class ProcessPipeHL : IProcessFile
+    {
+
+      readonly  IdatabaseCommonLayer _DbLayer;
+        readonly ILoggingProcess _Logger;
+
+        public ProcessPipeHL(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
+        {
+            _DbLayer = DbLayer;
+            _Logger = Logger;
+        }
+        /// <summary>
+        /// Process Pipe File Data To Object
+        /// </summary>
+        /// <returns></returns>
+        public void ProcessData(char separator)
+        {
+            BaseHelper objBasehelp =  new BaseHelper(true, _DbLayer, _Logger);
+            DataTable DataTable = null;
+            DataSet HL = new DataSet();
+            try
+            {
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+
+                PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
+                HL = reader1.PipeReadFile(separator);
+                PipeFileValidation(HL);
+                if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                {
+                    DataTable.AsEnumerable().AsParallel().ForAll(row =>
+                    {
+                        CreateJson(row, HL.Tables[1], objBasehelp);
+                    });
+                }
+                else
+                {
+                    foreach (DataRow objrow in HL.Tables[0].Rows)
+                    {
+                        CreateJson(objrow, HL.Tables[1], objBasehelp);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                LoggingProcess.ProcessLogger("Error occured while reading file.  ", (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+        }
+
+        public void CreateJson(DataRow objrow, DataTable L, BaseHelper objBasehelp)
+        {
+
+            object propertyvalue = null;
+            string PrimaryKeyValue = "";
+            bool containsChild = true;
+            IDictionary<string, dynamic> RowObj = new ExpandoObject();
+            try
+            {
+                List<string> requiredfieldvalidation = new List<string>();
+
+                Globals.RawConfig.ForEach(
+                    config =>
+                    {
+
+                        if ((config.SourceFieldName.Split('.')[0] == Globals.Metadata.TableName) && (!string.IsNullOrEmpty(config.PropertyName)))
+                        {
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
+                            if ((config.SourceFieldName.Split('.')[1]) == (Globals.Metadata.JoinColumn).Split('.')[1])
+                            {
+                                PrimaryKeyValue = propertyvalue.ToString();
+                            }
+
+                            if (string.IsNullOrEmpty(config.ParentProperty))
+                            {
+
+                                (RowObj).Add(config.PropertyName, propertyvalue);
+
+                            }
+                            else
+                            {
+
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config);
+
+                            }
+                        }
+
+                    });
+
+
+                foreach (var child in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
+                {
+
+
+                    containsChild = AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, L, requiredfieldvalidation);
+
+                }
+                if (containsChild)
+                {
+                    objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+                }
+            }
+            catch (Exception e)
+            {
+
+                Common.AddProcessLog("",RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                throw;
+            }
+        }
+
+        public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation)
+        {
+            List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
+            IDictionary<string, dynamic> childRecord = new ExpandoObject();
+
+            Tuple<string, string> parentProperty = null;
+
+            DataView dv = new DataView(L);
+            dv.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], PrimaryKeyValue);
+
+            DataRow[] rows = dv.ToTable().Select();
+
+
+            foreach (DataRow childrow in rows)
+            {
+                Globals.RawConfig.ForEach(
+                    config =>
+                    {
+                        if ((!string.IsNullOrEmpty(config.PropertyName)) && (config.SourceFieldName.Split('.')[0] ==Globals.Metadata.JoinTables))
+                        {
+                            config.Value = Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]);
+                            propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
+                            childRecord.Add(config.PropertyName, propertyvalue);
+                            parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+
+                        }
+                    });
+
+                childRecordList.Add(childRecord);
+                childRecord = new ExpandoObject();
+
+
+            }
+
+            if (dv.Count == 0)
+            {
+                return false;
+            }
+
+            if ((dv.Count > 0) && (PrimaryKeyValue == ""))
+            {
+                return false;
+            }
+
+            Common.AddChildProperty(RowObj, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+
+            return true;
+        }
+        
+        public void PipeFileValidation(DataSet HL)
+        {
+
+            DataView InvalidLineitemsWithBlank = new DataView(HL.Tables[1]);
+
+            InvalidLineitemsWithBlank.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], null);
+
+            DataRow[] InvalidLineitemrows = InvalidLineitemsWithBlank.ToTable().Select();
+
+            if (InvalidLineitemrows.Any())
+            {
+                foreach (DataRow objrowL in InvalidLineitemrows)
+                {
+                    Common.AddProcessLog("", objrowL, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
+                }
+            }
+
+
+            DataView InvalidHeaderitemsWithBlank = new DataView(HL.Tables[0]);
+
+            InvalidHeaderitemsWithBlank.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], null);
+
+            DataRow[] InvalidHeaderitemrows = InvalidHeaderitemsWithBlank.ToTable().Select();
+
+            if (InvalidHeaderitemrows.Any())
+            {
+                foreach (DataRow objrowL in InvalidHeaderitemrows)
+                {
+                    Common.AddProcessLog("", objrowL, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
+                }
+            }
+            HeaderLineItemsNotMapped(HL);
+        }
+        public void HeaderLineItemsNotMapped(DataSet HL)
+        {
+            DataView AllHeaderItems = new DataView(HL.Tables[0]);
+
+            DataView AllLineItems = new DataView(HL.Tables[1]);
+
+            DataRow[] AllHeaderRows = AllHeaderItems.ToTable().Select();
+
+            DataRow[] AllLineItemRows = AllLineItems.ToTable().Select();
+
+
+            foreach (DataRow objrowH in AllHeaderRows)
+            {
+                if (Convert.ToString(objrowH[2]) != "")
+                {
+                    AllLineItems.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], objrowH[2]);
+                    DataRow[] InvalidHeaderitemrows1 = AllLineItems.ToTable().Select();
+
+                    if (!InvalidHeaderitemrows1.Any())
+                    {
+                        Common.AddProcessLog("", objrowH, message: "Invalid Header item.Bill document number is not mapped to any Line Items", errorreported: "true");
+                    }
+                }
+            }
+
+            foreach (DataRow objrowL in AllLineItemRows)
+            {
+                if (Convert.ToString(objrowL[1]) != "")
+                {
+                    AllHeaderItems.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], objrowL[1]);
+                    DataRow[] InvalidLineitemrows1 = AllHeaderItems.ToTable().Select();
+
+                    if (!InvalidLineitemrows1.Any())
+                    {
+                        Common.AddProcessLog("", objrowL, message: "Invalid Line item.Bill document number is not mapped to any Header", errorreported: "true");
+                    }
+                }
+            }
+        }
+
+    }
+}

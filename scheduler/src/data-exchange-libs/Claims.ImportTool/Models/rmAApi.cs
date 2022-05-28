@@ -1,0 +1,177 @@
+﻿using System.Collections.Generic;
+using System.Dynamic;
+
+namespace ImportTools.Models
+{
+    public static class RmAApi
+    {
+        public static string GetAPIUrl(dynamic inputobject)
+        {
+            switch(Globals.ImportType.ToUpper())
+            {
+                
+                case "FUNDS":
+                    return "claim" + inputobject.sysExData.claimlob + "/" + inputobject.claimId + "/transaction";
+
+                //sbose34 added for ppy
+                case "CLEARCHECK":
+                    return Globals.Metadata.sURL;
+                //sbose34 added for BEAKON
+                case "CLAIMSGC":
+                    return Globals.Metadata.sURL;
+                    
+
+                default:
+                    return string.Empty;
+            }
+        }
+
+        //sbose34 added for PPY
+        public static object GetMatchingValue(dynamic obj, string name)
+        {
+
+            foreach (var item in obj)
+            {
+                if (item.PropertyName == name)
+                {
+                    return item.Value;
+                }
+            }
+            return null;
+        }
+
+        public static object GetPropertyValue(dynamic obj,string name)
+        {
+            if (obj == null) return false;
+            if (obj.GetType() == typeof(IDictionary<string, object>))
+            {
+                if( obj.ContainsKey(name))
+                {
+                    return ((IDictionary<string, object>)obj)[name];
+                }
+            }
+         else   if (obj.GetType() == typeof(ExpandoObject))
+            {
+                if( ((IDictionary<string, object>)obj).ContainsKey(name))
+                {
+                   return ((IDictionary<string, object>)obj)[name];
+                }
+            }
+                else if (obj.GetType() == typeof(List<MappingConfigField>)) 
+                {
+
+                return GetMatchingValue(obj, name);
+                }
+            else if (obj.GetType() == typeof(Newtonsoft.Json.Linq.JObject))
+            {
+                
+                if (((Newtonsoft.Json.Linq.JObject) obj).ContainsKey(name))
+                {
+                    return ((Newtonsoft.Json.Linq.JObject)obj)[name];
+                }
+            }
+
+            else if (obj.GetType().GetProperty("ClaimsRefId") !=null)  //vini new
+            {
+                return obj.ClaimsRefId;
+            }
+            return  null;
+        }
+        public static string GetDisplayErrorField()
+        {
+            switch (Globals.ImportType.ToUpper())
+            {
+
+                case "FUNDS":
+                    return "ctlNumber";
+
+                //sbose34 added for BEAKON
+                case "CLAIMSGC":
+                    return Globals.Metadata.Keyname;
+                default:
+                    return string.Empty;
+            }
+        }
+        public static string GetSourceErrorField()  
+        {
+            return Globals.Metadata.SourceErrorField;
+        }
+        public static string GetKeyPropertyName()
+        {
+            switch (Globals.ImportType.ToUpper())
+            {
+                case "FUNDS":
+                    return "ctlNumber";  //vini new
+
+                //sbose34 added for BEAKON
+                case "CLAIMSGC":
+                    return Globals.Metadata.Keyname;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        public static dynamic CreateOptionSet()
+        {
+            dynamic optionset = new ExpandoObject();
+            optionset.ByPassScriptEditor = Globals.ImportToolsOptionset.GlobalTab.BypassScriptEditor;
+            optionset.AllowCreationOfNewEntities = Globals.ImportToolsOptionset.GlobalTab.AllowCreationOfNewEntities;
+            optionset.EntityMatchByName = Globals.ImportToolsOptionset.GlobalTab.EntityMatchByName;
+            optionset.EntityMatchByTaxId = Globals.ImportToolsOptionset.GlobalTab.EntityMatchByTaxId;
+            optionset.UseFirstEntity = Globals.ImportToolsOptionset.GlobalTab.UseFirstEntity;
+            optionset.UseSuffixCode = Globals.ImportToolsOptionset.GlobalTab.UseSuffixCode;
+            optionset.UseZipForPayee = Globals.ImportToolsOptionset.GlobalTab.UseZipForPayee;
+            optionset.MigrationImport = Globals.ImportToolsOptionset.MainTab.MigrationImport;
+            optionset.BypassActivityLogs = Globals.ImportToolsOptionset.GlobalTab.BypassActivityLogs;
+            switch (Globals.ImportType.ToUpper())
+            {
+
+                case "FUNDS":
+
+                    optionset.ByPassSupervisoryApproval = Globals.ImportToolsOptionset.PaymentTab.BypassSupervisoryApproval;
+                    optionset.AllowDuplicatePayments = Globals.ImportToolsOptionset.PaymentTab.AllowDuplicatePayments;
+                    optionset.AddnewReserve = Globals.ImportToolsOptionset.PaymentTab.NewReserve;
+                    optionset.UseImportPayeeInfoForPayment = Globals.ImportToolsOptionset.PaymentTab.UseImportPayeeInfoForPayment;
+                    optionset.ImportReason = Globals.ImportToolsOptionset.PaymentTab.ImportReason;
+                    optionset.ImportMedicalData = Globals.ImportToolsOptionset.PaymentTab.ImportMedicalData;
+                    optionset.ImportPrintedChecks = Globals.ImportToolsOptionset.PaymentTab.ImportPrintedChecks;
+                    optionset.ImportProviderInvNumber = Globals.ImportToolsOptionset.PaymentTab.ImportProviderInvNumber;
+                    optionset.QueuedPayments = Globals.ImportToolsOptionset.PaymentTab.QueuedPayments;
+                    optionset.UseFeePayments = Globals.ImportToolsOptionset.PaymentTab.UseFeePayments;
+                    optionset.SetEnclosureFlagforFeePayments = Globals.ImportToolsOptionset.PaymentTab.SetEnclosureFlagforFeePayments;
+                    optionset.MedTransactionType = Globals.ImportToolsOptionset.PaymentTab.MedTransactionType;
+                    optionset.MedPaymentDate = Globals.ImportToolsOptionset.PaymentTab.MedPaymentDate;
+                    optionset.MedIdentifier = Globals.ImportToolsOptionset.PaymentTab.MedIdentifier;
+                    optionset.MedPrintedStatus = Globals.ImportToolsOptionset.PaymentTab.MedPrintedStatus;
+                    optionset.OthTransactionType = Globals.ImportToolsOptionset.PaymentTab.OthTransactionType;
+                    optionset.OthPaymentDate = Globals.ImportToolsOptionset.PaymentTab.OthPaymentDate;
+                    optionset.OthIdentifier = Globals.ImportToolsOptionset.PaymentTab.OthIdentifier;
+                    optionset.OthPrintedStatus = Globals.ImportToolsOptionset.PaymentTab.OthPrintedStatus;
+                    optionset.DistributionTypeCode = Globals.ImportToolsOptionset.PaymentTab.DistributionTypeCode;
+                    optionset.JurisdictionalMedicalReserve = Globals.ImportToolsOptionset.PaymentTab.JurisdictionalMedicalReserve;
+                    optionset.JurisdictionalOtherReserve = Globals.ImportToolsOptionset.PaymentTab.JurisdictionalOtherReserve;
+                    if (string.Equals(Globals.ImportToolsOptionset.PaymentTab.MatchClaimantBy, "SUFFIX", System.StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        optionset.oMatchClmntBySuffix = true;
+                    }
+                    else
+                    {
+                        optionset.oMatchClmntBySuffix = false;
+                    }
+                    break;
+                //sbose34 added for PPY
+                case "CLEARCHECK":
+
+                    break;
+                //sbose34 added for BEAKON
+                case "CLAIMSGC":
+
+                    break;
+                default:
+                    return string.Empty;
+            }
+            return optionset;
+        }
+
+    }
+}
