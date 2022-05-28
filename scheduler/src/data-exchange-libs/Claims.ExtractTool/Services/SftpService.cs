@@ -10,7 +10,7 @@ namespace Claims.ExtractTool.Services
     {   
         public void UploadFile(string fileContent)
         {
-            LogService.AddProcessLog("Uploading file to SFTP.");            
+            LogService.AddProcessLog("Uploading file to SFTP.", (int)LogService.LogType.Information);            
             using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             client.Connect();
             using var stream = new MemoryStream();

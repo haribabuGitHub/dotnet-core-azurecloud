@@ -70,7 +70,7 @@ namespace Claims.ExtractTool.Services
             var result = await response.Content.ReadAsStringAsync();
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                LogService.AddProcessLog(result);
+                LogService.AddProcessLog(result, (int)LogService.LogType.Information);
             }
             return JsonConvert.DeserializeObject<T>(result);
         }

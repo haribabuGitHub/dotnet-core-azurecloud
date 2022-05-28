@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading.Tasks;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
@@ -15,18 +14,18 @@ namespace Claims.ExtractTool
 {
     public static class ExtractToolConsumer
     {
-        public static void InitiateExtractProcess(string[] args)
+        public static void InitiateExtractProcess(Dictionary<string,string> DicParms, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
             try
             {
+                LogService.Logger = jobLogger;
                 Initialize();
-                GetConfiguration();
-                LogService.AddProcessLog("Process started.");
+                LogService.AddProcessLog("Process started.", (int)LogService.LogType.Information);
                 System.AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionTrapper;
-                GetParameters(args);
+                GetParameters(DicParms);
                 GetOptionSet();               
 
-                var builder = Host.CreateDefaultBuilder(args)
+                var builder = Host.CreateDefaultBuilder()
                     .ConfigureAppConfiguration(config =>
                     {
                         config.AddJsonFile(Globals.MappingFile);
@@ -49,8 +48,9 @@ namespace Claims.ExtractTool
             }
             catch(Exception ex)
             {
-                LogService.AddProcessLog(ex.Message, "1001 ^*^*^ ");
+                LogService.AddProcessLog(ex.Message, (int)LogService.LogType.Error);
                 LogService.WriteProcessLog();
+                throw ;
             }
             finally
             {
@@ -63,22 +63,22 @@ namespace Claims.ExtractTool
 
         public static void UnhandledExceptionTrapper(object sender, UnhandledExceptionEventArgs e)
         {
-            LogService.AddProcessLog(e.ExceptionObject.ToString(), "1001 ^*^*^ ");
+            LogService.AddProcessLog(e.ExceptionObject.ToString(), (int)LogService.LogType.Error);
             LogService.WriteProcessLog();
         }
 
         private static void GetOptionSet()
         {
-            LogService.AddProcessLog("Getting Optionset");
+            LogService.AddProcessLog("Getting Optionset", (int)LogService.LogType.Information);
             string OptionSetJsonString;
             Globals.OptionSet = new Optionset();
             if (Globals.IsSilentmode)
             {
-                LogService.AddProcessLog("Getting Optionset from file.");
+                LogService.AddProcessLog("Getting Optionset from file.", (int)LogService.LogType.Information);
                 if (!File.Exists(Globals.OptionSetFile))
                 {
                     string error = "Option set File does not exists at the given location - " + Globals.OptionSetFile;
-                    LogService.AddProcessLog(error);
+                    LogService.AddProcessLog(error, (int)LogService.LogType.Error);
                     Exception exception = new Exception(error);
                     throw exception;
                 }
@@ -86,7 +86,7 @@ namespace Claims.ExtractTool
             }
             else
             {
-                LogService.AddProcessLog("Getting Optionset from database.");
+                LogService.AddProcessLog("Getting Optionset from database.", (int)LogService.LogType.Information);
                 OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(Globals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + Globals.OptionSetId, HttpMethod.Get.ToString(), Globals.OptionSetId);
             }
             Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
@@ -95,38 +95,20 @@ namespace Claims.ExtractTool
             Globals.OptionSet.SubModule = Globals.SubModule;
         }
 
-        private static void GetParameters(string[] p_args)
+        private static void GetParameters(Dictionary<string,string> DicParms)
         {
-            if (Array.FindIndex(p_args, x => x.Contains("--dsn")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--username")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--password")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--clientid")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--module")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--fc")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--fl")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--mappingfile")).Equals(-1) ||
-                Array.FindIndex(p_args, x => x.Contains("--optionfile")).Equals(-1))
-            {
-                Exception exception = new Exception("Invalid arguments provided.");
-                throw exception;
-            }
-            
-            Globals.DSN = p_args[Array.FindIndex(p_args, x => x.Contains("--dsn")) + 1].ToString();
-            Globals.UserName = p_args[Array.FindIndex(p_args, x => x.Contains("--username")) + 1].ToString();
-            Globals.Password = p_args[Array.FindIndex(p_args, x => x.Contains("--password")) + 1].ToString();
-            Globals.ClientId = p_args[Array.FindIndex(p_args, x => x.Contains("--clientid")) + 1].ToString();
-            Globals.Module = p_args[Array.FindIndex(p_args, x => x.Contains("--module")) + 1].ToString();
-            Globals.SubModule = p_args[Array.FindIndex(p_args, x => x.Contains("--submodule")) + 1].ToString();
-            Globals.Module = Globals.Module + "-" + Globals.SubModule;
-            int index = Array.FindIndex(p_args, x => x.Contains("--optionsetid"));
-            Globals.OptionSetId = (index == -1) ? "0" : p_args[index + 1].ToString();
-            index = Array.FindIndex(p_args, x => x.Contains("-jb"));
-            Globals.JobId = (index == -1) ? 0 : Convert.ToInt32(p_args[index].ToString().Substring(3));
-            Globals.FileLocationDetails = p_args[Array.FindIndex(p_args, x => x.Contains("--fc")) + 1].ToString();
-            Globals.FileLocationType = p_args[Array.FindIndex(p_args, x => x.Contains("--fl")) + 1].ToString();
-            Globals.MappingFile = p_args[Array.FindIndex(p_args, x => x.Contains("--mappingfile")) + 1].ToString();
-            Globals.OptionSetFile = p_args[Array.FindIndex(p_args, x => x.Contains("--optionfile")) + 1].ToString();
-            Globals.MappingFile = Globals.MappingFile.Replace("#^#replacespace#^#", " ");
+            Globals.DSN = GetValueFromDictionary(DicParms, "dsn");
+            Globals.UserName = GetValueFromDictionary(DicParms, "username");
+            Globals.Password = GetValueFromDictionary(DicParms, "password") ;
+            Globals.ClientId = GetValueFromDictionary(DicParms, "clientid");
+            Globals.Module = GetValueFromDictionary(DicParms, "module"); 
+            Globals.SubModule = GetValueFromDictionary(DicParms, "submodule");
+            Globals.Module =  Globals.Module + "-" + Globals.SubModule;
+            Globals.OptionSetId = !DicParms.ContainsKey("optionsetid")?"0": GetValueFromDictionary(DicParms, "optionsetid");  
+            Globals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid")); 
+            Globals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
+            Globals.FileLocationType = GetValueFromDictionary(DicParms, "fl"); 
+            Globals.OptionSetFile =GetValueFromDictionary(DicParms, "optionfile");
             Globals.OptionSetFile = Globals.OptionSetFile.Replace("#^#replacespace#^#", " ");
             switch (Globals.FileLocationType)
             {
@@ -175,13 +157,42 @@ namespace Claims.ExtractTool
             {
                 Globals.IsSilentmode = true;
             }
-            LogService.AddProcessLog("argument count is " + p_args.Length);
-            LogService.AddProcessLog("user is " + Globals.UserName);            
-            LogService.AddProcessLog("dsn " + Globals.DSN);            
-            LogService.AddProcessLog("module " + Globals.Module);
-            LogService.AddProcessLog("submodule " + Globals.SubModule);
-            LogService.AddProcessLog("Job Id is " + Globals.JobId.ToString());
-            LogService.AddProcessLog("Optionset Id is " + Globals.OptionSetId.ToString());
+            if (Globals.IsSilentmode)
+            {
+                Globals.MappingFile =Path.Combine( AppDomain.CurrentDomain.BaseDirectory ,"ExtractResources","mapping.json");
+            }
+            else
+            {
+                Globals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
+                Globals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary( DicParms,"RiskmasterAPI");
+                Globals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary( DicParms,"SearchAPI");
+                Globals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms,"HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
+            }
+
+            Globals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");
+            Globals.MappingFile = Globals.MappingFile.Replace("#^#replacespace#^#", " ");
+
+            LogService.AddProcessLog("argument count is " + DicParms.Count, (int)LogService.LogType.Information);
+            LogService.AddProcessLog("user is " + Globals.UserName, (int)LogService.LogType.Information);            
+            LogService.AddProcessLog("dsn " + Globals.DSN, (int)LogService.LogType.Information);            
+            LogService.AddProcessLog("module " + Globals.Module, (int)LogService.LogType.Information);
+            LogService.AddProcessLog("submodule " + Globals.SubModule, (int)LogService.LogType.Information);
+            LogService.AddProcessLog("Job Id is " + Globals.JobId.ToString(), (int)LogService.LogType.Information);
+            LogService.AddProcessLog("Optionset Id is " + Globals.OptionSetId.ToString(), (int)LogService.LogType.Information);
+        }
+
+        private static string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
+        {
+            if (dictKeys.ContainsKey(key))
+            {
+                return dictKeys[key];
+            }
+            else
+            {
+                Exception exception = new Exception("Invalid arguments provided.");
+                throw exception;
+            }
+
         }
         public static void Initialize()
         {
@@ -191,14 +202,6 @@ namespace Claims.ExtractTool
             Globals.ProcessLogFileName = "Processlog.txt";
             Globals.ValidationLogFileName = "ValidationErrors.txt";
             Globals.TotalRows = 0;
-        }
-        public static void GetConfiguration()
-        {
-            LogService.AddProcessLog("Get Configuration");
-            Globals.AppSettings.RiskmasterBaseUrl = System.Configuration.ConfigurationManager.AppSettings["RiskmasterBaseUrl"];
-            Globals.AppSettings.AssureClaimsBaseUrl = System.Configuration.ConfigurationManager.AppSettings["AssureClaimsBaseUrl"];
-            Globals.AppSettings.OutputLogDirectory = System.Configuration.ConfigurationManager.AppSettings["OutputLogDirectory"];
-            Globals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(System.Configuration.ConfigurationManager.AppSettings["HttpClientTimeOut"]) ? "15" : System.Configuration.ConfigurationManager.AppSettings["HttpClientTimeOut"]);
         }
     }
 }
