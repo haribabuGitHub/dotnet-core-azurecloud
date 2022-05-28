@@ -11,6 +11,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -175,6 +176,157 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return subTaskTypeId;
+        }
+
+        /// <summary>
+        /// SetOptionsetFieldParam.
+        /// </summary>
+        /// <param name="fieldLink">fieldLink.</param>
+        /// <param name="operation">operation.</param>
+        /// <param name="fieldDescription">fieldDescription.</param>
+        /// <param name="fieldType">fieldType.</param>
+        /// <param name="fieldValue1">fieldValue1.</param>
+        /// <param name="fieldValue2">fieldValue2.</param>
+        /// <returns>dictionary object.</returns>
+        public Dictionary<string, object> SetOptionsetFieldParam(string fieldLink, string operation, string fieldDescription, string fieldType, string fieldValue1, string fieldValue2)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "fieldLink", fieldLink },
+                { "operation", operation },
+                { "fieldDescription", fieldDescription },
+                { "fieldType", fieldType },
+                { "fieldValue1", fieldValue1 },
+                { "fieldValue2", fieldValue2 },
+            };
+            return dictParams;
+        }
+
+        /// <summary>
+        /// AddOptionsetDisplayField.
+        /// </summary>
+        /// <param name="fieldLink">fieldLink.</param>
+        /// <param name="fieldValue">fieldValue.</param>
+        /// <param name="fieldDescription">fieldDescription.</param>
+        /// <returns>OptionsetDisplayField object.</returns>
+        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription)
+        {
+            string[] arr = fieldLink.Split("|");
+            fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+            OptionsetDisplayField objOptionsetDisplayField = new OptionsetDisplayField
+            {
+                FieldLink = fieldLink,
+                Visible = Conversion.CastToType<bool>(fieldValue.ToString(), out _),
+                FieldDescription = fieldDescription,
+            };
+            return objOptionsetDisplayField;
+        }
+
+        /// <summary>
+        /// AddOptionsetField.
+        /// </summary>
+        /// <param name="dictParams">dictParams.</param>
+        /// <param name="codeTable">codeTable.</param>
+        /// <param name="lstCodeId">lstCodeId.</param>
+        /// <returns>OptionsetField object.</returns>
+        public OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId)
+        {
+            OptionsetField objOptionsetField = new OptionsetField();
+            if (dictParams != null)
+            {
+                string[] arr = dictParams["fieldLink"].ToString().Split("|");
+                string fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+
+                objOptionsetField.FieldLink = fieldLink;
+                objOptionsetField.Operation = dictParams["operation"].ToString();
+                objOptionsetField.FieldDescription = dictParams["fieldDescription"].ToString();
+
+                switch (dictParams["fieldType"].ToString().ToUpper())
+                {
+                    case "DATE":
+                        {
+                            objOptionsetField.StartDate = dictParams["fieldValue1"].ToString();
+                            objOptionsetField.EndDate = dictParams["fieldValue2"].ToString();
+                            break;
+                        }
+                }
+
+                objOptionsetField.CodeTable = codeTable;
+                if (lstCodeId != null && lstCodeId.Count > 0)
+                {
+                    objOptionsetField.CodeValues = this.AddCodeValues(lstCodeId);
+                }
+            }
+
+            return objOptionsetField;
+        }
+
+        /// <summary>
+        /// GetLastRunDate.
+        /// </summary>
+        /// <param name="lastRunDate">lastRunDate.</param>
+        /// <param name="exportDateOnUI">exportDateOnUI.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>last run date in yyyymmdd.</returns>
+        public string GetLastRunDate(string lastRunDate, string exportDateOnUI, UserLogin objUser)
+        {
+            string fromDate;
+            if (!string.IsNullOrEmpty(exportDateOnUI))
+            {
+                fromDate = exportDateOnUI;
+            }
+            else if (string.IsNullOrEmpty(lastRunDate))
+            {
+                fromDate = string.Empty;
+            }
+            else
+            {
+                DateTime dt = Convert.ToDateTime(Conversion.GetDateInServerFormat(lastRunDate, objUser.objUser.NlsCode.ToString(), objUser.ClientId, null, null));
+                fromDate = Conversion.ToDbDate(dt);
+            }
+
+            return fromDate;
+        }
+
+        /// <summary>
+        /// SetAdditionalSettings.
+        /// </summary>
+        /// <param name="key">key.</param>
+        /// <param name="value">value.</param>
+        /// <returns>AdditionalSettings object.</returns>
+        public AdditionalSettings SetAdditionalSettings(string key, object value)
+        {
+            AdditionalSettings objsetting = new AdditionalSettings
+            {
+                Key = key,
+                Value = value,
+            };
+            return objsetting;
+        }
+
+        /// <summary>
+        /// AddCodeValues.
+        /// </summary>
+        /// <param name="codeId">codeId.</param>
+        /// <returns>List of code values.</returns>
+        public List<CodeValue> AddCodeValues(List<Codes> codeId)
+        {
+            CodeValue objCodeValue;
+            List<CodeValue> lstCode = new List<CodeValue>();
+            if (codeId.Count > 0)
+            {
+                foreach (var item in codeId)
+                {
+                    objCodeValue = new CodeValue
+                    {
+                        CodeId = item.Id.ToString(),
+                        ShortCode = item.ShortCode.ToString(),
+                    };
+                    lstCode.Add(objCodeValue);
+                }
+            }
+
+            return lstCode;
         }
 
         /// <summary>

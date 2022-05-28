@@ -1018,11 +1018,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case TASK_ELASTIC_SEARCH:
                     this.ScheduleElasticSearchTask(xmlDoc, xmlDocument);
                     scheduleDetails.Config = xmlDoc.OuterXml;
-                    break;
-                case TASK_IMPORT_TOOLS:
-                    this.ScheduleImportToolTask(xmlDoc, xmlDocument, scheduleDetails);
-                    scheduleDetails.Config = xmlDoc.OuterXml;
-                    break;
+                    break;                
                 case TASK_CURRENCY_EXCHANGE_INTERFACE:
                     this.SettingsForSaveCurrencyExchangeInterface(xmlDoc, xmlDocument, ref objTmpElement, ref objArgElement);
                     break;
@@ -1156,12 +1152,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         }
 
         private void SetImportExtractTasks(XmlDocument inXML, XmlDocument xmlConfig, XmlElement ArgsElement)
-        {            
+        {
             string sTaskTypeName = inXML.SelectSingleNode("//TaskTypeText").InnerText;
+            string SubTaskValue = inXML.SelectSingleNode("//SubTaskValue").InnerText;
+            XmlElement oNode = (XmlElement)xmlConfig.SelectSingleNode("//Task");
             switch (sTaskTypeName.ToUpper())
             {
                 case "MBR":
-                    ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
+                    if (SubTaskValue.ToUpper() == "EXTRACT")
+                    {
+                        oNode.SetAttribute("Name", "ExtractTool");
+                        ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
+                    }
+                    else if (SubTaskValue.ToUpper() == "IMPORT")
+                    {
+                        oNode.SetAttribute("Name", "ImportTools");
+                        ScheduleImportToolTask(xmlConfig, ArgsElement);
+                    }
                     break;
             }
         }
