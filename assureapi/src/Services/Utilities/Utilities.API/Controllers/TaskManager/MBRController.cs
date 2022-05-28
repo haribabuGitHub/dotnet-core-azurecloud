@@ -77,7 +77,7 @@ namespace Utilities.API.Controllers.TaskManager
         }
 
         /// <summary>
-        /// MBR Data.]
+        /// MBR Data.
         /// </summary>
         /// <param name="optionsetId">the optionsetId.</param>
         /// <returns>model of mbr class.</returns>

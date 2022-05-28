@@ -130,21 +130,23 @@ namespace Utilities.API.Helpers.TaskManager
                         + "AND UPPER(SYSTEM_TABLE_NAME) = 'RESERVE_TYPE' AND CODES.DELETED_FLAG <> -1 AND CODES1.TABLE_ID = GLOSSARY.TABLE_ID ";
             if (val == "M")
             {
-                sql = sql + "AND UPPER(CODES1.SHORT_CODE) = 'M'";
+                sql += "AND UPPER(CODES1.SHORT_CODE) = 'M'";
             }
             else
             {
-                sql = sql + "AND UPPER(CODES1.SHORT_CODE) != 'M'";
+                sql += "AND UPPER(CODES1.SHORT_CODE) != 'M'";
             }
 
-            sql = sql + "  ORDER BY CODES.SHORT_CODE";
+            sql += "  ORDER BY CODES.SHORT_CODE";
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
                 while (objReader.Read())
                 {
-                    SubTaskType objItem = new SubTaskType();
-                    objItem.Value = objReader.GetString("SHORT_CODE");
-                    objItem.Label = objReader.GetString("CODE_DESC");
+                    SubTaskType objItem = new SubTaskType
+                    {
+                        Value = objReader.GetString("SHORT_CODE"),
+                        Label = objReader.GetString("CODE_DESC"),
+                    };
                     lstItem.Add(objItem);
                 }
             }
@@ -175,10 +177,12 @@ namespace Utilities.API.Helpers.TaskManager
 
         private ImportToolsOptionset MBRImportOptionSet(Mbr mbr)
         {
-            ImportToolsOptionset optionSet = new ImportToolsOptionset();
-            optionSet.MainTab = new ImportToolsMainTab();
-            optionSet.GlobalTab = new ImportToolsGlobalTab();
-            optionSet.PaymentTab = new ImportToolsPaymentTab();
+            ImportToolsOptionset optionSet = new ImportToolsOptionset
+            {
+                MainTab = new ImportToolsMainTab(),
+                GlobalTab = new ImportToolsGlobalTab(),
+                PaymentTab = new ImportToolsPaymentTab(),
+            };
             optionSet.MainTab.ImportTaskType = mbr.ImportTaskType;
             optionSet.MainTab.FileFormat = mbr.FileFormat;
             optionSet.MainTab.ImportType = mbr.ImportType;
@@ -235,48 +239,50 @@ namespace Utilities.API.Helpers.TaskManager
         private void SetOptionSetForClaim(Mbr mbr, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser)
         {
             FilterCriteria filterCriteria = new FilterCriteria();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
             if (mbr.RemoveSSN)
             {
                 // CLAIM|CLAIMANT_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(this.AddOptionsetDisplayField("CLAIM|CLAIMANT_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Claimant->Claimant SSN/Tax ID"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|CLAIMANT_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Claimant->Claimant SSN/Tax ID"));
 
                 // CLAIM|ORG_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(this.AddOptionsetDisplayField("CLAIM|ORG_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|ORG_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID"));
             }
 
-            string fromDate = this.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
+            string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
 
             // CLAIM | CLAIM | DTTM_RCD_LAST_UPD
-            dictParams = this.SetOptionsetFieldParam("CLAIM|CLAIM|DTTM_RCD_LAST_UPD", ">=", "Claim Search->Claim->Claim Info->Claim Last Updated Date", "DATE", fromDate, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, string.Empty, null));
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|DTTM_RCD_LAST_UPD", ">=", "Claim Search->Claim->Claim Info->Claim Last Updated Date", "DATE", fromDate, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // CLAIM | CLAIM | LINE_OF_BUS_CODE
-            dictParams = this.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", mbr.LOBCodeA));
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", mbr.LOBCodeA));
 
             // CLAIM|CLAIM|SERVICE_CODE
-            dictParams = this.SetOptionsetFieldParam("CLAIM|CLAIM|SERVICE_CODE", "=", "Claim Search->Claim->Claim Info->Service Code", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "SERVICE_CODE", mbr.ServiceCodeA));
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|SERVICE_CODE", "=", "Claim Search->Claim->Claim Info->Service Code", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "SERVICE_CODE", mbr.ServiceCodeA));
 
             // CLAIM|CLAIM|CLAIM_STATUS_CODE
-            dictParams = this.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_STATUS_CODE", "=", "Claim Search->Claim->Claim Info->Claim Status", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "CLAIM_STATUS", mbr.ClaimStatusA));
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_STATUS_CODE", "=", "Claim Search->Claim->Claim Info->Claim Status", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_STATUS", mbr.ClaimStatusA));
 
             // CLAIM|ADJUSTER_ENTITY|ENTITY_ID
-            dictParams = this.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|ENTITY_ID", "=", "Claim Search->Adjuster->Claim Adjuster lookup", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "ADJUSTERS", mbr.ClaimAjusterA));
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|ENTITY_ID", "=", "Claim Search->Adjuster->Claim Adjuster lookup", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ADJUSTERS", mbr.ClaimAjusterA));
 
             // CLAIM|EVENT|DEPT_EID
-            dictParams = this.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", "CODE_MULTILOOKUP", string.Empty, string.Empty);
 
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "DEPARTMENT", mbr.OrganizationHirearchyA));
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", mbr.OrganizationHirearchyA));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
         }
 
         private void SetOptionSetForEntity(Mbr mbr, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser, SysSettings objSysSettings)
         {
             FilterCriteria filterCriteria = new FilterCriteria();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
             List<Codes> lstCodeId;
 
@@ -285,113 +291,28 @@ namespace Utilities.API.Helpers.TaskManager
             if (mbr.IncludeSuffix)
             {
                 // ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT
-                filterCriteria.DisplayFields.Add(this.AddOptionsetDisplayField("ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT", mbr.IncludeSuffix, "People/Entity Search->Entity (All People/Org./Entities) Supplemental->Entity Supplemental->Entity Suffix"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT", mbr.IncludeSuffix, "People/Entity Search->Entity (All People/Org./Entities) Supplemental->Entity Supplemental->Entity Suffix"));
             }
 
-            string fromDate = this.GetLastRunDate(mbr.ExportDateOnUIForEntity, mbr.ExportFromDate, objUser);
+            string fromDate = objHelper.GetLastRunDate(mbr.ExportDateOnUIForEntity, mbr.ExportFromDate, objUser);
 
             // ENTITY|ENTITY|DTTM_RCD_LAST_UPD
-            dictParams = this.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", "DATE", fromDate, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, string.Empty, null));
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", "DATE", fromDate, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // ENTITY|ENTITY|ENTITY_TABLE_ID
-            dictParams = this.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "4|5|7", lstCodeId));
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "4|5|7", lstCodeId));
             if (objSysSettings.UseEntityRole)
             {
                 List<Codes> lstCode = this.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
-                dictParams = this.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(this.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
+                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
             }
 
-            filterCriteria.AdditionalSettings.Add(this.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));
-            filterCriteria.AdditionalSettings.Add(this.SetAdditionalSettings("UpdateEntitySuffixforAllEntities", Convert.ToBoolean(mbr.UpdAllSuffixes)));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UpdateEntitySuffixforAllEntities", Convert.ToBoolean(mbr.UpdAllSuffixes)));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
-        }
-
-        private Dictionary<string, object> SetOptionsetFieldParam(string fieldLink, string operation, string fieldDescription, string fieldType, string fieldValue1, string fieldValue2)
-        {
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            dictParams.Add("fieldLink", fieldLink);
-            dictParams.Add("operation", operation);
-            dictParams.Add("fieldDescription", fieldDescription);
-            dictParams.Add("fieldType", fieldType);
-            dictParams.Add("fieldValue1", fieldValue1);
-            dictParams.Add("fieldValue2", fieldValue2);
-            return dictParams;
-        }
-
-        private OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription)
-        {
-            string[] arr = fieldLink.Split("|");
-            fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
-            bool bSuccess = false;
-            OptionsetDisplayField objOptionsetDisplayField = new OptionsetDisplayField();
-            objOptionsetDisplayField.FieldLink = fieldLink;
-            objOptionsetDisplayField.Visible = Conversion.CastToType<bool>(fieldValue.ToString(), out bSuccess);
-            objOptionsetDisplayField.FieldDescription = fieldDescription;
-            return objOptionsetDisplayField;
-        }
-
-        private OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId)
-        {
-            OptionsetField objOptionsetField = new OptionsetField();
-            if (dictParams != null)
-            {
-                string[] arr = dictParams["fieldLink"].ToString().Split("|");
-                string fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
-
-                objOptionsetField.FieldLink = fieldLink;
-                objOptionsetField.Operation = dictParams["operation"].ToString();
-                objOptionsetField.FieldDescription = dictParams["fieldDescription"].ToString();
-
-                switch (dictParams["fieldType"].ToString().ToUpper())
-                {
-                    case "DATE":
-                        {
-                            objOptionsetField.StartDate = dictParams["fieldValue1"].ToString();
-                            objOptionsetField.EndDate = dictParams["fieldValue2"].ToString();
-                            break;
-                        }
-                }
-
-                objOptionsetField.CodeTable = codeTable;
-                if (lstCodeId != null && lstCodeId.Count > 0)
-                {
-                    objOptionsetField.CodeValues = this.AddCodeValues(lstCodeId);
-                }
-            }
-
-            return objOptionsetField;
-        }
-
-        private string GetLastRunDate(string lastRunDate, string exportDateOnUI, UserLogin objUser)
-        {
-            string fromDate;
-            if (!string.IsNullOrEmpty(exportDateOnUI))
-            {
-                fromDate = exportDateOnUI;
-            }
-            else if (string.IsNullOrEmpty(lastRunDate))
-            {
-                fromDate = string.Empty;
-            }
-            else
-            {
-                DateTime dt = Convert.ToDateTime(Conversion.GetDateInServerFormat(lastRunDate, objUser.objUser.NlsCode.ToString(), objUser.ClientId, null, null));
-                fromDate = Conversion.ToDbDate(dt);
-            }
-
-            return fromDate;
-        }
-
-        private AdditionalSettings SetAdditionalSettings(string key, object value)
-        {
-            AdditionalSettings objsetting = new AdditionalSettings();
-
-            objsetting.Key = key;
-            objsetting.Value = value;
-            return objsetting;
         }
 
         private List<Codes> GetEntityCategoryCodeIdFromRelatedCode(UserLogin objUser, List<Codes> codeId)
@@ -414,32 +335,16 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     if (item != null && item != string.Empty)
                     {
-                        Codes codes = new Codes();
-                        codes.Id = Conversion.ConvertStrToInteger(item);
+                        Codes codes = new Codes
+                        {
+                            Id = Conversion.ConvertStrToInteger(item),
+                        };
                         lst.Add(codes);
                     }
                 }
             }
 
             return lst;
-        }
-
-        private List<CodeValue> AddCodeValues(List<Codes> codeId)
-        {
-            CodeValue objCodeValue;
-            List<CodeValue> lstCode = new List<CodeValue>();
-            if (codeId.Count > 0)
-            {
-                foreach (var item in codeId)
-                {
-                    objCodeValue = new CodeValue();
-                    objCodeValue.CodeId = item.Id.ToString();
-                    objCodeValue.ShortCode = item.ShortCode.ToString();
-                    lstCode.Add(objCodeValue);
-                }
-            }
-
-            return lstCode;
         }
     }
 }

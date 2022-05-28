@@ -11,7 +11,7 @@ namespace Claims.ExtractTool.Services
     {        
         public static string GetRMAJWT()
         {
-            LogService.AddProcessLog("Getting JWT Token.");
+            LogService.AddProcessLog("Getting JWT Token.", (int)LogService.LogType.Information);
             string jwt = string.Empty;
             try
             {
@@ -36,7 +36,7 @@ namespace Claims.ExtractTool.Services
                         if (string.IsNullOrEmpty(jwt))
                         {
                             string error = "Please make sure audience 'rmAUXTools' is setup in the system.";
-                            LogService.AddProcessLog(error);
+                            LogService.AddProcessLog(error, (int)LogService.LogType.Error);
                             Exception exception = new Exception(error);
                             throw exception;
                         }
@@ -48,7 +48,7 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 string error = "An error occured while fetching JWT: " + ex.Message;
-                LogService.AddProcessLog(error);
+                LogService.AddProcessLog(error, (int)LogService.LogType.Error);
                 LogService.WriteProcessLog();
                 LogService.WriteValidationLog();
                 Exception exception = new Exception(error);

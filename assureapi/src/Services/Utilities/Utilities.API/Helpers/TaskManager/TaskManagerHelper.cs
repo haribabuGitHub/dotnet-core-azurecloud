@@ -556,7 +556,7 @@ namespace Utilities.API.Helpers.TaskManager
             if (!string.IsNullOrEmpty(taskTypeText))
             {
                 new TaskManagerHelper().GetJobsLinks(jobid, links, configuration, url, isHttps, connectionStringKeys.TaskManagerDataSource);
-                if (!string.IsNullOrEmpty(commonJobDocumentResultMessage.Document.Details.SystemModuleName) && commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase))
+                if (this.IsDAJob(taskTypeText) || this.CheckModuleNameForDA(commonJobDocumentResultMessage.Document.Details.SystemModuleName))
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
@@ -1232,6 +1232,17 @@ namespace Utilities.API.Helpers.TaskManager
 
             long endDateTime = Conversion.ConvertStrToLong(Conversion.GetOverRideDate(userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings).AddDays(-jobsInterval).ToString("yyyyMMdd"));
             return lstJobs.FindAll(x => x > endDateTime).ToList().Count;
+        }
+
+        private bool IsDAJob(string taskName)
+        {
+            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay" };
+            return daJobsTaskNames.IndexOf(taskName.ToLower()) >= 0;
+        }
+
+        private bool CheckModuleNameForDA(string systemModuleName)
+        {
+            return !string.IsNullOrEmpty(systemModuleName) && systemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase);
         }
     }
 }

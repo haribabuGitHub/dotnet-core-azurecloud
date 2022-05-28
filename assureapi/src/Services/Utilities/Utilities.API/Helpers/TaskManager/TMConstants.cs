@@ -18,9 +18,14 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         public const string SubTaskImport = "IMPORT";
 
-        /// <summary>
-        /// MBR Constant.
-        /// </summary>
+       /// <summary>
+       /// MBR Constant.
+       /// </summary>
         public const string MBRConst = "MBR";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string PPYConst = "PPY";
     }
 }

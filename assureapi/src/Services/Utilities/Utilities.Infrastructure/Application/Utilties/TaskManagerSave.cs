@@ -158,13 +158,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
                 this.CreateXybionMBRXML(objXmlDoc, xmlDocument);
-            }
-            else if (xmlDocument.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
-            {
-                objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
-                this.ScheduleImportToolTask(objXmlDoc, xmlDocument, scheduleDetails);
-                scheduleDetails.Config = objXmlDoc.OuterXml;
-            }
+            }           
         }
 
         private void ModifyData(ref XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, ref string[] arguments, string languageCode, ref XmlElement objArgElement, ref XmlElement objTmpElement, ref XmlDocument objXmlDoc)

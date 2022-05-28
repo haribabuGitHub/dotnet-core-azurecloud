@@ -19,7 +19,7 @@ namespace Utilities.Application.Models.TaskManager
             this.ExportFromDate = string.Empty;
             this.ByPassActivityLogs = false;
             this.ByPassScriptEditor = false;
-            this.EnclosureFlag = false;
+            this.EnclosureFlagForFeePayments = false;
             this.EntityCategory = string.Empty;
             this.FileName = string.Empty;
             this.FirstMatchingRecord = false;
@@ -53,8 +53,8 @@ namespace Utilities.Application.Models.TaskManager
         /// The admin password.
         /// </value>
         /// 
+
         #region MBR Extract Fields
-        [XmlIgnore]
         public Codes ExportTypeA { get; set; } = new Codes();
 
         /// <summary>
@@ -123,18 +123,63 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlIgnore]
+
         public List<Codes> Entity_Category { get; set; } = new List<Codes>();
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlIgnore]
+
         public List<Codes> PeopleTableIds { get; set; } = new List<Codes>();
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlIgnore]
+
         public List<Codes> EntityTableIds { get; set; } = new List<Codes>();
+
+        /// <summary>
+        ///  Gets or sets Bank ServiceCodeA.
+        /// </summary>
+        public List<Codes> ServiceCodeA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        ///  Gets or sets Bank DeptEid.
+        /// </summary>
+        public List<Codes> DeptEid { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets ClaimExportLastRunDate
+        /// </summary>
+        public string ClaimExportLastRunDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets ExportDateOnUIForClaim
+        /// </summary>
+        public string ExportDateOnUIForClaim { get; set; }
+
+        /// <summary>
+        /// Gets or sets LOBCodeA
+        /// </summary>
+        public List<Codes> LOBCodeA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets RemoveSSN
+        /// </summary>
+        public bool RemoveSSN { get; set; }
+
+        /// <summary>
+        /// Gets or sets ClaimStatusA
+        /// </summary>
+        public List<Codes> ClaimStatusA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets ClaimAjusterA
+        /// </summary>
+        public List<Codes> ClaimAjusterA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets OrganizationHirearchyA
+        /// </summary>
+        public List<Codes> OrganizationHirearchyA { get; set; } = new List<Codes>();
 
         #endregion
 
@@ -223,11 +268,6 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets check box.
         /// </summary>
         public bool UseFeePayments { get; set; }
-
-        /// <summary>
-        /// Gets or sets check box.
-        /// </summary>
-        public bool EnclosureFlag { get; set; }
 
         /// <summary>
         /// Gets or sets Medical Identifier.
@@ -320,56 +360,17 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public Codes OthPaymentDate { get; set; } = new Codes();
 
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        public bool EnclosureFlagForFeePayments { get; set; }
+
         #endregion
-
-        /// <summary>
-        ///  Gets or sets Bank ServiceCodeA.
-        /// </summary>
-        public List<Codes> ServiceCodeA { get; set; } = new List<Codes>();
-
-        /// <summary>
-        ///  Gets or sets Bank DeptEid.
-        /// </summary>
-        public List<Codes> DeptEid { get; set; } = new List<Codes>();
-
-        /// <summary>
-        /// Gets or sets ClaimExportLastRunDate
-        /// </summary>
-        public string ClaimExportLastRunDate { get; set; }
-
-        /// <summary>
-        /// Gets or sets ExportDateOnUIForClaim
-        /// </summary>
-        public string ExportDateOnUIForClaim { get; set; }
-
-        /// <summary>
-        /// Gets or sets LOBCodeA
-        /// </summary>
-        public List<Codes> LOBCodeA { get; set; } = new List<Codes>();
-
-        /// <summary>
-        /// Gets or sets RemoveSSN
-        /// </summary>
-        public bool RemoveSSN { get; set; }
-
-        /// <summary>
-        /// Gets or sets ClaimStatusA
-        /// </summary>
-        public List<Codes> ClaimStatusA { get; set; } = new List<Codes>();
-
-        /// <summary>
-        /// Gets or sets ClaimAjusterA
-        /// </summary>
-        public List<Codes> ClaimAjusterA { get; set; } = new List<Codes>();
-
-        /// <summary>
-        /// Gets or sets OrganizationHirearchyA
-        /// </summary>
-        public List<Codes> OrganizationHirearchyA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets TaskManager
         /// </summary>
+        
         public TaskManagers TaskManager { get; set; }
 
         [XmlIgnore]

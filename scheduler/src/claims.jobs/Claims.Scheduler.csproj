@@ -7,6 +7,7 @@
     <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
     <DockerfileContext>.</DockerfileContext>
     <Platforms>AnyCPU;x64</Platforms>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\claimsschedulercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <ItemGroup>
@@ -60,8 +61,8 @@
     <ProjectReference Include="..\Claims.Scheduler.FinancialHistoryProcessing\Claims.Scheduler.FinancialHistoryProcessing.csproj" />
     <ProjectReference Include="..\DA1099\Claims.Scheduler.DA1099.csproj" />
     <ProjectReference Include="..\ImportTool\Claims.Scheduler.ImportTools.csproj" />
+    <ProjectReference Include="..\ExtractTool\Claims.Scheduler.ExtractTool.csproj" />    
   </ItemGroup>
-
   <ItemGroup>
     <Content Update="loggingsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
