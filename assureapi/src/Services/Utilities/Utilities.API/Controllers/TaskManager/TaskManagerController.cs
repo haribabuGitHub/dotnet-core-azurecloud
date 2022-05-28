@@ -305,6 +305,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                                         return this.Ok(scheduler);
                                     }
+
                                 default:
                                     {
                                         return this.Ok(true);

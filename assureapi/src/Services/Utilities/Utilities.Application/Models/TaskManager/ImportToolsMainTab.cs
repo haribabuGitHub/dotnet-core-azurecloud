@@ -8,14 +8,14 @@ namespace Utilities.Application.Models.TaskManager
     using System.Collections.Generic;
 
     public class ImportToolsMainTab
-    {
+    {        
         public string OptionsetName { get; set; }
         public Codes ImportTaskType { get; set; }
         public string Mode { get; set; }
         public Codes FileFormat { get; set; }
         public Codes ImportType { get; set; }
         public bool AllowParallelProcessing { get; set; }
-        public bool MigrationImport = true;
+        public bool MigrationImport { get; set; } = true;
         public List<IDictionary<string, object>> ModeList { get; set; }
     }
 }

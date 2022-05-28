@@ -28,7 +28,6 @@ namespace Utilities.API.Controllers.TaskManager
         /// <param name="ppy">ppy.</param>
         /// <param name="sharedServices">shared.</param>
         /// <param name="commonService">commonservice.</param>
-
         public PositivePayController(IPositivePay ppy, ISharedServices sharedServices, ICommonService commonService)
            : base(sharedServices, commonService)
         {

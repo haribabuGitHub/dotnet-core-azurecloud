@@ -74,12 +74,7 @@ namespace Claims.ExtractTool.Services
         public void FormatTrailer(JArray List)
         {
             //implement later
-        }
-
-        public void FormatHeader(JArray List)
-        {
-            throw new System.NotImplementedException();
-        }
+        }              
 
         public void MergeHeader()
         {
@@ -92,6 +87,11 @@ namespace Claims.ExtractTool.Services
         }
 
         public void MergeAllStrings()
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void FormatHeader(JArray List)
         {
             throw new System.NotImplementedException();
         }

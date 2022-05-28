@@ -72,24 +72,7 @@ namespace Claims.ExtractTool.Services
                 });
                
             }
-        }
-        public void FormatHeader(JArray List)
-        {
-            if (_mapping.DisplayHeaderRecord)
-            {               
-                _mapping.HeaderRecords.ForEach(header =>
-                {
-                    Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
-                    List<string> values = new List<string>();
-                    header.HeaderFields.ForEach(field =>
-                    {
-                        string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
-                        values.Add(value);
-                    });
-                    AddHeaderRow(values);
-                });                
-            }
-        }
+        }        
         public void MergeAllStrings()
         {
             if (_allData.Length > 0)
@@ -119,8 +102,7 @@ namespace Claims.ExtractTool.Services
             _headerString.Clear();
             _stringBuilder.Clear();
             _trailerString.Clear();
-        }
-       
+        }       
         public void WriteDocument(string content = "")
         {                     
             _fileService.WriteFile(_allData.ToString());
@@ -150,8 +132,7 @@ namespace Claims.ExtractTool.Services
             }
             _headerString.AppendJoin(",", values);
             Globals.TotalRows++;
-        }
-
+        }        
         public void MergeHeader()
         {
             var finalSb = new StringBuilder();
@@ -165,7 +146,6 @@ namespace Claims.ExtractTool.Services
             _stringBuilder.Clear();
             _headerString.Clear();
         }
-
         private void AddTrailerRow(List<string> values)
         {
             if (!string.IsNullOrEmpty(_trailerString.ToString()))
@@ -182,6 +162,23 @@ namespace Claims.ExtractTool.Services
                 _stringBuilder.AppendJoin(",", _trailerString);
                 _stringBuilder.AppendLine();
                 _trailerString.Clear();
+            }
+        }
+        public void FormatHeader(JArray List)
+        {
+            if (_mapping.DisplayHeaderRecord)
+            {
+                _mapping.HeaderRecords.ForEach(header =>
+                {
+                    Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
+                    List<string> values = new List<string>();
+                    header.HeaderFields.ForEach(field =>
+                    {
+                        string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
+                        values.Add(value);
+                    });
+                    AddHeaderRow(values);
+                });
             }
         }
 
