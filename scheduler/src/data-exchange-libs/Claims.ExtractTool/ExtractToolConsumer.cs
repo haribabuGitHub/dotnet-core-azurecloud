@@ -108,8 +108,7 @@ namespace Claims.ExtractTool
             Globals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid")); 
             Globals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
             Globals.FileLocationType = GetValueFromDictionary(DicParms, "fl"); 
-            Globals.OptionSetFile =GetValueFromDictionary(DicParms, "optionfile");
-            Globals.OptionSetFile = Globals.OptionSetFile.Replace("#^#replacespace#^#", " ");
+            
             switch (Globals.FileLocationType)
             {
                 case "SHAREDPATH":
@@ -159,18 +158,21 @@ namespace Claims.ExtractTool
             }
             if (Globals.IsSilentmode)
             {
-                Globals.MappingFile =Path.Combine( AppDomain.CurrentDomain.BaseDirectory ,"ExtractResources","mapping.json");
+                Globals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
+                Globals.OptionSetFile = GetValueFromDictionary(DicParms, "optionfile");
+                Globals.OptionSetFile = Globals.OptionSetFile.Replace("#^#replacespace#^#", " ");
+                Globals.MappingFile = Globals.MappingFile.Replace("#^#replacespace#^#", " ");
+
             }
             else
             {
-                Globals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
+                Globals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
                 Globals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary( DicParms,"RiskmasterAPI");
                 Globals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary( DicParms,"SearchAPI");
                 Globals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms,"HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
 
             Globals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");
-            Globals.MappingFile = Globals.MappingFile.Replace("#^#replacespace#^#", " ");
 
             LogService.AddProcessLog("argument count is " + DicParms.Count, (int)LogService.LogType.Information);
             LogService.AddProcessLog("user is " + Globals.UserName, (int)LogService.LogType.Information);            
