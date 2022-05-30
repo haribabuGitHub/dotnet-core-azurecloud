@@ -192,6 +192,8 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
+            List<(int jobStatus, int jobCount)> jobCountByStatus = this.GetJobsCount(userLogin, token);
+
             int count = 0;
             jobStates.ForEach(jobState =>
             {
@@ -210,7 +212,7 @@ namespace Utilities.API.Helpers.TaskManager
                     IsVisibleInDashboard = !state.Equals("running", StringComparison.InvariantCultureIgnoreCase),
                     Name = state.Trim().Replace(" ", string.Empty).ToLower(),
                     Title = state,
-                    Count = this.GetJobsCount(jobState.jobStateId, userLogin, token),
+                    Count = jobCountByStatus.FirstOrDefault(x => x.jobStatus == jobState.jobStateId).jobCount,
                     GraphData = lstJobData,
                     Description = graphDescription[count],
                     GraphLabel = graphLabel.ToList(),
@@ -234,7 +236,7 @@ namespace Utilities.API.Helpers.TaskManager
                 IsVisibleInDashboard = true,
                 Name = "archivejobs",
                 Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin, localCache),
-                Count = this.GetJobsCount(0, userLogin, token),
+                Count = jobCountByStatus.FirstOrDefault(x => x.jobStatus == 0).jobCount,
                 GraphData = lstArchivedJobData,
                 Description = graphDescription[4],
                 GraphLabel = graphLabel.ToList(),
@@ -656,7 +658,7 @@ namespace Utilities.API.Helpers.TaskManager
             string sql;
             if (this.GetShowNonMigratedTMJobs(userLogin, token))
             {
-                sql = $"SELECT NEXT_RUN_DTTM FROM TM_SCHEDULE WHERE {subQuery} AND IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
+                sql = $"SELECT NEXT_RUN_DTTM FROM TM_SCHEDULE WHERE {subQuery} AND IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)";
             }
             else
             {
@@ -991,82 +993,43 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Gets the jobs count.
         /// </summary>
-        /// <param name="jobStateId">The job identifier.</param>
         /// <param name="userLogin">The user login .</param>
         /// <param name="token">The auth token.</param>
         /// <returns>int value.</returns>
-        private int GetJobsCount(int jobStateId, UserLogin userLogin, string token)
+        private List<(int jobStatus, int jobCount)> GetJobsCount(UserLogin userLogin, string token)
         {
-            int count = default;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>
-            {
-                { "jobStateId", jobStateId },
-            };
+            List<(int jobStatus, int jobCount)> jobCountByStatus = new List<(int jobStatus, int jobCount)>();
+            string whereClause = this.GetShowNonMigratedTMJobs(userLogin, token) ? $"(TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)" : $"TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId}";
+            string sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS_HIST WHERE IS_UX_JOB = 1 AND {whereClause} GROUP BY JOB_STATE_ID";
+            this.PopulateJobCount(userLogin, sql, jobCountByStatus);
+            jobCountByStatus.Add((0, jobCountByStatus.Sum(x => x.jobCount)));
 
-            string sql;
-            if (jobStateId.Equals(2) || jobStateId.Equals(6))
-            {
-                sql = this.GetTMJobsData(userLogin, token);
-            }
-            else if (jobStateId.Equals(1))
-            {
-                if (this.GetShowNonMigratedTMJobs(userLogin, token))
-                {
-                    sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_SCHEDULE WHERE SCHEDULE_STATE = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
-                }
-                else
-                {
-                    sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_SCHEDULE WHERE SCHEDULE_STATE = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId}";
-                }
-            }
-            else
-            {
-                if (this.GetShowNonMigratedTMJobs(userLogin, token))
-                {
-                    sql = $"SELECT COUNT(JOB_STATE) JOBS_COUNT FROM TM_JOBS_HIST INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
-                }
-                else
-                {
-                    sql = $"SELECT COUNT(JOB_STATE) JOBS_COUNT FROM TM_JOBS_HIST INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId}";
-                }
+            sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE IS_UX_JOB=1 AND {whereClause} GROUP BY JOB_STATE_ID";
+            this.PopulateJobCount(userLogin, sql, jobCountByStatus);
 
-                if (!jobStateId.Equals(default))
+            sql = $"SELECT SCHEDULE_STATE JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_SCHEDULE WHERE IS_UX_JOB=1 AND {whereClause} GROUP BY SCHEDULE_STATE";
+            this.PopulateJobCount(userLogin, sql, jobCountByStatus);
+
+            return jobCountByStatus;
+        }
+
+        private void PopulateJobCount(UserLogin userLogin, string sql, List<(int jobStatus, int jobCount)> jobCountByStatus)
+        {
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql))
+            {
+                while (reader.Read())
                 {
-                    sql = $"{sql} AND TM_JOBS_HIST.JOB_STATE_ID = ~jobStateId~";
+                    jobCountByStatus.Add((reader.GetInt("JOB_STATE_ID"), reader.GetInt32("JOBS_COUNT")));
                 }
             }
-
-            using (DbReader reader = DbFactory.ExecuteReader(userLogin.ConnectionStrings.TaskManagerDataSource, sql, dictParams))
-            {
-                if (reader.Read())
-                {
-                    count = reader.GetInt32("JOBS_COUNT");
-                }
-            }
-
-            return count;
         }
 
         /// <summary>
         /// Gets the TM jobs count.
         /// </summary>
         /// <param name="userLogin">UserLogin.</param>
+        /// <param name="token">token.</param>
         /// <returns>Sql Query.</returns>
-        private string GetTMJobsData(UserLogin userLogin, string token)
-        {
-            string sql;
-            if (this.GetShowNonMigratedTMJobs(userLogin, token))
-            {
-                sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
-            }
-            else
-            {
-                sql = $"SELECT COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE  TM_JOBS.JOB_STATE_ID = ~jobStateId~ AND IS_UX_JOB=1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId}";
-            }
-
-            return sql;
-        }
-
         private bool GetShowNonMigratedTMJobs(UserLogin userLogin, string token)
         {
             if (this.showNonMigratedTMJobs.HasValue)
@@ -1159,7 +1122,7 @@ namespace Utilities.API.Helpers.TaskManager
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(NEXT_RUN_DTTM,'0') <> '0'" : "ISNULL(NEXT_RUN_DTTM,'0') <> '0'";
                         if (this.GetShowNonMigratedTMJobs(userLogin, token))
                         {
-                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0";
+                            sql = $"SELECT NEXT_RUN_DTTM JOBS FROM TM_SCHEDULE TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)";
                         }
                         else
                         {
@@ -1173,7 +1136,7 @@ namespace Utilities.API.Helpers.TaskManager
                         subQuery = DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString) ? "NVL(END_DTTM,'0') <> '0'" : "ISNULL(END_DTTM,'0') <> '0'";
                         if (this.GetShowNonMigratedTMJobs(userLogin, token))
                         {
-                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0 ";
+                            sql = $"SELECT END_DTTM JOBS FROM TM_JOBS_HIST TM INNER JOIN TM_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM.TASK_TYPE_ID WHERE {subQuery} AND TM.IS_UX_JOB = 1 AND (TM_DSNID= {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0) ";
                         }
                         else
                         {
