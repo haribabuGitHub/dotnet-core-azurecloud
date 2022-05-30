@@ -638,7 +638,7 @@ namespace Claims.Scheduler
             DateTime currentSystemDateTime = Convert.ToDateTime(sTempDTTM);
             try
             {
-                if (nextDateTime < currentSystemDateTime)
+                if (nextDateTime <= currentSystemDateTime)
                 {
                     nextDateTime = cronExpression.GetNextValidTimeAfter(currentSystemDateTime).Value.LocalDateTime;
                     GetNextValidTime(ref nextDateTime, sTempDTTM, cronExpression);

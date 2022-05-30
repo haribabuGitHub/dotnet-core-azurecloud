@@ -33,7 +33,6 @@
         private readonly ConnectionStrings connectionStringKeys;
         private readonly ILogger jobLogger;
         int languageCode = 1033;
-        private bool isError = false;
 
         public ReserveBalance(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, ILogger logger)
         {
@@ -72,11 +71,6 @@
                 {
                     ProcessUpdateReserveHistory();
                     ProcessChangeAmountUtility();
-                }
-
-                if (isError)
-                {
-                    throw new RMAppException(Globalization.GetString("Claims.Scheduler.ReserveBalance.ErrorOccured", clientId, languageCode.ToString()));
                 }
             }
             catch (Exception exc)
@@ -429,8 +423,6 @@
                     {
                         this.jobLogger.LogInformation(s.Split(':')[1]);
                     }
-
-                    isError = true;
                 }
             }
         }
