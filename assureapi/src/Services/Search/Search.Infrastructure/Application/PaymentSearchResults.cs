@@ -82,6 +82,8 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_EID", "MAILTO_ENTITY.ENTITY_ID", "ENTITY MAILTO_ENTITY");
             objSearchResults.Tablelist.Add("MAILTO_ADDRESS");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.MAIL_TO_ADDRESS_ID", "MAILTO_ADDRESS.ADDRESS_ID", "ADDRESS MAILTO_ADDRESS");
+            objSearchResults.Tablelist.Add("ENTITY_X_BANKING");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "ENTITY_X_BANKING.ENTITY_ID", "ENTITY_X_BANKING");
         }
 
         private void AddFundsPayeeSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
