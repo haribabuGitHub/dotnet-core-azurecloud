@@ -55,7 +55,7 @@ namespace Utilities.API.Controllers.TaskManager
         /// </summary>
         /// <param name="scheduleId">scheduleId.</param>
         /// <param name="oPPY">oPPy.</param>
-        /// <returns>model of PPY class.</returns> 
+        /// <returns>model of PPY class.</returns>
         [Route("positivepay/{scheduleId:int}", Name = "positivepay_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
