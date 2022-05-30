@@ -212,7 +212,7 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.PaymentTab.OthTransactionType = mbr.OthTransactionType;
             optionSet.PaymentTab.UseFeePayments = mbr.UseFeePayments;
             optionSet.PaymentTab.QueuedPayments = mbr.QueuedPayments;
-            optionSet.PaymentTab.SetEnclosureFlagforFeePayments = mbr.EnclosureFlag;
+            optionSet.PaymentTab.SetEnclosureFlagforFeePayments = mbr.EnclosureFlagForFeePayments;
             optionSet.PaymentTab.UseImportPayeeInfoForPayment = mbr.ImportPayeeInfo;
             optionSet.PaymentTab.DistributionTypeCode = mbr.DistributionTypeCode;
             optionSet.PaymentTab.MedPaymentDateList = mbr.MedPaymentDate;
