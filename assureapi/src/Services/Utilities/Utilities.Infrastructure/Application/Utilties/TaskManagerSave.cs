@@ -977,6 +977,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return scheduleDetails;
         }
 
-        private readonly Func<string, string, string> MaxDateTime = (currentDate, startDate) => Convert.ToDateTime(currentDate) > Convert.ToDateTime(startDate) ? currentDate : startDate;
+        private readonly Func<string, string, string> MaxDateTime = (currentDate, startDate) => Convert.ToDateTime(currentDate) > Convert.ToDateTime(startDate) ? currentDate : Convert.ToDateTime(startDate).AddSeconds(-1).ToString();
     }
 }
