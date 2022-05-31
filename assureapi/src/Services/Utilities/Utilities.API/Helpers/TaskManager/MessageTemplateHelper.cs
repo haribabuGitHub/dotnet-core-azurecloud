@@ -497,7 +497,7 @@ namespace Utilities.API.Helpers.TaskManager
             DateTime dateTime = DateTime.MinValue;
             if (!string.IsNullOrEmpty(startDate))
             {
-                dateTime = Conversion.ToDate(startDate);
+                dateTime = Conversion.ToDate(startDate).AddSeconds(-1);
             }
 
             DateTime effectiveStartDateTime = currentDateTime > dateTime ? currentDateTime : dateTime;
