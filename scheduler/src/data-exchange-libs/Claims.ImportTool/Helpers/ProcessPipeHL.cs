@@ -78,9 +78,12 @@ namespace ImportTools.Helpers
                         {
                             propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
                             config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
+                            //sbose34 changes for supplemntals
+                            var condition = config.IsList != null;
+                            var isListflag = condition;
                             if ((config.SourceFieldName.Split('.')[1]) == (Globals.Metadata.JoinColumn).Split('.')[1])
                             {
-                                PrimaryKeyValue = propertyvalue.ToString();
+                                PrimaryKeyValue = config.Value;
                             }
 
                             if (string.IsNullOrEmpty(config.ParentProperty))
@@ -92,7 +95,7 @@ namespace ImportTools.Helpers
                             else
                             {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
 
                             }
                         }
@@ -140,10 +143,21 @@ namespace ImportTools.Helpers
                     {
                         if ((!string.IsNullOrEmpty(config.PropertyName)) && (config.SourceFieldName.Split('.')[0] ==Globals.Metadata.JoinTables))
                         {
+                            //sbose34 changes for supplemntals
+                            var condition = config.IsList != null;
+                            var isListflag = condition;
                             config.Value = Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]);
                             propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
-                            childRecord.Add(config.PropertyName, propertyvalue);
-                            parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+                            //Network Service code issue fix//sbose34 added for RMA-94693
+                            if (config.ParentProperty=="supplementals")
+                            {
+                                Common.AddChildProperty(RowObj, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                            }
+                            else
+                            {
+                                childRecord.Add(config.PropertyName, propertyvalue);
+                                parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+                            }
 
                         }
                     });
