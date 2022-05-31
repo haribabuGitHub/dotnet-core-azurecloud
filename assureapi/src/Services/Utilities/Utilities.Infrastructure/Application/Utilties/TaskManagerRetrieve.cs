@@ -73,7 +73,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = "Job State Id";
                 objTmpElement.AppendChild(objTmp);
                 string sSQL;
-                sSQL = this.RunningJobSql(searchFilter, sortExpression);
+                sSQL = this.RunningJobSql(searchFilter, sortExpression, authenticationToken);
                 DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
                 this.SetRunningData(langCode, xmlDocument, ref objTmpElement, ref objTmp, objDataset, pageNumber, pageSize);
@@ -113,7 +113,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp = xmlDocument.CreateElement("jobstateid");
                 objTmp.InnerText = "Job State Id";
                 objTmpElement.AppendChild(objTmp);
-                sSQL = this.SetJobsQuery(filterTaskTypeId, searchFilter, sortExpression);
+                sSQL = this.SetJobsQuery(filterTaskTypeId, searchFilter, sortExpression, authenticationToken);
 
                 objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
@@ -322,10 +322,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private string SetJobsQuery(int filterTaskTypeId, string searchFilter, string sortExpression)
+        private string SetJobsQuery(int filterTaskTypeId, string searchFilter, string sortExpression, string token)
         {
             string sSQL;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken:token), "true", StringComparison.OrdinalIgnoreCase))
             {
                 if (filterTaskTypeId.Equals(0))
                 {
@@ -364,10 +364,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-        private string RunningJobSql(string searchFilter, string sortExpression)
+        private string RunningJobSql(string searchFilter, string sortExpression, string token)
         {
             string sSQL;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken:token), "true", StringComparison.OrdinalIgnoreCase))
             {
                 sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
             }
@@ -933,7 +933,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
                 string sSQL;
-                if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken: authenticationToken), "true", StringComparison.OrdinalIgnoreCase))
                 {
                     sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
                 }
@@ -946,8 +946,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sSQL = $"{sSQL} AND {searchFilter}";
                 }
-                sSQL = !string.IsNullOrEmpty(sortExpression) ? $"{sSQL} ORDER BY {sortExpression}" : $"{sSQL} ORDER BY TASK_NAME";
+
+                bool setDataSerOrder = SetOrderBy(sortExpression, ref sSQL);
+
                 DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
+                if (setDataSerOrder)
+                {
+                    objDataset.Tables[0].DefaultView.Sort = sortExpression;
+                }
+
                 int totalRecords = objDataset.Tables[0].Rows.Count;
 
                 if (pageNumber == 0)
@@ -1006,6 +1013,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return objXmlDoc;
+        }
+
+        private bool SetOrderBy(string sortExpression, ref string sSQL)
+        {
+            bool setDataSerOrder = false;
+            if (string.IsNullOrEmpty(sortExpression))
+            {
+                sSQL = $"{sSQL} ORDER BY TASK_NAME";
+            }
+            else if (this.DontSortByDescription(new(this.ConnectionString, sortExpression)))
+            {
+                sSQL = $"{sSQL} ORDER BY {sortExpression}";
+            }
+            else
+            {
+                setDataSerOrder = true;
+            }
+
+            return setDataSerOrder;
         }
 
         public XmlDocument GetUserList()
@@ -1158,5 +1184,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return formatedCronDescription;
         }
+
+        Predicate<(string connectionString,string sortExpression)> DontSortByDescription = x => !DbFactory.IsOracleDatabase(x.connectionString) || !x.sortExpression.Contains("CRON_DESCRIPTION");
     }
 }
