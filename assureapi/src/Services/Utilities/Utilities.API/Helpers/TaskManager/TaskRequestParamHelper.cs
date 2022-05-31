@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Globalization;
     using System.Linq;
     using Claims.Common;
+    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -139,12 +140,24 @@ namespace Utilities.API.Helpers.TaskManager
                     }
                     else
                     {
+                        key = SetKeyForOracle(connectionstring, key);
+
                         filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
                     }
                 }
 
                 count++;
             }
+        }
+
+        private static string SetKeyForOracle(ConnectionStrings connectionstring, string key)
+        {
+            if (DbFactory.IsOracleDatabase(connectionstring.TaskManagerDataSource))
+            {
+                key = $"UPPER({key})";
+            }
+
+            return key;
         }
 
         private static void ProcessDateFilter(string value, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionstring)
