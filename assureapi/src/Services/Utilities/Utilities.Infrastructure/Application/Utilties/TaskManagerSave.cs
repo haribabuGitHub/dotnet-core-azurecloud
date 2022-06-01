@@ -375,6 +375,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 enddateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString();
             }
             scheduleDetails = this.SetCron(xmlDocument, scheduleDetails, startdateTime, enddateTime);
+            scheduleDetails.CronDescription = SetCronDescription(scheduleDetails.CronExpression);
 
             scheduleDetails.TrigDirectory = string.Empty;
             scheduleDetails.ScheduleState = 1;
@@ -431,20 +432,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return TaskName;
         }
 
+        Predicate<string> RunImmediately = cronType => !string.IsNullOrEmpty(cronType) && cronType.Equals("-1");
 
         private ScheduleDetails SetCron(XmlDocument xmlDocument, ScheduleDetails scheduleDetails, string dateTime, string endDate)
         {
             string cronExpressionString = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
             string cronType = xmlDocument.SelectSingleNode("//CronType").InnerText;
+            bool runImmediately = RunImmediately(cronType);
             if (!string.IsNullOrEmpty(cronExpressionString))
             {
                 string immidateTime = $"{Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortTimeString()}";
-                if (!string.IsNullOrEmpty(cronType) && cronType.Equals("-1"))
+                if (runImmediately)
                 {
-                    DateTime date = Convert.ToDateTime(immidateTime).AddMinutes(2);
+                    DateTime date = Convert.ToDateTime(immidateTime);
                     cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
                     xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
-                    dateTime = immidateTime;
+                    scheduleDetails.NextRunDTTM = date.ToString("yyyyMMddHHmmss");
+                    scheduleDetails.CronExpression = cronExpressionString;
+                    return scheduleDetails;
                 }
 
                 try
@@ -458,7 +463,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string effectiveDateTime = MaxDateTime(immidateTime, dateTime);
                     CronExpression cronExpression = new CronExpression(cronExpressionString);
                     DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(effectiveDateTime)).Value.LocalDateTime;
-                    if (nextDateTimeOffset > endDateTime)
+                    if (!runImmediately && nextDateTimeOffset > endDateTime)
                     {
                         throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("msgnonextdate", 1, "650", this.clientId), this.configKeys));
                     }
@@ -473,16 +478,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     throw new RMAppException(Globalization.GetString("invalidCronExpression", this.clientId));
                 }
-
-                try
-                {
-                    scheduleDetails.CronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
-                }
-                catch
-                {
-                    scheduleDetails.CronDescription = string.Empty;
-                }
-
             }
             else
             {
@@ -490,6 +485,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return scheduleDetails;
+        }
+
+        private string SetCronDescription(string cronExpressionString)
+        {
+            string cronDescription = string.Empty;
+            try
+            {
+                cronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
+            }
+            catch
+            {
+                cronDescription = string.Empty;
+            }
+
+            return cronDescription;
         }
 
         /// <summary>
