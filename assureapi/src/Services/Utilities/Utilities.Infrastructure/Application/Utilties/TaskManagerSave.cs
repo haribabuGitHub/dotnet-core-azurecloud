@@ -463,7 +463,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string effectiveDateTime = MaxDateTime(immidateTime, dateTime);
                     CronExpression cronExpression = new CronExpression(cronExpressionString);
                     DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(effectiveDateTime)).Value.LocalDateTime;
-                    if (!runImmediately && nextDateTimeOffset > endDateTime)
+                    if (nextDateTimeOffset > endDateTime)
                     {
                         throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("msgnonextdate", 1, "650", this.clientId), this.configKeys));
                     }
