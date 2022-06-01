@@ -180,11 +180,9 @@ namespace Utilities.API.Helpers.TaskManager
                 DateTime date;
                 scheduleDetails = default(ScheduleDetails);
                 string dateTime = $"{Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configuration, connectionStringKeys).ToShortTimeString()}";
-                date = Convert.ToDateTime(dateTime).AddMinutes(2);
+                date = Convert.ToDateTime(dateTime);
                 string cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
-                CronExpression cronExpression = new CronExpression(cronExpressionString);
-                DateTime nextDateTimeOffset = cronExpression.GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
-                string nextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
+                string nextRunDTTM = date.ToString("yyyyMMddHHmmss");
                 string cronDescription = ExpressionDescriptor.GetDescription(cronExpressionString);
                 dictParams.Add("SCHEDULE_ID", scheduledjobId);
                 string sSQL = "SELECT SCHEDULE_ID, SCHEDULE_STATE, SCHEDULE_TYPE_ID, TASK_TYPE_ID, "
