@@ -21,7 +21,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Settings;
     using CronExpressionDescriptor;
     using Microsoft.Extensions.Configuration;
-    using Quartz;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
     using Utilities.Infrastructure.UtilitiesAdaptor;
