@@ -329,7 +329,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (filterTaskTypeId.Equals(0))
                 {
-                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND TM_DSNID= {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                    sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS_HIST INNER JOIN TM_TASK_TYPE ON TM_JOBS_HIST.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS_HIST.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS_HIST.IS_UX_JOB =1 AND (TM_DSNID= {0} OR TM_DSNID = 0) ", this.dataSourceId);
                 }
                 else if (filterTaskTypeId.Equals(6))
                 {
@@ -369,7 +369,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL;
             if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken:token), "true", StringComparison.OrdinalIgnoreCase))
             {
-                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) ", this.dataSourceId);
             }
             else
             {
@@ -935,7 +935,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string sSQL;
                 if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken: authenticationToken), "true", StringComparison.OrdinalIgnoreCase))
                 {
-                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND TM_DSNID = {0} OR TM_DSNID = 0 ", this.dataSourceId);
+                    sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) ", this.dataSourceId);
                 }
                 else
                 {
