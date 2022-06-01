@@ -258,8 +258,9 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
-                "ParentProperty": "supplementals",
-                "Type": "string"
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Entity Suffix"
               },
               //{
               //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
@@ -406,9 +407,9 @@
               {
                 "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
                 "Fieldlink": "NetwrkSrvcCode",
+                "Type": "supptypecode",
                 "IsList": "true",
-                "Type": "codes",
-                "CodesTable": "NETWRK_SRVCE_CODE"
+                "Caption": "Network Service Code"
               },
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
@@ -763,8 +764,9 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
-                "ParentProperty": "supplementals",
-                "Type": "string"
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Entity Suffix"
               },
               //{
               //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
@@ -947,9 +949,9 @@
               {
                 "SourceFieldName": "LINEITEMS.NETWORK_SERVICE_CODE",
                 "Fieldlink": "NetwrkSrvcCode",
+                "Type": "supptypecode",
                 "IsList": "true",
-                "Type": "codes",
-                "CodesTable": "NETWRK_SRVCE_CODE"
+                "Caption": "Network Service Code"
               },
               {
                 "SourceFieldName": "LINEITEMS.PAID_PROC_CODE_MOD",
@@ -1269,8 +1271,9 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
-                "ParentProperty": "supplementals",
-                "Type": "string"
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Entity Suffix"
               },
               //{
               //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
@@ -1776,8 +1779,9 @@
               {
                 "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
                 "Fieldlink": "ATTY_SUF_TEXT",
-                "ParentProperty": "supplementals",
-                "Type": "string"
+                "IsList": "true",
+                "Type": "supptypetext",
+                "Caption": "Entity Suffix"
               },
               //{
               //  "SourceFieldName": "HEADER.PT_PROV_SUFFIX",
@@ -3013,7 +3017,7 @@
           {
             "FieldName": "NetwrkSrvcCode",
             "propertyname": "NETWRK_SRVC_CODE",
-            "ParentProperty": "temp" //"sysExData.fundsBRSSplits.gridState.dataField"
+            "Parentproperty": "supplementals"
           },
           {
             "FieldName": "modifierCode",

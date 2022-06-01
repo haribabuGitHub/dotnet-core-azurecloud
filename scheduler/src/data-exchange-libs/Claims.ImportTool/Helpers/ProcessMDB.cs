@@ -192,6 +192,9 @@ namespace ImportTools.Helpers
                         {
                             propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
                             config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
+                            //sbose34 changes for supplemntals
+                            var condition = config.IsList != null;
+                            var isListflag = condition;
 
                                 if (string.IsNullOrEmpty(config.ParentProperty))
                                 {
@@ -202,7 +205,7 @@ namespace ImportTools.Helpers
                                 else
                                 {
 
-                                    Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
 
                             }
                         }
@@ -233,14 +236,7 @@ namespace ImportTools.Helpers
                     childds = new DataSet();
                     System.Type type = objrow[Globals.Metadata.Primarykey].GetType();
 
-                    if (type == typeof(string) || (type == typeof(System.DBNull)))
-                    {
-                        query = string.Format("SELECT * FROM {0} where {1}='{2}' ", First, Second, objrow[Globals.Metadata.Primarykey]);
-                    }
-                    else
-                    {
-                        query = string.Format("SELECT * FROM {0} where {1}={2} ", First, Second, objrow[Globals.Metadata.Primarykey]);
-                    }
+                    query= GetQuery(type,query,First,Second,objrow);
 
                     using (OleDbCommand command = new OleDbCommand(query, connection))
                     {
@@ -262,12 +258,24 @@ namespace ImportTools.Helpers
                         Globals.RawConfig.ForEach(
                             config =>
                             {
+                                //sbose34 changes for supplemntals
+                                var condition = config.IsList != null;
+                                var isListflag = condition;
                                 if (!string.IsNullOrEmpty(config.PropertyName) && (config.SourceFieldName.Split('.')[0] == First))
                                 {
                                     config.Value = Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]);
                                     propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
-                                    childRecord.Add(config.PropertyName, propertyvalue);
-                                    parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+                                    //Network Service code issue fix//sbose34 added for RMA-94693
+                                    if (config.ParentProperty == "supplementals")
+                                    {
+                                        Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                    }
+                                    else
+                                    {
+                                        childRecord.Add(config.PropertyName, propertyvalue);
+                                        parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
+                                    }
+                                    
                                 }
                             });
 
@@ -284,6 +292,22 @@ namespace ImportTools.Helpers
                     return;
                 }
             }
+
+        }
+        //sbose34 added for RMA-94693
+        public string GetQuery(System.Type type, string query,string First, string Second,DataRow objrow)
+        {
+            
+            if (type == typeof(string) || (type == typeof(System.DBNull)))
+            {
+                query = string.Format("SELECT * FROM {0} where {1}='{2}' ", First, Second, objrow[Globals.Metadata.Primarykey]);
+            }
+            else
+            {
+                query = string.Format("SELECT * FROM {0} where {1}={2} ", First, Second, objrow[Globals.Metadata.Primarykey]);
+            }
+
+            return query;
 
         }
     }

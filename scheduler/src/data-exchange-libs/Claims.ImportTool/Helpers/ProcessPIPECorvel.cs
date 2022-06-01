@@ -77,9 +77,12 @@ namespace ImportTools.Helpers
                         {
                             propertyvalue = Common.GetPropertyValue(Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
                             config.Value = Convert.ToString(objrow[config.SourceFieldName.Split('.')[1]]);
+                            //sbose34 changes for supplemntals
+                            var condition = config.IsList != null;
+                            var isListflag = condition;
                             if ((config.SourceFieldName.Split('.')[1]) == (Globals.Metadata.JoinColumn).Split('.')[1])
                             {
-                                PrimaryKeyValue = propertyvalue.ToString();
+                                PrimaryKeyValue = config.Value;
                             }
 
                             if (string.IsNullOrEmpty(config.ParentProperty))
@@ -91,7 +94,7 @@ namespace ImportTools.Helpers
                             else
                             {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
 
                             }
                         }
