@@ -1022,7 +1022,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 sSQL = $"{sSQL} ORDER BY TASK_NAME";
             }
-            else if (this.DontSortByDescription(new(this.ConnectionString, sortExpression)))
+            else if (this.DontSortByDescription(this.ConnectionString, sortExpression))
             {
                 sSQL = $"{sSQL} ORDER BY {sortExpression}";
             }
@@ -1185,6 +1185,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return formatedCronDescription;
         }
 
-        Predicate<(string connectionString,string sortExpression)> DontSortByDescription = x => !DbFactory.IsOracleDatabase(x.connectionString) || !x.sortExpression.Contains("CRON_DESCRIPTION");
+        Func<string,string, bool> DontSortByDescription = (connectionString, expression) => !DbFactory.IsOracleDatabase(connectionString) || !expression.Contains("CRON_DESCRIPTION");
     }
 }
