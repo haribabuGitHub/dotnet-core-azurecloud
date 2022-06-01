@@ -780,6 +780,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.SetAttribute("key", "stagingconstring");
             objNestedArgElement.InnerText = objSettings.ImportToolStagingConnectionStr;
             ArgsElement.AppendChild(objNestedArgElement);
+
+            objNestedArgElement = xmlDocument.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "stagingdatabasename");
+            objNestedArgElement.InnerText = objSettings.ImportToolStagingDatabase;
+            ArgsElement.AppendChild(objNestedArgElement);
         }
 
         /// <summary>
