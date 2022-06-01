@@ -34,15 +34,15 @@ namespace Claims.ExtractTool.Services
             LogService.AddProcessLog(" Preparing Search Request.", (int)LogService.LogType.Information);
             Globals.OptionSet.FilterCriteria.ForEach(criteria =>
             {
-                var search = new Search() { SearchMain = new SearchMain() { SearchFields = new List<Field>() } };
+                var search = new SearchMain() { SearchFields = new List<Field>() };
                 MappingForSearchFields(criteria, search);
-                search.SearchMain.DisplayFields = new List<Field>();
+                search.DisplayFields = new List<Field>();
                 MappingForDisplayFields(criteria, search);
-                search.SearchMain.ViewName = "";
-                search.SearchMain.LookUpId = "0";
-                search.SearchMain.IgnoreDynamiSearchSsnMask = true;
-                search.SearchMain.DoNotFormatCurrencyAmount = _mapping.DoNotFormatCurrencyAmount;
-                search.SearchMain.SendAllResults = true;
+                search.ViewName = "";
+                search.LookUpId = "0";
+                search.IgnoreDynamiSearchSsnMask = true;
+                search.DoNotFormatCurrencyAmount = _mapping.DoNotFormatCurrencyAmount;
+                search.SendAllResults = true;
 
                 string url = $"/{_mapping.SearchCategory.ToLower()}";
                 if (!string.IsNullOrEmpty(_mapping.SortColumns))
@@ -50,7 +50,7 @@ namespace Claims.ExtractTool.Services
                     url += $"?_sort={_mapping.SortColumns}";
                 }
                 LogService.AddProcessLog(" Sending Extract Request.", (int)LogService.LogType.Information);
-                AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search.SearchMain).Result;
+                AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
                 if (result.Response != null && result.Response.List != null)
                 {
 
@@ -67,7 +67,7 @@ namespace Claims.ExtractTool.Services
             });
             TransformExtract(finalResults);
         }
-        private void MappingForSearchFields(FilterCriteria criteria, Search search)
+        private void MappingForSearchFields(FilterCriteria criteria, SearchMain search)
         {
             _mapping.SearchFields.ForEach(f =>
             {
@@ -82,10 +82,10 @@ namespace Claims.ExtractTool.Services
                     _helper.DeepCopy(optionsetMapping, field);
                 }
                 field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
-                search.SearchMain.SearchFields.Add(field);
+                search.SearchFields.Add(field);
             });
         }
-        private void MappingForDisplayFields(FilterCriteria criteria, Search search)
+        private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search)
         {
             _mapping.DisplayFields.ForEach(f =>
             {
@@ -95,7 +95,7 @@ namespace Claims.ExtractTool.Services
                     Field field = new Field();
                     _helper.DeepCopy(f, field);
                     field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
-                    search.SearchMain.DisplayFields.Add(field);
+                    search.DisplayFields.Add(field);
                 }
             });
         }

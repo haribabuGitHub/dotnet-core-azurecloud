@@ -27,5 +27,35 @@ namespace Utilities.API.Helpers.TaskManager
         /// PPY constant.
         /// </summary>
         public const string PPYConst = "PPY";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string PostitivePayTaskNameConst = "PositivePay";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string BooleanFieldType = "BOOLEAN";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string CodeFieldType = "CODE";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string DateFieldType = "DATE";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string CurrencyFieldType = "CURRENCY";
+
+        /// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string TextFieldType = "TEXT";
     }
 }

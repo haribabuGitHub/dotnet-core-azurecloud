@@ -1155,10 +1155,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         {
             string sTaskTypeName = inXML.SelectSingleNode("//TaskTypeText").InnerText;
             string SubTaskValue = inXML.SelectSingleNode("//SubTaskValue").InnerText;
-            XmlElement oNode = (XmlElement)xmlConfig.SelectSingleNode("//Task");
-            switch (sTaskTypeName.ToUpper())
+            XmlElement oNode = (XmlElement)xmlConfig.SelectSingleNode("//Task");            
+            switch (sTaskTypeName.ToLower())
             {
-                case "MBR":
+                case "mbr":
+                case "positivepay":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {
                         oNode.SetAttribute("Name", "ExtractTool");

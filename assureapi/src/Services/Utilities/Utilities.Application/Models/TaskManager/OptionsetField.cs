@@ -76,5 +76,21 @@ namespace Utilities.Application.Models.TaskManager
         /// The  SearchInputValue.
         /// </value>
         public List<CodeValue> CodeValues { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start currency.
+        /// </summary>
+        /// <value>
+        /// The start currency.
+        /// </value>
+        public string StartCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end currency.
+        /// </summary>
+        /// <value>
+        /// The end currency.
+        /// </value>
+        public string EndCurrency { get; set; }
     }
 }

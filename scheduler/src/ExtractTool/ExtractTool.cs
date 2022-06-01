@@ -28,7 +28,8 @@ namespace Claims.Scheduler.ExtractTool
             this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
             this.parms.Add("SearchAPI", configKeys.GetValue<string>("SearchAPI"));
             this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
-            ExtractToolConsumer.InitiateExtractProcess(this.parms, this.jobLogger);
+            ExtractToolConsumer consumer = new ExtractToolConsumer();
+            consumer.InitiateExtractProcess(this.parms, this.jobLogger);
             return "success";
         }
     }

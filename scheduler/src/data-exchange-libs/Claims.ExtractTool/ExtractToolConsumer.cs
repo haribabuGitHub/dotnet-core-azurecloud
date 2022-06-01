@@ -12,9 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Claims.ExtractTool
 {
-    public static class ExtractToolConsumer
+    public class ExtractToolConsumer
     {
-        public static void InitiateExtractProcess(Dictionary<string,string> DicParms, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public void InitiateExtractProcess(Dictionary<string, string> DicParms, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
             try
             {
@@ -23,7 +23,7 @@ namespace Claims.ExtractTool
                 LogService.AddProcessLog("Process started.", (int)LogService.LogType.Information);
                 System.AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionTrapper;
                 GetParameters(DicParms);
-                GetOptionSet();               
+                GetOptionSet();
 
                 var builder = Host.CreateDefaultBuilder()
                     .ConfigureAppConfiguration(config =>
@@ -52,13 +52,7 @@ namespace Claims.ExtractTool
                 LogService.WriteProcessLog();
                 throw ;
             }
-            finally
-            {
-                if (!string.IsNullOrEmpty(Globals.AuthToken))
-                {
-                    Common.CallAPI("authentications/Logout", "DELETE", null);
-                }
-            }
+            
         }
 
         public static void UnhandledExceptionTrapper(object sender, UnhandledExceptionEventArgs e)
