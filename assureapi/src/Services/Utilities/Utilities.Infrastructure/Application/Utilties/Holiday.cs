@@ -7,6 +7,7 @@ using Claims.Db;
 using Claims.Security;
 using Claims.Models;
 using System.Text;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -159,9 +160,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sRowId="";
 			string sOrgId;
 			string sDesc="";
-			string sDate="";		         
-			string sCurrentId="";
-			XmlElement objElm;			
+			string sDate="";
+            string initialOrgId = "";
+            XmlElement objElm;			
             
 			try
             {
@@ -184,13 +185,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     sOrgId = objElm.GetAttribute("codeid");
 
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
-                if (objElm != null)
-                    sCurrentId = objElm.GetAttribute("currentid");
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Initialorgid']");
+				if (objElm != null)
+					initialOrgId = objElm.InnerText;
 
-                arrId = p_objXmlDocument.SelectSingleNode("//control[@name='Org_orglist']").InnerText.Split('|');
+				arrId = p_objXmlDocument.SelectSingleNode("//control[@name='Org_orglist']").InnerText.Split('|');
                 
-                SaveHoliday(arrId, sRowId, sDesc, sDate, sCurrentId);
+                SaveHoliday(arrId, sRowId, sDesc, sDate, initialOrgId);
                 return XMLDoc;
             }
 			catch (RMAppException)
@@ -202,50 +203,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {                
 				throw new RMAppException(Globalization.GetString("Holiday.Save.Err",m_iClientId), p_objEx);
             }
-		}
+        }
 
-        private void SaveHoliday(string[] arrId, string sRowId, string sDesc, string sDate, string sCurrentId)
+        private void SaveHoliday(string[] arrId, string sRowId, string sDesc, string sDate, string initialOrgId)
         {
-			string sSQL;
-			DbConnection objConn = null;
-			Claims.Db.DbReader objReader;
-			try
+            string sSQL;
+            Dictionary<string, object> parms = new Dictionary<string, object>();
+            DbConnection objConn = null;
+            DbReader objReader;
+            try
             {
-				objConn = DbFactory.GetDbConnection(ConnectString);
-				objConn.Open();
-				if (string.IsNullOrEmpty(sRowId))
-				{
-					sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "'";
-					using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString()))
+                objConn = DbFactory.GetDbConnection(ConnectString);
+                objConn.Open();
+                if (string.IsNullOrEmpty(sRowId))
+                {
+					for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
 					{
-						if (objReader.Read())
+						sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE= ~HOL_DATE~ AND ORG_EID =~ARR_ID~";
+						parms.Add("HOL_DATE", sDate);
+						parms.Add("ARR_ID", arrId[iCtr]);
+						using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL, parms))
 						{
-							throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
+							if (objReader.Read())
+							{
+								throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
+							}
 						}
+						parms.Clear();
 					}
                 }
-				if (sRowId != "")
-				{
-					sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "' AND ORG_EID IN ("+ string.Join(" ,", arrId) + ")" ;
-					using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString()))
-					{
-						if (objReader.Read())
-						{
-							throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
-						}
-					}
-					sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sRowId + "' AND ORG_EID=" + sCurrentId;
-					objConn.ExecuteNonQuery(sSQL);
-				}
-
-				for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
-				{
-					if (arrId[iCtr] != "")
-					{
-						sSQL = "INSERT INTO SYS_HOLIDAYS VALUES('" + sDate + "','" + sDesc + "'," + arrId[iCtr] + ")";
-						objConn.ExecuteNonQuery(sSQL);
-					}
-				}
+				
+				SaveHolidayRecord(arrId, sRowId, sDesc, sDate, initialOrgId);
 			}
 
 			catch (RMAppException)
@@ -266,5 +254,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 			}
         }
+
+		private void SaveHolidayRecord(string[] arrId, string sRowId, string sDesc, string sDate, string initialOrgId)
+        {
+			string sSQL;
+			DbReader objReader;
+			try
+			{
+				if (sRowId != "")
+				{
+					for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
+					{
+						if (initialOrgId != arrId[iCtr])
+						{
+							sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE = ~HOL_DATE~ AND ORG_EID =~ARR_ID~";
+							this.dictParams.Clear();
+							this.dictParams.Add("HOL_DATE", sDate);
+							this.dictParams.Add("ARR_ID", arrId[iCtr]);
+							using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString(), this.dictParams))
+							{
+								if (objReader.Read())
+								{
+									throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId));
+								}
+
+							}
+						}
+					}
+					sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE= ~ROW_ID~ AND ORG_EID= ~ORG_EID~";
+					this.dictParams.Clear();
+					this.dictParams.Add("ROW_ID", sRowId);
+					this.dictParams.Add("ORG_EID", initialOrgId);
+					DbFactory.ExecuteScalar(ConnectString, sSQL, this.dictParams);
+				}
+				for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
+				{
+					if (arrId[iCtr] != "")
+					{
+						sSQL = "INSERT INTO SYS_HOLIDAYS VALUES(~HOL_DATE~,~DESCRIPTION~,~ARR_ID~)";
+						this.dictParams.Clear();
+						this.dictParams.Add("HOL_DATE", sDate);
+						this.dictParams.Add("DESCRIPTION", sDesc);
+						this.dictParams.Add("ARR_ID", arrId[iCtr]);
+						DbFactory.ExecuteScalar(ConnectString, sSQL, this.dictParams);
+					}
+				}
+			}
+			catch (RMAppException)
+			{
+				throw;
+			}
+
+			catch (Exception p_objEx)
+			{
+
+				throw new RMAppException(Globalization.GetString("Holiday.Save.Err", m_iClientId), p_objEx);
+			}
+		}
     }
 }
