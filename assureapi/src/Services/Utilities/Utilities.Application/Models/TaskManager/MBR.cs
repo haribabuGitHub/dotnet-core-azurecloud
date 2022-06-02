@@ -306,19 +306,34 @@ namespace Utilities.Application.Models.TaskManager
         public bool OthPrintedStatus { get; set; }
 
         /// <summary>
-        /// Gets or sets Import Task Type Code.
+        /// Gets or sets Import Task Type List.
         /// </summary>
-        public Codes ImportTaskType { get; set; } = new Codes();
+        public List<SubTaskType> ImportTaskTypeList { get; set; } = new List<SubTaskType>();
 
         /// <summary>
-        /// Gets or sets File Format Code.
+        /// Gets or sets Import Task Type.
         /// </summary>
-        public Codes FileFormat { get; set; } = new Codes();
+        public string ImportTaskType { get; set; }
 
         /// <summary>
-        /// Gets or sets Import Type Code.
+        /// Gets or sets File Format List.
         /// </summary>
-        public Codes ImportType { get; set; } = new Codes();
+        public List<SubTaskType> FileFormatList { get; set; } = new List<SubTaskType>();
+
+        /// <summary>
+        /// Gets or sets File Format.
+        /// </summary>
+        public string FileFormat { get; set; }
+
+        /// <summary>
+        /// Gets or sets Import Type List.
+        /// </summary>
+        public List<SubTaskType> ImportTypeList { get; set; } = new List<SubTaskType>();
+
+        /// <summary>
+        /// Gets or sets Import Type.
+        /// </summary>
+        public string ImportType { get; set; }
 
         /// <summary>
         /// Gets or sets Mode Type Code.

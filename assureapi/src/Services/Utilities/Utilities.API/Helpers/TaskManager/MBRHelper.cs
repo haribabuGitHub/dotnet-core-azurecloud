@@ -93,7 +93,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                this.BindImportData(mbr, userLogin);
+                this.BindImportData(mbr, userLogin, optionsetId);
             }
 
             return mbr;
@@ -159,10 +159,36 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="objRequest">objRequest.</param>
         /// <param name="userlogin">userlogin.</param>
-        public void BindImportData(Mbr objRequest, UserLogin userlogin)
+        /// <param name="optionsetId">optionsetId.</param>
+        public void BindImportData(Mbr objRequest, UserLogin userlogin, int optionsetId)
         {
+            List<string> tasktypeSCodes = new List<string>();
+            List<string> fileFormatSCodes = new List<string>();
+            List<string> importTypeSCodes = new List<string>();
+            tasktypeSCodes.Add("MBR");
+            fileFormatSCodes.Add("MDB");
+            fileFormatSCodes.Add("MDBCORVEL");
+            fileFormatSCodes.Add("PIPECORVEL");
+            fileFormatSCodes.Add("PIPEMULTIPLESPLITS");
+            importTypeSCodes.Add("FUNDS");
+
+            ImportExtractHelper objHelper = new ImportExtractHelper(userlogin);
+            LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
             objRequest.MedTransactionTypeList = this.AppendMedicalReserveByList(userlogin.objRiskmasterDatabase.ConnectionString, "M");
             objRequest.OthTransactionTypeList = this.AppendMedicalReserveByList(userlogin.objRiskmasterDatabase.ConnectionString, "O");
+            objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
+            objRequest.FileFormatList = objHelper.GetCodeListData("IMPORT_TOOL_FILE_FORMAT", userlogin.objRiskmasterDatabase.ConnectionString, fileFormatSCodes);
+            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+
+            if (optionsetId == 0 && objRequest.ModeType.Id == 0)
+            {
+                string shortCode = string.Empty;
+                string codeDesc = string.Empty;
+                objRequest.ModeType.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
+                objCache.GetCodeInfo(objRequest.ModeType.Id, ref shortCode, ref codeDesc);
+                objRequest.ModeType.ShortCode = shortCode;
+                objRequest.ModeType.Desc = codeDesc;
+            }
         }
 
         /// <summary>
@@ -183,10 +209,11 @@ namespace Utilities.API.Helpers.TaskManager
                 GlobalTab = new ImportToolsGlobalTab(),
                 PaymentTab = new ImportToolsPaymentTab(),
             };
-            optionSet.MainTab.ImportTaskType = mbr.ImportTaskType;
-            optionSet.MainTab.FileFormat = mbr.FileFormat;
-            optionSet.MainTab.ImportType = mbr.ImportType;
+            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = mbr.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
+            optionSet.MainTab.FileFormat = new Codes { ShortCode = mbr.FileFormat, CodeTable = "IMPORT_TOOL_FILE_FORMAT" };
+            optionSet.MainTab.ImportType = new Codes { ShortCode = mbr.ImportType, CodeTable = "IMPORT_TYPE" };
             optionSet.MainTab.OptionsetName = mbr.OptionSetName;
+            optionSet.MainTab.MigrationImport = false;
             optionSet.MainTab.Mode = mbr.ModeType.ShortCode.ToUpper();
             optionSet.GlobalTab.AllowCreationOfNewEntities = mbr.NewEntities;
             optionSet.GlobalTab.BypassActivityLogs = mbr.ByPassActivityLogs;
@@ -215,8 +242,8 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.PaymentTab.SetEnclosureFlagforFeePayments = mbr.EnclosureFlagForFeePayments;
             optionSet.PaymentTab.UseImportPayeeInfoForPayment = mbr.ImportPayeeInfo;
             optionSet.PaymentTab.DistributionTypeCode = mbr.DistributionTypeCode;
-            optionSet.PaymentTab.MedPaymentDateList = mbr.MedPaymentDate;
-            optionSet.PaymentTab.OthPaymentDateList = mbr.OthPaymentDate;
+            optionSet.PaymentTab.MedPaymentDate = mbr.MedPaymentDate.ShortCode;
+            optionSet.PaymentTab.OthPaymentDate = mbr.OthPaymentDate.ShortCode;
             return optionSet;
         }
 

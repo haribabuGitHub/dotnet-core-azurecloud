@@ -353,6 +353,63 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// GetCodeListData.
+        /// </summary>
+        /// <param name="tablename">tablename.</param>
+        /// <param name="connectionString">connectionString.</param>
+        /// /// <param name="shortcodes">shortcodes.</param>
+        /// <returns>lstItem.</returns>
+        public List<SubTaskType> GetCodeListData(string tablename, string connectionString, List<string> shortcodes)
+        {
+            List<SubTaskType> lstItem = new List<SubTaskType>();
+            string inClause = string.Empty;
+            StringBuilder sql = new StringBuilder();
+            sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC  FROM CODES ");
+            sql.Append("INNER JOIN CODES_TEXT ON  CODES_TEXT.CODE_ID = CODES.CODE_ID ");
+            sql.Append("INNER JOIN GLOSSARY ON UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
+            sql.Append("'" +  tablename.ToUpper() + "'");
+            sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND CODES.SHORT_CODE ");
+            if (shortcodes.Count > 1)
+            {
+                sql.Append(" IN (");
+                foreach (string str in shortcodes)
+                {
+                    if (string.IsNullOrEmpty(inClause))
+                    {
+                        inClause = "'" + str + "'";
+                    }
+                    else
+                    {
+                        inClause = inClause + "," + "'" + str + "'";
+                    }
+                }
+
+                sql.Append(inClause);
+                sql.Append(")");
+            }
+            else if (shortcodes.Count == 1)
+            {
+                sql.Append("=");
+                sql.Append("'" + shortcodes[0].ToString() + "'");
+            }
+
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    SubTaskType objItem = new SubTaskType
+                    {
+                        Value = objReader.GetString("SHORT_CODE"),
+                        Label = objReader.GetString("CODE_DESC"),
+                    };
+                    lstItem.Add(objItem);
+                }
+            }
+
+            return lstItem;
+        }
+
+        /// <summary>
         /// SaveXMLSettings in parms name value table.
         /// </summary>
         /// <param name="tMModel">tMModel.</param>
