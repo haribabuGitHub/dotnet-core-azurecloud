@@ -2460,7 +2460,8 @@ namespace Claims.Cache
                     return m_Cache.RetriveValue<int>(sKey);
                 }
 
-                string SQL = $"SELECT CODE_ID FROM CODES WHERE UPPER(CODE_TABLE)=UPPER('{tableName}') AND SHORT_CODE=UPPER('{shortCode}')";
+                int TableId = this.GetTableId(tableName);
+                string SQL = $"SELECT CODE_ID FROM CODES WHERE TABLE_ID={TableId} AND UPPER(SHORT_CODE)='{shortCode.ToUpper()}'";
                 int codeId = CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.DbConnectionString, SQL));
                 if (codeId != 0)
                 {
