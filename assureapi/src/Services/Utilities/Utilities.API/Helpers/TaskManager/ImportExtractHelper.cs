@@ -367,7 +367,7 @@ namespace Utilities.API.Helpers.TaskManager
             sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC  FROM CODES ");
             sql.Append("INNER JOIN CODES_TEXT ON  CODES_TEXT.CODE_ID = CODES.CODE_ID ");
             sql.Append("INNER JOIN GLOSSARY ON UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
-            sql.Append("'" + tablename + "'");
+            sql.Append("'" +  tablename.ToUpper() + "'");
             sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND CODES.SHORT_CODE ");
             if (shortcodes.Count > 1)
             {

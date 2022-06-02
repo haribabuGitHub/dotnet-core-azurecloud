@@ -180,7 +180,7 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.FileFormatList = objHelper.GetCodeListData("IMPORT_TOOL_FILE_FORMAT", userlogin.objRiskmasterDatabase.ConnectionString, fileFormatSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
 
-            if (optionsetId == 0)
+            if (optionsetId == 0 && objRequest.ModeType.Id == 0)
             {
                 string shortCode = string.Empty;
                 string codeDesc = string.Empty;
