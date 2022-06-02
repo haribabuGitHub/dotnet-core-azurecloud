@@ -2,7 +2,9 @@
 
 namespace Claims.ExtractTool.Models
 {
-    public static class Globals
+#pragma warning disable S1118 // Utility classes should not have public constructors
+    public class Globals
+#pragma warning restore S1118 // Utility classes should not have public constructors
     {        
         public static string OptionSetFile { get; set; }
         public static string MappingFile { get; set; }

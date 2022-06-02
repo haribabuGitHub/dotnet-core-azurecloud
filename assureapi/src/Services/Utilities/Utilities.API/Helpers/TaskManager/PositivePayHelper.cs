@@ -33,6 +33,7 @@ namespace Utilities.API.Helpers.TaskManager
                 throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
             }
 
+            ppy.TaskManager.SystemModuleName = TMConstants.PPYConst;
             ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
             ppy.TaskManager.SubTaskId = importExtract.GetSubTaskId(ppy.TaskManager.TaskType, ppy.TaskManager.SubTaskType, out string subTaskName);
             ppy.TaskManager.SubTaskLabel = subTaskName;
@@ -52,7 +53,7 @@ namespace Utilities.API.Helpers.TaskManager
             if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
                 objTMModel.SubModule = ppy.Bankformat.ShortCode.ToUpper();
-                objTMModel.ConfigName = TMConstants.PPYConst;
+                objTMModel.ConfigName = TMConstants.PostitivePayTaskNameConst;
                 objTMModel.ExtractToolOptionSet = this.PPYExtractOptionSet(ppy, userLogin);
             }
 
@@ -72,7 +73,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             PositivePay ppy = new PositivePay();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PPYConst, subTaskType, out string optionSetName, configName);
+            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PostitivePayTaskNameConst, subTaskType, out string optionSetName, configName);
             if (!string.IsNullOrEmpty(json))
             {
                 ppy = JsonConvert.DeserializeObject<PositivePay>(json);
@@ -104,48 +105,106 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
-            List<Codes> lstBankformat = new List<Codes>
-            {
-                ppy.Bankformat,
-            };
-            List<Codes> lstBankaccountA = new List<Codes>
-            {
-                ppy.BankaccountA,
-            };
-            List<Codes> lstFileformat = new List<Codes>
-            {
-                ppy.Fileformat,
-            };
 
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", "CODE_LOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "PPYBank_Format", lstBankformat));
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", "CODE_LOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", lstBankaccountA));
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", "CODE_LOOKUP", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "PPYFile_Format", lstFileformat));
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", "MULTILOOKUP_CODE", string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", ppy.BankaccountB));
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|DATE_OF_CHECK", "BETWEEN", "Payment Search->Funds->Funds->Check Date", "DATE", ppy.Datefrom, ppy.Dateto);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
-
-            if (ppy.Bankformat.ShortCode.ToUpper() == "BNYCOMP")
+            if (ppy.Bankformat.ShortCode.ToUpper() == "COMBZ")
             {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
+                if (string.IsNullOrEmpty(ppy.BatchNumber))
+                {
+                    ppy.BatchNumber = string.Empty;
+                }
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|BATCH_NUMBER", "=", "Payment Search->Funds->Funds->Auto Batch Number", TMConstants.TextFieldType, ppy.BatchNumber, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", ppy.Bankaccount));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_FLAG", "<>", "Payment Search->Funds->Funds->Void Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+                optionSet.filterCriteria.Add(filterCriteria);
             }
-            else if (ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+            else
             {
+                // filter criteria 1
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", ppy.Bankaccount));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLEARED_FLAG", "<>", "Payment Search->Funds->Funds->Clear Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "=", "Payment Search->Funds->Funds->Payment Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|TRANS_NUMBER", "<>", "Payment Search->Funds->Funds->Check Number", TMConstants.BooleanFieldType, "0", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|DATE_OF_CHECK", "BETWEEN", "Payment Search->Funds->Funds->Check Date", TMConstants.DateFieldType, ppy.Datefrom, ppy.Dateto);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_FLAG", "<>", "Payment Search->Funds->Funds->Void Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|AMOUNT", ">", "Payment Search->Funds->Funds->Check Amount", TMConstants.CurrencyFieldType, "0", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
+
+                if (ppy.Bankformat.ShortCode.ToUpper() == "BNYCOMP" || ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+                {
+                    filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
+                    filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
+                }
+                else if (ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+                {
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name"));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination"));
+                }
+
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination"));
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
+
+                optionSet.filterCriteria.Add(filterCriteria);
+
+                // filter criteria 2
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", ppy.Bankaccount));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLEARED_FLAG", "<>", "Payment Search->Funds->Funds->Clear Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "=", "Payment Search->Funds->Funds->Payment Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|TRANS_NUMBER", "<>", "Payment Search->Funds->Funds->Check Number", TMConstants.BooleanFieldType, "0", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_DATE", "BETWEEN", "Payment Search->Funds->Funds->Void Date", TMConstants.DateFieldType, ppy.Datefrom, ppy.Dateto);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_FLAG", "=", "Payment Search->Funds->Funds->Void Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|AMOUNT", ">", "Payment Search->Funds->Funds->Check Amount", TMConstants.CurrencyFieldType, "0", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
+
+                if (ppy.Bankformat.ShortCode.ToUpper() == "BNYCOMP" || ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+                {
+                    filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
+                    filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
+                }
+                else if (ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+                {
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name"));
+                    filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination"));
+                }
+
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
+
+                optionSet.filterCriteria.Add(filterCriteria);
             }
-
-            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-
-            optionSet.filterCriteria.Add(filterCriteria);
         }
     }
 }

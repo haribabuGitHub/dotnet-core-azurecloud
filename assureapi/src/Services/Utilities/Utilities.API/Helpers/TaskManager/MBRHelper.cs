@@ -253,28 +253,27 @@ namespace Utilities.API.Helpers.TaskManager
             string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
 
             // CLAIM | CLAIM | DTTM_RCD_LAST_UPD
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|DTTM_RCD_LAST_UPD", ">=", "Claim Search->Claim->Claim Info->Claim Last Updated Date", "DATE", fromDate, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|DTTM_RCD_LAST_UPD", ">=", "Claim Search->Claim->Claim Info->Claim Last Updated Date", TMConstants.DateFieldType, fromDate, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // CLAIM | CLAIM | LINE_OF_BUS_CODE
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", mbr.LOBCodeA));
 
             // CLAIM|CLAIM|SERVICE_CODE
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|SERVICE_CODE", "=", "Claim Search->Claim->Claim Info->Service Code", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|SERVICE_CODE", "=", "Claim Search->Claim->Claim Info->Service Code", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "SERVICE_CODE", mbr.ServiceCodeA));
 
             // CLAIM|CLAIM|CLAIM_STATUS_CODE
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_STATUS_CODE", "=", "Claim Search->Claim->Claim Info->Claim Status", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_STATUS_CODE", "=", "Claim Search->Claim->Claim Info->Claim Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_STATUS", mbr.ClaimStatusA));
 
             // CLAIM|ADJUSTER_ENTITY|ENTITY_ID
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|ENTITY_ID", "=", "Claim Search->Adjuster->Claim Adjuster lookup", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|ENTITY_ID", "=", "Claim Search->Adjuster->Claim Adjuster lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ADJUSTERS", mbr.ClaimAjusterA));
 
             // CLAIM|EVENT|DEPT_EID
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", "CODE_MULTILOOKUP", string.Empty, string.Empty);
-
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", mbr.OrganizationHirearchyA));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
         }
@@ -297,16 +296,16 @@ namespace Utilities.API.Helpers.TaskManager
             string fromDate = objHelper.GetLastRunDate(mbr.ExportDateOnUIForEntity, mbr.ExportFromDate, objUser);
 
             // ENTITY|ENTITY|DTTM_RCD_LAST_UPD
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", "DATE", fromDate, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, fromDate, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
             // ENTITY|ENTITY|ENTITY_TABLE_ID
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "4|5|7", lstCodeId));
             if (objSysSettings.UseEntityRole)
             {
                 List<Codes> lstCode = this.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
-                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", "CODE_MULTILOOKUP", string.Empty, string.Empty);
+                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", TMConstants.CodeFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
             }
 

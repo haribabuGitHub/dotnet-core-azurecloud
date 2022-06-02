@@ -22,5 +22,7 @@ namespace Claims.ExtractTool.Models
         public string InvalidNumberFormat { get; set; }
         public int MaxLength { get; set; }
         public string DateTimeFormat { get; set; }
-    }       
+        public string WrapFormat { get; set; }
+        public int MultiplyWith { get; set; }
+    }
 }

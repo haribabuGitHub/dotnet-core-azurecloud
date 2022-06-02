@@ -36,14 +36,9 @@ namespace Utilities.Application.Models.TaskManager
         public Codes Bankformat { get; set; } = new Codes();
 
         /// <summary>
-        /// BankaccountA
-        /// </summary>
-        public Codes BankaccountA { get; set; } = new Codes();
-
-        /// <summary>
         /// BankaccountB
         /// </summary>
-        public List<Codes> BankaccountB { get; set; } = new List<Codes>();
+        public List<Codes> Bankaccount { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Fileformat
@@ -54,6 +49,11 @@ namespace Utilities.Application.Models.TaskManager
         /// Destinationreceving
         /// </summary>
         public Codes Destinationreceving { get; set; } = new Codes();
+
+        /// <summary>
+        /// Batch Number.
+        /// </summary>
+        public string BatchNumber { get; set; }
 
     }
 }

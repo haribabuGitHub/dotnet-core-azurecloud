@@ -3389,9 +3389,9 @@
               "profile": "Max16Length"
             },
             {
-              "key": "BankName",
+              "key": "ClientName",
               "source": "ExtractList",
-              "fieldLink": "BankName",
+              "fieldLink": "AccountName",
               "ValueFn": "self",
               "profile": "Max40Length"
             },
@@ -3581,7 +3581,7 @@
             {
               "key": "PaymentReference",
               "source": "ExtractList",
-              "fieldLink": "PayeeEntityIDNumber",
+              "fieldLink": "PayeeEid",
               "ValueFn": "self",
               "profile": "Max20Length"
             },
@@ -3694,21 +3694,21 @@
             {
               "key": "PaymentReference",
               "source": "ExtractList",
-              "fieldLink": "PayeeEntityIDNumber",
+              "fieldLink": "PayeeEid",
               "ValueFn": "self",
               "profile": "Max20Length"
             },
             {
-              "key": "BSB",
+              "key": "PayeeRoutingNumber",
               "source": "ExtractList",
-              "fieldLink": "RoutingNumber",
+              "fieldLink": "PayeeRoutingNumber",
               "ValueFn": "self",
               "profile": "Max6Length"
             },
             {
-              "key": "AccountNumber",
+              "key": "PayeeAccountNumber",
               "source": "ExtractList",
-              "fieldLink": "AccountNumber",
+              "fieldLink": "PayeeAccountNumber",
               "ValueFn": "self",
               "profile": "Max9Length"
             },
@@ -3720,9 +3720,9 @@
               "profile": "AmountPPYCombiz"
             },
             {
-              "key": "AmountTitle",
+              "key": "PayeeBankName",
               "source": "ExtractList",
-              "fieldLink": "AccountName",
+              "fieldLink": "PayeeBankName",
               "ValueFn": "self",
               "profile": "Max32Length"
             },
@@ -3817,9 +3817,21 @@
           "profile": "IgnoreFieldInExtract"
         },
         {
+          "fieldLink": "8559973c8b220ad68938865f0e2eb5a6f4b22e6c05c3307ba8e87536d44218fdb7fa6f7df3619878",
+          "fieldDescription": "Payment Search->ENTITY_X_BANKING->Funds->Payee Routing Number",
+          "Text": "PayeeRoutingNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
           "fieldDescription": "Payment Search->Funds->Account Number",
           "Text": "AccountNumber",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "8559973c8b220ad68938865f0e2eb5a6ee71bb16b7a5b01d348af4af853e31ff08267531c5a24e9f",
+          "fieldDescription": "Payment Search->ENTITY_X_BANKING->Funds->Payee Account Number",
+          "Text": "PayeeAccountNumber",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -3844,12 +3856,6 @@
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c13c89d49ebb2ee3908620482ff72a98cc7d2f0aa2de0b97f6beb86e0446573fe",
           "fieldDescription": "Payment Search->Funds->Account Owner Fax Phone",
           "Text": "AccountOwnerFaxPhone",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "e52bd1bed6d245c002e21af62c06738f1f801131aa211904ff2c4a9a4bb34602",
-          "fieldDescription": "Payment Search->Funds->Payee Entity ID Number",
-          "Text": "PayeeEntityIDNumber",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -3900,6 +3906,12 @@
           "Text": "AccountName",
           "profile": "IgnoreFieldInExtract",
           "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "8559973c8b220ad68938865f0e2eb5a6add65ecdfa33d563527d77707682f466",
+          "fieldDescription": "Payment Search->ENTITY_X_BANKING->Funds->Payee Bank Name",
+          "Text": "PayeeBankName",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",

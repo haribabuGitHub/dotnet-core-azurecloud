@@ -253,12 +253,31 @@ namespace Utilities.API.Helpers.TaskManager
                             objOptionsetField.EndDate = dictParams["fieldValue2"].ToString();
                             break;
                         }
-                }
 
-                objOptionsetField.CodeTable = codeTable;
-                if (lstCodeId != null && lstCodeId.Count > 0)
-                {
-                    objOptionsetField.CodeValues = this.AddCodeValues(lstCodeId);
+                    case "BOOLEAN":
+                    case "TEXT":
+                        {
+                            objOptionsetField.SearchInputValue = dictParams["fieldValue1"].ToString();
+                            break;
+                        }
+
+                    case "CODE":
+                        {
+                            objOptionsetField.CodeTable = codeTable;
+                            if (lstCodeId != null && lstCodeId.Count > 0)
+                            {
+                                objOptionsetField.CodeValues = this.AddCodeValues(lstCodeId);
+                            }
+
+                            break;
+                        }
+
+                    case "CURRENCY":
+                        {
+                            objOptionsetField.StartCurrency = dictParams["fieldValue1"].ToString();
+                            objOptionsetField.EndCurrency = dictParams["fieldValue1"].ToString();
+                            break;
+                        }
                 }
             }
 
