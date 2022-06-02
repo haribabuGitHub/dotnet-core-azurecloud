@@ -1,44 +1,49 @@
-using System;
+using System.Collections.Generic;
 using System.IO;
-using Claims.ExtractTool.Models;
+using Claims.ExtractTool.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace Claims.ExtractTool.Services
 {
-    static class LogService
+    public class LogService: ILogService
     {
-        public static ILogger Logger { get; set; }
-        public  enum LogType
+        private readonly Dictionary<string, string> _config;
+        private readonly List<string> ProcessLogCollection;
+        private readonly List<string> ValidationLogCollection;
+        public ILogger Logger { get; set; }
+        public LogService(Dictionary<string,string> config, ILogger logger)
         {
-            Error = 1, Information = 2, Vaildation=3
-        }
-        public static void WriteProcessLog()
-        {
-            SetLogDirectory();
-            string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
+            Logger = logger;
+            _config = config;
+            ProcessLogCollection = new List<string>();
+            ValidationLogCollection = new List<string>();
+        }        
+        
+        public void WriteProcessLog()
+        {            
+            string OutputLogDirectory = Path.Combine(GetValueFromDictionary("OutputLogDirectory"), GetValueFromDictionary("SubDirForLog"));
             if (!Directory.Exists(OutputLogDirectory))
             {
                 Directory.CreateDirectory(OutputLogDirectory);
             }
             
-            var outfile = Path.Join(OutputLogDirectory, Globals.ProcessLogFileName);
-            AddProcessLog("Process log file location :" + outfile, (int)LogService.LogType.Information);
-            File.AppendAllLines(outfile, Globals.ProcessLogCollection);
-            Globals.ProcessLogCollection.Clear();
+            var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ProcessLogFileName"));
+            AddProcessLog("Process log file location :" + outfile, (int)LogType.Information);
+            File.AppendAllLines(outfile, ProcessLogCollection);
+            ProcessLogCollection.Clear();
         }
 
-        public static void WriteValidationLog()
-        {
-            SetLogDirectory();
-            string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
+        public void WriteValidationLog()
+        {            
+            string OutputLogDirectory = Path.Combine(GetValueFromDictionary("OutputLogDirectory"), GetValueFromDictionary("SubDirForLog"));
             if (!Directory.Exists(OutputLogDirectory))
             {
                 Directory.CreateDirectory(OutputLogDirectory);
             }
-            var outfile = Path.Join(OutputLogDirectory, Globals.ValidationLogFileName);            
-            File.AppendAllLines(outfile, Globals.ValidationLogCollection);
-            AddProcessLog("validation log file location :" + outfile, (int)LogService.LogType.Vaildation);
-            Globals.ValidationLogCollection.Clear();
+            var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ValidationLogFileName"));            
+            File.AppendAllLines(outfile, ValidationLogCollection);
+            AddProcessLog("validation log file location :" + outfile, (int)LogType.Vaildation);
+            ValidationLogCollection.Clear();
             WriteProcessLog();            
         }
 
@@ -47,9 +52,9 @@ namespace Claims.ExtractTool.Services
         /// </summary>
         /// <param name="content"></param>
         /// <param name="MessageCode"></param>
-        public static void AddProcessLog(string content, int MessageCode=0)
+        public void AddProcessLog(string content, int MessageCode=0)
         {
-            Globals.ProcessLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
+            ProcessLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
             switch (MessageCode)
             {
                 case 1:
@@ -65,16 +70,21 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public static void AddValidationLog(string content)
+        public void AddValidationLog(string content)
         {
-            Globals.ValidationLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
+            ValidationLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
         }
+        private string GetValueFromDictionary(string key)
+        {
+            if (_config.ContainsKey(key))
+            {
+                return _config[key];
+            }
+            else
+            {
+                return string.Empty;
+            }
 
-        private static void SetLogDirectory()
-        {
-            Globals.SubDirForLog = string.IsNullOrEmpty(Globals.SubDirForLog) ? Globals.Module.ToUpper() + "-" + Globals.JobId + "-" + System.DateTime.Now.ToString("yyyyMMdd") : Globals.SubDirForLog;
         }
-        
-        
     }
 }

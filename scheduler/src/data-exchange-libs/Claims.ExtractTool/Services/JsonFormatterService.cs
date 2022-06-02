@@ -74,8 +74,20 @@ namespace Claims.ExtractTool.Services
         public void FormatTrailer(JArray List)
         {
             //implement later
-        }              
+        }
 
+        public void FormatTrailer(JArray List, bool IsGroupTrailor)
+        {
+            //implement later
+        }
+        public void FormatHeader(JArray List)
+        {
+            //implement later
+        }
+        public void FormatHeader(JArray List, bool IsGroupHeader)
+        {
+            //implement later
+        }
         public void MergeHeader()
         {
             //implement later
@@ -83,27 +95,22 @@ namespace Claims.ExtractTool.Services
 
         public void MergeTrailer()
         {
-            throw new System.NotImplementedException();
+            //implement later
         }
 
         public void MergeAllStrings()
         {
-            throw new System.NotImplementedException();
-        }
-
-        public void FormatHeader(JArray List)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public void FormatHeader(JArray List, bool IsGroupHeader)
-        {
-            throw new System.NotImplementedException();
+            //implement later
         }
 
         public void MergeStaticHeadersWithGroupedData()
         {
-            throw new System.NotImplementedException();
+            //implement later
+        }
+
+        public void MergeStaticTrailorsWithGroupedData()
+        {
+            //implement later
         }
     }
 }

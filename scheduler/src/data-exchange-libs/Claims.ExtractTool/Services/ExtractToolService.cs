@@ -15,13 +15,19 @@ namespace Claims.ExtractTool.Services
         private readonly IHelperService _helper;
         private readonly IAssureClaimsService _claimsService;
         private readonly Mapping _mapping;        
-        private readonly IFormatterService _formatter;
-        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, IOptions<Mapping> mapping, IFormatterService formatter)
+        private readonly IFormatterService _formatter;        
+        private readonly Globals Globals;
+        private readonly LogService LogService;
+        private readonly ICommon CommonService;
+        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, IOptions<Mapping> mapping, IFormatterService formatter, LogService logService, ICommon common, Globals globals)
         {
             _helper = helper;
             _claimsService = claimsService;
             _mapping = mapping.Value;            
-            _formatter = formatter;
+            _formatter = formatter;            
+            Globals = globals;            
+            LogService = logService;
+            CommonService = common;
         }
         public void Begin()
         {
@@ -29,9 +35,10 @@ namespace Claims.ExtractTool.Services
         }
         private void CallSearchAPI()
         {
-            LogService.AddProcessLog("Extract Service Started.", (int)LogService.LogType.Information);
+            LogService.AddProcessLog("Extract Service Started.", (int)LogType.Information);
             AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
-            LogService.AddProcessLog(" Preparing Search Request.", (int)LogService.LogType.Information);
+            LogService.AddProcessLog(" Preparing Search Request.", (int)LogType.Information);
+            
             Globals.OptionSet.FilterCriteria.ForEach(criteria =>
             {
                 var search = new SearchMain() { SearchFields = new List<Field>() };
@@ -49,7 +56,7 @@ namespace Claims.ExtractTool.Services
                 {
                     url += $"?_sort={_mapping.SortColumns}";
                 }
-                LogService.AddProcessLog(" Sending Extract Request.", (int)LogService.LogType.Information);
+                LogService.AddProcessLog(" Sending Extract Request.", (int)LogType.Information);
                 AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
                 if (result.Response != null && result.Response.List != null)
                 {
@@ -66,6 +73,12 @@ namespace Claims.ExtractTool.Services
                 }
             });
             TransformExtract(finalResults);
+            LogService.WriteProcessLog();
+            LogService.WriteValidationLog();
+            if (Globals.JobId > 0)
+            {
+                CommonService.AttachTMfiles();
+            }
         }
         private void MappingForSearchFields(FilterCriteria criteria, SearchMain search)
         {
@@ -101,7 +114,7 @@ namespace Claims.ExtractTool.Services
         }
         private void TransformExtract(AssureClaimsResponse<SearchResult> result)
         {
-            LogService.AddProcessLog("Extract Response Received.", (int)LogService.LogType.Information);
+            LogService.AddProcessLog("Extract Response Received.", (int)LogType.Information);
             if (result.Response != null && result.Response.List != null)
             {
                 var list = (JArray)result.Response.List;
@@ -112,7 +125,7 @@ namespace Claims.ExtractTool.Services
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(" Error Occured while executing rule engine script for pre extract. " + Common.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogService.LogType.Error);
+                    LogService.AddProcessLog(" Error Occured while executing rule engine script for pre extract. " + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                 }
 
                 ProcessDataManipulation(list);               
@@ -121,7 +134,7 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                LogService.AddProcessLog(" No records found for the extract.", (int)LogService.LogType.Information);
+                LogService.AddProcessLog(" No records found for the extract.", (int)LogType.Information);
             }           
         }
         private bool ShouldAddDisplayField(DisplayField displayField, string fieldLink)
@@ -177,7 +190,7 @@ namespace Claims.ExtractTool.Services
                 var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
                 if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(" Error Occured executing rule engine script for post extract events." + Common.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)), (int)LogService.LogType.Error);
+                    LogService.AddProcessLog(" Error Occured executing rule engine script for post extract events." + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)), (int)LogType.Error);
                 }
             }   
         }
@@ -186,18 +199,17 @@ namespace Claims.ExtractTool.Services
             if (!string.IsNullOrEmpty(_mapping.GroupBy))
             {
                 var distictGroupByValues = list.Select(x => x[_mapping.GroupBy].ToString()).Distinct().ToList();
-                
                 distictGroupByValues.ForEach(a =>
                 {
                     ProcessEachRecordManipulation(list, a);
                     var grpRecords = list.Where(x => x[_mapping.GroupBy].ToString() == a);
                     var groupedList = new JArray(grpRecords);
                     ProcessHeaderRecord(groupedList, true);
-                    ProcessTrailerRecord(groupedList);
-                    MergeAllData();                    
+                    ProcessTrailerRecord(groupedList, true);
+                    MergeAllData();
                 });
-
-                MergeGroupStaticHeaders(list);
+               MergeGroupStaticHeaders(list);
+               MergeGroupStaticTrailors(list);
             }
             else
             {
@@ -207,6 +219,7 @@ namespace Claims.ExtractTool.Services
                 MergeAllData();
             }
         }
+      
         private void ProcessEachRecordManipulation(JArray List, string GroupByFieldValue)
         {
             bool IsValidRecord = true;
@@ -251,24 +264,24 @@ namespace Claims.ExtractTool.Services
         }
 
         private void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
-        {            
+        {
             foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
             {
                 var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
                 if (!string.IsNullOrEmpty(srcKey.Key))
                 {
                     destObj[destKey] = srcKey.Value.ToString();
-                }                
+                }
             }
         }
 
-        private void ProcessHeaderRecord(JArray List, bool IsGroupHeader = false)
+        private void ProcessHeaderRecord(JArray List, bool IsGroupHeader = true)
         {
             _formatter.FormatHeader(List, IsGroupHeader);
         }
-        private void ProcessTrailerRecord(JArray List)
+        private void ProcessTrailerRecord(JArray List, bool IsGroupTrailor = true)
         {
-            _formatter.FormatTrailer(List);
+            _formatter.FormatTrailer(List, IsGroupTrailor);
         }
         private void MergeAllData()
         {
@@ -279,7 +292,7 @@ namespace Claims.ExtractTool.Services
         {
             if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
             {
-                LogService.AddProcessLog(" Saving Extract Response in Json Format.", (int)LogService.LogType.Information);
+                LogService.AddProcessLog(" Saving Extract Response in Json Format.");
                 var jsonstr = JsonConvert.SerializeObject(result);
                 _formatter.WriteDocument(jsonstr);
             }
@@ -293,7 +306,7 @@ namespace Claims.ExtractTool.Services
         {            
             if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
             {
-                LogService.AddProcessLog(" Error Occured while executing rule engine script for data manipulation. " + Common.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)), (int)LogService.LogType.Error);
+                LogService.AddProcessLog(" Error Occured while executing rule engine script for data manipulation. " + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
             }
         }
 
@@ -301,6 +314,11 @@ namespace Claims.ExtractTool.Services
         {
             ProcessHeaderRecord(list, false);
             _formatter.MergeStaticHeadersWithGroupedData();
+        }
+        private void MergeGroupStaticTrailors(JArray list)
+        {
+            ProcessTrailerRecord(list, false);
+            _formatter.MergeStaticTrailorsWithGroupedData();
         }
 
     }

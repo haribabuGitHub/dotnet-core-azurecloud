@@ -9,15 +9,22 @@ using System.Threading.Tasks;
 namespace Claims.ExtractTool.Services
 {
     class S3Service :IS3Service
-    {
+    {        
+        private readonly Globals Globals;
+        public S3Service(Globals globals)
+        {            
+            Globals = globals;
+        }
         private async Task<int> StoreFile(string filepath)
         {
             IAmazonS3 client;
             using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region)))
             {
                 //Check S3 Bucket Exists or not
-                S3Bucket objS3bk = new S3Bucket();
-                objS3bk.BucketName = Globals.S3Bucket;
+                S3Bucket objS3bk = new S3Bucket
+                {
+                    BucketName = Globals.S3Bucket
+                };
                 ListBucketsResponse response = await client.ListBucketsAsync();
                 if (response.Buckets.Contains(objS3bk))
                 {

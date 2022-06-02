@@ -2,44 +2,44 @@
 
 namespace Claims.ExtractTool.Models
 {
-#pragma warning disable S1118 // Utility classes should not have public constructors
+
     public class Globals
-#pragma warning restore S1118 // Utility classes should not have public constructors
-    {        
-        public static string OptionSetFile { get; set; }
-        public static string MappingFile { get; set; }
-        public static string ProcessLogFileName { get; set; }
-        public static string ValidationLogFileName { get; set; }        
-        public static bool IsSilentmode { get; set; }        
-        public static string OptionsetJson { get; set; }
-        public static Optionset OptionSet { get; set; }
-        public static string Module { get; set; }
-        public static AppSettingsConfig AppSettings { get; set; }
-        public static ExtractToolOptions ExtractToolOptions { get; set; }
-        public static string ClientId { get; set; }
-        public static string FileLocation { get; set; }
-        public static string FileLocationDetails { get; set; }        
-        public static string FileLocationType { get; set; }
-        public static string AuthToken { get; set; }
+    {
+        public string OptionSetFile { get; set; }
+        public string MappingFile { get; set; }
+        public string ProcessLogFileName { get; set; }
+        public string ValidationLogFileName { get; set; }
+        public bool IsSilentmode { get; set; }
+        public string OptionsetJson { get; set; }
+        public Optionset OptionSet { get; set; }
+        public string Module { get; set; }
+        public AppSettingsConfig AppSettings { get; set; }
+        public ExtractToolOptions ExtractToolOptions { get; set; }
+        public string ClientId { get; set; }
+        public string FileLocation { get; set; }
+        public string FileLocationDetails { get; set; }
+        public string FileLocationType { get; set; }
+        public string AuthToken { get; set; }
         public const string Audience = "rmAUXTools";
-        public static string DSN { get; set; }
-        public static string UserName { get; set; }
-        public static string Password { get; set; }        
-        public static int JobId { get; set; }
-        public static string OptionSetId { get; set; }
-        public static List<string> ProcessLogCollection { get; set; }
-        public static List<string> ValidationLogCollection { get; set; }
-        public static string SubModule { get; set; }
-        public static string OutputFileName { get; set; }
-        public static string SubDirForLog { get; set; }
-        public static string S3Bucket { get; set; }
-        public static string S3Region { get; set; }
-        public static string S3AccessKey { get; set; }
-        public static string S3SecretKey { get; set; }
-        public static string SftpServer { get; set; }
-        public static string SftpUserId { get; set; }
-        public static string SftpPass { get; set; }
-        public static string SftpFolder { get; set; }
-        public static int TotalRows { get; set; }
+        public string DSN { get; set; }
+        public string UserName { get; set; }
+        public string Password { get; set; }
+        public int JobId { get; set; }
+        public string OptionSetId { get; set; }
+        public List<string> ProcessLogCollection { get; set; }
+        public List<string> ValidationLogCollection { get; set; }
+        public string SubModule { get; set; }
+        public string OutputFileName { get; set; }
+        public string SubDirForLog { get; set; }
+        public string S3Bucket { get; set; }
+        public string S3Region { get; set; }
+        public string S3AccessKey { get; set; }
+        public string S3SecretKey { get; set; }
+        public string SftpServer { get; set; }
+        public string SftpUserId { get; set; }
+        public string SftpPass { get; set; }
+        public string SftpFolder { get; set; }
+        public int TotalRows { get; set; }
     }
+
 }

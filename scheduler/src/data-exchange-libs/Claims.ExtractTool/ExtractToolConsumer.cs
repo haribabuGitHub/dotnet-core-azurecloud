@@ -9,122 +9,133 @@ using System.Net.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Linq;
 
 namespace Claims.ExtractTool
 {
     public class ExtractToolConsumer
     {
-        public void InitiateExtractProcess(Dictionary<string, string> DicParms, Microsoft.Extensions.Logging.ILogger jobLogger)
+        private readonly Globals oGlobals;
+        private readonly Dictionary<string, string> dictGlobals;
+        LogService logService;        
+        public ExtractToolConsumer()
         {
+            oGlobals = new Globals();
+            dictGlobals = new Dictionary<string, string>();
+        }
+
+        
+        public void InitiateExtractProcess(Dictionary<string, string> DicParms, ILogger jobLogger)
+        {            
             try
             {
-                LogService.Logger = jobLogger;
+                jobLogger.LogInformation("Process started.", (int)LogType.Information);
                 Initialize();
-                LogService.AddProcessLog("Process started.", (int)LogService.LogType.Information);
-                System.AppDomain.CurrentDomain.UnhandledException += UnhandledExceptionTrapper;
-                GetParameters(DicParms);
-                GetOptionSet();
+                dictGlobals.Add("OutputLogDirectory", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources"));                                
+                oGlobals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");                
+                GetParameters(DicParms, jobLogger);
+                SetLogDirectory();
+                logService = new LogService(dictGlobals, jobLogger);
+                logService.AddProcessLog("Process started.", (int)LogType.Information);
+                GetOptionSet(jobLogger);
+                SetOutPutFileName();
 
                 var builder = Host.CreateDefaultBuilder()
                     .ConfigureAppConfiguration(config =>
                     {
-                        config.AddJsonFile(Globals.MappingFile);
+                        config.AddJsonFile(oGlobals.MappingFile);
+                        config.AddInMemoryCollection(dictGlobals);
+                       
                     })
                     .ConfigureServices((ctx, services) =>
                     {
-                        services.ConfigureServices(ctx.Configuration);
+                        services.AddSingleton(typeof(LogService), logService);
+                        services.AddSingleton(typeof(Globals), oGlobals);
+                        services.ConfigureServices(ctx.Configuration);                        
                     })
                     .Build();
 
-                var service = builder.Services.GetRequiredService<IExtractToolService>();
-                service.Begin();
-                LogService.WriteProcessLog();
-                LogService.WriteValidationLog();
-                if (Globals.JobId > 0)
-                {
-                    Common.AttachTMfiles();
-                }
-                builder.StopAsync();
+                var service = builder.Services.GetRequiredService<IExtractToolService>();                
+                service.Begin();                
+                builder.StopAsync();                
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                LogService.AddProcessLog(ex.Message, (int)LogService.LogType.Error);
-                LogService.WriteProcessLog();
-                throw ;
+                jobLogger.LogError(ex.Message);
+                throw;
             }
             
         }
 
-        public static void UnhandledExceptionTrapper(object sender, UnhandledExceptionEventArgs e)
+        private void GetOptionSet(ILogger logger)
         {
-            LogService.AddProcessLog(e.ExceptionObject.ToString(), (int)LogService.LogType.Error);
-            LogService.WriteProcessLog();
-        }
-
-        private static void GetOptionSet()
-        {
-            LogService.AddProcessLog("Getting Optionset", (int)LogService.LogType.Information);
+            logService.AddProcessLog("Getting Optionset", (int)LogType.Information);
             string OptionSetJsonString;
-            Globals.OptionSet = new Optionset();
-            if (Globals.IsSilentmode)
+            oGlobals.OptionSet = new Optionset();
+            if (oGlobals.IsSilentmode)
             {
-                LogService.AddProcessLog("Getting Optionset from file.", (int)LogService.LogType.Information);
-                if (!File.Exists(Globals.OptionSetFile))
+                logService.AddProcessLog("Getting Optionset from file.", (int)LogType.Information);
+                if (!File.Exists(oGlobals.OptionSetFile))
                 {
-                    string error = "Option set File does not exists at the given location - " + Globals.OptionSetFile;
-                    LogService.AddProcessLog(error, (int)LogService.LogType.Error);
+                    string error = "Option set File does not exists at the given location - " + oGlobals.OptionSetFile;
+                    logService.AddProcessLog(error, (int)LogType.Error);
                     Exception exception = new Exception(error);
                     throw exception;
                 }
-                OptionSetJsonString = File.ReadAllText(Globals.OptionSetFile);
+                OptionSetJsonString = File.ReadAllText(oGlobals.OptionSetFile);
             }
             else
             {
-                LogService.AddProcessLog("Getting Optionset from database.", (int)LogService.LogType.Information);
-                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(Globals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + Globals.OptionSetId, HttpMethod.Get.ToString(), Globals.OptionSetId);
-            }
+                logService.AddProcessLog("Getting Optionset from database.", (int)LogType.Information);
+                JwtTokenAuth tokenService = new JwtTokenAuth();
+                logService.AddProcessLog("Getting JWT Token.", (int)LogType.Information);
+                string token = tokenService.GetRMAJWT(oGlobals.ClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, logger); 
+                oGlobals.AuthToken = token;
+                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.ClientId);
+            }                      
             Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
-            Globals.OptionSet = dOptionSet[Globals.Module.ToUpper()];
-            Globals.OptionSet.Module = Globals.Module;
-            Globals.OptionSet.SubModule = Globals.SubModule;
+            oGlobals.OptionSet = dOptionSet[oGlobals.Module.ToUpper()];
+            oGlobals.OptionSet.Module = oGlobals.Module;
+            oGlobals.OptionSet.SubModule = oGlobals.SubModule;
         }
 
-        private static void GetParameters(Dictionary<string,string> DicParms)
+        private void GetParameters(Dictionary<string, string> DicParms, ILogger jobLogger)
         {
-            Globals.DSN = GetValueFromDictionary(DicParms, "dsn");
-            Globals.UserName = GetValueFromDictionary(DicParms, "username");
-            Globals.Password = GetValueFromDictionary(DicParms, "password") ;
-            Globals.ClientId = GetValueFromDictionary(DicParms, "clientid");
-            Globals.Module = GetValueFromDictionary(DicParms, "module"); 
-            Globals.SubModule = GetValueFromDictionary(DicParms, "submodule");
-            Globals.Module =  Globals.Module + "-" + Globals.SubModule;
-            Globals.OptionSetId = !DicParms.ContainsKey("optionsetid")?"0": GetValueFromDictionary(DicParms, "optionsetid");  
-            Globals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid")); 
-            Globals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
-            Globals.FileLocationType = GetValueFromDictionary(DicParms, "fl"); 
-            
-            switch (Globals.FileLocationType)
+            oGlobals.DSN = GetValueFromDictionary(DicParms, "dsn");
+            oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
+            oGlobals.Password = GetValueFromDictionary(DicParms, "password");
+            oGlobals.ClientId = GetValueFromDictionary(DicParms, "clientid");
+            oGlobals.Module = GetValueFromDictionary(DicParms, "module");
+            oGlobals.SubModule = GetValueFromDictionary(DicParms, "submodule");
+            oGlobals.Module = oGlobals.Module + "-" + oGlobals.SubModule;
+            oGlobals.OptionSetId = !DicParms.ContainsKey("optionsetid") ? "0" : GetValueFromDictionary(DicParms, "optionsetid");
+            oGlobals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid"));
+            oGlobals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
+            oGlobals.FileLocationType = GetValueFromDictionary(DicParms, "fl");
+            dictGlobals.Add("Module", oGlobals.Module);
+            switch (oGlobals.FileLocationType)
             {
                 case "SHAREDPATH":
-                    Globals.FileLocation = Globals.FileLocationDetails;
+                    oGlobals.FileLocation = oGlobals.FileLocationDetails;
+                    dictGlobals.Add("FileLocation", GetValueFromDictionary(DicParms, "fl"));
                     break;
                 case "SFTP":
-                    if (Globals.FileLocationDetails.Split("--").Length != 4)
-
+                    if (oGlobals.FileLocationDetails.Split("--").Length != 4)
                     {
                         Exception exception1 = new Exception("Invalid configuration for SFTP.");
                         throw exception1;
                     }
                     else
                     {
-                        Globals.SftpServer = Globals.FileLocationDetails.Split("--")[0];
-                        Globals.SftpUserId = Globals.FileLocationDetails.Split("--")[1];
-                        Globals.SftpPass = Globals.FileLocationDetails.Split("--")[2];
-                        Globals.SftpFolder = Globals.FileLocationDetails.Split("--")[3];
+                        oGlobals.SftpServer = oGlobals.FileLocationDetails.Split("--")[0];
+                        oGlobals.SftpUserId = oGlobals.FileLocationDetails.Split("--")[1];
+                        oGlobals.SftpPass = oGlobals.FileLocationDetails.Split("--")[2];
+                        oGlobals.SftpFolder = oGlobals.FileLocationDetails.Split("--")[3];
                     }
                     break;
                 case "S3AWS":
-                    string[] arr = Globals.FileLocationDetails.Split("--");
+                    string[] arr = oGlobals.FileLocationDetails.Split("--");
                     if (arr.Length != 5)
                     {
                         Exception exception1 = new Exception("Invalid configuration for S3 Bucket Storage.");
@@ -132,52 +143,51 @@ namespace Claims.ExtractTool
                     }
                     else
                     {
-                        Globals.S3AccessKey = arr[0];
-                        Globals.S3SecretKey = arr[4];
-                        Globals.S3Bucket = arr[1];
-                        Globals.FileLocation = arr[2];
-                        Globals.S3Region = arr[3];
+                        oGlobals.S3AccessKey = arr[0];
+                        oGlobals.S3SecretKey = arr[4];
+                        oGlobals.S3Bucket = arr[1];
+                        oGlobals.FileLocation = arr[2];
+                        oGlobals.S3Region = arr[3];
                     }
                     break;
             }
 
 
-            if (Globals.JobId > 0)
-            {
-                Globals.IsSilentmode = false;
+            if (oGlobals.JobId > 0)
+            {                
+                oGlobals.IsSilentmode = false;
+            }
+            else
+            {                
+                oGlobals.IsSilentmode = true;
+            }
+            if (oGlobals.IsSilentmode)
+            {   
+                oGlobals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
+                oGlobals.OptionSetFile = GetValueFromDictionary(DicParms, "optionfile");
+                oGlobals.OptionSetFile = oGlobals.OptionSetFile.Replace("#^#replacespace#^#", " ");
+                oGlobals.MappingFile = oGlobals.MappingFile.Replace("#^#replacespace#^#", " ");
+
             }
             else
             {
-                Globals.IsSilentmode = true;
-            }
-            if (Globals.IsSilentmode)
-            {
-                Globals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
-                Globals.OptionSetFile = GetValueFromDictionary(DicParms, "optionfile");
-                Globals.OptionSetFile = Globals.OptionSetFile.Replace("#^#replacespace#^#", " ");
-                Globals.MappingFile = Globals.MappingFile.Replace("#^#replacespace#^#", " ");
-
-            }
-            else
-            {
-                Globals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
-                Globals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary( DicParms,"RiskmasterAPI");
-                Globals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary( DicParms,"SearchAPI");
-                Globals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms,"HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
+                oGlobals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
+                oGlobals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary(DicParms, "RiskmasterAPI");
+                oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
 
-            Globals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");
 
-            LogService.AddProcessLog("argument count is " + DicParms.Count, (int)LogService.LogType.Information);
-            LogService.AddProcessLog("user is " + Globals.UserName, (int)LogService.LogType.Information);            
-            LogService.AddProcessLog("dsn " + Globals.DSN, (int)LogService.LogType.Information);            
-            LogService.AddProcessLog("module " + Globals.Module, (int)LogService.LogType.Information);
-            LogService.AddProcessLog("submodule " + Globals.SubModule, (int)LogService.LogType.Information);
-            LogService.AddProcessLog("Job Id is " + Globals.JobId.ToString(), (int)LogService.LogType.Information);
-            LogService.AddProcessLog("Optionset Id is " + Globals.OptionSetId.ToString(), (int)LogService.LogType.Information);
+            jobLogger.LogInformation("argument count is " + DicParms.Count, (int)LogType.Information);
+            jobLogger.LogInformation("user is " + oGlobals.UserName, (int)LogType.Information);
+            jobLogger.LogInformation("dsn " + oGlobals.DSN, (int)LogType.Information);
+            jobLogger.LogInformation("module " + oGlobals.Module, (int)LogType.Information);
+            jobLogger.LogInformation("submodule " + oGlobals.SubModule, (int)LogType.Information);
+            jobLogger.LogInformation("Job Id is " + oGlobals.JobId.ToString(), (int)LogType.Information);
+            jobLogger.LogInformation("Optionset Id is " + oGlobals.OptionSetId.ToString(), (int)LogType.Information);
         }
 
-        private static string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
+        private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
         {
             if (dictKeys.ContainsKey(key))
             {
@@ -190,14 +200,50 @@ namespace Claims.ExtractTool
             }
 
         }
-        public static void Initialize()
+        private void Initialize()
         {
-            Globals.AppSettings = new AppSettingsConfig();
-            Globals.ProcessLogCollection = new List<string>();
-            Globals.ValidationLogCollection = new List<string>();            
-            Globals.ProcessLogFileName = "Processlog.txt";
-            Globals.ValidationLogFileName = "ValidationErrors.txt";
-            Globals.TotalRows = 0;
+            oGlobals.AppSettings = new AppSettingsConfig();
+            oGlobals.ProcessLogCollection = new List<string>();//pending
+            oGlobals.ValidationLogCollection = new List<string>();//pending
+            oGlobals.ProcessLogFileName = "Processlog.txt";
+            oGlobals.ValidationLogFileName = "ValidationErrors.txt";
+            oGlobals.TotalRows = 0;//pending
+
+            dictGlobals.Add("ProcessLogFileName", "Processlog.txt");
+            dictGlobals.Add("ValidationLogFileName", "ValidationErrors.txt");
+        }
+
+        private void SetLogDirectory()
+        {
+            string LogDir = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + System.DateTime.Now.ToString("yyyyMMdd");
+            dictGlobals.Add("SubDirForLog", LogDir);
+            oGlobals.SubDirForLog = LogDir;
+        }
+
+        private void SetOutPutFileName()
+        {
+            string module = string.IsNullOrEmpty(oGlobals.SubModule) ? oGlobals.Module : oGlobals.SubModule;
+            string filename = GetValueFromAdditionalSettings("FileName");
+            filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
+            module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
+            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyymmddhhmmss");
+            dictGlobals.Add("OutputFileName", oGlobals.OutputFileName);
+        }
+
+        private string GetValueFromAdditionalSettings(string keyName)
+        {
+            string value = string.Empty;
+            oGlobals.OptionSet.FilterCriteria.ForEach(criteria =>
+            {
+                var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == keyName);
+                if (Setting != null)
+                {
+                    value = Setting.Value.ToString();
+                }
+            });
+
+            return value;
+
         }
     }
 }

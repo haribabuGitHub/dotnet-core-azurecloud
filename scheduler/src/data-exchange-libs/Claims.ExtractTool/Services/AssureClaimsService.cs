@@ -15,12 +15,14 @@ namespace Claims.ExtractTool.Services
     public class AssureClaimsService : HttpService, IAssureClaimsService
     {
         private readonly ExtractToolHttpHeaders _headers;
-        public AssureClaimsService()
-        {   
+        private readonly Globals Globals;
+        public AssureClaimsService(Globals globals)
+        {
+            Globals = globals;
             _headers = new ExtractToolHttpHeaders
             {
                 { "Authorization", $"bearer {this.GetAuthToken()}" },
-                { "clientId", Globals.ClientId }
+                { "clientId", Globals.ClientId}
             };
         }
 
@@ -68,16 +70,12 @@ namespace Claims.ExtractTool.Services
 
         private string GetAuthToken()
         {
-            return JwtTokenAuth.GetRMAJWT();
+            return Globals.AuthToken;
         }
 
-        public static dynamic CallAssureClaimsAPI(string sUrl, string methodtype, dynamic inputobject)
+        public static dynamic CallAssureClaimsAPI(string sUrl, string methodtype, dynamic inputobject, string AuthToken, double HttpClientTimeOut, string ClientId)
         {
-            dynamic objreturn = new ExpandoObject();
-            if (string.IsNullOrEmpty(Globals.AuthToken))
-            {
-                JwtTokenAuth.GetRMAJWT();
-            }
+            dynamic objreturn = new ExpandoObject();           
             using (HttpClient client = new HttpClient())
             {
                 string sJsonString = string.Empty;
@@ -86,11 +84,11 @@ namespace Claims.ExtractTool.Services
                 try
                 {
                     response = new HttpResponseMessage();
-                    client.Timeout = TimeSpan.FromMinutes(Globals.AppSettings.HttpClientTimeOut);
+                    client.Timeout = TimeSpan.FromMinutes(HttpClientTimeOut);
                     client.BaseAddress = new Uri(sUrl);
-                    client.DefaultRequestHeaders.Add("clientId", Globals.ClientId.ToString());
+                    client.DefaultRequestHeaders.Add("clientId", ClientId.ToString());
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", Globals.AuthToken);
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", AuthToken);
                     System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
                     switch (methodtype.ToUpper())
                     {

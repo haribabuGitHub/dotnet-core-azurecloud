@@ -67,11 +67,7 @@ namespace Claims.ExtractTool.Services
 
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
             var response = await _client.SendAsync(message);
-            var result = await response.Content.ReadAsStringAsync();
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                LogService.AddProcessLog(result, (int)LogService.LogType.Information);
-            }
+            var result = await response.Content.ReadAsStringAsync();            
             return JsonConvert.DeserializeObject<T>(result);
         }
 

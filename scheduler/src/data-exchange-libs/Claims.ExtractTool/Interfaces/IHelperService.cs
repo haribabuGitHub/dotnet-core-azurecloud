@@ -21,6 +21,8 @@ namespace Claims.ExtractTool.Interfaces
         public Dictionary<string, object> CallRuleEngineForTrailer(TrailerRecords trailer, JArray List);
         public Dictionary<string, object> CallRuleEngineForHeader(HeaderRecords header, JArray List);
         public string GetValueFromAdditionalSettingsForSelf(string FieldLink);
-
+        public string ReplaceSpecialCharacterToWords(string strReplace);
+        public string GetCommaSeparatedString(List<string> list);
+        public string ReplaceBlankWithSpace(string text);
     }
 }

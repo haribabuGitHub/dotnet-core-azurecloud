@@ -16,11 +16,15 @@ namespace Claims.ExtractTool.Services
     class HelperService : IHelperService
     {
         private readonly Mapping _mapping;
-        private readonly IAssureClaimsService _claimsService;
-        public HelperService(IOptions<Mapping> mapping, IAssureClaimsService claimsService)
+        private readonly IAssureClaimsService _claimsService;        
+        private readonly Globals Globals;
+        private readonly LogService LogService;
+        public HelperService(IOptions<Mapping> mapping, IAssureClaimsService claimsService, LogService logService, Globals globals)
         {
             _mapping = mapping.Value;
             _claimsService = claimsService;
+            Globals = globals;            
+            LogService = logService;
         }
 
         public void DeepCopy(object src, object dest)
@@ -88,20 +92,20 @@ namespace Claims.ExtractTool.Services
                
         public string GetPrimaryFieldValue(JObject obj, string primaryFieldHeader)
         {
-            var property = obj.Property(Common.ReplaceSpecialCharacterToWords(primaryFieldHeader));
+            var property = obj.Property(ReplaceSpecialCharacterToWords(primaryFieldHeader));
             var value = property == null ? string.Empty : property.Value.ToString();
             return value;
         }
 
         public string GetPrimaryFieldValue(Dictionary<string,object> obj, string primaryFieldHeader)
         {
-            string key = Common.ReplaceSpecialCharacterToWords(primaryFieldHeader);
+            string key = ReplaceSpecialCharacterToWords(primaryFieldHeader);
             return obj.ContainsKey(key) ? Convert.ToString(obj[key]) : string.Empty;
         }
 
         public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue)
         {
-            LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + Common.GetCommaSeparatedString(missingValues));
+            LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + GetCommaSeparatedString(missingValues));
         }        
 
         private string ProcessStringProfile(Profile profile, string value)
@@ -116,11 +120,12 @@ namespace Claims.ExtractTool.Services
             value = ProcessDefaultValue(profile, value);
             value = ProcessDateFormat(profile, value);
             value = ProcessDateTimeFormat(profile, value);
+            
             sb.Append(value);
 
             if (profile.Length == sb.Length)
             {
-                return sb.ToString();
+                return ProcessWrapStringCharacter(profile, sb.ToString());
             }
 
             if (sb.Length < profile.Length && profile.Position != null)
@@ -137,7 +142,7 @@ namespace Claims.ExtractTool.Services
                     }
                 }
 
-                return sb.ToString();
+                return ProcessWrapStringCharacter(profile, sb.ToString());
             }
             else if (sb.Length > profile.Length)
             {
@@ -146,11 +151,12 @@ namespace Claims.ExtractTool.Services
                 {
                     StartIndex = sb.Length - profile.Length;                    
                 }
-                return sb.ToString().Substring(StartIndex, profile.Length);
+                string result = sb.ToString().Substring(StartIndex, profile.Length);
+                return ProcessWrapStringCharacter(profile, result);
             }
             else
             {
-                return sb.ToString();
+                return ProcessWrapStringCharacter(profile, sb.ToString());
             }
         }
 
@@ -215,8 +221,10 @@ namespace Claims.ExtractTool.Services
 
         private string ProcessNumberProfile(Profile profile, string value)
         {
-            string val = ProcessDecimalProfile(profile, value);
-            return val;
+            value = ProcessDecimalProfile(profile, value);
+            value = ModifyNumberValue(profile, value);
+            value = ProcessStringProfile(profile, value);
+            return value;
         }
 
         private string ProcessDecimalProfile(Profile profile, string value)
@@ -232,6 +240,16 @@ namespace Claims.ExtractTool.Services
 
             }
             return returnVal;
+        }
+
+        private string ModifyNumberValue(Profile profile, string value)
+        {
+            if (!string.IsNullOrEmpty(profile.MultiplyWith.ToString()) && !string.IsNullOrEmpty(value))
+            {
+                value = Convert.ToInt64((Convert.ToDouble(value) * profile.MultiplyWith)).ToString();
+
+            }
+            return value;
         }
 
         private void CalculateValue(Profile profile, int WholeNumberLength, int FractionLength, string value, int Length, ref string returnVal)
@@ -269,7 +287,7 @@ namespace Claims.ExtractTool.Services
             if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value))
             {
                 DateTime dtValue = DateTime.ParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture);
-                value = dtValue.ToString(profile.DateFormat);
+                value = dtValue.ToString(profile.DateFormat, CultureInfo.InvariantCulture);
             }
             return value;
         }
@@ -280,6 +298,15 @@ namespace Claims.ExtractTool.Services
             {                
                 DateTime dtValue = DateTime.ParseExact(value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture);
                 value = dtValue.ToString(profile.DateTimeFormat);
+            }
+            return value;
+        }
+
+        private string ProcessWrapStringCharacter(Profile profile, string value)
+        {
+            if (!string.IsNullOrEmpty(profile.WrapFormat))
+            {
+                value = profile.WrapFormat + value + profile.WrapFormat;
             }
             return value;
         }
@@ -297,11 +324,11 @@ namespace Claims.ExtractTool.Services
         }
         public string GetPropertryValue(JObject objProperty, string PropertyName, Profile profile)
         {
-            var property = objProperty.Property(Common.ReplaceSpecialCharacterToWords(PropertyName));
+            var property = objProperty.Property(ReplaceSpecialCharacterToWords(PropertyName));
             string value = property == null ? string.Empty : property.Value.ToString();
             if (profile != null && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(profile.FallBackPropertyName))
             {
-                var fallbackProperty = objProperty.Property(Common.ReplaceSpecialCharacterToWords(profile.FallBackPropertyName));
+                var fallbackProperty = objProperty.Property(ReplaceSpecialCharacterToWords(profile.FallBackPropertyName));
                 value = fallbackProperty == null ? string.Empty : fallbackProperty.Value.ToString();
             }
             return value;
@@ -316,12 +343,12 @@ namespace Claims.ExtractTool.Services
                 case "optionset.additionalsettings":
                     return GetValueFromOptionSetAddSettingsSource(field.FieldLink, field.ValueFn);
                 default:
-                    string key = Common.ReplaceSpecialCharacterToWords(PropertyName);
+                    string key = ReplaceSpecialCharacterToWords(PropertyName);
                     var value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
 
                     if (profile != null && string.IsNullOrEmpty(value) && !string.IsNullOrEmpty(profile.FallBackPropertyName))
                     {
-                        key = Common.ReplaceSpecialCharacterToWords(profile.FallBackPropertyName);
+                        key = ReplaceSpecialCharacterToWords(profile.FallBackPropertyName);
                         value = objProperty.ContainsKey(key) ? Convert.ToString(objProperty[key]) : string.Empty;
                     }
                     return value;
@@ -336,7 +363,7 @@ namespace Claims.ExtractTool.Services
                 case "extractlist":
                     return GetValueFromExtractListSource(FieldLink, ValueFn, List);
                 case "system":
-                    return GetValueFromSystemSource(FieldLink, ValueFn);
+                    return GetValueFromSystemSource(ValueFn);
                 case "optionset.additionalsettings":
                     return GetValueFromOptionSetAddSettingsSource(FieldLink, ValueFn);
                 case "ruleengine":
@@ -365,12 +392,12 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the ExtractList source." + ex.Message, (int)LogService.LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the ExtractList source." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
 
-        public string GetValueFromSystemSource(string FieldLink, string ValueFn)
+        public string GetValueFromSystemSource(string ValueFn)
         {
             try
             {
@@ -389,7 +416,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the System source." + ex.Message, (int)LogService.LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the System source." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -409,7 +436,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source." + ex.Message, (int)LogService.LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -429,7 +456,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the RuleEngine source." + ex.Message, (int)LogService.LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the RuleEngine source." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -509,14 +536,15 @@ namespace Claims.ExtractTool.Services
         }
         public Dictionary<string, object> CallRuleEngineForTrailer(TrailerRecords trailer, JArray List)
         {
-            Dictionary<string, object> TrailerObject = new Dictionary<string, object>();
             bool ruleEngineSource = false;
+            Dictionary<string, object> TrailerObject = new Dictionary<string, object>();
             trailer.TrailerFields.ForEach(field =>
             {
+                
                 TrailerObject.Add(field.Key, string.Empty);
-                if (!string.IsNullOrEmpty(field.Source))
+                if (!string.IsNullOrEmpty(field.Source) && field.Source.ToLower().Trim() == "ruleengine")
                 {
-                    ruleEngineSource = field.Source.ToLower().Trim() == "ruleengine";
+                    ruleEngineSource = true;
                 }
             });
             if (ruleEngineSource)
@@ -529,13 +557,14 @@ namespace Claims.ExtractTool.Services
                     Errors = new Dictionary<string, List<string>>()
                 };
                 var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttooltrailermanipulation", HttpMethod.Post, ruleEngine).Result;
-                
+
                 if (reResponse != null && reResponse.TrailerObject != null)
                 {
                     JObject json = (JObject)JsonConvert.DeserializeObject(reResponse.TrailerObject.ToString());
                     TrailerObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
                 }
             }
+
             return TrailerObject;
         }
 
@@ -545,26 +574,27 @@ namespace Claims.ExtractTool.Services
             bool ruleEngineSource = false;
             header.HeaderFields.ForEach(field =>
             {
+                
                 HeaderObject.Add(field.Key, string.Empty);
-                if (!string.IsNullOrEmpty(field.Source))
-                {                    
-                    ruleEngineSource = field.Source.ToLower().Trim() == "ruleengine";
+                if (!string.IsNullOrEmpty(field.Source) && field.Source.ToLower().Trim() == "ruleengine")
+                {
+                    ruleEngineSource = true;
                 }
             });
             if (ruleEngineSource)
             {
                 var ruleEngine = new RuleEngine
                 {
-                    HeaderObject = header,
+                    HeaderObject = HeaderObject,
                     ResultList = List,
                     OptionSet = Globals.OptionSet,
                     Errors = new Dictionary<string, List<string>>()
                 };
                 var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolheadermanipulation", HttpMethod.Post, ruleEngine).Result;
-                
-                if (reResponse != null && reResponse.TrailerObject != null)
+
+                if (reResponse != null && reResponse.HeaderObject != null)
                 {
-                    JObject json = (JObject)JsonConvert.DeserializeObject(reResponse.TrailerObject.ToString());
+                    JObject json = (JObject)JsonConvert.DeserializeObject(reResponse.HeaderObject.ToString());
                     HeaderObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
                 }
             }
@@ -615,6 +645,44 @@ namespace Claims.ExtractTool.Services
                 value = RuleEngineObject.ContainsKey(FieldLink) ? RuleEngineObject[FieldLink].ToString() : string.Empty;
             }
             return value;
+        }
+
+        public string ReplaceBlankWithSpace(string text)
+        {
+            return text.Replace("SBLANK", " ");
+        }
+
+        /// <summary>
+        /// Replaces the special character to words.
+        /// </summary>
+        /// <param name="strReplace">The string replace.</param>
+        /// <returns>strRepalceString.</returns>
+        public string ReplaceSpecialCharacterToWords(string strReplace)
+        {
+            string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
+                    .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
+                    .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
+                    .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
+                    .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
+            return strRepalceString;
+        }
+
+        public string GetCommaSeparatedString(List<string> list)
+        {
+            StringBuilder commaSeparatedString = new StringBuilder();
+            foreach (string value in list)
+            {
+                if (commaSeparatedString.Length == 0)
+                {
+                    commaSeparatedString.Append(value);
+                }
+                else
+                {
+                    commaSeparatedString.Append(", ");
+                    commaSeparatedString.Append(value);
+                }
+            }
+            return commaSeparatedString.ToString();
         }
     }
 }
