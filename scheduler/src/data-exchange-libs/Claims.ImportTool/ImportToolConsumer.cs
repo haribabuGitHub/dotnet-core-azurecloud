@@ -214,11 +214,11 @@ namespace Claims.ImportTools
 
                 LoggingProcess.ProcessLogger("Parsing arguments. ", (int)LoggingProcess.LogType.Information);
 
-                Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "isSilentmode"));
-                Globals.DataVerification = Convert.ToBoolean(GetValueFromDictionary(args, "dataVerification"));
+                Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
+                
                 if (Globals.IsSilentmode)
                 {
-                    if (args.Count != 15)
+                    if (args.Count != 12)
                     {
                         Exception exception = new Exception("Incorrect Number of Arguments (16 are required)");
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
@@ -227,23 +227,23 @@ namespace Claims.ImportTools
                 }
                 else
                 {
-                    if (args.Count != 17)
+                    if (args.Count != 15)
                     {
                         Exception exception = new Exception("Invalid Arguments");
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
                         throw exception;
                     }
                 }
-                Globals.DSNName = GetValueFromDictionary(args, "dsnName");
-                Globals.UserName = GetValueFromDictionary(args, "userName");
+                Globals.DSNName = GetValueFromDictionary(args, "dsn");
+                Globals.UserName = GetValueFromDictionary(args, "username");
 
                 Globals.Password = GetValueFromDictionary(args, "password");
-                Globals.ClientId = GetValueFromDictionary(args, "clientId");
-                Globals.FileLocation = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources");
-                Globals.FileLocationType = GetValueFromDictionary(args, "fileLocationType");
+                Globals.ClientId = GetValueFromDictionary(args, "clientid");
+                Globals.FileLocation = GetValueFromDictionary(args, "fc");
+                Globals.FileLocationType = GetValueFromDictionary(args, "fl");
 
-                Globals.StagingConnectionString = GetValueFromDictionary(args, "stagingConnectionString");
-                Globals.StagingDatabaseName = GetValueFromDictionary(args, "stagingDatabaseName");
+                Globals.StagingConnectionString = GetValueFromDictionary(args, "stagingconstring");
+                Globals.StagingDatabaseName = GetValueFromDictionary(args, "stagingdatabasename");
 
                 if (Globals.IsSilentmode)
                 {
@@ -253,7 +253,7 @@ namespace Claims.ImportTools
                 else
                 {
                     Globals.JobId = Convert.ToInt32(GetValueFromDictionary(args, "jobid"));
-                    Globals.OptionSetId = Convert.ToInt32(GetValueFromDictionary(args, "optionSetId"));
+                    Globals.OptionSetId = Convert.ToInt32(GetValueFromDictionary(args, "optionsetid"));
                     Globals.FieldMappingfile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json");
                 }
                 Globals.DatabaseType = GetValueFromDictionary(args, "DIStagingDatabaseType");
@@ -370,7 +370,7 @@ namespace Claims.ImportTools
                 ImportToolsOptionset ImportToolsOptionset;
                 if (!Globals.IsSilentmode)
                 {
-                    string sResponse = Common.CallAPI("importtools/optionset/ImportTools/" + Globals.OptionSetId, "GET", null);
+                    string sResponse = Common.CallAPI("importtools/optionset/" + Globals.OptionSetId, "GET", null);
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }
                 else
@@ -385,6 +385,7 @@ namespace Claims.ImportTools
                 Globals.ImportType = Globals.ImportToolsOptionset.MainTab.ImportType.ShortCode;
                 Globals.Inputfilename = Globals.ImportToolsOptionset.GlobalTab.FileName;
                 Globals.Inputfilename = Globals.Inputfilename.Replace("." + Globals.FileFormat.ToLower(), "");
+                Globals.DataVerification = Globals.ImportToolsOptionset.GlobalTab.PerformDataVerification;
 
                 if (Globals.DataVerification)
                 {
