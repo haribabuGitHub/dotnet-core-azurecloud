@@ -504,7 +504,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             DateTime effectiveEndDate = !string.IsNullOrEmpty(endDate) ? Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1) : DateTime.MaxValue;
 
-            TaskOccurrence occrList = null;
+            TaskOccurrence occrList = new TaskOccurrence();
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
@@ -602,10 +602,7 @@ namespace Utilities.API.Helpers.TaskManager
             TaskType occurrence = new TaskType();
             if (taskOccurrence == null)
             {
-                taskOccurrence = new TaskOccurrence
-                {
-                    OccurrenceList = new List<TaskType>(),
-                };
+                taskOccurrence = new TaskOccurrence();
             }
 
             try
