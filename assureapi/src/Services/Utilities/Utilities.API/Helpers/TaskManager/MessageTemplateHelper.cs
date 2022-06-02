@@ -505,10 +505,10 @@ namespace Utilities.API.Helpers.TaskManager
             DateTime effectiveEndDate = !string.IsNullOrEmpty(endDate) ? Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1) : DateTime.MaxValue;
 
             TaskOccurrence occrList = null;
+            occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate);
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
-                occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate);
                 occrList.CronDescription = this.FormatCronDescription(cronExpression, effectiveStartDateTime, effectiveEndDate, userLogin);
             }
             catch
