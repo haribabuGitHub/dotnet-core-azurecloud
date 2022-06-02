@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Claims.ExtractTool.Interfaces
+﻿namespace Claims.ExtractTool.Interfaces
 {
     public interface ICommon
     {
