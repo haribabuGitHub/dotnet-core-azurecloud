@@ -69,6 +69,9 @@ namespace Utilities.API.Helpers
             sXml.Append("<control type='hidden' name='Org_orglist'>");
             sXml.Append(hierarchycodes);
             sXml.Append("</control>");
+            sXml.Append("<control name='Initialorgid'>");
+            sXml.Append(inputHolidaySetup.InitialOrgId);
+            sXml.Append("</control>");
             sXml.Append("</Holidays>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
