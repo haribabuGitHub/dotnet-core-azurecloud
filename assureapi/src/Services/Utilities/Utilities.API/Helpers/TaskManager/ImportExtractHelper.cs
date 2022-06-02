@@ -383,10 +383,12 @@ namespace Utilities.API.Helpers.TaskManager
                         inClause.Append(",'" + str + "'");
                     }
                 }
+
                 if (!string.IsNullOrEmpty(inClause.ToString()))
                 {
                     inClause.Append(" )");
                 }
+
                 sql.Append(inClause);
             }
             else if (shortcodes.Count == 1)
