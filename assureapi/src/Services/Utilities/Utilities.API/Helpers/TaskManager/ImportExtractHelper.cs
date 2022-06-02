@@ -362,30 +362,32 @@ namespace Utilities.API.Helpers.TaskManager
         public List<SubTaskType> GetCodeListData(string tablename, string connectionString, List<string> shortcodes)
         {
             List<SubTaskType> lstItem = new List<SubTaskType>();
-            string inClause = string.Empty;
             StringBuilder sql = new StringBuilder();
-            sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC  FROM CODES ");
-            sql.Append("INNER JOIN CODES_TEXT ON  CODES_TEXT.CODE_ID = CODES.CODE_ID ");
+            StringBuilder inClause = new StringBuilder();
+            sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES ");
+            sql.Append("INNER JOIN CODES_TEXT ON CODES_TEXT.CODE_ID = CODES.CODE_ID ");
             sql.Append("INNER JOIN GLOSSARY ON UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
-            sql.Append("'" +  tablename.ToUpper() + "'");
+            sql.Append("'" + tablename.ToUpper() + "'");
             sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND CODES.SHORT_CODE ");
             if (shortcodes.Count > 1)
             {
                 sql.Append(" IN (");
                 foreach (string str in shortcodes)
                 {
-                    if (string.IsNullOrEmpty(inClause))
+                    if (string.IsNullOrEmpty(inClause.ToString()))
                     {
-                        inClause = "'" + str + "'";
+                        inClause.Append("'" + str + "'");
                     }
                     else
                     {
-                        inClause = inClause + "," + "'" + str + "'";
+                        inClause.Append(",'" + str + "'");
                     }
                 }
-
+                if (!string.IsNullOrEmpty(inClause.ToString()))
+                {
+                    inClause.Append(" )");
+                }
                 sql.Append(inClause);
-                sql.Append(")");
             }
             else if (shortcodes.Count == 1)
             {
