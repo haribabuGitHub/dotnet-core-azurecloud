@@ -8,6 +8,11 @@ namespace Utilities.Application.Models.TaskManager
 {
     public class TaskOccurrence
     {
+
+        public TaskOccurrence()
+        {
+            this.OccurrenceList = new List<TaskType>();
+        }
         /// <summary>
         /// Gets or sets the value.
         /// </summary>

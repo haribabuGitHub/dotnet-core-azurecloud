@@ -444,7 +444,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string immidateTime = $"{Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.clientId, this.configKeys, this.connectionStrings).ToShortTimeString()}";
                 if (runImmediately)
                 {
-                    DateTime date = Convert.ToDateTime(immidateTime).AddMinutes(1);
+                    DateTime date = Convert.ToDateTime(immidateTime);
                     cronExpressionString = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
                     xmlDocument.SelectSingleNode("//CronExpression").InnerText = cronExpressionString;
                     scheduleDetails.NextRunDTTM = date.ToString("yyyyMMddHHmmss");
