@@ -467,7 +467,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         throw new RMAppException(CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString("msgnonextdate", 1, "650", this.clientId), this.configKeys));
                     }
-
+                    scheduleDetails.CronExpression = cronExpressionString;
                     scheduleDetails.NextRunDTTM = nextDateTimeOffset.ToString("yyyyMMddHHmmss");
                 }
                 catch (RMAppException)
