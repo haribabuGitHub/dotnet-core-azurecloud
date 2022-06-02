@@ -166,10 +166,10 @@ namespace Utilities.API.Helpers.TaskManager
         {
             int subTaskTypeId = 0;
             subTaskName = string.Empty;
-            Dictionary<string, string> dictParams = new Dictionary<string, string>
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
             {
-                { "TASK_TYPE_ID", taskTypeId.ToString() },
-                { "subTaskType", subTaskType.Trim() },
+               { "subTaskType", subTaskType.Trim() },
+               { "TASK_TYPE_ID", taskTypeId },
             };
             string sSQL = "SELECT TM_SUB_TASK_TYPE.SUB_TASK_ID,TM_SUB_TASK_TYPE.SUB_TASK_NAME FROM TM_SUB_TASK_TYPE WHERE TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID= ~subTaskType~  AND TM_SUB_TASK_TYPE.TASK_TYPE_ID = ~TASK_TYPE_ID~ ";
             using DbReader objReader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sSQL, dictParams);
