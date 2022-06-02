@@ -508,7 +508,7 @@ namespace Utilities.API.Helpers.TaskManager
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
-                occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate);
+                occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate, 0, occrList);
                 occrList.CronDescription = this.FormatCronDescription(cronExpression, effectiveStartDateTime, effectiveEndDate, userLogin);
             }
             catch
@@ -600,11 +600,6 @@ namespace Utilities.API.Helpers.TaskManager
         {
             int count = occrcount;
             TaskType occurrence = new TaskType();
-            if (taskOccurrence == null)
-            {
-                taskOccurrence = new TaskOccurrence();
-            }
-
             try
             {
                 DateTime? nextUtc1 = new CronExpression(cronExpression).GetNextValidTimeAfter(Convert.ToDateTime(dateTime)).Value.LocalDateTime;
