@@ -21,8 +21,9 @@ namespace Claims.ExtractTool.Services
         private readonly StringBuilder _trailerString;
         private readonly List<string> _headerFollowedByDetails;
         private readonly StringBuilder _allData;
+        private readonly Globals Globals;
 
-        public CsvFormatterService(IOptions<Mapping> mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService)
+        public CsvFormatterService(IOptions<Mapping> mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
         {
             _mapping = mapping.Value;
             _helper = helper;
@@ -33,8 +34,8 @@ namespace Claims.ExtractTool.Services
             _trailerString = new StringBuilder();
             _allData = new StringBuilder();
             _headerFollowedByDetails = new List<string>();
-
-            if(_mapping.DisplayColumnHeads)
+            Globals = globals;
+            if (_mapping.DisplayColumnHeads)
             {
                 _stringBuilder.AppendJoin(",", _mapping.DisplayFields.Select(x => x.Text));
                 _stringBuilder.AppendLine();
@@ -72,7 +73,33 @@ namespace Claims.ExtractTool.Services
                 });
                
             }
-        }        
+        }
+        public void FormatTrailer(JArray List, bool IsGroupTrailor)
+        {
+            //will implement later
+        }
+        public void FormatHeader(JArray List)
+        {
+            if (_mapping.DisplayHeaderRecord)
+            {               
+                _mapping.HeaderRecords.ForEach(header =>
+                {
+                    Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
+                    List<string> values = new List<string>();
+                    header.HeaderFields.ForEach(field =>
+                    {
+                        string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
+                        values.Add(value);
+                    });
+                    AddHeaderRow(values);
+                });                
+            }
+        }
+
+        public void FormatHeader(JArray List, bool IsGroupHeader)
+        {
+            //will implement later
+        }
         public void MergeAllStrings()
         {
             if (_allData.Length > 0)
@@ -102,7 +129,8 @@ namespace Claims.ExtractTool.Services
             _headerString.Clear();
             _stringBuilder.Clear();
             _trailerString.Clear();
-        }       
+        }
+       
         public void WriteDocument(string content = "")
         {                     
             _fileService.WriteFile(_allData.ToString());
@@ -132,7 +160,8 @@ namespace Claims.ExtractTool.Services
             }
             _headerString.AppendJoin(",", values);
             Globals.TotalRows++;
-        }        
+        }
+
         public void MergeHeader()
         {
             var finalSb = new StringBuilder();
@@ -146,6 +175,7 @@ namespace Claims.ExtractTool.Services
             _stringBuilder.Clear();
             _headerString.Clear();
         }
+
         private void AddTrailerRow(List<string> values)
         {
             if (!string.IsNullOrEmpty(_trailerString.ToString()))
@@ -164,32 +194,15 @@ namespace Claims.ExtractTool.Services
                 _trailerString.Clear();
             }
         }
-        public void FormatHeader(JArray List)
-        {
-            if (_mapping.DisplayHeaderRecord)
-            {
-                _mapping.HeaderRecords.ForEach(header =>
-                {
-                    Dictionary<string, object> HeaderObject = _helper.CallRuleEngineForHeader(header, List);
-                    List<string> values = new List<string>();
-                    header.HeaderFields.ForEach(field =>
-                    {
-                        string value = _helper.GetHeaderTrailerValuesForRow(field, _profile, List, HeaderObject);
-                        values.Add(value);
-                    });
-                    AddHeaderRow(values);
-                });
-            }
-        }
-
-        public void FormatHeader(JArray List, bool IsGroupHeader)
-        {
-            throw new System.NotImplementedException();
-        }
-
+      
         public void MergeStaticHeadersWithGroupedData()
         {
-            throw new System.NotImplementedException();
+            //will implement later
+        }
+
+        public void MergeStaticTrailorsWithGroupedData()
+        {
+            //will implement later
         }
     }
 }

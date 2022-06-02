@@ -10,16 +10,17 @@ namespace Claims.ExtractTool
     {
         public static IServiceCollection ConfigureServices(this IServiceCollection services, IConfiguration config)
         {            
-            string mode = Globals.Module;
+            string mode = config.GetValue<string>("Module");
             string exportType = config.GetValue<string>($"Tools:{mode.ToUpper()}:exporttype");
             services.Configure<Mapping>(config.GetSection($"Tools:{mode.ToUpper()}"));                        
-            services.Configure<ModificationProfile>(config.GetSection(nameof(ModificationProfile)));
+            services.Configure<ModificationProfile>(config.GetSection(nameof(ModificationProfile))); 
             services.AddSingleton<IAssureClaimsService, AssureClaimsService>();
             services.AddSingleton<IHelperService, HelperService>();
             services.AddSingleton<IExtractToolService, ExtractToolService>();
             services.AddSingleton<ISftpService, SftpService>();
             services.AddSingleton<IFileService, FileService>();
             services.AddSingleton<IS3Service, S3Service>();
+            services.AddSingleton<ICommon, Common>();
 
             switch (exportType.ToUpper())
             {

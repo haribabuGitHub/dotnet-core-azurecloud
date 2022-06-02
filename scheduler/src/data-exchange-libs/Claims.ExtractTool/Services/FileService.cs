@@ -9,24 +9,26 @@ namespace Claims.ExtractTool.Services
         private readonly ISftpService _sftpService;        
         private readonly IHelperService _helperService;
         private readonly IS3Service _s3Service;
-        public FileService(ISftpService sftpService, IHelperService helper,IS3Service s3Service)
+        private readonly Globals Globals;
+        public FileService(ISftpService sftpService, IHelperService helper,IS3Service s3Service, Globals globals)
         {
             _sftpService = sftpService;           
             _helperService = helper;
             _s3Service = s3Service;
+            Globals = globals;
         }
         public void WriteFile(string content)
-        {
-            string module = string.IsNullOrEmpty(Globals.SubModule) ? Globals.Module : Globals.SubModule;
-            string filename = _helperService.GetValueFromAdditionalSettingsForSelf("FileName");
-            filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
-            module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
-            
-            Globals.OutputFileName = module + System.DateTime.Now.ToString("yyyymmddhhmmss") + _helperService.GetOutputFileExtension();
+        {   
+            Globals.OutputFileName += _helperService.GetOutputFileExtension();
             //write at the tmp output directory so that file content can be attached to TM
             if (!Globals.IsSilentmode)
             {
-                var tmpoutfile = Path.Join(Globals.AppSettings.OutputLogDirectory, Globals.OutputFileName);
+                string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
+                if (!Directory.Exists(OutputLogDirectory))
+                {
+                    Directory.CreateDirectory(OutputLogDirectory);
+                }
+                var tmpoutfile = Path.Join(OutputLogDirectory, Globals.OutputFileName);
                 File.WriteAllText(tmpoutfile, content);
             }
 
@@ -40,7 +42,8 @@ namespace Claims.ExtractTool.Services
             }
             else if (Globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
             {
-                var tmpoutfile = Path.Join(Globals.AppSettings.OutputLogDirectory, Globals.OutputFileName);
+                string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
+                var tmpoutfile = Path.Join(OutputLogDirectory, Globals.OutputFileName);
                 bool deleterLater = false;
                 if (!File.Exists(tmpoutfile))
                 {

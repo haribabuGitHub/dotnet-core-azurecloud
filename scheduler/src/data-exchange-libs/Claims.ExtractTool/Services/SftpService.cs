@@ -7,10 +7,17 @@ using Renci.SshNet;
 namespace Claims.ExtractTool.Services
 {
     public class SftpService : ISftpService
-    {   
+    {        
+        private readonly Globals Globals;
+        private readonly LogService LogService;
+        public SftpService(Globals globals, LogService logservice)
+        {            
+            Globals = globals;
+            LogService = logservice;
+        }
         public void UploadFile(string fileContent)
         {
-            LogService.AddProcessLog("Uploading file to SFTP.", (int)LogService.LogType.Information);            
+            LogService.AddProcessLog("Uploading file to SFTP.", (int)LogType.Information);            
             using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             client.Connect();
             using var stream = new MemoryStream();
