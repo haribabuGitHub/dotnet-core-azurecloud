@@ -595,8 +595,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                  + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
                  + " AND C.CODE_ID = TPI_CODE_ID AND CT.CODE_ID = C.CODE_ID AND RM.STATE_ROW_ID = RMX_CODE_ID";
                 dictParams.Add("codeType", codeType);
-
-
             }
             else
             {
@@ -604,10 +602,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
                  + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID" : "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE + ' ' + RM.CODE_DESC RM_CODE,TPA.SHORT_CODE + ' ' + TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA, TPI_MAP_TABLES TM WHERE TPI_CODE_MAPPING.RMX_TABLE_ID = " + codeType
                 + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
-                + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID "
-                 + " AND TM.RMX_TABLE_ID = " + rmCodeType + " AND TM.TPI_TABLE_ID = " + codeType + " AND TM.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = TM.INTERFACE_ROW_ID ";
-
-
+                + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID ";
+                dbQuery = $"{dbQuery} AND TM.RMX_TABLE_ID = {rmCodeType} AND TM.TPI_TABLE_ID = {codeType} AND TM.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = TM.INTERFACE_ROW_ID ";
             }
             return dbQuery;
 
