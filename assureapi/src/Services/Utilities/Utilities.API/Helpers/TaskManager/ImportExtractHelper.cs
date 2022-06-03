@@ -66,7 +66,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-            else if (!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport))
+            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
             }
@@ -366,9 +366,10 @@ namespace Utilities.API.Helpers.TaskManager
             StringBuilder inClause = new StringBuilder();
             sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES ");
             sql.Append("INNER JOIN CODES_TEXT ON CODES_TEXT.CODE_ID = CODES.CODE_ID ");
-            sql.Append("INNER JOIN GLOSSARY ON UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
-            sql.Append("'" + tablename.ToUpper() + "'");
-            sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND CODES.SHORT_CODE ");
+            sql.Append("INNER JOIN GLOSSARY ON GLOSSARY.TABLE_ID= CODES.TABLE_ID ");
+            sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
+            sql.Append("'" + tablename + "'");
+            sql.Append("AND CODES.SHORT_CODE ");
             if (shortcodes.Count > 1)
             {
                 sql.Append(" IN (");

@@ -1199,7 +1199,7 @@ namespace Utilities.API.Helpers.TaskManager
 
         private bool IsDAJob(string taskName)
         {
-            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay" };
+            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport" };
             return daJobsTaskNames.IndexOf(taskName.ToLower()) >= 0;
         }
 
