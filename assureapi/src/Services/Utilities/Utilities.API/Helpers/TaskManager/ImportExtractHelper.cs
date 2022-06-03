@@ -66,7 +66,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-            else if (!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport))
+            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
             }
@@ -593,6 +593,56 @@ namespace Utilities.API.Helpers.TaskManager
             string sOptionsetName = importToolOption.OptionSetName;
             string importExtractOptionSetJson = JsonConvert.SerializeObject(importToolOption.ImportToolsOptionset);
             return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importExtractOptionSetJson, importToolOption.OptionSetJson, importToolOption.TaskTypeId);
+        }
+
+        public List<SubTaskType> GetCodeListData(string tablename, string connectionString, List<string> shortcodes)
+        {
+            List<SubTaskType> lstItem = new List<SubTaskType>();
+            string inClause = string.Empty;
+            StringBuilder sql = new StringBuilder();
+            sql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES ");
+            sql.Append("INNER JOIN CODES_TEXT ON CODES_TEXT.CODE_ID = CODES.CODE_ID ");
+            sql.Append("INNER JOIN GLOSSARY ON GLOSSARY.TABLE_ID= CODES.TABLE_ID ");
+            sql.Append(" WHERE CODES.DELETED_FLAG <> -1 AND UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = ");
+            sql.Append("'" + tablename + "'" );
+            sql.Append("AND CODES.SHORT_CODE ");
+            if (shortcodes.Count > 1)
+            {
+                sql.Append(" IN (");
+                foreach (string str in shortcodes)
+                {
+                    if (string.IsNullOrEmpty(inClause))
+                    {
+                        inClause = "'" + str + "'";
+                    }
+                    else
+                    {
+                        inClause = inClause + "," + "'" + str + "'";
+                    }
+                }
+
+                sql.Append(inClause);
+                sql.Append(")");
+            }
+            else if (shortcodes.Count == 1)
+            {
+                sql.Append("=");
+                sql.Append("'" + shortcodes[0].ToString() + "'");
+            }
+
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    SubTaskType objItem = new SubTaskType
+                    {
+                        Value = objReader.GetString("SHORT_CODE"),
+                        Label = objReader.GetString("CODE_DESC"),
+                    };
+                    lstItem.Add(objItem);
+                }
+            }
+            return lstItem;
         }
     }
 }

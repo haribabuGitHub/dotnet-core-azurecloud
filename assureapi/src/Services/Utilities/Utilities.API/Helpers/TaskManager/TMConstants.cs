@@ -57,5 +57,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// PPY constant.
         /// </summary>
         public const string TextFieldType = "TEXT";
+		
+		/// <summary>
+        /// PPY constant.
+        /// </summary>
+        public const string CustomImport = "CustomImport";
     }
 }
