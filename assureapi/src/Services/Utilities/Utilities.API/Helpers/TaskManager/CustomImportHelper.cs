@@ -3,13 +3,9 @@
 // </copyright>
 namespace Utilities.API.Helpers.TaskManager
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Claims.Cache;
     using Claims.Common;
-    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -39,7 +35,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
-            ImportExtractOptions objTMModel = new ImportExtractOptions
+            ImportExtractOptions objTMModel = new ImportExtractOptions()
             {
                 TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(customImport.TaskManager, userLogin),
                 OptionSetJson = this.GetCustomImportJson(customImport),
@@ -50,9 +46,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigUserId = 0,
                 ConfigName = TMConstants.CustomImport,
             };
-
             objTMModel.ImportToolsOptionset = this.CustomImportOptionSet(customImport);
-
             importExtract.ProcessRequest(objTMModel, customImport.TaskManager.CronExpression, customImport.TaskManager.CronType, configKeys);
             return false;
         }
@@ -78,61 +72,6 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.BindImportData(customImport, userLogin, customImport.TaskManager.OptionSetId);
             return customImport;
-        }
-
-        /// <summary>
-        /// BindExportTypeListData.
-        /// </summary>
-        /// <returns>lstBindList.</returns>
-        public List<TaskType> BindImportTypeListData()
-        {
-            List<TaskType> lstBindList = new List<TaskType>();
-            TaskType objBindList = new TaskType() { Label = "Claim", Value = 0 };
-            lstBindList.Add(objBindList);
-            objBindList = new TaskType() { Label = "Entity", Value = 1 };
-            lstBindList.Add(objBindList);
-
-            return lstBindList;
-        }
-
-        /// <summary>
-        /// AppendMedicalReserveByList.
-        /// </summary>
-        /// <param name="connectionString">connectionString.</param>
-        /// <param name="val">val.</param>
-        /// <returns>return list of transaction type.</returns>
-        public List<SubTaskType> AppendMedicalReserveByList(string connectionString, string val)
-        {
-            List<SubTaskType> lstItem = new List<SubTaskType>();
-
-            string sql = "SELECT CODES.CODE_ID,CODES.SHORT_CODE, CODES_TEXT.CODE_DESC "
-                        + " FROM CODES, CODES_TEXT , CODES CODES1, GLOSSARY "
-                        + " WHERE CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES.RELATED_CODE_ID = CODES1.CODE_ID "
-                        + "AND UPPER(SYSTEM_TABLE_NAME) = 'RESERVE_TYPE' AND CODES.DELETED_FLAG <> -1 AND CODES1.TABLE_ID = GLOSSARY.TABLE_ID ";
-            if (val == "M")
-            {
-                sql += "AND UPPER(CODES1.SHORT_CODE) = 'M'";
-            }
-            else
-            {
-                sql += "AND UPPER(CODES1.SHORT_CODE) != 'M'";
-            }
-
-            sql += "  ORDER BY CODES.SHORT_CODE";
-            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
-            {
-                while (objReader.Read())
-                {
-                    SubTaskType objItem = new SubTaskType
-                    {
-                        Value = objReader.GetString("SHORT_CODE"),
-                        Label = objReader.GetString("CODE_DESC"),
-                    };
-                    lstItem.Add(objItem);
-                }
-            }
-
-            return lstItem;
         }
 
         /// <summary>

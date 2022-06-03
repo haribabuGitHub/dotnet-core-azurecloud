@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Claims.Security;
+﻿using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using Utilities.Application.Models.TaskManager;
 
@@ -18,7 +15,6 @@ namespace Utilities.Application.Interfaces
         /// <param name="configKeys">configKeys.</param>
         /// <returns>returns true or false.</returns>
         public bool SaveCustomImport(int scheduleId, CustomImport customImport, UserLogin userLogin, IConfiguration configKeys);
-
 
         /// <summary>
         /// GetPPYData.

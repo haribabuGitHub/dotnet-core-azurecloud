@@ -1171,6 +1171,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                         ScheduleImportToolTask(xmlConfig, ArgsElement);
                     }
                     break;
+                case "customimport":
+                    oNode.SetAttribute("Name", "ImportTools");
+                    ScheduleImportToolTask(xmlConfig, ArgsElement);
+                    break;
             }
         }
     }
