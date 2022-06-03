@@ -1,4 +1,8 @@
-﻿using ImportTools.Interfaces;
+﻿using Amazon;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Amazon.S3.Transfer;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Configuration;
 using Renci.SshNet;
@@ -8,7 +12,7 @@ using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
-
+using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
 {
@@ -40,6 +44,23 @@ namespace ImportTools.Helpers
 
                         }
                         DownloadfileFromSFTP(Globals.FileLocation.Split("--")[0], Globals.FileLocation.Split("--")[1], Globals.FileLocation.Split("--")[2], Globals.FileLocation.Split("--")[3]);
+                        break;
+                    case "S3AWS":
+                        string[] arr = Globals.FileLocation.Split("--");
+                        if (arr.Length != 5)
+                        {
+                            Exception exception1 = new Exception("Invalid configuration for S3 Bucket Storage.");
+                            throw exception1;
+                        }
+                        else
+                        {
+                            Globals.S3AccessKey = arr[0];
+                            Globals.S3Bucket = arr[1];
+                            Globals.S3FileLocation = arr[2];
+                            Globals.S3Region = arr[3];
+                            Globals.S3SecretKey = arr[4];
+                        }
+                        _ = DownloadfileFromAWSS3Async(Globals.appsettingsConfig.filedownloadpath);
                         break;
                 }
 
@@ -208,6 +229,121 @@ namespace ImportTools.Helpers
 
             }
         }
+
+        private async Task DownloadfileFromAWSS3Async(string directory)//psable for S3 bucket support changes
+        {
+            try
+            {
+                string fileextention = Globals.FileFormat;
+                if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+                {
+                    fileextention = "ACCDB";
+                }
+                if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
+                {
+                    fileextention = "txt";
+                }
+                if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
+                {
+                    fileextention = "txt";
+                }
+                if (string.Equals(Globals.FileFormat, "XML"))
+                {
+                    fileextention = "xml";
+                }
+                string filename;
+                if (Globals.IsSilentmode)
+                {
+                    filename = Globals.Inputfilename + "." + fileextention;
+                }
+                else
+                {
+                    filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention;
+                }
+
+                IAmazonS3 S3client;
+                using (S3client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region)))
+                {
+                    var bucketName = Globals.S3Bucket;
+                    var filePath = Path.Combine(directory, filename);
+                    S3Bucket objS3bk = new S3Bucket
+                    {
+                        BucketName = Globals.S3Bucket
+                    };
+                    ListBucketsResponse response = await S3client.ListBucketsAsync();
+                    if (response.Buckets.Contains(objS3bk))
+                    {
+
+                        var fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, S3client);
+
+                        if (!fileExsists.Result)
+                        {
+                            filename = Path.ChangeExtension(filename, fileextention.ToLower());
+                            fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, S3client);
+                        }
+
+
+                        if (fileExsists.Result)
+                        {
+
+                            using TransferUtility transferUtility = new Amazon.S3.Transfer.TransferUtility(S3client);
+                            TransferUtilityDownloadRequest downloadRequest = new TransferUtilityDownloadRequest
+                            {
+                                BucketName = Globals.S3Bucket,
+                                Key = Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename,
+                                FilePath = filePath,
+                            };
+
+                           
+                            LoggingProcess.ProcessLogger("0 ^*^*^ Downloading "+ filename +" from S3 Bucket", (int)LoggingProcess.LogType.Information);
+                            transferUtility.Download(downloadRequest);
+
+                            Globals.FileName = Path.Combine(Globals.appsettingsConfig.filedownloadpath, filename);
+                            
+                            LoggingProcess.ProcessLogger("0 ^*^*^ Downloaded "+ filename, (int)LoggingProcess.LogType.Information);
+
+
+                        }
+                    }
+
+
+                }
+
+            }
+            catch(Exception ex)
+            {
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+            
+
+
+        }
+        public static async Task<bool> FileExistsS3Async(string _bucket, string _key, IAmazonS3 client) //psable for S3 bucket support changes
+        {
+
+            
+
+            GetObjectMetadataRequest request = new GetObjectMetadataRequest()
+            {
+                BucketName = _bucket,
+                Key = _key
+            };
+
+            try
+            {
+                await client.GetObjectMetadataAsync(request);
+                
+                return true;
+            }
+            catch (Amazon.S3.AmazonS3Exception ex)
+            {
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                throw;
+            }
+
+        }
+
 
         /// <summary>
         /// Read config files
