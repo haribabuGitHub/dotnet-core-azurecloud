@@ -287,10 +287,7 @@ namespace Claims.ImportTools
                 {
                     File.Delete(Globals.FileName);
                 }
-                if (!string.IsNullOrEmpty(Globals.AuthToken))
-                {
-                    Common.CallAPI("authentications/Logout", "DELETE", null);
-                }
+                
             }
         }
         private static void AttachTMfiles()
