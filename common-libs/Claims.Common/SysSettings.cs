@@ -1358,6 +1358,7 @@ namespace Claims.Settings
         private string m_sImportToolPassword;
         private string m_sImportToolFolder;
         private string m_sImportToolStagingConnectionStr;
+        private string m_sExtractToolFilepath;
         private string m_sImportToolStagingDatabase;
 
         private string m_CopartThirdPartyInterface;
@@ -5292,11 +5293,16 @@ namespace Claims.Settings
         {
             get
             {
-                string m_sExtractToolFilepath = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) : string.Empty;
-                if (blnSuccess)
-                    return m_sExtractToolFilepath;
-                RaiseCastFaliure();
-                return default;
+                
+                try
+                {
+                    m_sExtractToolFilepath = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) : string.Empty; m_sImportToolStagingDatabase = (Convert.ToString(RetrieveSystemSettings("IT_STAG_DB"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_DB")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sExtractToolFilepath;
             }
         }
         /// <summary>
@@ -5307,11 +5313,16 @@ namespace Claims.Settings
         {
             get
             {
-                string m_sExtractToolBucketName = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) : string.Empty;
-                if (blnSuccess)
-                    return m_sExtractToolBucketName;
-                RaiseCastFaliure();
-                return default;
+                
+                try
+                {
+                    m_sExtractToolBucketName = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sExtractToolBucketName;
             }
         }
         /// <summary>
@@ -5322,10 +5333,15 @@ namespace Claims.Settings
         {
             get
             {
-                string m_sExtractToolAccesKey = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) : string.Empty;
-                if (blnSuccess)
-                    return m_sExtractToolAccesKey;
-                RaiseCastFaliure();
+                
+                try
+                {
+                    m_sExtractToolAccesKey = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
                 return m_sExtractToolAccesKey;
             }
         }
@@ -5337,10 +5353,15 @@ namespace Claims.Settings
         {
             get
             {
-                string m_sExtractToolSecretKey = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET")) : string.Empty;
-                if (blnSuccess)
-                    return m_sExtractToolSecretKey;
-                RaiseCastFaliure();
+                
+                try
+                {
+                    m_sExtractToolSecretKey = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
                 return m_sExtractToolSecretKey;
             }
         }
@@ -5352,10 +5373,15 @@ namespace Claims.Settings
         {
             get
             {
-                string m_sExtractToolRegion = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION")) : string.Empty;
-                if (blnSuccess)
-                    return m_sExtractToolRegion;
-                RaiseCastFaliure();
+                
+                try
+                {
+                    m_sExtractToolRegion = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
                 return m_sExtractToolRegion;
             }
         }
@@ -7771,6 +7797,11 @@ namespace Claims.Settings
         }
 
         private int m_MemoHeight = 110;
+        private string m_sExtractToolBucketName;
+        private string m_sExtractToolAccesKey;
+        private string m_sExtractToolSecretKey;
+        private string m_sExtractToolRegion;
+
         public int MemoHeight
         {
             get

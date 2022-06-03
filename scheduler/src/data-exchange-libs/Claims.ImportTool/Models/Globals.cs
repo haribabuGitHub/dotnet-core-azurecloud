@@ -63,7 +63,15 @@ namespace ImportTools.Models
         public static string ClaimsAPI { get; set; }
         public static string HTTPClientTimeOut { get; set; }
         public static string ImportToolFileDownLoadPath { get; set; }
-        
+
+        public static string S3Bucket { get; set; }
+        public static string S3Region { get; set; }
+
+        public static string S3FileLocation { get; set; }
+
+        public static string S3AccessKey { get; set; }
+        public static string S3SecretKey { get; set; }
+
         public static Microsoft.Extensions.Logging.ILogger Logger { get; set; }
 
     }
