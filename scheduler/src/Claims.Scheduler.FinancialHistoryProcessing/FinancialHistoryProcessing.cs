@@ -236,7 +236,7 @@
             m_sDataSource = this.parms["datasource"].Trim();
             m_sLoginName = this.parms["loginname"].Trim();
             m_iClientId = Conversion.ConvertStrToInteger(this.parms["clientid"]);
-            string sUserParameter = this.parms["userparameter"].Replace("-log", "").Trim().ToLower();
+            string sUserParameter = this.parms.ContainsKey("userparameter") ? this.parms["userparameter"].Replace("-log", "").Trim().ToLower() : string.Empty;
             sMode = sUserParameter switch
             {
                 "-zerobasedfinhist zerobasedcrit=claim" => "2",
