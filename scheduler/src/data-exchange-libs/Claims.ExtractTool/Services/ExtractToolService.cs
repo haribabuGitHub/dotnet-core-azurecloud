@@ -97,6 +97,22 @@ namespace Claims.ExtractTool.Services
                 field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
                 search.SearchFields.Add(field);
             });
+
+            criteria.SearchFields.ForEach(f =>
+            {
+                Field field = new Field()
+                {
+                    Operation = "="
+                };
+                _helper.DeepCopy(f, field);
+                var mappingField = _mapping.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                if (mappingField == null)
+                {
+                    field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+                    search.SearchFields.Add(field);
+                }
+               
+            });
         }
         private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search)
         {
