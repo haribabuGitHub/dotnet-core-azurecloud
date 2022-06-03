@@ -9,12 +9,12 @@ using Newtonsoft.Json;
 namespace Claims.ExtractTool.Services
 {
     public abstract class HttpService
-    {
-        private readonly HttpClient _client;
+    {        
+        private readonly Globals _globals;
 
-        protected HttpService()
-        {
-            _client = new HttpClient();
+        protected HttpService(Globals globals)
+        {            
+            _globals = globals;
         }
 
         protected async Task<T> Get<T>(string uri, ExtractToolHttpHeaders headers = null)
@@ -64,11 +64,14 @@ namespace Claims.ExtractTool.Services
                     message.Headers.Add(header.Current.Key, header.Current.Value);
                 }
             }
-
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
-            var response = await _client.SendAsync(message);
-            var result = await response.Content.ReadAsStringAsync();            
-            return JsonConvert.DeserializeObject<T>(result);
+            using (HttpClient client = new HttpClient())
+            {
+                client.Timeout = TimeSpan.FromMinutes(_globals.AppSettings.HttpClientTimeOut);
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
+                var response = await client.SendAsync(message);
+                var result = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<T>(result);
+            }
         }
 
         #endregion

@@ -14,7 +14,7 @@ namespace Claims.ExtractTool.Services
         {
             
         }
-        public string GetRMAJWT(string ClientId, string DsnName,string UserName,string Password, string RiskmasterBaseUrl, ILogger logger)
+        public string GetRMAJWT(string ClientId, string DsnName,string UserName,string Password, string RiskmasterBaseUrl, ILogger logger, Double TimeOut)
         {            
             string jwt = string.Empty;
             try
@@ -32,6 +32,7 @@ namespace Claims.ExtractTool.Services
                     {
                         string sUrl = RiskmasterBaseUrl + "/authentications/thirdparty";
                         string sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
+                        client.Timeout = TimeSpan.FromMinutes(TimeOut);
                         client.DefaultRequestHeaders.Add("clientId", ClientId);
                         HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                         jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);

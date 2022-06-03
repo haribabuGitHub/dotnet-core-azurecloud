@@ -16,7 +16,7 @@ namespace Claims.ExtractTool.Services
     {
         private readonly ExtractToolHttpHeaders _headers;
         private readonly Globals Globals;
-        public AssureClaimsService(Globals globals)
+        public AssureClaimsService(Globals globals) : base(globals)
         {
             Globals = globals;
             _headers = new ExtractToolHttpHeaders
