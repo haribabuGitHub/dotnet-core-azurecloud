@@ -1125,7 +1125,7 @@
                 "Fieldlink": "transDate",
                 "Type": "date",
                 "format": "yyyyMMdd",
-                "Required": "true"
+                "Required": "false"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
@@ -1632,7 +1632,7 @@
                 "Fieldlink": "transDate",
                 "Type": "date",
                 "format": "yyyyMMdd",
-                "Required": "true"
+                "Required": "false"
               },
               {
                 "SourceFieldName": "HEADER.PATIENT_LAST_NAME",
@@ -2467,7 +2467,12 @@
       "FUNDS": {
 
         "Fields": [
-
+          //sbose34 added for EnclosureFlag
+          {
+            "FieldName": "enclosureFlag",
+            "propertyname": "enclosureFlag"
+          },
+          //sbose34 added for EnclosureFlag
           {
             "FieldName": "ctlNumber",
             "propertyname": "ctlNumber"
