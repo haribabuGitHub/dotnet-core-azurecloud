@@ -17,8 +17,6 @@ namespace Utilities.Application.Models.TaskManager
             this.OptionSetName = string.Empty;
             this.ExportDateOnUIForEntity = default;
             this.ExportFromDate = string.Empty;
-            this.ByPassActivityLogs = false;
-            this.ByPassScriptEditor = false;
             this.EnclosureFlagForFeePayments = false;
             this.EntityCategory = string.Empty;
             this.FileName = string.Empty;
