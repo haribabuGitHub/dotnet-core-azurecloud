@@ -181,14 +181,19 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
             objRequest.ImportTaskType = "MBR";
 
-            if (optionsetId == 0 && objRequest.ModeType.Id == 0)
+            if (optionsetId == 0)
             {
-                string shortCode = string.Empty;
-                string codeDesc = string.Empty;
-                objRequest.ModeType.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
-                objCache.GetCodeInfo(objRequest.ModeType.Id, ref shortCode, ref codeDesc);
-                objRequest.ModeType.ShortCode = shortCode;
-                objRequest.ModeType.Desc = codeDesc;
+                objRequest.ByPassActivityLogs = true;
+                objRequest.ByPassScriptEditor = true;
+                if (objRequest.ModeType.Id == 0)
+                {
+                    string shortCode = string.Empty;
+                    string codeDesc = string.Empty;
+                    objRequest.ModeType.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
+                    objCache.GetCodeInfo(objRequest.ModeType.Id, ref shortCode, ref codeDesc);
+                    objRequest.ModeType.ShortCode = shortCode;
+                    objRequest.ModeType.Desc = codeDesc;
+                }
             }
         }
 
