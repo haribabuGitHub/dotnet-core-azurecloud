@@ -292,6 +292,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                 case "positivepay":
                                     {
                                         int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
                                         viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                                         JobsImplementation obj2 = new JobsImplementation(document);
