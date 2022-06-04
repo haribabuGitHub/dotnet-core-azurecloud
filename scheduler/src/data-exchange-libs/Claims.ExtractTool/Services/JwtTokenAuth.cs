@@ -39,7 +39,7 @@ namespace Claims.ExtractTool.Services
 
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     responseString = response.Content.ReadAsStringAsync().Result;
-                    jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
+                    jwt = JsonSerializer.Deserialize<string>(responseString);
                     if (string.IsNullOrEmpty(jwt))
                     {
                         string error = "Please make sure audience 'rmAUXTools' is setup in the system.";
