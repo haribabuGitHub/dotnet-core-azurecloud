@@ -249,8 +249,8 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     case "DATE":
                         {
-                            objOptionsetField.StartDate = dictParams["fieldValue1"].ToString();
-                            objOptionsetField.EndDate = dictParams["fieldValue2"].ToString();
+                            objOptionsetField.StartDate = dictParams["fieldValue1"] == null ? string.Empty : dictParams["fieldValue1"].ToString();
+                            objOptionsetField.EndDate = dictParams["fieldValue2"] == null ? string.Empty : dictParams["fieldValue2"].ToString();
                             break;
                         }
 
