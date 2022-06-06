@@ -50,6 +50,7 @@ namespace Claims.ExtractTool
                     })
                     .ConfigureServices((ctx, services) =>
                     {
+                        services.AddHttpClient();
                         services.AddSingleton(typeof(LogService), logService);
                         services.AddSingleton(typeof(Globals), oGlobals);
                         services.ConfigureServices(ctx.Configuration);                        

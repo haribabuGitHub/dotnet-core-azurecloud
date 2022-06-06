@@ -11,9 +11,10 @@ namespace Claims.ExtractTool.Services
     public abstract class HttpService
     {        
         private readonly Globals _globals;
-
-        protected HttpService(Globals globals)
-        {            
+        private readonly IHttpClientFactory _httpClientFactory;
+        protected HttpService(IHttpClientFactory httpClientFactory,Globals globals)
+        {
+            _httpClientFactory = httpClientFactory;
             _globals = globals;
         }
 
@@ -64,14 +65,12 @@ namespace Claims.ExtractTool.Services
                     message.Headers.Add(header.Current.Key, header.Current.Value);
                 }
             }
-            using (HttpClient client = new HttpClient())
-            {
-                client.Timeout = TimeSpan.FromMinutes(_globals.AppSettings.HttpClientTimeOut);
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
-                var response = await client.SendAsync(message);
-                var result = await response.Content.ReadAsStringAsync();
-                return JsonConvert.DeserializeObject<T>(result);
-            }
+            HttpClient client = _httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromMinutes(_globals.AppSettings.HttpClientTimeOut);
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
+            var response = await client.SendAsync(message);
+            var result = await response.Content.ReadAsStringAsync();
+            return JsonConvert.DeserializeObject<T>(result);
         }
 
         #endregion
