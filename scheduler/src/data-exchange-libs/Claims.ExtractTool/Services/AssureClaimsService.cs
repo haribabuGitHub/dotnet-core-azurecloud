@@ -16,11 +16,10 @@ namespace Claims.ExtractTool.Services
     {
         private readonly ExtractToolHttpHeaders _headers;
         private readonly Globals Globals;
-        private readonly IHttpClientFactory _httpClientFactory;
+
         public AssureClaimsService(IHttpClientFactory httpClientFactory, Globals globals) : base(httpClientFactory, globals)
         {
             Globals = globals;
-            _httpClientFactory = httpClientFactory;
             _headers = new ExtractToolHttpHeaders
             {
                 { "Authorization", $"bearer {this.GetAuthToken()}" },
