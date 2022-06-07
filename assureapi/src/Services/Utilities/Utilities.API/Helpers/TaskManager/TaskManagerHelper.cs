@@ -758,6 +758,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>task name.</returns>
         public string GetTaskNameForSchedulerXML(string taskTypeText, string subTaskType)
         {
+            taskTypeText = taskTypeText.Replace(" ", string.Empty);
+            subTaskType = subTaskType.Replace(" ", string.Empty);
             return string.IsNullOrEmpty(subTaskType) ? taskTypeText : taskTypeText + "-" + subTaskType;
         }
 
@@ -1199,6 +1201,7 @@ namespace Utilities.API.Helpers.TaskManager
 
         private bool IsDAJob(string taskName)
         {
+            taskName = taskName.Replace(" ", string.Empty);
             List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport" };
             return daJobsTaskNames.IndexOf(taskName.ToLower()) >= 0;
         }
