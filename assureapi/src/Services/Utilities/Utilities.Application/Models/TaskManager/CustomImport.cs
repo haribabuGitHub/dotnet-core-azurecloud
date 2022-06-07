@@ -20,46 +20,53 @@ namespace Utilities.Application.Models.TaskManager
 
         /// <summary>
         /// Gets or sets Import Task Type Code.
-        /// </summary>
+        /// </summary>       
         public List<SubTaskType> ImportTaskTypeList { get; set; }
 
         /// <summary>
         /// Gets or sets Import Task Type Code.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ImportTaskType { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets FileFormatList.
         /// </summary>
         public List<SubTaskType> FileFormatList { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or Sets FileFormatA.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string FileFormatA { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets ImportTypeList.
         /// </summary>
         public List<SubTaskType> ImportTypeList { get; set; }
 
         /// <summary>
-       // / 
-       /// </summary>
+        /// Gets or sets ImportTypeA.
+        /// </summary>
+        [OptionsetPropertyAttribute]
         public string ImportTypeA { get; set; }
 
-        // <summary>
-        /// 
+        /// <summary>
+        /// Gets or sets Modetype.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ModeType { get; set; }
 
-        // / <summary>
-        /// 
-        /// </summary>
-        public Codes ModeTypeA { get; set; } = new Codes();
         /// <summary>
-        /// 
+        /// Gets or sets ModetypeA
         /// </summary>
+        [OptionsetPropertyAttribute]
+        public Codes ModeTypeA { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets FileName.
+        /// </summary>
+        [OptionsetPropertyAttribute]
         public string FileName { get; set; }
 
         /// <summary>

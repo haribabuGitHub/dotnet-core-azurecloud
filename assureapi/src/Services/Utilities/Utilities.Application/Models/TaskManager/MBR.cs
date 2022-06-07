@@ -5,7 +5,7 @@
 namespace Utilities.Application.Models.TaskManager
 {
     using Claims.Models;
-    using Newtonsoft.Json;
+    using Newtonsoft.Json;    
     using System.Collections.Generic;
     using System.Xml.Serialization;
 
@@ -53,6 +53,7 @@ namespace Utilities.Application.Models.TaskManager
         /// 
 
         #region MBR Extract Fields
+        [OptionsetPropertyAttribute]
         public Codes ExportTypeA { get; set; } = new Codes();
 
         /// <summary>
@@ -60,7 +61,8 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         /// <value>
         /// The admin password.
-        /// </value>
+        /// </value>        
+        [OptionsetPropertyAttribute]
         public string ExportDateOnUIForEntity { get; set; }
 
         /// <summary>
@@ -69,7 +71,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The admin password.
         /// </value>
-        [XmlElement("ExportDateOnUI")]
+        [OptionsetPropertyAttribute]
         public string ExportFromDate { get; set; }
 
         /// <summary>
@@ -78,6 +80,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// TheEntityCategory.
         /// </value>
+        [OptionsetPropertyAttribute]
         public string EntityCategory { get; set; }
 
         /// <summary>
@@ -85,8 +88,8 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         /// <value>
         /// PeopleType.
-        /// </value>
-        [XmlElement("PeopleTableIds")]
+        /// </value>        
+        [OptionsetPropertyAttribute]
         public string PeopleType { get; set; }
 
         /// <summary>
@@ -95,7 +98,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// EntityType.
         /// </value>
-        [XmlElement("EntityTableIds")]
+        [OptionsetPropertyAttribute]
         public string EntityType { get; set; }
 
         /// <summary>
@@ -104,8 +107,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         ///   <c>true</c> if [Suffix]; otherwise, <c>false</c>.
         /// </value>
-
-        [XmlElement("IncludeSuffix")]
+        [OptionsetPropertyAttribute]        
         public bool IncludeSuffix { get; set; }
 
         /// <summary>
@@ -115,68 +117,79 @@ namespace Utilities.Application.Models.TaskManager
         ///   <c>true</c> if [Suffix]; otherwise, <c>false</c>.
         /// </value>
         /// 
-        [XmlElement("UpdAllSuffixes")]
+        [OptionsetPropertyAttribute]
         public bool UpdAllSuffixes { get; set; }
 
         /// <summary>
-        /// Gets or sets Bank Accounts.
+        /// Gets or sets Entity_Category.
         /// </summary>
-
+        [OptionsetPropertyAttribute]
         public List<Codes> Entity_Category { get; set; } = new List<Codes>();
-        /// <summary>
-        /// Gets or sets Bank Accounts.
-        /// </summary>
 
+        /// <summary>
+        /// Gets or sets PeopleTableIds.
+        /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> PeopleTableIds { get; set; } = new List<Codes>();
-        /// <summary>
-        /// Gets or sets Bank Accounts.
-        /// </summary>
 
+        /// <summary>
+        /// Gets or sets EntityTableIds.
+        /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> EntityTableIds { get; set; } = new List<Codes>();
 
         /// <summary>
         ///  Gets or sets Bank ServiceCodeA.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> ServiceCodeA { get; set; } = new List<Codes>();
 
         /// <summary>
         ///  Gets or sets Bank DeptEid.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> DeptEid { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets ClaimExportLastRunDate
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ClaimExportLastRunDate { get; set; }
 
         /// <summary>
         /// Gets or sets ExportDateOnUIForClaim
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ExportDateOnUIForClaim { get; set; }
 
         /// <summary>
         /// Gets or sets LOBCodeA
-        /// </summary>
+        /// </summary>y
+        [OptionsetPropertyAttribute]
         public List<Codes> LOBCodeA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets RemoveSSN
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool RemoveSSN { get; set; }
 
         /// <summary>
         /// Gets or sets ClaimStatusA
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> ClaimStatusA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets ClaimAjusterA
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> ClaimAjusterA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets OrganizationHirearchyA
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> OrganizationHirearchyA { get; set; } = new List<Codes>();
 
         #endregion
@@ -185,91 +198,109 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets File Name.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string FileName { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ByPassScriptEditor { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool NewEntities { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool PerformVerification { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ByPassActivityLogs { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool Name { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool TaxID { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool FirstMatchingRecord { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool SuffixCode { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ZipCode { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ImportReason { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ImportMedicalData { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ImportPrintedChecks { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ImportProvidersInvoiceNumber { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool QueuedPayments { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool ImportPayeeInfo { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool UseFeePayments { get; set; }
 
         /// <summary>
         /// Gets or sets Medical Identifier.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string MedIdentifier { get; set; }
 
         /// <summary>
@@ -278,6 +309,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// MedTransactionType.
         /// </value>
+        [OptionsetPropertyAttribute]
         public string MedTransactionType { get; set; }
 
         /// <summary>
@@ -286,21 +318,25 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// Other Transaction Type.
         /// </value>
+        [OptionsetPropertyAttribute]
         public string OthTransactionType { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool MedPrintedStatus { get; set; }
 
         /// <summary>
         /// Gets or sets Identifier.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string OthIdentifier { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool OthPrintedStatus { get; set; }
 
         /// <summary>
@@ -311,6 +347,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Import Task Type.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ImportTaskType { get; set; }
 
         /// <summary>
@@ -321,6 +358,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets File Format.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string FileFormat { get; set; }
 
         /// <summary>
@@ -331,26 +369,30 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Import Type.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string ImportType { get; set; }
 
         /// <summary>
         /// Gets or sets Mode Type Code.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes ModeType { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets Distribution Type Code.
-        /// </summary>
+        [OptionsetPropertyAttribute]/// </summary>
         public Codes DistributionTypeCode { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets Jurisdictional Medical Code.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> JurisdictionalMedical { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Jurisdictional Other Reserve.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> JurisdictionalOther { get; set; } = new List<Codes>();
 
         /// <summary>
@@ -361,6 +403,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Medical Payment Date.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes MedPaymentDate { get; set; } = new Codes();
 
         /// <summary>
@@ -371,11 +414,13 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets Other Payment Date.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes OthPaymentDate { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public bool EnclosureFlagForFeePayments { get; set; }
 
         #endregion

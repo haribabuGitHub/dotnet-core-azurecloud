@@ -23,6 +23,11 @@ namespace Utilities.Application.Models.TaskManager
         public string OptionSetJson { get; set; }
 
         /// <summary>
+        /// Gets or sets the ConfigJson
+        /// </summary>
+        public string ConfigJson { get; set; }
+
+        /// <summary>
         /// Gets or sets the XML Settings to be saved in the RMA
         /// </summary>
         public string XmlSettingsName { get; set; }
