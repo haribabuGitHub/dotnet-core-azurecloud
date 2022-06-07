@@ -3,7 +3,6 @@ namespace Claims.Scheduler.ImportTools
 {
     using Claims.Models;
     using Microsoft.Extensions.Configuration;
-    using System;
     using System.Collections.Generic;
 
     public class ImportTools
