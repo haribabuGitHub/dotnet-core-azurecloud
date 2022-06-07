@@ -126,19 +126,10 @@
                     sMaintMode = objXML.InnerText;
                     if (SaveParmNameValues("MAINTENANCE_MODE", sMaintMode))
                     {
-                        if (string.Compare(sMaintMode, "-1") == 0)
-                        {
-                            objXML = p_objXmlIn.SelectSingleNode("//MaintenanceMode/AuthUsers");
-                            UserGroupID(objXML, ref lUsrGrpId);
-                            this.SaveMaintAuthUserGroupList(lUsrGrpId);
-                            m_objSysSetting.ResetSettings();                            
-                        }
-                        else
-                        {
-                            SaveParmNameValues("TASK_MNGR_MNTNCE", "0");
-                            this.SetTaskManagerActivityStatus("-1");
-                            m_objSysSetting.ResetSettings();
-                        }
+                        objXML = p_objXmlIn.SelectSingleNode("//MaintenanceMode/AuthUsers");
+                        UserGroupID(objXML, ref lUsrGrpId);
+                        this.SaveMaintAuthUserGroupList(lUsrGrpId);
+                        m_objSysSetting.ResetSettings();
                     }
                 }
 
@@ -333,7 +324,7 @@
 
             try
             {
-                if (p_iAuthUserGroup.Count > 0)
+                if (p_iAuthUserGroup.Count > 0 || p_iAuthUserGroup.Count == 0)
                     this.DeleteMaintAuthUserGroupList();
                 writer = DbFactory.GetDbWriter(ConnectString);
 
