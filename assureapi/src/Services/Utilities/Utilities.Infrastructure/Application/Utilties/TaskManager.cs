@@ -101,7 +101,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         const string TASK_DOCTORTF = "DocToRtf";
         const string TASK_AUTOMAILMERGE = "AutoMailMerge";
         const string TASK_MERGE_RTFTODOC = "Merge_RtfToDoc";
-        const string TASK_IMPORT_TOOLS = "ImportTools";
         string claimStatusList = string.Empty;
         string claimTypeList = string.Empty;
         readonly int dataSourceId = default;
