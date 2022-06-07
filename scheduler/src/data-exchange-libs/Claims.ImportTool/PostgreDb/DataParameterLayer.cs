@@ -4,21 +4,23 @@ using NpgsqlTypes;
 
 namespace Claims.Db
 {
-    public static class DataParameterLayer
+    //sbose34 changes static class to non static class
+    public class DataParameterLayer
     {
-        public static IDbDataParameter CreateParameter(string name, object value, NpgsqlDbType dbType, ParameterDirection direction = ParameterDirection.Input)
+
+        public IDbDataParameter CreateParameter(string name, object value, NpgsqlDbType dbType, ParameterDirection direction = ParameterDirection.Input)
         {
             return CreateNpgSqlParameter(name, value, dbType, direction);
 
         }
 
-        public static IDbDataParameter CreateParameter( string name, int size, object value, NpgsqlDbType dbType, ParameterDirection direction = ParameterDirection.Input)
+        public IDbDataParameter CreateParameter(string name, int size, object value, NpgsqlDbType dbType, ParameterDirection direction = ParameterDirection.Input)
         {
              return CreateNpgSqlParameter(name, size, value, dbType, direction);
         }
         
 
-        private static IDbDataParameter CreateNpgSqlParameter(string name, object value, NpgsqlDbType dbType, ParameterDirection direction)
+        private IDbDataParameter CreateNpgSqlParameter(string name, object value, NpgsqlDbType dbType, ParameterDirection direction)
         {
             return new NpgsqlParameter
             {
@@ -29,7 +31,7 @@ namespace Claims.Db
             };
         }
 
-        private static IDbDataParameter CreateNpgSqlParameter(string name, int size, object value, NpgsqlDbType dbType, ParameterDirection direction)
+        private IDbDataParameter CreateNpgSqlParameter(string name, int size, object value, NpgsqlDbType dbType, ParameterDirection direction)
         {
             return new NpgsqlParameter
             {

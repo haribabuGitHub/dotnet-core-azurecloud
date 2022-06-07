@@ -25,22 +25,23 @@ namespace ImportTools.Helpers
         /// Process Corvel Pipe File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
 
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataTable DataTable = null;
             DataSet HL;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
                 PipeFileReader reader = new PipeFileReader(Globals.FileName);
-                HL = reader.PipeReadFile(separator);
+                HL = reader.PipeReadFile(separator, Globals);
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                     {
-                        CreateJson(row, objBasehelp);
+                        CreateJson(row, objBasehelp, Globals);
                     });
                 }
                 else
@@ -48,20 +49,21 @@ namespace ImportTools.Helpers
                     foreach (DataRow objrow in HL.Tables[0].Rows)
                     {
 
-                        CreateJson(objrow, objBasehelp);
+                        CreateJson(objrow, objBasehelp, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
-
-        public void CreateJson(DataRow objrow, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow objrow, BaseHelper objBasehelp, Globals Globals)
         {
-
+            Common Common = null;
+            Common = new Common();
             object propertyvalue = null;
             string PrimaryKeyValue = "";
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
@@ -94,7 +96,7 @@ namespace ImportTools.Helpers
                             else
                             {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
                             }
                         }
@@ -105,23 +107,25 @@ namespace ImportTools.Helpers
                 {
 
 
-                    AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue);
+                    AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, Globals);
 
                 }
 
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
 
             }
             catch (Exception e)
             {
 
-                Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
-
-        public void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue)
+        //sbose34 added a parameter of Globals class object
+        public void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
             Tuple<string, string> parentProperty = null;
@@ -150,7 +154,7 @@ namespace ImportTools.Helpers
                     });
             childRecordList.Add(childRecord);
             childRecord = new ExpandoObject();
-            Common.AddChildProperty(RowObj, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+            Common.AddChildProperty(RowObj, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
 
         }
 

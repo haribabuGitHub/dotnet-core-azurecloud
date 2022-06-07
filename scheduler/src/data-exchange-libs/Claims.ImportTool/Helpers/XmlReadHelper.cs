@@ -35,7 +35,8 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <param name = "row" ></ param >
         /// < returns ></ returns >
-        public DataSet XmlReadFile(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public DataSet XmlReadFile(char separator, Globals Globals)
         {
             try
             {

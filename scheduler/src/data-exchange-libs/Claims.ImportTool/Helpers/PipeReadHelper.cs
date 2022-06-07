@@ -136,7 +136,8 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <param name = "row" ></ param >
         /// < returns ></ returns >
-        public DataSet PipeReadFile(char separator)
+        ///  //sbose34 added a paramter Globals class 
+        public DataSet PipeReadFile(char separator, Globals Globals)
         {
             try
             {

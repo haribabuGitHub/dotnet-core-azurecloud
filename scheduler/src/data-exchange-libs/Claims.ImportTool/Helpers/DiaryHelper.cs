@@ -12,13 +12,19 @@ namespace ImportTools.Helpers
         {
             _DbLayer = DbLayer;
         }
-        public void CreateDiary()
+
+        //sbose34 added a paramter Globals class 
+        public void CreateDiary(Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
+
             try
             {
                 if (Globals.ImportToolsOptionset.GlobalTab.PerformDataVerification)
                 {
-                    List<ImportToolDataModel> importcountlist = _DbLayer.GetStagingRecordsForJobId();
+                    List<ImportToolDataModel> importcountlist = _DbLayer.GetStagingRecordsForJobId(Globals);
                     int importcount = importcountlist.Count;
                     int validrecord = importcount - Globals.validationerrorcount;
                     int recorimported = importcount - Globals.validationerrorcount - Globals.importerrorcount;
@@ -62,13 +68,12 @@ namespace ImportTools.Helpers
                         RouteFlag = false,
                         NotifyFlag = false
                     };
-
-                    Common.CallAPI("DiaryEntry/diaryrecord", "POST", wpaDiaryEntry);
+                    Common.CallAPI("DiaryEntry/diaryrecord", "POST", wpaDiaryEntry, Globals);
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error Occured while creating diary.", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error Occured while creating diary.", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

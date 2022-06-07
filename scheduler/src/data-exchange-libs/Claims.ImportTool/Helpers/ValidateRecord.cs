@@ -15,22 +15,23 @@ namespace ImportTools.Helpers
             _DbLayer = DbLayer;
             _Logger = Logger;
         }
-        public void ValidateData()
+        //sbose34 added a parameter of Globals class object
+        public void ValidateData(Globals Globals)
         {
-            LoggingProcess.ProcessLogger("Validate Data.  ", (int)LoggingProcess.LogType.Information);
-            BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger);
+            LoggingProcess.ProcessLogger("Validate Data.  ", (int)LoggingProcess.LogType.Information, Globals);
+            BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
             if (Globals.IsSilentmode)
             {
                 bool bcontinue;
                 do
                 {
-                    List<ImportToolDataModel> lstvalidrecords = _DbLayer.GetDataValidationRecordsSilentMode();
+                    List<ImportToolDataModel> lstvalidrecords = _DbLayer.GetDataValidationRecordsSilentMode(Globals);
                     if (lstvalidrecords.Count > 0)
                     {
 
                         Random random = new Random();
                         int irandom = 1;
-                        CheckForValidData(baseHelper, lstvalidrecords, random, irandom);
+                        CheckForValidData(baseHelper, lstvalidrecords, random, irandom, Globals);
 
                         bcontinue = true;
                     }
@@ -46,22 +47,22 @@ namespace ImportTools.Helpers
 
 
                 Dictionary<string, ImportToolDataModel> lstvalidaterecord = new Dictionary<string, ImportToolDataModel>();
-                LastValidrecord(lstvalidaterecord);
+                LastValidrecord(lstvalidaterecord, Globals);
 
                 if (lstvalidaterecord.Keys.Count > 0)
                 {
-                    LoggingProcess.ProcessLogger("validating records. ", (int)LoggingProcess.LogType.Information);
-                    ValidatingRecord(baseHelper, lstvalidaterecord);
+                    LoggingProcess.ProcessLogger("validating records. ", (int)LoggingProcess.LogType.Information, Globals);
+                    ValidatingRecord(baseHelper, lstvalidaterecord, Globals);
                 }
                 else
                 {
-                    LoggingProcess.ProcessLogger("no record found for validation. ", (int)LoggingProcess.LogType.Information);
+                    LoggingProcess.ProcessLogger("no record found for validation. ", (int)LoggingProcess.LogType.Information, Globals);
                 }
             }
 
         }
 
-        public void CheckForValidData(BaseHelper baseHelper, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom)
+        public void CheckForValidData(BaseHelper baseHelper, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom, Globals Globals)
         {
             do
             {
@@ -69,11 +70,11 @@ namespace ImportTools.Helpers
                 {
                     irandom = random.Next(1, lstvalidrecords.Count);
                 }
-                if (_DbLayer.ValidateParallelRecord(lstvalidrecords[irandom - 1]))
+                if (_DbLayer.ValidateParallelRecord(lstvalidrecords[irandom - 1], Globals))
                 {
-                    if (_DbLayer.VerifyValidMachineId(lstvalidrecords[irandom - 1].Id))
+                    if (_DbLayer.VerifyValidMachineId(lstvalidrecords[irandom - 1].Id, Globals))
                     {
-                        baseHelper.ValidateData(lstvalidrecords[irandom - 1]);
+                        baseHelper.ValidateData(lstvalidrecords[irandom - 1], Globals);
                     }
                     else
                     {
@@ -94,39 +95,39 @@ namespace ImportTools.Helpers
 
         }
 
-        public void ValidatingRecord(BaseHelper baseHelper, Dictionary<string, ImportToolDataModel> lstvalidaterecord)
+        public void ValidatingRecord(BaseHelper baseHelper, Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
         {
             if (!Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
             {
                 foreach (string key in lstvalidaterecord.Keys)
                 {
 
-                            baseHelper.ValidateData(lstvalidaterecord[key]);
-                        }
+                    baseHelper.ValidateData(lstvalidaterecord[key], Globals);
+                }
 
             }
             else
             {
                 lstvalidaterecord.AsParallel().ForAll(record =>
                 {
-                    baseHelper.ValidateData(record.Value);
+                    baseHelper.ValidateData(record.Value, Globals);
                 });
             }
         }
 
-        public void LastValidrecord(Dictionary<string, ImportToolDataModel> lstvalidaterecord)
+        public void LastValidrecord(Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
         {
             bool hasRecordExists = true;
             do
             {
-                List<ImportToolDataModel> lstimporttoolDataModel = _DbLayer.GetDataValidationRecords();
+                List<ImportToolDataModel> lstimporttoolDataModel = _DbLayer.GetDataValidationRecords(Globals);
                 if (lstimporttoolDataModel != null && lstimporttoolDataModel.Any())
                 {
                     foreach (ImportToolDataModel importtoolDataModel in lstimporttoolDataModel)
                     {
                         hasRecordExists = true;
 
-                        if (_DbLayer.ValidateParallelRecord(importtoolDataModel) && _DbLayer.VerifyValidMachineId(importtoolDataModel.Id) && !lstvalidaterecord.ContainsKey(importtoolDataModel.Id))
+                        if (_DbLayer.ValidateParallelRecord(importtoolDataModel, Globals) && _DbLayer.VerifyValidMachineId(importtoolDataModel.Id, Globals) && !lstvalidaterecord.ContainsKey(importtoolDataModel.Id))
                         {
                             lstvalidaterecord.Add(importtoolDataModel.Id, importtoolDataModel);
                         }

@@ -10,69 +10,70 @@ namespace ImportTools.Models
         
         
     }
-    public static class Globals
+    //sbose34 makes global class static to non static
+    public class Globals
     {
-        public static string StagingDatabaseName { get; set; }
-        
-        public static Dictionary<string, ProcessLogObject> ProcessLogList{ get;set; }
-        public static string OptionSetFile { get; set; }
+        public string StagingDatabaseName { get; set; }
 
-        public static string StagingConnectionString { get; set; }
-        public static bool IsSilentmode { get; set; }
-        public static bool DataVerification { get; set; }
-        
-        public static ImportToolsOptionset ImportToolsOptionset { get; set; }
+        public Dictionary<string, ProcessLogObject> ProcessLogList { get; set; }
+        public string OptionSetFile { get; set; }
+
+        public string StagingConnectionString { get; set; }
+        public bool IsSilentmode { get; set; }
+        public bool DataVerification { get; set; }
+
+        public ImportToolsOptionset ImportToolsOptionset { get; set; }
         public const string ImportErrors = "importerrors";
         public const string ImportWarnings = "importwarnings";
         public const string ProcessLog = "processlog";
         public const string ValidationErrors = "validationerrors";
-        public static string Inputfilename { get; set; }
+        public string Inputfilename { get; set; }
 
-        public static int importerrorcount { get; set; }
-        public static int importwarningcount { get; set; }
-        public static int validationerrorcount { get; set; }
+        public int importerrorcount { get; set; }
+        public int importwarningcount { get; set; }
+        public int validationerrorcount { get; set; }
 
-        
-        public static string FileFormat { get; set; }
-        public static string FileName { get; set; }
-        public static string ImportType { get; set; }
-        public static bool IndexCreated { get; set; }
 
-        public static MappingConfigMetadataContent Metadata { get; set; }
-        public static List<MappingConfigField> RawConfig { get; set; }
-       
-        public static bool ImportTaskSpecific { get; set; }
-        public static string ClientId { get; set; }
-        public static string FileLocation { get; set; }
-        public static string FileLocationType { get; set; }
-        public static string AuthToken { get; set; }
+        public string FileFormat { get; set; }
+        public string FileName { get; set; }
+        public string ImportType { get; set; }
+        public bool IndexCreated { get; set; }
+
+        public MappingConfigMetadataContent Metadata { get; set; }
+        public List<MappingConfigField> RawConfig { get; set; }
+
+        public bool ImportTaskSpecific { get; set; }
+        public string ClientId { get; set; }
+        public string FileLocation { get; set; }
+        public string FileLocationType { get; set; }
+        public string AuthToken { get; set; }
         public const string Audience = "rmAUXTools";
-        public static string DSNName { get; set; }
-        public static string UserName { get; set; }
-        public static string Password { get; set; }
-        public static AppsettingsConfig appsettingsConfig { get; set; }
-        public static int JobId { get; set; }
-        public static int OptionSetId { get; set; }
-        public static string FieldMappingfile { get; set; }
+        public string DSNName { get; set; }
+        public string UserName { get; set; }
+        public string Password { get; set; }
+        public AppsettingsConfig appsettingsConfig { get; set; }
+        public int JobId { get; set; }
+        public int OptionSetId { get; set; }
+        public string FieldMappingfile { get; set; }
 
-        public static bool UseBRS { get; set; }
+        public bool UseBRS { get; set; }
 
-        public static string DatabaseType { get; set; }
+        public string DatabaseType { get; set; }
 
-        public static string RiskmasterAPI { get; set; }
-        public static string ClaimsAPI { get; set; }
-        public static string HTTPClientTimeOut { get; set; }
-        public static string ImportToolFileDownLoadPath { get; set; }
+        public string RiskmasterAPI { get; set; }
+        public string ClaimsAPI { get; set; }
+        public string HTTPClientTimeOut { get; set; }
+        public string ImportToolFileDownLoadPath { get; set; }
 
-        public static string S3Bucket { get; set; }
-        public static string S3Region { get; set; }
+        public Microsoft.Extensions.Logging.ILogger Logger { get; set; }
 
-        public static string S3FileLocation { get; set; }
+        public string S3Bucket { get; set; }
+        public string S3Region { get; set; }
 
-        public static string S3AccessKey { get; set; }
-        public static string S3SecretKey { get; set; }
+        public string S3FileLocation { get; set; }
 
-        public static Microsoft.Extensions.Logging.ILogger Logger { get; set; }
+        public string S3AccessKey { get; set; }
+        public string S3SecretKey { get; set; }
 
     }
 }

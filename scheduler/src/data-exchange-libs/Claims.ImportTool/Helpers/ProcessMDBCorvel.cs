@@ -22,15 +22,16 @@ namespace ImportTools.Helpers
         /// sbose34 changes for Process Mdb Corvel File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
             string ConnectionString = string.Empty;
 
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataSet ds = null;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
                 ConnectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Globals.FileName;
                 using (OleDbConnection connection = new OleDbConnection(ConnectionString))
                 {
@@ -52,14 +53,14 @@ namespace ImportTools.Helpers
                         ds.Tables[0].AsEnumerable().AsParallel().ForAll(objrow =>
                         {
 
-                            CreateJson(objrow, objBasehelp);
+                            CreateJson(objrow, objBasehelp, Globals);
                         });
                     }
                     else
                     {
                         foreach (DataRow objrow in ds.Tables[0].Rows)
                         {
-                            CreateJson(objrow, objBasehelp);
+                            CreateJson(objrow, objBasehelp, Globals);
                         }
                     }
 
@@ -67,22 +68,23 @@ namespace ImportTools.Helpers
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
 
-
-        public void CreateJson(DataRow objrow, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow objrow, BaseHelper objBasehelp, Globals Globals)
         {
-
+            Common Common = null;
+            Common = new Common();
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             try
@@ -109,7 +111,7 @@ namespace ImportTools.Helpers
                             else
                             {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
                             }
                         }
@@ -117,17 +119,20 @@ namespace ImportTools.Helpers
 
                 foreach (var child in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
                 {
-                    AddChildPropertyforCorvel(propertyvalue, RowObj, objrow, objBasehelp, requiredfieldvalidation, child);
+                    AddChildPropertyforCorvel(propertyvalue, RowObj, objrow, objBasehelp, requiredfieldvalidation, child, Globals);
                 }
             }
             catch (Exception e)
             {
-              Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
-        public void AddChildPropertyforCorvel(Object propertyvalue, IDictionary<string, dynamic> RowObj, DataRow objrow, BaseHelper objBasehelp, List<string> requiredfieldvalidation, (string First, string Second) child)
+        //sbose34 added a parameter of Globals class object
+        public void AddChildPropertyforCorvel(Object propertyvalue, IDictionary<string, dynamic> RowObj, DataRow objrow, BaseHelper objBasehelp, List<string> requiredfieldvalidation, (string First, string Second) child, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
             Tuple<string, string> parentProperty = null;
@@ -155,9 +160,9 @@ namespace ImportTools.Helpers
 
             childRecordList.Add(childRecord);
             childRecord = new ExpandoObject();
-            Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+            Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
 
-            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
 
         }
     }

@@ -10,60 +10,68 @@ namespace ImportTools.Helpers
         readonly IValidateRecord _depIValidateRecord;
         readonly IDataVerification _depIDataVerification;
 
-        public Consumer(Common.ServiceResolver serviceAccessor, IInsertData depRmx, IValidateRecord depIValidateRecord, IDataVerification depIDataVerification)
+        //sbose34 added a paramter Globals class
+        public Consumer(Common.ServiceResolver serviceAccessor, IInsertData depRmx, IValidateRecord depIValidateRecord, IDataVerification depIDataVerification, Globals Globals)
         {
             _depRmx = depRmx;
             _dependencyfile = serviceAccessor(Globals.FileFormat);
             _depIValidateRecord = depIValidateRecord;
             _depIDataVerification = depIDataVerification;
         }
-        public void ProcessMdbData(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessMdbData(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
-
-        public void ProcessCsvData(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessCsvData(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
         //sbose34 changes for pipe
-        public void ProcessPipeHL(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessPipeHL(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
         //sbose34 added for PPY TEXT
-        public void ProcessTextData(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessTextData(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
         //sbose34 added for MDBCorvel
-        public void ProcessMdbCorvel(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessMdbCorvel(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
         //sbose34 added for PIPECorvel
-        public void ProcessPIPECorvel(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessPIPECorvel(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
         //sbose34 added for BEAKON
-        public void ProcessXML(char separator)
+        //sbose34 added a paramter Globals class
+        public void ProcessXML(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator);
+            _dependencyfile.ProcessData(separator, Globals);
         }
-        public void ValidateData()
+        //sbose34 added a paramter Globals class
+        public void ValidateData(Globals Globals)
         {
-            _depIValidateRecord.ValidateData();
+            _depIValidateRecord.ValidateData(Globals);
         }
-
-        public void DataVerification()
+        //sbose34 added a paramter Globals class
+        public void DataVerification(Globals Globals)
         {
-            _depIDataVerification.CreateJson();
+            _depIDataVerification.CreateJson(Globals);
         }
-
-        public void SaveDatatormA()
+        //sbose34 added a paramter Globals class
+        public void SaveDatatormA(Globals Globals)
         {
-            _depRmx.SaveDatatormA();
+            _depRmx.SaveDatatormA(Globals);
         }
     }
 }

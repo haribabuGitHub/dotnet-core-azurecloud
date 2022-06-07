@@ -20,57 +20,63 @@ namespace ImportTools.Helpers
             Error =1 , Information = 2, Validation =3
         }
 
-        public void CreateLogfiles()
+        //sbose34 added a paramter Globals class 
+        public void CreateLogfiles(Globals Globals)
         {
-            WriteProcessLoginStaging();
+            WriteProcessLoginStaging(Globals);
             if (Globals.JobId > 0)
             {
-                CreateProcessLogcsvFile();
-                CreateerrorcsvFile(Globals.ValidationErrors);
-                CreateerrorcsvFile(Globals.ImportErrors);
-                CreateerrorcsvFile(Globals.ImportWarnings);
-                _Dblayer.DeleteFromStaging(Globals.ProcessLog);
-                _Dblayer.DeleteFromStaging(Globals.ValidationErrors);
-                _Dblayer.DeleteFromStaging(Globals.ImportErrors);
-                _Dblayer.DeleteFromStaging(Globals.ImportWarnings);
+                CreateProcessLogcsvFile(Globals);
+                CreateerrorcsvFile(Globals.ValidationErrors, Globals);
+                CreateerrorcsvFile(Globals.ImportErrors, Globals);
+                CreateerrorcsvFile(Globals.ImportWarnings, Globals);
+                _Dblayer.DeleteFromStaging(Globals.ProcessLog, Globals);
+                _Dblayer.DeleteFromStaging(Globals.ValidationErrors, Globals);
+                _Dblayer.DeleteFromStaging(Globals.ImportErrors, Globals);
+                _Dblayer.DeleteFromStaging(Globals.ImportWarnings, Globals);
             }
         }
-
-        public void WriteProcessLoginStaging()
+        //sbose34 added a paramter Globals class 
+        public void WriteProcessLoginStaging(Globals Globals)
         {
             if (Globals.ProcessLogList != null)
             {
                 foreach (ProcessLogObject item in Globals.ProcessLogList.Values)
                 {
-                    WriteProcessLoginStaging(item);
+                    WriteProcessLoginStaging(item, Globals);
                 }
             }
         }
-        public void WriteProcessLoginStaging(ProcessLogObject ProcessLogObject)
+        //sbose34 added a paramter Globals class 
+        public void WriteProcessLoginStaging(ProcessLogObject ProcessLogObject, Globals Globals)
         {
             try
             {
-                _Dblayer.SaveerrorJsonToDatabase(Newtonsoft.Json.JsonConvert.SerializeObject(ProcessLogObject), Globals.ProcessLog);
+                _Dblayer.SaveerrorJsonToDatabase(Newtonsoft.Json.JsonConvert.SerializeObject(ProcessLogObject), Globals.ProcessLog, Globals);
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error);
-                throw ;
+                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
             }
         }
-        public  void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject)
+        //sbose34 added a paramter Globals class 
+        public void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject, Globals Globals)
         {
+            //sbose34 created RmAApi class object
+            RmAApi RmAApi = null;
+            RmAApi = new RmAApi();
 
             string srecordname = string.Empty;
-            StagingErrorJson stagingErrorJson ;
+            StagingErrorJson stagingErrorJson;
             string fieldname = string.Empty;
             try
             {
-                fieldname = RmAApi.GetSourceErrorField();
+                fieldname = RmAApi.GetSourceErrorField(Globals);
                 srecordname = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
             }
             catch
-            { 
+            {
                 //do nothing
             }
 
@@ -83,20 +89,21 @@ namespace ImportTools.Helpers
                     Fieldname = fieldname,
                     Error = Errs
                 };
-                _Dblayer.SaveerrorJsonToDatabase(Newtonsoft.Json.JsonConvert.SerializeObject(stagingErrorJson), errortype);
+                _Dblayer.SaveerrorJsonToDatabase(Newtonsoft.Json.JsonConvert.SerializeObject(stagingErrorJson), errortype, Globals);
 
 
             }
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error);
+                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
                 
             }
         }
-      
-        public  void CreateerrorcsvFile(string errortype)
+
+        //sbose34 added a paramter Globals class 
+        public void CreateerrorcsvFile(string errortype, Globals Globals)
         {
 
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + errortype + "_" + Globals.JobId + ".csv";
@@ -104,7 +111,7 @@ namespace ImportTools.Helpers
             FileStream fs = null;
             try
             {
-                errorlog = _Dblayer.SelectStagingErrorJsonLog(errortype);
+                errorlog = _Dblayer.SelectStagingErrorJsonLog(errortype, Globals);
 
                 switch (errortype)
                 {
@@ -144,7 +151,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error);
+                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -157,7 +164,8 @@ namespace ImportTools.Helpers
             
 
         }
-        public  void CreateProcessLogcsvFile()
+        //sbose34 added a paramter Globals class 
+        public void CreateProcessLogcsvFile(Globals Globals)
         {
 
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + Globals.ProcessLog + "_" + Globals.JobId + ".csv";
@@ -165,7 +173,7 @@ namespace ImportTools.Helpers
             FileStream fs = null;
             try
             {
-                errorlog = _Dblayer.SelectProcessLog(Globals.ProcessLog);
+                errorlog = _Dblayer.SelectProcessLog(Globals.ProcessLog, Globals);
 
                 if (errorlog.Count > 0)
                 {
@@ -195,7 +203,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error);
+                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -209,31 +217,35 @@ namespace ImportTools.Helpers
 
 
         }
-
-        public void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject)
+        //sbose34 added a paramter Globals class 
+        public void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject, Globals Globals)
         {
             foreach (string serror in Errs)
             {
-                WriteLoginStaging(serror, errortype, sourceobject);
+                WriteLoginStaging(serror, errortype, sourceobject, Globals);
             }
         }
 
         //sbose34 modifies for RMA-94669
-        public void LogValidationErrorsinStaging(ImportToolDataModel importToolDataModel)
+        //sbose34 added a paramter Globals class 
+        public void LogValidationErrorsinStaging(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && (importToolDataModel.Errors[Globals.ValidationErrors].Count > 0))
             {
-                Common.AddProcessLog(importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
-                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject);
+                Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
+                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals);
             }
             else if (!importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && Globals.ImportToolsOptionset.MainTab.Mode == "VALIDATION")
             {
-                Common.AddProcessLog(importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid and ready for import", recordvalid: "true", recordimported: "false", errorreported: "false");
+                Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid and ready for import", recordvalid: "true", recordimported: "false", errorreported: "false");
             }
         }
 
-        public static void ProcessLogger(string content, int MessageCode)
+        //sbose34 added a paramter Globals class 
+        public static void ProcessLogger(string content, int MessageCode, Globals Globals)
         {
             switch (MessageCode)
             {

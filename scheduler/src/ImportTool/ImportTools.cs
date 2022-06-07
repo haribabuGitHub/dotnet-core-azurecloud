@@ -1,8 +1,9 @@
-﻿
+﻿using Claims.ImportTools;
 namespace Claims.Scheduler.ImportTools
 {
     using Claims.Models;
     using Microsoft.Extensions.Configuration;
+    using System;
     using System.Collections.Generic;
 
     public class ImportTools
@@ -21,8 +22,8 @@ namespace Claims.Scheduler.ImportTools
         {
             this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
             this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
-            this.parms.Add("DIStagingDatabaseType", configKeys.GetValue<string>("DIStagingDatabaseType"));
-            Claims.ImportTools.ImportToolConsumer.InitiateImportProcess(this.parms, this.jobLogger);
+                ImportToolConsumer ImportToolConsumer = new ImportToolConsumer();
+                ImportToolConsumer.InitiateImportProcess(this.parms, this.jobLogger);
             return "success";
         }
     }

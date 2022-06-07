@@ -17,24 +17,25 @@ namespace ImportTools.Helpers
             _DbLayer = DbLayer;
             _Logger = Logger;
         }
-        public void SaveDatatormA()
+        //sbose34 added a parameter of Globals class object
+        public void SaveDatatormA(Globals Globals)
         {
             try
             {
-                LoggingProcess.ProcessLogger("get valid records to import. ", (int)LoggingProcess.LogType.Information);
-                BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger);
+                LoggingProcess.ProcessLogger("get valid records to import. ", (int)LoggingProcess.LogType.Information, Globals);
+                BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
                 if (Globals.IsSilentmode)
                 {
                     bool bcontinue = true;
                     do
                     {
 
-                        List<ImportToolDataModel> lstvalidrecords = _DbLayer.GetValidRecordsforDataImport();
+                        List<ImportToolDataModel> lstvalidrecords = _DbLayer.GetValidRecordsforDataImport(Globals);
                         if (lstvalidrecords.Count > 0)
                         {
                             Random random = new Random();
                             int irandom = 1;
-                            CheckLastvalidrecord(objBasehelp, lstvalidrecords, random, irandom);
+                            CheckLastvalidrecord(objBasehelp, lstvalidrecords, random, irandom, Globals);
                             bcontinue = true;
                         }
                         else
@@ -48,28 +49,28 @@ namespace ImportTools.Helpers
                 {
 
                     Dictionary<string, ImportToolDataModel> lstimportrecord = new Dictionary<string, ImportToolDataModel>();
-                    CheckLastimportrecord(lstimportrecord);
+                    CheckLastimportrecord(lstimportrecord, Globals);
 
                     if (lstimportrecord.Keys.Count > 0)
                     {
-                        ApiCall(objBasehelp, lstimportrecord);
-                        LoggingProcess.ProcessLogger("records  imported. ", (int)LoggingProcess.LogType.Information);
+                        APICall(objBasehelp, lstimportrecord, Globals);
+                        LoggingProcess.ProcessLogger("records  imported. ", (int)LoggingProcess.LogType.Information, Globals);
                     }
                     else
                     {
-                        LoggingProcess.ProcessLogger("no record exists to import. ", (int)LoggingProcess.LogType.Information);
+                        LoggingProcess.ProcessLogger("no record exists to import. ", (int)LoggingProcess.LogType.Information, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("error occured while importing data. ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("error occured while importing data. ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-
-        public void CheckLastvalidrecord(BaseHelper objBasehelp, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom)
+        //sbose34 added a parameter of Globals class object
+        public void CheckLastvalidrecord(BaseHelper objBasehelp, List<ImportToolDataModel> lstvalidrecords, Random random, int irandom, Globals Globals)
         {
             do
             {
@@ -77,22 +78,22 @@ namespace ImportTools.Helpers
                 {
                     irandom = random.Next(1, lstvalidrecords.Count);
                 }
-                if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1]) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id))
+                if (_DbLayer.ImportParallelRecord(lstvalidrecords[irandom - 1], Globals) && _DbLayer.VerifyImportMachineId(lstvalidrecords[irandom - 1].Id, Globals))
                 {
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1]);
+                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
 
                     //sbose34 added for PPY
                     if ((String.IsNullOrEmpty(Globals.Metadata.sURL)) && (String.IsNullOrEmpty(Globals.Metadata.HTTPMethods)))
                     {
-                        CallInsertAPI(outputobject);
+                        CallInsertAPI(outputobject, Globals);
                     }
                     else
                     {
-                        GenericAPICall(outputobject);
+                        GenericAPICall(outputobject, Globals);
                     }
 
 
-                    _DbLayer.ReplaceCollection(outputobject);
+                    _DbLayer.ReplaceCollection(outputobject, Globals);
                 }
 
                 lstvalidrecords.RemoveAt(irandom - 1);
@@ -101,21 +102,21 @@ namespace ImportTools.Helpers
             }
             while (lstvalidrecords.Count > 0);
         }
-
-        public void CheckLastimportrecord(Dictionary<string, ImportToolDataModel> lstimportrecord)
+        //sbose34 added a parameter of Globals class object
+        public void CheckLastimportrecord(Dictionary<string, ImportToolDataModel> lstimportrecord, Globals Globals)
         {
             bool hasRecordExists = true;
             do
             {
 
 
-                List<ImportToolDataModel> lstvalidrecord = _DbLayer.GetValidRecordsforDataImport();
+                List<ImportToolDataModel> lstvalidrecord = _DbLayer.GetValidRecordsforDataImport(Globals);
                 if (lstvalidrecord != null && lstvalidrecord.Count > 0)
                 {
                     foreach (ImportToolDataModel validrecord in lstvalidrecord)
                     {
                         hasRecordExists = true;
-                        if (_DbLayer.ImportParallelRecord(validrecord) && _DbLayer.VerifyImportMachineId(validrecord.Id))
+                        if (_DbLayer.ImportParallelRecord(validrecord, Globals) && _DbLayer.VerifyImportMachineId(validrecord.Id, Globals))
                         {
                             lstimportrecord.Add(validrecord.Id, validrecord);
                         }
@@ -131,25 +132,26 @@ namespace ImportTools.Helpers
             while (hasRecordExists);
         }
 
-        public void ApiCall(BaseHelper objBasehelp, Dictionary<string, ImportToolDataModel> lstimportrecord)
+        //sbose34 added a parameter of Globals class object
+        public void APICall(BaseHelper objBasehelp, Dictionary<string, ImportToolDataModel> lstimportrecord, Globals Globals)
         {
             if (!Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
             {
                 foreach (string key in lstimportrecord.Keys)
                 {
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key]);
+                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key], Globals);
 
                     //sbose34 added for PPY
 
                     if ((String.IsNullOrEmpty(Globals.Metadata.sURL)) && (String.IsNullOrEmpty(Globals.Metadata.HTTPMethods)))
                     {
-                        CallInsertAPI(outputobject);
+                        CallInsertAPI(outputobject, Globals);
                     }
                     else
                     {
-                        GenericAPICall(outputobject);
+                        GenericAPICall(outputobject, Globals);
                     }
-                    _DbLayer.ReplaceCollection(outputobject);
+                    _DbLayer.ReplaceCollection(outputobject, Globals);
                 }
 
             }
@@ -157,36 +159,41 @@ namespace ImportTools.Helpers
             {
                 lstimportrecord.AsParallel().ForAll(record =>
                 {
-                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(record.Value);
+                    ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(record.Value, Globals);
 
                     //sbose34 added for PPY
                     if ((String.IsNullOrEmpty(Globals.Metadata.sURL)) && (String.IsNullOrEmpty(Globals.Metadata.HTTPMethods)))
                     {
-                        CallInsertAPI(outputobject);
+                        CallInsertAPI(outputobject, Globals);
                     }
                     else
                     {
-                        GenericAPICall(outputobject);
+                        GenericAPICall(outputobject, Globals);
                     }
 
-                    _DbLayer.ReplaceCollection(outputobject);
+                    _DbLayer.ReplaceCollection(outputobject, Globals);
                 });
             }
         }
 
-        public void CallInsertAPI(ImportToolDataModel importToolDataModel)
+        //sbose34 added a parameter of Globals class object
+        public void CallInsertAPI(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common and RmAApi class object
+            Common Common = null;
+            Common = new Common();
+            RmAApi RmAApi = null;
+            RmAApi = new RmAApi();
             try
             {
+                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
-                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null);
+                string sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), "POST", importToolDataModel.InputObject, Globals);
 
-                string sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject), "POST", importToolDataModel.InputObject);
-
-                AddLogInsertAPI(importToolDataModel, sresponse);
+                AddLogInsertAPI(importToolDataModel, sresponse, Globals);
             }
             catch (Exception e)
             {
@@ -217,10 +224,14 @@ namespace ImportTools.Helpers
             }
         }
 
-        public void AddLogInsertAPI(ImportToolDataModel importToolDataModel, string sresponse)
+        //sbose34 added a parameter of Globals class object
+        public void AddLogInsertAPI(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)
         {
             dynamic objDynamic = null;
             string serror = string.Empty;
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             try
             {
                 objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
@@ -229,19 +240,19 @@ namespace ImportTools.Helpers
                 if (objDynamic.viewModel == null)
                 {
                     importToolDataModel.ImportError = true;
-                    Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while importing payment.Please refer API log file.", recordimported: "false");
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while importing payment.Please refer API log file.", recordimported: "false");
                 }
-                AddlogsForPropertyValue(importToolDataModel, objDynamic);
+                AddlogsForPropertyValue(importToolDataModel, objDynamic, Globals);
 
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.Sourceobject);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.Sourceobject, Globals);
                 }
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportWarnings) && (importToolDataModel.Errors[Globals.ImportWarnings].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals);
                 }
             }
             catch (Exception)
@@ -272,20 +283,23 @@ namespace ImportTools.Helpers
                 }
             }
         }
-        public void AddlogsForPropertyValue(ImportToolDataModel importToolDataModel, dynamic objDynamic)
-        {
 
-            if (RmAApi.GetPropertyValue(objDynamic.viewModel, RmAApi.GetKeyPropertyName()) > 0)
+        //sbose34 added a parameter of Globals class object
+        public void AddlogsForPropertyValue(ImportToolDataModel importToolDataModel, dynamic objDynamic, Globals Globals)
+        {
+            //sbose34 created RmAApi class object
+            RmAApi RmAApi = new RmAApi();
+            if (RmAApi.GetPropertyValue(objDynamic.viewModel, RmAApi.GetKeyPropertyName(Globals)) > 0)
             {
                 try
                 {
-                    importToolDataModel.ClaimsRefId = RmAApi.GetPropertyValue(objDynamic.viewModel, RmAApi.GetKeyPropertyName());
+                    importToolDataModel.ClaimsRefId = RmAApi.GetPropertyValue(objDynamic.viewModel, RmAApi.GetKeyPropertyName(Globals));
                     List<ApiMessage> messagesfunds = objDynamic.errors.ToObject<List<ApiMessage>>();
-                    LogMessages(importToolDataModel, messagesfunds);
+                    LogMessages(importToolDataModel, messagesfunds, Globals);
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
@@ -305,6 +319,9 @@ namespace ImportTools.Helpers
 
                     foreach (ApiMessage list in messagesfunds)
                     {
+                        //sbose34 created common class object
+                        Common Common = null;
+                        Common = new Common();
                         Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
                     }
                 }
@@ -313,6 +330,9 @@ namespace ImportTools.Helpers
         }
         public void ExpMessages(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             if (messagesfunds != null)
             {
                 if (messagesfunds.Count > 0)
@@ -332,9 +352,11 @@ namespace ImportTools.Helpers
         }
 
 
-
-        public void LogMessages(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds)
+        public void LogMessages(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             if (messagesfunds != null)
             {
                 if (messagesfunds.Count > 0)
@@ -342,12 +364,12 @@ namespace ImportTools.Helpers
 
                     importToolDataModel.ImportWarning = true;
 
-                    Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Record imported with error.Please refer import log file.", recordimported: "false");
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record imported with error.Please refer import log file.", recordimported: "false");
                 }
                 else
                 {
                     importToolDataModel.ImportWarning = false;
-                    Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, recordimported: "true", recordvalid: "true");
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, recordimported: "true", recordvalid: "true");
                 }
 
                 foreach (ApiMessage list in messagesfunds)
@@ -356,16 +378,20 @@ namespace ImportTools.Helpers
                 }
             }
         }
-        public void GenericAPICall(ImportToolDataModel importToolDataModel)
-        {
 
+        public void GenericAPICall(ImportToolDataModel importToolDataModel, Globals Globals)
+        {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
+            RmAApi RmAApi = new RmAApi();
             try
             {
 
-                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null);
+                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
                 dynamic inputobject = importToolDataModel.InputObject;
                 string sresponse = string.Empty;
@@ -375,46 +401,51 @@ namespace ImportTools.Helpers
                     apibody = RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Bodykey);
                     if (apibody.Count > 0)
                     {
-                        sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject), Globals.Metadata.HTTPMethods, apibody);
+                        sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), Globals.Metadata.HTTPMethods, apibody, Globals);
                     }
                     else
                     {
-                        Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "No matching record found in database.", recordimported: "false", recordvalid: "false", errorreported: "true");
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "No matching record found in database.", recordimported: "false", recordvalid: "false", errorreported: "true");
                     }
                 }
                 else
                 {
-                    sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject), Globals.Metadata.HTTPMethods, importToolDataModel.InputObject);
+                    sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), Globals.Metadata.HTTPMethods, importToolDataModel.InputObject, Globals);
                 }
 
 
 
                 if (!String.IsNullOrEmpty(sresponse))
                 {
-                    AddLog(importToolDataModel, sresponse);
+                    AddLog(importToolDataModel, sresponse, Globals);
                 }
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.InputObject);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.InputObject, Globals);
                 }
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportWarnings) && (importToolDataModel.Errors[Globals.ImportWarnings].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals);
                 }
 
             }
 
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse)
+
+        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)
         {
             dynamic objDynamic;
+            //sbose34 created common and RmAApi class object
+            Common Common = null;
+            Common = new Common();
+            RmAApi RmAApi = new RmAApi();
             objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
             dynamic type = objDynamic.GetType().ToString();
             if ((type == "Newtonsoft.Json.Linq.JObject") && (objDynamic.ContainsKey("viewModel")))
@@ -422,7 +453,7 @@ namespace ImportTools.Helpers
                 if (objDynamic.viewModel == null)
                 {
                     importToolDataModel.ImportError = true;
-                    Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
                 }
                 else
                 {
@@ -439,7 +470,7 @@ namespace ImportTools.Helpers
                             Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
 
                         }
-                        Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
                     }
 
                     else
@@ -448,7 +479,7 @@ namespace ImportTools.Helpers
                         importToolDataModel.RecordImported = true;
                         importToolDataModel.ImportWarning = false;
                         importToolDataModel.ImportError = false;
-                        Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
                     }
 
                 }
@@ -456,18 +487,22 @@ namespace ImportTools.Helpers
             }
             else
             {
-                Log(importToolDataModel, objDynamic, type);
+                Log(importToolDataModel, objDynamic, type, Globals);
             }
 
         }
-        public void Log(ImportToolDataModel importToolDataModel, dynamic objDynamic, dynamic type)
+
+        public void Log(ImportToolDataModel importToolDataModel, dynamic objDynamic, dynamic type, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             if ((type == "System.Boolean") && (objDynamic))
             {
                 importToolDataModel.RecordImported = true;
                 importToolDataModel.ImportWarning = false;
                 importToolDataModel.ImportError = false;
-                Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
+                Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
             }
             else
             {
@@ -475,7 +510,7 @@ namespace ImportTools.Helpers
                 {
                     importToolDataModel.RecordImported = false;
                     importToolDataModel.ImportError = true;
-                    Common.AddProcessLog(importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while calling " + Globals.Metadata.sURL + " Please refer API log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while calling " + Globals.Metadata.sURL + " Please refer API log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
                     dynamic APIMessage = string.Empty;
 
 
@@ -503,6 +538,7 @@ namespace ImportTools.Helpers
 
         public void ExpMessageForDeserializeObject(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds)
         {
+            Common Common = new Common();
             if (messagesfunds != null)
             {
 

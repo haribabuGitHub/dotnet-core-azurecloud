@@ -8,203 +8,207 @@ using System.IO;
 
 namespace Claims.ImportTools
 {
-    public static class ImportToolConsumer
+    //sbose34 changes static class to non static class
+    public class ImportToolConsumer
     {
-        private static void InitiateProcess(ServiceProvider serviceProvider, ILoggingProcess _Logger)
+        readonly Globals Globals = new Globals();
+        private void InitiateProcess(ServiceProvider serviceProvider, ILoggingProcess _Logger, Globals Globals)
         {
             try
             {
+                Common Common = null;
+                Common = new Common();
 
-                LoggingProcess.ProcessLogger("Process started. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Process started. ", (int)LoggingProcess.LogType.Information, Globals);
 
-                Common.GetConfiguration();
+                Common.GetConfiguration(Globals);
 
                 GetOptionSet();
 
                 var objConsumer = serviceProvider.GetService<Consumer>();
                 var _DbLayer = serviceProvider.GetService<IdatabaseCommonLayer>();
 
-                BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger);
+                BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
                 switch (Globals.ImportToolsOptionset.MainTab.Mode)
                 {
                     case "READFILE":
 
-                        LoggingProcess.ProcessLogger("Read File mode.", (int)LoggingProcess.LogType.Information);
+                        LoggingProcess.ProcessLogger("Read File mode.", (int)LoggingProcess.LogType.Information, Globals);
                         switch (Globals.FileFormat)
                         {
                             case "MDB":
 
-                                LoggingProcess.ProcessLogger("Process mdb.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessMdbData(' ');
+                                LoggingProcess.ProcessLogger("Process mdb.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessMdbData(' ', Globals);
                                 break;
                             case "CSV":
 
-                                LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessCsvData(','); break;
+                                LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessCsvData(',', Globals); break;
                             case "PIPE":
 
-                                LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessCsvData('|'); break;
+                                LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessCsvData('|', Globals); break;
                             case "PIPEMULTIPLESPLITS":
 
-                                LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessPipeHL('|'); break; //sbose34 changes for pipe
+                                LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
                             case "ACCOUNT_NUMBER_LENGTH_10":
 
-                                LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessTextData(' '); break; //sbose34 added for PPY
+                                LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
                             case "MDBCORVEL":
 
-                                LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessMdbCorvel(' ');
+                                LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessMdbCorvel(' ', Globals);
                                 break;
                             case "PIPECORVEL":
 
-                                LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessPIPECorvel('|');
+                                LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessPIPECorvel('|', Globals);
                                 break;
                             case "ACCOUNT_NUMBER_LENGTH_13":
 
-                                LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessTextData(' '); break; //sbose34 added for PPY
+                                LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
                             case "XML":
 
-                                LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information);
-                                objConsumer.ProcessXML(' ');
+                                LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessXML(' ', Globals);
                                 break; // sbose34 added for BEAKON
 
                         }
                         break;
                     case "DATAVERIFICATION":
                         Globals.ImportTaskSpecific = true;
-                        LoggingProcess.ProcessLogger("Data verification.", (int)LoggingProcess.LogType.Information);
-                        objConsumer.DataVerification();
-                        LoggingProcess.ProcessLogger("Validation mode.", (int)LoggingProcess.LogType.Information);
-                        objConsumer.ValidateData();
-                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information);
-                        objConsumer.SaveDatatormA();
+                        LoggingProcess.ProcessLogger("Data verification.", (int)LoggingProcess.LogType.Information, Globals);
+                        objConsumer.DataVerification(Globals);
+                        LoggingProcess.ProcessLogger("Validation mode.", (int)LoggingProcess.LogType.Information, Globals);
+                        objConsumer.ValidateData(Globals);
+                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information, Globals);
+                        objConsumer.SaveDatatormA(Globals);
                         break;
                     case "VALIDATION":
-                        LoggingProcess.ProcessLogger("Validation mode.", (int)LoggingProcess.LogType.Information);
+                        LoggingProcess.ProcessLogger("Validation mode.", (int)LoggingProcess.LogType.Information, Globals);
                         if (!Globals.IsSilentmode)
                         {
                             Globals.ImportTaskSpecific = true;
                             switch (Globals.FileFormat)
                             {
                                 case "MDB":
-                                    LoggingProcess.ProcessLogger("Process mdb.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessMdbData(' ');
+                                    LoggingProcess.ProcessLogger("Process mdb.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessMdbData(' ', Globals);
                                     break;
                                 case "CSV":
-                                    LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessCsvData(','); break;
+                                    LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessCsvData(',', Globals); break;
                                 case "PIPE":
-                                    LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessCsvData('|'); break;
+                                    LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessCsvData('|', Globals); break;
                                 case "PIPEMULTIPLESPLITS":
-                                    LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessPipeHL('|'); break; //sbose34 changes for pipe
+                                    LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
                                 case "ACCOUNT_NUMBER_LENGTH_10":
-                                    LoggingProcess.ProcessLogger("Process 10-Digit Account Number File", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessTextData(' '); break; ////sbose34 added for PPY
+                                    LoggingProcess.ProcessLogger("Process 10-Digit Account Number File", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessTextData(' ', Globals); break; ////sbose34 added for PPY
                                 case "MDBCORVEL":
-                                    LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessMdbCorvel(' ');
+                                    LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessMdbCorvel(' ', Globals);
                                     break;
                                 case "PIPECORVEL":
-                                    LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessPIPECorvel('|');
+                                    LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessPIPECorvel('|', Globals);
                                     break;
                                 case "ACCOUNT_NUMBER_LENGTH_13":
-                                    LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessTextData(' '); break; //sbose34 added for PPY
+                                    LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
                                 case "XML":
-                                    LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessXML(' ');
+                                    LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessXML(' ', Globals);
                                     break; // sbose34 added for BEAKON
 
                             }
-                            LoggingProcess.ProcessLogger("File Processed.", (int)LoggingProcess.LogType.Information);
-                            objConsumer.ValidateData();
+                            LoggingProcess.ProcessLogger("File Processed.", (int)LoggingProcess.LogType.Information, Globals);
+                            objConsumer.ValidateData(Globals);
                         }
                         //sbose34 added for standalone application
                         else
                         {
-                            baseHelper.ReadMetaData();
-                            objConsumer.ValidateData();
+                            baseHelper.ReadMetaData(Globals);
+                            objConsumer.ValidateData(Globals);
                         }
 
                         break;
                     case "DATAIMPORT":
                         //sbose34 added for standalone application
-                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information);
+                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information, Globals);
 
-                        baseHelper.ReadMetaData();
-                        objConsumer.SaveDatatormA();
+                        baseHelper.ReadMetaData(Globals);
+                        objConsumer.SaveDatatormA(Globals);
                         break;
                     case "BOTH":
                         Globals.ImportTaskSpecific = true;
-                        LoggingProcess.ProcessLogger("Validation mode.", (int)LoggingProcess.LogType.Information);
+                        LoggingProcess.ProcessLogger("Validation mode." + Globals.JobId, (int)LoggingProcess.LogType.Information, Globals);
                         //if (!Globals.IsSilentmode)
                         {
                             switch (Globals.FileFormat)
                             {
                                 case "MDB":
-                                    LoggingProcess.ProcessLogger("Process mdb.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessMdbData(' ');
+                                    LoggingProcess.ProcessLogger("Process mdb." + Globals.JobId, (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessMdbData(' ', Globals);
                                     break;
                                 case "CSV":
-                                    LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessCsvData(','); break;
+                                    LoggingProcess.ProcessLogger("Process csv.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessCsvData(',', Globals); break;
                                 case "PIPE":
-                                    LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessCsvData('|'); break;
+                                    LoggingProcess.ProcessLogger("Process PIPE.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessCsvData('|', Globals); break;
                                 case "PIPEMULTIPLESPLITS":
-                                    LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessPipeHL('|'); break; //sbose34 changes for pipe
+                                    LoggingProcess.ProcessLogger("Process PIPEMULTIPLESPILITS.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
                                 case "ACCOUNT_NUMBER_LENGTH_10":
-                                    LoggingProcess.ProcessLogger("Process 10-Digit Account Number File.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessTextData(' ');
+                                    LoggingProcess.ProcessLogger("Process 10-Digit Account Number File.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessTextData(' ', Globals);
                                     break; ////sbose34 added for PPY
                                 case "MDBCORVEL":
-                                    LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessMdbCorvel(' ');
+                                    LoggingProcess.ProcessLogger("Process mdb corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessMdbCorvel(' ', Globals);
                                     break;
                                 case "PIPECORVEL":
-                                    LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessPIPECorvel('|');
+                                    LoggingProcess.ProcessLogger("Process pipe corvel.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessPIPECorvel('|', Globals);
                                     break;
                                 case "ACCOUNT_NUMBER_LENGTH_13":
-                                    LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessTextData(' ');
+                                    LoggingProcess.ProcessLogger("Process 13-Digit Account Number File.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessTextData(' ', Globals);
                                     break; //sbose34 added for PPY
                                 case "XML":
-                                    LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information);
-                                    objConsumer.ProcessXML(' ');
+                                    LoggingProcess.ProcessLogger("Process for XML File.", (int)LoggingProcess.LogType.Information, Globals);
+                                    objConsumer.ProcessXML(' ', Globals);
                                     break; // sbose34 added for BEAKON
 
 
                             }
-                            LoggingProcess.ProcessLogger("File Processed.", (int)LoggingProcess.LogType.Information);
-                            LoggingProcess.ProcessLogger("Validate Data.", (int)LoggingProcess.LogType.Information);
-                            objConsumer.ValidateData();
-                            LoggingProcess.ProcessLogger("Validation Done.", (int)LoggingProcess.LogType.Information);
+                            LoggingProcess.ProcessLogger("File Processed.", (int)LoggingProcess.LogType.Information, Globals);
+                            LoggingProcess.ProcessLogger("Validate Data.", (int)LoggingProcess.LogType.Information, Globals);
+                            objConsumer.ValidateData(Globals);
+                            LoggingProcess.ProcessLogger("Validation Done.", (int)LoggingProcess.LogType.Information, Globals);
                         }
-                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information);
-                        objConsumer.SaveDatatormA();
+                        LoggingProcess.ProcessLogger("data import mode.", (int)LoggingProcess.LogType.Information, Globals);
+                        objConsumer.SaveDatatormA(Globals);
                         break;
                 }
 
 
-                LoggingProcess.ProcessLogger("Process completed.", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Process completed.", (int)LoggingProcess.LogType.Information, Globals);
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
-        public static void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
 
 
@@ -212,7 +216,7 @@ namespace Claims.ImportTools
             {
                 Globals.Logger = jobLogger;
 
-                LoggingProcess.ProcessLogger("Parsing arguments. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Parsing arguments. ", (int)LoggingProcess.LogType.Information, Globals);
 
                 Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
                 
@@ -221,7 +225,7 @@ namespace Claims.ImportTools
                     if (args.Count != 12)
                     {
                         Exception exception = new Exception("Incorrect Number of Arguments (16 are required)");
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
                 }
@@ -230,7 +234,7 @@ namespace Claims.ImportTools
                     if (args.Count != 15)
                     {
                         Exception exception = new Exception("Invalid Arguments");
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
                 }
@@ -256,28 +260,27 @@ namespace Claims.ImportTools
                     Globals.OptionSetId = Convert.ToInt32(GetValueFromDictionary(args, "optionsetid"));
                     Globals.FieldMappingfile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json");
                 }
-                Globals.DatabaseType = GetValueFromDictionary(args, "DIStagingDatabaseType");
+                Globals.DatabaseType = "Mongo";
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
 
-
-                var serviceProvider = ConfigServices.ConfigureServices();
+                ConfigServices ConfigServices = new ConfigServices();
+                var serviceProvider = ConfigServices.ConfigureServices(Globals);
                 var loggingProcess = serviceProvider.GetService<ILoggingProcess>();
-
-                InitiateProcess(serviceProvider, loggingProcess);
-                loggingProcess.CreateLogfiles();
+                InitiateProcess(serviceProvider, loggingProcess, Globals);
+                loggingProcess.CreateLogfiles(Globals);
 
                 if (Globals.JobId > 0)
                 {
                     AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
-                    objDiary.CreateDiary();
+                    objDiary.CreateDiary(Globals);
                 }
             }
 
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -290,7 +293,7 @@ namespace Claims.ImportTools
                 
             }
         }
-        private static void AttachTMfiles()
+        private void AttachTMfiles()
         {
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
             try
@@ -347,27 +350,29 @@ namespace Claims.ImportTools
                 }
                 if (listTaskManagerLogsModel.Count > 0)
                 {
-                    Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel);
+                    Common Common = new Common();
+                    Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel, Globals);
                 }
             }
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
 
 
-        private static void GetOptionSet()
+        private void GetOptionSet()
         {
             try
             {
 
-                LoggingProcess.ProcessLogger("Get Optionset. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Get Optionset. ", (int)LoggingProcess.LogType.Information, Globals);
                 ImportToolsOptionset ImportToolsOptionset;
                 if (!Globals.IsSilentmode)
                 {
-                    string sResponse = Common.CallAPI("importtools/optionset/" + Globals.OptionSetId, "GET", null);
+                    Common Common = new Common();
+                    string sResponse = Common.CallAPI("importtools/optionset/" + Globals.OptionSetId, "GET", null, Globals);
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }
                 else
@@ -392,11 +397,11 @@ namespace Claims.ImportTools
             }
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
-        private static string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
+        private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
         {
             if (dictKeys.ContainsKey(key))
             {
@@ -405,7 +410,7 @@ namespace Claims.ImportTools
             else
             {
                 Exception exception = new Exception("Invalid arguments provided.");
-                LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw exception;
             }
         }

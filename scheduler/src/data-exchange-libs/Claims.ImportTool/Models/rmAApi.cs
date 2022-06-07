@@ -3,9 +3,15 @@ using System.Dynamic;
 
 namespace ImportTools.Models
 {
-    public static class RmAApi
+    //sbose34 changes the static class to non static
+    public class RmAApi
     {
-        public static string GetAPIUrl(dynamic inputobject)
+        public RmAApi()
+        {
+
+        }
+        //sbose34 added a parameter of Globals class object
+        public string GetAPIUrl(dynamic inputobject, Globals Globals)
         {
             switch(Globals.ImportType.ToUpper())
             {
@@ -27,7 +33,7 @@ namespace ImportTools.Models
         }
 
         //sbose34 added for PPY
-        public static object GetMatchingValue(dynamic obj, string name)
+        public object GetMatchingValue(dynamic obj, string name)
         {
 
             foreach (var item in obj)
@@ -40,7 +46,7 @@ namespace ImportTools.Models
             return null;
         }
 
-        public static object GetPropertyValue(dynamic obj,string name)
+        public object GetPropertyValue(dynamic obj, string name)
         {
             if (obj == null) return false;
             if (obj.GetType() == typeof(IDictionary<string, object>))
@@ -77,7 +83,8 @@ namespace ImportTools.Models
             }
             return  null;
         }
-        public static string GetDisplayErrorField()
+        //sbose34 added a parameter of Globals class object
+        public string GetDisplayErrorField(Globals Globals)
         {
             switch (Globals.ImportType.ToUpper())
             {
@@ -92,11 +99,13 @@ namespace ImportTools.Models
                     return string.Empty;
             }
         }
-        public static string GetSourceErrorField()  
+        //sbose34 added a parameter of Globals class object
+        public string GetSourceErrorField(Globals Globals)
         {
             return Globals.Metadata.SourceErrorField;
         }
-        public static string GetKeyPropertyName()
+        //sbose34 added a parameter of Globals class object
+        public string GetKeyPropertyName(Globals Globals)
         {
             switch (Globals.ImportType.ToUpper())
             {
@@ -110,8 +119,8 @@ namespace ImportTools.Models
                     return string.Empty;
             }
         }
-
-        public static dynamic CreateOptionSet()
+        //sbose34 added a parameter of Globals class object
+        public dynamic CreateOptionSet(Globals Globals)
         {
             dynamic optionset = new ExpandoObject();
             optionset.ByPassScriptEditor = Globals.ImportToolsOptionset.GlobalTab.BypassScriptEditor;

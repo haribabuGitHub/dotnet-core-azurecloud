@@ -13,14 +13,17 @@ namespace ImportTools.Helpers
         readonly PostGreHelper<ImportToolDataModel> ImportToolDataModelPostgreDbHelper;
         readonly PostGreHelper<ProcessLogObject> ProcessLogObjectPostgreDbHelper;
         readonly PostGreHelper<StagingErrorJson> StagingErrorJsonDbHelper;
-        public PostgreDbLayer()
+
+        //sbose34 added a paramter Globals class 
+        public PostgreDbLayer(Globals Globals)
         {
-            StagingErrorJsonDbHelper = new PostGreHelper<StagingErrorJson>();
-            ProcessLogObjectPostgreDbHelper = new PostGreHelper<ProcessLogObject>();
-            ImportToolDataModelPostgreDbHelper = new PostGreHelper<ImportToolDataModel>();
+
+            StagingErrorJsonDbHelper = new PostGreHelper<StagingErrorJson>(Globals);
+            ProcessLogObjectPostgreDbHelper = new PostGreHelper<ProcessLogObject>(Globals);
+            ImportToolDataModelPostgreDbHelper = new PostGreHelper<ImportToolDataModel>(Globals);
         }
 
-        public void SaveJsonInStagingDb(string outputJson)
+        public void SaveJsonInStagingDb(string outputJson, Globals Globals)
         {
             var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@jsonValue", outputJson, NpgsqlDbType.Jsonb);
             string cmdst = "insert into " + Globals.ImportType + "(Data) values(@jsonValue)";
@@ -28,7 +31,8 @@ namespace ImportTools.Helpers
             this.ImportToolDataModelPostgreDbHelper.SaveRecord(cmdst, parameters);
         }
 
-        public List<ImportToolDataModel> GetDataValidationRecords()
+
+        public List<ImportToolDataModel> GetDataValidationRecords(Globals Globals)
         {
             List<ImportToolDataModel> validrecords;
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
@@ -56,7 +60,7 @@ namespace ImportTools.Helpers
             return validrecords;
         }
 
-        public List<ImportToolDataModel> GetDataValidationRecordsSilentMode()
+        public List<ImportToolDataModel> GetDataValidationRecordsSilentMode(Globals Globals)
         {
             List<ImportToolDataModel> validrecords;
 
@@ -83,8 +87,11 @@ namespace ImportTools.Helpers
             return validrecords;
         }
 
-        public List<ImportToolDataModel> GetValidRecordsforDataImport()
+
+        public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = new Common();
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where");
 
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
@@ -124,7 +131,8 @@ namespace ImportTools.Helpers
             return validrecords;
         }
 
-        public List<ProcessLogObject> SelectProcessLog(string collectionname)
+        //sbose34 added a paramter Globals class 
+        public List<ProcessLogObject> SelectProcessLog(string collectionname, Globals Globals)
         {
             List<ProcessLogObject> validrecords;
             string cmdst;
@@ -136,8 +144,11 @@ namespace ImportTools.Helpers
             validrecords = this.ProcessLogObjectPostgreDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
-        public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel)
+        //sbose34 added a paramter Globals class 
+        public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = new Common();
             importToolDataModel.IsValidating = true;
             importToolDataModel.ValidatingMachineId = Common.GetLocalIPAddress();
 
@@ -154,8 +165,11 @@ namespace ImportTools.Helpers
             return this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
 
         }
-        public bool ImportParallelRecord(ImportToolDataModel importToolDataModel)
+        //sbose34 added a paramter Globals class 
+        public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = new Common();
             importToolDataModel.IsImporting = true;
             importToolDataModel.ImportingMachineId = Common.GetLocalIPAddress();
 
@@ -172,9 +186,10 @@ namespace ImportTools.Helpers
             return ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
 
         }
-        public bool VerifyValidMachineId(string idvalue)
+        //sbose34 added a paramter Globals class 
+        public bool VerifyValidMachineId(string idvalue, Globals Globals)
         {
-            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "validatingmachineid");
+            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "validatingmachineid", Globals);
 
             if (importToolDataModel != null)
             {
@@ -182,9 +197,11 @@ namespace ImportTools.Helpers
             }
             return false;
         }
-
-        public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier)
+        //sbose34 added a paramter Globals class 
+        public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = new Common();
             List<ImportToolDataModel> validrecords;
             validrecords = new List<ImportToolDataModel>();
 
@@ -219,15 +236,16 @@ namespace ImportTools.Helpers
             }
             return null;
         }
-        public void SaveerrorJsonToDatabase(string outputJson, string errorType)
+        //sbose34 added a paramter Globals class 
+        public void SaveerrorJsonToDatabase(string outputJson, string errorType, Globals Globals)
         {
             var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@jsonValue", outputJson, NpgsqlDbType.Jsonb);
             string cmdst = "insert into " + errorType + "(Data) values(@jsonValue)";
             IDbDataParameter[] parameters = { parm };
             this.ImportToolDataModelPostgreDbHelper.database.ExecuteNonQuery(cmdst, CommandType.Text, parameters);
         }
-
-        public void ReplaceCollection(ImportToolDataModel importModel)
+        //sbose34 added a paramter Globals class 
+        public void ReplaceCollection(ImportToolDataModel importModel, Globals Globals)
         {
             string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(importModel);
             string Cmdtext;
@@ -240,9 +258,10 @@ namespace ImportTools.Helpers
 
             this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
         }
-        public bool VerifyImportMachineId(string idvalue)
+        //sbose34 added a paramter Globals class 
+        public bool VerifyImportMachineId(string idvalue, Globals Globals)
         {
-            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "importingmachineid");
+            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "importingmachineid", Globals);
 
             if (importToolDataModel != null)
             {
@@ -250,8 +269,8 @@ namespace ImportTools.Helpers
             }
             return false;
         }
-
-        public List<StagingErrorJson> SelectStagingErrorJsonLog(string collectionname)
+        //sbose34 added a paramter Globals class 
+        public List<StagingErrorJson> SelectStagingErrorJsonLog(string collectionname, Globals Globals)
         {
             List<StagingErrorJson> validrecords;
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
@@ -262,8 +281,8 @@ namespace ImportTools.Helpers
             validrecords = this.StagingErrorJsonDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
-
-        public void DeleteFromStaging(string collectionname)
+        //sbose34 added a paramter Globals class 
+        public void DeleteFromStaging(string collectionname, Globals Globals)
         {
             string Cmdtext;
 
@@ -272,8 +291,8 @@ namespace ImportTools.Helpers
             IDbDataParameter[] parameters = { parm };
             this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
         }
-
-        public List<ImportToolDataModel> GetStagingRecordsForJobId()
+        //sbose34 added a paramter Globals class 
+        public List<ImportToolDataModel> GetStagingRecordsForJobId(Globals Globals)
         {
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
@@ -284,8 +303,8 @@ namespace ImportTools.Helpers
 
 
         }
-
-        public List<ImportToolDataModel> GetRecordsforDataVerification()
+        //sbose34 added a paramter Globals class 
+        public List<ImportToolDataModel> GetRecordsforDataVerification(Globals Globals)
         {
             List<ImportToolDataModel> validrecords;
 

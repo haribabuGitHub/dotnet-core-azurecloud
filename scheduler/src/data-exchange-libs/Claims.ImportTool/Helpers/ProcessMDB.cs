@@ -23,15 +23,16 @@ namespace ImportTools.Helpers
         /// Process Mdb File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
             string ConnectionString = string.Empty;
 
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataSet ds = null;
             try
             {
-                LoggingProcess.ProcessLogger(" Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger(" Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
                 ConnectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Globals.FileName;
                 using (OleDbConnection connection = new OleDbConnection(ConnectionString))
                 {
@@ -53,35 +54,37 @@ namespace ImportTools.Helpers
                         ds.Tables[0].AsEnumerable().AsParallel().ForAll(objrow =>
                         {
 
-                            CreateJson(objrow, ConnectionString, objBasehelp);
+                            CreateJson(objrow, ConnectionString, objBasehelp, Globals);
                         });
                     }
                     else
                     {
                         foreach (DataRow objrow in ds.Tables[0].Rows)
                         {
-                            CreateJson(objrow, ConnectionString, objBasehelp);
+                            CreateJson(objrow, ConnectionString, objBasehelp, Globals);
                         }
                     }
 
-                    FileValidation(ConnectionString);
+                    FileValidation(ConnectionString, Globals);
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger(" Error occured while reading file.  ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(" Error occured while reading file.  ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-
-        public void FileValidation(string ConnectionString)
+        //sbose34 added a parameter of Globals class object
+        public void FileValidation(string ConnectionString, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             DataSet childds1 = null;
             DataSet childds2 = null;
             DataSet childds3 = null;
@@ -124,13 +127,13 @@ namespace ImportTools.Helpers
                     if (childds1.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds1.Tables[0].Rows)
-                            Common.AddProcessLog("",objrow, message: "Invalid Header item.Bill document number is a required field", errorreported: "true"); 
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
                     }
 
                     if (childds2.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds2.Tables[0].Rows)
-                            Common.AddProcessLog("",objrow, message: "Invalid Line item.Bill document number is a required field", errorreported: "true"); 
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
                     }
 
 
@@ -147,7 +150,7 @@ namespace ImportTools.Helpers
                     if (childds3.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds3.Tables[0].Rows)
-                            Common.AddProcessLog("",objrow, message: "Invalid Header item.Bill document number is not mapped to any Line Item" +" "+ (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true"); 
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Header item.Bill document number is not mapped to any Line Item" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
                     }
 
                     using (OleDbCommand command = new OleDbCommand(queryInvalidLineItemNotMapped, connection))
@@ -161,7 +164,7 @@ namespace ImportTools.Helpers
                     if (childds4.Tables[0].Rows.Count > 0)
                     {
                         foreach (DataRow objrow in childds4.Tables[0].Rows)
-                            Common.AddProcessLog("",objrow, message: "Invalid Line item.Bill document number is not mapped to any Header" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
+                            Common.AddProcessLog(Globals, "", objrow, message: "Invalid Line item.Bill document number is not mapped to any Header" + " " + (Globals.Metadata.JoinColumn).Split('.')[1], errorreported: "true");
                     }
 
 
@@ -169,15 +172,16 @@ namespace ImportTools.Helpers
             }
             catch (Exception e)
             {
-                Common.AddProcessLog("",RowObj, message: "Error occured while executing method FileValidation: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while executing method FileValidation: " + e.Message, errorreported: "true");
                 throw;
             }
 
         }
-
-        public void CreateJson(DataRow objrow, string ConnectionString, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, Globals Globals)
         {
-
+            Common Common = null;
+            Common = new Common();
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             try
@@ -205,26 +209,28 @@ namespace ImportTools.Helpers
                                 else
                                 {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
                             }
                         }
                     });
 
-                AddChild(objrow, ConnectionString, objBasehelp, RowObj, propertyvalue, requiredfieldvalidation);
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
-              
+                AddChild(objrow, ConnectionString, objBasehelp, RowObj, propertyvalue, requiredfieldvalidation, Globals);
+                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
+
 
             }
             catch (Exception e)
             {
-               Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
-
-        public void AddChild(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, IDictionary<string, dynamic> RowObj, object propertyvalue, List<string> requiredfieldvalidation)
+        //sbose34 added a parameter of Globals class object
+        public void AddChild(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, IDictionary<string, dynamic> RowObj, object propertyvalue, List<string> requiredfieldvalidation, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             foreach (var (First, Second) in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
             {
                 List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
@@ -236,7 +242,7 @@ namespace ImportTools.Helpers
                     childds = new DataSet();
                     System.Type type = objrow[Globals.Metadata.Primarykey].GetType();
 
-                    query= GetQuery(type,query,First,Second,objrow);
+                    query = GetQuery(type, query, First, Second, objrow, Globals);
 
                     using (OleDbCommand command = new OleDbCommand(query, connection))
                     {
@@ -268,7 +274,7 @@ namespace ImportTools.Helpers
                                     //Network Service code issue fix//sbose34 added for RMA-94693
                                     if (config.ParentProperty == "supplementals")
                                     {
-                                        Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                        Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
                                     }
                                     else
                                     {
@@ -283,7 +289,7 @@ namespace ImportTools.Helpers
                             childRecord = new ExpandoObject();
                         }
 
-                        Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+                    Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
 
 
                 }
@@ -295,7 +301,8 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added for RMA-94693
-        public string GetQuery(System.Type type, string query,string First, string Second,DataRow objrow)
+
+        public string GetQuery(System.Type type, string query, string First, string Second, DataRow objrow, Globals Globals)
         {
             
             if (type == typeof(string) || (type == typeof(System.DBNull)))

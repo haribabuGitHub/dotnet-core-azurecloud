@@ -24,39 +24,43 @@ namespace ImportTools.Helpers
         /// Process Csv File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataTable DataTable = null;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
                 CsvFileReader reader = new CsvFileReader(Globals.FileName);
                 DataTable = reader.ReadFile(separator);
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                         {
-                            CreateJson(row, objBasehelp);
+                            CreateJson(row, objBasehelp, Globals);
                         });
                 }
                 else
                 {
                     foreach (DataRow objrow in DataTable.Rows)
                     {
-                        CreateJson(objrow, objBasehelp);
+                        CreateJson(objrow, objBasehelp, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
 
-        public void CreateJson(DataRow row, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             ExpandoObject RowObj = new ExpandoObject();
             int IndexPos = 0;
             try
@@ -80,29 +84,31 @@ namespace ImportTools.Helpers
                                    }
                                    else
                                    {
-                                       AddParentProp(config, RowObj, propertyvalue);
+                                       AddParentProp(config, RowObj, propertyvalue, Globals);
                                    }
                                }
                                IndexPos++;
                            });
 
 
-                objBasehelp.InsertfileDataintoStaging(RowObj, requiredfieldvalidation);
+                objBasehelp.InsertfileDataintoStaging(RowObj, requiredfieldvalidation, Globals);
                 RowObj = new ExpandoObject();
             }
             catch (Exception e)
             {
-                Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
-
-        public void AddParentProp(MappingConfigField config, ExpandoObject RowObj, object propertyvalue)
+        //sbose34 added a parameter of Globals class object
+        public void AddParentProp(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             string parentProp = string.Empty;
             if (config.ParentProperty.Contains(","))
             {
-                SplitingObject(config, RowObj, propertyvalue, parentProp);
+                SplitingObject(config, RowObj, propertyvalue, parentProp, Globals);
             }
             else
             {
@@ -110,12 +116,14 @@ namespace ImportTools.Helpers
                     parentProp = !config.ParentProperty.Contains('.') ? config.ParentProperty + "." + config.PropertyName : config.ParentProperty;
                 else
                     parentProp = config.ParentProperty;
-                Common.AddChildProperty(RowObj, config.PropertyName, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                Common.AddChildProperty(RowObj, config.PropertyName, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
             }
         }
-
-        public void SplitingObject(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp)
+        //sbose34 added a parameter of Globals class object
+        public void SplitingObject(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             foreach (var splitObj in config.ParentProperty.Split(',').Zip(config.PropertyName.Split(',')).Zip(config.IsList.Split(',')))
             {
                 if (string.IsNullOrEmpty(splitObj.Second))
@@ -129,7 +137,7 @@ namespace ImportTools.Helpers
                         parentProp = !splitObj.First.First.Contains('.') ? splitObj.First.First + "." + splitObj.First.Second : splitObj.First.First;
                     else
                         parentProp = splitObj.First.First;
-                    Common.AddChildProperty(RowObj, splitObj.First.Second, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                    Common.AddChildProperty(RowObj, splitObj.First.Second, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
                 }
             }
         }
