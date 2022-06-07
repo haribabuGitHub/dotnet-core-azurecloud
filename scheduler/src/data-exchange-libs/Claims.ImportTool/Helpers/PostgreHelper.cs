@@ -9,10 +9,12 @@ namespace ImportTools.Helpers
 {
     public class PostGreHelper<T>
     {
-        public readonly  DBManager database;
-        public PostGreHelper()
+        public readonly DBManager database;
+
+        //sbose34 added a parameter of Globals class object
+        public PostGreHelper(Globals Globals)
         {
-            static DBManager GetDbInitialisation() => new DBManager(Globals.StagingConnectionString + "Database="+ Globals.StagingDatabaseName);
+            DBManager GetDbInitialisation() => new DBManager(Globals.StagingConnectionString + "Database=" + Globals.StagingDatabaseName);
             database = GetDbInitialisation();
         }
        

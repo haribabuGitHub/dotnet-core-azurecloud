@@ -14,7 +14,9 @@ namespace ImportTools.Helpers
         private readonly MongoDbHelper<ImportToolDataModel> ImportToolDataModelmongoDbHelper = null;
         private readonly MongoDbHelper<ProcessLogObject> ProcessLogObjectmongoDbHelper = null;
         private readonly MongoDbHelper<StagingErrorJson> MongoErrorJsonmongoDbHelper = null;
-        public MongoDblayer()
+
+        //sbose34 added a paramter Globals class 
+        public MongoDblayer(Globals Globals)
         {
             MongoErrorJsonmongoDbHelper = new MongoDbHelper<StagingErrorJson>(Globals.StagingConnectionString, Globals.StagingDatabaseName);
             ProcessLogObjectmongoDbHelper = new MongoDbHelper<ProcessLogObject>(Globals.StagingConnectionString, Globals.StagingDatabaseName);
@@ -40,9 +42,12 @@ namespace ImportTools.Helpers
             ProcessLogObject ProcessLogObject = Newtonsoft.Json.JsonConvert.DeserializeObject<ProcessLogObject>(json);
             return ProcessLogObject;
         }
-        public List<ImportToolDataModel> GetValidRecordsforDataImport()
+        //sbose34 added a paramter Globals class 
+        public List<ImportToolDataModel> GetValidRecordsforDataImport(Globals Globals)
         {
-
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             Expression<Func<ImportToolDataModel, bool>> predicate = null;
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
@@ -64,9 +69,13 @@ namespace ImportTools.Helpers
             return validrecords;
         }
 
-        public ImportToolDataModel GetValidRecordforDataImport()
+        //sbose34 added a paramter Globals class 
+        public ImportToolDataModel GetValidRecordforDataImport(Globals Globals)
         {
-            List<ImportToolDataModel> validrecords = GetValidRecordsforDataImport();
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
+            List<ImportToolDataModel> validrecords = GetValidRecordsforDataImport(Globals);
 
             ImportToolDataModel ImportToolDataModel = null;
 
@@ -89,11 +98,15 @@ namespace ImportTools.Helpers
 
             return ImportToolDataModel;
         }
-        public ImportToolDataModel GetRecordforDataValidation()
+
+        public ImportToolDataModel GetRecordforDataValidation(Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             List<ImportToolDataModel> validrecords = null;
             ImportToolDataModel validarecord = null;
-            validrecords = GetDataValidationRecords();
+            validrecords = GetDataValidationRecords(Globals);
             if ((validrecords != null) && (validrecords.Count > 0))
             {
                 Random random = new Random();
@@ -111,19 +124,28 @@ namespace ImportTools.Helpers
             return validarecord;
         }
 
-        public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel)
+
+        public bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             importToolDataModel.IsValidating = true;
             importToolDataModel.ValidatingMachineId = Common.GetLocalIPAddress();
             return this.ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsValidating, importToolDataModel);
         }
-        public bool ImportParallelRecord(ImportToolDataModel importToolDataModel)
+
+        public bool ImportParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             importToolDataModel.IsImporting = true;
             importToolDataModel.ImportingMachineId = Common.GetLocalIPAddress();
             return ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importToolDataModel.Id && !x.IsImporting, importToolDataModel);
         }
-        public List<ImportToolDataModel> GetDataValidationRecords()
+
+        public List<ImportToolDataModel> GetDataValidationRecords(Globals Globals)
         {
             List<ImportToolDataModel> validrecords = null;
 
@@ -145,7 +167,8 @@ namespace ImportTools.Helpers
 
             return validrecords;
         }
-        public List<ImportToolDataModel> GetDataValidationRecordsSilentMode()
+
+        public List<ImportToolDataModel> GetDataValidationRecordsSilentMode(Globals Globals)
         {
             List<ImportToolDataModel> validrecords = null;
 
@@ -168,7 +191,7 @@ namespace ImportTools.Helpers
             return validrecords;
         }
 
-        public List<ImportToolDataModel> GetRecordsforDataVerification()
+        public List<ImportToolDataModel> GetRecordsforDataVerification(Globals Globals)
         {
             List<ImportToolDataModel> validrecords = null;
 
@@ -181,13 +204,18 @@ namespace ImportTools.Helpers
 
             return validrecords;
         }
-        public void ReplaceCollection(ImportToolDataModel importModel)
+
+        public void ReplaceCollection(ImportToolDataModel importModel, Globals Globals)
         {
             this.ImportToolDataModelmongoDbHelper.UpdateRecord(Globals.ImportType, x => x.Id == importModel.Id, importModel);
         }
 
-        public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier)
+
+        public ImportToolDataModel GetRecordFromIdValue(string idvalue, string machineidentifier, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             List<ImportToolDataModel> validrecords = null;
             validrecords = new List<ImportToolDataModel>();
 
@@ -214,19 +242,10 @@ namespace ImportTools.Helpers
             }
             return null;
         }
-        public bool VerifyValidMachineId(string idvalue)
-        {
-            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "validatingmachineid");
 
-            if (importToolDataModel != null)
-            {
-                return true;
-            }
-            return false;
-        }
-        public bool VerifyImportMachineId(string idvalue)
+        public bool VerifyValidMachineId(string idvalue, Globals Globals)
         {
-            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "importingmachineid");
+            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "validatingmachineid", Globals);
 
             if (importToolDataModel != null)
             {
@@ -235,8 +254,19 @@ namespace ImportTools.Helpers
             return false;
         }
 
+        public bool VerifyImportMachineId(string idvalue, Globals Globals)
+        {
+            ImportToolDataModel importToolDataModel = GetRecordFromIdValue(idvalue, "importingmachineid", Globals);
 
-        private IMongoDatabase GetMongoConnection()
+            if (importToolDataModel != null)
+            {
+                return true;
+            }
+            return false;
+        }
+
+
+        private IMongoDatabase GetMongoConnection(Globals Globals)
         {
             try
             {
@@ -249,17 +279,18 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
 
-        public void SaveJsonInStagingDb(string outputJson)
+
+        public void SaveJsonInStagingDb(string outputJson, Globals Globals)
         {
             IMongoDatabase _database;
             try
             {
-                _database = this.GetMongoConnection();
+                _database = this.GetMongoConnection(Globals);
                 BsonDocument document = BsonDocument.Parse(outputJson);
 
                 var authColl = _database.GetCollection<BsonDocument>(Globals.ImportType);
@@ -283,17 +314,17 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
 
-        public void SaveerrorJsonToDatabase(string outputJson, string errorType)
+        public void SaveerrorJsonToDatabase(string outputJson, string errorType, Globals Globals)
         {
             IMongoDatabase _database;
             try
             {
-                _database = this.GetMongoConnection();
+                _database = this.GetMongoConnection(Globals);
                 BsonDocument document = BsonDocument.Parse(outputJson);
                 var authColl = _database.GetCollection<BsonDocument>(errorType);
                 authColl.InsertOne(document);
@@ -301,13 +332,14 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
 
                 throw;
             }
         }
 
-        public List<ProcessLogObject> SelectProcessLog(string collectionname)
+
+        public List<ProcessLogObject> SelectProcessLog(string collectionname, Globals Globals)
         {
             List<ProcessLogObject> validrecords = null;
 
@@ -315,18 +347,20 @@ namespace ImportTools.Helpers
             validrecords = this.ProcessLogObjectmongoDbHelper.GetRecords(collectionname, x => x.Jobid == Globals.JobId);
             return validrecords;
         }
-        public List<StagingErrorJson> SelectStagingErrorJsonLog(string collectionname)
+
+        public List<StagingErrorJson> SelectStagingErrorJsonLog(string collectionname, Globals Globals)
         {
             List<StagingErrorJson> validrecords;
             validrecords = this.MongoErrorJsonmongoDbHelper.GetRecords(collectionname, x => x.Jobid == Globals.JobId);
             return validrecords;
         }
-        public void DeleteFromStaging(string collectionname)
+
+        public void DeleteFromStaging(string collectionname, Globals Globals)
         {
             this.ProcessLogObjectmongoDbHelper.DeleteManyRecord(collectionname, x => x.Jobid == Globals.JobId);
         }
 
-        public List<ImportToolDataModel> GetStagingRecordsForJobId()
+        public List<ImportToolDataModel> GetStagingRecordsForJobId(Globals Globals)
         {
 
             return this.ImportToolDataModelmongoDbHelper.GetRecords(Globals.ImportType, x => x.JobId == Globals.JobId);

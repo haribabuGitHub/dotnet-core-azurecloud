@@ -16,16 +16,20 @@ namespace ImportTools.Helpers
             _DbLayer = DbLayer;
             _Logger = Logger;
         }
-        public void CreateJson()
+        //sbose34 added a paramter Globals class
+        public void CreateJson(Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             ExpandoObject RowObj = new ExpandoObject();
             int IndexPos = 0;
             BaseHelper objBasehelp = null;
             try
             {
                 IndexPos = 0;
-                objBasehelp = new BaseHelper(false, _DbLayer, _Logger);
-                List<ImportToolDataModel> importtoolDataModellist = _DbLayer.GetRecordsforDataVerification();
+                objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
+                List<ImportToolDataModel> importtoolDataModellist = _DbLayer.GetRecordsforDataVerification(Globals);
                 foreach (ImportToolDataModel importToolDataModel in importtoolDataModellist)
                 {
                     IndexPos = 0;
@@ -36,26 +40,30 @@ namespace ImportTools.Helpers
                                {
                                    if (!string.IsNullOrEmpty(config.PropertyName))
                                    {
-                                       GetPropertyValue(config, requiredfieldvalidation, RowObj);
+                                       GetPropertyValue(config, requiredfieldvalidation, RowObj, Globals);
                                    }
                                    IndexPos++;
                                });
 
                     importToolDataModel.JobId = Globals.JobId;
-                    objBasehelp.UpdateDataVerificationRecord(RowObj, requiredfieldvalidation, importToolDataModel);
+                    objBasehelp.UpdateDataVerificationRecord(RowObj, requiredfieldvalidation, importToolDataModel, Globals);
                     RowObj = new ExpandoObject();
                 }
 
             }
             catch (Exception e)
             {
-                Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
 
-        public void GetPropertyValue(MappingConfigField config, List<string> requiredfieldvalidation, ExpandoObject RowObj)
+        //sbose34 added a paramter Globals class
+        public void GetPropertyValue(MappingConfigField config, List<string> requiredfieldvalidation, ExpandoObject RowObj, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             object propertyvalue;
             propertyvalue = Common.GetPropertyValue(config.Value, config, requiredfieldvalidation);
             if (string.IsNullOrEmpty(config.ParentProperty))
@@ -67,17 +75,20 @@ namespace ImportTools.Helpers
             }
             else
             {
-                GetParentProperty(config, RowObj, propertyvalue);
+                GetParentProperty(config, RowObj, propertyvalue, Globals);
 
             }
         }
-
-        public void GetParentProperty(MappingConfigField config, ExpandoObject RowObj, object propertyvalue)
+        //sbose34 added a paramter Globals class
+        public void GetParentProperty(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             string parentProp = string.Empty;
             if (config.ParentProperty.Contains(","))
             {
-                AddChild(config, RowObj, propertyvalue, parentProp);
+                AddChild(config, RowObj, propertyvalue, parentProp, Globals);
             }
             else
             {
@@ -85,12 +96,16 @@ namespace ImportTools.Helpers
                     parentProp = !config.ParentProperty.Contains('.') ? config.ParentProperty + "." + config.PropertyName : config.ParentProperty;
                 else
                     parentProp = config.ParentProperty;
-                Common.AddChildProperty(RowObj, config.PropertyName, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                Common.AddChildProperty(RowObj, config.PropertyName, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
             }
         }
 
-        public void AddChild(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp)
+        //sbose34 added a paramter Globals class
+        public void AddChild(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             foreach (var splitObj in config.ParentProperty.Split(',').Zip(config.PropertyName.Split(',')).Zip(config.IsList.Split(',')))
             {
                 if (string.IsNullOrEmpty(splitObj.Second))
@@ -104,7 +119,7 @@ namespace ImportTools.Helpers
                         parentProp = !splitObj.First.First.Contains('.') ? splitObj.First.First + "." + splitObj.First.Second : splitObj.First.First;
                     else
                         parentProp = splitObj.First.First;
-                    Common.AddChildProperty(RowObj, splitObj.First.Second, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config);
+                    Common.AddChildProperty(RowObj, splitObj.First.Second, parentProp, propertyvalue, Convert.ToBoolean(config.IsList), config, Globals);
                 }
             }
         }

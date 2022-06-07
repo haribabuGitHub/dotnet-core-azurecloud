@@ -25,43 +25,45 @@ namespace ImportTools.Helpers
         /// Process Pipe File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
-            BaseHelper objBasehelp =  new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataTable DataTable = null;
             DataSet HL = new DataSet();
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
 
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
-                HL = reader1.PipeReadFile(separator);
-                PipeFileValidation(HL);
+                HL = reader1.PipeReadFile(separator, Globals);
+                PipeFileValidation(HL, Globals);
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                     {
-                        CreateJson(row, HL.Tables[1], objBasehelp);
+                        CreateJson(row, HL.Tables[1], objBasehelp, Globals);
                     });
                 }
                 else
                 {
                     foreach (DataRow objrow in HL.Tables[0].Rows)
                     {
-                        CreateJson(objrow, HL.Tables[1], objBasehelp);
+                        CreateJson(objrow, HL.Tables[1], objBasehelp, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file.  ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error occured while reading file.  ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
-
-        public void CreateJson(DataRow objrow, DataTable L, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow objrow, DataTable L, BaseHelper objBasehelp, Globals Globals)
         {
-
+            Common Common = null;
+            Common = new Common();
             object propertyvalue = null;
             string PrimaryKeyValue = "";
             bool containsChild = true;
@@ -95,7 +97,7 @@ namespace ImportTools.Helpers
                             else
                             {
 
-                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
                             }
                         }
@@ -107,24 +109,26 @@ namespace ImportTools.Helpers
                 {
 
 
-                    containsChild = AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, L, requiredfieldvalidation);
+                    containsChild = AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, L, requiredfieldvalidation, Globals);
 
                 }
                 if (containsChild)
                 {
-                    objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+                    objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
                 }
             }
             catch (Exception e)
             {
 
-                Common.AddProcessLog("",RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
-
-        public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation)
+        //sbose34 added a parameter of Globals class object
+        public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
 
@@ -151,7 +155,7 @@ namespace ImportTools.Helpers
                             //Network Service code issue fix//sbose34 added for RMA-94693
                             if (config.ParentProperty=="supplementals")
                             {
-                                Common.AddChildProperty(RowObj, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                Common.AddChildProperty(RowObj, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
                             }
                             else
                             {
@@ -178,14 +182,15 @@ namespace ImportTools.Helpers
                 return false;
             }
 
-            Common.AddChildProperty(RowObj, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null);
+            Common.AddChildProperty(RowObj, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
 
             return true;
         }
-        
-        public void PipeFileValidation(DataSet HL)
+        //sbose34 added a parameter of Globals class object
+        public void PipeFileValidation(DataSet HL, Globals Globals)
         {
-
+            Common Common = null;
+            Common = new Common();
             DataView InvalidLineitemsWithBlank = new DataView(HL.Tables[1]);
 
             InvalidLineitemsWithBlank.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], null);
@@ -196,7 +201,7 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrowL in InvalidLineitemrows)
                 {
-                    Common.AddProcessLog("", objrowL, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
+                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Line item.Bill document number is a required field", errorreported: "true");
                 }
             }
 
@@ -211,13 +216,15 @@ namespace ImportTools.Helpers
             {
                 foreach (DataRow objrowL in InvalidHeaderitemrows)
                 {
-                    Common.AddProcessLog("", objrowL, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
+                    Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Header item.Bill document number is a required field", errorreported: "true");
                 }
             }
-            HeaderLineItemsNotMapped(HL);
+            HeaderLineItemsNotMapped(HL, Globals);
         }
-        public void HeaderLineItemsNotMapped(DataSet HL)
+        public void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             DataView AllHeaderItems = new DataView(HL.Tables[0]);
 
             DataView AllLineItems = new DataView(HL.Tables[1]);
@@ -236,7 +243,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidHeaderitemrows1.Any())
                     {
-                        Common.AddProcessLog("", objrowH, message: "Invalid Header item.Bill document number is not mapped to any Line Items", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowH, message: "Invalid Header item.Bill document number is not mapped to any Line Items", errorreported: "true");
                     }
                 }
             }
@@ -250,7 +257,7 @@ namespace ImportTools.Helpers
 
                     if (!InvalidLineitemrows1.Any())
                     {
-                        Common.AddProcessLog("", objrowL, message: "Invalid Line item.Bill document number is not mapped to any Header", errorreported: "true");
+                        Common.AddProcessLog(Globals, "", objrowL, message: "Invalid Line item.Bill document number is not mapped to any Header", errorreported: "true");
                     }
                 }
             }

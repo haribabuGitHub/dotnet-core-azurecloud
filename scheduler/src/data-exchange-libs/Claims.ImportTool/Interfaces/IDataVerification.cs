@@ -1,7 +1,9 @@
-﻿namespace ImportTools.Interfaces
+﻿using ImportTools.Models;
+namespace ImportTools.Interfaces
 {
     public interface IDataVerification
     {
-        public void CreateJson();
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(Globals Globals);
     }
 }

@@ -8,12 +8,13 @@ namespace Claims.Db
     public class DBManager
     {
         readonly IDatabaseHandler database;
-
+        readonly DataParameterLayer dataParam = null;
         public DBManager(string connectionString)
         {
             DatabaseHandlerFactory dbFactory;
             dbFactory = new DatabaseHandlerFactory(connectionString);
             database = dbFactory.CreateDatabase();
+            dataParam = new DataParameterLayer();
         }
 
         public IDbConnection GetDatabaseConnection()
@@ -28,17 +29,19 @@ namespace Claims.Db
 
         public IDbDataParameter CreateParam(string name, object value, NpgsqlDbType dbType)
         {
-            return DataParameterLayer.CreateParameter( name, value, dbType, ParameterDirection.Input);
+
+
+            return dataParam.CreateParameter(name, value, dbType, ParameterDirection.Input);
         }
 
         public IDbDataParameter CreateParameter(string name, int size, object value, NpgsqlDbType dbType)
         {
-            return DataParameterLayer.CreateParameter( name, size, value, dbType, ParameterDirection.Input);
+            return dataParam.CreateParameter(name, size, value, dbType, ParameterDirection.Input);
         }
 
         public IDbDataParameter CreateParameter(string name, int size, object value, NpgsqlDbType dbType, ParameterDirection direction)
         {
-            return DataParameterLayer.CreateParameter( name, size, value, dbType, direction);
+            return dataParam.CreateParameter(name, size, value, dbType, direction);
         }
 
         public DataTable GetDataTable(string commandText, CommandType commandType, IDbDataParameter[] parameters=null )

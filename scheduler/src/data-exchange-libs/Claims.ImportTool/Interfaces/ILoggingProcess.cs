@@ -5,9 +5,10 @@ namespace ImportTools.Interfaces
 {
    public interface ILoggingProcess
     {
-        void CreateLogfiles();
-        void LogValidationErrorsinStaging(ImportToolDataModel importToolDataModel);
-        void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject);
-        void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject);
+        //sbose34 added a parameter of Globals class object
+        void CreateLogfiles(Globals Globals);
+        void LogValidationErrorsinStaging(ImportToolDataModel importToolDataModel, Globals Globals);
+        void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject, Globals Globals);
+        void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject, Globals Globals);
     }
 }

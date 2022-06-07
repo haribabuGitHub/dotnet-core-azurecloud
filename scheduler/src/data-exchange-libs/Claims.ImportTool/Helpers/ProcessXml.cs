@@ -25,24 +25,25 @@ namespace ImportTools.Helpers
         /// Process XML File Data To Object
         /// </summary>
         /// <returns></returns>
-        public void ProcessData(char separator)
+        /// //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals)
         {
 
-            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger);
+            BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataTable DataTable = null;
             DataSet ds;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
 
                 XmlFileReader reader = new XmlFileReader(Globals.FileName);
-                ds = reader.XmlReadFile(separator);
+                ds = reader.XmlReadFile(separator, Globals);
 
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                     {
-                        CreateJson(row, objBasehelp);
+                        CreateJson(row, objBasehelp, Globals);
                     });
                 }
                 else
@@ -50,19 +51,21 @@ namespace ImportTools.Helpers
                     foreach (DataRow objrow in ds.Tables[0].Rows)
                     {
 
-                        CreateJson(objrow, objBasehelp);
+                        CreateJson(objrow, objBasehelp, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file.. ", (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("Error occured while reading file.. ", (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
-
-        public void CreateJson(DataRow row, BaseHelper objBasehelp)
+        //sbose34 added a parameter of Globals class object
+        public void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
         {
+            Common Common = null;
+            Common = new Common();
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             Tuple<string, string> parentProperty = null;
@@ -92,19 +95,19 @@ namespace ImportTools.Helpers
                                    else
                                    {
 
-                                       Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config);
+                                       Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
                                    }
                                }
                            });
 
 
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation);
+                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
                 RowObj = new ExpandoObject();
             }
             catch (Exception e)
             {
-                Common.AddProcessLog("", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }

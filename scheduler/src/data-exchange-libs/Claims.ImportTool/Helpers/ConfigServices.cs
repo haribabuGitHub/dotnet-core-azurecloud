@@ -5,18 +5,21 @@ using System;
 
 namespace ImportTools.Helpers
 {
-    public static class ConfigServices
+    //sbose34 converts static class to non static class
+    public class ConfigServices
     {
 
         /// <summary>
         /// Inject Services
         /// </summary>
         /// <returns>ServiceProvider</returns>
-        public static ServiceProvider ConfigureServices()
+        /// //sbose34 added a paramter Globals class
+        public ServiceProvider ConfigureServices(Globals Globals)
         {
             try
             {
                 var serviceCollection = new ServiceCollection();
+                serviceCollection.AddSingleton(Globals); //sbose34 added a singleton method of Globals class
                 serviceCollection.AddTransient<ProcessMdb>();
 
                 serviceCollection.AddTransient<ProcessCsv>();
@@ -67,7 +70,7 @@ namespace ImportTools.Helpers
                             return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
                         default:
                             Exception ex = new Exception("FileFormat not identified");
-                            LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                            LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw ex;
                     }
                 });
@@ -75,7 +78,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

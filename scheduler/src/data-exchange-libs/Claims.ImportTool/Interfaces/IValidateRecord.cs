@@ -1,7 +1,11 @@
-﻿namespace ImportTools.Interfaces
+﻿
+using ImportTools.Models;
+
+namespace ImportTools.Interfaces
 {
    public interface IValidateRecord
     {
-        public void ValidateData();
+        //sbose34 added a parameter of Globals class object
+        public void ValidateData(Globals Globals);
     }
 }

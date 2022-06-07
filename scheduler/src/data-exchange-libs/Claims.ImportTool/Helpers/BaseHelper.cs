@@ -20,7 +20,9 @@ namespace ImportTools.Helpers
     {
         readonly IdatabaseCommonLayer _DbLayer;
         readonly ILoggingProcess _Logger;
-        public BaseHelper(bool bReadFile, IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
+
+        //sbose34 added a paramter Globals class 
+        public BaseHelper(bool bReadFile, IdatabaseCommonLayer DbLayer, ILoggingProcess Logger, Globals Globals)
         {
             _DbLayer = DbLayer;
             _Logger = Logger;
@@ -28,22 +30,22 @@ namespace ImportTools.Helpers
             {
                 Globals.RawConfig = new List<MappingConfigField>();
                 Globals.Metadata = new MappingConfigMetadataContent();
-                ReadConfig();
+                ReadConfig(Globals);
                 switch (Globals.FileLocationType.ToUpper())
                 {
                     case "SHAREDPATH":
-                        DownloadFileFromSharedPath(Globals.FileLocation);
+                        DownloadFileFromSharedPath(Globals.FileLocation, Globals);
                         break;
                     case "SFTP":
                         if (Globals.FileLocation.Split("--").Length < 4)
                         {
 
                             Exception exception = new Exception("invalid SFTP path");
-                            LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                            LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw exception;
 
                         }
-                        DownloadfileFromSFTP(Globals.FileLocation.Split("--")[0], Globals.FileLocation.Split("--")[1], Globals.FileLocation.Split("--")[2], Globals.FileLocation.Split("--")[3]);
+                        DownloadfileFromSFTP(Globals.FileLocation.Split("--")[0], Globals.FileLocation.Split("--")[1], Globals.FileLocation.Split("--")[2], Globals.FileLocation.Split("--")[3], Globals);
                         break;
                     case "S3AWS":
                         string[] arr = Globals.FileLocation.Split("--");
@@ -60,7 +62,7 @@ namespace ImportTools.Helpers
                             Globals.S3Region = arr[3];
                             Globals.S3SecretKey = arr[4];
                         }
-                        DownloadfileFromAWSS3(Globals.appsettingsConfig.filedownloadpath);
+                        DownloadfileFromAWSS3(Globals.appsettingsConfig.filedownloadpath, Globals);
                         break;
                 }
 
@@ -68,20 +70,22 @@ namespace ImportTools.Helpers
                 {
 
                     Exception exception = new Exception("Import file not found.");
-                    LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                    LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw exception;
                 }
             }
         }
 
-        public void DisposeItems()
+        //sbose34 added a paramter Globals class 
+        public void DisposeItems(Globals Globals)
         {
             Globals.RawConfig = null;
             Globals.Metadata = null;
         }
 
         //sbose34 added for standalone application
-        public void ReadMetaData()
+        //sbose34 added a paramter Globals class 
+        public void ReadMetaData(Globals Globals)
         {
 
             try
@@ -94,14 +98,13 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-
-
-        private void DownloadFileFromSharedPath(string filepath)
+        //sbose34 added a paramter Globals class 
+        private void DownloadFileFromSharedPath(string filepath, Globals Globals)
         {
             string fileextention = Globals.FileFormat.ToLower();
             if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
@@ -140,14 +143,15 @@ namespace ImportTools.Helpers
                 {
                     byte[] filebytes = System.IO.File.ReadAllBytes(sFileName);
                     FileInfo fileInfo = new FileInfo(sFileName);
-                    CreateFile(filebytes, fileInfo.Name);
+                    CreateFile(filebytes, fileInfo.Name, Globals);
                     break;
                 }
             }
 
 
         }
-        private void CreateFile(byte[] file, string filename)
+        //sbose34 added a paramter Globals class 
+        private void CreateFile(byte[] file, string filename, Globals Globals)
         {
             File.WriteAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + filename, file);
 
@@ -155,19 +159,20 @@ namespace ImportTools.Helpers
 
 
         }
-        private void DownloadfileFromSFTP(string host, string username, string password, string SourceFolderPath)
+        //sbose34 added a parameter of Globals class object
+        private void DownloadfileFromSFTP(string host, string username, string password, string SourceFolderPath, Globals Globals)
         {
             using var sftp = new SftpClient(host, username, password);
             try
             {
                 sftp.Connect();
-                DownloadDirectory(sftp, SourceFolderPath, Globals.appsettingsConfig.filedownloadpath);
+                DownloadDirectory(sftp, SourceFolderPath, Globals.appsettingsConfig.filedownloadpath, Globals);
             }
 
 
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -175,7 +180,8 @@ namespace ImportTools.Helpers
                 sftp.Disconnect();
             }
         }
-        private bool DownloadFile(SftpClient client, SftpFile file, string directory)
+        //sbose34 added a paramter Globals class 
+        private bool DownloadFile(SftpClient client, SftpFile file, string directory, Globals Globals)
         {
             string fileextention = Globals.FileFormat;
             if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
@@ -208,7 +214,7 @@ namespace ImportTools.Helpers
 
             if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
             {
-                LoggingProcess.ProcessLogger("Downloading " + file.FullName, (int)LoggingProcess.LogType.Information);
+                LoggingProcess.ProcessLogger("Downloading " + file.FullName, (int)LoggingProcess.LogType.Information, Globals);
                 using Stream fileStream = File.OpenWrite(Path.Combine(directory, file.Name));
                 client.DownloadFile(file.FullName, fileStream);
                 Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + file.Name;
@@ -217,20 +223,22 @@ namespace ImportTools.Helpers
 
             return false;
         }
-        private void DownloadDirectory(SftpClient client, string source, string destination)
+
+        //sbose34 added a paramter Globals class 
+        private void DownloadDirectory(SftpClient client, string source, string destination, Globals Globals)
         {
             var files = client.ListDirectory(source);
             foreach (var file in files)
             {
-                if (!file.IsDirectory && !file.IsSymbolicLink && DownloadFile(client, file, destination))
+                if (!file.IsDirectory && !file.IsSymbolicLink && DownloadFile(client, file, destination, Globals))
                 {
                     break;
                 }
 
             }
         }
-
-        private void DownloadfileFromAWSS3(string directory)//psable added for S3 bucket support changes
+        //sbose34 added a paramter Globals class 
+        private void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
         {
             try
             {
@@ -285,12 +293,12 @@ namespace ImportTools.Helpers
                     };
 
 
-                    LoggingProcess.ProcessLogger("Downloading " + filename + " from S3 Bucket", (int)LoggingProcess.LogType.Information);
+                    LoggingProcess.ProcessLogger("Downloading " + filename + " from S3 Bucket", (int)LoggingProcess.LogType.Information, Globals);
                     transferUtility.Download(downloadRequest);
 
                     Globals.FileName = Path.Combine(directory, filename);
 
-                    LoggingProcess.ProcessLogger(" Downloaded " + filename, (int)LoggingProcess.LogType.Information);
+                    LoggingProcess.ProcessLogger(" Downloaded " + filename, (int)LoggingProcess.LogType.Information, Globals);
 
 
                 }
@@ -299,7 +307,7 @@ namespace ImportTools.Helpers
             }
             catch(Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             
@@ -334,7 +342,9 @@ namespace ImportTools.Helpers
         /// <summary>
         /// Read config files
         /// </summary>
-        private void ReadConfig()
+        /// //sbose34 added a paramter Globals class 
+
+        private void ReadConfig(Globals Globals)
         {
             ConfigurationBuilder oConfigurationBuilder;
             IConfiguration m_oConfig;
@@ -351,18 +361,19 @@ namespace ImportTools.Helpers
                 var fieldmappingsection = m_oConfig.GetSection("Mapping").GetSection("FieldMapping").GetSection(Globals.ImportType).GetSection("Fields");
                 List<FieldMapping> lstFieldMapping = fieldmappingsection.Get<List<FieldMapping>>();
 
-                ConfigBuilder(lstFieldMapping);
+                ConfigBuilder(lstFieldMapping, Globals);
 
             }
 
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-        private void ConfigBuilder(List<FieldMapping> lstFieldMapping)
+
+        private void ConfigBuilder(List<FieldMapping> lstFieldMapping, Globals Globals)
         {
             Globals.RawConfig.AsParallel().ForAll(record =>
             {
@@ -401,28 +412,36 @@ namespace ImportTools.Helpers
             }
         }
 
-        public void ValidateData(ImportToolDataModel importToolDataModel)
+
+        public void ValidateData(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            string sresponse = Common.CallAPI("ImportToolValidation", "POST", importToolDataModel);
+            Common Common = null;
+            Common = new Common();
+            string sresponse = Common.CallAPI("ImportToolValidation", "POST", importToolDataModel, Globals);
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
             if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
             {
-                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject);
+                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
             }
             else
             {
                 ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(sresponse);
                 response.Id = importToolDataModel.Id;
-                _Logger.LogValidationErrorsinStaging(response);
-                _DbLayer.ReplaceCollection(response);
+                _Logger.LogValidationErrorsinStaging(response, Globals);
+                _DbLayer.ReplaceCollection(response, Globals);
             }
 
         }
-
-        public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation)
+        //sbose34 added a paramter Globals class 
+        public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals)
         {
+            //sbose34 created common and RmAApi class object
+            Common Common = null;
+            Common = new Common();
+            RmAApi RmAApi = null;
+            RmAApi = new RmAApi();
             try
             {
                 ImportToolDataModel details = new ImportToolDataModel
@@ -445,7 +464,7 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset = RmAApi.CreateOptionSet()
+                    SelectedOptionset = RmAApi.CreateOptionSet(Globals)
                 };
 
                 foreach (string serror in requiredfieldvalidation)
@@ -457,18 +476,21 @@ namespace ImportTools.Helpers
 
                 details.Id = Guid.NewGuid().ToString();
                 string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(details);
-                _DbLayer.SaveJsonInStagingDb(sreturnvalue);
+                _DbLayer.SaveJsonInStagingDb(sreturnvalue, Globals);
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-
-        public void UpdateDataVerificationRecord(ExpandoObject rowObj, List<string> requiredfieldvalidation, ImportToolDataModel details)
+        //sbose34 added a paramter Globals class 
+        public void UpdateDataVerificationRecord(ExpandoObject rowObj, List<string> requiredfieldvalidation, ImportToolDataModel details, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             try
             {
                 details.InputObject = rowObj;
@@ -481,27 +503,29 @@ namespace ImportTools.Helpers
                 details.IsValidating = false;
                 details.IsValidObject = false;
                 details.IsImporting = false;
-                _DbLayer.ReplaceCollection(details);
+                _DbLayer.ReplaceCollection(details, Globals);
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
         }
-        public ImportToolDataModel CallruleEngineforDataSave(ImportToolDataModel importToolDataModel)
+        //sbose34 added a paramter Globals class 
+        public ImportToolDataModel CallruleEngineforDataSave(ImportToolDataModel importToolDataModel, Globals Globals)
         {
+            //sbose34 created common class object
+            Common Common = null;
+            Common = new Common();
             try
             {
-                string sresponse = Common.CallAPI("ImportToolImportData", "POST", importToolDataModel);
-
-
+                string sresponse = Common.CallAPI("ImportToolImportData", "POST", importToolDataModel, Globals);
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject);
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
                     return null;
                 }
                 else
@@ -513,7 +537,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 

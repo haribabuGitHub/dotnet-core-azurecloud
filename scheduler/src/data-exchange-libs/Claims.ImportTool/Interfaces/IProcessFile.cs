@@ -1,7 +1,10 @@
-﻿namespace ImportTools.Interfaces
+﻿using ImportTools.Models;
+
+namespace ImportTools.Interfaces
 {
     public interface IProcessFile
     {
-        public void ProcessData(char separator);
+        //sbose34 added a parameter of Globals class object
+        public void ProcessData(char separator, Globals Globals);
     }
 }

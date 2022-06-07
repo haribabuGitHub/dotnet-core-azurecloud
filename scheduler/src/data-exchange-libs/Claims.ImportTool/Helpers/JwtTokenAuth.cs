@@ -7,9 +7,11 @@ using System.Text.Json;
 
 namespace ImportTools.Helpers
 {
-    public static class JwtTokenAuth
+    //sbose34 changes class from static to non static
+    public class JwtTokenAuth
     {
-        public static void GetRMAJWT()
+        //sbose34 added a parameter of Globals class object
+        public void GetRMAJWT(Globals Globals)
         {
             string jwt = string.Empty;
             try
@@ -35,7 +37,7 @@ namespace ImportTools.Helpers
                     {
 
                         Exception exception = new Exception("Please make sure audience 'rmAUXTools' is setup in the system.");
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error);
+                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
                 }
@@ -46,7 +48,7 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger("An error occured while fetching JWT: " + ex.Message, (int)LoggingProcess.LogType.Error);
+                LoggingProcess.ProcessLogger("An error occured while fetching JWT: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
