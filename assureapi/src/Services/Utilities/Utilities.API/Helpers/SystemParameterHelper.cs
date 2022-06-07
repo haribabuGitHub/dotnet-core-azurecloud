@@ -402,6 +402,10 @@ namespace Utilities.API.Helpers
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("importToolFileLocationList")).ToDictionary(x => x.Key, x => x.Value);
                 this.ImportToolFileLocationList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("importToolDbTypeList")).ToDictionary(x => x.Key, x => x.Value);
+                this.ImportToolDbTypeList(filteredResoureItem, ref objGeneralSystemParameter);
+                filteredResoureItem.Clear();
             }
             catch (Exception ex)
             {
@@ -906,6 +910,33 @@ namespace Utilities.API.Helpers
             }
 
             objGeneralSystemParameter.ImportToolFileLocationList = lstItem;
+        }
+
+        private void ImportToolDbTypeList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "importToolDbTypeList:option0":
+                        objItem.value = "MONGO";
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "importToolDbTypeList:option1":
+                        objItem.value = "POSTGRE";
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.ImportToolDbTypeList = lstItem;
         }
 
         private void NotifyAdjusterOptionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)

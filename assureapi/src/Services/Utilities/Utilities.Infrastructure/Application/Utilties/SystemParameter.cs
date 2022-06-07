@@ -360,6 +360,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "ImportToolServer", "IT_SFTP_SERVER" },
                 { "ImportToolUserId", "IT_SFTP_USER_ID" },
                 { "ImportToolFileLocSelection", "IT_FILE_LOCATION" },
+                { "ImportToolDbTypeSelection","IT_STAG_DB_TYPE"},
                 { "ImportToolPassword", "IT_SFTP_PASSWORD" },
                 { "ImportToolFolder", "IT_SFTP_FOLDER" },
                 { "ImportToolStagingConnectionStr", "IT_STAG_CONN" },

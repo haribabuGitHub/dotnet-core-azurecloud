@@ -2106,6 +2106,23 @@ namespace Utilities.Application.Models
         /// The ImportToolFileLocationList.
         /// </value>
         public List<IDictionary<string, object>> ImportToolFileLocationList { get; set; }
+		
+		 /// <summary>
+        /// Gets or sets the ImortToolDbTypeSelection.
+        /// </summary>
+        /// <value>
+        /// The ImportToolDbTypeSelection.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolDbTypeSelection']")]
+        public string ImportToolDbTypeSelection { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolDbTypeList.
+        /// </summary>
+        /// <value>
+        /// The ImportToolDbTypeList.
+        /// </value>
+        public List<IDictionary<string, object>> ImportToolDbTypeList { get; set; }
 
         /// <summary>
         /// Gets or sets the ImportToolSharedLocation.
