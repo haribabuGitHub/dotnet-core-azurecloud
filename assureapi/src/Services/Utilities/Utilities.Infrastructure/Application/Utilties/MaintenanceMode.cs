@@ -330,9 +330,7 @@
 
             try
             {
-                int authUserCount = p_iAuthUserGroup.Count;
-                if (authUserCount >= 0)
-                    this.DeleteMaintAuthUserGroupList();
+                this.DeleteMaintAuthUserGroupList();
                 writer = DbFactory.GetDbWriter(ConnectString);
 
                 foreach (var lListItem in p_iAuthUserGroup)
