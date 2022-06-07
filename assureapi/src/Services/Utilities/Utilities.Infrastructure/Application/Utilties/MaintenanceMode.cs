@@ -129,7 +129,13 @@
                         objXML = p_objXmlIn.SelectSingleNode("//MaintenanceMode/AuthUsers");
                         UserGroupID(objXML, ref lUsrGrpId);
                         this.SaveMaintAuthUserGroupList(lUsrGrpId);
+                        if (string.Compare(sMaintMode, "-1") != 0)
+                        {
+                            SaveParmNameValues("TASK_MNGR_MNTNCE", "0");
+                            this.SetTaskManagerActivityStatus("-1");
+                        }
                         m_objSysSetting.ResetSettings();
+                       
                     }
                 }
 
