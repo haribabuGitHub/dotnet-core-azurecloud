@@ -60,7 +60,7 @@ namespace ImportTools.Helpers
                             Globals.S3Region = arr[3];
                             Globals.S3SecretKey = arr[4];
                         }
-                        _ = DownloadfileFromAWSS3Async(Globals.appsettingsConfig.filedownloadpath);
+                        DownloadfileFromAWSS3(Globals.appsettingsConfig.filedownloadpath);
                         break;
                 }
 
@@ -230,7 +230,7 @@ namespace ImportTools.Helpers
             }
         }
 
-        private async Task DownloadfileFromAWSS3Async(string directory)//psable for S3 bucket support changes
+        private void DownloadfileFromAWSS3(string directory)//psable added for S3 bucket support changes
         {
             try
             {
@@ -260,54 +260,41 @@ namespace ImportTools.Helpers
                 {
                     filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention;
                 }
+                var s3Client = new AmazonS3Client(Globals.S3AccessKey, Globals.S3SecretKey, RegionEndpoint.GetBySystemName(Globals.S3Region));
 
-                IAmazonS3 S3client;
-                using (S3client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region)))
+                var bucketName = Globals.S3Bucket;
+                var filePath = Path.Combine(directory, filename);
+                var fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, s3Client);
+
+                if (!fileExsists.Result)
                 {
-                    var bucketName = Globals.S3Bucket;
-                    var filePath = Path.Combine(directory, filename);
-                    S3Bucket objS3bk = new S3Bucket
+                    filename = Path.ChangeExtension(filename, fileextention.ToLower());
+                    fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, s3Client);
+                }
+
+
+                if (fileExsists.Result)
+                {
+
+                    using TransferUtility transferUtility = new Amazon.S3.Transfer.TransferUtility(s3Client);
+                    TransferUtilityDownloadRequest downloadRequest = new TransferUtilityDownloadRequest
                     {
-                        BucketName = Globals.S3Bucket
+                        BucketName = Globals.S3Bucket,
+                        Key = Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename,
+                        FilePath = filePath,
                     };
-                    ListBucketsResponse response = await S3client.ListBucketsAsync();
-                    if (response.Buckets.Contains(objS3bk))
-                    {
-
-                        var fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, S3client);
-
-                        if (!fileExsists.Result)
-                        {
-                            filename = Path.ChangeExtension(filename, fileextention.ToLower());
-                            fileExsists = FileExistsS3Async(bucketName, Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename, S3client);
-                        }
 
 
-                        if (fileExsists.Result)
-                        {
+                    LoggingProcess.ProcessLogger("Downloading " + filename + " from S3 Bucket", (int)LoggingProcess.LogType.Information);
+                    transferUtility.Download(downloadRequest);
 
-                            using TransferUtility transferUtility = new Amazon.S3.Transfer.TransferUtility(S3client);
-                            TransferUtilityDownloadRequest downloadRequest = new TransferUtilityDownloadRequest
-                            {
-                                BucketName = Globals.S3Bucket,
-                                Key = Globals.S3FileLocation + Path.AltDirectorySeparatorChar + filename,
-                                FilePath = filePath,
-                            };
+                    Globals.FileName = Path.Combine(directory, filename);
 
-                           
-                            LoggingProcess.ProcessLogger("0 ^*^*^ Downloading "+ filename +" from S3 Bucket", (int)LoggingProcess.LogType.Information);
-                            transferUtility.Download(downloadRequest);
-
-                            Globals.FileName = Path.Combine(Globals.appsettingsConfig.filedownloadpath, filename);
-                            
-                            LoggingProcess.ProcessLogger("0 ^*^*^ Downloaded "+ filename, (int)LoggingProcess.LogType.Information);
-
-
-                        }
-                    }
+                    LoggingProcess.ProcessLogger(" Downloaded " + filename, (int)LoggingProcess.LogType.Information);
 
 
                 }
+
 
             }
             catch(Exception ex)
@@ -336,10 +323,9 @@ namespace ImportTools.Helpers
                 
                 return true;
             }
-            catch (Amazon.S3.AmazonS3Exception ex)
+            catch
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error);
-                throw;
+                return false;
             }
 
         }
