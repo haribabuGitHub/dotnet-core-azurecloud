@@ -180,6 +180,7 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.FileFormatList = objHelper.GetCodeListData("IMPORT_TOOL_FILE_FORMAT", userlogin.objRiskmasterDatabase.ConnectionString, fileFormatSCodes);
             objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
             objRequest.ImportTaskType = "MBR";
+            objRequest.ImportType = "FUNDS";
 
             if (optionsetId == 0)
             {
@@ -193,6 +194,16 @@ namespace Utilities.API.Helpers.TaskManager
                     objCache.GetCodeInfo(objRequest.ModeType.Id, ref shortCode, ref codeDesc);
                     objRequest.ModeType.ShortCode = shortCode;
                     objRequest.ModeType.Desc = codeDesc;
+                }
+
+                if (objRequest.DistributionTypeCode.Id == 0)
+                {
+                    string shortCode = string.Empty;
+                    string codeDesc = string.Empty;
+                    objRequest.DistributionTypeCode.Id = objCache.GetShortCodeId("RML", "DISTRIBUTION_TYPE");
+                    objCache.GetCodeInfo(objRequest.DistributionTypeCode.Id, ref shortCode, ref codeDesc);
+                    objRequest.DistributionTypeCode.ShortCode = shortCode;
+                    objRequest.DistributionTypeCode.Desc = codeDesc;
                 }
             }
         }
