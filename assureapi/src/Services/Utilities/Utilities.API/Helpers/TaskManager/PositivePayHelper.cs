@@ -145,6 +145,7 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
 
             optionSet.filterCriteria.Add(filterCriteria);
+            filterCriteria = new FilterCriteria();
 
             // filter criteria 2
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);

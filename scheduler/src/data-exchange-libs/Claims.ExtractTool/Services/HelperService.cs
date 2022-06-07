@@ -244,7 +244,7 @@ namespace Claims.ExtractTool.Services
 
         private string ModifyNumberValue(Profile profile, string value)
         {
-            if (!string.IsNullOrEmpty(profile.MultiplyWith.ToString()) && !string.IsNullOrEmpty(value))
+            if (profile.MultiplyWith != 0 && !string.IsNullOrEmpty(value))
             {
                 value = Convert.ToInt64((Convert.ToDouble(value) * profile.MultiplyWith)).ToString();
 

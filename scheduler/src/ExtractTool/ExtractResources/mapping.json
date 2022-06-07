@@ -1337,7 +1337,7 @@
               "profile": "Fixed12"
             },
             {
-              "key": "Filler",
+              "key": "Filler1",
               "fieldLink": "",
               "profile": "Fixed166"
             }
@@ -3763,6 +3763,31 @@
       ],
       "displayFields": [
         {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "Text": "Check Control Number",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "IsPrimaryField": true,
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+          "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+          "Text": "IssueOrVoidDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "ccf2b89e7ea4a86797770a7859c429694727c15f8b06cb3f",
           "fieldDescription": "Payment Search->Funds->Funds->Payee Eid",
           "Text": "PayeeEid",
@@ -3904,8 +3929,7 @@
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a25556297fc7b8ea4",
           "fieldDescription": "Payment Search->Funds->Account Name",
           "Text": "AccountName",
-          "profile": "IgnoreFieldInExtract",
-          "IsPrimaryField": true
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "8559973c8b220ad68938865f0e2eb5a6add65ecdfa33d563527d77707682f466",
