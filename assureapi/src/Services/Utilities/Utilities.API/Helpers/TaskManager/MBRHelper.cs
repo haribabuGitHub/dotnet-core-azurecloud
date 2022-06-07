@@ -46,7 +46,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractOptions objTMModel = new ImportExtractOptions
             {
                 TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(mbr.TaskManager, userLogin),
-                OptionSetJson = this.GetMBRJson(mbr),
+                OptionSetJson = importExtract.PrepareOptionSetConfigJson(mbr),
                 OptionSetName = mbr.OptionSetName,
                 OptionSetId = mbr.TaskManager.OptionSetId,
                 TaskTypeId = mbr.TaskManager.TaskType,
@@ -82,18 +82,31 @@ namespace Utilities.API.Helpers.TaskManager
         public Mbr GetMBRData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
             Mbr mbr = new Mbr();
+            mbr.TaskManager.OptionSetId = optionsetId;
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, out string optionSetName, configName);
-            if (!string.IsNullOrEmpty(json))
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, userLogin.DatabaseId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
-                mbr = JsonConvert.DeserializeObject<Mbr>(json);
-                mbr.OptionSetName = optionSetName;
+                try
+                {
+                    mbr = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
+                    mbr.OptionSetName = optionSet.OptionSetName;
+                    mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                }
+                catch (Exception)
+                {
+                    // do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                }
+            }
+
+            if (string.IsNullOrEmpty(subTaskType))
+            {
                 subTaskType = mbr.TaskManager.SubTaskType;
             }
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                this.BindImportData(mbr, userLogin, optionsetId);
+                this.BindImportData(mbr, userLogin, mbr.TaskManager.OptionSetId);
             }
 
             return mbr;
@@ -206,16 +219,6 @@ namespace Utilities.API.Helpers.TaskManager
                     objRequest.DistributionTypeCode.Desc = codeDesc;
                 }
             }
-        }
-
-        /// <summary>
-        /// Get mbr json option set model.
-        /// </summary>
-        /// <param name="mbr">mbr.</param>
-        /// <returns>string.</returns>
-        public string GetMBRJson(Mbr mbr)
-        {
-            return JsonConvert.SerializeObject(mbr);
         }
 
         private ImportToolsOptionset MBRImportOptionSet(Mbr mbr)

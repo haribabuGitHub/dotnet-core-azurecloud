@@ -3,6 +3,7 @@
 // </copyright>
 namespace Utilities.API.Helpers.TaskManager
 {
+    using System;
     using System.Collections.Generic;
     using Claims.Cache;
     using Claims.Common;
@@ -38,7 +39,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractOptions objTMModel = new ImportExtractOptions()
             {
                 TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(customImport.TaskManager, userLogin),
-                OptionSetJson = this.GetCustomImportJson(customImport),
+                OptionSetJson = importExtract.PrepareOptionSetConfigJson(customImport),
                 OptionSetName = customImport.OptionSetName,
                 OptionSetId = customImport.TaskManager.OptionSetId,
                 TaskTypeId = customImport.TaskManager.TaskType,
@@ -63,11 +64,19 @@ namespace Utilities.API.Helpers.TaskManager
         {
             CustomImport customImport = new CustomImport();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.CustomImport, subTaskType, out string optionSetName, configName);
-            if (!string.IsNullOrEmpty(json))
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.CustomImport, subTaskType, userLogin.DatabaseId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
-                customImport = JsonConvert.DeserializeObject<CustomImport>(json);
-                customImport.OptionSetName = optionSetName;
+                try
+                {
+                    customImport = JsonConvert.DeserializeObject<CustomImport>(optionSet.ConfigJson);
+                    customImport.OptionSetName = optionSet.OptionSetName;
+                    customImport.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                }
+                catch (Exception)
+                {
+                    // do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                }
             }
 
             this.BindImportData(customImport, userLogin, customImport.TaskManager.OptionSetId);

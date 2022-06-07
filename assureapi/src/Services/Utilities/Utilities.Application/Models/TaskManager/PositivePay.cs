@@ -18,41 +18,54 @@ namespace Utilities.Application.Models.TaskManager
         public TaskManagers TaskManager { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or Sets Datefrom.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string Datefrom { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Date To.
         /// </summary>        
+        [OptionsetPropertyAttribute]
         public string Dateto { get; set; } = string.Empty;
+
+        [OptionsetPropertyAttribute]
         public string Filename { get; set; } = string.Empty;
+
+        [OptionsetPropertyAttribute]
         public string Companyname { get; set; } = string.Empty;
+        
+        [OptionsetPropertyAttribute]
         public bool ManuallyChangeDateRange { get; set; }
 
         /// <summary>
-        /// Bankformat
+        /// Gets or Sets Bankformat.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes Bankformat { get; set; } = new Codes();
 
         /// <summary>
-        /// BankaccountB
+        /// Gets or Sets BankaccountB.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public List<Codes> Bankaccount { get; set; } = new List<Codes>();
 
         /// <summary>
-        /// Fileformat
+        /// Gets or Sets Fileformat.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes Fileformat { get; set; } = new Codes();
 
         /// <summary>
-        /// Destinationreceving
+        /// Gets or Sets Destinationreceving.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public Codes Destinationreceving { get; set; } = new Codes();
 
         /// <summary>
-        /// Batch Number.
+        /// Gets or Sets Batch Number.
         /// </summary>
+        [OptionsetPropertyAttribute]
         public string BatchNumber { get; set; }
 
     }

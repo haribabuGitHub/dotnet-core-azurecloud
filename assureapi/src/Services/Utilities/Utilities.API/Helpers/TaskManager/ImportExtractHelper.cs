@@ -6,6 +6,8 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
     using System.Text;
     using System.Xml;
     using Claims.Common;
@@ -81,25 +83,24 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <param name="taskTypeText">taskTypeText.</param>
         /// <param name="subTaskType">subTaskType.</param>
-        /// <param name="optionSetName">objoptionSetNameUser.</param>
+        /// <param name="dsnId">dsnId.</param>
         /// <param name="configName">config name.</param>
         /// <param name="userId">UserID.</param>
         /// <returns>option set config json.</returns>
-        public string GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, out string optionSetName, string configName = "", int userId = 0)
+        public ImportExtractOptions GetOptionsetConfigJson(int iOptionsetId, string taskTypeText, string subTaskType, int dsnId, string configName = "", int userId = 0)
         {
-            string configJson = string.Empty;
-            optionSetName = string.Empty;
+            ImportExtractOptions optionSet = new ImportExtractOptions();
             StringBuilder sql = new StringBuilder();
 
             if (iOptionsetId > 0)
             {
-                sql.Append(@"SELECT CONFIG_JSON,OPTIONSET_NAME,'" + configName + "' AS CONFIG_NAME FROM TM_OPTIONSET ");
-                sql.AppendFormat("WHERE OPTIONSET_ID = {0} ", iOptionsetId);
+                sql.Append(@"SELECT TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON,OPTIONSET_NAME,'" + configName + "' AS CONFIG_NAME FROM TM_OPTIONSET ");
+                sql.AppendFormat("WHERE OPTIONSET_ID = {0} AND DSNID={1} ", iOptionsetId, dsnId);
             }
             else
             {
                 int taskTypeId = this.GetTaskandSubTaskId(taskTypeText, subTaskType, out int subTaskId);
-                sql.AppendFormat(@"SELECT CONFIG_JSON, '' AS OPTIONSET_NAME, CONFIG_NAME FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID = {0} AND SUB_TASK_ID = {1}  ", taskTypeId, subTaskId);
+                sql.AppendFormat(@"SELECT TASK_TYPE_ID AS TASK_TYPE,SUB_TASK_ID,DSNID,CONFIG_JSON, '' AS OPTIONSET_NAME, CONFIG_NAME FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID = {0} AND SUB_TASK_ID = {1}  ", taskTypeId, subTaskId);
                 if (!string.IsNullOrEmpty(configName))
                 {
                     sql.AppendFormat(@" AND CONFIG_NAME = '{0}'", configName);
@@ -110,6 +111,11 @@ namespace Utilities.API.Helpers.TaskManager
                     sql.AppendFormat(@" AND USERID = '{0}'", userId);
                 }
 
+                if (dsnId != 0)
+                {
+                    sql.AppendFormat(@" AND DSNID = '{0}'", dsnId);
+                }
+
                 sql.Append(" ORDER BY CONFIG_ID DESC ");
             }
 
@@ -117,15 +123,23 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 if (reader.Read())
                 {
-                    configJson = Conversion.ConvertObjToStr(reader.GetValue("CONFIG_JSON"));
+                    optionSet.ConfigJson = Conversion.ConvertObjToStr(reader.GetValue("CONFIG_JSON"));
+                    optionSet.TaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("TASK_TYPE")), out _);
+                    optionSet.SubTaskTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(reader.GetValue("SUB_TASK_ID")), out _);
+                    if (string.IsNullOrEmpty(subTaskType))
+                    {
+                        subTaskType = this.GetSubTaskNameId(optionSet.SubTaskTypeId);
+                    }
+
+                    optionSet.SubTaskNameId = subTaskType;
                     if (iOptionsetId > 0)
                     {
-                        optionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
+                        optionSet.OptionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
                     }
                 }
             }
 
-            return configJson;
+            return optionSet;
         }
 
         /// <summary>
@@ -180,6 +194,33 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return subTaskTypeId;
+        }
+
+        /// <summary>
+        /// GetSubTaskNameId.
+        /// </summary>
+        /// <param name="subTaskId">subTaskId.</param>
+        /// <returns>sub task type name id.</returns>
+        public string GetSubTaskNameId(int subTaskId)
+        {
+            string subTaskNameId = string.Empty;
+            if (subTaskId == 0)
+            {
+                return subTaskNameId;
+            }
+
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+               { "subTaskId", subTaskId },
+            };
+            string sSQL = "SELECT TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID FROM TM_SUB_TASK_TYPE WHERE TM_SUB_TASK_TYPE.SUB_TASK_ID= ~subTaskId~ ";
+            using DbReader objReader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sSQL, dictParams);
+            if (objReader.Read())
+            {
+                subTaskNameId = objReader.GetString("SUB_TASK_NAME_ID");
+            }
+
+            return subTaskNameId;
         }
 
         /// <summary>
@@ -415,6 +456,24 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get json option set model.
+        /// </summary>
+        /// <param name="obj">obj.</param>
+        /// <returns>string.</returns>
+        public string PrepareOptionSetConfigJson(object obj)
+        {
+            Dictionary<string, object> dictObj = new Dictionary<string, object>();
+            var optionsetProps = obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetCustomAttributes(typeof(OptionsetPropertyAttribute)).Any()).ToList();
+
+            foreach (var prop in optionsetProps)
+            {
+                dictObj.Add(prop.Name, prop.GetValue(obj));
+            }
+
+            return JsonConvert.SerializeObject(dictObj);
+        }
+
+        /// <summary>
         /// SaveXMLSettings in parms name value table.
         /// </summary>
         /// <param name="tMModel">tMModel.</param>
@@ -441,11 +500,12 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tMModel.SubTaskTypeId);
                 dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
+                dictParam.Add("DSNID", this.objUser.DatabaseId);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
             else
             {
-                string sqlins = "INSERT INTO DATA_INTEGRATOR_CONFIG (CONFIG_ID,CONFIG_NAME,TASK_TYPE_ID, SUB_TASK_ID, USERID, CONFIG_JSON,IS_DELETED)  VALUES(~CONFIG_ID~, ~CONFIG_NAME~, ~TASK_TYPE_ID~, ~SUB_TASK_TYPE_ID~, ~USERID~, ~CONFIG_JSON~,~IS_DELETED~)";
+                string sqlins = "INSERT INTO DATA_INTEGRATOR_CONFIG (CONFIG_ID,CONFIG_NAME,TASK_TYPE_ID, SUB_TASK_ID, USERID, CONFIG_JSON,IS_DELETED,DSNID)  VALUES(~CONFIG_ID~, ~CONFIG_NAME~, ~TASK_TYPE_ID~, ~SUB_TASK_TYPE_ID~, ~USERID~, ~CONFIG_JSON~,~IS_DELETED~,~DSNID~)";
                 string sqlmaxid = "(Select(MAX(CONFIG_ID) + 1) FROM DATA_INTEGRATOR_CONFIG)";
 
                 int maxid = Conversion.CastToType<int>(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlmaxid)), out _);
@@ -461,6 +521,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("USERID", this.objUser.UserId);
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("IS_DELETED", 0);
+                dictParam.Add("DSNID", this.objUser.DatabaseId);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
         }
@@ -538,7 +599,7 @@ namespace Utilities.API.Helpers.TaskManager
                 { extractToolOption.ModuleName.ToUpper() + "-" + extractToolOption.SubModule.ToUpper(), extractToolOption.ExtractToolOptionSet },
             };
             string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-            return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId);
+            return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId, extractToolOption.SubTaskTypeId);
         }
 
         /// <summary>
@@ -550,7 +611,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configJson">configJson.</param>
         /// <param name="iTaskTypeId">iTaskTypeId.</param>
         /// <returns>Option Set Id from Tm_optionset table.</returns>
-        private int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId)
+        private int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId, int iSubTaskId)
         {
             DbWriter dbWriter = DbFactory.GetDbWriter(this.objUser.ConnectionStrings.TaskManagerDataSource);
             dbWriter.Tables.Add("TM_OPTIONSET");
@@ -560,6 +621,7 @@ namespace Utilities.API.Helpers.TaskManager
             dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
             dbWriter.Fields.Add("DTTM_LAST_RUN", null);
             dbWriter.Fields.Add("CONFIG_JSON", configJson);
+            dbWriter.Fields.Add("SUB_TASK_ID", iSubTaskId);
             if (iOptionsetId == 0)
             {
                 iOptionsetId = this.GetNextOptionsetId();
@@ -593,7 +655,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             string sOptionsetName = importToolOption.OptionSetName;
             string importExtractOptionSetJson = JsonConvert.SerializeObject(importToolOption.ImportToolsOptionset);
-            return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importExtractOptionSetJson, importToolOption.OptionSetJson, importToolOption.TaskTypeId);
+            return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importExtractOptionSetJson, importToolOption.OptionSetJson, importToolOption.TaskTypeId, importToolOption.SubTaskTypeId);
         }
     }
 }

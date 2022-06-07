@@ -3,6 +3,7 @@
 // </copyright>
 namespace Utilities.API.Helpers.TaskManager
 {
+    using System;
     using System.Collections.Generic;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -41,7 +42,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractOptions objTMModel = new ImportExtractOptions
             {
                 TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(ppy.TaskManager, userLogin),
-                OptionSetJson = this.GetPPYJson(ppy),
+                OptionSetJson = importExtract.PrepareOptionSetConfigJson(ppy),
                 OptionSetName = ppy.OptionSetName,
                 OptionSetId = ppy.TaskManager.OptionSetId,
                 TaskTypeId = ppy.TaskManager.TaskType,
@@ -73,24 +74,22 @@ namespace Utilities.API.Helpers.TaskManager
         {
             PositivePay ppy = new PositivePay();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            string json = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PostitivePayTaskNameConst, subTaskType, out string optionSetName, configName);
-            if (!string.IsNullOrEmpty(json))
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PostitivePayTaskNameConst, subTaskType, userLogin.DatabaseId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
-                ppy = JsonConvert.DeserializeObject<PositivePay>(json);
-                ppy.OptionSetName = optionSetName;
+                try
+                {
+                    ppy = JsonConvert.DeserializeObject<PositivePay>(optionSet.ConfigJson);
+                    ppy.OptionSetName = optionSet.OptionSetName;
+                    ppy.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                }
+                catch (Exception)
+                {
+                    // do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                }
             }
 
             return ppy;
-        }
-
-        /// <summary>
-        /// Get mbr json option set model.
-        /// </summary>
-        /// <param name="ppy">ppy.</param>
-        /// <returns>string.</returns>
-        public string GetPPYJson(PositivePay ppy)
-        {
-            return JsonConvert.SerializeObject(ppy);
         }
 
         private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
