@@ -1357,6 +1357,7 @@ namespace Claims.Settings
         private string m_sImportToolUserId;
         private string m_sImportToolPassword;
         private string m_sImportToolFolder;
+        private string m_sImportToolDbTypeSelection;
         private string m_sImportToolStagingConnectionStr;
         private string m_sExtractToolFilepath;
         private string m_sImportToolStagingDatabase;
@@ -5226,6 +5227,24 @@ namespace Claims.Settings
             }
         }
 
+        /// <summary>
+        ///Property to access m_sImportToolDbTypeSelection.
+        /// </summary>
+        public string ImportToolDbTypeSelection
+        {
+            get
+            {
+                try
+                {
+                    m_sImportToolDbTypeSelection = (Convert.ToString(RetrieveSystemSettings("IT_STAG_DB_TYPE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_DB_TYPE")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sImportToolDbTypeSelection;
+            }
+        }
 
         /// <summary>
         ///Property to access m_sImportToolFolder.
