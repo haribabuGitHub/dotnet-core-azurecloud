@@ -247,8 +247,8 @@ namespace Claims.ExtractTool.Services
             if (profile.MultiplyWith != 0 && !string.IsNullOrEmpty(value))
             {
                 value = Convert.ToInt64((Convert.ToDouble(value) * profile.MultiplyWith)).ToString();
-
             }
+
             return value;
         }
 
@@ -392,7 +392,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the ExtractList source." + ex.Message, (int)LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the ExtractList source. FieldLink-" + FieldLink + ". Function Name-" + ValueFn + "." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -416,7 +416,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the System source." + ex.Message, (int)LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the System source. Function name :" + ValueFn + "." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -436,7 +436,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source." + ex.Message, (int)LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source. FieldLink is-" + FieldLink + ". Function Name is-" + ValueFn + "." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -456,7 +456,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the RuleEngine source." + ex.Message, (int)LogType.Error);
+                LogService.AddProcessLog("Error while getting value from the RuleEngine source.Field Link-" + FieldLink + ". Function Name-" + ValueFn + "." + ex.Message, (int)LogType.Error);
             }
             return string.Empty;
         }

@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Linq;
+using Claims.Security.Encryption;
 
 namespace Claims.ExtractTool
 {
@@ -64,6 +65,11 @@ namespace Claims.ExtractTool
             catch (Exception ex)
             {
                 jobLogger.LogError(ex.Message);
+                if (logService != null)
+                {
+                    logService.WriteProcessLog();
+                    logService.WriteValidationLog();
+                }
                 throw;
             }
             
@@ -93,7 +99,7 @@ namespace Claims.ExtractTool
                 logService.AddProcessLog("Getting JWT Token.", (int)LogType.Information);
                 string token = tokenService.GetRMAJWT(oGlobals.ClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, logger, oGlobals.AppSettings.HttpClientTimeOut);
                 oGlobals.AuthToken = token;
-                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.ClientId);
+                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
             }                      
             Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
             oGlobals.OptionSet = dOptionSet[oGlobals.Module.ToUpper()];
@@ -107,6 +113,7 @@ namespace Claims.ExtractTool
             oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
             oGlobals.Password = GetValueFromDictionary(DicParms, "password");
             oGlobals.ClientId = GetValueFromDictionary(DicParms, "clientid");
+            oGlobals.EncryptedClientId = RMCryptography.EncryptString(oGlobals.ClientId);
             oGlobals.Module = GetValueFromDictionary(DicParms, "module");
             oGlobals.SubModule = GetValueFromDictionary(DicParms, "submodule");
             oGlobals.Module = oGlobals.Module + "-" + oGlobals.SubModule;
@@ -215,7 +222,8 @@ namespace Claims.ExtractTool
 
         private void SetLogDirectory()
         {
-            string LogDir = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + System.DateTime.Now.ToString("yyyyMMdd");
+            DateTime dtNow = System.DateTime.Now;
+            string LogDir = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + dtNow.ToString("yyyyMMdd") + "-" + dtNow.ToString("HHmm");
             dictGlobals.Add("SubDirForLog", LogDir);
             oGlobals.SubDirForLog = LogDir;
         }
@@ -226,7 +234,7 @@ namespace Claims.ExtractTool
             string filename = GetValueFromAdditionalSettings("FileName");
             filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
             module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
-            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyymmddhhmmss");
+            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyyMMddHHmmss");
             dictGlobals.Add("OutputFileName", oGlobals.OutputFileName);
         }
 

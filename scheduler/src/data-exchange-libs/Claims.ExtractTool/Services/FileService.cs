@@ -10,12 +10,14 @@ namespace Claims.ExtractTool.Services
         private readonly IHelperService _helperService;
         private readonly IS3Service _s3Service;
         private readonly Globals Globals;
-        public FileService(ISftpService sftpService, IHelperService helper,IS3Service s3Service, Globals globals)
+        private readonly LogService _logService;
+        public FileService(ISftpService sftpService, IHelperService helper,IS3Service s3Service, Globals globals, LogService logservice)
         {
             _sftpService = sftpService;           
             _helperService = helper;
             _s3Service = s3Service;
             Globals = globals;
+            _logService = logservice;
         }
         public void WriteFile(string content)
         {   
@@ -39,6 +41,7 @@ namespace Claims.ExtractTool.Services
             else if (!string.IsNullOrEmpty(Globals.FileLocation) && Globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
             {
                 File.WriteAllText(Path.Join(Globals.FileLocation, Globals.OutputFileName), content);
+                _logService.AddProcessLog("File Uploaded to " + Path.Join(Globals.FileLocation, Globals.OutputFileName) + ".", (int)LogType.Information);
             }
             else if (Globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
             {

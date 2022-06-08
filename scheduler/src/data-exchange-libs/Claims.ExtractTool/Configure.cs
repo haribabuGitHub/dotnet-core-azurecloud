@@ -20,7 +20,7 @@ namespace Claims.ExtractTool
             services.AddSingleton<ISftpService, SftpService>();
             services.AddSingleton<IFileService, FileService>();
             services.AddSingleton<IS3Service, S3Service>();
-            services.AddSingleton<ICommon, Common>();
+            services.AddSingleton<ICommon, CommonService>();
 
             switch (exportType.ToUpper())
             {

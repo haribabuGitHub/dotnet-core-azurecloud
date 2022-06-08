@@ -16,6 +16,7 @@ namespace Claims.ExtractTool.Models
         public AppSettingsConfig AppSettings { get; set; }
         public ExtractToolOptions ExtractToolOptions { get; set; }
         public string ClientId { get; set; }
+        public string EncryptedClientId { get; set; }
         public string FileLocation { get; set; }
         public string FileLocationDetails { get; set; }
         public string FileLocationType { get; set; }

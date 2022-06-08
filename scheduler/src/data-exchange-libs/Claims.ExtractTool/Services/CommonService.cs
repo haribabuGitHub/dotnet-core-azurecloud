@@ -16,10 +16,10 @@ namespace Claims.ExtractTool.Services
     {
         Error = 1, Information = 2, Vaildation = 3
     }
-    public class Common : ICommon
+    public class CommonService : ICommon
     {        
         private readonly Globals Globals;
-        public Common(Globals globals)
+        public CommonService(Globals globals)
         {            
             Globals = globals;
         }
@@ -121,9 +121,10 @@ namespace Claims.ExtractTool.Services
                 {                    
                     client.Timeout = TimeSpan.FromMinutes(Globals.AppSettings.HttpClientTimeOut);
                     client.BaseAddress = new Uri(Globals.AppSettings.RiskmasterBaseUrl + pathSeparator + sUrl);
-                    client.DefaultRequestHeaders.Add("clientId", Globals.ClientId.ToString());
+                    client.DefaultRequestHeaders.Add("clientId", Globals.EncryptedClientId);
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", Globals.AuthToken);
+                    
                     System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
                     switch (methodtype.ToUpper())
                     {
