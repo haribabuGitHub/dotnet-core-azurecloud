@@ -1512,6 +1512,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     UseLegacyCommentsTrigger(p_objXmlDocument);
                     base.Save();
                     this.SetFASPasswordValue(p_objXmlDocument, objSysSetting);
+                    this.SetImportToolPasswordValue(p_objXmlDocument, objSysSetting);
                     this.SetEnhNotesPDFReportEditingPasswordValue(p_objXmlDocument, objSysSetting);
                     this.SetEnitityLengthValue(p_objXmlDocument);
                     this.SetXybionMBRPasswordValue(p_objXmlDocument, objSysSetting);
@@ -1543,6 +1544,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']") != null)
             {
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.FASPassword))
+                        || (RMCryptography.EncryptString(objSysSetting.FASPassword) != objElm.InnerText)))
+                {
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+        }
+		private void SetImportToolPasswordValue(XmlDocument p_objXmlDocument, SysSettings objSysSetting)
+        {
+            XmlElement objElm;
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ImportToolPassword']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ImportToolPassword']");
                 if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.FASPassword))
                         || (RMCryptography.EncryptString(objSysSetting.FASPassword) != objElm.InnerText)))
                 {
