@@ -231,7 +231,7 @@ namespace Claims.ImportTools
                 }
                 else
                 {
-                    if (args.Count != 15)
+                    if (args.Count != 14)
                     {
                         Exception exception = new Exception("Invalid Arguments");
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
