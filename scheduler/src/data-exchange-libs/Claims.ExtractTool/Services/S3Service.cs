@@ -10,32 +10,35 @@ namespace Claims.ExtractTool.Services
 {
     class S3Service :IS3Service
     {        
-        private readonly Globals Globals;
-        public S3Service(Globals globals)
+        private readonly Globals _globals;
+        private readonly LogService _logService;
+        public S3Service(Globals globals, LogService logservice)
         {            
-            Globals = globals;
+            _globals = globals;
+            _logService = logservice;
         }
         private async Task<int> StoreFile(string filepath)
         {
+           _logService.AddProcessLog("Uploading file to S3.", (int)LogType.Information);
             IAmazonS3 client;
-            using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region)))
+            using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(_globals.S3Region)))
             {
                 //Check S3 Bucket Exists or not
                 S3Bucket objS3bk = new S3Bucket
                 {
-                    BucketName = Globals.S3Bucket
+                    BucketName = _globals.S3Bucket
                 };
                 ListBucketsResponse response = await client.ListBucketsAsync();
                 if (response.Buckets.Contains(objS3bk))
                 {
                     PutBucketRequest request = new PutBucketRequest();
-                    request.BucketName = Globals.S3Bucket;
+                    request.BucketName = _globals.S3Bucket;
                     await client.PutBucketAsync(request);
                 }
                 PutObjectRequest objrequest = new PutObjectRequest()
                 {
-                    BucketName = Globals.S3Bucket,
-                    Key = Globals.FileLocation + "/" + Globals.OutputFileName,
+                    BucketName = _globals.S3Bucket,
+                    Key = _globals.FileLocation + "/" + _globals.OutputFileName,
                 };
                 MemoryStream ms = new MemoryStream();
                 using (FileStream file = new FileStream(filepath, FileMode.Open, FileAccess.Read))
@@ -46,6 +49,7 @@ namespace Claims.ExtractTool.Services
                 }
                 objrequest.InputStream = ms;
                 await client.PutObjectAsync(objrequest);
+                _logService.AddProcessLog("File Uploaded to Region-"+ _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
                 return 1;
             }
         }

@@ -26,6 +26,7 @@ namespace Claims.ExtractTool.Services
             stream.Position = 0;
             client.ChangeDirectory(Globals.SftpFolder);
             client.UploadFile(stream, Globals.OutputFileName);
+            LogService.AddProcessLog("File Uploaded to " + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
         }
     }
 }

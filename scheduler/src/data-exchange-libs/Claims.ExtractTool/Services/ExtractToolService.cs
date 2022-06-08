@@ -32,6 +32,13 @@ namespace Claims.ExtractTool.Services
         public void Begin()
         {
             CallSearchAPI();
+            //write logs at the end.
+            LogService.WriteProcessLog();
+            LogService.WriteValidationLog();
+            if (Globals.JobId > 0)
+            {
+                CommonService.AttachTMfiles();
+            }
         }
         private void CallSearchAPI()
         {
@@ -72,13 +79,7 @@ namespace Claims.ExtractTool.Services
                     }
                 }
             });
-            TransformExtract(finalResults);
-            LogService.WriteProcessLog();
-            LogService.WriteValidationLog();
-            if (Globals.JobId > 0)
-            {
-                CommonService.AttachTMfiles();
-            }
+            TransformExtract(finalResults);            
         }
         private void MappingForSearchFields(FilterCriteria criteria, SearchMain search)
         {

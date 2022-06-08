@@ -23,7 +23,7 @@ namespace Claims.ExtractTool.Services
             _headers = new ExtractToolHttpHeaders
             {
                 { "Authorization", $"bearer {this.GetAuthToken()}" },
-                { "clientId", Globals.ClientId}
+                { "clientId", Globals.EncryptedClientId}
             };
         }
 
