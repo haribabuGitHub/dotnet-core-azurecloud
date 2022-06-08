@@ -776,6 +776,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.InnerText = objSettings.ImportToolFileLocSelection;
             ArgsElement.AppendChild(objNestedArgElement);
 
+            //sbose34 added stagingdbtype for import tool
+            objNestedArgElement = xmlDocument.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "databasetype");
+            objNestedArgElement.InnerText = objSettings.ImportToolDbTypeSelection;
+            ArgsElement.AppendChild(objNestedArgElement);
+
             objNestedArgElement = xmlDocument.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "stagingconstring");
             objNestedArgElement.InnerText = objSettings.ImportToolStagingConnectionStr;

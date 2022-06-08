@@ -38,11 +38,11 @@ namespace ImportTools.Helpers
 
                 switch (Globals.DatabaseType)
                 {
-                    case "Postgre":
+                    case "POSTGRE":
                         serviceCollection.AddSingleton<IdatabaseCommonLayer, PostgreDbLayer>();
                         break;
 
-                    case "Mongo":
+                    case "MONGO":
                         serviceCollection.AddSingleton<IdatabaseCommonLayer, MongoDblayer>();
                         break;
                 }

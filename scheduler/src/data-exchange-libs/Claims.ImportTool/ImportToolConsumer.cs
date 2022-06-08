@@ -148,13 +148,13 @@ namespace Claims.ImportTools
                         break;
                     case "BOTH":
                         Globals.ImportTaskSpecific = true;
-                        LoggingProcess.ProcessLogger("Validation mode." + Globals.JobId, (int)LoggingProcess.LogType.Information, Globals);
+                        LoggingProcess.ProcessLogger("Validation mode." , (int)LoggingProcess.LogType.Information, Globals);
                         //if (!Globals.IsSilentmode)
                         {
                             switch (Globals.FileFormat)
                             {
                                 case "MDB":
-                                    LoggingProcess.ProcessLogger("Process mdb." + Globals.JobId, (int)LoggingProcess.LogType.Information, Globals);
+                                    LoggingProcess.ProcessLogger("Process mdb." , (int)LoggingProcess.LogType.Information, Globals);
                                     objConsumer.ProcessMdbData(' ', Globals);
                                     break;
                                 case "CSV":
@@ -231,7 +231,7 @@ namespace Claims.ImportTools
                 }
                 else
                 {
-                    if (args.Count != 14)
+                    if (args.Count != 15)
                     {
                         Exception exception = new Exception("Invalid Arguments");
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
@@ -260,7 +260,7 @@ namespace Claims.ImportTools
                     Globals.OptionSetId = Convert.ToInt32(GetValueFromDictionary(args, "optionsetid"));
                     Globals.FieldMappingfile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json");
                 }
-                Globals.DatabaseType = "Mongo";
+                Globals.DatabaseType = GetValueFromDictionary(args, "databasetype");
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
 
