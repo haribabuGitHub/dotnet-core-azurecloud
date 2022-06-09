@@ -16,8 +16,8 @@ namespace Claims.ImportTools
         {
             try
             {
-                Common Common = null;
-                Common = new Common();
+                CommonService Common = null;
+                Common = new CommonService();
 
                 LoggingProcess.ProcessLogger("Process started. ", (int)LoggingProcess.LogType.Information, Globals);
 
@@ -350,7 +350,7 @@ namespace Claims.ImportTools
                 }
                 if (listTaskManagerLogsModel.Count > 0)
                 {
-                    Common Common = new Common();
+                    CommonService Common = new CommonService();
                     Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel, Globals);
                 }
             }
@@ -371,7 +371,7 @@ namespace Claims.ImportTools
                 ImportToolsOptionset ImportToolsOptionset;
                 if (!Globals.IsSilentmode)
                 {
-                    Common Common = new Common();
+                    CommonService Common = new CommonService();
                     string sResponse = Common.CallAPI("importtools/optionset/" + Globals.OptionSetId, "GET", null, Globals);
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }

@@ -17,8 +17,8 @@ namespace ImportTools.Helpers
         public void CreateDiary(Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
 
             try
             {

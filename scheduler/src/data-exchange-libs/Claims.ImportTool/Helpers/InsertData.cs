@@ -180,8 +180,8 @@ namespace ImportTools.Helpers
         public void CallInsertAPI(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common and RmAApi class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
             try
@@ -230,8 +230,8 @@ namespace ImportTools.Helpers
             dynamic objDynamic = null;
             string serror = string.Empty;
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             try
             {
                 objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
@@ -320,8 +320,8 @@ namespace ImportTools.Helpers
                     foreach (ApiMessage list in messagesfunds)
                     {
                         //sbose34 created common class object
-                        Common Common = null;
-                        Common = new Common();
+                        CommonService Common = null;
+                        Common = new CommonService();
                         Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
                     }
                 }
@@ -331,8 +331,8 @@ namespace ImportTools.Helpers
         public void ExpMessages(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             if (messagesfunds != null)
             {
                 if (messagesfunds.Count > 0)
@@ -355,8 +355,8 @@ namespace ImportTools.Helpers
         public void LogMessages(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             if (messagesfunds != null)
             {
                 if (messagesfunds.Count > 0)
@@ -382,8 +382,8 @@ namespace ImportTools.Helpers
         public void GenericAPICall(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             RmAApi RmAApi = new RmAApi();
             try
             {
@@ -443,8 +443,8 @@ namespace ImportTools.Helpers
         {
             dynamic objDynamic;
             //sbose34 created common and RmAApi class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             RmAApi RmAApi = new RmAApi();
             objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
             dynamic type = objDynamic.GetType().ToString();
@@ -495,8 +495,8 @@ namespace ImportTools.Helpers
         public void Log(ImportToolDataModel importToolDataModel, dynamic objDynamic, dynamic type, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             if ((type == "System.Boolean") && (objDynamic))
             {
                 importToolDataModel.RecordImported = true;
@@ -538,7 +538,7 @@ namespace ImportTools.Helpers
 
         public void ExpMessageForDeserializeObject(ImportToolDataModel importToolDataModel, List<ApiMessage> messagesfunds)
         {
-            Common Common = new Common();
+            CommonService Common = new CommonService();
             if (messagesfunds != null)
             {
 

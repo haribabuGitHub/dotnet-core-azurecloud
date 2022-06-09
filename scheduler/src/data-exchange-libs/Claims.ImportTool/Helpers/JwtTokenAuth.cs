@@ -4,6 +4,7 @@ using System.Dynamic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using Claims.Security.Encryption;
 
 namespace ImportTools.Helpers
 {
@@ -30,7 +31,8 @@ namespace ImportTools.Helpers
                     string sUrl = Globals.appsettingsConfig.rmAApiUrl + "/authentications/thirdparty";
 
                     string sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
-                    client.DefaultRequestHeaders.Add("clientId", Globals.ClientId.ToString());
+                    
+                    client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
                     if (string.IsNullOrEmpty(jwt))

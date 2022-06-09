@@ -20,8 +20,8 @@ namespace ImportTools.Helpers
         public void CreateJson(Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             ExpandoObject RowObj = new ExpandoObject();
             int IndexPos = 0;
             BaseHelper objBasehelp = null;
@@ -62,8 +62,8 @@ namespace ImportTools.Helpers
         public void GetPropertyValue(MappingConfigField config, List<string> requiredfieldvalidation, ExpandoObject RowObj, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             object propertyvalue;
             propertyvalue = Common.GetPropertyValue(config.Value, config, requiredfieldvalidation);
             if (string.IsNullOrEmpty(config.ParentProperty))
@@ -83,8 +83,8 @@ namespace ImportTools.Helpers
         public void GetParentProperty(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             string parentProp = string.Empty;
             if (config.ParentProperty.Contains(","))
             {
@@ -104,8 +104,8 @@ namespace ImportTools.Helpers
         public void AddChild(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             foreach (var splitObj in config.ParentProperty.Split(',').Zip(config.PropertyName.Split(',')).Zip(config.IsList.Split(',')))
             {
                 if (string.IsNullOrEmpty(splitObj.Second))

@@ -83,8 +83,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void FileValidation(string ConnectionString, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             DataSet childds1 = null;
             DataSet childds2 = null;
             DataSet childds3 = null;
@@ -180,8 +180,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             try
@@ -229,8 +229,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void AddChild(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, IDictionary<string, dynamic> RowObj, object propertyvalue, List<string> requiredfieldvalidation, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             foreach (var (First, Second) in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
             {
                 List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();

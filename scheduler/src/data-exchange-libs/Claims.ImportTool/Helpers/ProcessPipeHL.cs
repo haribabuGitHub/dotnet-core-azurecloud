@@ -62,8 +62,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow objrow, DataTable L, BaseHelper objBasehelp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             object propertyvalue = null;
             string PrimaryKeyValue = "";
             bool containsChild = true;
@@ -127,8 +127,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public bool AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, DataTable L, List<string> requiredfieldvalidation, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
 
@@ -189,8 +189,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void PipeFileValidation(DataSet HL, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             DataView InvalidLineitemsWithBlank = new DataView(HL.Tables[1]);
 
             InvalidLineitemsWithBlank.RowFilter = string.Format("{0}='{1}'", (Globals.Metadata.JoinColumn).Split('.')[1], null);
@@ -223,8 +223,8 @@ namespace ImportTools.Helpers
         }
         public void HeaderLineItemsNotMapped(DataSet HL, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             DataView AllHeaderItems = new DataView(HL.Tables[0]);
 
             DataView AllLineItems = new DataView(HL.Tables[1]);
