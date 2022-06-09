@@ -199,6 +199,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objRequest.ByPassActivityLogs = true;
                 objRequest.ByPassScriptEditor = true;
+                objRequest.Name = true;
                 if (objRequest.ModeType.Id == 0)
                 {
                     string shortCode = string.Empty;
