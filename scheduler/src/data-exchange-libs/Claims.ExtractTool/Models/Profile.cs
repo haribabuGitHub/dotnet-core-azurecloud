@@ -24,5 +24,6 @@ namespace Claims.ExtractTool.Models
         public string DateTimeFormat { get; set; }
         public string WrapFormat { get; set; }
         public int MultiplyWith { get; set; }
+        public char CharToAppendForFraction { get; set; }
     }
 }

@@ -276,8 +276,17 @@ namespace Claims.ExtractTool.Services
                 string processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
                 newProfile.Length = FractionLength;
                 newProfile.Position = "append";
+                SetFractionValue(newProfile);
                 string processedFractionNumberValue = ProcessStringProfile(newProfile, fractionNumber);
                 returnVal = processedWholeNumberValue + processedFractionNumberValue;
+            }
+        }
+
+        private void SetFractionValue(Profile profile)
+        {
+            if (profile.CharToAppendForFraction != '\0')
+            {
+                profile.CharToAppend = profile.CharToAppendForFraction;
             }
         }
 
