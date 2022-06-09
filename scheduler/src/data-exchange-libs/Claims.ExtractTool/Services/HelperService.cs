@@ -529,16 +529,16 @@ namespace Claims.ExtractTool.Services
                 {
                     addValue = !profile.IgnoreInExtract;
                     var pvalue = ProcessProfile(profile, value);
-                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
-                    if (_headers != null)
-                    {
-                        ProcessHeaderProfile(_headers, x.Text, profile);
-                    }
+                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;                    
                 }
 
                 if (addValue)
                 {
                     values.Add(value);
+                    if (_headers != null)
+                    {
+                        ProcessHeaderProfile(_headers, x.Text, profile);
+                    }
                 }
             });
             return addRow;
@@ -611,12 +611,17 @@ namespace Claims.ExtractTool.Services
         }
         private void ProcessHeaderProfile(List<string> _headers, string Text, Profile profile)
         {
+            Text = ReplaceBlankWithSpace(Text);
             if (_headers != null)
             {
                 var index = _headers.IndexOf(Text);
                 if (index > -1)
                 {
                     _headers[index] = ProcessProfile(profile, _headers[index]);
+                }
+                else
+                {
+                    _headers.Add(ProcessProfile(profile, Text));
                 }
             }
         }
