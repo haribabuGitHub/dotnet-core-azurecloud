@@ -1,9 +1,9 @@
-﻿using ImportTools.Models;
+﻿using Claims.Postgre;
+using ImportTools.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using Claims.Db;
 
 namespace ImportTools.Helpers
 {

@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace Claims.Db
+namespace Claims.Postgre
 {
     public interface IDatabaseHandler
     {
