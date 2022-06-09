@@ -97,7 +97,7 @@ namespace Claims.ExtractTool
                 logService.AddProcessLog("Getting Optionset from database.", (int)LogType.Information);
                 JwtTokenAuth tokenService = new JwtTokenAuth();
                 logService.AddProcessLog("Getting JWT Token.", (int)LogType.Information);
-                string token = tokenService.GetRMAJWT(oGlobals.ClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, logger, oGlobals.AppSettings.HttpClientTimeOut);
+                string token = tokenService.GetRMAJWT(oGlobals.EncryptedClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, logger, oGlobals.AppSettings.HttpClientTimeOut);
                 oGlobals.AuthToken = token;
                 OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
             }                      
