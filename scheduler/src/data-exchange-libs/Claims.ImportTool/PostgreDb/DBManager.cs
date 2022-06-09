@@ -3,7 +3,7 @@ using NpgsqlTypes;
 using System.Collections.Generic;
 using System.Data;
 
-namespace Claims.Db
+namespace Claims.Postgre
 {
     public class DBManager
     {

@@ -1,6 +1,6 @@
 ﻿
 
-namespace Claims.Db
+namespace Claims.Postgre
 {
     public class DatabaseHandlerFactory
     {

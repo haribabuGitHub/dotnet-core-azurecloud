@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using Npgsql;
 
-namespace Claims.Db
+namespace Claims.Postgre
 {
   public  class NpgSqlDataAccess: IDatabaseHandler
     {

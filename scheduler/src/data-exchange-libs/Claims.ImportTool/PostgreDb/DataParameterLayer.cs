@@ -2,7 +2,7 @@
 using Npgsql;
 using NpgsqlTypes;
 
-namespace Claims.Db
+namespace Claims.Postgre
 {
     //sbose34 changes static class to non static class
     public class DataParameterLayer
