@@ -123,7 +123,7 @@ namespace Claims.ExtractTool.Services
             }
             if (_stringBuilder.Length > 0)
             {
-                if (_allData.Length > 0)
+                if (_allData.Length > 0 && _headerString.Length > 0)
                 {
                     _allData.AppendLine();
                 }
@@ -155,11 +155,14 @@ namespace Claims.ExtractTool.Services
 
         public void MergeStaticTrailorsWithGroupedData()
         {
-            if (_allData.Length > 0)
+            if (_trailerString.Length > 0)
             {
-                _allData.AppendLine();
+                if (_allData.Length > 0)
+                {
+                    _allData.AppendLine();
+                }
+                _allData.AppendJoin(_mapping.JoinCharactor, _trailerString);
             }
-            _allData.AppendJoin(_mapping.JoinCharactor, _trailerString);
             _trailerString.Clear();
         }
 

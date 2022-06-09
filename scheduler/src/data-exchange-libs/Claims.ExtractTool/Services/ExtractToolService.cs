@@ -65,7 +65,7 @@ namespace Claims.ExtractTool.Services
                 }
                 LogService.AddProcessLog(" Sending Extract Request.", (int)LogType.Information);
                 AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
-                if (result.Response != null && result.Response.List != null)
+                if (result.Response != null && result.Response.List.Count > 0)
                 {
 
                     if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
