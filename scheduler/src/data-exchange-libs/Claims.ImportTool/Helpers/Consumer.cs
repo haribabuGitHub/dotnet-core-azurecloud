@@ -11,7 +11,7 @@ namespace ImportTools.Helpers
         readonly IDataVerification _depIDataVerification;
 
         //sbose34 added a paramter Globals class
-        public Consumer(Common.ServiceResolver serviceAccessor, IInsertData depRmx, IValidateRecord depIValidateRecord, IDataVerification depIDataVerification, Globals Globals)
+        public Consumer(CommonService.ServiceResolver serviceAccessor, IInsertData depRmx, IValidateRecord depIValidateRecord, IDataVerification depIDataVerification, Globals Globals)
         {
             _depRmx = depRmx;
             _dependencyfile = serviceAccessor(Globals.FileFormat);

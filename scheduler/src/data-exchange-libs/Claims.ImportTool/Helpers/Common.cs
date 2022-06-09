@@ -10,10 +10,11 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using Claims.Security.Encryption;
 
 namespace ImportTools.Helpers
 {
-    public class Common
+    public class CommonService
     {
 
         public string GetLocalIPAddress()
@@ -371,7 +372,8 @@ namespace ImportTools.Helpers
 
                         client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
                         client.BaseAddress = new Uri(Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + sUrl);
-                        client.DefaultRequestHeaders.Add("clientId", Globals.ClientId.ToString());
+                        
+                        client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
                         System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;

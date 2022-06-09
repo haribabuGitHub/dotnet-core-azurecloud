@@ -62,8 +62,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow objrow, BaseHelper objBasehelp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             object propertyvalue = null;
             string PrimaryKeyValue = "";
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
@@ -124,8 +124,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void AddChildProperty(ExpandoObject RowObj, string PrimaryKeyValue, object propertyvalue, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
             Tuple<string, string> parentProperty = null;

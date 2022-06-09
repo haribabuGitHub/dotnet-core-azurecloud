@@ -415,8 +415,8 @@ namespace ImportTools.Helpers
 
         public void ValidateData(ImportToolDataModel importToolDataModel, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             string sresponse = Common.CallAPI("ImportToolValidation", "POST", importToolDataModel, Globals);
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
@@ -438,8 +438,8 @@ namespace ImportTools.Helpers
         public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals)
         {
             //sbose34 created common and RmAApi class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
             try
@@ -489,8 +489,8 @@ namespace ImportTools.Helpers
         public void UpdateDataVerificationRecord(ExpandoObject rowObj, List<string> requiredfieldvalidation, ImportToolDataModel details, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             try
             {
                 details.InputObject = rowObj;
@@ -516,8 +516,8 @@ namespace ImportTools.Helpers
         public ImportToolDataModel CallruleEngineforDataSave(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             try
             {
                 string sresponse = Common.CallAPI("ImportToolImportData", "POST", importToolDataModel, Globals);

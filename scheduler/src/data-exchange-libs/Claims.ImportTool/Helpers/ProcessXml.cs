@@ -64,8 +64,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             Tuple<string, string> parentProperty = null;

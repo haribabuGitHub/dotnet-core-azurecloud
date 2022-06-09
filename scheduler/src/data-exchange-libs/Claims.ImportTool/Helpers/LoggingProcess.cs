@@ -231,8 +231,8 @@ namespace ImportTools.Helpers
         public void LogValidationErrorsinStaging(ImportToolDataModel importToolDataModel, Globals Globals)
         {
             //sbose34 created common class object
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && (importToolDataModel.Errors[Globals.ValidationErrors].Count > 0))
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");

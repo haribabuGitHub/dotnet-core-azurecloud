@@ -46,7 +46,7 @@ namespace ImportTools.Helpers
                         serviceCollection.AddSingleton<IdatabaseCommonLayer, MongoDblayer>();
                         break;
                 }
-                serviceCollection.AddTransient<Common.ServiceResolver>(serviceProvider => key =>
+                serviceCollection.AddTransient<CommonService.ServiceResolver>(serviceProvider => key =>
                 {
                     switch (key)
                     {

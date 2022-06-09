@@ -59,8 +59,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow row, BaseHelper objBasehelp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             ExpandoObject RowObj = new ExpandoObject();
             int IndexPos = 0;
             try
@@ -103,8 +103,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void AddParentProp(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             string parentProp = string.Empty;
             if (config.ParentProperty.Contains(","))
             {
@@ -122,8 +122,8 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void SplitingObject(MappingConfigField config, ExpandoObject RowObj, object propertyvalue, string parentProp, Globals Globals)
         {
-            Common Common = null;
-            Common = new Common();
+            CommonService Common = null;
+            Common = new CommonService();
             foreach (var splitObj in config.ParentProperty.Split(',').Zip(config.PropertyName.Split(',')).Zip(config.IsList.Split(',')))
             {
                 if (string.IsNullOrEmpty(splitObj.Second))
