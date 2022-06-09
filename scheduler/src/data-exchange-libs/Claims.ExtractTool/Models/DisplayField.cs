@@ -8,9 +8,9 @@
         public int Length { get; set; }
         public string Type { get; set; }
         public string FieldLink { get; set; }
-        public bool Visible { get; set; }//rkotak
-        public bool IsRequiredField { get; set; }//rkotak
-        public bool IsPrimaryField { get; set; }//rkotak
+        public bool Visible { get; set; } 
+        public bool IsRequiredField { get; set; }
+        public bool IsPrimaryField { get; set; }
         public bool IsValidRecord { get; set; }
         public string Source { get; set; }
         public string ValueFn { get; set; }
