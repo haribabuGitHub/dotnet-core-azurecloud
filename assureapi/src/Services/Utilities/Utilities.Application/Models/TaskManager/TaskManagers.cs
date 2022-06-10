@@ -36,6 +36,7 @@ namespace Utilities.Application.Models.TaskManager
             this.SubTaskId = 0;
 			this.StartDate = string.Empty;
             this.EndDate = string.Empty;
+            this.IsEntityCategory = false;
         }
 
         /// <summary>
@@ -246,5 +247,10 @@ namespace Utilities.Application.Models.TaskManager
 		public string StartDate { get; set; }
 		
 		public string EndDate { get; set; }
+
+        /// <summary>
+        /// IsEntityCategory
+        /// </summary>
+        public bool IsEntityCategory { get; set; }
     }
 }
