@@ -53,7 +53,15 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
-                objTMModel.SubModule = ppy.Bankformat.ShortCode.ToUpper();
+                if (ppy.Bankformat.ShortCode.ToUpper() == "BNY")
+                {
+                    objTMModel.SubModule = ppy.Bankformat.ShortCode.ToUpper() + ppy.Fileformat.ShortCode.ToUpper();
+                }
+                else
+                {
+                    objTMModel.SubModule = ppy.Bankformat.ShortCode.ToUpper();
+                }
+
                 objTMModel.ConfigName = TMConstants.PostitivePayTaskNameConst;
                 objTMModel.ExtractToolOptionSet = this.PPYExtractOptionSet(ppy, userLogin);
             }
@@ -104,6 +112,7 @@ namespace Utilities.API.Helpers.TaskManager
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
+            string bankFormat = ppy.Bankformat.ShortCode.ToUpper();
 
             // filter criteria 1
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
@@ -129,16 +138,17 @@ namespace Utilities.API.Helpers.TaskManager
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
 
-            if (ppy.Bankformat.ShortCode.ToUpper() == "BNYCOMP" || ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+            if (bankFormat == "BNY")
             {
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
-            else if (ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+
+            if (bankFormat == "BNY" && ppy.Fileformat.ShortCode.ToUpper() == "DET")
             {
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name", false));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination", false));
             }
 
             filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
@@ -170,16 +180,17 @@ namespace Utilities.API.Helpers.TaskManager
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FileName", ppy.Filename));
 
-            if (ppy.Bankformat.ShortCode.ToUpper() == "BNYCOMP" || ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+            if (bankFormat == "BNY")
             {
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
-            else if (ppy.Bankformat.ShortCode.ToUpper() == "BNYDET")
+
+            if (bankFormat == "BNY" && ppy.Fileformat.ShortCode.ToUpper() == "DET")
             {
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name", false));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination", false));
             }
 
             filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));

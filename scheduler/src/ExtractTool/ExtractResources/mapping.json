@@ -491,6 +491,7 @@
       "searchName": "",
       "datamanipulationruleengine": false,
       "postextractruleengine": false,
+      "JoinCharactor": ",",
       "displayFields": [
         {
           "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
@@ -4243,7 +4244,7 @@
         "length": 12
       },
       "MaxLength255": {
-        "length": 225,
+        "length": 255,
         "Replace": [
           {
             "replacewhat": ",",

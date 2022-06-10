@@ -263,34 +263,18 @@ namespace Claims.ExtractTool.Services
                     }
                     WriteScriptErrorsForDataManipulation(reResponse);
                 }
-                
-                if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    _formatter.FormatDocument((JObject)InputObject);
-                }
-                else
-                {
-                    JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
-                    Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
-                    _formatter.FormatDocument(dInputObject, ref IsValidRecord);
-                    e["IsValidRecord"] = IsValidRecord;
-                    DeepCopyJObjects(dInputObject, (JObject)e);
-                }               
-                
+
+
+                JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
+                Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
+                _formatter.FormatDocument(dInputObject, ref IsValidRecord);
+                e["IsValidRecord"] = IsValidRecord;
+                // copy the formatted object/row back to orignal list so that a final updated list is available at end 
+                _helper.DeepCopyJObjects(dInputObject, (JObject)e);
             }
         }
 
-        private void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
-        {
-            foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
-            {
-                var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
-                if (!string.IsNullOrEmpty(srcKey.Key))
-                {
-                    destObj[destKey] = srcKey.Value.ToString();
-                }
-            }
-        }
+        
 
         private void ProcessHeaderRecord(JArray List, bool IsGroupHeader = true)
         {
