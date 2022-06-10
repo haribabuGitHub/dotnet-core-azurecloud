@@ -21,7 +21,6 @@ namespace Claims.ExtractTool.Services
         private string primaryFieldValue;
         private readonly StringBuilder _headerString;
         private readonly StringBuilder _trailerString;
-        private readonly List<string> _headerFollowedByDetails;
         private readonly StringBuilder _allData;
         private readonly Globals Globals;
         public FormatterBaseService(IOptions<Mapping> mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
@@ -34,7 +33,6 @@ namespace Claims.ExtractTool.Services
             _headerString = new StringBuilder();
             _trailerString = new StringBuilder();
             _allData = new StringBuilder();
-            _headerFollowedByDetails = new List<string>();
             _headers = new List<string>();
             Globals = globals;
             if (string.IsNullOrEmpty(_mapping.JoinCharactor))
