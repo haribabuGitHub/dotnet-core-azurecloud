@@ -108,6 +108,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 this.BindImportData(mbr, userLogin, mbr.TaskManager.OptionSetId);
             }
+            else
+            {
+                this.BindExtractData(mbr, userLogin, mbr.TaskManager.OptionSetId);
+            }
 
             return mbr;
         }
@@ -219,6 +223,34 @@ namespace Utilities.API.Helpers.TaskManager
                     objRequest.DistributionTypeCode.ShortCode = shortCode;
                     objRequest.DistributionTypeCode.Desc = codeDesc;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Get Bind Extract Data.
+        /// </summary>
+        /// <param name="objRequest">objRequest.</param>
+        /// <param name="userlogin">userlogin.</param>
+        /// <param name="optionsetId">optionsetId.</param>
+        public void BindExtractData(Mbr objRequest, UserLogin userlogin, int optionsetId)
+        {
+            LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
+            SysSettings sysSettingsGlobal = new SysSettings(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
+            if (optionsetId == 0)
+            {
+                objRequest.ByPassActivityLogs = true;
+                objRequest.ByPassScriptEditor = true;
+                if (objRequest.ExportTypeA.Id == 0)
+                {
+                    string shortCode = string.Empty;
+                    string codeDesc = string.Empty;
+                    objRequest.ExportTypeA.Id = objCache.GetShortCodeId("CLAIM", "MBR_EXTRACT_TYPE");
+                    objCache.GetCodeInfo(objRequest.ExportTypeA.Id, ref shortCode, ref codeDesc);
+                    objRequest.ExportTypeA.ShortCode = shortCode;
+                    objRequest.ExportTypeA.Desc = codeDesc;
+                }
+
+                objRequest.TaskManager.IsEntityCategory = sysSettingsGlobal.UseEntityRole;
             }
         }
 
