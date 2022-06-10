@@ -52,11 +52,8 @@ namespace Claims.ExtractTool.Services
             AddFinalResultRow(addRow, values, missingValues);
             IsValidRecord = addRow;
         }
-        public void FormatDocument(JObject obj)
-        {
-            //will be removed later
-        }
-        public void FormatTrailer(JArray List, bool IsGroupTrailor)
+        
+        public virtual void FormatTrailer(JArray List, bool IsGroupTrailor)
         {
             if (_mapping.DisplayTrailerRecord)
             {
@@ -78,12 +75,8 @@ namespace Claims.ExtractTool.Services
 
             }
         }
-
-        public void FormatTrailer(JArray List)
-        {
-            //will implement later
-        }
-        public void FormatHeader(JArray List, bool IsGroupHeader)
+        
+        public virtual void FormatHeader(JArray List, bool IsGroupHeader)
         {
             if (_mapping.DisplayHeaderRecord)
             {
@@ -103,11 +96,8 @@ namespace Claims.ExtractTool.Services
                 });
             }
         }
-        public void FormatHeader(JArray List)
-        {
-            //will implement later
-        }
-        public void MergeAllStrings()
+       
+        public virtual void MergeAllStrings()
         {
             if (_allData.Length > 0)
             {
@@ -138,7 +128,7 @@ namespace Claims.ExtractTool.Services
             _trailerString.Clear();
         }
 
-        public void MergeStaticHeadersWithGroupedData()
+        public virtual void MergeStaticHeadersWithGroupedData()
         {
             if (_headerString.Length > 0)
             {
@@ -149,7 +139,7 @@ namespace Claims.ExtractTool.Services
             _headerString.Clear();
         }
 
-        public void MergeStaticTrailorsWithGroupedData()
+        public virtual void MergeStaticTrailorsWithGroupedData()
         {
             if (_trailerString.Length > 0)
             {
@@ -162,8 +152,8 @@ namespace Claims.ExtractTool.Services
             _trailerString.Clear();
         }
 
-        public void WriteDocument(string content = "")
-        {
+        public virtual void WriteDocument(string content = "")
+        {            
             if (_headers != null && _mapping.DisplayColumnHeads)
             {
                 StringBuilder sbHeadings = new StringBuilder();
@@ -199,21 +189,6 @@ namespace Claims.ExtractTool.Services
             _headerString.AppendJoin(_mapping.JoinCharactor, values);
             Globals.TotalRows++;
         }
-
-        public void MergeHeader()
-        {
-            var finalSb = new StringBuilder();
-            if (_headerString != null && _mapping.DisplayHeaderRecord)
-            {
-                finalSb.AppendJoin(_mapping.JoinCharactor, _headerString);
-                finalSb.AppendLine();
-                finalSb.AppendJoin(_mapping.JoinCharactor, _stringBuilder);
-            }
-            _headerFollowedByDetails.Add(finalSb.ToString());
-            _stringBuilder.Clear();
-            _headerString.Clear();
-        }
-
         private void AddTrailerRow(List<string> values)
         {
             if (!string.IsNullOrEmpty(_trailerString.ToString()))
@@ -222,15 +197,6 @@ namespace Claims.ExtractTool.Services
             }
             _trailerString.AppendJoin(_mapping.JoinCharactor, values);
             Globals.TotalRows++;
-        }
-        public void MergeTrailer()
-        {
-            if (_trailerString != null && _mapping.DisplayTrailerRecord)
-            {
-                _stringBuilder.AppendJoin(_mapping.JoinCharactor, _trailerString);
-                _stringBuilder.AppendLine();
-                _trailerString.Clear();
-            }
         }
     }
 }

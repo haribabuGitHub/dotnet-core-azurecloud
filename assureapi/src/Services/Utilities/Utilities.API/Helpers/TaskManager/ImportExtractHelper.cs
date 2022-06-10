@@ -253,11 +253,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="fieldLink">fieldLink.</param>
         /// <param name="fieldValue">fieldValue.</param>
         /// <param name="fieldDescription">fieldDescription.</param>
+        /// <param name="encryptFieldLink">encryptFieldLink.</param>
         /// <returns>OptionsetDisplayField object.</returns>
-        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription)
+        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true)
         {
-            string[] arr = fieldLink.Split("|");
-            fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+            if (encryptFieldLink)
+            {
+                string[] arr = fieldLink.Split("|");
+                fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
+            }
+
             OptionsetDisplayField objOptionsetDisplayField = new OptionsetDisplayField
             {
                 FieldLink = fieldLink,

@@ -24,5 +24,6 @@ namespace Claims.ExtractTool.Interfaces
         public string ReplaceSpecialCharacterToWords(string strReplace);
         public string GetCommaSeparatedString(List<string> list);
         public string ReplaceBlankWithSpace(string text);
+        public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj);
     }
 }

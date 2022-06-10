@@ -160,6 +160,52 @@ namespace Claims.ExtractTool.Services
             }
         }
 
+        private string ProcessHeadingProfile(Profile profile, string value)
+        {
+            if (profile.IgnoreInExtract)
+                return string.Empty;
+            StringBuilder sb = new StringBuilder();
+
+            value = ProcessReplaceString(profile, value);
+            sb.Append(value);
+
+            if (profile.Length == sb.Length)
+            {
+                return ProcessWrapStringCharacter(profile, sb.ToString());
+            }
+
+            if (sb.Length < profile.Length && profile.Position != null)
+            {
+                while (sb.Length != profile.Length)
+                {
+                    if (profile.Position.ToLower() == "prepend")
+                    {
+                        sb.Insert(0, profile.CharToAppend);
+                    }
+                    else
+                    {
+                        sb.Append(profile.CharToAppend);
+                    }
+                }
+
+                return ProcessWrapStringCharacter(profile, sb.ToString());
+            }
+            else if (sb.Length > profile.Length)
+            {
+                int StartIndex = 0;
+                if (profile.LeftTrim)
+                {
+                    StartIndex = sb.Length - profile.Length;
+                }
+                string result = sb.ToString().Substring(StartIndex, profile.Length);
+                return ProcessWrapStringCharacter(profile, result);
+            }
+            else
+            {
+                return ProcessWrapStringCharacter(profile, sb.ToString());
+            }
+        }
+
         private string ProcessDeptAbbrivationProfile(Profile profile, string value)
         {
             if (profile.DeptAbbrivationOnly)
@@ -529,7 +575,7 @@ namespace Claims.ExtractTool.Services
                 {
                     addValue = !profile.IgnoreInExtract;
                     var pvalue = ProcessProfile(profile, value);
-                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;                    
+                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
                 }
 
                 if (addValue)
@@ -617,11 +663,11 @@ namespace Claims.ExtractTool.Services
                 var index = _headers.IndexOf(Text);
                 if (index > -1)
                 {
-                    _headers[index] = ProcessProfile(profile, _headers[index]);
+                    _headers[index] = ProcessHeadingProfile(profile, _headers[index]);
                 }
                 else
                 {
-                    _headers.Add(ProcessProfile(profile, Text));
+                    _headers.Add(ProcessHeadingProfile(profile, Text));
                 }
             }
         }
@@ -697,6 +743,18 @@ namespace Claims.ExtractTool.Services
                 }
             }
             return commaSeparatedString.ToString();
+        }
+
+        public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
+        {
+            foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
+            {
+                var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
+                if (!string.IsNullOrEmpty(srcKey.Key))
+                {
+                    destObj[destKey] = srcKey.Value.ToString();
+                }
+            }
         }
     }
 }
