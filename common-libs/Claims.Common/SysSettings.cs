@@ -165,7 +165,19 @@ namespace Claims.Settings
                 rows = m_DataTable.Select("ColumnName='STR_PARM_VALUE'");
                 if (rows.GetLength(0) == 1)
                 {
-                    oSysSettings.ParamValue = oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT") ? rdr.GetString("STR_PARM_VALUE_LARGE_TEXT") : rdr.GetString("STR_PARM_VALUE");
+                    
+                    switch (oSysSettings.ParamKey)
+                    {
+                        case "DOC_ATT_EML_BDY_FMT":
+                        case "IT_STAG_CONN":
+                            oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
+                            break;
+
+                        default:
+                            oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE");
+                            break;
+
+                    }
                 }
 
                 rows = m_DataTable.Select("ColumnName='PARM_DATA_TYPE'");
@@ -540,13 +552,17 @@ namespace Claims.Settings
                     writer.Tables.Add("PARMS_NAME_VALUE");
                     writer.Where.Add(String.Format("ROW_ID={0}", oSysSettings.RowId));
                     ConvertParamValue(oSysSettings);
-                    if (oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT"))
+                    
+
+                    switch (oSysSettings.ParamKey)
                     {
-                        writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
-                    }
-                    else
-                    {
-                        writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                        case "DOC_ATT_EML_BDY_FMT":
+                        case "IT_STAG_CONN":
+                            writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
+                            break;
+                        default:
+                            writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                            break;
                     }
 
                     writer.Execute();
