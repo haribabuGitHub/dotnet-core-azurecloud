@@ -169,9 +169,6 @@ namespace Claims.Settings
                     switch (oSysSettings.ParamKey)
                     {
                         case "DOC_ATT_EML_BDY_FMT":
-                            oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
-                            break;
-
                         case "IT_STAG_CONN":
                             oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
                             break;
@@ -560,9 +557,6 @@ namespace Claims.Settings
                     switch (oSysSettings.ParamKey)
                     {
                         case "DOC_ATT_EML_BDY_FMT":
-                            writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
-                            break;
-
                         case "IT_STAG_CONN":
                             writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
                             break;
