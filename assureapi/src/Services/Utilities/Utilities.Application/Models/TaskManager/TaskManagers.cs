@@ -37,6 +37,10 @@ namespace Utilities.Application.Models.TaskManager
 			this.StartDate = string.Empty;
             this.EndDate = string.Empty;
             this.IsEntityCategory = false;
+			this.DiaryNotification = default;
+            this.SendAutoDiary = default;
+            this.SendAutoDiaryTo = string.Empty;
+            this.DiaryNotificationOptions = default;
         }
 
         /// <summary>
@@ -199,6 +203,8 @@ namespace Utilities.Application.Models.TaskManager
         /// </value>
         public List<TaskType> SendEmailOptionsList { get; set; }
 
+        public List<TaskType> DiaryNotificationOptionsList { get; set; }
+
         /// <summary>
         /// Gets or sets the time zone offset.
         /// </summary>
@@ -247,10 +253,17 @@ namespace Utilities.Application.Models.TaskManager
 		public string StartDate { get; set; }
 		
 		public string EndDate { get; set; }
+        public bool DiaryNotification { get; set; }
 
         /// <summary>
         /// IsEntityCategory
         /// </summary>
         public bool IsEntityCategory { get; set; }
+		
+		public bool SendAutoDiary { get; set; }
+
+        public string SendAutoDiaryTo { get; set; }
+
+        public int DiaryNotificationOptions { get; set; }
     }
 }

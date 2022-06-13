@@ -336,5 +336,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public string StartDate { get; set; }
         public string EndDate { get; set; }
+
+        public bool DiaryNotification { get; set; }
+
+        public bool SendAutoDiary { get; set; }
+
+        public string SendDiaryTo { get; set; }
+
+        public int DiaryStatus { get; set; }
     }
 }

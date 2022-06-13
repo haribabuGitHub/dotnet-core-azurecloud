@@ -664,6 +664,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string disableStatusFlag = string.Empty;
             string systemModuleName = string.Empty;
             string sEmailIdTo = string.Empty;
+            string sAssignedUser = string.Empty;
+            string sDiaryEmailIdTo = string.Empty;
+            string element = string.Empty;
+            string elemValue = string.Empty;
             SysParms objsys = new SysParms(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
             List<int> userIds = new List<int>();
             XmlDocument objXmlDoc;
@@ -717,6 +721,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
 
                 sEmailIdTo = this.SetEmailNotificationData(sEmailIdTo, objsys, userIds);
+                sDiaryEmailIdTo = this.SetDiaryNotificationData(sAssignedUser, objsys, userIds);
 
                 objTmpElement = (XmlElement)objXmlDoc.SelectSingleNode("//Details");
                 objTmp = objXmlDoc.CreateElement("DisableDetailedStatus");
@@ -753,6 +758,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = Conversion.ConvertBoolToInt(objsys.SysSettings.TaskMgrJobFiles, this.clientId).ToString();
                 objTmpElement.AppendChild(objTmp);
 
+                element = "rbStatus_TMDiaryNotification";
+                elemValue = (objsys.SysSettings.TaskMgrDiaryNotification).ToString();
+                CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
+
+                element = "chkAdd_DiaryNotification";
+                elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TMDiaryNotification, this.clientId).ToString();
+                CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
+
+                element = "chkAdd_SendDiaryNotification";
+                elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TaskMgrDiary, this.clientId).ToString();
+                CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
+
+                element = "txtDiaryEmailToAddr";
+                elemValue = sDiaryEmailIdTo;
+                CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
+
                 this.AddTimeZoneDetails(objXmlDoc);
             }
             catch (RMAppException)
@@ -765,6 +786,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return objXmlDoc;
+        }
+
+        private static void CreateElement(XmlDocument objXmlDoc, out XmlElement objTmpElement, string element, string value)
+        {
+            objTmpElement = (XmlElement)objXmlDoc.SelectSingleNode("//Details");
+            XmlElement objTmp = objXmlDoc.CreateElement(element);
+            objTmp.InnerText = value;
+            objTmpElement.AppendChild(objTmp);
         }
 
         private string SetEmailNotificationData(string sEmailIdTo, SysParms objsys, List<int> userIds)
@@ -782,33 +811,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
+  
+                this.GetEmailId(ref sEmailIdTo, userIds);
+            }
 
-                sSql = "SELECT USER_ID FROM TM_EMAIL_NOTIFICATION_USERLIST WHERE IS_GROUP= 0";
+            return sEmailIdTo;
+        }
+
+        private string SetDiaryNotificationData(string sAssignedUserTo, SysParms objsys, List<int> userIds)
+        {
+            if (objsys.SysSettings.TMDiaryNotification)
+            {
+                string sSql = "SELECT USER_MEMBERSHIP.USER_ID FROM USER_MEMBERSHIP JOIN TM_DIARY_NOTIFICATION_USERLIST ON USER_MEMBERSHIP.GROUP_ID = TM_DIARY_NOTIFICATION_USERLIST.USER_ID WHERE TM_DIARY_NOTIFICATION_USERLIST.IS_GROUP = -1";
                 using (DbReader objReader = DbFactory.ExecuteReader(this.dataBaseConnstring, sSql))
                 {
                     while (objReader.Read())
                     {
-                        if (!objReader.GetInt("USER_ID").Equals(default))
+                        if (!objReader.IsDBNull("USER_ID"))
                         {
                             userIds.Add(objReader.GetInt("USER_ID"));
                         }
                     }
                 }
+               
+                GetAssignedUserId(ref sAssignedUserTo, userIds);
+            }
 
-                if (userIds.Count > 0)
+            return sAssignedUserTo;
+        }
+
+        private void GetEmailId(ref string sEmailIdTo, List<int> userIds)
+        {
+            string sSql = "SELECT USER_ID FROM TM_EMAIL_NOTIFICATION_USERLIST WHERE IS_GROUP= 0";
+            using (DbReader objReader = DbFactory.ExecuteReader(this.dataBaseConnstring, sSql))
+            {
+                while (objReader.Read())
                 {
-                    this.SetEmailData(ref sEmailIdTo, userIds);
+                    if (!objReader.GetInt("USER_ID").Equals(default))
+                    {
+                        userIds.Add(objReader.GetInt("USER_ID"));
+                    }
                 }
             }
 
-            return sEmailIdTo;
+            if (userIds.Count > 0)
+            {
+                this.SetEmailData(ref sEmailIdTo, userIds);
+
+            }
         }
 
         private void SetEmailData(ref string sEmailIdTo, List<int> userIds)
         {
             string sSql;
             string sUserIdCommaSeparated = string.Join(", ", userIds.Distinct());
-            sSql = "SELECT EMAIL_ADDR FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID = " + this.dataSourceId.ToString() + " WHERE  USER_TABLE.USER_ID IN (" + sUserIdCommaSeparated + ")";
+            
+            sSql = $"SELECT EMAIL_ADDR FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID = {this.dataSourceId.ToString()}  WHERE  USER_TABLE.USER_ID IN ({sUserIdCommaSeparated})";
             List<string> emailIds = new List<string>();
             using (DbReader objReader = Claims.Db.DbFactory.ExecuteReader(this.connectionStrSecurity, sSql))
             {
@@ -824,6 +882,51 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (emailIds.Count > 0)
             {
                 sEmailIdTo = string.Join(",", emailIds.Distinct());
+            }
+        }
+
+        private void GetAssignedUserId(ref string sAssignedUserTo, List<int> userIds)
+        {
+            string sSql = "SELECT USER_ID FROM TM_DIARY_NOTIFICATION_USERLIST WHERE IS_GROUP= 0";
+            using (DbReader objReader = DbFactory.ExecuteReader(this.dataBaseConnstring, sSql))
+            {
+                while (objReader.Read())
+                {
+                    if (!objReader.GetInt("USER_ID").Equals(default))
+                    {
+                        userIds.Add(objReader.GetInt("USER_ID"));
+                    }
+                }
+            }
+
+            if (userIds.Count > 0)
+            {
+                this.GetAssignedUserData(ref sAssignedUserTo, userIds);
+
+            }
+        }
+
+        private void GetAssignedUserData(ref string sAssignedUserTo, List<int> userIds)
+        {
+            string sSql;
+            string sUserIdCommaSeparated = string.Join(", ", userIds.Distinct());
+            
+            sSql = $"SELECT LOGIN_NAME FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID = {this.dataSourceId.ToString()}  WHERE  USER_TABLE.USER_ID IN ({sUserIdCommaSeparated})";
+            List<string> emailIds = new List<string>();
+            using (DbReader objReader = Claims.Db.DbFactory.ExecuteReader(this.connectionStrSecurity, sSql))
+            {
+                while (objReader.Read())
+                {
+                    if (!string.IsNullOrEmpty(objReader.GetString("LOGIN_NAME")))
+                    {
+                        emailIds.Add(objReader.GetString("LOGIN_NAME"));
+                    }
+                }
+            }
+
+            if (emailIds.Count > 0)
+            {
+                sAssignedUserTo = string.Join(",", emailIds.Distinct());
             }
         }
 

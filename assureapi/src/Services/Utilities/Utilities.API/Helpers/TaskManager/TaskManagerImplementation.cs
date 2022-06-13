@@ -350,7 +350,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configuration">The Configrations.</param>
         /// <param name="userLogin">The UserLogin.</param>
         /// <returns>TaskType list.</returns>
-        public List<TaskType> GetEmailOptionList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        public List<TaskType> GetTMNotificationStatusList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
         {
             List<TaskType> lstOption = new List<TaskType>
             {

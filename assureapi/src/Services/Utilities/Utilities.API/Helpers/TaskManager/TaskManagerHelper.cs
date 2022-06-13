@@ -930,7 +930,7 @@ namespace Utilities.API.Helpers.TaskManager
 
         private void AssignCommonData(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys, List<Link> links, CommonJobDocumentResultMessage commonJobDocumentResultMessage, dynamic data)
         {
-            data.TaskManager.SendEmailOptionsList = new TaskManagerImplementation().GetEmailOptionList(connectionStringKeys, configuration, userLogin);
+            data.TaskManager.SendEmailOptionsList = new TaskManagerImplementation().GetTMNotificationStatusList(connectionStringKeys, configuration, userLogin);
             data.TaskManager.TaskTypeList = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStringKeys);
             data.Options.Links = links;
             if (links.Where(x => x.Rel.Equals("self")).Select(x => x.Href).Any())
@@ -956,6 +956,10 @@ namespace Utilities.API.Helpers.TaskManager
             data.TaskManager.SystemTimeZone = commonJobDocumentResultMessage.Document.Details.SystemTimeZone;
             data.TaskManager.StartDate = commonJobDocumentResultMessage.Document.Details.StartDate;
             data.TaskManager.EndDate = commonJobDocumentResultMessage.Document.Details.EndDate;
+            data.TaskManager.DiaryNotification = commonJobDocumentResultMessage.Document.Details.DiaryNotification;
+            data.TaskManager.SendAutoDiary = commonJobDocumentResultMessage.Document.Details.SendAutoDiary;
+            data.TaskManager.DiaryNotificationOptions = commonJobDocumentResultMessage.Document.Details.DiaryNotificationOptions;
+            data.TaskManager.SendAutoDiaryTo = commonJobDocumentResultMessage.Document.Details.SendAutoDiaryTo;
         }
 
         private int GetInterval(string type)

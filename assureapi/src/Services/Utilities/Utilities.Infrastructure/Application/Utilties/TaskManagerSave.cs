@@ -109,7 +109,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         default:
                             this.SetXMLData(ref xmlDocument, ref scheduleDetails, ref arguments, languageCode, ref objArgElement, ref objTmpElement, ref objXmlDoc);
                             objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
+                            objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//DiaryNotificationArgs"));
                             this.SetEmailNotificationParameter(scheduleDetails, objXmlDoc);
+                            this.SetDiaryNotificationParameter(scheduleDetails, objXmlDoc);
                             scheduleDetails.Config = objXmlDoc.OuterXml;
                             break;
                     }
@@ -396,6 +398,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.EndDate = xmlDocument.SelectSingleNode("//EndDate").InnerText != "" ? Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString("yyyyMMddHHmmss") : "";
             string finalRunDateTime = GetFinalRunDTTM(startdateTime, scheduleDetails.CronExpression, enddateTime);
             scheduleDetails.FinalRunDTTM = finalRunDateTime;
+			scheduleDetails.DiaryNotification = xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText) && xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText.Trim() != string.Empty;
+            scheduleDetails.SendAutoDiary = xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification").InnerText) && xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification").InnerText.Trim() != string.Empty;
+            scheduleDetails.SendDiaryTo = xmlDocument.SelectSingleNode("//txtDiaryEmailToAddr") != null ? xmlDocument.SelectSingleNode("//txtDiaryEmailToAddr").InnerText : string.Empty;
+            scheduleDetails.DiaryStatus = xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification") != null && xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification").InnerText == "0" && xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification").InnerText.Trim() != string.Empty ? 0 : 1;
             return scheduleDetails;
         }
 
