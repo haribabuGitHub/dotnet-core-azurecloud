@@ -54,7 +54,7 @@ namespace Utilities.API.Helpers.TaskManager
                 SubTaskNameId = mbr.TaskManager.SubTaskType,
                 ModuleName = TMConstants.MBRConst,
                 ConfigUserId = 0,
-                ConfigName = TMConstants.MBRConst,// + "-" + mbr.ExportTypeA.ShortCode,
+                ConfigName = TMConstants.MBRConst,
             };
 
             if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
