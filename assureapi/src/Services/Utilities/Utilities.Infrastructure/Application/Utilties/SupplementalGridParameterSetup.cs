@@ -1,19 +1,21 @@
-using System;
-using System.Xml;
-using System.Text;
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using System;
+    using System.Xml;
+    using System.Text;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
+
     /// <summary>
     ///Purpose :   This class is responsible for Getting and Setting the Grid Parameters
     /// </summary>
-    public class SupplementalGridParameterSetup
+    public class SupplementalGridParameterSetup : UtilitiesUIBase
     {
         #region Private variables
-        private readonly string m_sConnString = "";
+        private readonly string m_sConnString;
         private readonly int m_iClientId = 0;
         #endregion
 
@@ -25,7 +27,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sPassword">Password</param>
         /// <param name="p_sDSNName">DSN Name</param>
         /// <param name="p_sConnString">Connection String</param>
-        public SupplementalGridParameterSetup(string p_sUserId, string p_sPassword, string p_sDSNName, string p_sConnString, int p_iClientId)
+        public SupplementalGridParameterSetup(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+            : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
             m_sConnString = p_sConnString;
             m_iClientId = p_iClientId;
@@ -40,37 +43,40 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument containing data to be shown on screen</returns>
         public XmlDocument Get(XmlDocument p_objXMLDocument)
         {
-            DbConnection objDbConnection = null;
-            StringBuilder sbSql = null;
-            DbReader objReader = null;
-
+            DbConnection objDbConnection;
+            bool isSetDefault = false;
             try
             {
-                sbSql = new StringBuilder();
-
-
+                StringBuilder sbSql = new StringBuilder();
                 sbSql.Append("SELECT * FROM GRID_SYS_PARMS");
-                objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString());
-                if (objReader != null)
+                using (DbReader objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString()))
                 {
-                    if (objReader.Read())
+                    if (objReader != null)
                     {
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText = objReader["MIN_ROWS"].ToString();
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText = objReader["MAX_ROWS"].ToString();
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText = objReader["MIN_COLS"].ToString();
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText = objReader["MAX_COLS"].ToString();
-
+                        if (objReader.Read())
+                        {
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText = objReader["MIN_ROWS"].ToString();
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText = objReader["MAX_ROWS"].ToString();
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText = objReader["MIN_COLS"].ToString();
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText = objReader["MAX_COLS"].ToString();
+                            isSetDefault = false;
+                        }
+                        else
+                        {
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText = "1";
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText = "1";
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText = "1";
+                            p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText = "1";
+                            isSetDefault = true;
+                        }
 
                     }
-                    else
+                }
+                if (isSetDefault) {
+                    sbSql.Clear();
+                    sbSql.Append("INSERT INTO GRID_SYS_PARMS VALUES ('1','1','1','1')");
+                    using (objDbConnection = DbFactory.GetDbConnection(m_sConnString))
                     {
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText = "1";
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText = "1";
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText = "1";
-                        p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText = "1";
-                        sbSql.Remove(0, sbSql.Length);
-                        sbSql.Append("INSERT INTO GRID_SYS_PARMS VALUES ('1','1','1','1')");
-                        objDbConnection = DbFactory.GetDbConnection(m_sConnString);
                         if (objDbConnection != null)
                         {
                             objDbConnection.Open();
@@ -78,12 +84,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objDbConnection.Close();
                         }
                     }
-
                 }
-
-
-
-
 
                 return p_objXMLDocument;
             }
@@ -95,23 +96,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("SupplementalGridParameterSetup.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objReader != null)
-                {
-                    if (!objReader.IsClosed)
-                    {
-                        objReader.Close();
-                    }
-                    objReader.Dispose();
-                    objReader = null;
-                }
-                
-                if (objDbConnection != null)
-                    objDbConnection.Dispose();
 
-
-            }
         }
         /// <summary>
         /// Saves the selected View information into the database
@@ -120,31 +105,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>boolean for success/failure</returns>
         public bool Save(XmlDocument p_objXMLDocument)
         {
-
-            StringBuilder sbSql = null;
-            DbReader objReader = null;
-            string sRowToUpdate = null;
-            DbWriter writer = null;
+            DbWriter writer;
             try
             {
-                sbSql = new StringBuilder();
+               StringBuilder sbSql = new StringBuilder();
+               int minrows = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText);
+               int maxrows = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText);
+               int mincols = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText);
+               int maxcols = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText);
+
+                ValidateValue(minrows, maxrows, mincols, maxcols);
                 writer = DbFactory.GetDbWriter(m_sConnString);
                 writer.Tables.Add("GRID_SYS_PARMS");
                 writer.Fields.Add("MIN_ROWS", p_objXMLDocument.SelectSingleNode("/GridParameters/MinRows").InnerText);
                 writer.Fields.Add("MAX_ROWS", p_objXMLDocument.SelectSingleNode("/GridParameters/MaxRows").InnerText);
                 writer.Fields.Add("MIN_COLS", p_objXMLDocument.SelectSingleNode("/GridParameters/MinCols").InnerText);
                 writer.Fields.Add("MAX_COLS", p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText);
+
                 sbSql.Append("SELECT * FROM GRID_SYS_PARMS");
-                objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString());
-                if (objReader != null && objReader.Read())
+                using (DbReader objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString()))
                 {
-
-                    sRowToUpdate = objReader["MIN_ROWS"].ToString();
-                    writer.Where.Add(string.Format(" MIN_ROWS = {0}", sRowToUpdate));
-
-
+                    if (objReader != null && objReader.Read())
+                    {
+                        string sRowToUpdate = objReader["MIN_ROWS"].ToString();
+                        writer.Where.Add(string.Format(" MIN_ROWS = {0}", sRowToUpdate));
+                    }
                 }
-
                 if (writer.Fields.Count > 0)
                 {
                     writer.Execute();
@@ -159,20 +145,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("SupplementalGridParameterSetup.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objReader != null)
+           
+        }
+        #endregion
+
+        #region Private Functions
+
+        private void ValidateValue(int minrows, int maxrows, int mincols, int maxcols)
+        {
+                if (minrows < 0 || minrows > 100 || maxrows < 0 || maxrows > 100 || mincols < 0 || mincols > 100 || maxcols < 0 || maxcols > 100)
                 {
-                    if (!objReader.IsClosed)
-                    {
-                        objReader.Close();
-                    }
-                    objReader.Dispose();
-                    objReader = null;
+                    throw new RMAppException(Globalization.GetString("SupplementalGridParameterSetup.Invalid.Error", m_iClientId));
                 }
-               
-                writer = null;
-            }
+                if (minrows > maxrows)
+                {
+                    throw new RMAppException(Globalization.GetString("SupplementalGridParameterSetup.Msgvalidationrows.Error", m_iClientId));
+                }
+                if (mincols > maxcols)
+                {
+                    throw new RMAppException(Globalization.GetString("SupplementalGridParameterSetup.Msgvalidationcolumns.Error", m_iClientId));
+                }
         }
         #endregion
     }
