@@ -581,7 +581,7 @@ namespace Claims.ExtractTool.Services
                 if (addValue)
                 {
                     values.Add(value);
-                    if (_headers != null)
+                    if (_mapping.DisplayColumnHeads && _headers != null)
                     {
                         ProcessHeaderProfile(_headers, x.Text, profile);
                     }
