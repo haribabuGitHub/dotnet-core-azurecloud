@@ -893,7 +893,7 @@ namespace Claims.Scheduler
                         From = sEmailIDFrom,
                     };
 
-                    if (checkStatusForMail(p_jobStateId))
+                    if (checkStatusForError(p_jobStateId))
                     {
                         objMail.Subject = "Error occurred in : Job Name :" + sJobName + " , Status :" + sJobState + " , Datasource Name :" + sDSNName;
                         objMail.Body = "Error occurred while running the job. Please find the details below: <br/> Job State: " + sJobState + "<br/> Job Name: " + sJobName
@@ -910,7 +910,7 @@ namespace Claims.Scheduler
                 }
                 else
                 {
-                    if (checkStatusForMail(p_jobStateId))
+                    if (checkStatusForError(p_jobStateId))
                     {
                         Mailer objMail = new Mailer(clientId, connectionStringsCollection[clientId])
                         {
@@ -953,6 +953,19 @@ namespace Claims.Scheduler
             return bEmailSend;
         }
 
+        private static bool GetDiaryNotification(XmlDocument objTmpXmlDoc)
+        {
+            bool bdiaryNotification = false;
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//DiaryNotificationArgs//arg[@type='DiaryNotification']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                string diaryNotification = objTmpArgElement.InnerText.Contains("-ES") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                bdiaryNotification = Conversion.ConvertStrToBool(diaryNotification);
+            }
+
+            return bdiaryNotification;
+        }
+
         private static bool GetJobFileSend(XmlDocument objTmpXmlDoc)
         {
             bool bJobFilesSend = false;
@@ -964,6 +977,31 @@ namespace Claims.Scheduler
             }
 
             return bJobFilesSend;
+        }
+
+        private static int GetDiaryNotificationStatus(XmlDocument objTmpXmlDoc)
+        {
+            int diaryNotificationStatus = 0;
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//DiaryNotificationArgs//arg[@type='DiaryTaskStatus']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                string sDiaryNotificationStatus = objTmpArgElement.InnerText.Contains("-ETT") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+                diaryNotificationStatus = Convert.ToInt32(sDiaryNotificationStatus);
+            }
+
+            return diaryNotificationStatus;
+        }
+
+        private static string GetDiaryNotificationAssignedUser(XmlDocument objTmpXmlDoc)
+        {
+            string sAssignedUser = string.Empty;
+            XmlElement objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//DiaryNotificationArgs//arg[@type='DiaryToAddr']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                sAssignedUser = objTmpArgElement.InnerText.Contains("-EToAdd") ? objTmpArgElement.InnerText.Remove(0, 7).Trim() : objTmpArgElement.InnerText;
+            }
+
+            return sAssignedUser;
         }
 
         private static string GetEmailTaskStatus(XmlDocument objTmpXmlDoc)
@@ -990,7 +1028,7 @@ namespace Claims.Scheduler
             return sEmailIdTo;
         }
 
-        readonly Predicate<int> checkStatusForMail = (status) => status == 4 || status == 7 || status == 8;
+        readonly Predicate<int> checkStatusForError = (status) => status == 4 || status == 7 || status == 8;
 
         private static void AddAttachment(int sJobId, string sConnectionString, bool bJobFilesSend, Mailer objMail)
         {
@@ -1049,6 +1087,7 @@ namespace Claims.Scheduler
             string sJobName = string.Empty;
             string sJobUserLoginName = string.Empty;
             string sJobDataSourceName = string.Empty;
+            string sConfig = string.Empty;
             try
             {
                 string sEntryNotes;
@@ -1056,15 +1095,28 @@ namespace Claims.Scheduler
                 sEntryNotes = GetEntryNotes(bArchiveJob, p_iJobStateId);
                 GetTaskDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
 
+                using (DbReader objReader = DbFactory.ExecuteReader(sConnectionString, "SELECT CONFIG FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_ID =" + p_iJobId))
+                {
+                    if (objReader.Read())
+                    {
+                        sConfig = Convert.ToString(objReader.GetValue("CONFIG"));
+                    }
+                }
+
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
                     UserLogin objLogin = new UserLogin(sJobUserLoginName, sJobDataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
                     string sUsrMgrLoginName = objLogin.objUser.GetManagerLoginName(objLogin.objUser.ManagerId, objLogin.DatabaseId);
-                    bool bTaskMgrDiaryFlag = !this.GetParmNameValue("TASK_MGR_DIARY", objLogin.objRiskmasterDatabase.ConnectionString, clientId).Equals(default);
-                    int taskMgrDiaryNotification = this.GetParmNameValue("TASK_MGR_DIARY_NOTI", objLogin.objRiskmasterDatabase.ConnectionString, clientId);
-                    if (taskMgrDiaryNotification > 0 && bTaskMgrDiaryFlag)
+                    bool diaryNotification = Conversion.ConvertStrToBool(this.GetParmNameValue("TM_DIR_NOTI", objLogin.objRiskmasterDatabase.ConnectionString, clientId).ToString());
+
+                    XmlDocument objTmpXmlDoc = new XmlDocument();
+                    objTmpXmlDoc.LoadXml(sConfig);
+                    bool isDiaryNotify = GetDiaryNotification(objTmpXmlDoc);
+                    int diaryNotificationStatus = GetDiaryNotificationStatus(objTmpXmlDoc);
+                    string assignedUser = GetDiaryNotificationAssignedUser(objTmpXmlDoc);
+                    if ((diaryNotification && isDiaryNotify))
                     {
-                        if (taskMgrDiaryNotification.Equals(1) && !p_iJobStateId.Equals(4))
+                        if (diaryNotificationStatus.Equals(0) && !checkStatusForError(p_iJobStateId))
                         {
                             return;
                         }
@@ -1078,7 +1130,7 @@ namespace Claims.Scheduler
                         objWPADiary.CompleteDate = Conversion.ToDbDate(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]));
                         objWPADiary.AttachRecordid = p_iJobId;
                         objWPADiary.AttachTable = "TM_JOB_LOG";
-                        objWPADiary.AssignedUser = sJobUserLoginName;
+                        objWPADiary.AssignedUser = assignedUser;
                         objWPADiary.AssigningUser = sJobUserLoginName;
                         objWPADiary.StatusOpen = true;
                         objWPADiary.Priority = 1;

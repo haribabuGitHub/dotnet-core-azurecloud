@@ -92,7 +92,7 @@ namespace Utilities.API.Tests
             List<TaskTypeOption> taskTypeOptions = new List<TaskTypeOption>();
             List<TaskType> lstTaskType = new List<TaskType>();
             this.taskManager.Setup(a => a.GetTaskList(It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>(), false)).Returns(taskTypeOptions);
-            this.taskManager.Setup(a => a.GetEmailOptionList(It.IsAny<ConnectionStrings>(), It.IsAny<IConfiguration>(), It.IsAny<UserLogin>())).Returns(lstTaskType);
+            this.taskManager.Setup(a => a.GetTMNotificationStatusList(It.IsAny<ConnectionStrings>(), It.IsAny<IConfiguration>(), It.IsAny<UserLogin>())).Returns(lstTaskType);
             this.controller = new TaskManagerController(
                 this.taskManager.Object,
                 mockSharedservices.Object,

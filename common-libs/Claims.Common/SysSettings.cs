@@ -5553,6 +5553,18 @@ namespace Claims.Settings
             }
         }
 
+        public bool TMDiaryNotification
+        {
+            get
+            {
+                bool m_bTaskMgrDiary = Conversion.CastToType<Int32>(RetrieveSystemSettings("TM_DIR_NOTI"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bTaskMgrDiary;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
         /// <summary>
         /// Task Manager Diary Notification
         /// </summary>

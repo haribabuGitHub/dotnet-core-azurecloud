@@ -105,5 +105,41 @@ namespace Utilities.Application.Models.TaskManager
 
         [XmlElement(ElementName = "EndDate")]
         public string EndDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Diary Notification enabled.
+        /// </summary>
+        /// <value>
+        /// The time zone offset.
+        /// </value>
+        [XmlElement(ElementName = "chkAdd_DiaryNotification")]
+        public bool DiaryNotification { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Auto Diary Email.
+        /// </summary>
+        /// <value>
+        /// The time zone offset.
+        /// </value>
+        [XmlElement(ElementName = "chkAdd_SendDiaryNotification")]
+        public bool SendAutoDiary { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Auto Diary Email.
+        /// </summary>
+        /// <value>
+        /// The time zone offset.
+        /// </value>
+        [XmlElement(ElementName = "rbStatus_TMDiaryNotification")]
+        public int DiaryNotificationOptions { get; set; }
+
+        /// <summary>
+        /// Gets or sets the is multi cov on.
+        /// </summary>
+        /// <value>
+        /// The is multi cov on.
+        /// </value>
+        [XmlElement(ElementName = "txtDiaryEmailToAddr")]
+        public string SendAutoDiaryTo { get; set; }
     }
 }

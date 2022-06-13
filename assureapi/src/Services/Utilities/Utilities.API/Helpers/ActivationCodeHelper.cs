@@ -46,6 +46,12 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.TMUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
             }
 
+            objGeneralSystemParameter.TMDiaryUserIdList = new List<string>();
+            foreach (UserGroup userGroup in objGeneralSystemParameter.TMDiaryUsersList)
+            {
+                objGeneralSystemParameter.TMDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
+            }
+
             objGeneralSystemParameter.StratawareUserID = 0;
             if (!object.ReferenceEquals(objGeneralSystemParameter.StratawareUserName, null))
             {

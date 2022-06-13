@@ -930,6 +930,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                                 }
 
                                 this.SetEmailNotificationParameter(scheduleDetails, xmlDoc);
+                                this.SetDiaryNotificationParameter(scheduleDetails, xmlDoc);
                                 scheduleDetails.Config = xmlDoc.OuterXml;
                                 break;
                         }

@@ -60,6 +60,7 @@ namespace Utilities.API.Helpers
             objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.NoteTypeForMail, objCache);
 
+            generalSystemParameter.TMDiaryUsersList = objHelper.SetUserGroupList(generalSystemParameter.TMDiaryUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
             generalSystemParameter.TMEmailUsersList = objHelper.SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
             generalSystemParameter.PSOEventTypes = objHelper.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
 

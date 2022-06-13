@@ -2935,6 +2935,8 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerEmail']")]
         public bool TaskManagerEmailFlag { get; set; }
 
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMDiaryNotification']")]
+        public bool TaskManagerDiaryFlag { get; set; }
         /// <summary>
         /// Gets or sets the TMEmailNotification.
         /// </summary>
@@ -2952,6 +2954,8 @@ namespace Utilities.Application.Models
         /// </value>
         public List<UserGroup> TMEmailUsersList { get; set; }
 
+        public List<UserGroup> TMDiaryUsersList { get; set; }
+
         /// <summary>
         /// Gets or sets the TMUserIdStr.
         /// </summary>
@@ -2961,6 +2965,16 @@ namespace Utilities.Application.Models
         [JsonIgnore]
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdList']/UserGroup", RowNodeName = "TMUserGroup")]
         public List<string> TMUserIdList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TMUserIdStr.
+        /// </summary>
+        /// <value>
+        /// The TMUserIdStr.
+        /// </value>
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMDiaryUserIdList']/UserGroup", RowNodeName = "TMUserGroup")]
+        public List<string> TMDiaryUserIdList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UsePolicyInterface].
