@@ -557,7 +557,6 @@ namespace Claims.ExtractTool.Services
         {                    
             bool addRow = true;
             bool addValue = true;
-            missingValues = new List<string>();
             _mapping.DisplayFields.ForEach(x =>
             {
                 addValue = true;
@@ -587,6 +586,10 @@ namespace Claims.ExtractTool.Services
                     }
                 }
             });
+            if(missingValues.Count > 0)
+            {
+                addRow = false;
+            }
             return addRow;
         }
         public Dictionary<string, object> CallRuleEngineForTrailer(TrailerRecords trailer, JArray List)
