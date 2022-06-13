@@ -2,6 +2,7 @@
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
+using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Configuration;
@@ -40,7 +41,8 @@ namespace ImportTools.Helpers
                         if (Globals.FileLocation.Split("--").Length < 4)
                         {
 
-                            Exception exception = new Exception("invalid SFTP path");
+                            Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.SFTPError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
+
                             LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw exception;
 
@@ -51,8 +53,9 @@ namespace ImportTools.Helpers
                         string[] arr = Globals.FileLocation.Split("--");
                         if (arr.Length != 5)
                         {
-                            Exception exception1 = new Exception("Invalid configuration for S3 Bucket Storage.");
-                            throw exception1;
+                            Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.S3Error", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
+                            LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
+                            throw exception;
                         }
                         else
                         {
@@ -69,7 +72,7 @@ namespace ImportTools.Helpers
                 if (string.IsNullOrEmpty(Globals.FileName))
                 {
 
-                    Exception exception = new Exception("Import file not found.");
+                    Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.ImportFileNotFound", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                     LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw exception;
                 }
@@ -98,7 +101,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -172,7 +175,7 @@ namespace ImportTools.Helpers
 
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -214,7 +217,8 @@ namespace ImportTools.Helpers
 
             if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
             {
-                LoggingProcess.ProcessLogger("Downloading " + file.FullName, (int)LoggingProcess.LogType.Information, Globals);
+
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + SplitedFileName, (int)LoggingProcess.LogType.Information, Globals);
                 using Stream fileStream = File.OpenWrite(Path.Combine(directory, file.Name));
                 client.DownloadFile(file.FullName, fileStream);
                 Globals.FileName = Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + file.Name;
@@ -293,31 +297,32 @@ namespace ImportTools.Helpers
                     };
 
 
-                    LoggingProcess.ProcessLogger("Downloading " + filename + " from S3 Bucket", (int)LoggingProcess.LogType.Information, Globals);
+
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Downloading", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + filename, (int)LoggingProcess.LogType.Information, Globals);
                     transferUtility.Download(downloadRequest);
 
                     Globals.FileName = Path.Combine(directory, filename);
 
-                    LoggingProcess.ProcessLogger(" Downloaded " + filename, (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Downloaded", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + filename, (int)LoggingProcess.LogType.Information, Globals);
 
 
                 }
 
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
-            
+
 
 
         }
         public static async Task<bool> FileExistsS3Async(string _bucket, string _key, IAmazonS3 client) //psable for S3 bucket support changes
         {
 
-            
+
 
             GetObjectMetadataRequest request = new GetObjectMetadataRequest()
             {
@@ -328,7 +333,7 @@ namespace ImportTools.Helpers
             try
             {
                 await client.GetObjectMetadataAsync(request);
-                
+
                 return true;
             }
             catch
@@ -367,7 +372,7 @@ namespace ImportTools.Helpers
 
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -480,7 +485,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -507,7 +512,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -537,7 +542,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 

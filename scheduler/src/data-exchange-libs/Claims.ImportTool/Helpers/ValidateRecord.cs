@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -6,9 +7,9 @@ using System.Linq;
 
 namespace ImportTools.Helpers
 {
- public    class ValidateRecord : IValidateRecord
+    public class ValidateRecord : IValidateRecord
     {
-       readonly IdatabaseCommonLayer _DbLayer;
+        readonly IdatabaseCommonLayer _DbLayer;
         readonly ILoggingProcess _Logger;
         public ValidateRecord(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
         {
@@ -18,7 +19,7 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void ValidateData(Globals Globals)
         {
-            LoggingProcess.ProcessLogger("Validate Data.  ", (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ValidateData", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
             if (Globals.IsSilentmode)
             {
@@ -51,12 +52,12 @@ namespace ImportTools.Helpers
 
                 if (lstvalidaterecord.Keys.Count > 0)
                 {
-                    LoggingProcess.ProcessLogger("validating records. ", (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ValidatingRecords", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                     ValidatingRecord(baseHelper, lstvalidaterecord, Globals);
                 }
                 else
                 {
-                    LoggingProcess.ProcessLogger("no record found for validation. ", (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.NoRecordForValidation", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 }
             }
 

@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace ImportTools.Helpers
 {
     public class ProcessMdbCorvel : IProcessFile
     {
-       readonly IdatabaseCommonLayer _DbLayer;
+        readonly IdatabaseCommonLayer _DbLayer;
         readonly ILoggingProcess _Logger;
         public ProcessMdbCorvel(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
         {
@@ -31,7 +32,7 @@ namespace ImportTools.Helpers
             DataSet ds = null;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 ConnectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Globals.FileName;
                 using (OleDbConnection connection = new OleDbConnection(ConnectionString))
                 {
@@ -68,13 +69,13 @@ namespace ImportTools.Helpers
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 

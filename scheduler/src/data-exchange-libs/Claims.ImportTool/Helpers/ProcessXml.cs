@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,7 @@ namespace ImportTools.Helpers
             DataSet ds;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 XmlFileReader reader = new XmlFileReader(Globals.FileName);
                 ds = reader.XmlReadFile(separator, Globals);
@@ -57,7 +58,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file.. ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

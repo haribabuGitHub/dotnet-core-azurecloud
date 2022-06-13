@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using Newtonsoft.Json;
 using System;
@@ -22,7 +23,7 @@ namespace ImportTools.Helpers
         {
             try
             {
-                LoggingProcess.ProcessLogger("get valid records to import. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.GetRecordToImport", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
                 if (Globals.IsSilentmode)
                 {
@@ -54,17 +55,17 @@ namespace ImportTools.Helpers
                     if (lstimportrecord.Keys.Count > 0)
                     {
                         APICall(objBasehelp, lstimportrecord, Globals);
-                        LoggingProcess.ProcessLogger("records  imported. ", (int)LoggingProcess.LogType.Information, Globals);
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.RecordsImported", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                     }
                     else
                     {
-                        LoggingProcess.ProcessLogger("no record exists to import. ", (int)LoggingProcess.LogType.Information, Globals);
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.NoRecordToImport", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                     }
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("error occured while importing data. ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ImportDataError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -299,7 +300,7 @@ namespace ImportTools.Helpers
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
@@ -433,7 +434,7 @@ namespace ImportTools.Helpers
 
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 

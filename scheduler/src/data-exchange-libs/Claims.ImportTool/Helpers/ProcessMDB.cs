@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ namespace ImportTools.Helpers
         public ProcessMdb(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
         {
             _DbLayer = DbLayer;
-            _Logger =  Logger;
+            _Logger = Logger;
         }
         /// <summary>
         /// Process Mdb File Data To Object
@@ -32,7 +33,7 @@ namespace ImportTools.Helpers
             DataSet ds = null;
             try
             {
-                LoggingProcess.ProcessLogger(" Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 ConnectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Globals.FileName;
                 using (OleDbConnection connection = new OleDbConnection(ConnectionString))
                 {
@@ -69,13 +70,13 @@ namespace ImportTools.Helpers
                 }
                 catch (Exception ex)
                 {
-                    LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                     throw;
                 }
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger(" Error occured while reading file.  ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -200,14 +201,14 @@ namespace ImportTools.Helpers
                             var condition = config.IsList != null;
                             var isListflag = condition;
 
-                                if (string.IsNullOrEmpty(config.ParentProperty))
-                                {
+                            if (string.IsNullOrEmpty(config.ParentProperty))
+                            {
 
                                 (RowObj).Add(config.PropertyName, propertyvalue);
 
-                                }
-                                else
-                                {
+                            }
+                            else
+                            {
 
                                 Common.AddChildProperty(RowObj as ExpandoObject, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
 
@@ -281,13 +282,13 @@ namespace ImportTools.Helpers
                                         childRecord.Add(config.PropertyName, propertyvalue);
                                         parentProperty = new Tuple<string, string>(config.ParentProperty, config.IsList.ToString());
                                     }
-                                    
+
                                 }
                             });
 
-                            childRecordList.Add(childRecord);
-                            childRecord = new ExpandoObject();
-                        }
+                        childRecordList.Add(childRecord);
+                        childRecord = new ExpandoObject();
+                    }
 
                     Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
 
@@ -304,7 +305,7 @@ namespace ImportTools.Helpers
 
         public string GetQuery(System.Type type, string query, string First, string Second, DataRow objrow, Globals Globals)
         {
-            
+
             if (type == typeof(string) || (type == typeof(System.DBNull)))
             {
                 query = string.Format("SELECT * FROM {0} where {1}='{2}' ", First, Second, objrow[Globals.Metadata.Primarykey]);

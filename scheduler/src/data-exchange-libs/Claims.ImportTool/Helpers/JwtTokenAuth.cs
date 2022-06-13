@@ -1,10 +1,11 @@
-﻿using ImportTools.Models;
+﻿using Claims.Common;
+using Claims.Security.Encryption;
+using ImportTools.Models;
 using System;
 using System.Dynamic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using Claims.Security.Encryption;
 
 namespace ImportTools.Helpers
 {
@@ -31,14 +32,14 @@ namespace ImportTools.Helpers
                     string sUrl = Globals.appsettingsConfig.rmAApiUrl + "/authentications/thirdparty";
 
                     string sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
-                    
+
                     client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
                     if (string.IsNullOrEmpty(jwt))
                     {
 
-                        Exception exception = new Exception("Please make sure audience 'rmAUXTools' is setup in the system.");
+                        Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.rmAUXToolsError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
@@ -50,7 +51,7 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger("An error occured while fetching JWT: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.JWTError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

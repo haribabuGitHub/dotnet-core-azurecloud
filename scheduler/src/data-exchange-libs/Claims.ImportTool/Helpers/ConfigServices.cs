@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -69,7 +70,7 @@ namespace ImportTools.Helpers
                         case "XML":
                             return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
                         default:
-                            Exception ex = new Exception("FileFormat not identified");
+                            Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                             LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw ex;
                     }
@@ -78,7 +79,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

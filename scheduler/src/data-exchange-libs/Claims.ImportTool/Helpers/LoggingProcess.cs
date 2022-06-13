@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.Logging;
 using System;
@@ -7,7 +8,7 @@ using System.IO;
 
 namespace ImportTools.Helpers
 {
-   public class LoggingProcess: ILoggingProcess
+   public class LoggingProcess : ILoggingProcess
     {
          readonly IdatabaseCommonLayer _Dblayer;
         public LoggingProcess(IdatabaseCommonLayer Dblayer)
@@ -17,7 +18,7 @@ namespace ImportTools.Helpers
 
         public enum LogType
         {
-            Error =1 , Information = 2, Validation =3
+            Error = 1, Information = 2, Validation = 3
         }
 
         //sbose34 added a paramter Globals class 
@@ -56,7 +57,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.LogError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
@@ -96,9 +97,9 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.LogError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
-                
+
             }
         }
 
@@ -134,7 +135,7 @@ namespace ImportTools.Helpers
                         fs = null;
                         string header = string.Format("{0},{1},{2}", "Field Name", "Unique identifier", "Message");
 
-                    sw.WriteLine(header);
+                        sw.WriteLine(header);
 
                         foreach (StagingErrorJson mongoErrorJson in errorlog)
                         {
@@ -144,14 +145,14 @@ namespace ImportTools.Helpers
                         sw.Flush();
                     }
 
-                    
-                    
+
+
                 }
-                
+
             }
             catch (Exception ex)
             {
-                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.LogError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
@@ -161,7 +162,7 @@ namespace ImportTools.Helpers
                     fs.Dispose();
                 }
             }
-            
+
 
         }
         //sbose34 added a paramter Globals class 
@@ -203,7 +204,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                ProcessLogger("Error Occured while writing log file: " + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.LogError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             finally
