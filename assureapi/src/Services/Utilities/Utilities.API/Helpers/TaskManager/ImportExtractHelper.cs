@@ -497,15 +497,15 @@ namespace Utilities.API.Helpers.TaskManager
                 configWhereClause.AppendFormat(@" AND CONFIG_NAME = {0}", tMModel.ConfigUserId);
             }
 
-            Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
+            Dictionary<string, object> dictParam = new Dictionary<string, object>();
             if (this.CheckIfEntryExists("DATA_INTEGRATOR_CONFIG", this.objUser.ConnectionStrings.TaskManagerDataSource, configWhereClause.ToString()))
             {
-                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND CONFIG_NAME = ~CONFIG_NAME~ ";
+                string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE TASK_TYPE_ID =  ~TASK_TYPE_ID~  AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSNID~ AND CONFIG_NAME = ~CONFIG_NAME~ ";
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tMModel.SubTaskTypeId);
-                dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
                 dictParam.Add("DSNID", this.objUser.DatabaseId);
+                dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
             else

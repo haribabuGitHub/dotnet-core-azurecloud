@@ -913,6 +913,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.InnerText = objSettings.ImportToolFileLocSelection;
             ArgsElement.AppendChild(objNestedArgElement);
 
+            //task id
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "taskid");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//TaskType").InnerText;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //subtask id
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "subtaskid");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubTaskId").InnerText;
+            ArgsElement.AppendChild(objNestedArgElement);
+
         }
     }
 }

@@ -81,8 +81,8 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>oject of MBR class.</returns>
         public Mbr GetMBRData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
+            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             Mbr mbr = new Mbr();
-            mbr.TaskManager.OptionSetId = optionsetId;
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, userLogin.DatabaseId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
@@ -92,6 +92,8 @@ namespace Utilities.API.Helpers.TaskManager
                     mbr = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
                     mbr.OptionSetName = optionSet.OptionSetName;
                     mbr.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                    mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbr.ClaimExportLastRunDate) ? mbr.ClaimExportLastRunDate : Conversion.GetUIDate(mbr.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                    mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbr.ExportDateOnUIForEntity) ? mbr.ExportDateOnUIForEntity : Conversion.GetUIDate(mbr.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 }
                 catch (Exception)
                 {
@@ -99,6 +101,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
+            mbr.TaskManager.OptionSetId = optionsetId;
             if (string.IsNullOrEmpty(subTaskType))
             {
                 subTaskType = mbr.TaskManager.SubTaskType;
