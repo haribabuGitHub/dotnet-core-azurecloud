@@ -2566,8 +2566,6 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "DisplayTrailerRecordRecord": false,
-      "DisplayHeaderRecordRecord": true,
       "DoNotFormatCurrencyAmount": true,
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "DisplayHeaderRecord": true,
@@ -2995,6 +2993,7 @@
           "source": "OptionSet.AdditionalSettings",
           "fieldLink": "CompanyName",
           "valueFn": "self",
+          "Text": "CompanyName",
           "profile": "Fixed10SpaceProfile",
           "visible": false
         },
@@ -3002,6 +3001,7 @@
           "source": "OptionSet.AdditionalSettings",
           "fieldLink": "Destination",
           "valueFn": "self",
+          "Text": "Destination",
           "profile": "Fixed10SpaceProfile",
           "visible": false
         },
