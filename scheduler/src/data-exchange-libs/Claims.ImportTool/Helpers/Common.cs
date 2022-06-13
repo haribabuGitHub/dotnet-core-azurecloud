@@ -1,4 +1,6 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using Claims.Security.Encryption;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -10,7 +12,6 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using Claims.Security.Encryption;
 
 namespace ImportTools.Helpers
 {
@@ -149,7 +150,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(e.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -255,7 +256,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
@@ -372,7 +373,7 @@ namespace ImportTools.Helpers
 
                         client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
                         client.BaseAddress = new Uri(Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + sUrl);
-                        
+
                         client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
@@ -400,20 +401,20 @@ namespace ImportTools.Helpers
                         }
                         catch (Exception innerException)
                         {
-                            LoggingProcess.ProcessLogger(innerException.Message, (int)LoggingProcess.LogType.Error, Globals);
+                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + innerException.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw;
                         }
                     }
                     catch (Exception ex)
                     {
-                        LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw;
                     }
                 }
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             return objreturn;
@@ -423,7 +424,7 @@ namespace ImportTools.Helpers
         public void GetConfiguration(Globals Globals)
         {
 
-            LoggingProcess.ProcessLogger("Read Configuration. ", (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             Globals.appsettingsConfig = new AppsettingsConfig();
             Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI;
             Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);

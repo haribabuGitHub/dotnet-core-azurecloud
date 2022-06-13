@@ -7,8 +7,8 @@ namespace ImportTools.Models
         public double HttpClientTimeOut { get; set; }
         public string rmAApiUrl { get; set; }
         public string filedownloadpath { get; set; }
-        
-        
+
+
     }
     //sbose34 makes global class static to non static
     public class Globals
@@ -74,6 +74,7 @@ namespace ImportTools.Models
 
         public string S3AccessKey { get; set; }
         public string S3SecretKey { get; set; }
+        public string LanguageCode { get; set; }
 
     }
 }

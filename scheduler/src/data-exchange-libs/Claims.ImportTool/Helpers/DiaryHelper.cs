@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -73,7 +74,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error Occured while creating diary.", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.DiaryCreationError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

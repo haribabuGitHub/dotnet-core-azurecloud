@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -31,7 +32,7 @@ namespace ImportTools.Helpers
             DataTable DataTable = null;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 CsvFileReader reader = new CsvFileReader(Globals.FileName);
                 DataTable = reader.ReadFile(separator);
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
@@ -51,7 +52,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,7 @@ namespace ImportTools.Helpers
     public class ProcessPipeHL : IProcessFile
     {
 
-      readonly  IdatabaseCommonLayer _DbLayer;
+        readonly IdatabaseCommonLayer _DbLayer;
         readonly ILoggingProcess _Logger;
 
         public ProcessPipeHL(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
@@ -33,7 +34,7 @@ namespace ImportTools.Helpers
             DataSet HL = new DataSet();
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
                 HL = reader1.PipeReadFile(separator, Globals);
@@ -55,7 +56,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file.  ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
@@ -145,7 +146,7 @@ namespace ImportTools.Helpers
                 Globals.RawConfig.ForEach(
                     config =>
                     {
-                        if ((!string.IsNullOrEmpty(config.PropertyName)) && (config.SourceFieldName.Split('.')[0] ==Globals.Metadata.JoinTables))
+                        if ((!string.IsNullOrEmpty(config.PropertyName)) && (config.SourceFieldName.Split('.')[0] == Globals.Metadata.JoinTables))
                         {
                             //sbose34 changes for supplemntals
                             var condition = config.IsList != null;
@@ -153,7 +154,7 @@ namespace ImportTools.Helpers
                             config.Value = Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]);
                             propertyvalue = Common.GetPropertyValue(Convert.ToString(childrow[config.SourceFieldName.Split('.')[1]]), config, requiredfieldvalidation);
                             //Network Service code issue fix//sbose34 added for RMA-94693
-                            if (config.ParentProperty=="supplementals")
+                            if (config.ParentProperty == "supplementals")
                             {
                                 Common.AddChildProperty(RowObj, config.PropertyName, config.ParentProperty, propertyvalue, isListflag, config, Globals);
                             }

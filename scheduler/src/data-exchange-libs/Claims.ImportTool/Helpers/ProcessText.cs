@@ -1,4 +1,5 @@
-﻿using ImportTools.Interfaces;
+﻿using Claims.Common;
+using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ namespace ImportTools.Helpers
     //sbose34 for Text
     public class ProcessText : IProcessFile
     {
-      readonly  IdatabaseCommonLayer _DbLayer;
+        readonly IdatabaseCommonLayer _DbLayer;
         readonly ILoggingProcess _Logger;
 
         public ProcessText(IdatabaseCommonLayer DbLayer, ILoggingProcess Logger)
@@ -34,10 +35,10 @@ namespace ImportTools.Helpers
             DataSet ds;
             try
             {
-                LoggingProcess.ProcessLogger("Reading  file. ", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 TextFileReader reader = new TextFileReader(Globals.FileName);
-                ds = reader.TextReadFile(separator,Globals);
+                ds = reader.TextReadFile(separator, Globals);
 
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
                 {
@@ -57,7 +58,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger("Error occured while reading file. ", (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
