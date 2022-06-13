@@ -183,8 +183,7 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
           "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
           "Text": "PatSocSecNum",
-          "profile": "Fixed9LengthTaxId",
-          "IsRequiredField": true
+          "profile": "Fixed9LengthTaxId"
         },
         {
           "fieldLink": "",
