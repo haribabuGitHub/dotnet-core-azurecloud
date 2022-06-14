@@ -36,11 +36,12 @@ namespace Claims.ExtractTool
                 oGlobals.LanguageCode = GetValueFromDictionary(DicParms, "languageCode");
                 jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
                 Initialize();
-                dictGlobals.Add("OutputLogDirectory", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources"));                                
+                dictGlobals.Add("OutputLogDirectory", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources"));
+                dictGlobals.Add("LanguageCode", oGlobals.LanguageCode);
                 oGlobals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");                
                 GetParameters(DicParms, jobLogger);
                 SetLogDirectory();
-                logService = new LogService(dictGlobals, jobLogger, oGlobals);
+                logService = new LogService(dictGlobals, jobLogger);
                 logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
                 GetOptionSet(jobLogger);
                 SetOutPutFileName();
