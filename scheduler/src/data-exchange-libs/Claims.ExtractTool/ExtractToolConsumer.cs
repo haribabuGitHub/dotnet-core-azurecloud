@@ -38,6 +38,7 @@ namespace Claims.ExtractTool
                 Initialize();
                 dictGlobals.Add("OutputLogDirectory", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources"));
                 dictGlobals.Add("LanguageCode", oGlobals.LanguageCode);
+                dictGlobals.Add("clientid", oGlobals.ClientId);
                 oGlobals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");                
                 GetParameters(DicParms, jobLogger);
                 SetLogDirectory();
