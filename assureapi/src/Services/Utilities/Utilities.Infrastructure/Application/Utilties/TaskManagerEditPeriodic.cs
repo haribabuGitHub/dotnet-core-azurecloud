@@ -104,12 +104,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='JobFilesSend']");
-            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
-            {
-                objXmlElement = xmlDoc.CreateElement("chkRemove_JobFiles");
-                objXmlElement.InnerText = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
-                objTmpElement.AppendChild(objXmlElement);
-            }
+            elem = "chkRemove_JobFiles";
+            elemValue = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+            CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
 
             objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryNotification']");
             elem = "chkAdd_DiaryNotification";

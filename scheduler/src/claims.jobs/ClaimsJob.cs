@@ -1094,14 +1094,7 @@ namespace Claims.Scheduler
                 string sConnectionString = connectionStringsCollection[clientId].TaskManagerDataSource;
                 sEntryNotes = GetEntryNotes(bArchiveJob, p_iJobStateId);
                 GetTaskDetails(p_iJobId, ref sJobName, ref sJobUserLoginName, ref sJobDataSourceName, sConnectionString);
-
-                using (DbReader objReader = DbFactory.ExecuteReader(sConnectionString, "SELECT CONFIG FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_ID =" + p_iJobId))
-                {
-                    if (objReader.Read())
-                    {
-                        sConfig = Convert.ToString(objReader.GetValue("CONFIG"));
-                    }
-                }
+                sConfig = GetTaskConfiguration(p_iJobId, sConfig, sConnectionString);
 
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
@@ -1156,6 +1149,19 @@ namespace Claims.Scheduler
             {
                 jobLogger.LogError(ex.Message);
             }
+        }
+
+        private static string GetTaskConfiguration(int p_iJobId, string sConfig, string sConnectionString)
+        {
+            using (DbReader objReader = DbFactory.ExecuteReader(sConnectionString, "SELECT CONFIG FROM TM_JOBS WHERE IS_UX_JOB =1 AND JOB_ID =" + p_iJobId))
+            {
+                if (objReader.Read())
+                {
+                    sConfig = Convert.ToString(objReader.GetValue("CONFIG"));
+                }
+            }
+
+            return sConfig;
         }
 
         private int GetParmNameValue(string parmName, string connectionString, int clientId)
