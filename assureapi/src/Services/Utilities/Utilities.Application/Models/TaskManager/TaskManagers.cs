@@ -36,7 +36,6 @@ namespace Utilities.Application.Models.TaskManager
             this.SubTaskId = 0;
 			this.StartDate = string.Empty;
             this.EndDate = string.Empty;
-            this.IsEntityCategory = false;
 			this.DiaryNotification = default;
             this.SendAutoDiary = default;
             this.SendAutoDiaryTo = string.Empty;
@@ -255,11 +254,6 @@ namespace Utilities.Application.Models.TaskManager
 		public string EndDate { get; set; }
         public bool DiaryNotification { get; set; }
 
-        /// <summary>
-        /// IsEntityCategory
-        /// </summary>
-        public bool IsEntityCategory { get; set; }
-		
 		public bool SendAutoDiary { get; set; }
 
         public string SendAutoDiaryTo { get; set; }

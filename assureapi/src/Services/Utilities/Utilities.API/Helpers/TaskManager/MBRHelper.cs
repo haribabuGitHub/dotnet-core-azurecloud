@@ -251,9 +251,9 @@ namespace Utilities.API.Helpers.TaskManager
                     objRequest.ExportTypeA.ShortCode = shortCode;
                     objRequest.ExportTypeA.Desc = codeDesc;
                 }
-
-                objRequest.TaskManager.IsEntityCategory = sysSettingsGlobal.UseEntityRole;
             }
+
+            objRequest.IsEntityCategory = sysSettingsGlobal.UseEntityRole;
         }
 
         private ImportToolsOptionset MBRImportOptionSet(Mbr mbr)
