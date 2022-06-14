@@ -124,7 +124,6 @@ namespace ClaimsUtilitiesSupplementalGridParameterTestProject
         {
             SupplementalGridParameter inputsupplements = new SupplementalGridParameter
             {
-                MinRows = 1,
                 MaxRows = 1,
                 MinCols = 1,
                 MaxCols = 1,

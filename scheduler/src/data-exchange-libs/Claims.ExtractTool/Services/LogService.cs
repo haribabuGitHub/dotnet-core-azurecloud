@@ -13,11 +13,9 @@ namespace Claims.ExtractTool.Services
         private readonly Dictionary<string, string> _config;
         private readonly List<string> ProcessLogCollection;
         private readonly List<string> ValidationLogCollection;
-        private readonly Globals Globals;
         public ILogger Logger { get; set; }
-        public LogService(Dictionary<string,string> config, ILogger logger,Globals globals)
+        public LogService(Dictionary<string,string> config, ILogger logger)
         {
-            Globals = globals;
             Logger = logger;
             _config = config;
             ProcessLogCollection = new List<string>();
@@ -33,8 +31,7 @@ namespace Claims.ExtractTool.Services
             }
             
             var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ProcessLogFileName"));
-            //AddProcessLog("Process log file location :" + outfile, (int)LogType.Information);
-            AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessLogFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + outfile, (int)LogType.Information);       
+            AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessLogFile", Convert.ToInt32(GetValueFromDictionary("clientid")), GetValueFromDictionary("languageCode")) + outfile, (int)LogType.Information);       
             File.AppendAllLines(outfile, ProcessLogCollection);
             ProcessLogCollection.Clear();
         }
@@ -48,8 +45,7 @@ namespace Claims.ExtractTool.Services
             }
             var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ValidationLogFileName"));            
             File.AppendAllLines(outfile, ValidationLogCollection);
-            //AddProcessLog("validation log file location :" + outfile, (int)LogType.Vaildation);
-            AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ValidationLogFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + outfile, (int)LogType.Vaildation);
+            AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ValidationLogFile", Convert.ToInt32(GetValueFromDictionary("clientid")), GetValueFromDictionary("languageCode")) + outfile, (int)LogType.Vaildation);
             ValidationLogCollection.Clear();
             WriteProcessLog();            
         }

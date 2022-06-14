@@ -43,10 +43,8 @@ namespace Claims.ExtractTool.Services
         }
         private void CallSearchAPI()
         {
-            //LogService.AddProcessLog("Extract Service Started.", (int)LogType.Information);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ExtractServiceStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
-            //LogService.AddProcessLog(" Preparing Search Request.", (int)LogType.Information);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.PreparingSearchRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
 
             Globals.OptionSet.FilterCriteria.ForEach(criteria =>
@@ -66,7 +64,6 @@ namespace Claims.ExtractTool.Services
                 {
                     url += $"?_sort={_mapping.SortColumns}";
                 }
-                //LogService.AddProcessLog(" Sending Extract Request.", (int)LogType.Information);
                 LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.SendingExtractRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
                 AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
                 if (result.Response != null && result.Response.List.Count > 0)
@@ -135,7 +132,6 @@ namespace Claims.ExtractTool.Services
         }
         private void TransformExtract(AssureClaimsResponse<SearchResult> result)
         {
-            //LogService.AddProcessLog("Extract Response Received.", (int)LogType.Information);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             if (result.Response != null && result.Response.List != null)
             {
@@ -147,7 +143,6 @@ namespace Claims.ExtractTool.Services
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
-                    //LogService.AddProcessLog(" Error Occured while executing rule engine script for pre extract. " + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                     LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ErrorForPreExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                 }
 
@@ -157,7 +152,6 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                //LogService.AddProcessLog(" No records found for the extract.", (int)LogType.Information);
                 LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.NoRecordsForExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             }           
         }
@@ -214,7 +208,6 @@ namespace Claims.ExtractTool.Services
                 var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
                 if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
                 {
-                    //LogService.AddProcessLog(" Error Occured executing rule engine script for post extract events." + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)), (int)LogType.Error);
                     LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.PostExtractEvents", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
                 }
             }   
@@ -301,7 +294,6 @@ namespace Claims.ExtractTool.Services
         {
             if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
             {
-                //LogService.AddProcessLog(" Saving Extract Response in Json Format.");
                 LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.SavingExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode));
                 var jsonstr = JsonConvert.SerializeObject(result);
                 _formatter.WriteDocument(jsonstr);
@@ -316,7 +308,6 @@ namespace Claims.ExtractTool.Services
         {            
             if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
             {
-                //LogService.AddProcessLog(" Error Occured while executing rule engine script for data manipulation. " + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
                 LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ExecutingRuleEngine", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
             }
         }
