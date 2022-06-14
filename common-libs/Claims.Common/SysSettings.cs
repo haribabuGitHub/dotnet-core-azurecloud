@@ -169,9 +169,11 @@ namespace Claims.Settings
                     switch (oSysSettings.ParamKey)
                     {
                         case "DOC_ATT_EML_BDY_FMT":
-                        case "IT_SFTP_PASSWORD":
                         case "IT_STAG_CONN":
                             oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
+                            break;
+                        case "IT_SFTP_PASSWORD":
+                            oSysSettings.ParamValue = RMCryptography.DecryptString(rdr.GetString("STR_PARM_VALUE_LARGE_TEXT"));
                             break;
 
                         default:
@@ -5234,8 +5236,7 @@ namespace Claims.Settings
                 try
                 {
                     m_sImportToolPassword = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD")) : string.Empty;
-                    if (!string.IsNullOrEmpty(m_sImportToolPassword))
-                    { m_sImportToolPassword = RMCryptography.DecryptString(m_sImportToolPassword); }
+                    
                 }
                 catch (Exception ee)
                 {
