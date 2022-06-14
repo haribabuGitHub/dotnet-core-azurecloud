@@ -33,7 +33,6 @@ namespace Claims.ExtractTool.Services
             }
             
             var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ProcessLogFileName"));
-            //AddProcessLog("Process log file location :" + outfile, (int)LogType.Information);
             AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessLogFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + outfile, (int)LogType.Information);       
             File.AppendAllLines(outfile, ProcessLogCollection);
             ProcessLogCollection.Clear();
@@ -48,7 +47,6 @@ namespace Claims.ExtractTool.Services
             }
             var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ValidationLogFileName"));            
             File.AppendAllLines(outfile, ValidationLogCollection);
-            //AddProcessLog("validation log file location :" + outfile, (int)LogType.Vaildation);
             AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ValidationLogFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + outfile, (int)LogType.Vaildation);
             ValidationLogCollection.Clear();
             WriteProcessLog();            

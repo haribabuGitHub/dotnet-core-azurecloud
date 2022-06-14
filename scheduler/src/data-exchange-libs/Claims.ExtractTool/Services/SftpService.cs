@@ -19,7 +19,6 @@ namespace Claims.ExtractTool.Services
         }
         public void UploadFile(string fileContent)
         {
-            //LogService.AddProcessLog("Uploading file to SFTP.", (int)LogType.Information);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.SFTPFileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             client.Connect();
@@ -29,7 +28,6 @@ namespace Claims.ExtractTool.Services
             stream.Position = 0;
             client.ChangeDirectory(Globals.SftpFolder);
             client.UploadFile(stream, Globals.OutputFileName);
-            //LogService.AddProcessLog("File Uploaded to " + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.FileUploadedTo", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
         }
     }
