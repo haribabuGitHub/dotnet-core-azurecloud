@@ -87,7 +87,7 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
                 taskManagers.SendEmailOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
-				taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
+                taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
                 taskManagers.IsMultiCovOn = taskManagerSettings.Document.Details.IsMultiCovOn != "0";
                 taskManagers.SystemTimeZone = taskManagerSettings.Document.Details.SystemTimeZone;
                 taskManagers.TimeZoneOffset = taskManagerSettings.Document.Details.TimeZoneOffset;
@@ -98,7 +98,7 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.TaskType = -1;
                 taskManagers.SubTaskId = 0;
                 taskManagers.SubTaskType = string.Empty;
-				taskManagers.DiaryNotification = taskManagerSettings.Document.Details.DiaryNotification.Equals(1);
+                taskManagers.DiaryNotification = taskManagerSettings.Document.Details.DiaryNotification.Equals(1);
                 taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
                 taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
                 taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;

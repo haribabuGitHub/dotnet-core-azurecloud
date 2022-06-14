@@ -365,30 +365,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 scheduleDetails.ScheduleId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//ScheduleId").InnerText);
             }
-            string startdateTime = $"{Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortTimeString()}";
-            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//StartDate").InnerText))
-            {
-                startdateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//StartDate").InnerText).ToString();
-            }
-
-            string enddateTime = xmlDocument.SelectSingleNode("//EndDate").InnerText;
-            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//EndDate").InnerText))
-            {
-                enddateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString();
-            }
+            string startdateTime, enddateTime;
+            GetStartEndDate(xmlDocument, out startdateTime, out enddateTime);
             scheduleDetails = this.SetCron(xmlDocument, scheduleDetails, startdateTime, enddateTime);
             scheduleDetails.CronDescription = SetCronDescription(scheduleDetails.CronExpression);
 
             scheduleDetails.TrigDirectory = string.Empty;
             scheduleDetails.ScheduleState = 1;
             scheduleDetails.ScheduleTypeId = scheduleTypeId;
-            scheduleDetails.TaskTypeId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//TaskType").InnerText);            
+            scheduleDetails.TaskTypeId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//TaskType").InnerText);
             scheduleDetails.TaskName = this.GetTaskName(xmlDocument);
             scheduleDetails.SubTaskId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//SubTaskId").InnerText);
-            if (xmlDocument.SelectSingleNode("//CronExpression") != null && xmlDocument.SelectSingleNode("//CronExpression").InnerText != "" && xmlDocument.SelectSingleNode("//CronExpression").InnerText.Trim() != string.Empty)
-            {
-                scheduleDetails.CronExpression = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
-            }
+            scheduleDetails.CronExpression = GetCronExpression(xmlDocument);
 
             scheduleDetails.EmailSend = xmlDocument.SelectSingleNode("//chkAdd_EmailNotification") != null && (Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_EmailNotification").InnerText) || xmlDocument.SelectSingleNode("//chkAdd_EmailNotification").InnerText == "True" || xmlDocument.SelectSingleNode("//chkAdd_EmailNotification").InnerText == "1") && xmlDocument.SelectSingleNode("//chkAdd_EmailNotification").InnerText.Trim() != string.Empty;
             scheduleDetails.EmailTaskStatus = xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification") != null && xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText == "0" && xmlDocument.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText.Trim() != string.Empty ? 0 : 1;
@@ -398,11 +386,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             scheduleDetails.EndDate = xmlDocument.SelectSingleNode("//EndDate").InnerText != "" ? Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString("yyyyMMddHHmmss") : "";
             string finalRunDateTime = GetFinalRunDTTM(startdateTime, scheduleDetails.CronExpression, enddateTime);
             scheduleDetails.FinalRunDTTM = finalRunDateTime;
-			scheduleDetails.DiaryNotification = xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText) && xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText.Trim() != string.Empty;
+            scheduleDetails.DiaryNotification = xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText) && xmlDocument.SelectSingleNode("//chkAdd_DiaryNotification").InnerText.Trim() != string.Empty;
             scheduleDetails.SendAutoDiary = xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification") != null && Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification").InnerText) && xmlDocument.SelectSingleNode("//chkAdd_SendDiaryNotification").InnerText.Trim() != string.Empty;
             scheduleDetails.SendDiaryTo = xmlDocument.SelectSingleNode("//txtDiaryEmailToAddr") != null ? xmlDocument.SelectSingleNode("//txtDiaryEmailToAddr").InnerText : string.Empty;
             scheduleDetails.DiaryStatus = xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification") != null && xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification").InnerText == "0" && xmlDocument.SelectSingleNode("//rbStatus_TMDiaryNotification").InnerText.Trim() != string.Empty ? 0 : 1;
             return scheduleDetails;
+        }
+
+        private static string GetCronExpression(XmlDocument xmlDocument)
+        {
+            string cronExpression = string.Empty;
+            if (xmlDocument.SelectSingleNode("//CronExpression") != null && xmlDocument.SelectSingleNode("//CronExpression").InnerText != "" && xmlDocument.SelectSingleNode("//CronExpression").InnerText.Trim() != string.Empty)
+            {
+                cronExpression = xmlDocument.SelectSingleNode("//CronExpression").InnerText;
+            }
+
+            return cronExpression;
+        }
+
+        private void GetStartEndDate(XmlDocument xmlDocument, out string startdateTime, out string enddateTime)
+        {
+            startdateTime = $"{Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(clientId, configKeys, connectionStrings).ToShortTimeString()}";
+            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//StartDate").InnerText))
+            {
+                startdateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//StartDate").InnerText).ToString();
+            }
+
+            enddateTime = xmlDocument.SelectSingleNode("//EndDate").InnerText;
+            if (!string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//EndDate").InnerText))
+            {
+                enddateTime = Conversion.ToDate(xmlDocument.SelectSingleNode("//EndDate").InnerText).ToString();
+            }
         }
 
         internal string GetFinalRunDTTM(string dateTime, string cronExpression, string enddateTime)
