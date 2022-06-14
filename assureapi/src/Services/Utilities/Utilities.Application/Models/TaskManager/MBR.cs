@@ -35,6 +35,7 @@ namespace Utilities.Application.Models.TaskManager
             this.TaxID = false;
             this.UseFeePayments = false;
             this.ZipCode = false;
+			this.IsEntityCategory = false;
         }
 
         /// <summary>
@@ -191,6 +192,11 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         public List<Codes> OrganizationHirearchyA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// IsEntityCategory
+        /// </summary>
+        public bool IsEntityCategory { get; set; }
 
         #endregion
 
