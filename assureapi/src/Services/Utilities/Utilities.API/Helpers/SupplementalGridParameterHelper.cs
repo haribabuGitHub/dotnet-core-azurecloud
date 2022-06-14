@@ -23,7 +23,7 @@ namespace Utilities.API.Helpers
         internal static XmlDocument InputDocSupplementalGridSetup()
         {
             XmlDocument xmlDocument = new XmlDocument();
-            string xml = "<GridParameters><MinRows></MinRows><MaxRows></MaxRows><MinCols></MinCols><MaxCols></MaxCols></GridParameters>";
+            string xml = "<GridParameters><MaxRows></MaxRows><MinCols></MinCols><MaxCols></MaxCols></GridParameters>";
             xmlDocument.LoadXml(xml);
             return xmlDocument;
         }
@@ -37,7 +37,6 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<GridParameters> ");
-            sXml.Append("<MinRows>" + supplementalGridParameter.MinRows + "</MinRows>");
             sXml.Append("<MaxRows>" + supplementalGridParameter.MaxRows + "</MaxRows>");
             sXml.Append("<MinCols>" + supplementalGridParameter.MinCols + "</MinCols>");
             sXml.Append("<MaxCols>" + supplementalGridParameter.MaxCols + "</MaxCols>");
@@ -69,13 +68,11 @@ namespace Utilities.API.Helpers
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 List<SupplementalGridParameter> supplementallist = new List<SupplementalGridParameter>();
-                XmlNode minrows = xmlServiceDoc.SelectSingleNode("//MinRows");
                 XmlNode maxrows = xmlServiceDoc.SelectSingleNode("//MaxRows");
                 XmlNode mincols = xmlServiceDoc.SelectSingleNode("//MinCols");
                 XmlNode maxcols = xmlServiceDoc.SelectSingleNode("//MaxCols");
                 SupplementalGridParameter listItem = new SupplementalGridParameter()
                 {
-                    MinRows = Conversion.ConvertStrToInteger(minrows.InnerText),
                     MaxRows = Conversion.ConvertStrToInteger(maxrows.InnerText),
                     MinCols = Conversion.ConvertStrToInteger(mincols.InnerText),
                     MaxCols = Conversion.ConvertStrToInteger(maxcols.InnerText),
