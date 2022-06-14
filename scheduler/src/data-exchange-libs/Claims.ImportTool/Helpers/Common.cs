@@ -629,7 +629,16 @@ namespace ImportTools.Helpers
                     userlookup.Add("values", objList);
                     dynamic objdict = new ExpandoObject();
                     objdict.name = String.Empty;
-                    objdict.groupID = spropertyvalue;
+                    if (string.IsNullOrEmpty(spropertyvalue))
+                    {
+                        objdict.groupID = 0;
+
+                    }
+                    else
+                    {
+                        objdict.groupID = spropertyvalue;
+
+                    }
                     objdict.userID = 0;
                     objdict.type = string.Empty;
                     objList.Add(objdict);
@@ -693,7 +702,14 @@ namespace ImportTools.Helpers
                 dynamic obj = new ExpandoObject();
                 if (Type.ToUpper() == "SUPPTYPEMULTIENTITY")
                 {
-                    obj.id = split1;
+                    if (string.IsNullOrEmpty(split1))
+                    {
+                        obj.id = 0;
+                    }
+                    else
+                    {
+                        obj.id = split1;
+                    }
                     obj.shortCode = String.Empty;
                 }
                 else
