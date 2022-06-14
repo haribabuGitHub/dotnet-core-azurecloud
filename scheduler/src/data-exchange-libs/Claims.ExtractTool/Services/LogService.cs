@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
-using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Logging;
 
 namespace Claims.ExtractTool.Services
