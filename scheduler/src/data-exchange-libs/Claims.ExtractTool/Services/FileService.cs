@@ -44,7 +44,7 @@ namespace Claims.ExtractTool.Services
             {
                 File.WriteAllText(Path.Join(Globals.FileLocation, Globals.OutputFileName), content);
                 //_logService.AddProcessLog("File Uploaded to " + Path.Join(Globals.FileLocation, Globals.OutputFileName) + ".", (int)LogType.Information);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + Path.Join(Globals.FileLocation, Globals.OutputFileName) + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + Path.Join(Globals.FileLocation, Globals.OutputFileName) + ".", (int)LogType.Information);
             }
             else if (Globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
             {

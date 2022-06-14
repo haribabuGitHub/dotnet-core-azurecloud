@@ -20,7 +20,7 @@ namespace Claims.ExtractTool.Services
         public void UploadFile(string fileContent)
         {
             //LogService.AddProcessLog("Uploading file to SFTP.", (int)LogType.Information);
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.SFTPFileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.SFTPFileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             client.Connect();
             using var stream = new MemoryStream();
@@ -30,7 +30,7 @@ namespace Claims.ExtractTool.Services
             client.ChangeDirectory(Globals.SftpFolder);
             client.UploadFile(stream, Globals.OutputFileName);
             //LogService.AddProcessLog("File Uploaded to " + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.FileUploadedTo", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.FileUploadedTo", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + Globals.SftpServer + "/" + Globals.SftpFolder + "/" + Globals.OutputFileName + ".", (int)LogType.Information);
         }
     }
 }
