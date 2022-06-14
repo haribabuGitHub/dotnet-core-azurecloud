@@ -98,6 +98,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
         }
 
+        private void SetDiaryNotificationParameter(ScheduleDetails scheduleDetails, XmlDocument objXmlDoc)
+        {
+            XmlElement objTmpElement = objXmlDoc.CreateElement("DiaryNotificationArgs");
+            objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+            string elem = "DiaryNotification";
+            string elemValue = Conversion.ConvertBoolToInt(scheduleDetails.DiaryNotification, this.clientId).ToString();
+            CreateDocument(objXmlDoc, elem, elemValue, objTmpElement);
+
+            elem = "DiaryTaskStatus";
+            elemValue = scheduleDetails.DiaryStatus.ToString();
+            CreateDocument(objXmlDoc, elem, elemValue, objTmpElement);
+
+            elem = "DiaryToAddr";
+            elemValue = scheduleDetails.SendDiaryTo.ToString();
+            CreateDocument(objXmlDoc, elem, elemValue, objTmpElement);
+
+            elem = "SendAutoDiary";
+            elemValue = Conversion.ConvertBoolToInt(scheduleDetails.SendAutoDiary, this.clientId).ToString();
+            CreateDocument(objXmlDoc, elem, elemValue, objTmpElement);
+            
+        }
+
+        private void CreateDocument(XmlDocument objXmlDoc, string element, string elemValue, XmlElement objTmpElement)
+        {
+            XmlElement objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", element);
+            objArgElement.SetAttribute("key", element);
+            objArgElement.InnerText = elemValue;
+            objTmpElement.AppendChild(objArgElement);
+        }
+
         private void EditBES(XmlDocument xmlDocument, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
         {
             objTmpElement = objXmlDoc.CreateElement("Args");
@@ -879,6 +911,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "fl");
             objNestedArgElement.InnerText = objSettings.ImportToolFileLocSelection;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //task id
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "taskid");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//TaskType").InnerText;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //subtask id
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "subtaskid");
+            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubTaskId").InnerText;
             ArgsElement.AppendChild(objNestedArgElement);
 
         }

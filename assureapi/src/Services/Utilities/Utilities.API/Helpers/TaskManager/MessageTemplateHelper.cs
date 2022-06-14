@@ -86,7 +86,8 @@ namespace Utilities.API.Helpers.TaskManager
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
                 taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
-                taskManagers.SendEmailOptionsList = taskManager.GetEmailOptionList(connectionStringKeys, configJson, userLogin);
+                taskManagers.SendEmailOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
+                taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
                 taskManagers.IsMultiCovOn = taskManagerSettings.Document.Details.IsMultiCovOn != "0";
                 taskManagers.SystemTimeZone = taskManagerSettings.Document.Details.SystemTimeZone;
                 taskManagers.TimeZoneOffset = taskManagerSettings.Document.Details.TimeZoneOffset;
@@ -97,6 +98,10 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.TaskType = -1;
                 taskManagers.SubTaskId = 0;
                 taskManagers.SubTaskType = string.Empty;
+                taskManagers.DiaryNotification = taskManagerSettings.Document.Details.DiaryNotification.Equals(1);
+                taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
+                taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
+                taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;
             }
 
             return taskManagers;
@@ -219,7 +224,15 @@ namespace Utilities.API.Helpers.TaskManager
             sXml = sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.StartDate) ? string.Empty : jobDetails.TaskManager.StartDate);
             sXml = sXml.Append("</StartDate><EndDate>");
             sXml = sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.EndDate) ? string.Empty : jobDetails.TaskManager.EndDate);
-            sXml = sXml.Append("</EndDate>");
+            sXml.Append("</EndDate><chkAdd_DiaryNotification>");
+            sXml.Append(jobDetails.TaskManager.DiaryNotification);
+            sXml.Append("</chkAdd_DiaryNotification><chkAdd_SendDiaryNotification>");
+            sXml.Append(jobDetails.TaskManager.SendAutoDiary);
+            sXml.Append("</chkAdd_SendDiaryNotification><txtDiaryEmailToAddr>");
+            sXml.Append(string.IsNullOrEmpty(jobDetails.TaskManager.SendAutoDiaryTo) ? string.Empty : jobDetails.TaskManager.SendAutoDiaryTo);
+            sXml.Append("</txtDiaryEmailToAddr><rbStatus_TMDiaryNotification>");
+            sXml.Append(jobDetails.TaskManager.DiaryNotificationOptions);
+            sXml.Append("</rbStatus_TMDiaryNotification>");
             sXml = this.UpdateXmlByTaskName(taskName, jobDetails, userlogin, sXml);
             sXml = sXml.Append("<saved></saved></Details></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -278,7 +291,15 @@ namespace Utilities.API.Helpers.TaskManager
             sXml.Append(string.IsNullOrEmpty(jobDetails.EndDate) ? string.Empty : jobDetails.EndDate);
             sXml.Append("</EndDate><IsDataIntegratorTask>");
             sXml.Append(-1);
-            sXml.Append("</IsDataIntegratorTask><saved></saved></Details>");
+            sXml.Append("</IsDataIntegratorTask><chkAdd_DiaryNotification>");
+            sXml.Append(jobDetails.DiaryNotification);
+            sXml.Append("</chkAdd_DiaryNotification><chkAdd_SendDiaryNotification>");
+            sXml.Append(jobDetails.SendAutoDiary);
+            sXml.Append("</chkAdd_SendDiaryNotification><txtDiaryEmailToAddr>");
+            sXml.Append(jobDetails.SendAutoDiaryTo);
+            sXml.Append("</txtDiaryEmailToAddr><rbStatus_TMDiaryNotification>");
+            sXml.Append(jobDetails.DiaryNotificationOptions);
+            sXml.Append("</rbStatus_TMDiaryNotification><saved></saved></Details>");
             return sXml.ToString();
         }
 

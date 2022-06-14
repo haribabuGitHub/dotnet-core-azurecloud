@@ -202,6 +202,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "TaskManagerDiary", "TASK_MGR_DIARY" },
                 { "TaskManagerDiaryNotification", "TASK_MGR_DIARY_NOTI" },
                 { "TaskManagerEmail", "TASK_MGR_EMAIL" },
+                { "TMDiaryNotification", "TM_DIR_NOTI" },
                 { "TaskMgrJobFiles", "TASK_MGR_JOBFILES" },
                 { "AutoNumPin", "AUTO_NUM_PIN" },
                 { "UsePolicyLOBFilter", "USE_POLICY_LOB" },
@@ -642,6 +643,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();
                     }
 
+                    this.GetTMDiaryUserNameList(ref p_objXmlDocument);
                     this.SetTaskManagerEmailDetails(p_objXmlDocument, objCon);
                     caseType = 2;
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_JOBFILES'");
@@ -1745,6 +1747,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 strSQL.Clear();
                 this.UpdateTMUserListValue(p_objXmlDocument, objCon);
                 dictParams.Clear();
+                this.UpdateTMDiaryNotification(p_objXmlDocument, dictParams, objCmd);
+                dictParams.Clear();
+                this.UpdateTMDiaryUserListValue(p_objXmlDocument, objCon);
                 strSQL.Clear();
                 this.UpdateTaskMgrJobFilesValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateFinHisValue(p_objXmlDocument, dictParams, objCmd);
@@ -2403,6 +2408,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void UpdateTMDiaryUserListValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm;
+
+            objCon.ExecuteNonQuery("DELETE FROM TM_DIARY_NOTIFICATION_USERLIST");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMDiaryUserIdList']/UserGroup");
+            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMDiaryUserIdList']/UserGroup/TMUserGroup").Count != 0)
+            {
+                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMDiaryUserIdList']/UserGroup/TMUserGroup");
+
+                foreach (XmlNode node in nodes)
+                {
+                    SaveTMDiaryUserList(node);
+                }
+            }
+
+        }
+
         private void SaveTMUserList(XmlNode node)
         {
             string strUser;
@@ -2427,6 +2450,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+
+        private void SaveTMDiaryUserList(XmlNode node)
+        {
+            string strUser;
+            DbWriter objWriter;
+            int iUserId;
+
+            if (node != null && ((XmlElement)node).HasAttributes)
+            {
+                strUser = ((XmlElement)node).Attributes["value"].Value;
+                if (!string.IsNullOrEmpty(strUser))
+                {
+                    objWriter = DbFactory.GetDbWriter(ConnectString);
+                    objWriter.Tables.Add("TM_DIARY_NOTIFICATION_USERLIST");
+                    iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
+                    objWriter.Fields.Add("USER_ID", iUserId);
+                    if (strUser.ToUpper().StartsWith("G"))
+                        objWriter.Fields.Add("IS_GROUP", -1);
+                    else
+                        objWriter.Fields.Add("IS_GROUP", 0);
+                    objWriter.Execute();
+                }
+            }
+        }
+
         private void UpdateTMEmailNotification(XmlDocument p_objXmlDocument, Dictionary<string, object> dictParams, DbCommand objCmd)
         {
             StringBuilder strSQL = new StringBuilder();
@@ -2439,6 +2487,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 sParamValue = (objElm.InnerText == "1" && !string.IsNullOrEmpty(objElm.InnerText)) ? "0" : "1";
                 strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TM_EMAIL_NOTI'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", sParamValue);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+        }
+        
+        private void UpdateTMDiaryNotification(XmlDocument p_objXmlDocument, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue;
+            XmlElement objElm;
+
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerDiaryNotification']");
+            if (objElm != null)
+            {
+                sParamValue = (objElm.InnerText == "1" && !string.IsNullOrEmpty(objElm.InnerText)) ? "0" : "1";
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TASK_MGR_DIARY_NOTI'", "~STR_PARM_VALUE~"));
                 dictParams.Add("STR_PARM_VALUE", sParamValue);
                 objCmd.CommandText = strSQL.ToString();
                 objCmd.Parameters.Clear();
@@ -2842,6 +2909,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
                     defaultValues = "False";
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+                objElm.InnerText = defaultValues;
+            }
+
+            defaultValues = "True";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerDiaryNotification']");
+            if (objElm != null)
+            {
+
+                if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                    defaultValues = "False";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMDiaryNotification']");
                 objElm.InnerText = defaultValues;
             }
 
@@ -3978,6 +4056,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']");
+            if (objElm != null)
+            {
+                objElm.RemoveChild(objElm.FirstChild);
+                objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
+                objElm.AppendChild(objNode);
+            }
+        }
+
+        private void GetTMDiaryUserNameList(ref XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElm;
+            int userId;
+            int isGroup;
+            XmlDocument objDOM = new XmlDocument();
+            XmlElement objElemTemp;
+            XmlElement objElemParent;
+            XmlNode objNode;
+
+            using (DbConnection objCon = DbFactory.GetDbConnection(ConnectString))
+            {
+                objCon.Open();
+                string sSql = "SELECT * FROM TM_DIARY_NOTIFICATION_USERLIST";
+                objElemParent = objDOM.CreateElement("UserGroup");
+                objDOM.AppendChild(objElemParent);
+                using DbReader objReader = Claims.Db.DbFactory.ExecuteReader(ConnectString, sSql);
+                while (objReader.Read())
+                {
+                    objElemTemp = objDOM.CreateElement("TMUserGroup");
+                    userId = objReader.GetInt("USER_ID");
+                    isGroup = objReader.GetInt32("IS_GROUP");
+                    if (isGroup == -1)
+                    {
+                        objElemTemp.SetAttribute("value", "Group_" + userId.ToString());
+                    }
+                    else
+                    {
+                        objElemTemp.SetAttribute("value", "User_" + userId.ToString());
+                    }
+
+                    objDOM.FirstChild.AppendChild(objElemTemp);
+                }
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMDiaryUserIdList']");
             if (objElm != null)
             {
                 objElm.RemoveChild(objElm.FirstChild);
