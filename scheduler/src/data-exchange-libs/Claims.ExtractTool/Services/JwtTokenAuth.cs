@@ -53,15 +53,8 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine(" An error occured while fetching JWT:");
-                sb.AppendLine(" url is " + RiskmasterBaseUrl + "/authentications/thirdparty ");
-                sb.AppendLine(" client id is " + ClientId);
-                sb.AppendLine(" user name is " + UserName);
-                sb.AppendLine(" dsn is " + DsnName);
-                sb.AppendLine(" pass is " + Password);
-                sb.AppendLine(" request string is " + sJsonString);
-                sb.AppendLine(" response string is " + responseString);
-                sb.AppendLine(" error is " + ex.Message);
+                sb.AppendLine(" An error occured while fetching JWT: ");
+                sb.AppendLine(ex.Message);
                 logger.LogError(sb.ToString());
                 Exception exception = new Exception(sb.ToString());
                 throw exception;

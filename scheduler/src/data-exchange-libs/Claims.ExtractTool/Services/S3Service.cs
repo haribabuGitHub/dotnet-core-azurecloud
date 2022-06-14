@@ -1,8 +1,10 @@
 ﻿using Amazon;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -19,7 +21,7 @@ namespace Claims.ExtractTool.Services
         }
         private async Task<int> StoreFile(string filepath)
         {
-           _logService.AddProcessLog("Uploading file to S3.", (int)LogType.Information);
+            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.UploadingFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), (int)LogType.Information);
             IAmazonS3 client;
             using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(_globals.S3Region)))
             {
@@ -49,7 +51,7 @@ namespace Claims.ExtractTool.Services
                 }
                 objrequest.InputStream = ms;
                 await client.PutObjectAsync(objrequest);
-                _logService.AddProcessLog("File Uploaded to Region-"+ _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
                 return 1;
             }
         }
