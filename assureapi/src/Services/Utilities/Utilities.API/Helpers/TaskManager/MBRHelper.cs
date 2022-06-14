@@ -81,7 +81,6 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>oject of MBR class.</returns>
         public Mbr GetMBRData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
-            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             Mbr mbr = new Mbr();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, userLogin.DatabaseId, configName);
