@@ -675,6 +675,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case "Financial History Processing":
                     taskPrefix = "Claims.Scheduler.FinancialHistoryProcessing";
                     break;
+                case "MBR":
+                case "PositivePay":
+                case "Custom Import":
+                    taskPrefix = "Claims.Scheduler.ImportExport";
+                    break;
             }
 
             return taskPrefix;

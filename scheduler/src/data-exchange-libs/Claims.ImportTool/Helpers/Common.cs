@@ -150,7 +150,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception e)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + e.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
 
@@ -256,7 +256,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
@@ -401,20 +401,20 @@ namespace ImportTools.Helpers
                         }
                         catch (Exception innerException)
                         {
-                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + innerException.Message, (int)LoggingProcess.LogType.Error, Globals);
+                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + innerException.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw;
                         }
                     }
                     catch (Exception ex)
                     {
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw;
                     }
                 }
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
             return objreturn;
@@ -424,7 +424,7 @@ namespace ImportTools.Helpers
         public void GetConfiguration(Globals Globals)
         {
 
-            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             Globals.appsettingsConfig = new AppsettingsConfig();
             Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI;
             Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);
@@ -561,14 +561,7 @@ namespace ImportTools.Helpers
                     entity.fieldName = config.PropertyName;
                     entity.fieldType = config.Type;
                     entity.value = new ExpandoObject();
-                    if(string.IsNullOrEmpty(spropertyvalue))
-                    {
-                        entity.value.id =0;
-                    }
-                    else
-                    {
-                        entity.value.id = spropertyvalue;
-                    }
+                    entity.value.id = spropertyvalue;
                     entity.value.desc = String.Empty;
                     propertyvalue = entity;
                     break;

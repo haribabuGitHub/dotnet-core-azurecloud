@@ -34,7 +34,7 @@ namespace ImportTools.Helpers
             DataSet HL = new DataSet();
             try
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
                 HL = reader1.PipeReadFile(separator, Globals);
@@ -56,7 +56,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
