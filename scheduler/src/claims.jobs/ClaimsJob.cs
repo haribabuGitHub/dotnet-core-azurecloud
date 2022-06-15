@@ -1099,45 +1099,20 @@ namespace Claims.Scheduler
                 if (!string.IsNullOrEmpty(sJobUserLoginName) && !string.IsNullOrEmpty(sJobDataSourceName))
                 {
                     UserLogin objLogin = new UserLogin(sJobUserLoginName, sJobDataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
-                    string sUsrMgrLoginName = objLogin.objUser.GetManagerLoginName(objLogin.objUser.ManagerId, objLogin.DatabaseId);
                     bool diaryNotification = Conversion.ConvertStrToBool(this.GetParmNameValue("TM_DIR_NOTI", objLogin.objRiskmasterDatabase.ConnectionString, clientId).ToString());
 
                     XmlDocument objTmpXmlDoc = new XmlDocument();
                     objTmpXmlDoc.LoadXml(sConfig);
                     bool isDiaryNotify = GetDiaryNotification(objTmpXmlDoc);
                     int diaryNotificationStatus = GetDiaryNotificationStatus(objTmpXmlDoc);
-                    string assignedUser = GetDiaryNotificationAssignedUser(objTmpXmlDoc);
+
                     if ((diaryNotification && isDiaryNotify))
                     {
                         if (diaryNotificationStatus.Equals(0) && !checkStatusForError(p_iJobStateId))
                         {
                             return;
                         }
-                        DataModelFactory objDMF = new DataModelFactory(objLogin, clientId);
-                        WpaDiaryEntry objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
-                        objWPADiary.EntryId = 0;
-                        objWPADiary.EntryName = sJobName;
-                        objWPADiary.EntryNotes = sEntryNotes;
-                        objWPADiary.CreateDate = Conversion.ToDbDateTime(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]));
-                        objWPADiary.CompleteTime = Conversion.ToDbTime(DateTime.Now);
-                        objWPADiary.CompleteDate = Conversion.ToDbDate(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]));
-                        objWPADiary.AttachRecordid = p_iJobId;
-                        objWPADiary.AttachTable = "TM_JOB_LOG";
-                        objWPADiary.AssignedUser = assignedUser;
-                        objWPADiary.AssigningUser = sJobUserLoginName;
-                        objWPADiary.StatusOpen = true;
-                        objWPADiary.Priority = 1;
-                        objWPADiary.Save();
-                        if (sUsrMgrLoginName != "")
-                        {
-                            objWPADiary.EntryId = 0;
-                            objWPADiary.AssignedUser = sUsrMgrLoginName;
-                            objWPADiary.Save();
-                        }
-                        else
-                        {
-                            throw new RMAppException(Globalization.GetString("Riskmaster.Service.TaskManagement.GenerateDiary.JobUserMgrUndefined", clientId));
-                        }
+                        CreateDiary(objTmpXmlDoc, sJobDataSourceName, clientId, sJobName, sEntryNotes, p_iJobId, sJobUserLoginName);
                     }
                 }
                 else
@@ -1149,6 +1124,45 @@ namespace Claims.Scheduler
             {
                 jobLogger.LogError(ex.Message);
             }
+        }
+
+        private void CreateDiary(XmlDocument objTmpXmlDoc, string sJobDataSourceName, int clientId, string sJobName, string sEntryNotes, int p_iJobId, string sJobUserLoginName)
+        {
+            string[] users;
+            UserLogin objLogin;
+            string assignedUser = GetDiaryNotificationAssignedUser(objTmpXmlDoc);
+            if (!string.IsNullOrEmpty(assignedUser))
+            {
+                users = assignedUser.Split(',');
+                foreach (string user in users) 
+                {
+                    objLogin = new UserLogin(user, sJobDataSourceName, clientId, configuration, connectionStringsCollection[clientId]);
+                    string sUsrMgrLoginName = objLogin.objUser.GetManagerLoginName(objLogin.objUser.ManagerId, objLogin.DatabaseId);
+                    DataModelFactory objDMF = new DataModelFactory(objLogin, clientId);
+                    WpaDiaryEntry objWPADiary = (WpaDiaryEntry)objDMF.GetDataModelObject("WpaDiaryEntry", false);
+                    objWPADiary.EntryId = 0;
+                    objWPADiary.EntryName = sJobName;
+                    objWPADiary.EntryNotes = sEntryNotes;
+                    objWPADiary.CreateDate = Conversion.ToDbDateTime(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]));
+                    objWPADiary.CompleteTime = Conversion.ToDbTime(DateTime.Now);
+                    objWPADiary.CompleteDate = Conversion.ToDbDate(Conversion.GetOverRideDate(clientId, configuration, connectionStringsCollection[clientId]));
+                    objWPADiary.AttachRecordid = p_iJobId;
+                    objWPADiary.AttachTable = "TM_JOB_LOG";
+                    objWPADiary.AssignedUser = user;
+                    objWPADiary.AssigningUser = sJobUserLoginName;
+                    objWPADiary.StatusOpen = true;
+                    objWPADiary.Priority = 1;
+                    objWPADiary.Save();
+                    if (sUsrMgrLoginName != "")
+                    {
+                        objWPADiary.EntryId = 0;
+                        objWPADiary.AssignedUser = sUsrMgrLoginName;
+                        objWPADiary.Save();
+                    }
+
+                }
+            }
+
         }
 
         private static string GetTaskConfiguration(int p_iJobId, string sConfig, string sConnectionString)
