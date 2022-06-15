@@ -103,6 +103,20 @@ namespace UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the Multi Lingual sub Task Options.
+        /// </summary>
+        /// <param name="taskId">Task id.</param>
+        /// <returns>Multi Lingual Task Options.</returns>
+        [Route("task/{taskId}/subtasks")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetSubTasks(int taskId)
+        {
+            List<IDictionary<string, object>> tasks = this.localizationSetup.GetSubTasks(this.ConnectionStrings.TaskManagerDataSource, taskId);
+            return this.Ok(tasks);
+        }
+
+        /// <summary>
         /// Gets the Multi Lingual Task Options.
         /// </summary>
         /// <param name="languageCode">Language Code.</param>
@@ -173,7 +187,8 @@ namespace UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetTaskXml([FromRoute] int langid, [FromRoute] int taskid)
         {
-            return this.Ok(this.localizationSetup.LoadTaskXml(langid, taskid, this.Configuration, this.ConnectionStrings));
+            int subTaskId = Conversion.CastToType<int>(CommonFunctions.GetQueryString(this.Request, "subtaskid"), out _);
+            return this.Ok(this.localizationSetup.LoadTaskXml(langid, taskid, subTaskId, this.Configuration, this.ConnectionStrings));
         }
 
         /// <summary>
