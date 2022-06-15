@@ -561,7 +561,14 @@ namespace ImportTools.Helpers
                     entity.fieldName = config.PropertyName;
                     entity.fieldType = config.Type;
                     entity.value = new ExpandoObject();
-                    entity.value.id = spropertyvalue;
+                    if(string.IsNullOrEmpty(spropertyvalue))
+                    {
+                        entity.value.id =0;
+                    }
+                    else
+                    {
+                        entity.value.id = spropertyvalue;
+                    }
                     entity.value.desc = String.Empty;
                     propertyvalue = entity;
                     break;
