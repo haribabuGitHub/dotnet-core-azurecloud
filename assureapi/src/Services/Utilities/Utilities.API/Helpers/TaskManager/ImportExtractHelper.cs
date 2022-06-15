@@ -155,8 +155,8 @@ namespace Utilities.API.Helpers.TaskManager
             subTaskTypeId = 0;
             Dictionary<string, string> dictParams = new Dictionary<string, string>
             {
-                { "TASK_NAME", taskTypeText.Trim() },
                 { "subTaskType", subTaskType.Trim() },
+                { "TASK_NAME", taskTypeText.Trim() },
             };
             string sSQL = "SELECT TM_TASK_TYPE.TASK_TYPE_ID, TM_SUB_TASK_TYPE.SUB_TASK_ID FROM TM_TASK_TYPE LEFT OUTER JOIN TM_SUB_TASK_TYPE ON TM_TASK_TYPE.TASK_TYPE_ID = TM_SUB_TASK_TYPE.TASK_TYPE_ID AND TM_SUB_TASK_TYPE.SUB_TASK_NAME_ID= ~subTaskType~  WHERE TM_TASK_TYPE.NAME = ~TASK_NAME~ ";
             using DbReader objReader = DbFactory.ExecuteReader(this.objUser.ConnectionStrings.TaskManagerDataSource, sSQL, dictParams);
@@ -209,7 +209,7 @@ namespace Utilities.API.Helpers.TaskManager
                 return subTaskNameId;
             }
 
-            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
             {
                { "subTaskId", subTaskId },
             };
