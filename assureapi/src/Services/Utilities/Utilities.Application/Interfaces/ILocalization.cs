@@ -82,11 +82,12 @@
         /// Loads Task Xml.
         /// </summary>
         /// <param name="langId">Language Id.</param>
-        /// <param name="taskId">Task Id.</param>
+        /// <param name="taskId">Resource Type.</param>
+        /// <param name="subTaskId">Sub Task Id.</param>
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
-        /// <returns>Load Task Xml.</returns>
-        string LoadTaskXml(int langId, int taskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+        /// <returns>Task Xml.</returns>
+        public string LoadTaskXml(int langId, int taskId, int subTaskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
 
         /// <summary>
         /// Loads Search Category List.
@@ -178,17 +179,23 @@
         ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
 
         /// <summary>
-        /// Saves Task Xml.
+        /// Saves Scheduler Tasks.
         /// </summary>
-        /// <param name="langId">Language Id.</param>
+        /// <param name="langId">LANG id.</param>
         /// <param name="taskId">Task id.</param>
+        /// <param name="subTaskId">sub task id.</param>
         /// <param name="objResourceItem">ResourceItem instance.</param>
         /// <param name="objUserLogin">UserLogin instance.</param>
-        /// <param name="configKeys">App setting keys.</param>
-        /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authorization Token.</param>
-        /// <returns>Save TaskXml .</returns>
-        ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken);
+        /// <returns>Save Scheduler Tasks.</returns>
+        public ResourceOption SaveSchedulerTasks(int langId, int taskId, int subTaskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken);
 
+        /// <summary>
+        /// Get the scheduler sub tasks.
+        /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="taskId">Task Id.</param>
+        /// <returns>The list of scheduler sub tasks.</returns>
+        List<IDictionary<string, object>> GetSubTasks(string connectionString, int taskId);
     }
 }

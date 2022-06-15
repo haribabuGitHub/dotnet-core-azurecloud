@@ -194,14 +194,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// </summary>
         /// <param name="langId">Language Id.</param>
         /// <param name="taskId">Resource Type.</param>
+        /// <param name="subTaskId">Sub Task Id.</param>
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <returns>Task Xml.</returns>
-        public string LoadTaskXml(int langId, int taskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public string LoadTaskXml(int langId, int taskId, int subTaskId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
             string taskName = this.GetTaskName(taskId, connectionStringKeys);
+            string subtaskName = this.GetSubTaskNameId(subTaskId, connectionStringKeys);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
+            subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
+            taskName = this.GetTakNameforXML(taskName, subtaskName);
             string menuXmlQuery;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
@@ -548,17 +552,20 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// </summary>
         /// <param name="langId">LANG id.</param>
         /// <param name="taskId">Task id.</param>
+        /// <param name="subTaskId">sub task id.</param>
         /// <param name="objResourceItem">ResourceItem instance.</param>
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="authToken">Authorization Token.</param>
         /// <returns>Save Scheduler Tasks.</returns>
-        public ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken)
+        public ResourceOption SaveSchedulerTasks(int langId, int taskId, int subTaskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken)
         {
             ResourceHelper objResourceHelper = new ResourceHelper();
             XmlDocument objDoc = new XmlDocument();
             string taskName = this.GetTaskName(taskId, objUserLogin.ConnectionStrings);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
-
+            string subtaskName = this.GetSubTaskNameId(subTaskId, objUserLogin.ConnectionStrings);
+            subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
+            taskName = this.GetTakNameforXML(taskName, subtaskName);
             objResourceItem.ResourceKey = taskName;
             objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
             objResourceItem.ResourceValue = objDoc.OuterXml;
@@ -585,6 +592,38 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     {
                         { "value", objReader.GetInt32("TASK_TYPE_ID") },
                         { "label", objReader.GetString("NAME") },
+                    };
+                    tasks.Add(task);
+                }
+            }
+
+            return tasks;
+        }
+
+        /// <summary>
+        /// Get the scheduler sub tasks.
+        /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="taskId">Task Id.</param>
+        /// <returns>The list of scheduler sub tasks.</returns>
+        public List<IDictionary<string, object>> GetSubTasks(string connectionString, int taskId)
+        {
+            IDictionary<string, object> task;
+            List<IDictionary<string, object>> tasks = new List<IDictionary<string, object>>();
+            Dictionary<string, int> dictParams = new Dictionary<string, int>
+            {
+                { "TASK_ID", taskId },
+            };
+
+            string mlSql = "SELECT SUB_TASK_ID, SUB_TASK_NAME FROM TM_SUB_TASK_TYPE WHERE TASK_TYPE_ID=~TASK_ID~";
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, mlSql, dictParams))
+            {
+                while (objReader.Read())
+                {
+                    task = new Dictionary<string, object>
+                    {
+                        { "value", objReader.GetInt32("SUB_TASK_ID") },
+                        { "label", objReader.GetString("SUB_TASK_NAME") },
                     };
                     tasks.Add(task);
                 }
@@ -700,6 +739,28 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
 
             return taskName;
+        }
+
+        private string GetSubTaskNameId(int subtaskId, ConnectionStrings connectionStrings)
+        {
+            string sql = "SELECT SUB_TASK_NAME_ID FROM TM_SUB_TASK_TYPE WHERE SUB_TASK_ID = ~SUB_TASKID~";
+            Dictionary<string, int> parms = new Dictionary<string, int>
+            {
+                { "SUB_TASKID", subtaskId },
+            };
+            string subtaskName = string.Empty;
+            DbReader reader = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sql, parms);
+            if (reader.Read())
+            {
+                subtaskName = reader.GetString("SUB_TASK_NAME_ID");
+            }
+
+            return subtaskName;
+        }
+
+        private string GetTakNameforXML(string taskname, string subtaskNameId)
+        {
+            return string.IsNullOrEmpty(subtaskNameId) ? taskname : taskname + "-" + subtaskNameId;
         }
 
         private void InsertCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)
