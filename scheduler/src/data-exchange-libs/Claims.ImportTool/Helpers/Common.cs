@@ -561,7 +561,7 @@ namespace ImportTools.Helpers
                     entity.fieldName = config.PropertyName;
                     entity.fieldType = config.Type;
                     entity.value = new ExpandoObject();
-                    entity.value.id = spropertyvalue;
+                    SetEntityLookupId(entity, spropertyvalue);
                     entity.value.desc = String.Empty;
                     propertyvalue = entity;
                     break;
@@ -691,6 +691,19 @@ namespace ImportTools.Helpers
                     break;
             }
             return propertyvalue;
+        }
+         //sbose34 added for entitylookupid
+        public void SetEntityLookupId(dynamic entity, string spropertyvalue)
+        {
+            if (string.IsNullOrEmpty(spropertyvalue))
+            {
+                entity.value.id = 0;
+            }
+            else
+            {
+                entity.value.id = spropertyvalue;
+            }
+
         }
         //sbose34 converts the method from static to non static
         //sbose34 added for multiple supplemental fields
