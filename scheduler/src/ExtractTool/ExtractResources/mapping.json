@@ -488,8 +488,8 @@
       "displayColumnHeads": false,
       "searchCategory": "entity",
       "searchName": "",
-      "datamanipulationruleengine": false,
-      "postextractruleengine": false,
+      "datamanipulationruleengine": true,
+      "postextractruleengine": true,
       "JoinCharactor": ",",
       "displayFields": [
         {
