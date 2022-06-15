@@ -205,7 +205,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string subtaskName = this.GetSubTaskNameId(subTaskId, connectionStringKeys);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
             subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
-            taskName = string.IsNullOrEmpty(subtaskName) ? taskName : taskName + "-" + subtaskName;
+            taskName = this.GetTakNameforXML(taskName, subtaskName);
             string menuXmlQuery;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
@@ -552,17 +552,20 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// </summary>
         /// <param name="langId">LANG id.</param>
         /// <param name="taskId">Task id.</param>
+        /// <param name="subTaskId">sub task id.</param>
         /// <param name="objResourceItem">ResourceItem instance.</param>
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="authToken">Authorization Token.</param>
         /// <returns>Save Scheduler Tasks.</returns>
-        public ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken)
+        public ResourceOption SaveSchedulerTasks(int langId, int taskId, int subTaskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken)
         {
             ResourceHelper objResourceHelper = new ResourceHelper();
             XmlDocument objDoc = new XmlDocument();
             string taskName = this.GetTaskName(taskId, objUserLogin.ConnectionStrings);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
-
+            string subtaskName = this.GetSubTaskNameId(subTaskId, objUserLogin.ConnectionStrings);
+            subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
+            taskName = this.GetTakNameforXML(taskName, subtaskName);
             objResourceItem.ResourceKey = taskName;
             objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
             objResourceItem.ResourceValue = objDoc.OuterXml;
@@ -753,6 +756,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
 
             return subtaskName;
+        }
+
+        private string GetTakNameforXML(string taskname, string subtaskNameId)
+        {
+            return string.IsNullOrEmpty(subtaskNameId) ? taskname : taskname + "-" + subtaskNameId;
         }
 
         private void InsertCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)

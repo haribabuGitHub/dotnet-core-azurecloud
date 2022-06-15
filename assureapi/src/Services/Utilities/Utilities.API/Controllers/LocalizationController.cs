@@ -281,7 +281,8 @@ namespace UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveTaskXml([FromRoute] int langid, [FromRoute] int taskid, [FromBody] ResourceOption resourceInstance)
         {
-            return this.Ok(this.localizationSetup.SaveSchedulerTasks(langid, taskid, resourceInstance, this.UserLogin, this.AuthenticationToken));
+            int subTaskId = Conversion.CastToType<int>(CommonFunctions.GetQueryString(this.Request, "subtaskid"), out _);
+            return this.Ok(this.localizationSetup.SaveSchedulerTasks(langid, taskid, subTaskId, resourceInstance, this.UserLogin, this.AuthenticationToken));
         }
 
         /// <summary>

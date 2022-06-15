@@ -179,17 +179,16 @@
         ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
 
         /// <summary>
-        /// Saves Task Xml.
+        /// Saves Scheduler Tasks.
         /// </summary>
-        /// <param name="langId">Language Id.</param>
+        /// <param name="langId">LANG id.</param>
         /// <param name="taskId">Task id.</param>
+        /// <param name="subTaskId">sub task id.</param>
         /// <param name="objResourceItem">ResourceItem instance.</param>
         /// <param name="objUserLogin">UserLogin instance.</param>
-        /// <param name="configKeys">App setting keys.</param>
-        /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authorization Token.</param>
-        /// <returns>Save TaskXml .</returns>
-        ResourceOption SaveSchedulerTasks(int langId, int taskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken);
+        /// <returns>Save Scheduler Tasks.</returns>
+        public ResourceOption SaveSchedulerTasks(int langId, int taskId, int subTaskId, ResourceOption objResourceItem, UserLogin objUserLogin, string authToken);
 
         /// <summary>
         /// Get the scheduler sub tasks.
