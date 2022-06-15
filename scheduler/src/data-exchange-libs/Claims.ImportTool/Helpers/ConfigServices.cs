@@ -70,7 +70,7 @@ namespace ImportTools.Helpers
                         case "XML":
                             return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
                         default:
-                            Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.Importtools.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
+                            Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.ImportExport.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                             LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                             throw ex;
                     }
@@ -79,7 +79,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception ex)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message + " " + ex.InnerException, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

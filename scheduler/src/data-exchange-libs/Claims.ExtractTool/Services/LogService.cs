@@ -30,7 +30,7 @@ namespace Claims.ExtractTool.Services
             }
             
             var outfile = Path.Join(OutputLogDirectory, GetValueFromDictionary("ProcessLogFileName"));
-            AddProcessLog(Globalization.GetString("Claims.Scheduler.Extracttools.ProcessLogFile", Convert.ToInt32(GetValueFromDictionary("clientid")), GetValueFromDictionary("languageCode")) + outfile, (int)LogType.Information);       
+            AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.ProcessLogFile", Convert.ToInt32(GetValueFromDictionary("clientid")), GetValueFromDictionary("languageCode")) + outfile, (int)LogType.Information);       
             File.AppendAllLines(outfile, ProcessLogCollection);
             ProcessLogCollection.Clear();
         }
