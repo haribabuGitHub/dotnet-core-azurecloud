@@ -244,6 +244,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         private void DownloadfileFromAWSS3(string directory, Globals Globals)//psable for S3 bucket support changes
         {
+            IAmazonS3 s3Client = null;
             try
             {
                 string fileextention = Globals.FileFormat;
@@ -272,7 +273,16 @@ namespace ImportTools.Helpers
                 {
                     filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention;
                 }
-                var s3Client = new AmazonS3Client(Globals.S3AccessKey, Globals.S3SecretKey, RegionEndpoint.GetBySystemName(Globals.S3Region));
+
+                if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
+                {
+                    s3Client = new AmazonS3Client(Globals.S3AccessKey, Globals.S3SecretKey, RegionEndpoint.GetBySystemName(Globals.S3Region));
+                }
+                else
+                {
+                    s3Client = new AmazonS3Client(RegionEndpoint.GetBySystemName(Globals.S3Region));
+                }
+                
 
                 var bucketName = Globals.S3Bucket;
                 var filePath = Path.Combine(directory, filename);
@@ -315,7 +325,13 @@ namespace ImportTools.Helpers
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
-
+            finally
+            {
+                if (s3Client != null)
+                {
+                    s3Client.Dispose();
+                }
+            }
 
 
         }
