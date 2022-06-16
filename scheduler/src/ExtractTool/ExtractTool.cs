@@ -14,7 +14,8 @@ namespace Claims.Scheduler.ExtractTool
 {
     public class ExtractTool
     {
-        private readonly Globals oGlobals;
+        private readonly int m_iClientId;
+        private int languageCode = 1033;
         private readonly Dictionary<string, string> parms;
         private readonly IConfiguration configKeys;
         private readonly ILogger jobLogger;        
@@ -22,10 +23,10 @@ namespace Claims.Scheduler.ExtractTool
         
         public ExtractTool(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
-            oGlobals = new Globals();
             this.parms = parms;
             this.configKeys = configuration;
             this.jobLogger = logger;
+            m_iClientId = Convert.ToInt32(GetValueFromDictionary("clientid"));
             oUserLogin = new UserLogin(GetValueFromDictionary("username"), GetValueFromDictionary("dsn"), Convert.ToInt32(GetValueFromDictionary("clientid")), configKeys, connectionStrings);
         }
 
@@ -36,6 +37,7 @@ namespace Claims.Scheduler.ExtractTool
                 this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
                 this.parms.Add("SearchAPI", configKeys.GetValue<string>("SearchAPI"));
                 this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
+                languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();
                 consumer.InitiateExtractProcess(this.parms, this.jobLogger);
                 UpdateLastRunDAte();
@@ -72,7 +74,7 @@ namespace Claims.Scheduler.ExtractTool
             }
             else
             {
-                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExports.KeyNotFound", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + key);
+                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExports.KeyNotFound", m_iClientId, languageCode.ToString()) + key);
                 throw exception;
             }
 
@@ -80,7 +82,7 @@ namespace Claims.Scheduler.ExtractTool
         
         private void UpdateLastRunForMBR(string key)
         {
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.UpdateLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + key);
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.UpdateLastRunDate", m_iClientId, languageCode.ToString()) + key);
 
             Dictionary<string, object> objConfig = GetConfig(out int configId);
             if (objConfig.ContainsKey(key))
@@ -92,7 +94,7 @@ namespace Claims.Scheduler.ExtractTool
 
         private Dictionary<string, object> GetConfig(out int configId)
         {
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.ConfigLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.ConfigLastRunDate", m_iClientId, languageCode.ToString()));
             configId = 0;
             Dictionary<string, object> objConfig = new Dictionary<string, object>();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();            
@@ -115,7 +117,7 @@ namespace Claims.Scheduler.ExtractTool
         private void UpdateConfig(string config, int configId)
         {
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.SaveLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.SaveLastRunDate", m_iClientId, languageCode.ToString()));
             string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE CONFIG_ID=~CONFIG_ID~ ";
             dictParam.Add("CONFIG_JSON", config);
             dictParam.Add("CONFIG_ID", configId);           
