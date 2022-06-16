@@ -607,6 +607,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(scheduleDetails.JobFilesSend, this.clientId).ToString();
             objTmpElement.AppendChild(objArgElement);
 
+            if (objXmlDoc.SelectSingleNode("//DiaryNotificationArgs") != null)
+            {
+                objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//DiaryNotificationArgs"));
+            }
+
+            this.SetDiaryNotificationParameter(scheduleDetails, objXmlDoc);
+
             return scheduleDetails;
         }
 

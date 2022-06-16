@@ -108,25 +108,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             elemValue = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
             CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
 
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryNotification']");
-            elem = "chkAdd_DiaryNotification";
-            elemValue = objTmpArgElement.InnerText.Contains("-ES") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
-            CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+            if (objTmpXmlDoc.SelectSingleNode("//DiaryNotificationArgs") != null)
+            {
+                objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryNotification']");
+                elem = "chkAdd_DiaryNotification";
+                elemValue = objTmpArgElement.InnerText.Contains("-ES") ? objTmpArgElement.InnerText.Remove(0, 3).Trim() : objTmpArgElement.InnerText;
+                CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
 
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryTaskStatus']");
-            elem = "rbStatus_TMDiaryNotification";
-            elemValue =  objTmpArgElement.InnerText.Contains("-ETT") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
-            CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+                objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryTaskStatus']");
+                elem = "rbStatus_TMDiaryNotification";
+                elemValue = objTmpArgElement.InnerText.Contains("-ETT") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+                CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
 
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryToAddr']");
-            elem = "txtDiaryEmailToAddr";
-            elemValue = objTmpArgElement.InnerText.Contains("-EToAdd") ? objTmpArgElement.InnerText.Remove(0, 7).Trim() : objTmpArgElement.InnerText;
-            CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+                objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryToAddr']");
+                elem = "txtDiaryEmailToAddr";
+                elemValue = objTmpArgElement.InnerText.Contains("-EToAdd") ? objTmpArgElement.InnerText.Remove(0, 7).Trim() : objTmpArgElement.InnerText;
+                CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
 
-            objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='SendAutoDiary']");
-            elem = "chkAdd_SendDiaryNotification";
-            elemValue= objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
-            CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+                objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='SendAutoDiary']");
+                elem = "chkAdd_SendDiaryNotification";
+                elemValue = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
+                CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+            }
         }
 
         private void CreateDocument(ref XmlDocument xmlDoc, XmlElement objTmpElement, XmlElement objTmpArgElement, string element, string elemValue)
