@@ -28,7 +28,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objReader">The object reader.</param>
         /// <param name="scheduleType">Type of the schedule.</param>
         private void ProcessTaskManagerData(XmlDocument xmlDoc, XmlElement objTmpElement, out XmlElement objTmpArgElement, out XmlDocument objTmpXmlDoc,  out string sTaskType, DbReader objReader)
-        {            
+        {
             string config;
             string elem = string.Empty;
             string elemValue = string.Empty;
@@ -46,7 +46,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("SubTaskId");
-            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_ID"));            
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_ID"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("TaskName");
@@ -54,12 +54,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("TaskNameLabel");
-            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_NAME")); 
+            objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TASK_TYPE_NAME"));
             objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("SubTaskNameLabel");
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME"));
-            objTmpElement.AppendChild(objXmlElement);         
+            objTmpElement.AppendChild(objXmlElement);
 
             objXmlElement = xmlDoc.CreateElement("SubTaskValue");
             objXmlElement.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("SUB_TASK_NAME_ID"));
@@ -107,7 +107,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             elem = "chkRemove_JobFiles";
             elemValue = objTmpArgElement.InnerText.Contains("-JFS") ? objTmpArgElement.InnerText.Remove(0, 4).Trim() : objTmpArgElement.InnerText;
             CreateDocument(ref xmlDoc, objTmpElement, objTmpArgElement, elem, elemValue);
+            GetDiaryNotification(ref xmlDoc, objTmpElement, ref objTmpArgElement, objTmpXmlDoc, ref elem, ref elemValue);
+        }
 
+        private void GetDiaryNotification(ref XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objTmpArgElement, XmlDocument objTmpXmlDoc, ref string elem, ref string elemValue)
+        {
             if (objTmpXmlDoc.SelectSingleNode("//DiaryNotificationArgs") != null)
             {
                 objTmpArgElement = (XmlElement)objTmpXmlDoc.SelectSingleNode("//arg[@type='DiaryNotification']");
