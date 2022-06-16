@@ -123,17 +123,6 @@ namespace Utilities.API.Helpers.TaskManager
             return mbr;
         }
 
-        private void SetLastRunDateOnEdit(ImportExtractOptions optionSet, UserLogin userLogin, string configName, ImportExtractHelper helper, Mbr mbr)
-        {
-            optionSet = helper.GetOptionsetConfigJson(0, TMConstants.MBRConst, optionSet.SubTaskNameId, userLogin.DatabaseId, configName);
-            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
-            {
-                Mbr mbrNew = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
-                mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbrNew.ClaimExportLastRunDate) ? mbrNew.ClaimExportLastRunDate : Conversion.GetUIDate(mbrNew.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbrNew.ExportDateOnUIForEntity) ? mbrNew.ExportDateOnUIForEntity : Conversion.GetUIDate(mbrNew.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-            }
-        }
-
         /// <summary>
         /// BindExportTypeListData.
         /// </summary>
@@ -442,6 +431,17 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return lst;
+        }
+
+        private void SetLastRunDateOnEdit(ImportExtractOptions optionSet, UserLogin userLogin, string configName, ImportExtractHelper helper, Mbr mbr)
+        {
+            optionSet = helper.GetOptionsetConfigJson(0, TMConstants.MBRConst, optionSet.SubTaskNameId, userLogin.DatabaseId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
+            {
+                Mbr mbrNew = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
+                mbr.ClaimExportLastRunDate = string.IsNullOrEmpty(mbrNew.ClaimExportLastRunDate) ? mbrNew.ClaimExportLastRunDate : Conversion.GetUIDate(mbrNew.ClaimExportLastRunDate, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+                mbr.ExportDateOnUIForEntity = string.IsNullOrEmpty(mbrNew.ExportDateOnUIForEntity) ? mbrNew.ExportDateOnUIForEntity : Conversion.GetUIDate(mbrNew.ExportDateOnUIForEntity, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            }
         }
     }
 }
