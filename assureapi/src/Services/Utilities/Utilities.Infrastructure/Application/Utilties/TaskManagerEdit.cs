@@ -66,6 +66,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
             }
 
+            if (objXmlDoc.SelectSingleNode("//DiaryNotificationArgs") != null)
+            {
+                objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//DiaryNotificationArgs"));
+            }
+
+            this.SetDiaryNotificationParameter(scheduleDetails, objXmlDoc);
+
             this.SetEmailNotificationParameter(scheduleDetails, objXmlDoc);
         }
 
