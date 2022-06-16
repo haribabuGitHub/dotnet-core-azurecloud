@@ -21,10 +21,19 @@ namespace Claims.ExtractTool.Services
         }
         private async Task<int> StoreFile(string filepath)
         {
-            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.UploadingFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), (int)LogType.Information);
-            IAmazonS3 client;
-            using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(_globals.S3Region)))
+            IAmazonS3 client =  null;
+            try
             {
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.UploadingFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), (int)LogType.Information);                
+                if (!string.IsNullOrEmpty(_globals.S3SecretKey) && !string.IsNullOrEmpty(_globals.S3AccessKey))
+                {
+                    client = new AmazonS3Client(_globals.S3AccessKey, _globals.S3SecretKey, RegionEndpoint.GetBySystemName(_globals.S3Region));
+                }
+                else
+                {
+                    client = new AmazonS3Client(RegionEndpoint.GetBySystemName(_globals.S3Region));
+                }
+
                 //Check S3 Bucket Exists or not
                 S3Bucket objS3bk = new S3Bucket
                 {
@@ -53,6 +62,13 @@ namespace Claims.ExtractTool.Services
                 await client.PutObjectAsync(objrequest);
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
                 return 1;
+            }            
+            finally
+            {
+                if (client != null)
+                {
+                    client.Dispose();
+                }                        
             }
         }
 
