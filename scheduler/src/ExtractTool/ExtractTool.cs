@@ -1,5 +1,7 @@
-﻿using Claims.Db;
+﻿using Claims.Common;
+using Claims.Db;
 using Claims.ExtractTool;
+using Claims.ExtractTool.Models;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +14,7 @@ namespace Claims.Scheduler.ExtractTool
 {
     public class ExtractTool
     {
+        private readonly Globals oGlobals;
         private readonly Dictionary<string, string> parms;
         private readonly IConfiguration configKeys;
         private readonly ILogger jobLogger;        
@@ -19,6 +22,7 @@ namespace Claims.Scheduler.ExtractTool
         
         public ExtractTool(Dictionary<string, string> parms, IConfiguration configuration, ConnectionStrings connectionStrings, Microsoft.Extensions.Logging.ILogger logger)
         {
+            oGlobals = new Globals();
             this.parms = parms;
             this.configKeys = configuration;
             this.jobLogger = logger;
@@ -68,7 +72,7 @@ namespace Claims.Scheduler.ExtractTool
             }
             else
             {
-                Exception exception = new Exception("Invalid arguments provided.");
+                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExports.KeyNotFound", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + key);
                 throw exception;
             }
 
@@ -76,38 +80,33 @@ namespace Claims.Scheduler.ExtractTool
         
         private void UpdateLastRunForMBR(string key)
         {
-            this.jobLogger.LogInformation("Updating last run for entity.");            
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.UpdateLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + key);
+
             Dictionary<string, object> objConfig = GetConfig(out int configId);
             if (objConfig.ContainsKey(key))
             {
-                this.jobLogger.LogInformation("got the key in dictionary for entity last run ");
                 objConfig[key] = DateTime.Now.ToString("yyyyMMdd");
                 UpdateConfig(JsonConvert.SerializeObject(objConfig), configId);
-
             }
         }
 
         private Dictionary<string, object> GetConfig(out int configId)
         {
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.ConfigLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
             configId = 0;
             Dictionary<string, object> objConfig = new Dictionary<string, object>();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();            
             dictParamns.Add("TASK_TYPE_ID", Convert.ToInt32(GetValueFromDictionary("taskid")));
             dictParamns.Add("SUB_TASK_ID", Convert.ToInt32(GetValueFromDictionary("subtaskid")));
             dictParamns.Add("DSN_ID", oUserLogin.DatabaseId);
-            this.jobLogger.LogInformation("Updating LAst Run Date ");
-            string query = "SELECT CONFIG_ID,CONFIG_JSON FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID = " + GetValueFromDictionary("taskid") + " AND SUB_TASK_ID = " + GetValueFromDictionary("subtaskid") + " and dsnid = " + oUserLogin.DatabaseId;
-            this.jobLogger.LogInformation("select query is " + query);
             string sql = "SELECT CONFIG_ID,CONFIG_JSON FROM DATA_INTEGRATOR_CONFIG WHERE TASK_TYPE_ID=~TASK_TYPE_ID~ AND SUB_TASK_ID = ~SUB_TASK_ID~ AND DSNID=~DSN_ID~  AND IS_DELETED=0";
             using (DbReader reader = DbFactory.ExecuteReader(this.oUserLogin.ConnectionStrings.TaskManagerDataSource, sql.ToString(), dictParamns))
             {
                 if (reader.Read())
                 {
-                    this.jobLogger.LogInformation("Got the config");
                     string configJson = reader.GetString("CONFIG_JSON");
                     objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(configJson);
                     configId = reader.GetInt32("CONFIG_ID");
-                    this.jobLogger.LogInformation("config id is " + configId);
                 }
             }
             return objConfig;
@@ -116,9 +115,7 @@ namespace Claims.Scheduler.ExtractTool
         private void UpdateConfig(string config, int configId)
         {
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            this.jobLogger.LogInformation("Updating config for last run date ");
-            string query = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = configjson WHERE CONFIG_ID = " + config;
-            this.jobLogger.LogInformation("query is " + query);
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.SaveLastRunDate", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
             string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE CONFIG_ID=~CONFIG_ID~ ";
             dictParam.Add("CONFIG_JSON", config);
             dictParam.Add("CONFIG_ID", configId);           
