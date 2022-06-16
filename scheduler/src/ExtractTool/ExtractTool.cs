@@ -1,7 +1,6 @@
 ﻿using Claims.Common;
 using Claims.Db;
 using Claims.ExtractTool;
-using Claims.ExtractTool.Models;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
