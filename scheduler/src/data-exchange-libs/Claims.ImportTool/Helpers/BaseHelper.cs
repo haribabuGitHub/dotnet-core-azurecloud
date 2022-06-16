@@ -248,21 +248,25 @@ namespace ImportTools.Helpers
             try
             {
                 string fileextention = Globals.FileFormat;
-                if ((string.Equals(Globals.FileFormat, "MDB")) || (string.Equals(Globals.FileFormat, "MDBCORVEL")))
+
+                switch (Globals.FileFormat)
                 {
-                    fileextention = "ACCDB";
-                }
-                if ((string.Equals(Globals.FileFormat, "PIPEMULTIPLESPLITS")) || (string.Equals(Globals.FileFormat, "PIPECORVEL")))
-                {
-                    fileextention = "txt";
-                }
-                if (string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_10") || string.Equals(Globals.FileFormat, "ACCOUNT_NUMBER_LENGTH_13"))
-                {
-                    fileextention = "txt";
-                }
-                if (string.Equals(Globals.FileFormat, "XML"))
-                {
-                    fileextention = "xml";
+                    case "MDB":
+                    case "MDBCORVEL":
+                        fileextention = "ACCDB";
+                        break;
+
+                    case "PIPEMULTIPLESPLITS":
+                    case "PIPECORVEL":
+                    case "ACCOUNT_NUMBER_LENGTH_10":
+                    case "ACCOUNT_NUMBER_LENGTH_13":
+                        fileextention = "txt";
+                        break;
+
+                    case "XML":
+                        fileextention = "xml";
+                        break;
+
                 }
                 string filename;
                 if (Globals.IsSilentmode)
