@@ -372,6 +372,7 @@ namespace Claims.ImportTools
                 LoggingProcess.ProcessLogger("OptionSetID-" + Globals.OptionSetId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
                 if (listTaskManagerLogsModel.Count > 0)
                 {
+                    LoggingProcess.ProcessLogger("Taskmanager log CallAPI", (int)LoggingProcess.LogType.Information, Globals);
                     CommonService Common = new CommonService();
                     Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel, Globals);
                     LoggingProcess.ProcessLogger("JobID-"+Globals.JobId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
