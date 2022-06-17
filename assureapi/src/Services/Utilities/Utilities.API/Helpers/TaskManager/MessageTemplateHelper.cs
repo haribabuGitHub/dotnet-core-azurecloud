@@ -521,6 +521,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dateTime = Conversion.ToDate(startDate).AddSeconds(-1);
             }
 
+
             DateTime effectiveStartDateTime = currentDateTime > dateTime ? currentDateTime : dateTime;
 
             DateTime effectiveEndDate = !string.IsNullOrEmpty(endDate) ? Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1) : DateTime.MaxValue;
@@ -530,7 +531,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
                 occrList = this.GetNextOccurrence(effectiveStartDateTime, cronExpression, effectiveEndDate, 0, occrList);
-                occrList.CronDescription = this.FormatCronDescription(cronExpression, effectiveStartDateTime, effectiveEndDate, userLogin);
+                occrList.CronDescription = this.FormatCronDescription(cronExpression, effectiveStartDateTime.AddSeconds(1), effectiveEndDate, userLogin);
             }
             catch
             {
