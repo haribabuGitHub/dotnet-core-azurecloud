@@ -277,6 +277,7 @@ namespace Claims.ImportTools
                 loggingProcess.CreateLogfiles(Globals);
 
                 LoggingProcess.ProcessLogger("Reach To check JobID-"+ Globals.JobId.ToString() + "to create AttachTMfiles", (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger("Reach To check OptionSetId-" + Globals.OptionSetId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
 
                 if (Globals.JobId > 0)
                 {
