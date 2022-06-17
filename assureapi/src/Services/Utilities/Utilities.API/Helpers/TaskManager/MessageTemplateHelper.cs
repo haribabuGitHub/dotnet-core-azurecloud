@@ -521,12 +521,10 @@ namespace Utilities.API.Helpers.TaskManager
                 dateTime = Conversion.ToDate(startDate).AddSeconds(-1);
             }
 
-
             DateTime effectiveStartDateTime = currentDateTime > dateTime ? currentDateTime : dateTime;
-
             DateTime effectiveEndDate = !string.IsNullOrEmpty(endDate) ? Conversion.ToDate(endDate).AddDays(1).AddSeconds(-1) : DateTime.MaxValue;
-
             TaskOccurrence occrList = new TaskOccurrence();
+
             try
             {
                 _ = new CronExpression(cronExpression).GetNextValidTimeAfter(effectiveStartDateTime).Value.LocalDateTime;
