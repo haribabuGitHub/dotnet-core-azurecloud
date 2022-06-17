@@ -24,6 +24,8 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         public void CreateLogfiles(Globals Globals)
         {
+            LoggingProcess.ProcessLogger("Reach To CreateLogFiles", (int)LoggingProcess.LogType.Information, Globals);
+
             WriteProcessLoginStaging(Globals);
             if (Globals.JobId > 0)
             {
@@ -106,6 +108,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         public void CreateerrorcsvFile(string errortype, Globals Globals)
         {
+            LoggingProcess.ProcessLogger("Reach To CreateerrorcsvFile", (int)LoggingProcess.LogType.Information, Globals);
 
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + errortype + "_" + Globals.JobId + ".csv";
             List<StagingErrorJson> errorlog;
@@ -168,6 +171,7 @@ namespace ImportTools.Helpers
         //sbose34 added a paramter Globals class 
         public void CreateProcessLogcsvFile(Globals Globals)
         {
+            LoggingProcess.ProcessLogger("Reach To CreateProcessLogcsvFile", (int)LoggingProcess.LogType.Information, Globals);
 
             string filePath = Globals.appsettingsConfig.filedownloadpath + @"\\" + Globals.ProcessLog + "_" + Globals.JobId + ".csv";
             List<ProcessLogObject> errorlog;
