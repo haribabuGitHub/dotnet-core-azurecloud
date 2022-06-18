@@ -140,7 +140,7 @@ namespace ImportTools.Helpers
             {
                 { "@jobid", Globals.JobId.ToString() }
             };
-            cmdst = "Select Data from " + collectionname + " Where DATA->> 'jobid' =@jobid";
+            cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' =@jobid";
             validrecords = this.ProcessLogObjectPostgreDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
@@ -277,7 +277,7 @@ namespace ImportTools.Helpers
             {
                 { "@jobid", Globals.JobId.ToString() }
             };
-            string cmdst = "Select Data from " + collectionname + " Where DATA->> 'jobid' =@jobid";
+            string cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' =@jobid";
             validrecords = this.StagingErrorJsonDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
@@ -287,7 +287,7 @@ namespace ImportTools.Helpers
             string Cmdtext;
 
             var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@Id", Globals.JobId.ToString(), NpgsqlDbType.Varchar);
-            Cmdtext = "Delete from " + collectionname + "  WHERE data->>'jobid'=@Id ";
+            Cmdtext = "Delete from " + collectionname + "  WHERE data->>'Jobid'=@Id ";
             IDbDataParameter[] parameters = { parm };
             this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
         }
