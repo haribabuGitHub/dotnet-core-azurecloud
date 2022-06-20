@@ -373,11 +373,6 @@ namespace ImportTools.Helpers
 
                         client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
                         client.BaseAddress = new Uri(Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + sUrl);
-                        LoggingProcess.ProcessLogger("BaseAddress-" + client.BaseAddress.AbsolutePath, (int)LoggingProcess.LogType.Information, Globals);
-                        LoggingProcess.ProcessLogger("encryptedClientID-" + RMCryptography.EncryptString(Globals.ClientId.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                        LoggingProcess.ProcessLogger("ClientID-" + Globals.ClientId, (int)LoggingProcess.LogType.Information, Globals);
-                        LoggingProcess.ProcessLogger("TokenCheckData-" + Globals.AuthToken, (int)LoggingProcess.LogType.Information, Globals);
-
                         client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
@@ -392,8 +387,6 @@ namespace ImportTools.Helpers
                                 break;
                             case "POST":
                                 sJsonString = JsonSerializer.Serialize(inputobject);
-                                LoggingProcess.ProcessLogger("TaskManagerLogApiCallJsondata-" + sJsonString, (int)LoggingProcess.LogType.Information, Globals);
-
                                 response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
 
                                 break;
@@ -403,8 +396,6 @@ namespace ImportTools.Helpers
                             if (response != null)
                             {
                                 objreturn = response.Content.ReadAsStringAsync().Result;
-                                LoggingProcess.ProcessLogger("ApiResponse-" + objreturn, (int)LoggingProcess.LogType.Information, Globals);
-
                             }
 
                         }

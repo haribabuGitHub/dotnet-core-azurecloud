@@ -276,9 +276,6 @@ namespace Claims.ImportTools
                 InitiateProcess(serviceProvider, loggingProcess, Globals);
                 loggingProcess.CreateLogfiles(Globals);
 
-                LoggingProcess.ProcessLogger("Reach To check JobID-"+ Globals.JobId.ToString() + "to create AttachTMfiles", (int)LoggingProcess.LogType.Information, Globals);
-                LoggingProcess.ProcessLogger("Reach To check OptionSetId-" + Globals.OptionSetId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
-
                 if (Globals.JobId > 0)
                 {
                     AttachTMfiles();
@@ -304,8 +301,6 @@ namespace Claims.ImportTools
         }
         private void AttachTMfiles()
         {
-            LoggingProcess.ProcessLogger("Reach To create AttachTMfiles", (int)LoggingProcess.LogType.Information, Globals);
-
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
             try
             {
@@ -313,8 +308,6 @@ namespace Claims.ImportTools
                 TaskManagerLogsModel TaskManagerLogsModel;
                 if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ProcessLog + "_" + Globals.JobId + ".csv"))
                 {
-                    LoggingProcess.ProcessLogger("Reach To ProcessLog", (int)LoggingProcess.LogType.Information, Globals);
-
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
                         FileExtension = "csv",
@@ -327,8 +320,6 @@ namespace Claims.ImportTools
                 }
                 if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ImportErrors + "_" + Globals.JobId + ".csv"))
                 {
-                    LoggingProcess.ProcessLogger("Reach To ImportErrors", (int)LoggingProcess.LogType.Information, Globals);
-
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
                         FileExtension = "csv",
@@ -341,8 +332,6 @@ namespace Claims.ImportTools
                 }
                 if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ImportWarnings + "_" + Globals.JobId + ".csv"))
                 {
-                    LoggingProcess.ProcessLogger("Reach To ImportWarnings", (int)LoggingProcess.LogType.Information, Globals);
-
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
                         FileExtension = "csv",
@@ -355,8 +344,6 @@ namespace Claims.ImportTools
                 }
                 if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationErrors + "_" + Globals.JobId + ".csv"))
                 {
-                    LoggingProcess.ProcessLogger("Reach To ValidationError", (int)LoggingProcess.LogType.Information, Globals);
-
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
                         FileExtension = "csv",
@@ -368,16 +355,10 @@ namespace Claims.ImportTools
                     File.Delete(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationErrors + "_" + Globals.JobId + ".csv");
                 }
 
-                LoggingProcess.ProcessLogger("JobID-" + Globals.JobId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
-                LoggingProcess.ProcessLogger("OptionSetID-" + Globals.OptionSetId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
                 if (listTaskManagerLogsModel.Count > 0)
                 {
-                    LoggingProcess.ProcessLogger("Taskmanager log CallAPI", (int)LoggingProcess.LogType.Information, Globals);
                     CommonService Common = new CommonService();
                     Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel, Globals);
-                    LoggingProcess.ProcessLogger("JobID-"+Globals.JobId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
-                    LoggingProcess.ProcessLogger("OptionSetID-" + Globals.OptionSetId.ToString(), (int)LoggingProcess.LogType.Information, Globals);
-
                 }
             }
             catch (Exception e)

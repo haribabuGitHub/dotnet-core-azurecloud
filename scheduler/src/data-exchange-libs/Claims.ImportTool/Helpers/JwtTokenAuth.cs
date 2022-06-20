@@ -18,8 +18,6 @@ namespace ImportTools.Helpers
             string jwt = string.Empty;
             try
             {
-                LoggingProcess.ProcessLogger("Start for GetRMAJWT token", (int)LoggingProcess.LogType.Information, Globals);
-
                 dynamic thirdPartyAuthentication = new ExpandoObject();
                 thirdPartyAuthentication.Audience = Globals.Audience;
                 thirdPartyAuthentication.ClientId = Globals.ClientId;
@@ -34,9 +32,6 @@ namespace ImportTools.Helpers
                     string sUrl = Globals.appsettingsConfig.rmAApiUrl + "/authentications/thirdparty";
 
                     string sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
-                    LoggingProcess.ProcessLogger("json-"+sJsonString+"Url-"+sUrl+"ClientID-"+ Globals.ClientId, (int)LoggingProcess.LogType.Information, Globals);
-                    LoggingProcess.ProcessLogger("EncryptClientID-" + RMCryptography.EncryptString(Globals.ClientId), (int)LoggingProcess.LogType.Information, Globals);
-
                     client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     jwt = JsonSerializer.Deserialize<string>(response.Content.ReadAsStringAsync().Result);
@@ -50,10 +45,6 @@ namespace ImportTools.Helpers
                 }
 
                 Globals.AuthToken = jwt;
-
-                LoggingProcess.ProcessLogger("JwtToken-" + Globals.AuthToken, (int)LoggingProcess.LogType.Information, Globals);
-
-
             }
             catch (Exception ex)
             {
