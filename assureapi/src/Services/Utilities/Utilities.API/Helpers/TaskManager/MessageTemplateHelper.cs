@@ -472,7 +472,7 @@ namespace Utilities.API.Helpers.TaskManager
             List<Link> lstLink = default;
             Job objJob = new Job();
             start--;
-            List<JobOption> options = objJobs.Document.TaskDocument.TaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
+            List<JobOption> options = objJobs.Document.TaskDocument.ArchivedTaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
             options.ForEach(x =>
             {
                 lstLink = new List<Link>();
@@ -499,8 +499,8 @@ namespace Utilities.API.Helpers.TaskManager
                 x.Links = lstLink;
             });
             objJob.Embedded = new JobsList() { Jobs = options };
-            int recordsPerPage = Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.TaskInfoList.PageSize);
-            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, recordsPerPage, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.TaskInfoList.TotalRecords), this.configKeys, format);
+            int recordsPerPage = Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(objJobs.Document.TaskDocument.ArchivedTaskInfoList.PageSize);
+            objJob.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.request), start, recordsPerPage, this.httpContextAccessor, Conversion.ConvertStrToLong(objJobs.Document.TaskDocument.ArchivedTaskInfoList.TotalRecords), this.configKeys, format);
             return objJob;
         }
 
