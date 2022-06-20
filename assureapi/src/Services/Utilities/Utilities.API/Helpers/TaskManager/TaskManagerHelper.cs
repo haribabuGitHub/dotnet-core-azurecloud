@@ -1005,15 +1005,15 @@ namespace Utilities.API.Helpers.TaskManager
         private List<(int jobStatus, int jobCount)> GetJobsCount(UserLogin userLogin, string token)
         {
             List<(int jobStatus, int jobCount)> jobCountByStatus = new List<(int jobStatus, int jobCount)>();
-            string whereClause = this.GetShowNonMigratedTMJobs(userLogin, token) ? $"(TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId} OR TM_DSNID = 0)" : $"TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId}";
-            string sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS_HIST WHERE IS_UX_JOB = 1 AND {whereClause} GROUP BY JOB_STATE_ID";
+            string whereClause = this.GetShowNonMigratedTMJobs(userLogin, token) ? $"(TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId} OR TMT.TM_DSNID = 0)" : $"TMT.TM_DSNID = {userLogin.objRiskmasterDatabase.DataSourceId}";
+            string sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS_HIST TMT INNER JOIN TM_TASK_TYPE TT ON TT.TASK_TYPE_ID = TMT.TASK_TYPE_ID WHERE TMT.IS_UX_JOB = 1 AND {whereClause} GROUP BY TMT.JOB_STATE_ID";
             this.PopulateJobCount(userLogin, sql, jobCountByStatus);
             jobCountByStatus.Add((0, jobCountByStatus.Sum(x => x.jobCount)));
 
-            sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS WHERE IS_UX_JOB=1 AND {whereClause} GROUP BY JOB_STATE_ID";
+            sql = $"SELECT JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_JOBS TMT INNER JOIN TM_TASK_TYPE TT ON TT.TASK_TYPE_ID = TMT.TASK_TYPE_ID WHERE TMT.IS_UX_JOB=1 AND {whereClause} GROUP BY TMT.JOB_STATE_ID";
             this.PopulateJobCount(userLogin, sql, jobCountByStatus);
 
-            sql = $"SELECT SCHEDULE_STATE JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_SCHEDULE WHERE IS_UX_JOB=1 AND {whereClause} GROUP BY SCHEDULE_STATE";
+            sql = $"SELECT SCHEDULE_STATE JOB_STATE_ID, COUNT(1) JOBS_COUNT FROM TM_SCHEDULE TMT INNER JOIN TM_TASK_TYPE TT ON TT.TASK_TYPE_ID = TMT.TASK_TYPE_ID WHERE TMT.IS_UX_JOB=1 AND {whereClause} GROUP BY TMT.SCHEDULE_STATE";
             this.PopulateJobCount(userLogin, sql, jobCountByStatus);
 
             return jobCountByStatus;
