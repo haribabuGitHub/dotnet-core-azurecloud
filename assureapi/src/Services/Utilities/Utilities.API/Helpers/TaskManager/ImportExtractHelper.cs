@@ -487,6 +487,7 @@ namespace Utilities.API.Helpers.TaskManager
             StringBuilder configWhereClause = new StringBuilder();
             configWhereClause.AppendFormat(@" TASK_TYPE_ID = {0}", tMModel.TaskTypeId);
             configWhereClause.AppendFormat(@" AND SUB_TASK_ID = {0} ", tMModel.SubTaskTypeId);
+            configWhereClause.AppendFormat(@" AND DSNID = {0} ", this.objUser.DatabaseId);
             if (!string.IsNullOrEmpty(tMModel.ConfigName))
             {
                 configWhereClause.AppendFormat(@" AND CONFIG_NAME = '{0}'", tMModel.ConfigName);

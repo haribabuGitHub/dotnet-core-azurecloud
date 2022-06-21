@@ -331,10 +331,10 @@ namespace Utilities.API.Helpers.TaskManager
             if (mbr.RemoveSSN)
             {
                 // CLAIM|CLAIMANT_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|CLAIMANT_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Claimant->Claimant SSN/Tax ID"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|CLAIMANT_ENTITY|TAX_ID", !mbr.RemoveSSN, "Claim Search->Claimant->Claimant SSN/Tax ID"));
 
                 // CLAIM|ORG_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|ORG_ENTITY|TAX_ID", mbr.RemoveSSN, "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID"));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|ORG_ENTITY|TAX_ID", !mbr.RemoveSSN, "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID"));
             }
 
             string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
@@ -386,14 +386,23 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|DTTM_RCD_LAST_UPD", ">=", "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date", TMConstants.DateFieldType, fromDate, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
-            // ENTITY|ENTITY|ENTITY_TABLE_ID
-            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "4|5|7", lstCodeId));
+            // ENTITY|ENTITY|ENTITY_TABLE_ID\
+            if (lstCodeId.Count > 0)
+            {
+                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_TABLE_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "4|5|7", lstCodeId));
+            }
+
             if (objSysSettings.UseEntityRole)
             {
                 List<Codes> lstCode = this.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
                 dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", TMConstants.CodeFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY|ENTITY_TABLE_ID", false, "People/Entity Search->ENTITY->Entity/People Info->Type"));
+            }
+            else
+            {
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_X_CATEGORY|CODE_ID", false, "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category"));
             }
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));

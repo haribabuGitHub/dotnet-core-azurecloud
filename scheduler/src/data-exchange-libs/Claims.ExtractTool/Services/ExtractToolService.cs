@@ -121,7 +121,7 @@ namespace Claims.ExtractTool.Services
             _mapping.DisplayFields.ForEach(f =>
             {
                 DisplayField optionsetMapping = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
-                if (ShouldAddDisplayField(optionsetMapping, f.FieldLink))
+                if (ShouldAddDisplayField(optionsetMapping, f))
                 {
                     Field field = new Field();
                     _helper.DeepCopy(f, field);
@@ -155,13 +155,15 @@ namespace Claims.ExtractTool.Services
                 LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.NoRecordsForExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             }           
         }
-        private bool ShouldAddDisplayField(DisplayField displayField, string fieldLink)
+
+        private bool ShouldAddDisplayField(DisplayField displayField, DisplayField mappingDisplayField)
         {
             if (displayField != null && !displayField.Visible)
             {
+                mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
                 return false;
             }
-            else if (string.IsNullOrEmpty(fieldLink))
+            else if (string.IsNullOrEmpty(mappingDisplayField.FieldLink))
             {
                 return false;
             }

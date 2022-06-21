@@ -42,6 +42,7 @@ namespace Claims.ExtractTool.Models
         public string SftpPass { get; set; }
         public string SftpFolder { get; set; }
         public int TotalRows { get; set; }
+        public const string IgnoreFieldInExtract = "IgnoreFieldInExtract";
     }
 
 }

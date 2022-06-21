@@ -10,6 +10,8 @@ namespace Claims.ExtractTool.Models
 
         public List<Replace> Replace { get; set; }       
         public bool DisplayShortcodeOnly { get; set; }
+
+        public bool DisplayCodeDescOnly { get; set; }
         public bool DeptAbbrivationOnly { get; set; }    
         public bool IgnoreInExtract { get; set; }
         public string FallBackPropertyName { get; set; }
