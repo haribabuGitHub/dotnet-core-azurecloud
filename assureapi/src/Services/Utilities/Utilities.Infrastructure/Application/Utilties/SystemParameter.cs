@@ -1892,10 +1892,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
-            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
-                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
-            else
-                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
+            if (objElm != null)
+            {
+                if (Conversion.ConvertStrToBool(objElm.InnerText))
+                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
+                else
+                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
+            }
         }
         private void UpdateBRSSettingValue(XmlDocument p_objXmlDocument, DbConnection objCon)
         {
