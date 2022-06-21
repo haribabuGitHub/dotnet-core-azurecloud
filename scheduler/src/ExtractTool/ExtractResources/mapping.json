@@ -556,6 +556,12 @@
           "profile": "MaxLength18"
         },
         {
+          "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
+          "fieldDescription": "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category",
+          "Text": "Type of entity in Riskmaster",
+          "profile": "MaxLength18DescOnly"
+        },
+        {
           "fieldLink": "5b18733b9227b143d815e25b9272f94d2f1ff0afafd2663edcbf4284e4e10045",
           "fieldDescription": "People/Entity Search->Entity Supp->Entity Suffix",
           "Text": "EntitySuffix",
@@ -4267,217 +4273,222 @@
       "MaxLength18": {
         "length": 18
       },
-      "Fixed10Pad0": {
-        "length": 10,
-        "chartoappend": "0",
-        "position": "prepend",
-        "lefttrim": true
+      "MaxLength18DescOnly": {
+        "length": 18,
+        "DisplayCodeDescOnly":  true
+
       },
-      "Fixed9Pad0": {
-        "length": 9,
-        "chartoappend": "0",
-        "position": "prepend",
-        "lefttrim": true
-      },
-      "Fixed10PadLeftBlankSpace": {
-        "length": 10,
-        "chartoappend": " ",
-        "position": "prepend",
-        "lefttrim": true
-      },
-      "FixedLength1ReplaceYesNo": {
-        "length": 1,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "V"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": " "
-          }
-        ]
-      },
-      "FixedLength1ReplaceYesNoWith2": {
-        "length": 1,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "2"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": " "
-          }
-        ]
-      },
-      "FixedLength2ReplaceYesNoWithSAandSD": {
-        "length": 2,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "SD"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": "SA"
-          }
-        ]
-      },
-      "FixedLength2ReplaceISCN": {
-        "length": 2,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "CN"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": "IS"
-          }
-        ]
-      },
-      "FixedLength1ReplaceYesNoWithC": {
-        "length": 1,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "C"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": " "
-          }
-        ]
-      },
-      "FixedLength3ReplaceYesNoWith320and370": {
-        "length": 3,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "370"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": "320"
-          }
-        ]
-      },
-      "FixedLength2": {
-        "length": 2,
-        "chartoappend": " ",
-        "position": "append"
-      },
-      "CheckNumberPPY": {
-        "length": 10,
-        "chartoappend": "0",
-        "position": "prepend"
-      },
-      "AmountPPYBOAEC": {
-        "length": 12,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 10,
-        "FractionLength": 2,
-        "datatype": "number",
-        "MaxLength": 9,
-        "fallbackpropertyname": "Amount",
-        "invalidNumberFormat": "0###########"
-      },
-      "Fixed6DateFormat": {
-        "length": 6,
-        "dateformat": "MMddyy"
-      },
-      "Fixed17SpaceProfile": {
-        "length": 17,
-        "chartoappend": " ",
-        "position": "append"
-      },
-      "MaxLength100": {
-        "length": 100
-      },
-      "MaxLength100ForMT": {
-        "length": 100,
-        "chartoappend": " ",
-        "position": "append"
-      },
-      "AmountPPYLength10": {
-        "length": 10,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 8,
-        "FractionLength": 2,
-        "datatype": "number",
-        "MaxLength": 9,
-        "invalidNumberFormat": "##########",
-        "fallbackpropertyname": "Amount"
-      },
-      "AmountPPYKEY": {
-        "length": 10,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 8,
-        "FractionLength": 2,
-        "datatype": "number",
-        "invalidNumberFormat": "##########",
-        "fallbackpropertyname": "Amount"
-      },
-      "AmountPPYCORP": {
-        "length": 12,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 10,
-        "FractionLength": 2,
-        "datatype": "number",
-        "MaxLength": 9,
-        "invalidNumberFormat": "0###########",
-        "fallbackpropertyname": "Amount"
-      },
-      "AmountPPYNTTrailor": {
-        "length": 13,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 11,
-        "FractionLength": 2,
-        "MaxLength": 12,
-        "datatype": "number",
-        "invalidNumberFormat": "#############",
-        "fallbackpropertyname": "Amount"
-      },
-      "AmountPPYCORPTrailor": {
-        "length": 12,
-        "chartoappend": "0",
-        "position": "prepend",
-        "WholeNumberLength": 10,
-        "FractionLength": 2,
-        "MaxLength": 9,
-        "datatype": "number",
-        "invalidNumberFormat": "############",
-        "fallbackpropertyname": "Amount"
-      },
-      "Fixed12Pad0": {
-        "length": 12,
-        "chartoappend": "0",
-        "position": "prepend",
-        "lefttrim": true
-      },
-      "DefaultConstantT": {
-        "length": 1,
-        "DefaultValue": "T"
-      },
-      "Fixed210": {
-        "length": 21,
-        "chartoappend": "0",
-        "position": "append"
-      },
-      "Fixed8LengthMMDDYYYY": {
-        "length": 8,
-        "dateformat": "MMddyyyy"
-      },
-      "DefaultConstantR": {
-        "length": 1,
-        "DefaultValue": "R"
-      },
+        "Fixed10Pad0": {
+          "length": 10,
+          "chartoappend": "0",
+          "position": "prepend",
+          "lefttrim": true
+        },
+        "Fixed9Pad0": {
+          "length": 9,
+          "chartoappend": "0",
+          "position": "prepend",
+          "lefttrim": true
+        },
+        "Fixed10PadLeftBlankSpace": {
+          "length": 10,
+          "chartoappend": " ",
+          "position": "prepend",
+          "lefttrim": true
+        },
+        "FixedLength1ReplaceYesNo": {
+          "length": 1,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "V"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": " "
+            }
+          ]
+        },
+        "FixedLength1ReplaceYesNoWith2": {
+          "length": 1,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "2"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": " "
+            }
+          ]
+        },
+        "FixedLength2ReplaceYesNoWithSAandSD": {
+          "length": 2,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "SD"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": "SA"
+            }
+          ]
+        },
+        "FixedLength2ReplaceISCN": {
+          "length": 2,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "CN"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": "IS"
+            }
+          ]
+        },
+        "FixedLength1ReplaceYesNoWithC": {
+          "length": 1,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "C"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": " "
+            }
+          ]
+        },
+        "FixedLength3ReplaceYesNoWith320and370": {
+          "length": 3,
+          "Replace": [
+            {
+              "replacewhat": "Yes",
+              "replacewith": "370"
+            },
+            {
+              "replacewhat": "No",
+              "replacewith": "320"
+            }
+          ]
+        },
+        "FixedLength2": {
+          "length": 2,
+          "chartoappend": " ",
+          "position": "append"
+        },
+        "CheckNumberPPY": {
+          "length": 10,
+          "chartoappend": "0",
+          "position": "prepend"
+        },
+        "AmountPPYBOAEC": {
+          "length": 12,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 10,
+          "FractionLength": 2,
+          "datatype": "number",
+          "MaxLength": 9,
+          "fallbackpropertyname": "Amount",
+          "invalidNumberFormat": "0###########"
+        },
+        "Fixed6DateFormat": {
+          "length": 6,
+          "dateformat": "MMddyy"
+        },
+        "Fixed17SpaceProfile": {
+          "length": 17,
+          "chartoappend": " ",
+          "position": "append"
+        },
+        "MaxLength100": {
+          "length": 100
+        },
+        "MaxLength100ForMT": {
+          "length": 100,
+          "chartoappend": " ",
+          "position": "append"
+        },
+        "AmountPPYLength10": {
+          "length": 10,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 8,
+          "FractionLength": 2,
+          "datatype": "number",
+          "MaxLength": 9,
+          "invalidNumberFormat": "##########",
+          "fallbackpropertyname": "Amount"
+        },
+        "AmountPPYKEY": {
+          "length": 10,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 8,
+          "FractionLength": 2,
+          "datatype": "number",
+          "invalidNumberFormat": "##########",
+          "fallbackpropertyname": "Amount"
+        },
+        "AmountPPYCORP": {
+          "length": 12,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 10,
+          "FractionLength": 2,
+          "datatype": "number",
+          "MaxLength": 9,
+          "invalidNumberFormat": "0###########",
+          "fallbackpropertyname": "Amount"
+        },
+        "AmountPPYNTTrailor": {
+          "length": 13,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 11,
+          "FractionLength": 2,
+          "MaxLength": 12,
+          "datatype": "number",
+          "invalidNumberFormat": "#############",
+          "fallbackpropertyname": "Amount"
+        },
+        "AmountPPYCORPTrailor": {
+          "length": 12,
+          "chartoappend": "0",
+          "position": "prepend",
+          "WholeNumberLength": 10,
+          "FractionLength": 2,
+          "MaxLength": 9,
+          "datatype": "number",
+          "invalidNumberFormat": "############",
+          "fallbackpropertyname": "Amount"
+        },
+        "Fixed12Pad0": {
+          "length": 12,
+          "chartoappend": "0",
+          "position": "prepend",
+          "lefttrim": true
+        },
+        "DefaultConstantT": {
+          "length": 1,
+          "DefaultValue": "T"
+        },
+        "Fixed210": {
+          "length": 21,
+          "chartoappend": "0",
+          "position": "append"
+        },
+        "Fixed8LengthMMDDYYYY": {
+          "length": 8,
+          "dateformat": "MMddyyyy"
+        },
+        "DefaultConstantR": {
+          "length": 1,
+          "DefaultValue": "R"
+        },
 
       "Fixed6DateFormatCiti": {
         "length": 6,

@@ -116,6 +116,7 @@ namespace Claims.ExtractTool.Services
 
             value = ProcessReplaceString(profile, value);
             value = ProcessShortCodeProfile(profile, value);
+            value = ProcessCodeDescProfile(profile, value);
             value = ProcessDeptAbbrivationProfile(profile, value);
             value = ProcessDefaultValue(profile, value);
             value = ProcessDateFormat(profile, value);
@@ -237,6 +238,19 @@ namespace Claims.ExtractTool.Services
                 {
                     return arr[0].Trim();
                 }                
+            }
+            return value;
+        }
+
+        private string ProcessCodeDescProfile(Profile profile, string value)
+        {
+            if (profile.DisplayCodeDescOnly)
+            {
+                string[] arr = value.Split("-");
+                if (arr.Length >= 1)
+                {
+                    return arr[1].Trim();
+                }
             }
             return value;
         }
@@ -677,7 +691,7 @@ namespace Claims.ExtractTool.Services
 
         private bool CheckForRequiredField(DisplayField x, string value, List<string> missingValues)
         {
-            if (x.IsRequiredField && string.IsNullOrEmpty(value))
+            if (x.IsRequiredField && x.Profile != Globals.IgnoreFieldInExtract && string.IsNullOrEmpty(value))
             {
                 missingValues.Add(x.Text);
                 return false;
