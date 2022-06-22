@@ -82,7 +82,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             PositivePay ppy = new PositivePay();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PostitivePayTaskNameConst, subTaskType, userLogin.DatabaseId, configName);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.PostitivePayTaskNameConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try

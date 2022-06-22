@@ -487,7 +487,7 @@ namespace Utilities.API.Helpers.TaskManager
             StringBuilder configWhereClause = new StringBuilder();
             configWhereClause.AppendFormat(@" TASK_TYPE_ID = {0}", tMModel.TaskTypeId);
             configWhereClause.AppendFormat(@" AND SUB_TASK_ID = {0} ", tMModel.SubTaskTypeId);
-            configWhereClause.AppendFormat(@" AND DSNID = {0} ", this.objUser.DatabaseId);
+            configWhereClause.AppendFormat(@" AND DSNID = {0} ", this.objUser.objRiskmasterDatabase.DataSourceId);
             if (!string.IsNullOrEmpty(tMModel.ConfigName))
             {
                 configWhereClause.AppendFormat(@" AND CONFIG_NAME = '{0}'", tMModel.ConfigName);
@@ -505,7 +505,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("TASK_TYPE_ID", tMModel.TaskTypeId);
                 dictParam.Add("SUB_TASK_ID", tMModel.SubTaskTypeId);
-                dictParam.Add("DSNID", this.objUser.DatabaseId);
+                dictParam.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
                 dictParam.Add("CONFIG_NAME", tMModel.ConfigName);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
@@ -527,7 +527,7 @@ namespace Utilities.API.Helpers.TaskManager
                 dictParam.Add("USERID", this.objUser.UserId);
                 dictParam.Add("CONFIG_JSON", tMModel.OptionSetJson);
                 dictParam.Add("IS_DELETED", 0);
-                dictParam.Add("DSNID", this.objUser.DatabaseId);
+                dictParam.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
                 DbFactory.ExecuteNonQuery(this.objUser.ConnectionStrings.TaskManagerDataSource, sqlins, dictParam);
             }
         }
@@ -623,7 +623,7 @@ namespace Utilities.API.Helpers.TaskManager
             dbWriter.Tables.Add("TM_OPTIONSET");
             dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
             dbWriter.Fields.Add("JSON_STRING", importExtractOptionSetJson);
-            dbWriter.Fields.Add("DSNID", this.objUser.DatabaseId);
+            dbWriter.Fields.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
             dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
             dbWriter.Fields.Add("DTTM_LAST_RUN", null);
             dbWriter.Fields.Add("CONFIG_JSON", configJson);
