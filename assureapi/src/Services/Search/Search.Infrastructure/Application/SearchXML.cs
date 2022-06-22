@@ -430,8 +430,8 @@ namespace Search.Infrastructure.Helpers
 
                     dictParams = new Dictionary<string, object>
                 {
-                    { "FTABLE", searchfield.Table.ToString() },
-                    { "FNAME", searchfield.Name.ToString() },
+                    { "FTABLE", searchfield.Table.ToUpper().ToString() },
+                    { "FNAME", searchfield.Name.ToUpper().ToString() },
                 };
 
                     this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams,  searchfield, lstSearchDisplayFields);
@@ -446,8 +446,8 @@ namespace Search.Infrastructure.Helpers
 
                     dictParams = new Dictionary<string, object>
                 {
-                    { "FNAME", displayfield.Name.ToString() },
-                    { "FTABLE", displayfield.Table.ToString() },
+                    { "FTABLE", displayfield.Table.ToUpper().ToString() },
+                    { "FNAME", displayfield.Name.ToUpper().ToString() },
                 };
                     this.GetSuppleResourceDisplayField(query.ToString(), strDictResourceValues, dictParams, displayfield, lstSearchDisplayFields);
                 }

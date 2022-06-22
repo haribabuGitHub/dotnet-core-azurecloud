@@ -83,7 +83,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             Mbr mbr = new Mbr();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, userLogin.DatabaseId, configName);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MBRConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try
@@ -374,11 +374,8 @@ namespace Utilities.API.Helpers.TaskManager
 
             lstCodeId = mbr.PeopleTableIds.Concat(mbr.EntityTableIds).ToList();
 
-            if (mbr.IncludeSuffix)
-            {
-                // ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT", mbr.IncludeSuffix, "People/Entity Search->Entity (All People/Org./Entities) Supplemental->Entity Supplemental->Entity Suffix"));
-            }
+            // ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT
+            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_SUPP|ATTY_SUF_TEXT", mbr.IncludeSuffix, "People/Entity Search->Entity (All People/Org./Entities) Supplemental->Entity Supplemental->Entity Suffix"));
 
             string fromDate = objHelper.GetLastRunDate(mbr.ExportDateOnUIForEntity, mbr.ExportFromDate, objUser);
 
@@ -444,7 +441,7 @@ namespace Utilities.API.Helpers.TaskManager
 
         private void SetLastRunDateOnEdit(ImportExtractOptions optionSet, UserLogin userLogin, string configName, ImportExtractHelper helper, Mbr mbr)
         {
-            optionSet = helper.GetOptionsetConfigJson(0, TMConstants.MBRConst, optionSet.SubTaskNameId, userLogin.DatabaseId, configName);
+            optionSet = helper.GetOptionsetConfigJson(0, TMConstants.MBRConst, optionSet.SubTaskNameId, userLogin.objRiskmasterDatabase.DataSourceId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 Mbr mbrNew = JsonConvert.DeserializeObject<Mbr>(optionSet.ConfigJson);
