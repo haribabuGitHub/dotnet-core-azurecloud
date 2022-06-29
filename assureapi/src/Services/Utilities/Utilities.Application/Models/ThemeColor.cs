@@ -24,5 +24,13 @@ namespace Utilities.Application.Models
         /// The ThemeColor.
         /// </value>
         public string Effect { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Custom.
+        /// </summary>
+        /// <value>
+        /// The ThemeColor.
+        /// </value>
+        public bool Custom { get; set; }
     }
 }
