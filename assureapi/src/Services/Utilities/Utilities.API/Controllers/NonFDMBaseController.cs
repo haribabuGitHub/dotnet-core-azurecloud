@@ -1439,7 +1439,7 @@ namespace Utilities.API.Controllers
             }
             catch (Exception)
             {
-                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '' }");
+                theme = JsonConvert.DeserializeObject<ThemeColor>("{'primary': '', 'effect': '','custom': false}");
             }
 
             return theme;
