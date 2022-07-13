@@ -68,5 +68,32 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         public string BatchNumber { get; set; }
 
+        /// <summary>
+        /// Gets or sets Import Task Type List.
+        /// </summary>
+        public List<SubTaskType> ImportTaskTypeList { get; set; } = new List<SubTaskType>();
+
+        /// <summary>
+        /// Gets or sets Import Task Type.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string ImportTaskType { get; set; }
+        /// <summary>
+        /// Gets or sets Mode Type Code.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public Codes ModeTypeA { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets Import Type.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string ImportTypeA { get; set; }
+        /// <summary>
+        /// Gets or sets Import Type List.
+        /// </summary>
+        public List<SubTaskType> ImportTypeList { get; set; } = new List<SubTaskType>();
+
+
     }
 }
