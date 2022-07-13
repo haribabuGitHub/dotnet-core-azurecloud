@@ -5,6 +5,7 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -99,7 +100,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                this.BindImportData(ppy, userLogin, ppy.TaskManager.OptionSetId);
+                this.BindImportData(ppy, userLogin);
             }
 
             return ppy;
@@ -110,8 +111,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="objRequest">objRequest.</param>
         /// <param name="userlogin">userlogin.</param>
-        /// <param name="optionsetId">optionsetId.</param>
-        public void BindImportData(PositivePay objRequest, UserLogin userlogin, int optionsetId)
+        public void BindImportData(PositivePay objRequest, UserLogin userlogin)
         {
             List<string> tasktypeSCodes = new List<string>();
             List<string> importTypeSCodes = new List<string>();
@@ -143,7 +143,6 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
-        }
         }
 
         private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
