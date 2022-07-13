@@ -97,7 +97,53 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
+            if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                this.BindImportData(ppy, userLogin, ppy.TaskManager.OptionSetId);
+            }
+
             return ppy;
+        }
+
+        /// <summary>
+        /// Get Bind Import Data.
+        /// </summary>
+        /// <param name="objRequest">objRequest.</param>
+        /// <param name="userlogin">userlogin.</param>
+        /// <param name="optionsetId">optionsetId.</param>
+        public void BindImportData(PositivePay objRequest, UserLogin userlogin, int optionsetId)
+        {
+            List<string> tasktypeSCodes = new List<string>();
+            List<string> importTypeSCodes = new List<string>();
+            tasktypeSCodes.Add("PPY");
+            importTypeSCodes.Add("CLEARCHECK");
+
+            ImportExtractHelper objHelper = new ImportExtractHelper(userlogin);
+            LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
+
+            objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
+            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+
+            if (objRequest.ImportTaskTypeList.Count == 1)
+            {
+                objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
+            }
+
+            if (objRequest.ImportTypeList.Count == 1)
+            {
+                objRequest.ImportTypeA = objRequest.ImportTypeList[0].Label;
+            }
+
+            if (objRequest.ModeTypeA.Id == 0)
+            {
+                string shortCode = string.Empty;
+                string codeDesc = string.Empty;
+                objRequest.ModeTypeA.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
+                objCache.GetCodeInfo(objRequest.ModeTypeA.Id, ref shortCode, ref codeDesc);
+                objRequest.ModeTypeA.ShortCode = shortCode;
+                objRequest.ModeTypeA.Desc = codeDesc;
+            }
+        }
         }
 
         private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
