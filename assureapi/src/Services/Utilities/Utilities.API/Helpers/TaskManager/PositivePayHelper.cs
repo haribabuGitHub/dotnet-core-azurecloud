@@ -97,7 +97,10 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            this.BindImportData(ppy, userLogin, ppy.TaskManager.OptionSetId);
+            if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                this.BindImportData(ppy, userLogin, ppy.TaskManager.OptionSetId);
+            }
 
             return ppy;
         }
