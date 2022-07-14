@@ -22,121 +22,120 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// TaskManager.
         /// </summary>
-        [XmlIgnore]
         public TaskManagers TaskManager { get; set; }
 
         /// <summary>
         /// Gets or sets Fiscal year.
         /// </summary>
-        [XmlElement("Fiscal_Year")]
+        [OptionsetPropertyAttribute]
         public string FiscalYear { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Date From.
         /// </summary>
-        [XmlElement("Date_From")]
+        [OptionsetPropertyAttribute]
         public string DateFrom { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Date To.
         /// </summary>
-        [XmlElement("Date_To")]
+        [OptionsetPropertyAttribute]
         public string DateTo { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets payee File.
         /// </summary>
-        [XmlElement("Payee_File")]
+        [OptionsetPropertyAttribute]
         public string PayeeFile { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets payer file.
         /// </summary>
-        [XmlElement("Payer_File")]
+        [OptionsetPropertyAttribute]
         public string PayerFile { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Data File.
         /// </summary>
-        [XmlElement("Data_File")]
+        [OptionsetPropertyAttribute]
         public string DataFile { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets log File.
         /// </summary>
-        [XmlElement("Log_File")]
+        [OptionsetPropertyAttribute]
         public string LogFile { get; set; } = string.Empty;
 
         [JsonIgnore]
         /// <summary>
         /// Gets or sets Payers To Export.
         /// </summary>
-        [XmlElement("Payers_To_Export")]
+        [OptionsetPropertyAttribute]
         public string PayersToExport { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlElement("Bank_Accounts")]
+        [OptionsetPropertyAttribute]
         public string BankAccounts { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Export_Printed_Payments_Only")]
+        [OptionsetPropertyAttribute]
         public bool ExportPrintedPaymentsOnly { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Export_Payments_Without_Claim")]
+        [OptionsetPropertyAttribute]
         public bool ExportPaymentsWithoutClaim { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Exclude_Payments_To_OrgHier")]
+        [OptionsetPropertyAttribute]
         public bool ExcludePaymentsToOrgHier { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Exclude_Payments_To_Claimants")]
+        [OptionsetPropertyAttribute]
         public bool ExcludePaymentsToClaimants { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Exclude_Deleted_Entities")]
+        [OptionsetPropertyAttribute]
         public bool ExcludeDeletedEntities { get; set; }
 
         /// <summary>
         /// Gets or sets Total paid.
         /// </summary>
-        [XmlElement("Export_Payees_With_TotalPaid")]
+        [OptionsetPropertyAttribute]
         public string ExportPayeesWithTotalPaid { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("RollUp_Payments")]
+        [OptionsetPropertyAttribute]
         public bool RollUpPayments { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Ignore_TaxID_Errors")]
+        [OptionsetPropertyAttribute]
         public bool IgnoreTaxIDErrors { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Check_RM1099_Flag")]
+        [OptionsetPropertyAttribute]
         public bool CheckRM1099Flag { get; set; }
 
         /// <summary>
         /// Gets or sets Source Id
-        [XmlElement("Include_EID_In_Payee_File")]
+        [OptionsetPropertyAttribute]
         public bool IncludeEIDInPayeeFile { get; set; }
 
         /// <summary>
@@ -203,87 +202,89 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Exclude Transaction Type Box.
         /// </summary>
         [JsonIgnore]
-        [XmlElement("Exclude_Transaction_Type")]
+        [OptionsetPropertyAttribute]
         public string ExcludeTransactionType { get; set; } = string.Empty;
 
-        [XmlIgnore]
-        [JsonProperty("_options")]
+        [OptionsetPropertyAttribute]
         public Models.Options Options { get; set; } = new Models.Options();
 
-        [XmlIgnore]
-        [JsonProperty(PropertyName = "_links")]
+        [OptionsetPropertyAttribute]
         public Dictionary<string, LinkObject> HalLinks { get; set; } = new Dictionary<string, LinkObject>();
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public bool DateRange { get; set; }
 
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> PayersToExportA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Bank Accounts.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<string> BankAccountsA { get; set; }
 
         /// <summary>
         /// Gets or sets Transaction Type.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> TransactionTypeA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Reserve Type.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> ReserveTypeA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Line Of Business.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> LineOfBusinessA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Transaction Type Box13.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> TransactionTypeBox13A { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Transaction Type Box14.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
         public List<Codes> TransactionTypeBox14A { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Medical Reserve Type Box6.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
+
         public List<Codes> MedicalReserveTypeBox6A { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Exclude Transaction Type Box.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
+
         public List<Codes> ExcludeTransactionTypeBox { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets account name List.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
+
         public List<Codes> AccountNameList { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets specific bank check box.
         /// </summary>
-        [XmlIgnore]
+        [OptionsetPropertyAttribute]
+
         public bool SpecifcBankAcCheckbox { get; set; }
 
     }

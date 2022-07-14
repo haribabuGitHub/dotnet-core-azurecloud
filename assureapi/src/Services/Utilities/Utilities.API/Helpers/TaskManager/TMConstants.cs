@@ -62,5 +62,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// CustomImport constant.
         /// </summary>
         public const string CustomImport = "CustomImport";
+
+        /// <summary>
+        /// 1099MISC constant.
+        /// </summary>
+        public const string TenMISC = "1099-MISC And NEC";
     }
 }

@@ -9,6 +9,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
+    using Claims.Security;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers.TaskManager;
@@ -24,11 +25,6 @@ namespace Utilities.API.Controllers.Taskmanager
     [Authorize]
     public class TenMiscController : NonFdmBaseController
     {
-        /// <summary>
-        /// UX Job name of 1099 job.
-        /// </summary>
-        private const string MiscAndNecUxJobName = "1099-MISC_UX";
-
         /// <summary>
         /// The ten misc.
         /// </summary>
@@ -56,7 +52,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult TenMiscData(int optionsetId)
         {
-            RM1099 rM1099 = new TaskManagerHelper().Get1099Data(optionsetId, this.UserLogin, this.Configuration, this.Url, this.IsHttps, MiscAndNecUxJobName);
+            RM1099 rM1099 = this.tenMisc.Get1099Data(optionsetId, this.UserLogin, string.Empty, string.Empty);
             return this.Ok(rM1099);
         }
 
@@ -70,21 +66,24 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult CreateTenMisc(RM1099 rM1099)
         {
-            _ = new TaskManagerHelper().SaveMiscData(ref rM1099, this.UserLogin, this.tenMisc, this.Configuration, this.ConnectionStrings, MiscAndNecUxJobName);
+            int iScheduleId = 0;
+            this.tenMisc.SaveMiscData(iScheduleId, rM1099, this.UserLogin, this.Configuration);
             return this.Ok(rM1099);
         }
 
         /// <summary>
-        /// Save rM1099 data.
+        /// TenMiscUpdate.
         /// </summary>
+        /// <param name="scheduleId">scheduleId.</param>
         /// <param name="rM1099">rM1099.</param>
         /// <returns>model of RM1099 class.</returns>
-        [Route("1099-MISCAndNEC", Name = "tenmisc_Save")]
+        [Route("1099-MISCAndNEC/{scheduleId:int}", Name = "tenmisc_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult TenMiscUpdate(RM1099 rM1099)
+        public IActionResult TenMiscUpdate([FromRoute] int scheduleId, RM1099 rM1099)
         {
-            new TaskManagerHelper().SaveMiscData(ref rM1099, this.UserLogin, this.tenMisc, this.Configuration, this.ConnectionStrings, MiscAndNecUxJobName);
+            UserLogin oUser = this.UserLogin;
+            this.tenMisc.SaveMiscData(scheduleId, rM1099, oUser, this.Configuration);
             return this.Ok(rM1099);
         }
 
