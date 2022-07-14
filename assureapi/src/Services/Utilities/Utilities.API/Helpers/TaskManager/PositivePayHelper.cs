@@ -66,6 +66,10 @@ namespace Utilities.API.Helpers.TaskManager
                 objTMModel.ConfigName = TMConstants.PostitivePayTaskNameConst;
                 objTMModel.ExtractToolOptionSet = this.PPYExtractOptionSet(ppy, userLogin);
             }
+            else if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                objTMModel.ImportToolsOptionset = this.PPYImportOptionSet(ppy);
+            }
 
             importExtract.ProcessRequest(objTMModel, ppy.TaskManager.CronExpression, ppy.TaskManager.CronType, configKeys);
             return false;
@@ -96,6 +100,11 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     // do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
                 }
+            }
+
+            if (string.IsNullOrEmpty(subTaskType))
+            {
+                subTaskType = ppy.TaskManager.SubTaskType;
             }
 
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
@@ -143,6 +152,24 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.ShortCode = shortCode;
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
+        }
+
+        private ImportToolsOptionset PPYImportOptionSet(PositivePay ppy)
+        {
+            ImportToolsOptionset optionSet = new ImportToolsOptionset
+            {
+                MainTab = new ImportToolsMainTab(),
+                GlobalTab = new ImportToolsGlobalTab(),
+                PaymentTab = new ImportToolsPaymentTab(),
+            };
+            optionSet.GlobalTab.FileName = ppy.Filename;
+            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = ppy.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
+            optionSet.MainTab.FileFormat = new Codes { ShortCode = ppy.Fileformat.ShortCode, CodeTable = "PPYIMPORT_File_Format" };
+            optionSet.MainTab.ImportType = new Codes { ShortCode = ppy.ImportTypeA, CodeTable = "IMPORT_TYPE" };
+            optionSet.MainTab.MigrationImport = false;
+            optionSet.MainTab.Mode = ppy.ModeTypeA.ShortCode;
+            optionSet.MainTab.OptionsetName = ppy.OptionSetName;
+            return optionSet;
         }
 
         private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
