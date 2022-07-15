@@ -59,8 +59,6 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>bool.</returns>
         public bool SaveMiscData(int scheduleId, RM1099 rM1099, UserLogin userLogin, IConfiguration configKeys)
         {
-
-            bool success;
             List<int> entityIDLst = new List<int>();
             string message = string.Empty;
             if (rM1099.PayersToExportA.Count > 0)
