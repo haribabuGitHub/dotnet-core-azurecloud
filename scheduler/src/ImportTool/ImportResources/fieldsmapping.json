@@ -2461,6 +2461,102 @@
         }
 
 
+      },
+      "MMSEA": {
+        "QUERY": {
+          "CLAIMANTMMSEA": {
+            "Metadata": {
+              "sURL": "",
+              "HTTPMethods": "",
+              "Keyname": "",
+              "SourceErrorField": "",
+              "SourceErrorValue": "",
+              "Bodykey": ""
+            },
+            "Fields": [
+              {
+                "SourceFieldName": "MEDICARE_ID",
+                "Fieldlink": "MEDICARE_ID",
+                "Type": "string",
+                "Required": "false",
+                "Length": "12"
+              },
+              {
+                "SourceFieldName": "LAST_NAME",
+                "Fieldlink": "LAST_NAME",
+                "Type": "string",
+                "Required": "false",
+                "Length": "18"
+              },
+              {
+                "SourceFieldName": "FIRST_INITIAL",
+                "Fieldlink": "FIRST_INITIAL",
+                "Type": "string",
+                "Required": "false",
+                "Length": "19"
+              },
+              {
+                "SourceFieldName": "DOB",
+                "Fieldlink": "DOB",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "false",
+                "Length": "27"
+              },
+              {
+                "SourceFieldName": "SEX_CODE",
+                "Fieldlink": "SEX_CODE",
+                "Type": "string",
+                "Required": "false",
+                "Length": "28"
+              },
+              {
+                "SourceFieldName": "SSN",
+                "Fieldlink": "SSN",
+                "Type": "string",
+                "Required": "true",
+                "Length": "37"
+              },
+              {
+                "SourceFieldName": "Filler",
+                "Fieldlink": "Filler",
+                "Type": "FILLER",
+                "Required": "false",
+                "Length": "99"
+              },
+              {
+                "SourceFieldName": "DISPOSITION_CODE",
+                "Fieldlink": "DISPOSITION_CODE",
+                "Type": "string",
+                "Required": "false",
+                "Length": "101"
+              },
+              {
+                "SourceFieldName": "CMS_DOCUMENT_CONTROL_NUMBER",
+                "Fieldlink": "CMS_DOCUMENT_CONTROL_NUMBER",
+                "Type": "string",
+                "Required": "false",
+                "Length": "116"
+              },
+              {
+                "SourceFieldName": "RRE_DCN_1",
+                "Fieldlink": "RRE_DCN_1",
+                "Type": "string",
+                "Required": "true",
+                "Length": "146"
+              },
+              {
+                "SourceFieldName": "RRE_DCN_2",
+                "Fieldlink": "RRE_DCN_2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "176"
+              }
+            ]
+          }
+        }
+
+
       }
     },
     "FieldMapping": {
@@ -4810,6 +4906,58 @@
           {
             "FieldName": "sysExDataIC",
             "propertyname": "sysExDataIC"
+          }
+        ]
+
+      },
+      "CLAIMANTMMSEA": {
+        "Fields": [
+          //sbose34 added for MMSEA of Query Response
+          {
+
+            "FieldName": "MEDICARE_ID",
+            "propertyname": "MEDICARE_ID"
+          },
+          {
+            "FieldName": "LAST_NAME",
+            "propertyname": "LAST_NAME"
+          },
+          {
+            "FieldName": "FIRST_INITIAL",
+            "propertyname": "FIRST_INITIAL"
+          },
+          {
+
+            "FieldName": "DOB",
+            "propertyname": "DOB"
+          },
+          {
+
+            "FieldName": "SEX_CODE",
+            "propertyname": "SEX_CODE"
+          },
+          {
+
+            "FieldName": "SSN",
+            "propertyname": "SSN"
+          },
+          {
+            "FieldName": "DISPOSITION_CODE",
+            "propertyname": "DISPOSITION_CODE"
+          },
+          {
+            "FieldName": "CMS_DOCUMENT_CONTROL_NUMBER",
+            "propertyname": "CMS_DOCUMENT_CONTROL_NUMBER"
+          },
+          {
+
+            "FieldName": "RRE_DCN_1",
+            "propertyname": "RRE_DCN_1"
+          },
+          {
+
+            "FieldName": "RRE_DCN_2",
+            "propertyname": "RRE_DCN_2"
           }
         ]
 
