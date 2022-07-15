@@ -57,36 +57,6 @@ namespace Utilities.API.Helpers.TaskManager
         private bool? showNonMigratedTMJobs;
 
         /// <summary>
-        /// Get 1099 Data.
-        /// </summary>
-        /// <param name="optionsetId">optionsetId.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="urlHelper">urlHelper.</param>
-        /// <param name="isHttps">isHttps.</param>
-        /// <param name="miscAndNecUxJobName">miscAndNecUxJobName.</param>
-        /// <param name="isNew">Auto Populate Option set value.</param>
-        /// <returns>oject of RM1099 class.</returns>
-        public RM1099 Get1099Data(int optionsetId, UserLogin userLogin, IConfiguration configuration, IUrlHelper urlHelper, bool isHttps, string miscAndNecUxJobName, bool isNew = false)
-        {
-            XmlDocument doc = new XmlDocument();
-            RM1099 rM1099 = new RM1099();
-            string xml = this.GetSettingXML(optionsetId, miscAndNecUxJobName, userLogin.objRiskmasterDatabase.ConnectionString, out string optionSetName);
-            if (!string.IsNullOrEmpty(xml))
-            {
-                doc.LoadXml(xml);
-                rM1099 = (RM1099)this.ObjectToXML(xml, typeof(RM1099));
-                new Ten99Helper().GetXMLData(ref rM1099, doc, userLogin, urlHelper, configuration, isHttps);
-                if (!isNew)
-                {
-                    rM1099.OptionSetName = optionSetName;
-                }
-            }
-
-            return rM1099;
-        }
-
-        /// <summary>
         /// BindSubTaskListData.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
@@ -277,56 +247,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return objDashBoardJobData;
-        }
-
-        /// <summary>
-        /// Save Misc Data.
-        /// </summary>
-        /// <param name="rM1099">rM1099.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="tenMisc">tenMisc.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="miscAndNecUxJobName">miscAndNecUxJobName.</param>
-        /// <returns>true or false.</returns>
-        public bool SaveMiscData(ref RM1099 rM1099, UserLogin userLogin, ITenMisc tenMisc, IConfiguration configuration, ConnectionStrings connectionStrings, string miscAndNecUxJobName)
-        {
-            bool success;
-            List<int> entityIDLst = new List<int>();
-            string message = string.Empty;
-            if (rM1099.PayersToExportA.Count > 0)
-            {
-                int count = 0;
-                foreach (var items in rM1099.PayersToExportA)
-                {
-                    entityIDLst.Add(items.Id);
-                    count++;
-                }
-
-                message = this.TaxIDExists(userLogin, entityIDLst);
-            }
-
-            if (!string.IsNullOrEmpty(message))
-            {
-                throw new RMAppException(message);
-            }
-            else
-            {
-                new Ten99Helper().ProcessSavedata(ref rM1099);
-                TMModel objTMModel = new TMModel
-                {
-                    XmlSettingsName = miscAndNecUxJobName,
-                    OptionSetXml = this.Get1099XML(rM1099),
-                    TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(rM1099.TaskManager, userLogin),
-                    OptionSetName = rM1099.OptionSetName,
-                    OptionSetId = rM1099.TaskManager.OptionSetId,
-                    ModuleName = "RM1099",
-                };
-
-                success = tenMisc.ProcessRequest(ref objTMModel, rM1099.TaskManager.CronExpression, rM1099.TaskManager.CronType, userLogin, configuration, connectionStrings);
-            }
-
-            return success;
         }
 
         /// <summary>
@@ -558,7 +478,7 @@ namespace Utilities.API.Helpers.TaskManager
             if (!string.IsNullOrEmpty(taskTypeText))
             {
                 new TaskManagerHelper().GetJobsLinks(jobid, links, configuration, url, isHttps, connectionStringKeys.TaskManagerDataSource);
-                if (this.IsDAJob(taskTypeText) || this.CheckModuleNameForDA(commonJobDocumentResultMessage.Document.Details.SystemModuleName))
+                if (this.IsDAJob(taskTypeText))
                 {
                     TaskManagerCommonModel taskManagerCommonModel = new TaskManagerCommonModel();
                     this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, taskManagerCommonModel);
@@ -793,34 +713,6 @@ namespace Utilities.API.Helpers.TaskManager
             return ((Resource)valuePairs.FirstOrDefault(x => x.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase)).Value).Description;
         }
 
-        /// <summary>
-        /// Get Setting XML.
-        /// </summary>
-        /// <param name="optionsetId">optionsetId.</param>
-        /// <param name="parmName">parmName.</param>
-        /// <param name="connectionString">connectionString.</param>
-        /// <param name="optionSetName">optionSetName.</param>
-        /// <returns>string value.</returns>
-        private string GetSettingXML(int optionsetId, string parmName, string connectionString, out string optionSetName)
-        {
-            optionSetName = string.Empty;
-            string xml = string.Empty;
-            string sql = this.GetSQLforSavedXML(optionsetId, parmName);
-            using (DbReader reader = DbFactory.ExecuteReader(connectionString, sql))
-            {
-                if (reader.Read())
-                {
-                    xml = Conversion.ConvertObjToStr(reader.GetValue("SETTINGS_XML"));
-                    if (optionsetId > 0)
-                    {
-                        optionSetName = Conversion.ConvertObjToStr(reader.GetValue("OPTIONSET_NAME"));
-                    }
-                }
-            }
-
-            return xml;
-        }
-
         private string[] GetDates()
         {
             List<string> dates = new List<string>();
@@ -861,40 +753,6 @@ namespace Utilities.API.Helpers.TaskManager
                         return objBindList;
                     }
             }
-        }
-
-        /// <summary>
-        /// Object To XML.
-        /// </summary>
-        /// <param name="xml">"The xml".</param>
-        /// /// <param name="objectType">"The object".</param>
-        /// <returns>"Returns data".</returns>
-        private object ObjectToXML(string xml, Type objectType)
-        {
-            StringReader strReader = null;
-            XmlTextReader xmlReader = null;
-            object obj = null;
-            try
-            {
-                strReader = new StringReader(xml);
-                XmlSerializer serializer = new XmlSerializer(objectType);
-                xmlReader = new XmlTextReader(strReader);
-                obj = serializer.Deserialize(xmlReader);
-            }
-            finally
-            {
-                if (xmlReader != null)
-                {
-                    xmlReader.Close();
-                }
-
-                if (strReader != null)
-                {
-                    strReader.Close();
-                }
-            }
-
-            return obj;
         }
 
         private void GetTaxIdAndLastName(UserLogin userlogin, ref string taxId, ref string lastName, string sql)
@@ -1206,13 +1064,8 @@ namespace Utilities.API.Helpers.TaskManager
         private bool IsDAJob(string taskName)
         {
             taskName = taskName.Replace(" ", string.Empty);
-            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport" };
+            List<string> daJobsTaskNames = new List<string>() { "mbr", "positivepay", "customimport", "1099-miscandnec" };
             return daJobsTaskNames.IndexOf(taskName.ToLower()) >= 0;
-        }
-
-        private bool CheckModuleNameForDA(string systemModuleName)
-        {
-            return !string.IsNullOrEmpty(systemModuleName) && systemModuleName.Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase);
         }
     }
 }

@@ -168,7 +168,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             bool isAllowed = false;
             List<string> lstModuleName = new TaskManagerImplementation().GetTaskList(userLogin, configuration, connectionStrings).Where(x => x.Label.Replace(" ", string.Empty).Equals(taskTypeText, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.SystemModuleName).ToList();
-            isAllowed = lstModuleName[0].Equals("ToolsPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase) || lstModuleName[0].Equals("DAPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase) || lstModuleName[0].Equals("MBRSettings", StringComparison.InvariantCultureIgnoreCase) || this.IsDAJob(taskTypeText);
+            isAllowed = lstModuleName[0].Equals("ToolsPageAPIRedirection", StringComparison.InvariantCultureIgnoreCase) || this.IsDAJob(taskTypeText);
             return isAllowed;
         }
 

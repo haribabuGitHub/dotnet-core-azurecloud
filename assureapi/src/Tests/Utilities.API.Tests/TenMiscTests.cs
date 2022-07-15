@@ -86,8 +86,6 @@ namespace Utilities.API.Tests
             mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
-            TMModel tMModel = new TMModel();
-            this.mock.Setup(a => a.ProcessRequest(ref tMModel, string.Empty, string.Empty, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>())).Returns(true);
             this.controller = new TenMiscController(
                 this.mock.Object,
                 mockSharedservices.Object,
@@ -148,7 +146,7 @@ namespace Utilities.API.Tests
                 ExportAllPymts = false,
             };
             rM1099.TaskManager.OptionSetId = 0;
-            OkObjectResult result = this.controller.TenMiscUpdate(rM1099) as OkObjectResult;
+            OkObjectResult result = this.controller.TenMiscUpdate(0, rM1099) as OkObjectResult;
             RM1099 listResponse = result.Value as RM1099;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is ok");
