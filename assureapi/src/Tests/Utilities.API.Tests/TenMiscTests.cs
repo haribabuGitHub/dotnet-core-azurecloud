@@ -109,7 +109,7 @@ namespace Utilities.API.Tests
             actionContext.RouteData = routeData;
             Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
             urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
-            urlHelper.Setup(x => x.Link("TenMisc", null)).Returns("http://localhost/TenMisc/0");
+            urlHelper.Setup(x => x.Link("tenmiscdata", null)).Returns("http://localhost/1099-MISCAndNEC/0");
             this.controller.Url = urlHelper.Object;
         }
 

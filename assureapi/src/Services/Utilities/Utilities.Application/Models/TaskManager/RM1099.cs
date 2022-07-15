@@ -4,10 +4,9 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
+    using System.Collections.Generic;
     using Claims.Models;
     using Newtonsoft.Json;
-    using System.Collections.Generic;
-    using System.Xml.Serialization;
 
     /// <summary>
     /// Ten99 Model Class for Incoming Request.
@@ -141,61 +140,62 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("ExportAllPymts")]
+        [OptionsetPropertyAttribute]
         public bool ExportAllPymts { get; set; }
 
         [JsonIgnore]
         /// <summary>
         /// Gets or sets Transaction Type.
         /// </summary>
-        [XmlElement("Transaction_Type")]
+        [OptionsetPropertyAttribute]
         public string TransactionType { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Reserve Type.
         /// </summary>
-        [XmlElement("Reserve_Type")]
+        [OptionsetPropertyAttribute]
         public string ReserveType { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Line Of Business.
         /// </summary>
-        [XmlElement("Line_Of_Business")]
+        [OptionsetPropertyAttribute]
         public string LineOfBusiness { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets Transaction Type Box13.
         /// </summary>
-        [XmlElement("Transaction_Type_Box13")]
+  
+        [OptionsetPropertyAttribute]
         public string TransactionTypeBox13 { get; set; } = string.Empty;
 
         [JsonIgnore]
         /// <summary>
         /// Gets or sets Transaction Type Box14.
         /// </summary>
-        [XmlElement("Transaction_Type_Box14")]
+        [OptionsetPropertyAttribute]
         public string TransactionTypeBox14 { get; set; } = string.Empty;
 
         [JsonIgnore]
         /// <summary>
         /// Gets or sets Medical Reserve Type Box6.
         /// </summary>
-        [XmlElement("Medical_Reserve_Type_Box6")]
+        [OptionsetPropertyAttribute]
         public string MedicalReserveTypeBox6 { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Use_Double_Quotes")]
+        [OptionsetPropertyAttribute]
         public bool UseDoubleQuotes { get; set; }
 
-        [XmlElement("Monthly_Extract")]
+        [OptionsetPropertyAttribute]
         public bool MonthlyExtract { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
-        [XmlElement("Weekly_Extract")]
+        [OptionsetPropertyAttribute]
         public bool WeeklyExtract { get; set; }
 
         /// <summary>
