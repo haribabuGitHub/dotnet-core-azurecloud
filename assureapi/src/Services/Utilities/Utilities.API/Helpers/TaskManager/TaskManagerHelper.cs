@@ -14,12 +14,10 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Text.RegularExpressions;
     using System.Xml;
     using System.Xml.Linq;
-    using System.Xml.Serialization;
     using System.Xml.Xsl;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -28,7 +26,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
     using NJsonSchema;
-    using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>

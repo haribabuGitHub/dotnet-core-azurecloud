@@ -4,8 +4,6 @@
 
 namespace Utilities.Application
 {
-    using System.Collections.Generic;
-    using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.TaskManager;
