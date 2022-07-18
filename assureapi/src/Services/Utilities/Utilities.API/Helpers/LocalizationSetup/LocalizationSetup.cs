@@ -641,31 +641,34 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="connectionStrings">the connection strings.</param>
         /// <param name="configuration"> Configuration.</param>
         /// <returns>List of resources.</returns>
-        public List<IDictionary<string, object>> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
+        public List<ResourceItem> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
         {
             string taskName = this.GetTaskName(taskId, connectionStrings);
             string taskPrefix = this.GetTaskPrefix(taskName);
             if (string.IsNullOrEmpty(taskPrefix))
             {
-                return new List<IDictionary<string, object>>();
+                return new List<ResourceItem>();
             }
 
             return this.GetTaskMessages(resourceType, languageCode, connectionStrings, taskPrefix, configuration);
         }
 
-        private List<IDictionary<string, object>> GetTaskMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix, IConfiguration configuration)
+        private List<ResourceItem> GetTaskMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix, IConfiguration configuration)
         {
-            string baseLangCode = configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
-            List<IDictionary<string, object>> messages = this.GetTaskMLMessages(resourceType, languageCode, connectionStrings, taskPrefix);
-            if (messages.Count > 0)
+            int baseLangCode = Conversion.ConvertStrToInteger(configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0]);
+            List<ResourceItem> messages = this.GetTaskMLMessages(resourceType, languageCode, connectionStrings, taskPrefix);
+            if (baseLangCode == languageCode)
             {
                 return messages;
             }
 
-            return this.GetTaskMLMessages(resourceType, Conversion.ConvertStrToInteger(baseLangCode), connectionStrings, taskPrefix);
+            List<ResourceItem> baseMessages = this.GetTaskMLMessages(resourceType, baseLangCode, connectionStrings, taskPrefix);
+            List<ResourceItem> missingMessages = baseMessages.Where(basemessage => !messages.Any(message => message.ResourceKey.Equals(basemessage.ResourceKey))).ToList();
+            missingMessages.ForEach(message => messages.Add(message));
+            return messages;
         }
 
-        private List<IDictionary<string, object>> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix)
+        private List<ResourceItem> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix)
         {
             string sql = $"SELECT * FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY LIKE '{taskPrefix}%' AND RESOURCE_TYPE = ~RESOURCETYPE~ AND LANGUAGE_ID = ~LANGUAGEID~";
             Dictionary<string, int> parms = new Dictionary<string, int>
@@ -674,21 +677,20 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 { "LANGUAGEID", languageCode },
             };
 
-            List<IDictionary<string, object>> messages = new List<IDictionary<string, object>>();
-            IDictionary<string, object> message;
+            List<ResourceItem> messages = new List<ResourceItem>();
+            ResourceItem message;
             DbReader reader;
             using (reader = DbFactory.ExecuteReader(connectionStrings.ViewDataSource, sql, parms))
             {
                 while (reader.Read())
                 {
-                    message = new Dictionary<string, object>
+                    message = new ResourceItem
                     {
-                        { "resourceKey", reader.GetString("RESOURCE_KEY") },
-                        { "resourceValue", reader.GetString("RESOURCE_VALUE") },
-                        { "resourceId", reader.GetInt32("GLOBAL_RESOURCE_ID") },
-                        { "resourceType", reader.GetInt32("RESOURCE_TYPE") },
+                        ResourceId = reader.GetInt32("GLOBAL_RESOURCE_ID"),
+                        ResourceKey = reader.GetString("RESOURCE_KEY"),
+                        ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                        ResourceType = reader.GetInt32("RESOURCE_TYPE"),
                     };
-
                     messages.Add(message);
                 }
             }
