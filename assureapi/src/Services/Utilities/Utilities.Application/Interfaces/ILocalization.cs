@@ -101,7 +101,7 @@
         /// <returns>Search Category List.</returns>
         List<IDictionary<string, object>> LoadSearchCategories(int langId, int resourceType, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
         
-        List<IDictionary<string, object>> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration);
+        List<ResourceItem> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration);
 
         /// <summary>
         /// Loads Search Category Group or Field Resource List.

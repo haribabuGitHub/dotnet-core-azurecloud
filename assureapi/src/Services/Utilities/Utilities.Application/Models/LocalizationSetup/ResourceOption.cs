@@ -8,7 +8,7 @@ namespace Utilities.Application.Models.LocalizationSetup
     /// <summary>
     /// ResourceOption
     /// </summary>
-    public class ResourceOption
+    public class ResourceOption : ResourceItem
     {
         /// <summary>
         /// Gets or sets the Language Code.
@@ -25,37 +25,5 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The Page Id.
         /// </value>
         public string PageId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Resource Id.
-        /// </summary>
-        /// <value>
-        /// The Resource Id.
-        /// </value>
-        public int ResourceId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Resource Type.
-        /// </summary>
-        /// <value>
-        /// The Resource Type.
-        /// </value>
-        public int ResourceType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Resource Key.
-        /// </summary>
-        /// <value>
-        /// The Resource Key.
-        /// </value>
-        public string ResourceKey { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Resource Value.
-        /// </summary>
-        /// <value>
-        /// The Resource Value.
-        /// </value>
-        public string ResourceValue { get; set; }
     }
 }
