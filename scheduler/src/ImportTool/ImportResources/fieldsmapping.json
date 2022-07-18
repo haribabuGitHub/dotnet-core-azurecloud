@@ -2551,7 +2551,51 @@
                 "Type": "string",
                 "Required": "false",
                 "Length": "176"
+              },
+              //PAID ACT START:PART:A
+              {
+                "SourceFieldName": "MOST_RECENT_PART_A_EFF_DATE",
+                "Caption": "Most Recent Medicare Part A Effective Date",
+                "Fieldlink": "MOST_RECENT_PART_A_EFF_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "Format": "yyyyMMdd",
+                "Required": "false",
+                "Length": "184"
+              },
+              {
+                "SourceFieldName": "MOST_RECENT_PART_A_TER_DATE",
+                "Caption": "Most Recent Medicare Part A Termination Date",
+                "Fieldlink": "MOST_RECENT_PART_A_TER_DATE",
+                "IsList": "true",
+                "Type": "supptypedate",
+                "Format": "yyyyMMdd",
+                "Required": "false",
+                "Length": "192"
+              },
+              //PAID ACT END:PART:A
+              //PAID ACT START:PART:B
+              {
+                "SourceFieldName": "MOST_RECENT_PART_B_EFF_DATE",
+                "Caption": "Most Recent Medicare Part B Effective Date",
+                "Fieldlink": "MOST_RECENT_PART_B_EFF_DATE",
+                "Type": "supptypedate",
+                "IsList": "true",
+                "Format": "yyyyMMdd",
+                "Required": "false",
+                "Length": "200"
+              },
+              {
+                "SourceFieldName": "MOST_RECENT_PART_B_TER_DATE",
+                "Caption": "Most Recent Medicare Part B Termination Date",
+                "Fieldlink": "MOST_RECENT_PART_B_TER_DATE",
+                "Type": "supptypedate",
+                "IsList": "true",
+                "Format": "yyyyMMdd",
+                "Required": "false",
+                "Length": "208"
               }
+              //PAID ACT END:PART:B
             ]
           }
         }
@@ -4958,7 +5002,35 @@
 
             "FieldName": "RRE_DCN_2",
             "propertyname": "RRE_DCN_2"
+          },
+          //PAID ACT START:PART A
+          {
+
+            "FieldName": "MOST_RECENT_PART_A_EFF_DATE",
+            "propertyname": "MOST_RECENT_PART_A_EFF_DATE",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "MOST_RECENT_PART_A_TER_DATE",
+            "propertyname": "MOST_RECENT_PART_A_TER_DATE",
+            "parentproperty": "supplementals"
+          },
+          //PAID ACT END:PART A
+          //PAID ACT START:PART B
+          {
+
+            "FieldName": "MOST_RECENT_PART_B_EFF_DATE",
+            "propertyname": "MOST_RECENT_PART_B_EFF_DATE",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "MOST_RECENT_PART_B_TER_DATE",
+            "propertyname": "MOST_RECENT_PART_B_TER_DATE",
+            "parentproperty": "supplementals"
           }
+          //PAID ACT END:PART B
         ]
 
       }
