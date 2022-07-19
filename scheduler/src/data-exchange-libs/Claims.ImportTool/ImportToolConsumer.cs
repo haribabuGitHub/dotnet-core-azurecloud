@@ -225,25 +225,14 @@ namespace Claims.ImportTools
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ParsingArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
 
                 Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
-
-                if (Globals.IsSilentmode)
-                {
-                    if (args.Count != 12)
-                    {
-                        Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExport.InvalidArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
-                        LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
-                        throw exception;
-                    }
-                }
-                else
-                {
+              
                     if (args.Count != 15)
                     {
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExport.InvalidArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
-                }
+                
                 Globals.DSNName = GetValueFromDictionary(args, "dsn");
                 Globals.UserName = GetValueFromDictionary(args, "username");
 
@@ -257,8 +246,8 @@ namespace Claims.ImportTools
 
                 if (Globals.IsSilentmode)
                 {
-                    Globals.OptionSetFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "optionset.json");
-                    Globals.FieldMappingfile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json");
+                   Globals.OptionSetFile = GetValueFromDictionary(args, "optionfile");
+                   Globals.FieldMappingfile = GetValueFromDictionary(args, "mappingfile");
                 }
                 else
                 {
