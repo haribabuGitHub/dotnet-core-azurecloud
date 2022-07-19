@@ -50,6 +50,7 @@ namespace Utilities.API.Helpers.TaskManager
                 SubTaskTypeId = ppy.TaskManager.SubTaskId,
                 SubTaskNameId = ppy.TaskManager.SubTaskType,
                 ModuleName = TMConstants.PPYConst,
+                ConfigName = TMConstants.PostitivePayTaskNameConst,
             };
 
             if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
