@@ -72,20 +72,22 @@
         }
       
 
-        public LossCodeMapping(string p_sConnectString, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LossCodeMapping(string p_sConnectString, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int clientId)
         {
             m_sConnString = p_sConnectString;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
+            m_iClientId = clientId;
         }
 		
-        public LossCodeMapping(string p_sConnectString, string sUserName, string sDsnName, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LossCodeMapping(string p_sConnectString, string sUserName, string sDsnName, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int clientId)
         {
             m_sConnString = p_sConnectString;
             m_sUserName = sUserName;
             m_sDsnName = sDsnName;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
+            m_iClientId = clientId;
         }
 
         public XmlDocument GetCodeType(XmlDocument p_objXmlDocument, UserLogin objUser)
@@ -209,7 +211,7 @@
 
             foreach (var item in sTableId.Split(','))
             {
-                sTableName = !string.IsNullOrEmpty(sTableName) ? sTableName + " , '" + objCache.GetTableName(Convert.ToInt32(item)) + "'" : "'" + objCache.GetTableName(Convert.ToInt32(item)) + "'";
+                sTableName = !string.IsNullOrEmpty(sTableName) ? sTableName + " , " + objCache.GetTableName(Convert.ToInt32(item))  :  objCache.GetTableName(Convert.ToInt32(item));
             }
 
             sbSQL = CommonFunctions.PrepareMultilingualQuery(sbSQL.ToString(), sTableName, objUser.objUser.NlsCode, localConfig);
@@ -456,7 +458,7 @@
         /// <param name="iReplicateFromPolicySystemId"></param>
         /// <param name="bIsReplication"></param>
         
-	private void ScheduleTask(int iFileContentRowId, string sPolicySystemIds, int iReplicateFromPolicySystemId, bool bIsReplication)
+	private bool ScheduleTask(string iFileContentRowId, string sPolicySystemIds, int iReplicateFromPolicySystemId, bool bIsReplication)
         {
             UserLogin objUserLogin = null;
             TaskManager objTaskManager = null;
@@ -553,7 +555,7 @@
                 if (iAlreadyScheduledCount > 0)
                 {
                     // the task is already scheduled. Exiting in which case.
-                    return;
+                    return false;
                 }
 
                 #endregion
@@ -562,12 +564,13 @@
                 objSchedule.DayOfMonth = 0;
                 objTaskManager.SaveSettings(objSchedule);
                 iTimer++;
-
             }
             catch (Exception e)
             {
                 throw new Exception("TaskScheduleException", e.InnerException);
             }
+
+            return true;
         }
         private bool ValidateData(int iPolicyLob, int iCvgTypeCode, int iLossCode, ref string sErrorMsg)
         {
@@ -761,24 +764,7 @@
             File.Delete(sPDFPath);
             return sFileContent;
         }
-        /// <summary>
 
-        /// replicate mapping of one policy system to another.task is scheduled for this purpose
-        /// </summary>
-        /// <param name="iParentPolicySystemId"></param>
-        /// <param name="sReplicateToPolicySystemIds"></param>
-        /// <param name="sFileContent"></param>
-        /// <returns></returns>
-        public bool ReplicateMapping(int iParentPolicySystemId, string sReplicateToPolicySystemIds, ref string sFileContent)
-        {
-            bool bTaskScheduled = false;
-            string sSQL = string.Empty;
-            bTaskScheduled = true;
-            ScheduleTask(0, sReplicateToPolicySystemIds, iParentPolicySystemId, true);
-
-            return bTaskScheduled;
-        }
-        
         /// <summary>
 
         /// process the mapping defined for save
@@ -877,9 +863,8 @@
         /// </summary>
         /// <param name="sImportFileContent"></param>
         /// <param name="sPolicySystemIds"></param>
-        /// <param name="sFileContent"></param>
         /// <returns></returns>
-        public bool ImportMapping(string sImportFileContent, string sPolicySystemIds, ref string sFileContent)
+        public XmlDocument ImportMapping(string sImportFileContent, string sPolicySystemIds)
         {
 
             DataTable oDataTable = null;
@@ -891,7 +876,9 @@
             UserLogin objUserLogin = null;
             string sheetName = "rmALossCodeMapping";
             ITempFileInterface objFile = null;
-            
+            string sFileContent = string.Empty;
+
+
             RMConfigurator rmConfigurator = new RMConfigurator(localConfig);
             string sFilePath = rmConfigurator.TempPath + "\\LossCodeMappingImport";
             string sFileName = string.Empty;
@@ -907,30 +894,69 @@
             parms.Add("filename", sFileName);
             objFile.Add(parms, byteArray);
             oDataTable = ExtractExcelSheetValuesToDataTable(xlsxFilePath, sheetName);
+
+            XmlDocument objDOM = null;
+            XmlElement objElemParent = null;
+            XmlElement objElemChild = null;
+            objDOM = new XmlDocument();
+            objElemParent = objDOM.CreateElement("ImportMapping");
+
             iImportThreshold = Conversion.ConvertObjToInt(RMConfigurationManager.GetNameValueSectionSettings("PolicyInterface", m_sConnString, m_iClientId, localConfig)["LossCodeMappingTaskManagerImportCount"], m_iClientId);
             if ((oDataTable != null))
             {
                 if (((oDataTable.Rows.Count) * iCount) > iImportThreshold)
                 {
-                    bTaskScheduled = true;
-                    ScheduleTask(SaveFileContent(byteArray, objUserLogin.UserId), sPolicySystemIds, 0, false);
-
+                    // ScheduleTask(SaveFileContent(byteArray, objUserLogin.UserId), sPolicySystemIds, 0, false);
+                    bTaskScheduled = ScheduleTask(sImportFileContent, sPolicySystemIds, 0, false);
+                    objElemChild = objDOM.CreateElement("TaskScheduled");
+                    objElemChild.InnerText = bTaskScheduled ? "true" : "false";
+                    objElemParent.AppendChild(objElemChild);
                 }
                 else
                 {
                     sFileContent = SaveImportedMapping(sPolicySystemIds, oDataTable, false);
-                    bTaskScheduled = false;
+                    objElemChild = objDOM.CreateElement("FileContent");
+                    objElemChild.InnerText = sFileContent;
+                    objElemParent.AppendChild(objElemChild);
                 }
-
             }
 
             if (File.Exists(xlsxFilePath))
-                File.Delete(xlsxFilePath);
-            return bTaskScheduled;
+                File.Delete(xlsxFilePath);        
+
+            objDOM.AppendChild(objElemParent);
+
+            return objDOM;
         }
 
 
-        
+        /// <summary>
+        /// replicate mapping of one policy system to another.task is scheduled for this purpose
+        /// </summary>
+        /// <param name="iParentPolicySystemId"></param>
+        /// <param name="sReplicateToPolicySystemIds"></param>
+        /// <param name="sFileContent"></param>
+        /// <returns></returns>
+        public XmlDocument ReplicateMapping(int iParentPolicySystemId, string sReplicateToPolicySystemIds)
+        {
+            bool bTaskScheduled = false;
+
+            bTaskScheduled = ScheduleTask("0", sReplicateToPolicySystemIds, iParentPolicySystemId, true);
+
+            XmlDocument objDOM = null;
+            XmlElement objElemParent = null;
+            XmlElement objElemChild = null;
+
+            objDOM = new XmlDocument();
+            objElemParent = objDOM.CreateElement("ImportMapping");
+            objElemChild = objDOM.CreateElement("TaskScheduled");
+            objElemChild.InnerText = bTaskScheduled ? "true" : "false";
+            objElemParent.AppendChild(objElemChild);
+            objDOM.AppendChild(objElemParent);
+
+            return objDOM;
+        }
+
         /// <summary>        
         /// save import file into database
         /// </summary>
@@ -969,7 +995,7 @@
         /// <param name="iPolicySystemId"></param>
         /// <param name="sSessionId"></param>
         /// <returns></returns>
-        public string ExportMapping(int iPolicySystemId, string sSessionId)
+        public XmlDocument ExportMapping(int iPolicySystemId, string sSessionId)
         {
             string sSQL = string.Empty;
             DataSet objDataSet = null;
@@ -980,9 +1006,10 @@
             ArrayList alDataTypes = null;
             string sReportFilePath = string.Empty;
             byte[] excelbytes = null;
+            XmlDocument objDOM = null;
+
             try
             {
-
                 sSQL = " SELECT POL_LOB.SHORT_CODE POLICY_LOB,CVG_CODE.SHORT_CODE COVERAGE_TYPE_CODE,LOSS.SHORT_CODE LOSS_CODE FROM CVG_LOSS_LOB_MAPPING,CODES POL_LOB,CODES CVG_CODE,CODES LOSS WHERE ";
                 sSQL = sSQL + " POLICY_LOB=POL_LOB.CODE_ID AND CVG_TYPE_CODE = CVG_CODE.CODE_ID AND LOSS_CODE = LOSS.CODE_ID AND POLICY_SYSTEM_ID=" + iPolicySystemId;
 
@@ -1010,6 +1037,12 @@
                     }
                 }
 
+                
+                XmlElement objElemParent = null;
+                objDOM = new XmlDocument();
+                objElemParent = objDOM.CreateElement("ExportData");
+                objElemParent.InnerText = sFileContent;
+                objDOM.AppendChild(objElemParent);
             }
             catch (Exception e)
             {
@@ -1043,13 +1076,11 @@
                 }
             }
 
-            return sFileContent;
+            return objDOM;
 
 
         }
 		
-	
-
         public bool AddNewMapping(XmlDocument p_objInputXMLDoc)
         {
             string sSQL = "";
@@ -1154,7 +1185,12 @@
             sbSQL.Append(" WHERE CLLM.POLICY_LOB = " + sPolicyClaimLOB + " ");
             sbSQL.Append(" AND CLLM.POLICY_SYSTEM_ID IN ( " + sPolicySystemID + " ) ");
 
-            sbSQL.Append(!int.Equals(iCvgTypeCodeID, -1) ? " AND CLLM.CVG_TYPE_CODE = " + iCvgTypeCodeID : " AND PCT.CODE_ID IN ( " + sCodeID + " )");
+            //sbSQL.Append(!int.Equals(iCvgTypeCodeID, -1) ? " AND CLLM.CVG_TYPE_CODE = " + iCvgTypeCodeID : " AND PCT.CODE_ID IN ( " + sCodeID + " )");
+            if (!int.Equals(iCvgTypeCodeID, -1))
+                sbSQL.Append(" AND CLLM.CVG_TYPE_CODE = " + iCvgTypeCodeID);
+
+            if (!string.Equals(sCodeID, "-1"))
+                sbSQL.Append(" AND PCT.CODE_ID IN ( " + sCodeID + " )");
 
             sbSQL.Append(" ORDER BY PL.CODE_DESC, CTC.CODE_DESC, LC.CODE_DESC");
 
