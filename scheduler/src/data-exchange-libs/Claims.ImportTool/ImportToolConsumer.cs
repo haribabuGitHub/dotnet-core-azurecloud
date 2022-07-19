@@ -246,10 +246,8 @@ namespace Claims.ImportTools
 
                 if (Globals.IsSilentmode)
                 {
-                  
                    Globals.OptionSetFile = GetValueFromDictionary(args, "optionfile");
                    Globals.FieldMappingfile = GetValueFromDictionary(args, "mappingfile");
-
                 }
                 else
                 {
