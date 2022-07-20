@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI.Resources
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
@@ -37,6 +38,15 @@ namespace Claims.ResourceAPI.Resources
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>the string value.</returns>
         public string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
+        /// Gets the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="webHostEnvironment">The web Host Environment.</param>
+        /// <returns>dynamic value.</returns>
+        public dynamic GetGridView(string gridId, ConnectionStrings connectionStringKeys, IWebHostEnvironment webHostEnvironment);
 
         /// <summary>
         /// Gets the global resources.

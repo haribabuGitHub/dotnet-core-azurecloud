@@ -15,6 +15,7 @@ namespace Claims.ResourceAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -28,6 +29,9 @@ namespace Claims.ResourceAPI.Controllers
     [ApiController]
     public class ResourceController : ControllerBase
     {
+
+        private readonly IWebHostEnvironment webHostEnvironment;
+
         /// <summary>
         /// The configuration keys.
         /// </summary>
@@ -80,13 +84,14 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="httpContextAccessor">the httpContextAccessor.</param>
-        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment webHostEnvironment)
         {
             this.resource = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.webHostEnvironment = webHostEnvironment;
         }
 
         /// <summary>
@@ -366,6 +371,18 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetGridState([FromRoute]string gridid)
         {
             return new OkObjectResult(this.resource.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
+        }
+
+        /// <summary>
+        /// Gets the view of the grid.
+        /// </summary>
+        /// <param name="gridid">The grid identifier.</param>
+        /// <returns>the dictionary value.</returns>
+        [HttpGet]
+        [Route("grids/{gridid}/view", Name = "GridView")]
+        public IActionResult GetGridView([FromRoute] string gridid)
+        {
+            return new OkObjectResult(this.resource.GetGridView(gridid, this.connectionStringKeys, this.webHostEnvironment));
         }
 
         /// <summary>

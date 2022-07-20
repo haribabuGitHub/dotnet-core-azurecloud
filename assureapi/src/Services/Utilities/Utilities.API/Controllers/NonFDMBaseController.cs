@@ -348,6 +348,11 @@ namespace Utilities.API.Controllers
             xmlTree.Add(new XElement("ClientId", this.ClientId));
             string sReturn = this.commonService.ProcessRequest(xmlTree.ToString(), this.UserLogin);
             XmlDocument xmlReturnErrorTest = new XmlDocument();
+            if (string.IsNullOrEmpty(sReturn))
+            {
+                return sReturn;
+            }
+
             xmlReturnErrorTest.LoadXml(sReturn);
             if (xmlReturnErrorTest.SelectSingleNode("//MsgStatus/MsgStatusCd").InnerText == "Error")
             {

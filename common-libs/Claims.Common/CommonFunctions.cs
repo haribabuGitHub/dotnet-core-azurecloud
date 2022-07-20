@@ -3618,5 +3618,26 @@ namespace Claims.Common
             return RMCryptography.EncryptString(serachCat.ToUpper() + "|" + fieldTable.ToUpper() + "|" + fieldName.ToUpper());
         }
 
+        public static string GetXmlNetFormViewsExt(string formName, string viewConnectionString)
+        {
+
+            Dictionary<string, object> parms = new Dictionary<string, object>
+            {
+                { "formName", formName.ToLower()+".xml" },
+            };
+
+            string sql = "SELECT VIEW_XML FROM NET_VIEW_FORMS_EXTS WHERE FORM_NAME = ~formName~ ";
+            string result = string.Empty;
+            using (DbReader reader = DbFactory.ExecuteReader(viewConnectionString, sql, parms))
+            {
+                while (reader.Read())
+                {
+                    result = reader.GetString("VIEW_XML");
+                }
+            }
+
+            return result;
+        }
+
     }
 }

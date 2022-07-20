@@ -2276,4 +2276,12 @@
     <item id="view" funcid="59181" />
     <item id="update" funcid="59182" />
   </customtasks>
+  <policysystemsetup funcid="9400000">
+    <item id="view" funcid="9400001" />
+    <item id="update" funcid="9400002" />
+  </policysystemsetup>
+  <policysearchconfig funcid="78700">
+    <item id="view" funcid="78701" />
+    <item id="update" funcid="78702" />
+  </policysearchconfig>
 </rm>
