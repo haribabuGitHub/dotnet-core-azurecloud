@@ -209,7 +209,7 @@
 
             try
             {
-                //remove '$' from reserve amount
+                // remove '$' from reserve amount
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//ReserveAmount");
                 if (objElement != null && !string.IsNullOrEmpty(objElement.InnerText))
                 {
@@ -270,7 +270,6 @@
             }
         }
 
-        //public bool ExportMapping(int iPolicySystemId,ref string sFileContent, ref BusinessAdaptorErrors p_objErrOut)
         public bool ExportMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 
         {
@@ -285,8 +284,7 @@
                 if (objElm != null)
                     iPolicySystemId = Conversion.ConvertObjToInt(objElm.InnerText, this.ClientId);
                 objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys, this.userLogin.ClientId);
-                //sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.GetSessionObject().SessionId);
-                p_objXmlOut = objLossCodeMapping.ExportMapping(iPolicySystemId, base.userID.ToString()); //SessionId is no longer used.
+                p_objXmlOut = objLossCodeMapping.ExportMapping(iPolicySystemId, base.userID.ToString());
                 return true;
             }
             catch (Exception p_objException)
@@ -299,13 +297,11 @@
                 objLossCodeMapping = null;
             }
         }
-        //public bool ImportMappingFromFile(LossCodeMappingFileContent objRequest, out LossCodeMappingOutput oResponse, ref BusinessAdaptorErrors p_objErrOut)
         public bool ImportMappingFromFile(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             LossCodeMappingFileContent objRequest = new LossCodeMappingFileContent();
             LossCodeMapping objLossCodeMapping = null;
             string sFileContent = string.Empty;
-            bool bTaskScheduled = false;
             try
             {
                 XmlElement objElm = null;
@@ -333,14 +329,12 @@
             }
 
         }
-        //public bool RepicateMapping(ReplicateLossCodeMapping objRequest, out LossCodeMappingOutput oResponse, ref BusinessAdaptorErrors p_objErrOut)
         public bool ReplicateMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             LossCodeMapping objLossCodeMapping = null;
             ReplicateLossCodeMapping objRequest = new ReplicateLossCodeMapping();
             string sFileName = string.Empty;
             string sFileContent = string.Empty;
-            bool bTaskScheduled = false;
 
             try
             {
@@ -360,6 +354,36 @@
             catch (Exception e)
             {
                 p_objErrOut.Add(e, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            finally
+            {
+                objLossCodeMapping = null;
+            }
+        }
+
+        public bool PolicySystems(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
+        {
+            LossCodeMapping objLossCodeMapping = null;
+            LocalCache objCache = null;
+            bool includeInternalPolicy = false;
+            string sFileContent = string.Empty;
+
+            try
+            {                
+                objCache = new LocalCache(base.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                XmlElement objElm = null;
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//IncludeInternalPolicySystems");
+                if (objElm != null)
+                    includeInternalPolicy = Conversion.ConvertStrToBool(objElm.InnerText);
+                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys, this.userLogin.ClientId);
+                p_objXmlOut = objLossCodeMapping.GetPolicySystems(this.userLogin, objCache, includeInternalPolicy);
+                return true;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally

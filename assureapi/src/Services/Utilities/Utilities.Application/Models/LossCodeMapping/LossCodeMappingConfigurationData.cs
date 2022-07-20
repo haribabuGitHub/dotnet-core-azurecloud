@@ -14,7 +14,6 @@ namespace Utilities.Application.Models
     {
         public LossCodeMappingConfigurationData()
         {
-            Params = new LossMapDataSearchParams();
             CvgCodeTypes = new List<ComboItems>();
             PolicyLob = new List<ComboItems>();
             PolicyIntSystems = new List<ComboItems>();
@@ -29,8 +28,7 @@ namespace Utilities.Application.Models
         public bool UsePolicyInterface { get; set; }
         [XmlElement(ElementName = "InternalCarrierPolicyType")]
         public int InternalCarrierPolicyType { get; set; }
-        public string FnolReserve { get; set; }
-        public LossMapDataSearchParams Params { get; set; }               
+        public string FnolReserve { get; set; }            
         public List<ComboItems> CvgCodeTypes { get; set; }
         public List<ComboItems> PolicyLob { get; set; }       
         public List<ComboItems> PolicyIntSystems { get; set; }
@@ -39,7 +37,7 @@ namespace Utilities.Application.Models
         public string Policysystem { get; set; }
         public string Policylob { get; set; }
         public string Coveragetype { get; set; } = "-1";
-        public string Polsyslossode { get; set; } = "-1";
+        public string Polsyslosscode { get; set; } = "-1";
         public string Claimlosscode { get; set; } = "-1";
     }
 }

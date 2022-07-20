@@ -48,95 +48,6 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Returns the policy system list.
-        /// </summary>
-        /// <param name="userLogin">Logged-In user instance.</param>
-        /// <param name="objCache">Cache instance.</param>
-        /// <param name="p_iDefaultPolicyId">Default policy identifier.</param>
-        /// <param name="configuration">Configuration settings instance.</param>
-        /// <param name="bincludeinternalpolicysystem">Flag indicating if internal policy system to be included or not.</param>
-        /// <returns>Policy system list.</returns>
-        public static XmlDocument PolicySystems(UserLogin userLogin, LocalCache objCache, ref int p_iDefaultPolicyId, IConfiguration configuration, bool bincludeinternalpolicysystem = false)
-        {
-            XmlDocument objXmlDocument = null;
-            XmlElement objOptionXmlElement = null;
-            XmlElement objRootElement = null;
-            string sSQL = string.Empty;
-            DbReader objDbReader = null;
-            bool isRecordsFound = false;
-            string sValue = string.Empty;
-            string sPolSysTypeCd = string.Empty;
-            SysSettings oSysSettings = null;
-
-            try
-            {
-                objXmlDocument = new XmlDocument();
-                sSQL = "SELECT POLICY_X_WEB.POLICY_SYSTEM_ID,POLICY_X_WEB.POLICY_SYSTEM_NAME,POLICY_X_WEB.DEFAULT_POL_FLAG,POLICY_X_WEB.POLICY_SYSTEM_CODE,POLICY_X_WEB.CLIENTFILE_FLAG, POLICY_X_WEB.LOC_COMPNY,MASTER_COMPANY, CODES.SHORT_CODE FROM POLICY_X_WEB LEFT JOIN CODES ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID ";
-                if (!bincludeinternalpolicysystem)
-                {
-                    sSQL = sSQL + "  WHERE POLICY_SYSTEM_CODE != " + objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Db.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
-                }
-
-                sSQL = sSQL + "    ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
-                objDbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL);
-                objRootElement = objXmlDocument.CreateElement("PolicySystemList");
-                objXmlDocument.AppendChild(objRootElement);
-
-                while (objDbReader.Read())
-                {
-                    isRecordsFound = true;
-                    objOptionXmlElement = objXmlDocument.CreateElement("option");
-                    sPolSysTypeCd = objCache.GetShortCode(Conversion.ConvertObjToInt(objDbReader.GetValue(3), userLogin.ClientId));
-                    sValue = Conversion.ConvertObjToStr(objDbReader.GetValue(0)) + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue(4))
-                            + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue(5)) + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue(6))
-                             + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue(7)).ToUpper()
-                             + "|" + sPolSysTypeCd + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue(3));
-                    objOptionXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue(0)));
-                    objOptionXmlElement.SetAttribute("policy_system_type", Conversion.ConvertObjToStr(objDbReader.GetValue(3)));
-                    objOptionXmlElement.SetAttribute("default_policy_flag", Convert.ToString(objDbReader.GetInt16("DEFAULT_POL_FLAG")));
-                    objOptionXmlElement.SetAttribute("cf_lc_value", sValue);
-                    objOptionXmlElement.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue(1));
-                    objRootElement.AppendChild(objOptionXmlElement);
-                    objOptionXmlElement = null;
-                    if (Conversion.ConvertObjToBool(objDbReader.GetValue("DEFAULT_POL_FLAG"), 0))
-                    {
-                        p_iDefaultPolicyId = Conversion.ConvertObjToInt(objDbReader.GetValue(0), userLogin.ClientId);
-                    }
-
-                    oSysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, userLogin.ConnectionStrings);
-                    objRootElement.SetAttribute("NoRequiredField", oSysSettings.NoReqFieldsForPolicySearch.ToString());
-                    objRootElement.SetAttribute("ClaimEventSetting", oSysSettings.PolicyCvgType.ToString());
-                    objRootElement.SetAttribute("POINTCodeId", objCache.GetCodeId("POINT", "POLICY_SYSTEM_TYPE").ToString());
-                }
-
-                if (!isRecordsFound)
-                {
-                    throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.NoPolicySystemsDefined", userLogin.ClientId));
-                }
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.PolicySysFetchingError", userLogin.ClientId), p_objException);
-            }
-            finally
-            {
-                if (objDbReader != null)
-                {
-                    objDbReader.Dispose();
-                }
-
-                objOptionXmlElement = null;
-                objRootElement = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-            }
-
-            return objXmlDocument;
-        }
-
-        /// <summary>
         /// Get template for fetching coverages, policy systems, loss codes etc.
         /// </summary>
         /// <returns>Returns the code types.</returns>
@@ -154,40 +65,38 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Message template for loss type.
+        /// Loss type template.
         /// </summary>
-        /// <param name="blnIsRMALossType">Internal claim loss type.</param>
-        /// <param name="policyClaimLob">Policy claim lob.</param>
-        /// <param name="coverageType">Coverage type.</param>
-        /// <param name="usePolicyInterface">Use policy interface.</param>
-        /// <param name="selectedPolicyvalue">Selected policy system type.</param>
-        /// <param name="sPolicyTypeID">Policy system id.</param>
-        /// <param name="policySystemLossCode">Policy system loss code.</param>
-        /// <returns>Returns template.</returns>
-        public static XElement GetMessageTemplateForLossType(bool isInternalLossType, string policyClaimLob, string coverageType, bool usePolicyInterface, string selectedPolicyvalue, string sPolicyTypeID, string policySystemLossCode)
+        /// <param name="lossCodeFilterData">Loss code filter data.</param>
+        /// <param name="userLogin">User login.</param>
+        /// <param name="configKeys">Configuration instance.</param>
+        /// <param name="connectionStrings">Connection strings.</param>
+        /// <returns>Returns the element.</returns>
+        public static XElement GetMessageTemplateForLossType(LossCodeFilterData lossCodeFilterData, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
         {
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             StringBuilder sXML = new StringBuilder();
             XElement oTemplate = null;
             sXML.Append("<Message><Authorization>acc6ce9f-a22e-49a6-b1bf-33e1f6510901</Authorization>");
             sXML.Append("<Call><Function>LossCodeMappingAdaptor.GetLossType</Function></Call>");
             sXML.Append("<Document><LossCodeMappingAdaptor>");
             sXML.Append("<PolicyLOB>");
-            sXML.Append(policyClaimLob);
+            sXML.Append(lossCodeFilterData.PolicyClaimLob);
             sXML.Append("</PolicyLOB>");
             sXML.Append("<CvgTypeCode>");
-            sXML.Append(coverageType);
+            sXML.Append(lossCodeFilterData.CoverageType);
             sXML.Append("</CvgTypeCode>");
 
-            if (usePolicyInterface)
+            if (sysSettings.UsePolicyInterface)
             {
                 sXML.Append("<PolicySystemID>");
-                sXML.Append(selectedPolicyvalue);
+                sXML.Append(lossCodeFilterData.PolicySystemID);
                 sXML.Append("</PolicySystemID>");
                 sXML.Append("<PolicySystemType>");
-                sXML.Append(sPolicyTypeID);
+                sXML.Append(lossCodeFilterData.PolicySystemTypeID);
                 sXML.Append("</PolicySystemType>");
                 sXML.Append("<PSCodeID>");
-                sXML.Append(policySystemLossCode);
+                sXML.Append(lossCodeFilterData.PolicySystemLossCode);
                 sXML.Append("</PSCodeID>");
             }
             else
@@ -198,7 +107,7 @@ namespace Utilities.API.Helpers
             }
 
             sXML.Append("<IsRMALossType>");
-            sXML.Append(isInternalLossType);
+            sXML.Append(lossCodeFilterData.IsInternalLossType ? "true" : "false");
             sXML.Append("</IsRMALossType>");
             sXML.Append("</LossCodeMappingAdaptor></Document></Message>");
             oTemplate = XElement.Parse(sXML.ToString());
@@ -210,7 +119,7 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="data">XML string.</param>
         /// <returns>XmlDocument instance.</returns>
-        internal static XmlDocument ReturnXmlDocument(string data)
+        public static XmlDocument ReturnXmlDocument(string data)
         {
             if (string.IsNullOrEmpty(data))
             {
@@ -223,10 +132,11 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Message template for replciating mappings.
+        /// Gets the request template for replication.
         /// </summary>
-        /// <param name="model">Import loss mapping m
-        internal static XElement GetMessageTemplateForReplication(ReplicateLossCodeModel model)
+        /// <param name="model">Replication request model.</param>
+        /// <returns>Template.</returns>
+        public static XElement GetMessageTemplateForReplication(ReplicateLossCodeModel model)
         {
             StringBuilder xml = new StringBuilder("<Message>");
             xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
@@ -288,17 +198,21 @@ namespace Utilities.API.Helpers
         /// Message template for fetching all mappings.
         /// </summary>
         /// <param name="parameters">Mapping parameters.</param>
-        /// <param name="usePolicyInterface">Use policy interface.</param>
+        /// <param name="userLogin">User login.</param>
+        /// <param name="configKeys">Configuration instance.</param>
+        /// <param name="connectionStrings">Connectionstring instance.</param>
         /// <returns>Returns template.</returns>
-        public static XElement GetMessageTemplateForAllMappings(LossMapDataSearchParams parameters, bool usePolicyInterface = false)
+        public static XElement GetMessageTemplateForAllMappings(LossMapDataSearchParams parameters, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
         {
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
+
             StringBuilder requestXML = new StringBuilder("<Message>");
             requestXML = requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
             requestXML = requestXML.Append("<Call><Function>");
             requestXML = requestXML.Append("LossCodeMappingAdaptor.GetAllMapping");
             requestXML = requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
             requestXML = requestXML.Append("<AddCode><PolLob>" + parameters.PolicyLob + "</PolLob>");
-            requestXML = requestXML.Append("<PolicySystemID>" + (usePolicyInterface ? parameters.PolicySystemID : "0") + "</PolicySystemID>");
+            requestXML = requestXML.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? parameters.PolicySystemID : "0") + "</PolicySystemID>");
             requestXML = requestXML.Append("<CodeID>" + parameters.CodeID + "</CodeID>");
             requestXML = requestXML.Append("<CvgTypeCodeID>" + parameters.CvgTypeCodeID + "</CvgTypeCodeID>");
             requestXML = requestXML.Append("</AddCode>");
@@ -336,6 +250,23 @@ namespace Utilities.API.Helpers
             xml = xml.Append("LossCodeMappingAdaptor.ExportMapping");
             xml = xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
             xml = xml.Append("<PolicySystemId>" + policySystemId + "</PolicySystemId>");
+            xml = xml.Append("</LossCodeMappingAdaptor></Document></Message>");
+            XElement oTemplate = XElement.Parse(xml.ToString());
+            return oTemplate;
+        }
+
+        /// <summary>
+        /// Policy system list template.
+        /// </summary>
+        /// <returns>Returns template.</returns>
+        public static XElement GetMessageTemplateForPolicysystems()
+        {
+            StringBuilder xml = new StringBuilder("<Message>");
+            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml = xml.Append("<Call><Function>");
+            xml = xml.Append("LossCodeMappingAdaptor.PolicySystems");
+            xml = xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
+            xml = xml.Append("<IncludeInternalPolicySystems>true</IncludeInternalPolicySystems>");
             xml = xml.Append("</LossCodeMappingAdaptor></Document></Message>");
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;

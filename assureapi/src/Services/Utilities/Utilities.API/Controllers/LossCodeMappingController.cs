@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using System.Data;
     using System.IO;
+    using System.Linq;
     using System.Net.Http;
     using System.Text;
     using System.Xml;
@@ -43,8 +44,6 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
-        private SysSettings sysSettings;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="LossCodeMappingController"/> class.
         /// </summary>
@@ -56,27 +55,6 @@ namespace Utilities.API.Controllers
         {
             this.configKeys = configuration;
             this.connectionStringKeys = sharedServices.ConnectionStringProvider.GetConnectionStrings();
-        }
-
-        /// <summary>
-        /// Gets or sets the system settings.
-        /// </summary>
-        public SysSettings SysSettings
-        {
-            get
-            {
-                if (this.sysSettings == null)
-                {
-                    this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configKeys, this.connectionStringKeys);
-                }
-
-                return this.sysSettings;
-            }
-
-            set
-            {
-                this.sysSettings = value;
-            }
         }
 
         /// <summary>
@@ -96,17 +74,14 @@ namespace Utilities.API.Controllers
         /// Loss code mapping data.
         /// </summary>
         /// /// <param name="policySystemId">Policy system identifier.</param>
-        /// <param name="policyClaimLob">Policy claim flag.</param>
-        /// <param name="coverageType">Coverage type.</param>
-        /// <param name="sPolicyTypeID">Policy system type identifier.</param>
-        /// <param name="policySystemLossCode">Policy system loss code.</param>
-        /// <param name="isInternalLossType">Internal loss code flag.</param>
+        /// <param name="lossCodeFilterData">Loss code filter data.</param>
         /// <returns>Return configuration data.</returns>
         [Route("policysystems/{policySystemId}/losscodes", Name = "losscodes_get")]
         [HttpGet]
-        public IActionResult LossCodes([FromRoute] string policySystemId, [FromQuery]string policyClaimLob, string coverageType, string sPolicyTypeID, string policySystemLossCode, bool isInternalLossType)
+        public IActionResult LossCodes([FromRoute] string policySystemId, [FromQuery]LossCodeFilterData lossCodeFilterData)
         {
-            return this.Ok(this.GetLossType(policyClaimLob, coverageType, policySystemId, sPolicyTypeID, policySystemLossCode, isInternalLossType));
+            lossCodeFilterData.PolicySystemID = policySystemId;
+            return this.Ok(this.GetLossType(lossCodeFilterData));
         }
 
         /// <summary>
@@ -121,7 +96,7 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate = null;
             string data;
             LossCodeMappingData model = new LossCodeMappingData();
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAllMappings(parameters, this.SysSettings.UsePolicyInterface);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAllMappings(parameters, this.UserLogin, this.configKeys, this.ConnectionStrings);
             this.CallCWS("LossCodeMappingAdaptor.GetAllMapping", xmlTemplate, out data, false, true, parameters);
             model.Embedded = LossCodeMappingHelper.ReturnXmlDocument(data).SelectSingleNode("//LossCodeMappingAdaptor")?.OuterXml?.DeserializeXML<MappingData>();
             return this.Ok(model);
@@ -138,7 +113,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             string data;
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAdd(model, this.SysSettings.UsePolicyInterface);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAdd(model, model.UsePolicyInterface);
             this.CallCWS("LossCodeMappingAdaptor.AddNewMapping", xmlTemplate, out data, false, false, model);
             return this.Ok(new HttpResponseMessage(System.Net.HttpStatusCode.Created));
         }
@@ -209,11 +184,9 @@ namespace Utilities.API.Controllers
             LossCodeMappingConfigurationData model = new LossCodeMappingConfigurationData();
             xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForReplication(replicate);
             this.CallCWS("LossCodeMappingAdaptor.ReplicateMapping", xmlTemplate, out data, false, false, model);
-            TextReader reader = new StringReader(data);
             XmlDocument doc = new XmlDocument();
-            doc.Load(reader);
-            string taskScheduled = doc.SelectSingleNode("//TaskScheduled")?.OuterXml;
-            return this.Ok(doc.SelectSingleNode("//TaskScheduled")?.InnerText);
+            doc = LossCodeMappingHelper.ReturnXmlDocument(data);
+            return this.Ok(doc?.SelectSingleNode("//TaskScheduled")?.InnerText);
         }
 
         /// <summary>
@@ -225,28 +198,14 @@ namespace Utilities.API.Controllers
         public IActionResult PolicySystems()
         {
             PolicySystemsModel model = new PolicySystemsModel();
-            DataSet oDS = new DataSet();
-            int defaultPolicyId = 0;
-            bool internalPolicyflag = false;
             XmlDocument oResponse;
-
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
-            {
-                oResponse = LossCodeMappingHelper.PolicySystems(this.UserLogin, objCache, ref defaultPolicyId, this.Configuration, internalPolicyflag);
-            }
-
-            if (oResponse != null)
-            {
-                foreach (var policySystem in oResponse.SelectSingleNode("//PolicySystemList")?.OuterXml?.DeserializeXML<PolicySystems>().Option)
-                {
-                    model.PolicySystems.Add(new ComboItems { Label = policySystem.Text, Value = policySystem.Value.ToString() });
-
-                    if (string.IsNullOrEmpty(model.DefaultPolicySystemValue))
-                    {
-                        model.DefaultPolicySystemValue = policySystem.Value.ToString();
-                    }
-                }
-            }
+            string data = string.Empty;
+            XElement xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForPolicysystems();
+            this.CallCWS("LossCodeMappingAdaptor.PolicySystems", xmlTemplate, out data, false, true, model);
+            oResponse = LossCodeMappingHelper.ReturnXmlDocument(data);
+            List<PolicySystemOptions> policylist = oResponse?.SelectSingleNode("//PolicySystemList")?.OuterXml?.DeserializeXML<PolicySystems>().Option;
+            policylist?.ForEach(a => model.PolicySystems.Add(new ComboItems { Label = a.Text, Value = $"{a.Value.ToString()}_{a.PolicySystemType}" }));
+            model.DefaultPolicySystemValue = $"{policylist?.FirstOrDefault().Value.ToString()}_{policylist?.FirstOrDefault().PolicySystemType.ToString()}";
 
             return this.Ok(model);
         }
@@ -254,24 +213,19 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Gets either policy system loss type code or claims loss type code.
         /// </summary>
-        /// <param name="policyClaimLob">Policy claim line of business.</param>
-        /// <param name="coverageType">Coverage types.</param>
-        /// <param name="policySystemId">Policy system</param>
-        /// <param name="sPolicyTypeID">Policy system type.</param>
-        /// <param name="policySystemLossCode">Policy system loss code.</param>
-        /// <param name="isInternalLossType">Claims loss type flag.</param>
+        /// <param name="lossCodeFilterData">Loss code filter data.</param>
         /// <returns>Loss codes either policy system codes or claims codes.</returns>
-        private LossCodes GetLossType(string policyClaimLob, string coverageType, string policySystemId, string sPolicyTypeID, string policySystemLossCode, bool isInternalLossType)
+        private LossCodes GetLossType(LossCodeFilterData lossCodeFilterData)
         {
             XElement xmlTemplate = null;
             string data;
             LossCodes lossCodeModel = new LossCodes();
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForLossType(isInternalLossType, policyClaimLob, coverageType, this.SysSettings.UsePolicyInterface, policySystemId, sPolicyTypeID, policySystemLossCode);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForLossType(lossCodeFilterData, this.UserLogin, this.configKeys, this.ConnectionStrings);
             this.CallCWS("LossCodeMappingAdaptor.GetLossType", xmlTemplate, out data, false, false, lossCodeModel);
             lossCodeModel.LossTypes = LossCodeMappingHelper.ReturnXmlDocument(data).SelectSingleNode("//LossCodeMapping//LossTypes")?.OuterXml?.DeserializeXML<LossTypes>();
 
             // Fill either policy system loss type or internal loss type flagged on isInternalLossType.
-            if (isInternalLossType)
+            if (lossCodeFilterData.IsInternalLossType)
             {
                 // internal loss type.
                 lossCodeModel.LossTypes.Option.ForEach(a => lossCodeModel.ClaimlosscodeList.Add(new ComboItems { Label = a.OptionText, Value = a.Value.ToString(), }));
@@ -312,43 +266,12 @@ namespace Utilities.API.Controllers
                 {
                     model.UsePolicyInterface = lossmod.UsePolicyInterface.ToUpper().Equals("TRUE");
                     model.InternalCarrierPolicyType = lossmod.InternalCarrierPolicyType;
+                    lossmod.CodeTypes.Option.Where(a => a.TableName.Equals(LossCodeMappingHelper.PolicyClaimLOB)).Select(x => x).ToList<PolicyOptions>().ForEach(a => model.PolicyLob.Add(new ComboItems { Label = a.OptionText, Value = a.Value.ToString(), }));
+                    model.Policylob = model.PolicyLob.FirstOrDefault().Value;
+                    lossmod.CodeTypes.Option.Where(a => a.TableName.Equals(LossCodeMappingHelper.CoverageType)).Select(x => x).ToList<PolicyOptions>().ForEach(a => model.CvgCodeTypes.Add(new ComboItems { Label = a.OptionText, Value = a.Value.ToString(), }));
+                    model.Policylob = model.PolicyLob.FirstOrDefault().Value;
+                    model.Coveragetype = model.CvgCodeTypes.FirstOrDefault().Value;
 
-                    foreach (PolicyOptions option in lossmod.CodeTypes.Option)
-                    {
-                        switch (option.TableName.ToUpper())
-                        {
-                            case LossCodeMappingHelper.PolicyClaimLOB:
-                                model.PolicyLob.Add(new ComboItems
-                                {
-                                    Label = option.OptionText,
-                                    Value = option.Value.ToString(),
-                                });
-
-                                if (string.IsNullOrEmpty(model.Params.PolicyLob))
-                                {
-                                    model.Params.PolicyLob = option.Value.ToString();
-                                    model.Policylob = option.Value.ToString();
-                                }
-
-                                break;
-                            case LossCodeMappingHelper.CoverageType:
-                                model.CvgCodeTypes.Add(new ComboItems
-                                {
-                                    Label = option.OptionText,
-                                    Value = option.Value.ToString(),
-                                });
-
-                                if (string.IsNullOrEmpty(model.Params.CvgTypeCodeID))
-                                {
-                                    model.Params.CvgTypeCodeID = option.Value.ToString();
-                                    model.Params.CvgTypeCodeID = option.Value.ToString();
-                                }
-
-                                break;
-                            default:
-                                break;
-                        }
-                    }
                 }
 
                 if (model.UsePolicyInterface)
@@ -358,39 +281,31 @@ namespace Utilities.API.Controllers
                 }
 
                 // Fetch loss codes, either policy system loss code or claims loss code.
-                LossCodes losscodes = this.GetLossType(model.Policylob, model.Coveragetype, model.Params.PolicySystemID, model.Params.PolicySystemTypeID, model.Polsyslossode, isInternalLossType);
+                LossCodeFilterData filterData = new LossCodeFilterData();
+                filterData.CoverageType = model.Coveragetype;
+                filterData.PolicyClaimLob = model.Policylob;
+                filterData.PolicySystemID = model.Policysystem.Split("_")[0];
+                filterData.PolicySystemTypeID = model.Policysystem.Split("_")[1];
+                filterData.PolicySystemLossCode = model.Polsyslosscode;
+                filterData.IsInternalLossType = isInternalLossType;
+
+                LossCodes losscodes = this.GetLossType(filterData);
                 model.PolsysLossTypCodes = losscodes.PolsysLossTypCodes;
-                model.Params.CodeID = losscodes.PolsysLossTypCodes.Count > 0 ? losscodes.PolsysLossTypCodes[1].Value : "-1";
-                model.ClaimlosscodeList.Insert(0, new ComboItems { Label = "Select", Value = "-1" });
+                model.ClaimlosscodeList.Insert(0, new ComboItems { Label = string.Empty, Value = "-1" });
             }
         }
 
         private void GetPolicySystem(LossCodeMappingConfigurationData model)
         {
             DataSet oDS = new DataSet();
-            int defaultPolicyId = 0;
-            bool internalPolicyflag = false;
             XmlDocument oResponse;
-
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
-            {
-                oResponse = LossCodeMappingHelper.PolicySystems(this.UserLogin, objCache, ref defaultPolicyId, this.Configuration, internalPolicyflag);
-            }
-
-            if (oResponse != null)
-            {
-                foreach (var policySystem in oResponse.SelectSingleNode("//PolicySystemList")?.OuterXml?.DeserializeXML<PolicySystems>().Option)
-                {
-                    model.PolicyIntSystems.Add(new ComboItems { Label = policySystem.Text, Value = policySystem.Value.ToString() + "_" + policySystem.PolicySystemType });
-
-                    if (string.IsNullOrEmpty(model.Params.PolicySystemID))
-                    {
-                        model.Params.PolicySystemID = policySystem.Value.ToString();
-                        model.Params.PolicySystemTypeID = policySystem.PolicySystemType.ToString();
-                        model.Policysystem = policySystem.Value.ToString() + "_" + policySystem.PolicySystemType;
-                    }
-                }
-            }
+            string data = string.Empty;
+            XElement xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForPolicysystems();
+            this.CallCWS("LossCodeMappingAdaptor.PolicySystems", xmlTemplate, out data, false, true, model);
+            oResponse = LossCodeMappingHelper.ReturnXmlDocument(data);
+            List<PolicySystemOptions> policylist = oResponse?.SelectSingleNode("//PolicySystemList")?.OuterXml?.DeserializeXML<PolicySystems>().Option;
+            policylist?.ForEach(a => model.PolicyIntSystems.Add(new ComboItems { Label = a.Text, Value = $"{a.Value.ToString()}_{a.PolicySystemType}" }));
+            model.Policysystem = policylist?.FirstOrDefault().Value.ToString() + "_" + policylist?.FirstOrDefault().PolicySystemType;
         }
     }
 }

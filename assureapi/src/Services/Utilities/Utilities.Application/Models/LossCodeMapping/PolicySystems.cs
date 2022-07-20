@@ -9,7 +9,7 @@ using Utilities.Application.Models.Common;
 
 namespace Utilities.Application.Models
 {
-    public class PolicySystemsModel
+    public class PolicySystemsModel : ViewModel
     {
         public PolicySystemsModel()
         {
