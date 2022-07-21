@@ -139,13 +139,13 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForReplication(ReplicateLossCodeModel model)
         {
             StringBuilder xml = new StringBuilder("<Message>");
-            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            xml = xml.Append("<Call><Function>");
-            xml = xml.Append("LossCodeMappingAdaptor.ReplicateMapping");
-            xml = xml.Append("</Function></Call><Document><ReplicateLossCodeMapping>");
-            xml = xml.Append("<SourcePolicySystemId>" + model.SourcePolicySystemId + "</SourcePolicySystemId>");
-            xml = xml.Append("<DestinationPolicySystemIds>" + model.DestinationPolicySystemIds + "</DestinationPolicySystemIds>");
-            xml = xml.Append("</ReplicateLossCodeMapping></Document></Message>");
+            xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml.Append("<Call><Function>");
+            xml.Append("LossCodeMappingAdaptor.ReplicateMapping");
+            xml.Append("</Function></Call><Document><ReplicateLossCodeMapping>");
+            xml.Append("<SourcePolicySystemId>" + model.SourcePolicySystemId + "</SourcePolicySystemId>");
+            xml.Append("<DestinationPolicySystemIds>" + model.DestinationPolicySystemIds + "</DestinationPolicySystemIds>");
+            xml.Append("</ReplicateLossCodeMapping></Document></Message>");
 
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;
@@ -159,13 +159,13 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForImport(ImportLossCodeMappingInput model)
         {
             StringBuilder xml = new StringBuilder("<Message>");
-            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            xml = xml.Append("<Call><Function>");
-            xml = xml.Append("LossCodeMappingAdaptor.ImportMappingFromFile");
-            xml = xml.Append("</Function></Call><Document><ImportLossCodeMapping>");
-            xml = xml.Append("<PolicySystemIds>" + model.PolicySystemIds + "</PolicySystemIds>");
-            xml = xml.Append("<FileContent>" + model.FileContent + "</FileContent>");
-            xml = xml.Append("</ImportLossCodeMapping></Document></Message>");
+            xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml.Append("<Call><Function>");
+            xml.Append("LossCodeMappingAdaptor.ImportMappingFromFile");
+            xml.Append("</Function></Call><Document><ImportLossCodeMapping>");
+            xml.Append("<PolicySystemIds>" + model.PolicySystemIds + "</PolicySystemIds>");
+            xml.Append("<FileContent>" + model.FileContent + "</FileContent>");
+            xml.Append("</ImportLossCodeMapping></Document></Message>");
 
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;
@@ -180,15 +180,15 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model, bool usePolicyInterface)
         {
             StringBuilder xml = new StringBuilder("<Message>");
-            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            xml = xml.Append("<Call><Function>");
-            xml = xml.Append("LossCodeMappingAdaptor.AddNewMapping");
-            xml = xml.Append("</Function></Call><Document><LossCodeMappingAdaptor><AddCode>");
-            xml = xml.Append("<PolLob>" + model.Policylob + "</PolLob>");
-            xml = xml.Append("<CvgTypeCode>" + model.Coveragetype + "</CvgTypeCode>");
-            xml = xml.Append("<LossCode>" + model.Claimlosscode + "</LossCode>");
-            xml = xml.Append("<PolicySystemID>" + (usePolicyInterface ? model.Policysystem.Split("_")?[0] : "0") + "</PolicySystemID>");
-            xml = xml.Append("</AddCode></LossCodeMappingAdaptor></Document></Message>");
+            xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml.Append("<Call><Function>");
+            xml.Append("LossCodeMappingAdaptor.AddNewMapping");
+            xml.Append("</Function></Call><Document><LossCodeMappingAdaptor><AddCode>");
+            xml.Append("<PolLob>" + model.Policylob + "</PolLob>");
+            xml.Append("<CvgTypeCode>" + model.Coveragetype + "</CvgTypeCode>");
+            xml.Append("<LossCode>" + model.Claimlosscode + "</LossCode>");
+            xml.Append("<PolicySystemID>" + (usePolicyInterface ? model.Policysystem.Split("_")?[0] : "0") + "</PolicySystemID>");
+            xml.Append("</AddCode></LossCodeMappingAdaptor></Document></Message>");
 
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;
@@ -207,16 +207,16 @@ namespace Utilities.API.Helpers
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
 
             StringBuilder requestXML = new StringBuilder("<Message>");
-            requestXML = requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            requestXML = requestXML.Append("<Call><Function>");
-            requestXML = requestXML.Append("LossCodeMappingAdaptor.GetAllMapping");
-            requestXML = requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
-            requestXML = requestXML.Append("<AddCode><PolLob>" + parameters.PolicyLob + "</PolLob>");
-            requestXML = requestXML.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? parameters.PolicySystemID : "0") + "</PolicySystemID>");
-            requestXML = requestXML.Append("<CodeID>" + parameters.CodeID + "</CodeID>");
-            requestXML = requestXML.Append("<CvgTypeCodeID>" + parameters.CvgTypeCodeID + "</CvgTypeCodeID>");
-            requestXML = requestXML.Append("</AddCode>");
-            requestXML = requestXML.Append("</LossCodeMappingAdaptor></Document></Message>");
+            requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            requestXML.Append("<Call><Function>");
+            requestXML.Append("LossCodeMappingAdaptor.GetAllMapping");
+            requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
+            requestXML.Append("<AddCode><PolLob>" + parameters.PolicyLob + "</PolLob>");
+            requestXML.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? parameters.PolicySystemID : "0") + "</PolicySystemID>");
+            requestXML.Append("<CodeID>" + parameters.CodeID + "</CodeID>");
+            requestXML.Append("<CvgTypeCodeID>" + parameters.CvgTypeCodeID + "</CvgTypeCodeID>");
+            requestXML.Append("</AddCode>");
+            requestXML.Append("</LossCodeMappingAdaptor></Document></Message>");
             return XElement.Parse(requestXML.ToString());
         }
 
@@ -228,12 +228,12 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForDeletion(int rowId)
         {
             StringBuilder requestXML = new StringBuilder("<Message>");
-            requestXML = requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            requestXML = requestXML.Append("<Call><Function>");
-            requestXML = requestXML.Append("LossCodeMappingAdaptor.DeleteCodeMapping");
-            requestXML = requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor><DeleteCode>");
-            requestXML = requestXML.Append("<DeletedCode>" + rowId + "</DeletedCode>");
-            requestXML = requestXML.Append("</DeleteCode></LossCodeMappingAdaptor></Document></Message>");
+            requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            requestXML.Append("<Call><Function>");
+            requestXML.Append("LossCodeMappingAdaptor.DeleteCodeMapping");
+            requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor><DeleteCode>");
+            requestXML.Append("<DeletedCode>" + rowId + "</DeletedCode>");
+            requestXML.Append("</DeleteCode></LossCodeMappingAdaptor></Document></Message>");
             return XElement.Parse(requestXML.ToString());
         }
 
@@ -245,12 +245,12 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForExport(int policySystemId)
         {
             StringBuilder xml = new StringBuilder("<Message>");
-            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            xml = xml.Append("<Call><Function>");
-            xml = xml.Append("LossCodeMappingAdaptor.ExportMapping");
-            xml = xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
-            xml = xml.Append("<PolicySystemId>" + policySystemId + "</PolicySystemId>");
-            xml = xml.Append("</LossCodeMappingAdaptor></Document></Message>");
+            xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml.Append("<Call><Function>");
+            xml.Append("LossCodeMappingAdaptor.ExportMapping");
+            xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
+            xml.Append("<PolicySystemId>" + policySystemId + "</PolicySystemId>");
+            xml.Append("</LossCodeMappingAdaptor></Document></Message>");
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;
         }
@@ -262,12 +262,12 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForPolicysystems()
         {
             StringBuilder xml = new StringBuilder("<Message>");
-            xml = xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            xml = xml.Append("<Call><Function>");
-            xml = xml.Append("LossCodeMappingAdaptor.PolicySystems");
-            xml = xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
-            xml = xml.Append("<IncludeInternalPolicySystems>true</IncludeInternalPolicySystems>");
-            xml = xml.Append("</LossCodeMappingAdaptor></Document></Message>");
+            xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            xml.Append("<Call><Function>");
+            xml.Append("LossCodeMappingAdaptor.PolicySystems");
+            xml.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
+            xml.Append("<IncludeInternalPolicySystems>true</IncludeInternalPolicySystems>");
+            xml.Append("</LossCodeMappingAdaptor></Document></Message>");
             XElement oTemplate = XElement.Parse(xml.ToString());
             return oTemplate;
         }
