@@ -298,6 +298,36 @@ namespace Utilities.API.Helpers
         private const int WORKERSCOMPTRANSACTIONMAPPINGSFUNCID = 920000;
 
         /// <summary>
+        /// Policy System Setup.
+        /// </summary>
+        private const int POLICYSYSSETUPFUNCID = 9400000;
+
+        /// <summary>
+        /// Policy Search Configuration.
+        /// </summary>
+        private const int POLICYSEARCHCONFIGURATIONFUNCID = 78700;
+
+        /// <summary>
+        /// Loss code mapping.
+        /// </summary>
+        private const int LOSSCODEMAPPING = 1400000000;
+
+        /// <summary>
+        /// Export Loss code mapping.
+        /// </summary>
+        private const int LOSSCODEMAPPINGEXPORT = 1400010000;
+
+        /// <summary>
+        /// Import Loss code mapping.
+        /// </summary>
+        private const int LOSSCODEMAPPINGIMPORT = 1400020000;
+
+        /// <summary>
+        /// Replciate Loss code mapping.
+        /// </summary>
+        private const int LOSSCODEMAPPINGREPLICATE = 1400030000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -443,6 +473,12 @@ namespace Utilities.API.Helpers
                 "customtasks" => objHelper.GetSecuritySettings(CUSTOMTASKSFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
+                "policyinterfacesettings" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYSYSSETUPFUNCID, 1, userLogin.ClientId, userLogin),
+                "policysearchconfig" => objHelper.GetSecuritySettings(POLICYSEARCHCONFIGURATIONFUNCID, 1, userLogin.ClientId, userLogin),
+                "losscodemapping" => objHelper.GetSecuritySettings(LOSSCODEMAPPING, 1, userLogin.ClientId, userLogin),
+                "losscodemappingexport" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(LOSSCODEMAPPINGEXPORT, 1, userLogin.ClientId, userLogin),
+                "losscodemappingimport" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(LOSSCODEMAPPINGIMPORT, 1, userLogin.ClientId, userLogin),
+                "losscodemappingreplicate" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(LOSSCODEMAPPINGREPLICATE, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

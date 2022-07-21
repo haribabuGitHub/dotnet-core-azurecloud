@@ -2276,4 +2276,24 @@
     <item id="view" funcid="59181" />
     <item id="update" funcid="59182" />
   </customtasks>
+  <policysystemsetup funcid="9400000">
+    <item id="view" funcid="9400001" />
+    <item id="update" funcid="9400002" />
+  </policysystemsetup>
+  <policysearchconfig funcid="78700">
+    <item id="view" funcid="78701" />
+    <item id="update" funcid="78702" />
+  </policysearchconfig>
+  <losscodemapping funcid="1400000000">
+    <item id="view" funcid="1400000001" />
+    <item id="update" funcid="1400000002" />
+  </losscodemapping>
+  <losscodemappingexport funcid="1400010000">
+    <item id="update" funcid="1400010002" />
+  </losscodemappingexport>
+  <losscodemappingimport funcid="1400020000">
+    <item id="update" funcid="1400020002" />
+  </losscodemappingimport>
+  <losscodemappingreplicate funcid="1400030000">
+    <item id="update" funcid="1400030002" />
 </rm>
