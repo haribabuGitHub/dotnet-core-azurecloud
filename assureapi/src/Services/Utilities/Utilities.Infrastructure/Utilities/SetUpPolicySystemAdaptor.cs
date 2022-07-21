@@ -2,9 +2,7 @@
 {
     using Claims.Common;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using System;
     using System.Xml;
     using System.Xml.Linq;
@@ -19,15 +17,18 @@
     /// </summary>
     public class SetUpPolicySystemAdaptor : BusinessAdaptorBase , ISetUpPolicySystemAdaptor
     {
-
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>  	
+        /// <param name="policySystemId">policySystemId</param>
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
+        /// <param name="pageSize">pageSize/Messages</param>  	
+        /// <param name="pageNumber">pageNumber/Messages</param>  	
         /// <returns>True/False for success or failure of the function</returns>   
-        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int pageSize, int pageNumber)
+        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber)
         {
             PolicySystemList policySystemList = new PolicySystemList();
             try
             {                
-                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 policySystemList = objSetUpPolicySystem.LoadData(policySystemId,pageSize, pageNumber);              
             }
             catch (RMAppException p_objException)
@@ -44,15 +45,13 @@
         }
 
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool RefreshPolicySystems(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool RefreshPolicySystems(ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             try
             {
-                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 objSetUpPolicySystem.RefreshPolicySystems();
                 return true;
             }
@@ -71,15 +70,13 @@
 
         /// <param name="policySysId">policySysId</param>	
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool Delete(int policySysId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Delete(int policySysId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {         
             try
             {
-                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 objSetUpPolicySystem.Delete(policySysId);
                 return true;
             }
@@ -95,20 +92,18 @@
             }
         }
 
-        /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>		
+        /// <param name="policySystemId">policySystemId</param>	
+        /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>	
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool Save(ref int policySystemId, XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Save(ref int policySystemId, XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
-
             policySystemId = 0;
             XmlElement objElement;
             try
             {
-                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 objElement = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//PolicySys");
                 if (objElement == null)
                 {
@@ -129,21 +124,19 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("SetUpPolicySystemAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }          
-
         }
 
         /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>	
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool ScheduleTask(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool ScheduleTask(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             string taskName = string.Empty;
             string interval = string.Empty;
             XElement objTempElement;
             string policySystemId = string.Empty;
-            TaskManager objTaskManagement = new TaskManager(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+            TaskManager objTaskManagement = new TaskManager(objUserLogin, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             string sDSN = objUserLogin.objRiskmasterDatabase.DataSourceName;
 
             try
@@ -187,21 +180,17 @@
             }
         }
         /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>	
-        /// <param name="connectionString">Connection String</param>	
-        /// <param name="objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="clientId">Client ID</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool DeleteTask(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool DeleteTask(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             const string TaskName = "Policy System Update";           
             const string Interval = "1";
             
             XElement objTempElement;
             string PolicySystemID = string.Empty;
-            TaskManager objTaskManagement = new TaskManager(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+            TaskManager objTaskManagement = new TaskManager(objUserLogin, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             string sDSN = objUserLogin.objRiskmasterDatabase.DataSourceName;
 
             try
@@ -229,23 +218,18 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("SetUpPolicySystemAdaptor.Delete.Error", ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-
         }
 
         /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>	        
-        /// <param name="objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="clientId">Client ID</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool UpdatePassword(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool UpdatePassword(XmlDocument p_objInputXMLDoc, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             XmlElement objElement;         
-
             try
             {
-                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 objElement = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//PolicySys");
                 if (objElement == null)
                 {
@@ -267,15 +251,12 @@
                 return false;
             }          
         }
-       
-        /// <param name="p_objInputXMLDoc">p_objInputXMLDoc</param>	        
-        /// <param name="objErrOut">Collection of Errors/Messages</param>	
-        /// <param name="userLogin">User Login Details</param>	
-        /// <param name="clientId">Client ID</param>	
-        /// <param name="configJson">Configuration Json</param>	        
-        /// <param name="ConnectionStringKeys">Connection String Keys</param>	
+
+        /// <param name="p_objXmlIn">p_objXmlIn</param>	        
+        /// <param name="p_objXmlOut">Collection of Errors/Messages</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
         /// <returns>True/False for success or failure of the function</returns>   
-        public bool ValidatePolicyDSN(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool ValidatePolicyDSN(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             SetUpPolicySystem objSetUpPolicySystem;
             int p_iPolicySystemId = 0;
@@ -284,7 +265,7 @@
             bool bIsValid = false;
             try
             {
-                objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//inputdrivername");
                 if (objElement != null)
                 {
@@ -349,7 +330,7 @@
             return bIsValid;
         }
 
-        public bool GetDsnDetailById(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool GetDsnDetailById(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             XmlElement objElement;
             SetUpPolicySystem objSetUpPolicySystem;
@@ -362,7 +343,7 @@
                     return false;
                 }
 
-               objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+               objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 p_objXmlOut = objSetUpPolicySystem.GetById(p_objXmlIn);
                 return true;
             }
@@ -378,7 +359,7 @@
             }         
         }
 
-        public bool GetVersionInfo(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool GetVersionInfo(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
         {
             XmlElement objElement;
             SetUpPolicySystem objSetUpPolicySystem;
@@ -392,7 +373,7 @@
                     return false;
                 }
 
-                objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin, objUserLogin.ClientId, configJson, ConnectionStringKeys);
+                objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
                 p_objXmlOut = objSetUpPolicySystem.GetVersionDetails(objElement).OwnerDocument;
                 return true;
             }
@@ -407,6 +388,5 @@
                 return false;
             }           
         }
-                
     }
 }

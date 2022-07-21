@@ -25,9 +25,18 @@ namespace Claims.ResourceAPI.Helpers
     /// </summary>
     public class ResourceProvider : IResources
     {
+        private readonly string contentRootPath;
+
         private XslCompiledTransform viewXMLConvert = default;
 
-        private string contentRootPath = string.Empty;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ResourceProvider"/> class.
+        /// </summary>
+        /// <param name="webHostEnvironment">The webHostEnvironment.</param>
+        public ResourceProvider(IWebHostEnvironment webHostEnvironment)
+        {
+            this.contentRootPath = webHostEnvironment.ContentRootPath;
+        }
 
         /// <summary>
         /// Gets the view ml convert.
@@ -47,13 +56,6 @@ namespace Claims.ResourceAPI.Helpers
 
                 return this.viewXMLConvert;
             }
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ResourceProvider"/> class.
-        /// </summary>
-        public ResourceProvider()
-        {
         }
 
         /// <summary>
@@ -95,12 +97,10 @@ namespace Claims.ResourceAPI.Helpers
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
-        /// <param name="webHostEnvironment">The web Host Environment.</param>
         /// <returns>dynamic value.</returns>
-        public dynamic GetGridView(string gridId, ConnectionStrings connectionStringKeys, IWebHostEnvironment webHostEnvironment)
+        public object GetGridView(string gridId, ConnectionStrings connectionStringKeys)
         {
             string result = CommonFunctions.GetXmlNetFormViewsExt(gridId, connectionStringKeys.ViewDataSource);
-            this.contentRootPath = webHostEnvironment.ContentRootPath;
             XmlDocument viewXmlDoc = new XmlDocument();
             viewXmlDoc.LoadXml(result);
             XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
@@ -109,7 +109,7 @@ namespace Claims.ResourceAPI.Helpers
             StringWriter sw = new StringWriter();
             xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
             this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
-            dynamic returnValue = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+            object returnValue = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
 
             return returnValue;
         }

@@ -10,14 +10,11 @@ namespace Utilities.API.Helpers.PolicySystemSetup
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using System.Xml.XPath;
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models;
     using Utilities.Application.Models.PolicySystemSetup;
     using Utilities.Infrastructure;
@@ -34,31 +31,28 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// </summary>
         /// <param name="policySystemId">The policySystemId.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <param name="pageSize">The pageSize.</param>
         /// <param name="pageNumber">The pageNumber.</param>
         /// <returns>Policy System Setup List.</returns>
-        internal static PolicySystemList GetPolicySystemList(int policySystemId, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor, int pageSize, int pageNumber)
+        internal static PolicySystemList GetPolicySystemList(int policySystemId, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor, int pageSize, int pageNumber)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            PolicySystemList policySystemListResponse = setUpPolicySystemAdaptor.GetPolicySystemList(policySystemId, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys, pageSize, pageNumber);
+            PolicySystemList policySystemListResponse = setUpPolicySystemAdaptor.GetPolicySystemList(policySystemId, ref businessAdaptorErrors, objUserLogin, pageSize, pageNumber);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
 
             if (policySystemListResponse != null && policySystemListResponse.PolicySystemSetupList != null)
             {
                 foreach (PolicySystemModel objPolicySystemModel in policySystemListResponse.PolicySystemSetupList)
                 {
-                    using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configJson, connectionStringKeys);
+                    using LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
                     UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
                     objUtilitiesHelper.SetCodeInfo(objPolicySystemModel.PolicySystemTypeCode, objCache);
                     objUtilitiesHelper.SetCodeInfo(objPolicySystemModel.CSAValueType, objCache);
                 }
-            }
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return policySystemListResponse;
@@ -68,16 +62,14 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// RefreshPolicySystems.
         /// </summary>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static bool RefreshPolicySystems(UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static bool RefreshPolicySystems(UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             bool bResult;
 
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            bResult = setUpPolicySystemAdaptor.RefreshPolicySystems(ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+            bResult = setUpPolicySystemAdaptor.RefreshPolicySystems(ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -91,14 +83,12 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// </summary>
         /// <param name="policySysId">The policySysId.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static bool Delete(int policySysId, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static bool Delete(int policySysId, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            setUpPolicySystemAdaptor.Delete(policySysId, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+            setUpPolicySystemAdaptor.Delete(policySysId, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -113,18 +103,20 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <param name="policySystemId">The policySystemId.</param>
         /// <param name="policySystemModel">The policySystemModel.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static bool Save(ref int policySystemId, PolicySystemModel policySystemModel, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static bool Save(ref int policySystemId, PolicySystemModel policySystemModel, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             bool returnStatus;
             XmlDocument xmlTemplate;
             policySystemId = 0;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             xmlTemplate = SetUpPolicySystemHelper.GetMessageTemplateForSave(policySystemModel);
-            returnStatus = setUpPolicySystemAdaptor.Save(ref policySystemId, xmlTemplate, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+            returnStatus = setUpPolicySystemAdaptor.Save(ref policySystemId, xmlTemplate, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
 
             if (returnStatus)
             {
@@ -133,18 +125,13 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                 if (policySystemModel.RealTimeUpload == "-1")
                 {
                     xmlTemplate = SetUpPolicySystemHelper.GetMessageTemplateForScheduling(policySystemModel.SelectedRowID);
-                    setUpPolicySystemAdaptor.ScheduleTask(xmlTemplate, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+                    setUpPolicySystemAdaptor.ScheduleTask(xmlTemplate, ref businessAdaptorErrors, objUserLogin);
                 }
                 else if (!policySystemModel.FinancialUpdate || policySystemModel.BatchFinancial == "0")
                 {
                     xmlTemplate = SetUpPolicySystemHelper.GetMessageTemplateForDeleting(policySystemModel.SelectedRowID);
-                    setUpPolicySystemAdaptor.DeleteTask(xmlTemplate, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+                    setUpPolicySystemAdaptor.DeleteTask(xmlTemplate, ref businessAdaptorErrors, objUserLogin);
                 }
-            }
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return returnStatus;
@@ -155,16 +142,14 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// </summary>
         /// <param name="policySystemModel">The policySystemModel.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static bool UpdatePassword(PolicySystemModel policySystemModel, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static bool UpdatePassword(PolicySystemModel policySystemModel, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             XmlDocument xmlTemplate;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             xmlTemplate = SetUpPolicySystemHelper.GetXMLForPasswordUpdate(policySystemModel.PolicySystemId, policySystemModel.NewPassword);
-            setUpPolicySystemAdaptor.UpdatePassword(xmlTemplate, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+            setUpPolicySystemAdaptor.UpdatePassword(xmlTemplate, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -178,36 +163,26 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// </summary>
         /// <param name="validationTemplateModel">The validationTemplateModel.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>bool.</returns>
-        internal static ValidationTemplateModel ValidatePolicyDsn(ValidationTemplateModel validationTemplateModel, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static ValidationTemplateModel ValidatePolicyDsn(ValidationTemplateModel validationTemplateModel, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             XmlDocument xmlTemplate;
             XmlDocument p_objXmlOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            XElement xElement = SetUpPolicySystemHelper.GetDataSourceValidationTemplate();
+            xmlTemplate = SetUpPolicySystemHelper.GetDataSourceValidationTemplate(validationTemplateModel);
 
-            SetUpPolicySystemHelper.FillDataSourceValidationTemplate(xElement, validationTemplateModel);
-            xmlTemplate = new XmlDocument();
-            using (XmlReader reader = xElement.CreateReader())
+            setUpPolicySystemAdaptor.ValidatePolicyDSN(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
             {
-                xmlTemplate.Load(reader);
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
-
-            setUpPolicySystemAdaptor.ValidatePolicyDSN(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
 
             if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//dsnmessage") != null && p_objXmlOut.SelectSingleNode("//connkey") != null)
             {
                 validationTemplateModel.DsnMessage = ((System.Xml.XmlElement)p_objXmlOut.SelectSingleNode("//dsnmessage")).GetAttribute("message");
                 validationTemplateModel.ConnectionString = RMCryptography.EncryptString(p_objXmlOut.SelectSingleNode("//connkey").InnerText);
                 validationTemplateModel.IsError = ((System.Xml.XmlElement)p_objXmlOut.SelectSingleNode("//dsnmessage")).GetAttribute("iserror");
-            }
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return validationTemplateModel;
@@ -219,26 +194,24 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <param name="policySystemId">The policySystemId.</param>
         /// <param name="dsnType">The dsnType.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>PolicyInterface.</returns>
-        internal static PolicyInterface GetDsnDetailById(string policySystemId, string dsnType, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static PolicyInterface GetDsnDetailById(string policySystemId, string dsnType, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             XmlDocument xmlTemplate;
             XmlDocument p_objXmlOut = new XmlDocument();
             PolicyInterface policyInterfaceResponse = new PolicyInterface();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             xmlTemplate = SetUpPolicySystemHelper.GetMessageTemplate(policySystemId, dsnType);
-            setUpPolicySystemAdaptor.GetDsnDetailById(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
-            if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//PolicyInterface") != null)
-            {
-                policyInterfaceResponse = p_objXmlOut.SelectSingleNode("//PolicyInterface").OuterXml.DeserializeXML<PolicyInterface>();
-            }
-
+            setUpPolicySystemAdaptor.GetDsnDetailById(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//PolicyInterface") != null)
+            {
+                policyInterfaceResponse = p_objXmlOut.SelectSingleNode("//PolicyInterface").OuterXml.DeserializeXML<PolicyInterface>();
             }
 
             return policyInterfaceResponse;
@@ -249,11 +222,9 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// </summary>
         /// <param name="policySystemTypeCode">The policySystemTypeCode.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <returns>Versions.</returns>
-        internal static List<VersionMappingModel> GetVersionInfo(string policySystemTypeCode, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
+        internal static List<VersionMappingModel> GetVersionInfo(string policySystemTypeCode, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor)
         {
             XmlDocument xmlTemplate;
             Versions versionModel;
@@ -261,7 +232,12 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             List<VersionMappingModel> versionslList = new List<VersionMappingModel>();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             xmlTemplate = SetUpPolicySystemHelper.GetVersionTemplate(policySystemTypeCode);
-            setUpPolicySystemAdaptor.GetVersionInfo(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
+            setUpPolicySystemAdaptor.GetVersionInfo(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
             if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//Versions") != null)
             {
                 versionModel = p_objXmlOut.SelectSingleNode("//Versions").OuterXml.DeserializeXML<Versions>();
@@ -272,11 +248,6 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                 }
             }
 
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
-            }
-
             return versionslList;
         }
 
@@ -284,26 +255,24 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// GetDriverList.
         /// </summary>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configJson">The configJson.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="securityAdaptor">The securityAdaptor.</param>
         /// <returns>PolicySystemAddDsnList.</returns>
-        internal static DbDriverList GetDriverList(UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, ISecurityAdaptor securityAdaptor)
+        internal static DbDriverList GetDriverList(UserLogin objUserLogin, ISecurityAdaptor securityAdaptor)
         {
             XmlDocument xmlTemplate;
             XmlDocument p_objXmlOut = new XmlDocument();
             DbDriverList dbDriverList = new DbDriverList();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             xmlTemplate = SetUpPolicySystemHelper.GetDataSourceTemplate();
-            securityAdaptor.GetDriverList(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin, configJson, connectionStringKeys);
-            if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//displaycolumn") != null)
-            {
-                dbDriverList = p_objXmlOut.SelectSingleNode("//displaycolumn").OuterXml.DeserializeXML<DbDriverList>();
-            }
-
+            securityAdaptor.GetDriverList(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            if (p_objXmlOut != null && p_objXmlOut.SelectSingleNode("//displaycolumn") != null)
+            {
+                dbDriverList = p_objXmlOut.SelectSingleNode("//displaycolumn").OuterXml.DeserializeXML<DbDriverList>();
             }
 
             return dbDriverList;
@@ -316,111 +285,106 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument GetMessageTemplateForSave(PolicySystemModel policySystemModel)
         {
-            XmlDocument xmlNodeDoc = new XmlDocument();
+            XmlDocument xmlNodeDoc;
             StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Call><Function>");
-            sXml = sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
-            sXml = sXml.Append("<PolicySysName>" + System.Web.HttpUtility.HtmlEncode(policySystemModel.PolicySysName) + "</PolicySysName>");
-            sXml = sXml.Append("<MappingTablePrefix>" + policySystemModel.MappingTablePrefix + "</MappingTablePrefix>");
-            sXml = sXml.Append("<Domain>" + policySystemModel.Domain + "</Domain>");
-            sXml = sXml.Append("<License>" + policySystemModel.License + "</License>");
-            sXml = sXml.Append("<Proxy>" + policySystemModel.Proxy + "</Proxy>");
-            sXml = sXml.Append("<UserName>" + policySystemModel.UserName + "</UserName>");
-            sXml = sXml.Append("<Password>" + policySystemModel.Password + "</Password>");
-            sXml = sXml.Append("<URLParam>" + policySystemModel.URLParam + "</URLParam>");
-            sXml = sXml.Append("<FinancialUpdate>" + policySystemModel.FinancialUpdate + "</FinancialUpdate>");
-            sXml = sXml.Append("<UsePointAPI>" + policySystemModel.UsePointAPI + "</UsePointAPI>");
-            sXml = sXml.Append("<UsePointAPIURL>" + policySystemModel.PointAPIURL + "</UsePointAPIURL>");
-            sXml = sXml.Append("<DefaultPolicy>" + policySystemModel.DefaultPolicy + "</DefaultPolicy>");
-            sXml = sXml.Append("<SetResBalToZero>" + policySystemModel.SetResBalToZero + "</SetResBalToZero>");
-            sXml = sXml.Append("<DefaultUploadFlag>" + policySystemModel.DefaultUploadFlag + "</DefaultUploadFlag>");
-            sXml = sXml.Append("<DefaultAdd>" + policySystemModel.DefaultAdd + "</DefaultAdd>");
-            sXml = sXml.Append("<DefaultState>" + policySystemModel.DefaultState + "</DefaultState>");
-            sXml = sXml.Append("<DownloadCovgDefault>" + policySystemModel.DownloadCovgDefault + "</DownloadCovgDefault>");
-            sXml = sXml.Append("<policysystemid>" + policySystemModel.PolicySystemId + "</policysystemid>");
-            sXml = sXml.Append("<PolicySystemType codeid='" + policySystemModel.PolicySystemTypeCode.Id + "' >" + policySystemModel.PolicySystemType + "</PolicySystemType>");
-            sXml = sXml.Append("<TargetDatabase>" + policySystemModel.TargetDatabase + "</TargetDatabase>");
-            sXml = sXml.Append("<ClientFileFlag>" + policySystemModel.ClientFileFlag + " </ClientFileFlag>");
-            sXml = sXml.Append("<Version>" + policySystemModel.Version + "</Version>");
-            sXml = sXml.Append("<Versions Type='" + policySystemModel.PolicySystemType + "'></Versions>");
-            sXml = sXml.Append("<UseRMAUserForCFW>" + policySystemModel.UseRMAUserForCFW + "</UseRMAUserForCFW>");
-            sXml = sXml.Append("<CFWUserName>" + policySystemModel.CFWUserName + "</CFWUserName>");
-            sXml = sXml.Append("<CFWUserPassword>" + policySystemModel.CFWUserPassword + "</CFWUserPassword>");
-            sXml = sXml.Append("<PointURL>" + policySystemModel.PointURL + "</PointURL>");
-            sXml = sXml.Append("<LocCompny>" + policySystemModel.LocCompny + "</LocCompny>");
-            sXml = sXml.Append("<MasterCompany>" + policySystemModel.MasterCompany + "</MasterCompany>");
-            sXml = sXml.Append("<BusinessEntities>" + policySystemModel.BusinessEntity + "</BusinessEntities>");
-            sXml = sXml.Append("<MajorPerils>" + policySystemModel.MajorPeril + "</MajorPerils>");
-            sXml = sXml.Append("<IntertestList>" + policySystemModel.InterestList + "</IntertestList>");
-            sXml = sXml.Append("<DataDSNConnStr>" + policySystemModel.DataDSNConnStr + "</DataDSNConnStr>");
-            sXml = sXml.Append("<ClientDSNConnStr>" + policySystemModel.ClientDSNConnStr + "</ClientDSNConnStr>");
-            sXml = sXml.Append("<StagingConn>" + policySystemModel.StagingConn + "</StagingConn>");
-            sXml = sXml.Append("<DataDriverNm></DataDriverNm>");
-            sXml = sXml.Append("<DataServerNm></DataServerNm>");
-            sXml = sXml.Append("<DataLibraryList></DataLibraryList>");
-            sXml = sXml.Append("<DataDSN></DataDSN>");
-            sXml = sXml.Append("<DataDSNUser></DataDSNUser>");
-            sXml = sXml.Append("<DataDSNPwd></DataDSNPwd>");
-            sXml = sXml.Append("<WSSearchURL>" + policySystemModel.WSSearchURL + "</WSSearchURL>");
-            sXml = sXml.Append("<WSInquiryURL>" + policySystemModel.WSInquiryURL + "</WSInquiryURL>");
-            sXml = sXml.Append("<CASServerURL>" + policySystemModel.CASServerURL + "</CASServerURL>");
-            sXml = sXml.Append("<CASServiceURL>" + policySystemModel.CASServiceURL + "</CASServiceURL>");
-            sXml = sXml.Append("<CyberRegion>" + policySystemModel.Region + "</CyberRegion>");
-            sXml = sXml.Append("<CyberMasterCompany>" + policySystemModel.CyberMasterCompany + "</CyberMasterCompany>");
-            sXml = sXml.Append("<SearchUserName>" + policySystemModel.SearchUserName + "</SearchUserName>");
-            sXml = sXml.Append("<SearchPassword>" + policySystemModel.SearchPassword + "</SearchPassword>");
-            sXml = sXml.Append("<SearchUserDomain>" + policySystemModel.SearchUserDomain + "</SearchUserDomain>");
-            sXml = sXml.Append("<SearchInstance>" + policySystemModel.SearchInstance + "</SearchInstance>");
-            sXml = sXml.Append("<InquiryUserName>" + policySystemModel.InquiryUserName + "</InquiryUserName>");
-            sXml = sXml.Append("<InquiryPassword>" + policySystemModel.InquiryPassword + "</InquiryPassword>");
+            sXml.Append("<Call><Function>");
+            sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
+            sXml.Append("<PolicySysName>" + System.Web.HttpUtility.HtmlEncode(policySystemModel.PolicySysName) + "</PolicySysName>");
+            sXml.Append("<MappingTablePrefix>" + policySystemModel.MappingTablePrefix + "</MappingTablePrefix>");
+            sXml.Append("<Domain>" + policySystemModel.Domain + "</Domain>");
+            sXml.Append("<License>" + policySystemModel.License + "</License>");
+            sXml.Append("<Proxy>" + policySystemModel.Proxy + "</Proxy>");
+            sXml.Append("<UserName>" + policySystemModel.UserName + "</UserName>");
+            sXml.Append("<Password>" + policySystemModel.Password + "</Password>");
+            sXml.Append("<URLParam>" + policySystemModel.URLParam + "</URLParam>");
+            sXml.Append("<FinancialUpdate>" + policySystemModel.FinancialUpdate + "</FinancialUpdate>");
+            sXml.Append("<UsePointAPI>" + policySystemModel.UsePointAPI + "</UsePointAPI>");
+            sXml.Append("<UsePointAPIURL>" + policySystemModel.PointAPIURL + "</UsePointAPIURL>");
+            sXml.Append("<DefaultPolicy>" + policySystemModel.DefaultPolicy + "</DefaultPolicy>");
+            sXml.Append("<SetResBalToZero>" + policySystemModel.SetResBalToZero + "</SetResBalToZero>");
+            sXml.Append("<DefaultUploadFlag>" + policySystemModel.DefaultUploadFlag + "</DefaultUploadFlag>");
+            sXml.Append("<DefaultAdd>" + policySystemModel.DefaultAdd + "</DefaultAdd>");
+            sXml.Append("<DefaultState>" + policySystemModel.DefaultState + "</DefaultState>");
+            sXml.Append("<DownloadCovgDefault>" + policySystemModel.DownloadCovgDefault + "</DownloadCovgDefault>");
+            sXml.Append("<policysystemid>" + policySystemModel.PolicySystemId + "</policysystemid>");
+            sXml.Append("<PolicySystemType codeid='" + policySystemModel.PolicySystemTypeCode.Id + "' >" + policySystemModel.PolicySystemType + "</PolicySystemType>");
+            sXml.Append("<TargetDatabase>" + policySystemModel.TargetDatabase + "</TargetDatabase>");
+            sXml.Append("<ClientFileFlag>" + policySystemModel.ClientFileFlag + " </ClientFileFlag>");
+            sXml.Append("<Version>" + policySystemModel.Version + "</Version>");
+            sXml.Append("<Versions Type='" + policySystemModel.PolicySystemType + "'></Versions>");
+            sXml.Append("<UseRMAUserForCFW>" + policySystemModel.UseRMAUserForCFW + "</UseRMAUserForCFW>");
+            sXml.Append("<CFWUserName>" + policySystemModel.CFWUserName + "</CFWUserName>");
+            sXml.Append("<CFWUserPassword>" + policySystemModel.CFWUserPassword + "</CFWUserPassword>");
+            sXml.Append("<PointURL>" + policySystemModel.PointURL + "</PointURL>");
+            sXml.Append("<LocCompny>" + policySystemModel.LocCompny + "</LocCompny>");
+            sXml.Append("<MasterCompany>" + policySystemModel.MasterCompany + "</MasterCompany>");
+            sXml.Append("<BusinessEntities>" + policySystemModel.BusinessEntity + "</BusinessEntities>");
+            sXml.Append("<MajorPerils>" + policySystemModel.MajorPeril + "</MajorPerils>");
+            sXml.Append("<IntertestList>" + policySystemModel.InterestList + "</IntertestList>");
+            sXml.Append("<DataDSNConnStr>" + policySystemModel.DataDSNConnStr + "</DataDSNConnStr>");
+            sXml.Append("<ClientDSNConnStr>" + policySystemModel.ClientDSNConnStr + "</ClientDSNConnStr>");
+            sXml.Append("<StagingConn>" + policySystemModel.StagingConn + "</StagingConn>");
+            sXml.Append("<DataDriverNm></DataDriverNm>");
+            sXml.Append("<DataServerNm></DataServerNm>");
+            sXml.Append("<DataLibraryList></DataLibraryList>");
+            sXml.Append("<DataDSN></DataDSN>");
+            sXml.Append("<DataDSNUser></DataDSNUser>");
+            sXml.Append("<DataDSNPwd></DataDSNPwd>");
+            sXml.Append("<WSSearchURL>" + policySystemModel.WSSearchURL + "</WSSearchURL>");
+            sXml.Append("<WSInquiryURL>" + policySystemModel.WSInquiryURL + "</WSInquiryURL>");
+            sXml.Append("<CASServerURL>" + policySystemModel.CASServerURL + "</CASServerURL>");
+            sXml.Append("<CASServiceURL>" + policySystemModel.CASServiceURL + "</CASServiceURL>");
+            sXml.Append("<CyberRegion>" + policySystemModel.Region + "</CyberRegion>");
+            sXml.Append("<CyberMasterCompany>" + policySystemModel.CyberMasterCompany + "</CyberMasterCompany>");
+            sXml.Append("<SearchUserName>" + policySystemModel.SearchUserName + "</SearchUserName>");
+            sXml.Append("<SearchPassword>" + policySystemModel.SearchPassword + "</SearchPassword>");
+            sXml.Append("<SearchUserDomain>" + policySystemModel.SearchUserDomain + "</SearchUserDomain>");
+            sXml.Append("<SearchInstance>" + policySystemModel.SearchInstance + "</SearchInstance>");
+            sXml.Append("<InquiryUserName>" + policySystemModel.InquiryUserName + "</InquiryUserName>");
+            sXml.Append("<InquiryPassword>" + policySystemModel.InquiryPassword + "</InquiryPassword>");
             if (policySystemModel.CSAValueType != null)
             {
-                sXml = sXml.Append("<CSAValueType codeid='" + policySystemModel.CSAValueType.Id + "' >" + policySystemModel.CSAValueType.Desc + "</CSAValueType>");
+                 sXml.Append("<CSAValueType codeid='" + policySystemModel.CSAValueType.Id + "' >" + policySystemModel.CSAValueType.Desc + "</CSAValueType>");
             }
             else
             {
-                sXml = sXml.Append("<CSAValueType codeid='' ></CSAValueType>");
+                 sXml.Append("<CSAValueType codeid='' ></CSAValueType>");
             }
 
-            sXml = sXml.Append("<UpdatePolicyEntities>" + policySystemModel.UpdatePolicyEntities + "</UpdatePolicyEntities>");
+            sXml.Append("<UpdatePolicyEntities>" + policySystemModel.UpdatePolicyEntities + "</UpdatePolicyEntities>");
             if (!string.IsNullOrEmpty(policySystemModel.AddConfig) && policySystemModel.AddConfig.Equals("true"))
             {
                 sXml = AddUploadConfigData(policySystemModel, sXml);
 
                 if (string.IsNullOrEmpty(policySystemModel.Payee2inPMSPAP00))
                 {
-                    sXml = sXml.Append("<Payee2inPMSPAP00>0</Payee2inPMSPAP00>");
+                    sXml.Append("<Payee2inPMSPAP00>0</Payee2inPMSPAP00>");
                 }
                 else
                 {
-                    sXml = sXml.Append("<Payee2inPMSPAP00>" + policySystemModel.Payee2inPMSPAP00 + "</Payee2inPMSPAP00>");
+                    sXml.Append("<Payee2inPMSPAP00>" + policySystemModel.Payee2inPMSPAP00 + "</Payee2inPMSPAP00>");
                 }
             }
             else
             {
-                sXml = sXml.Append("<DefaultClmOffice></DefaultClmOffice>");
-                sXml = sXml.Append("<DefaultExaminer></DefaultExaminer>");
-                sXml = sXml.Append("<DefaultExaminerCD></DefaultExaminerCD>");
-                sXml = sXml.Append("<DefaultAdjustor></DefaultAdjustor>");
-                sXml = sXml.Append("<EntryInPMSP0000For></EntryInPMSP0000For>");
-                sXml = sXml.Append("<Adjustor></Adjustor>");
-                sXml = sXml.Append("<ClmOffice></ClmOffice>");
-                sXml = sXml.Append("<Examiner></Examiner>");
-                sXml = sXml.Append("<ExaminerCD></ExaminerCD>");
-                sXml = sXml.Append("<ExemptClaimId></ExemptClaimId>");
-                sXml = sXml.Append("<UploadVoucher></UploadVoucher>");
-                sXml = sXml.Append("<Payee2inPMSPAP00></Payee2inPMSPAP00>");
+                sXml.Append("<DefaultClmOffice></DefaultClmOffice>");
+                sXml.Append("<DefaultExaminer></DefaultExaminer>");
+                sXml.Append("<DefaultExaminerCD></DefaultExaminerCD>");
+                sXml.Append("<DefaultAdjustor></DefaultAdjustor>");
+                sXml.Append("<EntryInPMSP0000For></EntryInPMSP0000For>");
+                sXml.Append("<Adjustor></Adjustor>");
+                sXml.Append("<ClmOffice></ClmOffice>");
+                sXml.Append("<Examiner></Examiner>");
+                sXml.Append("<ExaminerCD></ExaminerCD>");
+                sXml.Append("<ExemptClaimId></ExemptClaimId>");
+                sXml.Append("<UploadVoucher></UploadVoucher>");
+                sXml.Append("<Payee2inPMSPAP00></Payee2inPMSPAP00>");
             }
 
-            sXml = sXml.Append("<RealTimeUpload> " + policySystemModel.RealTimeUpload + "</RealTimeUpload>");
-            sXml = sXml.Append("<UploadServiceUrl>" + policySystemModel.UploadServiceUrl + "</UploadServiceUrl>");
-            sXml = sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
-            XElement oTemplate = XElement.Parse(sXml.ToString());
-
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+            sXml.Append("<RealTimeUpload> " + policySystemModel.RealTimeUpload + "</RealTimeUpload>");
+            sXml.Append("<UploadServiceUrl>" + policySystemModel.UploadServiceUrl + "</UploadServiceUrl>");
+            sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
+            xmlNodeDoc = ReturnXmlDocument(sXml.ToString());
 
             return xmlNodeDoc;
         }
@@ -482,8 +446,8 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument GetMessageTemplateForDeleting(string selectedRowId)
         {
-            XmlDocument xmlNodeDoc = new XmlDocument();
-            XElement oTemplate = XElement.Parse(@"            
+            XmlDocument xmlNodeDoc;
+            string str = @"            
                 <Message>               
                 <Call>
                     <Function></Function>
@@ -494,11 +458,9 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                     </Details>
                 </Document>
             </Message>        
-            ");
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+            ";
+
+            xmlNodeDoc = ReturnXmlDocument(str);
 
             return xmlNodeDoc;
         }
@@ -511,18 +473,15 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <returns> XmlDocument. </returns>
         internal static XmlDocument GetXMLForPasswordUpdate(string selectedRowId, string newPassword)
         {
-            XmlDocument xmlNodeDoc = new XmlDocument();
+            XmlDocument xmlNodeDoc;
             StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Call><Function>");
-            sXml = sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys><ChangePassword>");
-            sXml = sXml.Append("<NewPassword>" + newPassword + "</NewPassword>");
-            sXml = sXml.Append("<policysystemid>" + selectedRowId + "</policysystemid>");
-            sXml = sXml.Append("</ChangePassword></PolicySys></PolicyInterface></Document></Message>");
-            XElement oTemplate = XElement.Parse(sXml.ToString());
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+            sXml.Append("<Call><Function>");
+            sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys><ChangePassword>");
+            sXml.Append("<NewPassword>" + newPassword + "</NewPassword>");
+            sXml.Append("<policysystemid>" + selectedRowId + "</policysystemid>");
+            sXml.Append("</ChangePassword></PolicySys></PolicyInterface></Document></Message>");
+
+            xmlNodeDoc = ReturnXmlDocument(sXml.ToString());
 
             return xmlNodeDoc;
         }
@@ -530,10 +489,12 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <summary>
         /// GetDataSourceValidationTemplate.
         /// </summary>
+        /// <param name="validationTemplateModel">The validationTemplateModel. </param>
         /// <returns> XElement. </returns>
-        internal static XElement GetDataSourceValidationTemplate()
+        internal static XmlDocument GetDataSourceValidationTemplate(ValidationTemplateModel validationTemplateModel)
         {
-            XElement oTemplate = XElement.Parse(@"
+            XmlDocument xmlNodeDoc;
+            string strXml = @"
             <Message>
                 <Authorization>45990435-011c-4789-ad28-8a2c95bae261</Authorization> 
                 <Call>
@@ -548,18 +509,18 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                     <keys>
                         <DBkey>
                             <displaycolumn>
-                                  <control name='hdnPolicySystemId' type='hidden' value='' /> 
+                                  <control name='hdnPolicySystemId' type='hidden' value='" + validationTemplateModel.PolicySystemId + @"' /> 
                           </displaycolumn>
                         </DBkey>
                         <loginkey /> 
                         <loginscreenkeys>
-                              <inputdrivername></inputdrivername>
-                              <inputservername></inputservername> 
-                              <inputdatabasename></inputdatabasename> 
-                              <inputlibrarylist></inputlibrarylist>
-                              <inputloginuser></inputloginuser> 
-                              <inputpassword></inputpassword> 
-                              <dsntype></dsntype>
+                              <inputdrivername>" + validationTemplateModel.DataDriverNm + @"</inputdrivername>
+                              <inputservername>" + validationTemplateModel.DataServerNm + @"</inputservername> 
+                              <inputdatabasename>" + validationTemplateModel.DataDSN + @"</inputdatabasename> 
+                              <inputlibrarylist>" + validationTemplateModel.DataLibraryList + @"</inputlibrarylist>
+                              <inputloginuser>" + validationTemplateModel.DataDSNUser + @"</inputloginuser> 
+                              <inputpassword>" + validationTemplateModel.DataDSNPwd + @"</inputpassword> 
+                              <dsntype>" + validationTemplateModel.DsnType + @"</dsntype>
                         </loginscreenkeys>
                         <resultkeys>
                             <connkey /> 
@@ -567,68 +528,11 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                     </keys>
                 </form>
             </Document>
-        </Message>
+        </Message>";
 
-        
-            ");
-            return oTemplate;
-        }
+            xmlNodeDoc = ReturnXmlDocument(strXml);
 
-        /// <summary>
-        /// FillDataSourceValidationTemplate.
-        /// </summary>
-        /// <param name="oMessageElement">The oMessageElement. </param>
-        /// <param name="validationTemplateModel"> The validationTemplateModel.</param>
-        internal static void FillDataSourceValidationTemplate(XElement oMessageElement, ValidationTemplateModel validationTemplateModel)
-        {
-            XElement oElement;
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputservername");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataServerNm;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/dsntype");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DsnType;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputdatabasename");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataDSN;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputlibrarylist");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataLibraryList;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputloginuser");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataDSNUser;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputpassword");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataDSNPwd;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/loginscreenkeys/inputdrivername");
-            if (oElement != null)
-            {
-                oElement.Value = validationTemplateModel.DataDriverNm;
-            }
-
-            oElement = oMessageElement.XPathSelectElement("./Document/form/keys/DBkey/displaycolumn/control[@name='hdnPolicySystemId']");
-            if (oElement != null)
-            {
-                oElement.Attribute("value").Value = validationTemplateModel.PolicySystemId;
-            }
+            return xmlNodeDoc;
         }
 
         /// <summary>
@@ -643,61 +547,56 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             if (!string.IsNullOrEmpty(policySystemId))
             {
                 StringBuilder sXml = new StringBuilder("<Message>");
-                sXml = sXml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-                sXml = sXml.Append("<Call><Function>");
-                sXml = sXml.Append("SetUpPolicySystemAdaptor.GetById");
-                sXml = sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
-                sXml = sXml.Append("<PolicySysName></PolicySysName>");
-                sXml = sXml.Append("<MappingTablePrefix></MappingTablePrefix>");
-                sXml = sXml.Append("<Domain></Domain>");
-                sXml = sXml.Append("<License></License>");
-                sXml = sXml.Append("<Proxy></Proxy>");
-                sXml = sXml.Append("<UserName></UserName>");
-                sXml = sXml.Append("<Password></Password>");
-                sXml = sXml.Append("<URLParam></URLParam>");
-                sXml = sXml.Append("<FinancialUpdate></FinancialUpdate>");
-                sXml = sXml.Append("<RealTimeUpload></RealTimeUpload>");
-                sXml = sXml.Append("<DefaultPolicy></DefaultPolicy>");
-                sXml = sXml.Append("<SetResBalToZero></SetResBalToZero>");
-                sXml = sXml.Append("<DefaultUploadFlag></DefaultUploadFlag>");
-                sXml = sXml.Append("<DefaultAdd></DefaultAdd>");
-                sXml = sXml.Append("<DefaultState></DefaultState>");
-                sXml = sXml.Append("<DownloadCovgDefault></DownloadCovgDefault>");
-                sXml = sXml.Append("<policysystemid>" + policySystemId + "</policysystemid>");
-                sXml = sXml.Append("<PolicySystemType codeid='' ></PolicySystemType>");
-                sXml = sXml.Append("<TargetDatabase></TargetDatabase>");
-                sXml = sXml.Append("<ClientFileFlag></ClientFileFlag>");
-                sXml = sXml.Append("<Version> </Version>");
-                sXml = sXml.Append("<Versions Type=''></Versions>");
-                sXml = sXml.Append("<UseRMAUserForCFW></UseRMAUserForCFW>");
-                sXml = sXml.Append("<CFWUserName></CFWUserName>");
-                sXml = sXml.Append("<CFWUserPassword></CFWUserPassword>");
-                sXml = sXml.Append("<PointURL></PointURL>");
-                sXml = sXml.Append("<UsePointAPI></UsePointAPI>");
-                sXml = sXml.Append("<UsePointAPIURL></UsePointAPIURL>");
-                sXml = sXml.Append("<LocCompny></LocCompny>");
-                sXml = sXml.Append("<MasterCompany></MasterCompany>");
-                sXml = sXml.Append("<BusinessEntities></BusinessEntities>");
-                sXml = sXml.Append("<MajorPerils></MajorPerils>");
-                sXml = sXml.Append("<IntertestList></IntertestList>");
-                sXml = sXml.Append("<DataDSNConnStr></DataDSNConnStr>");
-                sXml = sXml.Append("<ClientDSNConnStr></ClientDSNConnStr>");
-                sXml = sXml.Append("<StagingConn></StagingConn>");
-                sXml = sXml.Append("<DSNType>" + dsnType + "</DSNType>");
-                sXml = sXml.Append("<DataDriverNm></DataDriverNm>");
-                sXml = sXml.Append("<DataServerNm></DataServerNm>");
-                sXml = sXml.Append("<DataLibraryList></DataLibraryList>");
-                sXml = sXml.Append("<DataDSN></DataDSN>");
-                sXml = sXml.Append("<DataDSNUser></DataDSNUser>");
-                sXml = sXml.Append("<DataDSNPwd></DataDSNPwd>");
-                sXml = sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
-                XElement oTemplate = XElement.Parse(sXml.ToString());
-                using (XmlReader reader = oTemplate.CreateReader())
-                {
-                    xmlNodeDoc.Load(reader);
-                }
+                sXml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+                sXml.Append("<Call><Function>");
+                sXml.Append("SetUpPolicySystemAdaptor.GetById");
+                sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
+                sXml.Append("<PolicySysName></PolicySysName>");
+                sXml.Append("<MappingTablePrefix></MappingTablePrefix>");
+                sXml.Append("<Domain></Domain>");
+                sXml.Append("<License></License>");
+                sXml.Append("<Proxy></Proxy>");
+                sXml.Append("<UserName></UserName>");
+                sXml.Append("<Password></Password>");
+                sXml.Append("<URLParam></URLParam>");
+                sXml.Append("<FinancialUpdate></FinancialUpdate>");
+                sXml.Append("<RealTimeUpload></RealTimeUpload>");
+                sXml.Append("<DefaultPolicy></DefaultPolicy>");
+                sXml.Append("<SetResBalToZero></SetResBalToZero>");
+                sXml.Append("<DefaultUploadFlag></DefaultUploadFlag>");
+                sXml.Append("<DefaultAdd></DefaultAdd>");
+                sXml.Append("<DefaultState></DefaultState>");
+                sXml.Append("<DownloadCovgDefault></DownloadCovgDefault>");
+                sXml.Append("<policysystemid>" + policySystemId + "</policysystemid>");
+                sXml.Append("<PolicySystemType codeid='' ></PolicySystemType>");
+                sXml.Append("<TargetDatabase></TargetDatabase>");
+                sXml.Append("<ClientFileFlag></ClientFileFlag>");
+                sXml.Append("<Version> </Version>");
+                sXml.Append("<Versions Type=''></Versions>");
+                sXml.Append("<UseRMAUserForCFW></UseRMAUserForCFW>");
+                sXml.Append("<CFWUserName></CFWUserName>");
+                sXml.Append("<CFWUserPassword></CFWUserPassword>");
+                sXml.Append("<PointURL></PointURL>");
+                sXml.Append("<UsePointAPI></UsePointAPI>");
+                sXml.Append("<UsePointAPIURL></UsePointAPIURL>");
+                sXml.Append("<LocCompny></LocCompny>");
+                sXml.Append("<MasterCompany></MasterCompany>");
+                sXml.Append("<BusinessEntities></BusinessEntities>");
+                sXml.Append("<MajorPerils></MajorPerils>");
+                sXml.Append("<IntertestList></IntertestList>");
+                sXml.Append("<DataDSNConnStr></DataDSNConnStr>");
+                sXml.Append("<ClientDSNConnStr></ClientDSNConnStr>");
+                sXml.Append("<StagingConn></StagingConn>");
+                sXml.Append("<DSNType>" + dsnType + "</DSNType>");
+                sXml.Append("<DataDriverNm></DataDriverNm>");
+                sXml.Append("<DataServerNm></DataServerNm>");
+                sXml.Append("<DataLibraryList></DataLibraryList>");
+                sXml.Append("<DataDSN></DataDSN>");
+                sXml.Append("<DataDSNUser></DataDSNUser>");
+                sXml.Append("<DataDSNPwd></DataDSNPwd>");
+                sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
 
-                return xmlNodeDoc;
+                xmlNodeDoc = ReturnXmlDocument(sXml.ToString());
             }
 
             return xmlNodeDoc;
@@ -711,24 +610,21 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         internal static XmlDocument GetVersionTemplate(string policySystemTypeCode)
         {
             string sPolSysTypeCode = "0";
-            XmlDocument xmlNodeDoc = new XmlDocument();
+            XmlDocument xmlNodeDoc;
             if (!string.IsNullOrEmpty(policySystemTypeCode))
             {
                 sPolSysTypeCode = policySystemTypeCode;
             }
 
             StringBuilder sXml = new StringBuilder("<Message>");
-            sXml = sXml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
-            sXml = sXml.Append("<Call><Function>");
-            sXml = sXml.Append("SetUpPolicySystemAdaptor.GetVersionInfo");
-            sXml = sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
-            sXml = sXml.Append("<Versions Type='" + sPolSysTypeCode + "'></Versions>");
-            sXml = sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
-            XElement oTemplate = XElement.Parse(sXml.ToString());
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+            sXml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            sXml.Append("<Call><Function>");
+            sXml.Append("SetUpPolicySystemAdaptor.GetVersionInfo");
+            sXml.Append("</Function></Call><Document><PolicyInterface><FunctionToCall/><PolicySys>");
+            sXml.Append("<Versions Type='" + sPolSysTypeCode + "'></Versions>");
+            sXml.Append("</PolicySys></PolicyInterface></Document></Message>");
+
+            xmlNodeDoc = ReturnXmlDocument(sXml.ToString());
 
             return xmlNodeDoc;
         }
@@ -739,8 +635,8 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument GetDataSourceTemplate()
         {
-            XmlDocument xmlNodeDoc = new XmlDocument();
-            XElement oTemplate = XElement.Parse(@"
+            XmlDocument xmlNodeDoc;
+            string strXml = @"
             <Message>
               <Authorization>1f5c22e4-6909-49bb-b541-061e650a5d79</Authorization> 
               <Call>
@@ -771,13 +667,9 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                       </EditDsnKeys>
                  </form>
               </Document>
-             </Message>
-        
-            ");
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+             </Message>";
+
+            xmlNodeDoc = ReturnXmlDocument(strXml);
 
             return xmlNodeDoc;
         }
@@ -786,72 +678,84 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         {
             if (string.IsNullOrEmpty(policySystemModel.DefaultClmOffice))
             {
-                sXml = sXml.Append("<DefaultClmOffice>0</DefaultClmOffice>");
+                sXml.Append("<DefaultClmOffice>0</DefaultClmOffice>");
             }
             else
             {
-                sXml = sXml.Append("<DefaultClmOffice>" + policySystemModel.DefaultClmOffice + "</DefaultClmOffice>");
+                sXml.Append("<DefaultClmOffice>" + policySystemModel.DefaultClmOffice + "</DefaultClmOffice>");
             }
 
             if (string.IsNullOrEmpty(policySystemModel.DefaultExaminer))
             {
-                sXml = sXml.Append("<DefaultExaminer>0</DefaultExaminer>");
+                sXml.Append("<DefaultExaminer>0</DefaultExaminer>");
             }
             else
             {
-                sXml = sXml.Append("<DefaultExaminer>" + policySystemModel.DefaultExaminer + "</DefaultExaminer>");
+                sXml.Append("<DefaultExaminer>" + policySystemModel.DefaultExaminer + "</DefaultExaminer>");
             }
 
             if (string.IsNullOrEmpty(policySystemModel.DefaultExaminerCD))
             {
-                sXml = sXml.Append("<DefaultExaminerCD>0</DefaultExaminerCD>");
+                sXml.Append("<DefaultExaminerCD>0</DefaultExaminerCD>");
             }
             else
             {
-                sXml = sXml.Append("<DefaultExaminerCD>" + policySystemModel.DefaultExaminerCD + "</DefaultExaminerCD>");
+                sXml.Append("<DefaultExaminerCD>" + policySystemModel.DefaultExaminerCD + "</DefaultExaminerCD>");
             }
 
             if (string.IsNullOrEmpty(policySystemModel.DefaultAdjustor))
             {
-                sXml = sXml.Append("<DefaultAdjustor>0</DefaultAdjustor>");
+                sXml.Append("<DefaultAdjustor>0</DefaultAdjustor>");
             }
             else
             {
-                sXml = sXml.Append("<DefaultAdjustor>" + policySystemModel.DefaultAdjustor + "</DefaultAdjustor>");
+                sXml.Append("<DefaultAdjustor>" + policySystemModel.DefaultAdjustor + "</DefaultAdjustor>");
             }
 
             if (string.IsNullOrEmpty(policySystemModel.EntryInPMSP0000For))
             {
-                sXml = sXml.Append("<EntryInPMSP0000For>0</EntryInPMSP0000For>");
+                sXml.Append("<EntryInPMSP0000For>0</EntryInPMSP0000For>");
             }
             else
             {
-                sXml = sXml.Append("<EntryInPMSP0000For>" + policySystemModel.EntryInPMSP0000For + "</EntryInPMSP0000For>");
+                sXml.Append("<EntryInPMSP0000For>" + policySystemModel.EntryInPMSP0000For + "</EntryInPMSP0000For>");
             }
 
-            sXml = sXml.Append("<Adjustor>" + policySystemModel.Adjustor + "</Adjustor>");
-            sXml = sXml.Append("<ClmOffice>" + policySystemModel.ClmOffice + "</ClmOffice>");
-            sXml = sXml.Append("<Examiner>" + policySystemModel.Examiner + "</Examiner>");
-            sXml = sXml.Append("<ExaminerCD>" + policySystemModel.ExaminerCD + "</ExaminerCD>");
+            sXml.Append("<Adjustor>" + policySystemModel.Adjustor + "</Adjustor>");
+            sXml.Append("<ClmOffice>" + policySystemModel.ClmOffice + "</ClmOffice>");
+            sXml.Append("<Examiner>" + policySystemModel.Examiner + "</Examiner>");
+            sXml.Append("<ExaminerCD>" + policySystemModel.ExaminerCD + "</ExaminerCD>");
             if (string.IsNullOrEmpty(policySystemModel.ExemptClaimId))
             {
-                sXml = sXml.Append("<ExemptClaimId>0</ExemptClaimId>");
+                sXml.Append("<ExemptClaimId>0</ExemptClaimId>");
             }
             else
             {
-                sXml = sXml.Append("<ExemptClaimId>" + policySystemModel.ExemptClaimId + "</ExemptClaimId>");
+                sXml.Append("<ExemptClaimId>" + policySystemModel.ExemptClaimId + "</ExemptClaimId>");
             }
 
             if (string.IsNullOrEmpty(policySystemModel.UploadVoucher))
             {
-                sXml = sXml.Append("<UploadVoucher>0</UploadVoucher>");
+                sXml.Append("<UploadVoucher>0</UploadVoucher>");
             }
             else
             {
-                sXml = sXml.Append("<UploadVoucher>" + policySystemModel.UploadVoucher + "</UploadVoucher>");
+                sXml.Append("<UploadVoucher>" + policySystemModel.UploadVoucher + "</UploadVoucher>");
             }
 
             return sXml;
+        }
+
+        private static XmlDocument ReturnXmlDocument(string data)
+        {
+            if (string.IsNullOrEmpty(data))
+            {
+                return null;
+            }
+
+            XmlDocument document = new XmlDocument();
+            document.LoadXml(data);
+            return document;
         }
     }
 }

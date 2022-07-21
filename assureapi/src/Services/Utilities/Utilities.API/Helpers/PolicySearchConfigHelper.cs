@@ -6,11 +6,8 @@ namespace Utilities.API.Helpers
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
-    using System.Xml.Linq;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.PolicySearch;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
@@ -24,53 +21,49 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputDocPolicySearchConfig()
         {
-            XElement templateObject = XElement.Parse(@"
-                  <PolicySearchConfig>
-                   <SysName></SysName>
-                   <PolSym></PolSym>
-                   <Module></Module>
-                   <Lob></Lob>
-                   <PolNum></PolNum>
-                   <PolState></PolState>
-                   <LocCmpny></LocCmpny>
-                   <LossDate></LossDate>
-                   <AgntNum></AgntNum>
-                   <InsrdZip></InsrdZip>
-                   <CustNum></CustNum>
-                   <MstrCmpny></MstrCmpny>
-                   <InsrdCity></InsrdCity>
-                   <InsrdSSN></InsrdSSN>
-                   <GrpNum></GrpNum>
-                   <InsrdLastName></InsrdLastName>
-                   <InsrdFirstName></InsrdFirstName>
-                   <InsrdName></InsrdName>
-                   <SysNameText></SysNameText>
-                   <PolSymText></PolSymText>
-                   <ModuleText></ModuleText>
-                   <LobText></LobText>
-                   <PolNumText></PolNumText>
-                   <PolStateText></PolStateText>
-                   <LocCmpnyText></LocCmpnyText>
-                   <LossDateText></LossDateText>
-                   <AgntNumText></AgntNumText>
-                   <InsrdZipText></InsrdZipText>
-                   <CustNumText></CustNumText>
-                   <MstrCmpnyText></MstrCmpnyText>
-                   <InsrdCityText></InsrdCityText>
-                   <InsrdSSNText></InsrdSSNText>
-                   <GrpNumText></GrpNumText>
-                   <InsrdLastNameText></InsrdLastNameText>
-                   <InsrdFirstNameText></InsrdFirstNameText>
-                   <InsrdNameText></InsrdNameText>
-                   </PolicySearchConfig>
-                ");
-            var xmlDocument = new XmlDocument();
-            using (var xmlReader = templateObject.CreateReader())
-            {
-                xmlDocument.Load(xmlReader);
-            }
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            StringBuilder sXml = new StringBuilder("<PolicySearchConfig> ");
+            sXml.Append("<SysName></SysName>");
+            sXml.Append("<PolSym></PolSym>");
+            sXml.Append("<Module></Module>");
+            sXml.Append("<Lob></Lob>");
+            sXml.Append("<PolNum></PolNum>");
+            sXml.Append("<PolState></PolState>");
+            sXml.Append("<LocCmpny></LocCmpny>");
+            sXml.Append("<LossDate></LossDate>");
+            sXml.Append("<AgntNum></AgntNum>");
+            sXml.Append("<InsrdZip></InsrdZip>");
+            sXml.Append("<CustNum></CustNum>");
+            sXml.Append("<MstrCmpny></MstrCmpny>");
+            sXml.Append("<InsrdCity></InsrdCity>");
+            sXml.Append("<InsrdSSN></InsrdSSN>");
+            sXml.Append("<GrpNum></GrpNum>");
+            sXml.Append("<InsrdLastName></InsrdLastName>");
+            sXml.Append("<InsrdFirstName></InsrdFirstName>");
+            sXml.Append("<InsrdName></InsrdName>");
+            sXml.Append("<SysNameText></SysNameText>");
+            sXml.Append("<PolSymText></PolSymText>-");
+            sXml.Append("<ModuleText></ModuleText>");
+            sXml.Append("<LobText></LobText>");
+            sXml.Append("<PolNumText></PolNumText>");
+            sXml.Append("<PolStateText></PolStateText>");
+            sXml.Append("<LocCmpnyText></LocCmpnyText>");
+            sXml.Append("<LossDateText></LossDateText>");
+            sXml.Append("<AgntNumText></AgntNumText>  ");
+            sXml.Append("<InsrdZipText></InsrdZipText>");
+            sXml.Append("<CustNumText></CustNumText>");
+            sXml.Append("<MstrCmpnyText></MstrCmpnyText>");
+            sXml.Append("<InsrdCityText></InsrdCityText>");
+            sXml.Append("<InsrdSSNText></InsrdSSNText>");
+            sXml.Append("<GrpNumText></GrpNumText>");
+            sXml.Append("<InsrdLastNameText></InsrdLastNameText>");
+            sXml.Append("<InsrdFirstNameText></InsrdFirstNameText>");
+            sXml.Append("<InsrdNameText></InsrdNameText>");
+            sXml.Append("</PolicySearchConfig>");
 
-            return xmlDocument;
+            xmlNodeDoc.LoadXml(sXml.ToString());
+
+            return xmlNodeDoc;
         }
 
         /// <summary>
@@ -119,29 +112,28 @@ namespace Utilities.API.Helpers
             sXml.Append("<InsrdFirstNameText>" + inputpolicysearchparams.InsrdFirstNameText + "</InsrdFirstNameText>");
             sXml.Append("<InsrdNameText>" + inputpolicysearchparams.InsrdNameText + "</InsrdNameText>");
             sXml.Append("</PolicySearchConfig> ");
-            XElement oTemplate = XElement.Parse(sXml.ToString());
-            using (XmlReader reader = oTemplate.CreateReader())
-            {
-                xmlNodeDoc.Load(reader);
-            }
+            xmlNodeDoc.LoadXml(sXml.ToString());
 
             return xmlNodeDoc;
         }
 
         /// <summary>GetPolicySearchConfigSetup list .</summary>
         /// <param name="objUserLogin">The UserLogin.</param>
-        /// <param name="configKeys">The configKeys.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="policysearchconfigAdaptor">The supplementalgridAdaptor.</param>
         /// <returns>GetPolicySearchConfigSetup list.</returns>
-        internal static PolicySearchMapping GetPolicySearchConfigSetup(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IPolicySearchConfigAdaptor policysearchconfigAdaptor)
+        internal static PolicySearchMapping GetPolicySearchConfigSetup(UserLogin objUserLogin, IPolicySearchConfigAdaptor policysearchconfigAdaptor)
         {
             PolicySearchMapping objPolicySearchMapping = new PolicySearchMapping();
 
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = InputDocPolicySearchConfig();
-            policysearchconfigAdaptor.GetSavedPolicySrchConfig(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            policysearchconfigAdaptor.GetSavedPolicySrchConfig(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 XmlDocument xmlServiceDoc = new XmlDocument();
@@ -231,28 +223,20 @@ namespace Utilities.API.Helpers
                 objPolicySearchMapping.Embedded = new PolicySearchMappingList() { PolicySearchs = policysearchlist };
             }
 
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
-            }
-
             return objPolicySearchMapping;
         }
 
         /// <summary>SavePolicySearchConfigSetup.</summary>
         /// <param name="objUserLogin">The UserLogin.</param>
-        /// <param name="configKeys">The configKeys.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="policysearchconfigAdaptor">The policysearchconfigAdaptor.</param>
         /// <param name="inputpolicysearchparams">The inputpolicysearchparams.</param>
         /// <returns>Save PolicySearchConfigsetup. </returns>
-        internal static PolicySearch SavePolicySearchConfigSetup(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IPolicySearchConfigAdaptor policysearchconfigAdaptor, PolicySearch inputpolicysearchparams)
+        internal static PolicySearch SavePolicySearchConfigSetup(UserLogin objUserLogin, IPolicySearchConfigAdaptor policysearchconfigAdaptor, PolicySearch inputpolicysearchparams)
         {
             PolicySearch policysearchresponse = new PolicySearch();
-            XmlDocument xmlDocumentOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlTemplate = SaveTemplate(inputpolicysearchparams);
-            policysearchconfigAdaptor.SavePolicySrchConfig(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            policysearchconfigAdaptor.SavePolicySrchConfig(xmlTemplate, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -263,14 +247,7 @@ namespace Utilities.API.Helpers
 
         private static bool PolicySearchConfigSetting(XmlNode node)
         {
-            if (node != null && node.InnerText != null)
-            {
-                return node.InnerText.ToLower() == "true";
-            }
-            else
-            {
-                return false;
-            }
+            return node?.InnerText?.ToLower().Equals("true") ?? false;
         }
     }
 }

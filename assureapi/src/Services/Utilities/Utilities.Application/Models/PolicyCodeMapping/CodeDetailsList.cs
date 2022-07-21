@@ -26,6 +26,5 @@ namespace Utilities.Application.Models.PolicyCodeMapping
         /// The mapped codes.
         /// </value>
         public List<MappedCodes> MappedCodes { get; set; }
-
     }
 }

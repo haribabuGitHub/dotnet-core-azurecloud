@@ -44,9 +44,8 @@ namespace Claims.ResourceAPI.Resources
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
-        /// <param name="webHostEnvironment">The web Host Environment.</param>
         /// <returns>dynamic value.</returns>
-        public dynamic GetGridView(string gridId, ConnectionStrings connectionStringKeys, IWebHostEnvironment webHostEnvironment);
+        public object GetGridView(string gridId, ConnectionStrings connectionStringKeys);
 
         /// <summary>
         /// Gets the global resources.

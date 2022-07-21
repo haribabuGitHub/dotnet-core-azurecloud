@@ -382,7 +382,7 @@ namespace Claims.ResourceAPI.Controllers
         [Route("grids/{gridid}/view", Name = "GridView")]
         public IActionResult GetGridView([FromRoute] string gridid)
         {
-            return new OkObjectResult(this.resource.GetGridView(gridid, this.connectionStringKeys, this.webHostEnvironment));
+            return this.Ok(this.resource.GetGridView(gridid, this.connectionStringKeys));
         }
 
         /// <summary>

@@ -27,18 +27,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         private readonly string conectionString;
         private readonly ConnectionStrings connectionStrings;
-        private readonly int clientId = 0;
+        private readonly int clientId;
         private readonly IConfiguration configKeys;
 
         /// <summary>
         ///constructor
         /// </summary>
-        public SetUpPolicySystem(UserLogin objUserLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public SetUpPolicySystem(UserLogin objUserLogin)
         {
-            clientId = p_iClientId;
+            clientId = objUserLogin.ClientId;
             conectionString = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            connectionStrings = ConnectionStringKeys;
-            configKeys = configJson;
+            connectionStrings = objUserLogin.ConnectionStrings;
+            configKeys = objUserLogin.Configuration;
         }
 
         #region LoadData
@@ -48,14 +48,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public PolicySystemList LoadData(int policySystemId, int pageSize, int pageNumber)
         {
             string sSQL;            
-            LocalCache objLocalCache = null;
             PolicySystemList policySystemList = new PolicySystemList
             {
                 PolicySystemSetupList = new List<PolicySystemModel>()
             };
             try
             {
-                objLocalCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);
+                using LocalCache objLocalCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);
                 if(policySystemId > 0)
                 {
                     sSQL = "SELECT * FROM POLICY_X_WEB WHERE POLICY_SYSTEM_ID = "+ policySystemId + " ORDER BY POLICY_SYSTEM_ID DESC";
@@ -94,17 +93,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }         
                 
                 SetPolicySystemDataList(objLocalCache, policySystemList, objDataset, iRowStart,iRowEnd);               
-
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException("Error in LoadData() in SetUpPolicySystem", p_objEx);
             }
-            finally
-            {
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
-            }
+           
             return policySystemList;
         }
 
@@ -221,35 +215,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         Id = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["POLICY_SYSTEM_CODE"], this.clientId)
                     },
                     Versions = versionMappingModel
-
                 };
                 policySystemList.PolicySystemSetupList.Add(policySystemModel);
             }
-
         }
         #endregion
 
         #region RefreshPolicySystems
         public bool RefreshPolicySystems()
         {
-            DbReader objReader = null;
             string sSQL;
             int iPolicysystemTypeId;
-
-            string sMappingTablePrefix;	// aaggarwal29: Code mapping change
+            string sMappingTablePrefix;	
             try
             {
-                // rrachev RMA-1663
                 int iPointPolicySystemCode = 0;
-                Dictionary<int, String> dctPolicyForUpdate = new Dictionary<int, String>(); // Dictionary<PolicyId, Version>
-                using (LocalCache objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings)) // rrachev RMA-1663
+                Dictionary<int, String> dctPolicyForUpdate = new Dictionary<int, String>(); 
+                using (LocalCache objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings)) 
                 {
-                    sSQL = "SELECT POLICY_SYSTEM_ID,VERSION,RELEASE_VERSION,POLICY_SYSTEM_CODE,TABLE_PREFIX FROM POLICY_X_WEB"; // aaggarwal29: Code mapping change, rrachev: add columns POLICY_SYSTEM_ID,VERSION,RELEASE_VERSION
-                    objReader = DbFactory.GetDbReader(this.conectionString, sSQL);
+                    sSQL = "SELECT POLICY_SYSTEM_ID,VERSION,RELEASE_VERSION,POLICY_SYSTEM_CODE,TABLE_PREFIX FROM POLICY_X_WEB";
+                   using DbReader objReader = DbFactory.GetDbReader(this.conectionString, sSQL);
                     while (objReader.Read())
                     {
                         iPolicysystemTypeId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(objReader.GetValue("POLICY_SYSTEM_CODE")), out bool bSuccess);
-                        // rrachev RMA-1663 Begin
                         if (iPointPolicySystemCode == 0)
                         {
                             string policySystemName = objCache.GetShortCode(iPolicysystemTypeId);
@@ -261,32 +249,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             dctPolicyForUpdate.Add(objReader.GetInt("POLICY_SYSTEM_ID"), objReader.GetString("VERSION"));
                         }
-                        // rrachev RMA-1663 End
-                        sMappingTablePrefix = objReader.GetString("TABLE_PREFIX"); // aaggarwal29: Code mapping change
-                        InsertPSMapTablesIntoGlossary(iPolicysystemTypeId, sMappingTablePrefix); // aaggarwal29: Code mapping change
+                      
+                        sMappingTablePrefix = objReader.GetString("TABLE_PREFIX"); 
+                        InsertPSMapTablesIntoGlossary(iPolicysystemTypeId, sMappingTablePrefix); 
                     }
                 }
-
-                // Update Release version
-                // rrachev RMA-1663 Begin
-                 UpdateReleaseVersion(dctPolicyForUpdate);
-                // rrachev RMA-1663 End
-
-                //rupal:end, mita 33290               
+               
+                UpdateReleaseVersion(dctPolicyForUpdate);
                 CreateDBViewsForPointClaimBalancing(iPointPolicySystemCode.ToString());
-                //rupal:end, mita 33290
+
                 return true;
             }
             catch (Exception p_objExp)
             {
                 throw new RMAppException("SetUpPolicySystem.RefreshPolicySystems.Error", p_objExp);
             }
-            finally
-            {
-                if (objReader != null)
-                    objReader.Dispose();
-            }
-
         }
 
         private void UpdateReleaseVersion(Dictionary<int, string> dctPolicyForUpdate)
@@ -311,7 +288,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
             }
-           
         }
 
         private void UpdatePolicyXWebReleseVesrion(KeyValuePair<int, string> policyInfoItem, XElement xPointInfo)
@@ -325,7 +301,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     int iReleaseVersion = Conversion.CastToType<int>(xReleaseVersion.Value, out bool bCastSuccess);
                     if (bCastSuccess && iReleaseVersion > 0)
                     {
-                        // Update DB
                         sSQL = "UPDATE POLICY_X_WEB SET RELEASE_VERSION=" + iReleaseVersion.ToString() + " WHERE POLICY_SYSTEM_ID = " + policyInfoItem.Key.ToString();
                         using DbConnection objCon = DbFactory.GetDbConnection(this.conectionString);
                         objCon.Open();
@@ -340,17 +315,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #region Delete
         public bool Delete(int policySysId)
         {
-            // aaggarwal29: Code mapping changes start
-           
             string sTableNm, sTableSuffix, sTableNmForMultiRelationship;
             string sMappingTablePrefix = string.Empty;           
-            DbConnection objConn = null;
             string sSQL;
             int iPolicySystemCode = 0, iTableId;
             LocalCache objCache;            
             try
-            {               
-                objConn = DbFactory.GetDbConnection(this.conectionString);
+            {
+               using DbConnection objConn = DbFactory.GetDbConnection(this.conectionString);
                 objConn.Open();
 
                 if (policySysId > 0)
@@ -398,25 +370,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objConn.ExecuteNonQuery(sSQL);
                     sSQL = "DELETE FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID=" + policySysId;
                     objConn.ExecuteNonQuery(sSQL);                  
-                    // delete entries from glossary table also
-                    //get policy system code first, 
-                    // then list of tables to be deleted
-                    // then build table name to delete them
-                    //delete from policy_code_mapping
                 }
-                //aaggarwal29: Code mapping changes end
+
                 return true;
             }           
             catch (Exception p_objEx)
             {
                 throw new RMAppException("SetUpPolicySystem.Delete.Error", p_objEx);
-            }
-            finally
-            {              
-                if (objConn != null)
-                {
-                    objConn.Dispose();                   
-                }
             }
         }
         #endregion
@@ -424,9 +384,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #region Save
         public bool Save(XmlDocument p_objInputXMLDoc, ref int policySystemId)
         {           
-            DbConnection objCon = null;           
             bool bIsNew = false;
-            LocalCache objCache = null;
             bool bIsInternalPolicySystem = false;
             StringBuilder sSql = new StringBuilder();
             DbParameter objParameter;
@@ -439,12 +397,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
            
             try
             {
-                SetPolicySystemModelFromXML(p_objInputXMLDoc, ref bIsNew, out XmlElement objPolicySysXMLEle, out objCache, ref bIsInternalPolicySystem, objPolicySystemModel);
+                SetPolicySystemModelFromXML(p_objInputXMLDoc, ref bIsNew, out XmlElement objPolicySysXMLEle, out LocalCache objCache, ref bIsInternalPolicySystem, objPolicySystemModel);
                 SetPolicySystemDataDefaultPolicy(objPolicySysXMLEle, objCache, objPolicySystemModel);
                 SetDataInquiryPwdDftExm(objPolicySysXMLEle, objPolicySystemModel);
                 int iUpdatePolicyEntities = UpdateDefaultPolFlag(objPolicySysXMLEle, objPolicySystemModel);
                 operation = CheckOperation(bIsNew, bIsInternalPolicySystem, sSql, objPolicySystemModel);
-                objCon = DbFactory.GetDbConnection(this.conectionString);
+                using DbConnection objCon = DbFactory.GetDbConnection(this.conectionString);
                 objCon.Open();               
                 objCmd = objCon.CreateCommand();
                 if (operation == "INSERT")
@@ -461,30 +419,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCmd.CommandText = sSql.ToString();
                 objCmd.ExecuteNonQuery();
 
-                //Payal:RMA-6233 Ends
-                //rupal:start
-
-                if (bIsNew && !bIsInternalPolicySystem)     // aaggarwal29: Code mapping changes start
+                if (bIsNew && !bIsInternalPolicySystem)    
                 {
                     InsertPSMapTablesIntoGlossary(Conversion.CastToType<int>(Conversion.ConvertObjToStr(objPolicySystemModel.PolicySystemTypeCode.Id), out bool bOut), objPolicySystemModel.MappingTablePrefix);
-                }               //aaggarwal29: Code mapping changes end
-                //rupal:end
-
-                //RUPAL:MITS 33290
+                }          
+               
                 CreateDBViewsForPointClaimBalancing(Conversion.ConvertObjToStr(objPolicySystemModel.PolicySystemTypeCode.Id));
-                //RUPAL:MITS 33290
+              
                 return true;
             }
             catch (Exception p_objExp)
             {
                 throw new RMAppException("SetUpPolicySystem.Save.Error", p_objExp);
-            }
-            finally
-            {
-                if (objCon != null)
-                    objCon.Dispose();               
-                if (objCache != null)
-                    objCache.Dispose();             
             }
         }
 
@@ -607,12 +553,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objParameter.ParameterName = "ClientDSNConnStr";
             objParameter.Value = objPolicySystemModel.ClientDSNConnStr;
             objCmd.Parameters.Add(objParameter);
-            //Anu Tennyson : Policy Staging Implementation Starts
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "StagingConnStr";
             objParameter.Value = objPolicySystemModel.StagingConn;
             objCmd.Parameters.Add(objParameter);
-            //Anu Tennyson : Ends
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "ReleaseVersion";
             objParameter.Value = objPolicySystemModel.ReleaseVersion;
@@ -693,13 +637,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objParameter.ParameterName = "UploadPayee2PMSPAP00";
             objParameter.Value = objPolicySystemModel.UploadPayee2PMSPAP00;
             objCmd.Parameters.Add(objParameter);
-            // sranjan9 HMI Gap 2
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "Region";
             objParameter.Value = objPolicySystemModel.Region;
             objCmd.Parameters.Add(objParameter);
-            // sranjan9 HMI Gap 2 Ends
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "SearchUserName";
             objParameter.Value = objPolicySystemModel.SearchUserName;
@@ -717,45 +658,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objParameter.ParameterName = "SearchUserDomain";
             objParameter.Value = objPolicySystemModel.SearchUserDomain;
             objCmd.Parameters.Add(objParameter);
-
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "SearchInstance";
             objParameter.Value = objPolicySystemModel.SearchInstance;
             objCmd.Parameters.Add(objParameter);
-
-            //RMA-16980 rgupta221--BEGIN
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "CSAValueType";
             objParameter.Value = objPolicySystemModel.CSAValueType.Id;
             objCmd.Parameters.Add(objParameter);
-            //RMA-16980 rgupta221--END
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "SetResBalToZero";
             objParameter.Value = objPolicySystemModel.SetResBalToZero ? "-1" : "0";
             objCmd.Parameters.Add(objParameter);
-            //nkatiyar, RMA-57810 start
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "DefaultUploadFlag";
             objParameter.Value = objPolicySystemModel.DefaultUploadFlag ? "-1" : "0";
             objCmd.Parameters.Add(objParameter);
-
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "DefaultAdd";
             objParameter.Value = objPolicySystemModel.DefaultAdd;
             objCmd.Parameters.Add(objParameter);
-
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "DefaultState";
             objParameter.Value = objPolicySystemModel.DefaultState;
             objCmd.Parameters.Add(objParameter);
-            //nkatiyar, RMA-57810 ends
-            //akumar970: RMA - 57809 - Start
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "DownloadCovgDefault";
             objParameter.Value = objPolicySystemModel.DownloadAllCoveragesByDefault;
             objCmd.Parameters.Add(objParameter);
-            //akumar970: RMA - 57809 - End
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "UsePointAPIURL";
             objParameter.Value = objPolicySystemModel.PointAPIURL;
@@ -769,60 +699,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private string CheckOperation(bool bIsNew, bool bIsInternalPolicySystem, StringBuilder sSql, PolicySystemModel objPolicySystemModel)
         {
-            string operation;
-            if (bIsNew)
-            {
-                operation = GetQueryForInsert(bIsInternalPolicySystem, sSql, objPolicySystemModel);
-                //aaggarwal29: Code mapping changes end
-            }
-            else
-            {
-                operation = GetQueryForUpdate(sSql, objPolicySystemModel);
-
-            }
-
-            return operation;
+            return _ = bIsNew ? GetQueryForInsert(bIsInternalPolicySystem, sSql, objPolicySystemModel) : GetQueryForUpdate(sSql, objPolicySystemModel);
         }
 
         private int UpdateDefaultPolFlag(XmlElement objPolicySysXMLEle, PolicySystemModel objPolicySystemModel)
         {
             string sSQL;
-            DbConnection objCon;
             int iUpdatePolicyEntities = 0;
-
-            //aaggarwal29: RMA-7701 end
-            //dbisht6 mits 36536
             if (string.Equals(objPolicySystemModel.ClientFileFlag.Trim(), "1"))
             {
-                if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("UpdatePolicyEntities").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase))
-                {
-
-                    iUpdatePolicyEntities = -1;
-                }
-                else
-                {
-                    iUpdatePolicyEntities = 0;
-                }
+              iUpdatePolicyEntities = string.Equals(objPolicySysXMLEle.GetElementsByTagName("UpdatePolicyEntities").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase) ? -1 : 0;
             }        
+
             if (string.Equals(objPolicySystemModel.ClientFileFlag.Trim(), "0") || string.IsNullOrEmpty(objPolicySystemModel.ClientFileFlag))
             {
                 iUpdatePolicyEntities = -1;
             }
-            //mits 36536 end
-            //smahajan22 mits 36315 end
+          
             if (Conversion.CastToType<bool>(objPolicySysXMLEle.GetElementsByTagName("DefaultPolicy").Item(0).InnerText, out _))
             {
                 sSQL = "UPDATE POLICY_X_WEB SET DEFAULT_POL_FLAG =0 WHERE DEFAULT_POL_FLAG = -1";
-                objCon = DbFactory.GetDbConnection(this.conectionString);
+                using DbConnection objCon = DbFactory.GetDbConnection(this.conectionString);
                 objCon.Open();
                 objCon.ExecuteNonQuery(sSQL);
                 objCon.Close();
-
             }
 
             return iUpdatePolicyEntities;
-
-
         }
 
         private static string GetQueryForUpdate(StringBuilder sSql, PolicySystemModel objPolicySystemModel)
@@ -836,8 +739,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSql.Append("URL_PARAMETER= ~URLParam~, ");
             sSql.Append("DEFAULT_POL_FLAG= ~DefaultPolicy~, ");
             sSql.Append("FINANCIAL_UPD_FLAG= ~FinancialUpdate~, ");
-
-
             sSql.Append("POLICY_SYSTEM_CODE= ~PolicyType~, ");
             sSql.Append("TARGET_DATABASE= ~TargetDatabase~, ");
             sSql.Append("VERSION= ~Version~, ");
@@ -854,12 +755,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSql.Append("CFW_PASSWORD= ~CFWPassword~, ");
 
             }
+
             sSql.Append("POINT_URL= ~PointURL~, ");
             sSql.Append("DATA_DSN_CONN_STR= ~DatatDSNConnStr~, ");
             sSql.Append("CLIENT_DSN_CONN_STR= ~ClientDSNConnStr~, ");
-            //Anu Tennyson : Policy Interface Implementation Starts
             sSql.Append("STAGING_DSN_CONN_STR= ~StagingConnStr~, ");
-            //Anu Tennyson : Ends
             sSql.Append("RELEASE_VERSION= ~ReleaseVersion~, ");
             sSql.Append("WS_SEARCH_URL= ~WSSearchURL~, ");
             sSql.Append("WS_INQUIRY_URL= ~WSInquiryURL~, ");
@@ -879,33 +779,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSql.Append("UPLOAD_VOUCHER_DRFTPMSPAP00= ~UploadVoucher~, ");
             sSql.Append("REAL_TIME_UPLOAD= ~RealTimeUpload~, ");
             sSql.Append("UPLOAD_SERVICE_URL= ~UploadServiceUrl~, ");
-            sSql.Append("UPLOAD_PAYEE2_PMSPAP00= ~UploadPayee2PMSPAP00~, "); //rgupta221
-                                                                             //sranjan9 Gap 2 HMI
+            sSql.Append("UPLOAD_PAYEE2_PMSPAP00= ~UploadPayee2PMSPAP00~, "); 
             sSql.Append("WS_PARAM_1= ~Region~ ,");
 
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
             sSql.Append("WS_SEARCH_USERNAME= ~SearchUserName~, ");
 
             if (objPolicySystemModel.SearchPassword != "##########")
             {
                 sSql.Append("WS_SEARCH_PASSWORD= ~SearchPassword~, ");
-            }           
+            }    
+            
             sSql.Append("WS_PARAM_3= ~SearchUserDomain~, ");
-            //RMA-16980 rgupta221--BEGIN
             sSql.Append("WS_PARAM_2= ~SearchInstance~, ");
             sSql.Append("WS_PARAM_4= ~CSAValueType~, ");
           
-            sSql.Append("SET_RES_BAL_TO_ZERO= ~SetResBalToZero~, "); //nkatiyar, RMA-57810
-
-            //RMA-16980 rgupta221--END
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
-            //sranjan9 HMI ends
-            //nkatiyar, RMA-57810 starts
+            sSql.Append("SET_RES_BAL_TO_ZERO= ~SetResBalToZero~, "); 
             sSql.Append("DEFAULT_UPLOAD_FLAG= ~DefaultUploadFlag~, ");
             sSql.Append("DEFAULT_ADDR_TEXT= ~DefaultAdd~, ");
             sSql.Append("DEFAULT_STATE_CODE= ~DefaultState~, ");
-            sSql.Append("AUTO_DWNLD_CVG= ~DownloadCovgDefault~, "); //akumar970: RMA - 57809
-                                                                    //nkatiyar, RMA-57810 ends
+            sSql.Append("AUTO_DWNLD_CVG= ~DownloadCovgDefault~, "); 
             sSql.Append("USE_CLIENT_API= ~UsePointAPI~, ");
             sSql.Append("POINT_API_URL= ~UsePointAPIURL~ ");
             sSql.Append(" WHERE POLICY_SYSTEM_ID= ~PolicySysId~ ");
@@ -916,7 +808,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string operation;
             bool bIsUnique = false;
-            // aaggarwal29: Code mapping changes start
             if (!bIsInternalPolicySystem)
             {
                 bIsUnique = IsUniqueTablePrefix(objPolicySystemModel.MappingTablePrefix);
@@ -928,13 +819,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objPolicySystemModel.CFWPassword = string.Empty;
                 }
 
-                //Rahul--HMI GAP 2 Cyber Life Policy download JIRA RMA 7792 BEGIN
                 if (objPolicySystemModel.SearchPassword == "##########")
                 {
                     objPolicySystemModel.SearchPassword = string.Empty;
                 }
-                //Rahul--HMI GAP 2 Cyber Life Policy download JIRA RMA 7792 END
-
+               
                 operation = "INSERT";
                 sSql.Append("INSERT INTO POLICY_X_WEB(POLICY_SYSTEM_ID,POLICY_SYSTEM_NAME,DOMAIN,LICENSE_KEY,PROXY,USERNAME,PASSWORD,URL_PARAMETER,DEFAULT_POL_FLAG,FINANCIAL_UPD_FLAG,");
                 sSql.Append("POLICY_SYSTEM_CODE,TARGET_DATABASE,VERSION, CLIENTFILE_FLAG,USE_RMA_USER,CFW_USERNAME, TABLE_PREFIX, LOC_COMPNY,EXCLUDE_MAJOR_PERIL,EXCLUDE_INTEREST,BUSINESS_ROLES,Master_Company,CFW_PASSWORD,POINT_URL, DATA_DSN_CONN_STR, CLIENT_DSN_CONN_STR, STAGING_DSN_CONN_STR, RELEASE_VERSION,");
@@ -950,7 +839,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSql.Append("~DefaultPolicy~, ");
                 sSql.Append("~FinancialUpdate~, ");
                 sSql.Append("~PolicyType~, ");
-
                 sSql.Append("~TargetDatabase~, ");
                 sSql.Append("~Version~, ");
                 sSql.Append("~ClientFileFlag~, ");
@@ -966,9 +854,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSql.Append("~PointURL~, ");
                 sSql.Append("~DatatDSNConnStr~, ");
                 sSql.Append("~ClientDSNConnStr~, ");
-                //Anu Tennyson : Policy Staging Implementation Starts
                 sSql.Append("~StagingConnStr~, ");
-                //Anu Tennyson : Ends
                 sSql.Append("~ReleaseVersion~, ");
                 sSql.Append("~WSSearchURL~, ");
                 sSql.Append("~WSInquiryURL~, ");
@@ -989,30 +875,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSql.Append("~RealTimeUpload~, ");
                 sSql.Append("~UploadServiceUrl~, ");
                 sSql.Append("~UploadPayee2PMSPAP00~, ");
-                //Payal:RMA-6233 Ends
-                //sranjan9 -Gap 2 HMI
                 sSql.Append("~Region~ , ");
-                //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
                 sSql.Append("~SearchUserName~, ");
                 sSql.Append("~SearchPassword~, ");
                 sSql.Append("~SearchUserDomain~, ");
-                //RMA-16980 rgupta221--BEGIN
                 sSql.Append("~SearchInstance~, ");
                 sSql.Append("~CSAValueType~,  ");
                 sSql.Append("~SetResBalToZero~,  ");
-
-                sSql.Append("~DefaultUploadFlag~, "); //nkatiyar, RMA-57810
-                sSql.Append("~DefaultAdd~, "); //nkatiyar, RMA-57810
-                                               //  sSql.Append("~DefaultState~ )"); //nkatiyar, RMA-57810
-
+                sSql.Append("~DefaultUploadFlag~, "); 
+                sSql.Append("~DefaultAdd~, "); 
                 sSql.Append("~DefaultState~, ");
-
-                sSql.Append("~DownloadCovgDefault~, "); //akumar970: RMA - 57809 
-
+                sSql.Append("~DownloadCovgDefault~, "); 
                 sSql.Append("~UsePointAPIURL~, ");
                 sSql.Append("~UsePointAPI~ )");
-                //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
-                //Ends -sranjan9 -HMI
             }
             else
             {
@@ -1030,8 +905,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objPolicySystemModel.Domain = "0";
             }
 
-            //Payal:RMA-6233 ends               
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
             if (!string.IsNullOrEmpty(objPolicySysXMLEle.GetElementsByTagName("InquiryPassword").Item(0).InnerText))
             {
                 objPolicySystemModel.CFWPassword = objPolicySysXMLEle.GetElementsByTagName("InquiryPassword").Item(0).InnerText;
@@ -1040,16 +913,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objPolicySystemModel.CFWPassword = objPolicySysXMLEle.GetElementsByTagName("CFWUserPassword").Item(0).InnerText;
             }
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
             objPolicySystemModel.PointURL = objPolicySysXMLEle.GetElementsByTagName("PointURL").Item(0).InnerText;
             objPolicySystemModel.PointAPIURL = objPolicySysXMLEle.GetElementsByTagName("UsePointAPIURL").Item(0).InnerText;
             objPolicySystemModel.DatatDSNConnStr = objPolicySysXMLEle.GetElementsByTagName("DataDSNConnStr").Item(0).InnerText;
             objPolicySystemModel.ClientDSNConnStr = objPolicySysXMLEle.GetElementsByTagName("ClientDSNConnStr").Item(0).InnerText;
-            //Anu Tennyson : Staging Implementation Starts
             objPolicySystemModel.StagingConn = objPolicySysXMLEle.GetElementsByTagName("StagingConn").Item(0).InnerText;
-            //Anu Tennyson : Ends
             objPolicySystemModel.ReleaseVersion = GetVersionDetails(objPolicySysXMLEle.GetElementsByTagName("PolicySystemType").Item(0).Attributes["codeid"].Value, "ReleaseVersion", objPolicySysXMLEle.GetElementsByTagName("Version").Item(0).InnerText);
-            //smahajan22 mits 36315 start 
 
             objPolicySystemModel.DefaultClmOffice = objPolicySysXMLEle.GetElementsByTagName("DefaultClmOffice").Item(0).InnerText;
             if (string.IsNullOrEmpty(objPolicySystemModel.DefaultClmOffice))
@@ -1086,14 +955,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objPolicySystemModel.ExemptClaimId = "0";
             }
-            //  start - Added by Nikhil.Upload voucher amount setting
+
             objPolicySystemModel.UploadVoucher = objPolicySysXMLEle.GetElementsByTagName("UploadVoucher").Item(0).InnerText;
             if (string.IsNullOrEmpty(objPolicySystemModel.UploadVoucher))
             {
                 objPolicySystemModel.UploadVoucher = "0";
             }
-            //  end - Added by Nikhil.Upload voucher amount setting
-            //aaggarwal29: RMA-7701 start
+
             objPolicySystemModel.UploadPayee2PMSPAP00 = objPolicySysXMLEle.GetElementsByTagName("Payee2inPMSPAP00").Item(0).InnerText;
             if (string.IsNullOrEmpty(objPolicySystemModel.UploadPayee2PMSPAP00))
             {
@@ -1121,7 +989,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objPolicySystemModel.SetResBalToZero = false;
             }
 
-            //nkatiyar, RMA-57810 start
             if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("DefaultUploadFlag").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase))
             {
                 objPolicySystemModel.DefaultUploadFlag = true;
@@ -1138,17 +1005,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (!string.IsNullOrEmpty(objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0).InnerText))
             {
                 objPolicySystemModel.DefaultState = Conversion.ConvertObjToStr(objCache.GetStateRowID(objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0).InnerText));
-                //nkatiyar, RMA-64944 starts
                 if (objPolicySystemModel.DefaultState == "0" && int.TryParse(objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0).InnerText, out _))
                 {
                     objPolicySystemModel.DefaultState = objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0).InnerText;
                 }
-                //nkatiyar, RMA-64944 ends
             }
-            //nkatiyar, RMA-57810 end
 
-
-            //akumar970: RMA - 57809 - Start
             if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("DownloadCovgDefault").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase))
             {
                 objPolicySystemModel.DownloadAllCoveragesByDefault = "-1";
@@ -1157,11 +1019,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objPolicySystemModel.DownloadAllCoveragesByDefault = "0";
             }
-            //akumar970: RMA - 57809 - End
 
-
-
-            //Payal:RMA-6233 Starts
             objPolicySystemModel.UploadServiceUrl = objPolicySysXMLEle.GetElementsByTagName("UploadServiceUrl").Item(0).InnerText;
 
             if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("RealTimeUpload").Item(0).InnerText.Trim(), "-1"))
@@ -1203,7 +1061,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objPolicySystemModel.BusinessEntity = objPolicySysXMLEle.GetElementsByTagName("BusinessEntities").Item(0).InnerText;
 
             objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);
-            //rupal:start,              
             objPolicySystemModel.PolicySystemTypeCode.Id = Conversion.ConvertStrToInteger(((XmlElement)(objPolicySysXMLEle.GetElementsByTagName("PolicySystemType").Item(0))).GetAttribute("codeid"));
 
             if (bIsNew && (objPolicySystemModel.PolicySystemTypeCode.Id == objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE")))
@@ -1217,23 +1074,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
-            //rupal:end
             objPolicySystemModel.MappingTablePrefix = objPolicySysXMLEle.GetElementsByTagName("MappingTablePrefix").Item(0).InnerText; // aaggarwal29: Code mapping change
             objPolicySystemModel.WSSearchURL = objPolicySysXMLEle.GetElementsByTagName("WSSearchURL").Item(0).InnerText;
             objPolicySystemModel.WSInquiryURL = objPolicySysXMLEle.GetElementsByTagName("WSInquiryURL").Item(0).InnerText;
             objPolicySystemModel.CASServerURL = objPolicySysXMLEle.GetElementsByTagName("CASServerURL").Item(0).InnerText;
             objPolicySystemModel.CASServiceURL = objPolicySysXMLEle.GetElementsByTagName("CASServiceURL").Item(0).InnerText;
-            //added by sranjan9 Gap 2 HMI
             objPolicySystemModel.Region = objPolicySysXMLEle.GetElementsByTagName("CyberRegion").Item(0).InnerText;
             objPolicySystemModel.CyberMasterCompany = objPolicySysXMLEle.GetElementsByTagName("CyberMasterCompany").Item(0).InnerText;
-
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
-
             objPolicySystemModel.SearchUserName = objPolicySysXMLEle.GetElementsByTagName("SearchUserName").Item(0).InnerText;
             objPolicySystemModel.SearchPassword = objPolicySysXMLEle.GetElementsByTagName("SearchPassword").Item(0).InnerText;
             objPolicySystemModel.SearchUserDomain = objPolicySysXMLEle.GetElementsByTagName("SearchUserDomain").Item(0).InnerText;
             objPolicySystemModel.SearchInstance = objPolicySysXMLEle.GetElementsByTagName("SearchInstance").Item(0).InnerText;
-            //RMA-16980 rgupta221--BEGIN
             if (objPolicySystemModel.CSAValueType == null)
             {
                 objPolicySystemModel.CSAValueType = new Codes
@@ -1244,14 +1095,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             objPolicySystemModel.CSAValueType.Id = Conversion.ConvertStrToInteger(((XmlElement)(objPolicySysXMLEle.GetElementsByTagName("CSAValueType").Item(0))).GetAttribute("codeid"));
 
-            //RMA-16980 rgupta221--END
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
-
             if (!string.IsNullOrEmpty(objPolicySystemModel.CyberMasterCompany))
             {
                 objPolicySystemModel.MasterCompany = objPolicySystemModel.CyberMasterCompany;
             }
-            //end -sranjan9
+
             if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("FinancialUpdate").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase))
             {
                 objPolicySystemModel.FinancialUpdate = true;
@@ -1268,29 +1116,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objPolicySystemModel.UsePointAPI = false;
             }
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
+
             SetCFWUserName(objPolicySysXMLEle, objPolicySystemModel);
         }
 
         private  void SetCFWUserName(XmlElement objPolicySysXMLEle, PolicySystemModel objPolicySystemModel)
         {
-            if (!string.IsNullOrEmpty(objPolicySysXMLEle.GetElementsByTagName("InquiryUserName").Item(0).InnerText))
-            {
-                objPolicySystemModel.CFWUserName = objPolicySysXMLEle.GetElementsByTagName("InquiryUserName").Item(0).InnerText;
-            }
-            else
-            {
-                objPolicySystemModel.CFWUserName = objPolicySysXMLEle.GetElementsByTagName("CFWUserName").Item(0).InnerText;
-            }
-
-            if (string.Equals(objPolicySysXMLEle.GetElementsByTagName("UseRMAUserForCFW").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase))
-            {
-                objPolicySystemModel.UseRMAUserForCFW = true;
-            }
-            else
-            {
-                objPolicySystemModel.UseRMAUserForCFW = false;
-            }
+            objPolicySystemModel.CFWUserName = (!string.IsNullOrEmpty(objPolicySysXMLEle.GetElementsByTagName("InquiryUserName").Item(0).InnerText)) ? objPolicySysXMLEle.GetElementsByTagName("InquiryUserName").Item(0).InnerText : objPolicySysXMLEle.GetElementsByTagName("CFWUserName").Item(0).InnerText;
+            objPolicySystemModel.UseRMAUserForCFW = string.Equals(objPolicySysXMLEle.GetElementsByTagName("UseRMAUserForCFW").Item(0).InnerText, "true", StringComparison.InvariantCultureIgnoreCase);
         }
 
         #endregion
@@ -1299,7 +1132,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool UpdatePassword(XmlDocument p_objInputXMLDoc)
         {
             string sSQL;
-            DbConnection objCon = null;
             string sPolicySysId;
             XmlElement objPolicySysXMLEle;
             string sPassword;
@@ -1317,7 +1149,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL = "UPDATE POLICY_X_WEB SET PASSWORD='" + sPassword + "'" +
                          " WHERE POLICY_SYSTEM_ID=" + sPolicySysId;
 
-                objCon = DbFactory.GetDbConnection(this.conectionString);
+                using DbConnection objCon = DbFactory.GetDbConnection(this.conectionString);
                 objCon.Open();
                 objCon.ExecuteNonQuery(sSQL);
 
@@ -1327,11 +1159,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("SetUpPolicySystem.Save.Error", this.clientId), p_objExp);
-            }
-            finally
-            {
-                if (objCon != null)
-                    objCon.Dispose();
             }
         }
         #endregion
@@ -1385,20 +1212,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument GetById(XmlDocument p_objInputXMLDoc)
         {
             string sSQL;
-            DbReader objDbReader = null;
             string sPolicySysRowId;
             XmlElement objPolicySysXMLEle;
            
-            LocalCache objLocalCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings); //Beg rgupta221 JIRA RMA-16980         
+           using LocalCache objLocalCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);       
             try
             {
                 objPolicySysXMLEle = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//PolicyInterface/PolicySys");
                 sPolicySysRowId = objPolicySysXMLEle.GetElementsByTagName("policysystemid").Item(0).InnerText;
                 if (sPolicySysRowId != "")
                 {
-                    //RUPAL:POLICY INTERFACE CHANGE
-                    sSQL = "SELECT POLICY_X_WEB.*,CODES_TEXT.CODE_DESC FROM POLICY_X_WEB INNER JOIN CODES_TEXT ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES_TEXT.CODE_ID  WHERE POLICY_SYSTEM_ID = " + sPolicySysRowId;
-                    objDbReader = DbFactory.GetDbReader(this.conectionString, sSQL);
+                   sSQL = "SELECT POLICY_X_WEB.*,CODES_TEXT.CODE_DESC FROM POLICY_X_WEB INNER JOIN CODES_TEXT ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES_TEXT.CODE_ID  WHERE POLICY_SYSTEM_ID = " + sPolicySysRowId;
+                   using DbReader objDbReader = DbFactory.GetDbReader(this.conectionString, sSQL);
 
                     if (objDbReader != null)
                     {
@@ -1417,13 +1242,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("SetUpPolicySystem.GetById.Error", this.clientId), p_objExp);
-            }
-            finally
-            {
-                if (objDbReader != null)
-                    objDbReader.Dispose();
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();               
             }
         }
 
@@ -1453,10 +1271,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objPolicySysXMLEle.GetElementsByTagName("UploadServiceUrl").Count > 0) //Payal: RMA:7506
                 objPolicySysXMLEle.GetElementsByTagName("UploadServiceUrl").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["UPLOAD_SERVICE_URL"]); //Payal:RMA-6233
 
-            //rupal:start
             ((XmlElement)(objPolicySysXMLEle.GetElementsByTagName("PolicySystemType").Item(0))).SetAttribute("codeid", Conversion.ConvertObjToStr(objDbReader["POLICY_SYSTEM_CODE"]));
             objPolicySysXMLEle.GetElementsByTagName("PolicySystemType").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["CODE_DESC"]);
-            //rupal:end
             objPolicySysXMLEle.GetElementsByTagName("TargetDatabase").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["TARGET_DATABASE"]);
             objPolicySysXMLEle.GetElementsByTagName("LocCompny").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["LOC_COMPNY"]);
             objPolicySysXMLEle.GetElementsByTagName("MasterCompany").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["Master_Company"]);
@@ -1473,7 +1289,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             SetXmlDataWSSearchUrls(objDbReader, objPolicySysXMLEle, objLocalCache);
 
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download End
             if (objPolicySysXMLEle.GetElementsByTagName("CASServerURL").Count > 0)
                 objPolicySysXMLEle.GetElementsByTagName("CASServerURL").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["CAS_SERVER_URL"]);
 
@@ -1486,9 +1301,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             objPolicySysXMLEle.GetElementsByTagName("DataDSNConnStr").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["DATA_DSN_CONN_STR"]);
             objPolicySysXMLEle.GetElementsByTagName("ClientDSNConnStr").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["CLIENT_DSN_CONN_STR"]);
-            //Anu Tennyson : Policy Staging Implementation Starts
             objPolicySysXMLEle.GetElementsByTagName("StagingConn").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["STAGING_DSN_CONN_STR"]);
-            //Anu Tennyson Ends
 
             if (objPolicySysXMLEle.GetElementsByTagName("DSNType").Item(0) != null) // Function called from Add DSN details
             {
@@ -1515,8 +1328,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objPolicySysXMLEle.GetElementsByTagName("DataDSNPwd").Item(0).InnerText = sDataPwd;
             }
 
-            //smahajan22 mits 36315 start
-
             if (objPolicySysXMLEle.GetElementsByTagName("DefaultClmOffice").Item(0) != null)
                 objPolicySysXMLEle.GetElementsByTagName("DefaultClmOffice").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["ADDDEFAULT_CLMOFFICE"]);
 
@@ -1527,7 +1338,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objPolicySysXMLEle.GetElementsByTagName("DefaultExaminerCD").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["ADDDEFAULT_EXAMINERCD"]);
 
             SetXmlDataDefaultAdjustor(objDbReader, objPolicySysXMLEle, objLocalCache);
-            //nkatiyar, RMA-57810 end            
+
         }
 
         private void SetXmlDataDefaultAdjustor(DbReader objDbReader, XmlElement objPolicySysXMLEle, LocalCache objLocalCache)
@@ -1558,27 +1369,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             if (objPolicySysXMLEle.GetElementsByTagName("UpdatePolicyEntities").Item(0) != null)
                 objPolicySysXMLEle.GetElementsByTagName("UpdatePolicyEntities").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["UPLOAD_POLICY_ENTITY_FLAG"]);
-            //smahajan22 mits 36315 end
-            //start - Added by Nikhil.Upload voucher amount setting
+
             if (objPolicySysXMLEle.GetElementsByTagName("UploadVoucher").Item(0) != null)
                 objPolicySysXMLEle.GetElementsByTagName("UploadVoucher").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["UPLOAD_VOUCHER_DRFTPMSPAP00"]);
-            //End - Added by Nikhil.Upload voucher amount setting
-            //aaggarwal29 :RMA-7701 start
+
             if (objPolicySysXMLEle.GetElementsByTagName("Payee2inPMSPAP00").Item(0) != null)
                 objPolicySysXMLEle.GetElementsByTagName("Payee2inPMSPAP00").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["UPLOAD_PAYEE2_PMSPAP00"]);
-            //aaggarwal29 :RMA-7701 end
-            //nkatiyar, RMA-57810 start
+
             if (objPolicySysXMLEle.GetElementsByTagName("DefaultAdd").Item(0) != null)
                 objPolicySysXMLEle.GetElementsByTagName("DefaultAdd").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["DEFAULT_ADDR_TEXT"]);
             if (objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0) != null)
             {
                 sStateCode = Conversion.ConvertObjToStr(objDbReader["DEFAULT_STATE_CODE"]);
                 sStateDesc = objLocalCache.GetStateCode(Conversion.ConvertObjToInt(sStateCode, this.clientId));
-                //nkatiyar, RMA-64944
+
                 if (string.IsNullOrEmpty(sStateDesc) && sStateCode != "0")
                 {                   
                     sStateDesc = sStateCode;                    
                 }
+
                 objPolicySysXMLEle.GetElementsByTagName("DefaultState").Item(0).InnerText = sStateDesc;
             }
         }
@@ -1591,7 +1400,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objPolicySysXMLEle.GetElementsByTagName("WSInquiryURL").Count > 0)
                 objPolicySysXMLEle.GetElementsByTagName("WSInquiryURL").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["WS_INQUIRY_URL"]);
 
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
             if (objPolicySysXMLEle.GetElementsByTagName("CyberRegion").Count > 0)
                 objPolicySysXMLEle.GetElementsByTagName("CyberRegion").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["WS_PARAM_1"]);
             if (objPolicySysXMLEle.GetElementsByTagName("SearchUserName").Count > 0)
@@ -1607,27 +1415,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (objPolicySysXMLEle.GetElementsByTagName("InquiryPassword").Count > 0)
                 objPolicySysXMLEle.GetElementsByTagName("InquiryPassword").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["CFW_PASSWORD"]);
 
-            //Beg rgupta221 JIRA RMA-16980
-            //Beg rgupta221 JIRA RMA-27475 July19,2016
             if (objPolicySysXMLEle.GetElementsByTagName("CSAValueType").Count > 0 && ((objDbReader["WS_PARAM_4"]) != DBNull.Value))
             {
-                //Beg rgupta221 JIRA RMA-27644 Aug24,2016              
                     ((XmlElement)(objPolicySysXMLEle.GetElementsByTagName("CSAValueType").Item(0))).SetAttribute("codeid", Conversion.ConvertObjToStr(objDbReader["WS_PARAM_4"]));
                     objPolicySysXMLEle.GetElementsByTagName("CSAValueType").Item(0).InnerText = objLocalCache.GetCodeDesc(Convert.ToInt32(objDbReader["WS_PARAM_4"]));             
-                //End rgupta221 JIRA RMA-27644 Aug24,2016
             }
-            //end rgupta221 JIRA RMA-27475 July19,2016
-            //End rgupta221 JIRA RMA-16980
         }
         #endregion
 
         #region Get Version Detail
         public XmlNode GetVersionDetails(XmlNode pVersionTemplate)
         {
-
             string sFileNm, sFileContent, sVal, sCodeDesc;           
-            
-
             sVal = pVersionTemplate.Attributes["Type"].Value;
             sVal = sVal.Trim().ToUpper();
             RMConfigurator objRMconfig = new RMConfigurator(this.configKeys);
@@ -1648,7 +1447,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sFileContent = File.ReadAllText(sFileNm);
                     GetFileContent(pVersionTemplate, sFileContent, "INTEGRAL");
                     break;
-                //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin
                 case "CLCSA":
                     sFileNm = RMConfigurator.CombineFilePath(sFileNm, "CLCSA_VersionVerifier.xml");
                     sFileContent = File.ReadAllText(sFileNm);
@@ -1656,7 +1454,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     break;
             }
             return pVersionTemplate;
-            //Rahul Gap 2 RMA 7792 HMI Cyber Life Policy Download Begin 
         }
 
         private void GetFileContent(XmlNode pVersionTemplate, string sFileContent ,string sCodeDesc)
@@ -1665,10 +1462,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNode oTest;
             if (!string.IsNullOrEmpty(sFileContent))
             {
-
                 oTemplate.LoadXml(sFileContent);
                 XmlDocument oDoc = pVersionTemplate.OwnerDocument;
-
                 foreach (XmlNode oNode in oTemplate.SelectNodes("PolicySystem/"+ sCodeDesc + ""))
                 {
                     oTest = oDoc.CreateElement("Version");
@@ -1709,10 +1504,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sValue; 
             const string DRIVER_KEY = "driver";
             const string DATABASE_KEY = "database";
-            const string DATABASESYBASE_KEY = "db";   //--  Sybase
+            const string DATABASESYBASE_KEY = "db";   
             const string SERVER_KEY = "server";
-            const string SERVERSYBASE_KEY = "srvr";   //--  Sybase
-            const string SERVERDB2_KEY = "dbalias";   //--  DB2
+            const string SERVERSYBASE_KEY = "srvr";  
+            const string SERVERDB2_KEY = "dbalias";   
             const string DBQ_KEY = "dbq";
             const string UID = "uid";
             const string PWD = "pwd";
@@ -1723,7 +1518,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             const string USER_PASSWORD = "password";
             try
             {
-                //--  We can edit only DSN-Less type of the connections
                 if (sConnectionStr == string.Empty)
                     return bReturn;
                 
@@ -1748,7 +1542,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 case DATABASE_KEY:
                                     p_sDatabase = sValue;
                                     break;
-                                case LIBRARYLIST_KEY: // for iSeries DB2
+                                case LIBRARYLIST_KEY:
                                     p_sDatabase = sValue.Substring(0, sValue.IndexOf(","));
                                     p_sLibraryList = sValue.Substring(sValue.IndexOf(",") + 1);
                                     break;
@@ -1758,7 +1552,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 case SERVER_KEY:
                                     p_sServer = sValue;
                                     break;
-                                case SYSTEM_KEY: // for iSeries DB2
+                                case SYSTEM_KEY: 
                                     p_sServer = sValue;
                                     break;
                                 case SERVERSYBASE_KEY:
@@ -1773,13 +1567,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 case UID:
                                     p_sUid = sValue;
                                     break;
-                                case USER_KEY: // for iSeries DB2
+                                case USER_KEY: 
                                     p_sUid = sValue;
                                     break;
                                 case PWD:
                                     p_sPwd = sValue;
                                     break;
-                                case USER_PASSWORD: // for iSeries DB2
+                                case USER_PASSWORD:
                                     p_sPwd = sValue;
                                     break;
 
@@ -1810,7 +1604,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 s = sConnectionStr[iLastPos..iPos];
                 iPos += 1;
                 if (iPos >= sConnectionStr.Length)
-                    iPos = 0;  //--  Last one
+                    iPos = 0; 
             }
 
             return s;
@@ -1819,31 +1613,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #region Private functions
         private void InsertPSMapTablesIntoGlossary(int iPolicySystemTypeId, string p_SystemTableName) // aaggarwal29: Code mapping change
         {
-            DbReader objReader;
-            DbReader objReaderGlos = null;
-            LocalCache objCache = null;          
             string sMultipleRelationship;
             string sSQL;          
             int iRMXTableId;
             int iRowId;
             string sPSTableNameCopy;
             StringBuilder sPSTableName= new StringBuilder();
-
-            DbConnection objCon = null;
             DataTable dtPsMapTables = new DataTable();
             try
             {
-                objCon = DbFactory.GetDbConnection(this.conectionString);
+                using DbConnection objCon = DbFactory.GetDbConnection(this.conectionString);
                 objCon.Open();
-                objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);               
-
+                using LocalCache objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);               
                 sSQL = "SELECT RMX_TABLE_ID,MULTIPLE_RELATIONSHIP,ROW_ID FROM PS_MAP_TABLES WHERE POLICY_SYSTEM_TYPE_ID=" + iPolicySystemTypeId;
-
-                using (objReader = objCon.ExecuteReader(sSQL))
-                {
-                    dtPsMapTables.Load(objReader);
-                }
-
+                using DbReader objReader = objCon.ExecuteReader(sSQL);
+                dtPsMapTables.Load(objReader);
                 foreach (DataRow dr in dtPsMapTables.Rows)
                 {
                     iRMXTableId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(dr["RMX_TABLE_ID"]), out bool bSuccess);
@@ -1851,24 +1635,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sMultipleRelationship = Conversion.ConvertObjToStr(dr["MULTIPLE_RELATIONSHIP"]);
 
                     sPSTableName.Clear();
-                    // aaggarwal29: Code mapping changes start                   
                     sPSTableName.Append(p_SystemTableName + "_" + objCache.GetTableName(iRMXTableId));
-                    //aaggarwal29: Code mapping changes end
                     sPSTableNameCopy = sPSTableName.ToString();
 
                     if (sMultipleRelationship == "1")
                     {
                         sPSTableName.Append("(M)");
-                        //checkif glossary already conrtains a row for the table with out appending (M) in the table name
-                        //if the table already exists which means, client has decided later on to support multiple relationship on this table, so we will just change the name of the table by appending (M) in the table name
                         UpdateGlossaryForMultiRelationship(sPSTableName.ToString(), sPSTableNameCopy, objCon);// incase there is no data read, reader does not get closed and so exception at later read so closing here again..
                     }
                     else
                     {
-                        //check if earlier the table supported multiple_relationships but later on decided not to support multiple_relation ship, in that case we need to rename the table by removing the '(M)' phrase  from the table name
                         sPSTableNameCopy = sPSTableName + "(M)";
                         sSQL = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME='" + sPSTableNameCopy + "'";
-                        objReaderGlos = objCon.ExecuteReader(sSQL);
+                        using DbReader objReaderGlos = objCon.ExecuteReader(sSQL);
                         if (objReaderGlos.Read())
                         {
                             int iTableId = objReaderGlos.GetInt(0);
@@ -1881,25 +1660,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                         objReaderGlos.Close();
                     }
-                    //checkif glossary already conrtains a row for the table
-                     UpdateGlossaryTable( sPSTableName.ToString(), objCon);
+
+                    UpdateGlossaryTable( sPSTableName.ToString(), objCon);
                 }                
             }
             catch (Exception p_objExp)
             {
                 throw new RMAppException("SetUpPolicySystem.InsertPSMapTablesIntoGlossary.Error", p_objExp);
-            }
-            finally
-            {               
-                if (objReaderGlos != null)
-                    objReaderGlos.Dispose();
-                if (objCache != null)
-                    objCache.Dispose();
-                if (objCon != null)
-                    objCon.Dispose();
-                if (dtPsMapTables != null)
-                    dtPsMapTables.Dispose();
-
             }
         }
 
@@ -1917,7 +1684,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objReaderGlos = objCon.ExecuteReader(sSQL);
                 if (!objReaderGlos.Read())
                 {
-                    objReaderGlos.Close(); //aaggarwal29: Close the reader as it gives exception in below line
+                    objReaderGlos.Close(); 
                     sSQL = "UPDATE GLOSSARY SET SYSTEM_TABLE_NAME='" + sPSTableName + "' WHERE TABLE_ID=" + iTableId;
                     objCon.ExecuteNonQuery(sSQL);
                     sSQL = "UPDATE GLOSSARY_TEXT SET TABLE_NAME='" + sPSTableName + "',DTTM_RCD_LAST_UPD = '" + DateTime.Now.ToString("yyyyMMddHHmmss") + "',UPDATED_BY_USER ='SYSTEM' WHERE TABLE_ID=" + iTableId;
@@ -1930,7 +1697,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void UpdateGlossaryTable(string sPSTableName, DbConnection objCon)
         {
-           
             int iCount;
             int iPSTableId = 0;
             string sSQLInsert;
@@ -1940,51 +1706,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 iCount = objReaderGlos.GetInt(0);
                 objReaderGlos.Close();
-                if (iCount == 0) //if table not already exists=> insert
+                if (iCount == 0)
                 {
-                    //get next table id
                     sSQL = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'GLOSSARY'";
                     objReaderGlos = objCon.ExecuteReader(sSQL);
                     if (objReaderGlos.Read())
                     {
                         iPSTableId = objReaderGlos.GetInt(0);
                         objReaderGlos.Close();
-                        //update next table id
                         string sQuery = String.Format("UPDATE GLOSSARY SET NEXT_UNIQUE_ID={0} WHERE SYSTEM_TABLE_NAME='GLOSSARY'", (iPSTableId + 1));
                         objCon.ExecuteNonQuery(sQuery);
 
                     }
-                    //insert into glossary
                     sSQLInsert = "INSERT INTO GLOSSARY (TABLE_ID, SYSTEM_TABLE_NAME, GLOSSARY_TYPE_CODE, NEXT_UNIQUE_ID, " +
                     "DELETED_FLAG, REQD_REL_TABL_FLAG, ATTACHMENTS_FLAG, REQD_IND_TABL_FLAG, LINE_OF_BUS_FLAG) " +
                     "VALUES(" + iPSTableId + ",'" + sPSTableName + "',3,1,0,0,0,0,0)";
                     objCon.ExecuteNonQuery(sSQLInsert);
 
-                    //insert into glossary text
-                    //insert the values into the GLOSSARY_TEXT table
                     sSQLInsert = "INSERT INTO GLOSSARY_TEXT (TABLE_ID, TABLE_NAME, LANGUAGE_CODE,DTTM_RCD_ADDED ,DTTM_RCD_LAST_UPD ,ADDED_BY_USER ,UPDATED_BY_USER) VALUES(" + iPSTableId + ",'" + sPSTableName + "',1033,'" + DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + DateTime.Now.ToString("yyyyMMddHHmmss") + "','SYSTEM','SYSTEM')";
                     objCon.ExecuteNonQuery(sSQLInsert);
 
-                    //update glosary timestamp
                     string sTimeStamp = DateTime.Now.ToString("yyyyMMddHHmm00");
                     sSQLInsert = "UPDATE GLOSSARY SET DTTM_LAST_UPDATE = '" + sTimeStamp + "'  WHERE SYSTEM_TABLE_NAME = '" + sPSTableName + "'";
                     objCon.ExecuteNonQuery(sSQLInsert);
-
                 }
             }
-             
         }
 
         private void CreateDBViewsForPointClaimBalancing(string sPolicyType)
         {
-
             string sSQL;
             bool bCreateViews = false;
             StringBuilder sb;
             try
             {
                 sSQL = "SELECT FINANCIAL_UPD_FLAG FROM POLICY_X_WEB WHERE POLICY_SYSTEM_CODE='" + sPolicyType + "' AND FINANCIAL_UPD_FLAG=-1";
-
                 using (DbReader objReader = DbFactory.GetDbReader(this.conectionString, sSQL))
                 {
                     if (objReader.Read())
@@ -1994,15 +1750,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (bCreateViews)
                 {
-
                     DropDBViews();
-
                     sb = new StringBuilder();
                     sb.Append("CREATE VIEW RMA_HOLD_RESCUR_V AS  ");
                     sb.Append("SELECT RESERVE_CURRENT.CLAIM_ID,RESERVE_CURRENT.RC_ROW_ID,RESERVE_CURRENT.POLICY_CURR_RESERVE_AMOUNT,RESERVE_CURRENT.DTTM_RCD_LAST_UPD,  ");
                     sb.Append("RESERVE_CURRENT.POLCVG_LOSS_ROW_ID ");
                     sb.Append("FROM RESERVE_CURRENT ");
-                    //reserve status should be compared with parent reserve status
                     sb.Append("INNER JOIN CODES ON RESERVE_CURRENT.RES_STATUS_CODE=CODES.CODE_ID ");
                     sb.Append("INNER JOIN CODES CODES_RELATED ON CODES.RELATED_CODE_ID=CODES_RELATED.CODE_ID AND CODES_RELATED.SHORT_CODE='H'");
                     sb.Append("INNER JOIN GLOSSARY ON GLOSSARY.TABLE_ID=CODES_RELATED.TABLE_ID AND GLOSSARY.SYSTEM_TABLE_NAME='RESERVE_STATUS_PARENT' ");
@@ -2039,6 +1792,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sb.Append("WHEN 1 THEN ISNULL(FUNDS_TRANS_SPLIT.POLICY_CURRENCY_AMOUNT,0)*-1  ");
                         sb.Append("ELSE ISNULL(FUNDS_TRANS_SPLIT.POLICY_CURRENCY_AMOUNT,0) ");
                     }
+
                     sb.Append("END AS AMOUNT ");
                     sb.Append("FROM  ACTIVITY_TRACK ");
                     sb.Append("INNER JOIN FUNDS ON FUNDS.TRANS_ID=ACTIVITY_TRACK.FOREIGN_TABLE_KEY AND ACTIVITY_TRACK.FOREIGN_TABLE_ID=85 AND ACTIVITY_TRACK.UPLOAD_FLAG=-1 AND NOT (ACTIVITY_TRACK.VOID_FLAG = 1 and ACTIVITY_TRACK.CHECK_STATUS <> 1054)");//vkumar258 RMA-10753 
@@ -2108,6 +1862,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         sb.Append("ISNULL(RMA_POINT_CODE_MAPPING.POINT_SHORT_CODE,CODES_TEXT.SHORT_CODE) AS POINTLOSSCODESHORTCODE,  ");
                     }
+
                     sb.Append("POLICY.POLICY_SYSTEM_ID, ");
                     sb.Append("CODES_TEXT.SHORT_CODE AS RMA_LOSS_SHORT_CODE  ");
                     sb.Append("FROM RESERVE_CURRENT   ");
@@ -2137,6 +1892,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         sb.Append(" ISNULL(RMA_POINT_CODE_MAPPING.POINT_SHORT_CODE,CODES_RESTYPE.SHORT_CODE) POINTRESTYPESHORTCODE, ");
                     }
+
                     sb.Append("RESERVE_CURRENT.POLICY_CVG_SEQNO,BAL_RMA_COVERAGE_V.POINTLOSSCODESHORTCODE,  ");
                     sb.Append("BAL_RMA_COVERAGE_V.POLICY_SYSTEM_ID,  ");
                     sb.Append("CODES_PARENT_RESTYPE.SHORT_CODE AS PARENT_RES_TYPE, ");
@@ -2172,6 +1928,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         sb.Append("BAL_RMA_RESERVE_V.CLAIMANT_EID, LTRIM(ISNULL( ENTITY.FIRST_NAME, '') + ' ' +  ENTITY.LAST_NAME) AS CLAIMANT, ");
                     }
+
                     sb.Append(" BAL_RMA_RESERVE_V.CLAIMANT_NUMBER, ");
                     sb.Append(" BAL_RMA_RESERVE_V.RESERVETYPE, ");
                     sb.Append(" BAL_RMA_RESERVE_V.RESERVESTATUSCODE,");
@@ -2197,7 +1954,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sb.Append("BAL_RMA_CLAIM_V.LINE_OF_BUS_CODE, ");
                     sb.Append("BAL_RMA_RESERVE_V.RMA_LOSS_SHORT_CODE, ");
                     sb.Append("BAL_RMA_RESERVE_V.PARENT_RES_STATUS, ");
-                    sb.Append("BAL_RMA_RESERVE_V.RESERVE_TYPE_CODE ");   //vfk rkotak
+                    sb.Append("BAL_RMA_RESERVE_V.RESERVE_TYPE_CODE ");
                     sb.Append("FROM RMA_HOLD_RESCUR_V     ");
                     sb.Append("RIGHT OUTER JOIN    ");
                     sb.Append("BAL_RMA_RESERVE_V   ");
@@ -2207,15 +1964,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sb.Append("LEFT OUTER JOIN   BAL_RMA_PEND_PAY_V ON  BAL_RMA_RESERVE_V.RC_ROW_ID =  BAL_RMA_PEND_PAY_V.RC_ROW_ID    ");
                     sb.Append("LEFT OUTER JOIN   ENTITY ON  BAL_RMA_RESERVE_V.CLAIMANT_EID =  ENTITY.ENTITY_ID  ");
                     DbFactory.ExecuteNonQuery(this.conectionString, sb.ToString());
-
-                    //rkotak: vfk change starts
                     CreateDbViewBalRmaReserveLevelGrp(sb);
-                    //rkotak : vfk changes ends
-
                     CreateDBViewsBalReservelevel(sb);
-                    //rkotak : vfk changes starts
                     CreateDBViewsBalRmaPointAll(sb);
-                    //rkotak : vfk changes ends
                     CreateDBViewsBalRmaPointOb(sb);
                 }
             }
@@ -2229,7 +1980,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             sb.Clear();
             sb.Append("CREATE VIEW BAL_RMA_RESERVELEVEL_GROUP_V AS SELECT ");
-
             sb.Append(" BAL_RMA_RESERVELEVEL_V.CLAIM_ID,    ");
             sb.Append("BAL_RMA_RESERVELEVEL_V.RMA_CLAIM_NUMBER, ");
             sb.Append("BAL_RMA_RESERVELEVEL_V.DATE_OF_CLAIM, ");
@@ -2268,6 +2018,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sb.Append(" and b.RESERVE_TYPE_CODE=BAL_RMA_RESERVELEVEL_V.RESERVE_TYPE_CODE ");
                 sb.Append(" FOR XML PATH('')), 1, 2, '') RcRowId_Comma_Separated ");
             }
+
             sb.Append("FROM BAL_RMA_RESERVELEVEL_V     ");
             sb.Append(" GROUP BY  CLAIM_ID, RMA_CLAIM_NUMBER,DATE_OF_CLAIM,CLAIMANT_EID,CLAIMANT,CLAIMANT_NUMBER,RESERVETYPE,");
             sb.Append(" RESERVESTATUSCODE,POINTRESTYPESHORTCODE,POLCVG_LOSS_ROW_ID,POINTLOSSCODESHORTCODE,POLCOVSEQ, ");
@@ -2282,22 +2033,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sb.Append("SELECT BALANCE_RMA_POINT_ALL_V.*  ");
             sb.Append("FROM  BALANCE_RMA_POINT_ALL_V ");
             sb.Append("WHERE ");
-            //38866 starts                   
-            ////38866 ends
             if (DbFactory.IsOracleDatabase(this.conectionString))
             {
-                sb.Append(" (P_RECSTATUS <> 'T' OR P_RECSTATUS IS NULL) AND "); //RMA 38866
-                sb.Append(" ( ");//38866
+                sb.Append(" (P_RECSTATUS <> 'T' OR P_RECSTATUS IS NULL) AND "); 
+                sb.Append(" ( ");
                 sb.Append("(NVL(RMA_PAID_TOTAL, 0) <> NVL(P_PAID_TOTAL, 0)) OR ");
                 sb.Append("(NVL(RMA_CURRESV, 0) <> NVL(P_CURRESV, 0))  ");
             }
             else
-            {   //pagarwal42 start : RMA-33101                        
-                sb.Append("P_RECSTATUS <> 'T' AND ");//RMA 38866
-                sb.Append("( ");//RMA 38866
+            {                   
+                sb.Append("P_RECSTATUS <> 'T' AND ");
+                sb.Append("( ");
                 sb.Append("(CAST(ISNULL(RMA_PAID_TOTAL, 0) AS DECIMAL(17,2)) <> CAST(ISNULL(P_PAID_TOTAL, 0) AS DECIMAL(17,2))) OR  ");
                 sb.Append("(CAST(ISNULL(RMA_CURRESV, 0) AS DECIMAL(17,2)) <> CAST(ISNULL(P_CURRESV, 0) AS DECIMAL(17,2)))  ");
-                ////pagarwal42 end : RMA-33101
             }
             sb.Append("OR RMA_CLAIM_NUMBER IS NULL OR P_CLAIM_NUMBER IS NULL ");
             sb.Append(") ");
@@ -2441,7 +2189,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             sb.Append("   SELECT RMACLAIMNUMBER,P_CLMTSEQ,P_POLCOVSEQ,P_LOSSCODE, POINTRESTYPEINRMAFORMAT FROM BAL_P_RESERVELEVEL_V  ");
 
-
             if (DbFactory.IsOracleDatabase(this.conectionString))
             {
                 sb.Append(" MINUS ");
@@ -2453,7 +2200,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             sb.Append("   SELECT CLAIM.CLAIM_NUMBER,CLAIMANT.CLAIMANT_NUMBER,RESERVE_MOVE_HIST.POLCOVSEQ,");
-
 
             if (DbFactory.IsOracleDatabase(this.conectionString))
             {
@@ -2478,8 +2224,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void DropDBViews()
         {
-            //RUPAL:MITS 33290
-            //DROP VIEWS FIRST AND THEN RECREATE VIEWS
             string sSQL;
             List<string> lstDBViews = new List<string>
             {
@@ -2495,7 +2239,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 "BAL_RMA_Coverage_V",
                 "BAL_RMA_Reserve_V",
                 "BAL_RMA_ReserveLevel_V",
-                "BAL_RMA_RESERVELEVEL_GROUP_V",     //vfk       
+                "BAL_RMA_RESERVELEVEL_GROUP_V",
                 "RMA_POINT_CODE_MAPPING",
                 "RMA_RSV_MOVE_HIST_V",               
                 "BALANCE_RMA_Point_ALL_V"
@@ -2518,39 +2262,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sFileNm, sFileContent, sCodeDesc;
             XmlDocument oTemplate = new XmlDocument();
-
             RMConfigurator objRMconfig = new RMConfigurator(this.configKeys);
             sFileNm = RMConfigurator.CombineFilePath(objRMconfig.UserDataPath, "PolicyInterface");
-
-            // sPolicySystemTypeCode
             int iCodeId = Conversion.ConvertStrToInteger(sPolicySystemTypeCode);
             LocalCache objCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);
             sCodeDesc = objCache.GetShortCode(iCodeId);
             switch (sCodeDesc)
             {
                 case "POINT":
-
                     sFileNm = RMConfigurator.CombineFilePath(sFileNm, "POINT_VersionVerifier.xml");
                     sFileContent = File.ReadAllText(sFileNm);
                     if (!string.IsNullOrEmpty(sFileContent))
                     {
                         oTemplate.LoadXml(sFileContent);
-
                         foreach (XmlNode oNode in oTemplate.SelectNodes("PolicySystem/POINT"))
                         {
                             if (oNode.Attributes["version"].Value == sVersion)
                             {
                                 return oNode.Attributes[sAttributeName].Value;
                             }
-
                         }
                     }
                     break;
             }
-
-
             return string.Empty;
-
         }
 
         private bool IsUniqueTablePrefix(string p_sMappingTablePrefix)
@@ -2572,7 +2307,5 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return bResult;
         }       
         #endregion
-
-
     }
 }

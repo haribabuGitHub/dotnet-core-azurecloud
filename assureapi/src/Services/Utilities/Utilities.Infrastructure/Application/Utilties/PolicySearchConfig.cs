@@ -3,6 +3,7 @@
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.Security;
     using System;
     using System.Xml;
     public class PolicySearchConfig : UtilityFormBase
@@ -21,14 +22,14 @@
 
         #region Constructor
 
-        public PolicySearchConfig(int p_dsnId, string p_connectionString, int p_clientId)
-            : base(p_connectionString, p_clientId)
+        public PolicySearchConfig(UserLogin objUserLogin)
+            : base(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId)
         {
             try
             {
-                m_ConnectionString = p_connectionString;
-                DsnId = p_dsnId;
-                m_clientId = p_clientId;
+                m_ConnectionString = objUserLogin.objRiskmasterDatabase.ConnectionString;
+                DsnId = objUserLogin.objRiskmasterDatabase.DataSourceId;
+                m_clientId = objUserLogin.ClientId;
             }
             catch (Exception p_objEx)
             {
@@ -101,8 +102,7 @@
         /// <returns></returns>
         public XmlDocument GetPolicySearchConfig()
         {
-            DbReader objReader = null;
-            XmlDocument objRetDoc = null;
+            XmlDocument objRetDoc;
             XmlDocument objPrevDoc;
             XmlNode objNode;
             XmlElement objRootNode;
@@ -116,11 +116,9 @@
 
                 sSQL = "SELECT CONFIG_XML FROM POLICY_SRCH_CONFIG WHERE DSN_ID = " + DsnId;
 
-                using (objReader = DbFactory.GetDbReader(m_ConnectionString, sSQL))
-                {
-                    if (objReader.Read())
-                        sConfigXml = Convert.ToString(objReader.GetValue("CONFIG_XML"));
-                }
+                using DbReader objReader = DbFactory.GetDbReader(m_ConnectionString, sSQL);
+                if (objReader.Read())
+                    sConfigXml = Convert.ToString(objReader.GetValue("CONFIG_XML"));
 
                 sConfigXml = sConfigXml.Trim();
                 objPrevDoc = new XmlDocument();
@@ -326,11 +324,6 @@
             {
                 throw new RMAppException(Globalization.GetString("PolicySearchConfig.GetPolicySearchConfig.Err", m_iClientId), p_objException);//rkaur27
             }
-            finally
-            {
-                if (objReader != null)
-                    objReader.Dispose();
-            }
             return objRetDoc;
         }
 
@@ -344,7 +337,6 @@
         {
             XmlDocument objPrevXml;
             XmlNode objNode;
-            DbReader objReader = null;
             string sPrevXml = string.Empty;
             string sSql;
 
@@ -388,13 +380,12 @@
                 m_PolicySearchConfig.InsrdNameText = this.GetValue(p_objInputDoc, "PolicySearchConfig/InsrdNameText");
 
                 sSql = "SELECT CONFIG_XML FROM POLICY_SRCH_CONFIG WHERE DSN_ID = " + DsnId;
-                using (objReader = DbFactory.GetDbReader(m_ConnectionString, sSql))
+                using DbReader objReader = DbFactory.GetDbReader(m_ConnectionString, sSql);
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        sPrevXml = Convert.ToString(objReader.GetValue("CONFIG_XML"));
-                    }
+                    sPrevXml = Convert.ToString(objReader.GetValue("CONFIG_XML"));
                 }
+               
                 sPrevXml = sPrevXml.Trim();
                 objPrevXml = new XmlDocument();
 
@@ -489,11 +480,6 @@
             {
                 throw new RMAppException(Globalization.GetString("PolicySearchConfig.SavePolicySrchConfig.Err", m_iClientId), p_objException);//rkaur27
             }
-            finally
-            {
-                if (objReader != null)
-                    objReader.Dispose();
-            }
         }
 
         #endregion
@@ -508,22 +494,12 @@
 
         private string GetNodeValue(XmlNode objNode)
         {
-            if (objNode != null && objNode.Value != null)
-            {
-                return objNode.Value.ToString();
-            }
-            return string.Empty;
+            return objNode?.Value?.ToString() ?? string.Empty;
         }
 
         private bool GetBooleanNodeValue(XmlNode objNode)
         {
-            string value = string.Empty;
-
-            if (objNode != null && objNode.Value != null)
-            {
-                value = objNode.Value.ToString();
-            }
-            return value == "1";
+            return objNode?.Value?.ToString().Equals("1") ?? false;
         }
 
         /// <summary>
@@ -601,7 +577,7 @@
         private string GetValue(XmlDocument p_objDocument, string p_sNodeName)
         {
             XmlElement objNode;
-            string sValue = "";
+            string sValue = string.Empty;
 
             try
             {
@@ -830,15 +806,13 @@
 
         private void SaveXmlToDb(string p_sConfigXml)
         {
-            DbConnection objConn = null;
             DbWriter objWriter;
             string sSQL;
 
             try
             {
-                //Try to delete the old one.
                 sSQL = "DELETE FROM POLICY_SRCH_CONFIG WHERE DSN_ID = " + DsnId;
-                objConn = DbFactory.GetDbConnection(m_ConnectionString);
+                using DbConnection objConn = DbFactory.GetDbConnection(m_ConnectionString);
                 objConn.Open();
                 objConn.ExecuteNonQuery(sSQL);
                 objConn.Close();
@@ -857,16 +831,7 @@
             {
                 throw new RMAppException(Globalization.GetString("PolicySearchConfig.SaveXmlToDb.Err", m_iClientId), p_objException);//rkaur27
             }
-            finally
-            {
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                }
-
-            }
         }
-
         #endregion
     }
 }

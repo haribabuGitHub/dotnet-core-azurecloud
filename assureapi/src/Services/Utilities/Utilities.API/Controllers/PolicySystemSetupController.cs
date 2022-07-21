@@ -16,7 +16,6 @@ namespace Utilities.API.Controllers
     using Utilities.API.Helpers.PolicySystemSetup;
     using Utilities.Application.Models;
     using Utilities.Application.Models.PolicySystemSetup;
-    using Utilities.Application.Models.Supplements;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.PolicySystemSetup;
@@ -29,14 +28,14 @@ namespace Utilities.API.Controllers
     public class PolicySystemSetupController : NonFdmBaseController
     {
         /// <summary>
+        /// The page size.
+        /// </summary>
+        private const int RecordPerPage = 10;
+
+        /// <summary>
         /// The setUpPolicySystemAdaptor Interface.
         /// </summary>
         private readonly ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor;
-
-        /// <summary>
-        /// The page size.
-        /// </summary>
-        private readonly int recordPerPage = 10;
 
         private readonly ISecurityAdaptor securityAdaptor;
 
@@ -64,8 +63,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicySystemSetupList()
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
-            RequestParmaHelper.ProcessQueryData(this.Request, this.recordPerPage, out string format, out int pageSize, out int start);
-            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(0, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor, pageSize, start);
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(0, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start);
             if (policySystemListResponse != null)
             {
                 policySystemSetupMapping.Embedded = policySystemListResponse;
@@ -87,7 +86,7 @@ namespace Utilities.API.Controllers
         public IActionResult RefreshPolicySystems()
         {
             bool bResult;
-            bResult = SetUpPolicySystemHelper.RefreshPolicySystems(this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
+            bResult = SetUpPolicySystemHelper.RefreshPolicySystems(this.UserLogin, this.setUpPolicySystemAdaptor);
             return this.Ok(bResult);
         }
 
@@ -101,20 +100,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeletePolicySystem([FromRoute] int policysysid)
         {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            bool returnStatus = SetUpPolicySystemHelper.Delete(policysysid, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
-            if (returnStatus)
-            {
-                SuccessResponse successResponse = new SuccessResponse()
-                {
-                    MsgStatus = new MsgStatus() { MsgStatusCd = "success" },
-                };
-                return this.Ok(successResponse);
-            }
-            else
-            {
-                return this.Ok(businessAdaptorErrors);
-            }
+            bool returnStatus = SetUpPolicySystemHelper.Delete(policysysid, this.UserLogin, this.setUpPolicySystemAdaptor);
+            return this.Ok(returnStatus);
         }
 
         /// <summary>
@@ -129,7 +116,7 @@ namespace Utilities.API.Controllers
         {
             int policySystemId = 0;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            bool returnStatus = SetUpPolicySystemHelper.Save(ref policySystemId, policySystemModel, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
+            bool returnStatus = SetUpPolicySystemHelper.Save(ref policySystemId, policySystemModel, this.UserLogin, this.setUpPolicySystemAdaptor);
             if (returnStatus)
             {
                 policySystemModel.PolicySystemId = Conversion.ConvertObjToStr(policySystemId);
@@ -151,21 +138,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdatePassword([FromBody] PolicySystemModel policySystemModel)
         {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-
-            bool returnStatus = SetUpPolicySystemHelper.UpdatePassword(policySystemModel, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
-            if (returnStatus)
-            {
-                SuccessResponse successResponse = new SuccessResponse()
-                {
-                    MsgStatus = new MsgStatus() { MsgStatusCd = "success" },
-                };
-                return this.Ok(successResponse);
-            }
-            else
-            {
-                return this.Ok(businessAdaptorErrors);
-            }
+            bool returnStatus = SetUpPolicySystemHelper.UpdatePassword(policySystemModel, this.UserLogin, this.setUpPolicySystemAdaptor);
+            return this.Ok(returnStatus);
         }
 
         /// <summary>
@@ -178,7 +152,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult ValidatePolicyDsn(ValidationTemplateModel validationTemplateModel)
         {
-            validationTemplateModel = SetUpPolicySystemHelper.ValidatePolicyDsn(validationTemplateModel, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
+            validationTemplateModel = SetUpPolicySystemHelper.ValidatePolicyDsn(validationTemplateModel, this.UserLogin, this.setUpPolicySystemAdaptor);
             return this.Ok(validationTemplateModel);
         }
 
@@ -193,7 +167,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetDsnDetailById([FromRoute] string policysysid, [FromRoute] string dsntype)
         {
-            PolicyInterface policyInterface = SetUpPolicySystemHelper.GetDsnDetailById(policysysid, dsntype, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
+            PolicyInterface policyInterface = SetUpPolicySystemHelper.GetDsnDetailById(policysysid, dsntype, this.UserLogin, this.setUpPolicySystemAdaptor);
             return this.Ok(policyInterface);
         }
 
@@ -208,8 +182,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicySystemSetupById([FromRoute] int policysysid)
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
-            RequestParmaHelper.ProcessQueryData(this.Request, this.recordPerPage, out string format, out int pageSize, out int start);
-            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(policysysid, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor, pageSize, start);
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(policysysid, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start);
             if (policySystemListResponse != null)
             {
                 policySystemSetupMapping.Embedded = policySystemListResponse;
@@ -231,7 +205,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetVersionInfo([FromRoute]string policysystemtypecode)
         {
-            List<VersionMappingModel> versionList = SetUpPolicySystemHelper.GetVersionInfo(policysystemtypecode, this.UserLogin, this.Configuration, this.ConnectionStrings, this.setUpPolicySystemAdaptor);
+            List<VersionMappingModel> versionList = SetUpPolicySystemHelper.GetVersionInfo(policysystemtypecode, this.UserLogin, this.setUpPolicySystemAdaptor);
             return this.Ok(versionList);
         }
 
@@ -244,7 +218,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetDriverList()
         {
-            DbDriverList dbDriverList = SetUpPolicySystemHelper.GetDriverList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.securityAdaptor);
+            DbDriverList dbDriverList = SetUpPolicySystemHelper.GetDriverList(this.UserLogin, this.securityAdaptor);
             return this.Ok(dbDriverList);
         }
 
@@ -269,7 +243,7 @@ namespace Utilities.API.Controllers
                 this.BindDataToControl(oMessageRespElement, financialKey);
             }
 
-            return new OkObjectResult(financialKey);
+            return this.Ok(financialKey);
         }
     }
 }

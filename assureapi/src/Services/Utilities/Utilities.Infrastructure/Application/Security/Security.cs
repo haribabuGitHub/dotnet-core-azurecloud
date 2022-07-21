@@ -10,7 +10,7 @@ namespace Utilities.Infrastructure.Security
 	public class Security
     {      
         private readonly ConnectionStrings connectionStrings;
-        private readonly int clientId = 0;		
+        private readonly int clientId;		
 		
 		/// <summary>
 		/// Contains UserId.

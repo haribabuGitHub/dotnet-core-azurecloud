@@ -158,23 +158,23 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
             this.policyCodeMappingAdaptor = new Mock<IPolicyCodeMappingAdaptor>();
-            this.policyCodeMappingAdaptor.Setup(m => m.GetPolicySystemList(ref It.Ref<int>.IsAny, ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>()))
+            this.policyCodeMappingAdaptor.Setup(m => m.GetPolicySystemList(ref It.Ref<int>.IsAny, ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
                 .Callback(new GetPolicySystemListCallback((ref int defaultPolicyId, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
                 {
                     defaultPolicyId = 16;
                     xOut.LoadXml(this.returnResponsePolicySystems);
                 }));
-            this.policyCodeMappingAdaptor.Setup(m => m.GetCodeDetails(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>()))
+            this.policyCodeMappingAdaptor.Setup(m => m.GetCodeDetails(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
                 .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
                 {
                     xOut.LoadXml(this.returnResponseCodeDetails);
                 }));
-            this.policyCodeMappingAdaptor.Setup(m => m.GetClaimTypes(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>()))
+            this.policyCodeMappingAdaptor.Setup(m => m.GetClaimTypes(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
                 .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
                 {
                     xOut.LoadXml(this.returnResponseClaimTypes);
                 }));
-            this.policyCodeMappingAdaptor.Setup(m => m.Get(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>()))
+            this.policyCodeMappingAdaptor.Setup(m => m.Get(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
                 .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
                 {
                     xOut.LoadXml(this.returnResponseCodeTypes);

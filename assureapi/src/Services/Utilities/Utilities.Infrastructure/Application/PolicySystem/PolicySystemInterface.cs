@@ -34,12 +34,12 @@
             connectionStrings = ConnectionStringKeys;
         }
 
-        public PolicySystemInterface(UserLogin objUserLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public PolicySystemInterface(UserLogin objUserLogin)
         {
             m_sConnectString = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
+            m_iClientId = objUserLogin.ClientId;
+            configKeys = objUserLogin.Configuration;
+            connectionStrings = objUserLogin.ConnectionStrings;
         }
 
         public int GetPSMappedCodeIDFromRMXCodeId(int RMXCodeId, string TableName, string ExceptionParameter, string sPolicySystemID)

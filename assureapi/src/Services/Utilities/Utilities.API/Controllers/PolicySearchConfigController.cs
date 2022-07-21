@@ -3,6 +3,7 @@
 // </copyright>
 namespace Utilities.API.Controllers
 {
+    using System;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
@@ -31,7 +32,7 @@ namespace Utilities.API.Controllers
           IPolicySearchConfigAdaptor policysearchconfigAdaptor, ISharedServices sharedServices, ICommonService commonService)
            : base(sharedServices, commonService)
         {
-            this.policysearchconfigAdaptor = policysearchconfigAdaptor;
+            this.policysearchconfigAdaptor = policysearchconfigAdaptor ?? throw new ArgumentNullException(nameof(policysearchconfigAdaptor));
         }
 
         /// <summary>Gets the GetPolicySearchConfigSetups.</summary>
@@ -44,7 +45,7 @@ namespace Utilities.API.Controllers
 
         public IActionResult GetPolicySearchConfigSetups()
         {
-            PolicySearchMapping objPolicySearchMapping = PolicySearchConfigHelper.GetPolicySearchConfigSetup(this.UserLogin, this.Configuration, this.ConnectionStrings, this.policysearchconfigAdaptor);
+            PolicySearchMapping objPolicySearchMapping = PolicySearchConfigHelper.GetPolicySearchConfigSetup(this.UserLogin, this.policysearchconfigAdaptor);
             objPolicySearchMapping.Options = this.CreateAccessLinks("policysearchconfig");
             return this.Ok(objPolicySearchMapping);
         }
@@ -59,7 +60,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SavePolicySearchConfigSetups([FromBody] PolicySearch inputpolicysearchparams)
         {
-            PolicySearch inputpolicysearchparameters = PolicySearchConfigHelper.SavePolicySearchConfigSetup(this.UserLogin, this.Configuration, this.ConnectionStrings, this.policysearchconfigAdaptor, inputpolicysearchparams);
+            PolicySearch inputpolicysearchparameters = PolicySearchConfigHelper.SavePolicySearchConfigSetup(this.UserLogin, this.policysearchconfigAdaptor, inputpolicysearchparams);
             return this.Ok(inputpolicysearchparameters);
         }
     }

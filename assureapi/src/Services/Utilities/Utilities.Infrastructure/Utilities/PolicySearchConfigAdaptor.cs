@@ -2,9 +2,7 @@
 {
     using Claims.Common;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using System;
     using System.Xml;
     using Utilities.Infrastructure.Common;
@@ -33,11 +31,11 @@
         /// <param name="p_objXmlOut"></param>
         /// <param name="p_objErr"></param>
         /// <returns></returns>
-        public bool GetSavedPolicySrchConfig(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool GetSavedPolicySrchConfig(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             try
             {
-                PolicySearchConfig objPolicySearch = new PolicySearchConfig(userLogin.objRiskmasterDatabase.DataSourceId, userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId);//rkaur27
+                PolicySearchConfig objPolicySearch = new PolicySearchConfig(userLogin);
                 p_objXmlOut = objPolicySearch.GetPolicySearchConfig();
                 return true;
             }
@@ -58,13 +56,13 @@
         /// </summary>
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
-        /// <param name="p_objErr"></param>
+        /// <param name="userLogin"></param>
         /// <returns></returns>
-        public bool SavePolicySrchConfig(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool SavePolicySrchConfig(XmlDocument p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             try
             {
-                PolicySearchConfig objPolicySearch = new PolicySearchConfig(userLogin.objRiskmasterDatabase.DataSourceId, userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId);//rkaur27
+                PolicySearchConfig objPolicySearch = new PolicySearchConfig(userLogin);
                 objPolicySearch.SavePolicySrchConfig(p_objXmlIn);
                 return true;
             }
@@ -80,8 +78,6 @@
                 return false;
             }
         }
-
         #endregion Recent Claim Configuration Header
-
     }
 }

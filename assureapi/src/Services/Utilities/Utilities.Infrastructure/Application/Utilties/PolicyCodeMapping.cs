@@ -8,6 +8,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -39,11 +40,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        public PolicyCodeMapping(string p_sConnectString, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public PolicyCodeMapping(UserLogin userLogin)
         {
-            m_sConnString = p_sConnectString;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
+            m_sConnString = userLogin.objRiskmasterDatabase.ConnectionString;
+            configKeys = userLogin.Configuration;
+            connectionStrings = userLogin.ConnectionStrings;
         }
 
         public XmlDocument Get(XmlDocument p_objXmlDocument)
@@ -58,7 +59,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 sPolicysystemTypeCode = Conversion.ConvertStrToInteger(p_objXmlDocument.SelectSingleNode("PolicySystemTypeCode").InnerText);
-                sSql = " SELECT RMX_TABLE_ID,GLOSSARY_TEXT.TABLE_NAME, INCLUDE_CLAIM_TYPE FROM PS_MAP_TABLES,GLOSSARY_TEXT WHERE PS_MAP_TABLES.RMX_TABLE_ID=GLOSSARY_TEXT.TABLE_ID AND POLICY_SYSTEM_TYPE_ID = "+ sPolicysystemTypeCode;
+                sSql = " SELECT RMX_TABLE_ID,GLOSSARY_TEXT.TABLE_NAME, INCLUDE_CLAIM_TYPE FROM PS_MAP_TABLES,GLOSSARY_TEXT WHERE PS_MAP_TABLES.RMX_TABLE_ID=GLOSSARY_TEXT.TABLE_ID AND POLICY_SYSTEM_TYPE_ID = " + sPolicysystemTypeCode;
                 using (DbReader objReader = DbFactory.GetDbReader(m_sConnString, sSql))
                 {
                     objDOM = new XmlDocument();
@@ -146,8 +147,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public bool SavePolicyCodeInfo(XmlDocument p_objInputXMLDoc)
         {
-            string sSQL;
-            DbConnection objCon = null;
+            string sSQL;            
             XmlElement objPolicySysXMLEle;
             string sRMCodeId;
             string sPolSysCodeId;
@@ -174,7 +174,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "POLICY_CODE_MAPPING", m_iClientId) + "," + sRMCodeId + "," + sPolSysCodeId + "," + sPolicySystemId + "," +
                             sCodeType + "," + sClaimType + ")";
 
-                objCon = DbFactory.GetDbConnection(m_sConnString);
+                using DbConnection objCon = DbFactory.GetDbConnection(m_sConnString);
                 objCon.Open();
                 objCon.ExecuteNonQuery(sSQL);
                 return true;
@@ -184,19 +184,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Save.Error", m_iClientId), p_objRMExp);
 
             }
-            
-            finally
-            {
-                if (objCon != null)
-                    objCon.Dispose();
-
-            }
         }
         public XmlDocument DeleteCodeMapping(XmlDocument p_objXmlDocument)
         {
             string sRowId = string.Empty;
             XmlElement objElm;
-            DbConnection objConn = null;
             string sSQL = string.Empty;
             try
             {
@@ -204,7 +196,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     sRowId = objElm.InnerText;
 
-                objConn = DbFactory.GetDbConnection(m_sConnString);
+                using DbConnection objConn = DbFactory.GetDbConnection(m_sConnString);
                 objConn.Open();
 
                 if (sRowId != "")
@@ -218,123 +210,87 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Delete.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                }
-            }
         }
 
-        public XmlDocument GetClaimTypes(XmlDocument p_objInputXmlDoc)
+        public XmlDocument GetClaimTypes()
         {
             string sTableId;
-            LocalCache objCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+            using LocalCache objCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
             string sSql;
             XmlDocument objDOM;
             XmlNode objElemParent, objElemChild;
             XmlElement objElemTemp;
-            string sPolicysystemTypeCode;
 
-            try
+            sTableId = objCache.GetTableId("CLAIM_TYPE").ToString();
+
+            sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + sTableId + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
             {
-                if (p_objInputXmlDoc.SelectSingleNode("//PolicySystemTypeCode") != null)
+                objDOM = new XmlDocument();
+                objElemParent = objDOM.CreateElement("PolicyCodeMapping");
+                objDOM.AppendChild(objElemParent);
+                objElemChild = objDOM.CreateElement("RMClaimTypes");
+                while (objDbReader.Read())
                 {
-                    sPolicysystemTypeCode = p_objInputXmlDoc.SelectSingleNode("//PolicySystemTypeCode").InnerText;
+                    objElemTemp = objDOM.CreateElement("option");
+                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC"));
+                    objElemChild.AppendChild(objElemTemp);
                 }
-
-                sTableId = objCache.GetTableId("CLAIM_TYPE").ToString();
-
-                sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + sTableId + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
-                {
-                    objDOM = new XmlDocument();
-                    objElemParent = objDOM.CreateElement("PolicyCodeMapping");
-                    objDOM.AppendChild(objElemParent);
-                    objElemChild = objDOM.CreateElement("RMClaimTypes");
-                    while (objDbReader.Read())
-                    {
-                        objElemTemp = objDOM.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC"));
-                        objElemChild.AppendChild(objElemTemp);
-                    }
-                    objDOM.FirstChild.AppendChild(objElemChild);
-                    objDbReader.Close();
-                }
-                return objDOM;
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objDbReader.Close();
             }
-            
-            finally
-            {
-                if (objCache != null)
-                    objCache.Dispose();
-            }
+            return objDOM;
         }
 
         private void GetCodeDetailsSqlData(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
         {
-            LocalCache objcache = null;
             string sSql;
+            using LocalCache objcache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+            multiParamStruct.iStateTableId = objcache.GetTableId("STATES");
+            multiParamStruct.iPolicyStatusTableId = objcache.GetTableId("POLICY_STATUS");
 
-            try
+            if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && DbFactory.IsOracleDatabase(m_sConnString))
             {
-                objcache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-                multiParamStruct.iStateTableId = objcache.GetTableId("STATES");
-                multiParamStruct.iPolicyStatusTableId = objcache.GetTableId("POLICY_STATUS");
-
-                if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && DbFactory.IsOracleDatabase(m_sConnString))
+                sSql = "SELECT STATE_NAME ||' (' || STATE_ID ||')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_ROW_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + " AND RMX_TABLE_ID=" + multiParamStruct.iStateTableId + ") AND STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
+                if (multiParamStruct.sIncludeClaimType == "1")
                 {
-                    sSql = "SELECT STATE_NAME ||' (' || STATE_ID ||')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_ROW_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + " AND RMX_TABLE_ID=" + multiParamStruct.iStateTableId + ") AND STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
-                    if (multiParamStruct.sIncludeClaimType == "1")
-                    {
-                        sSql = "SELECT STATE_NAME ||' (' || STATE_ID ||')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
-                    }
+                    sSql = "SELECT STATE_NAME ||' (' || STATE_ID ||')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
                 }
-                else if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
-                {
-                    sSql = "SELECT STATE_NAME +' (' + STATE_ID +')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID  SHORT_CODE FROM STATES WHERE STATE_ROW_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + " AND RMX_TABLE_ID=" + multiParamStruct.iStateTableId + ") AND STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
-                    if (multiParamStruct.sIncludeClaimType == "1")
-                    {
-                        sSql = "SELECT STATE_NAME +' (' + STATE_ID +')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
-                    }
-
-                }
-                else if (multiParamStruct.sCodeType == multiParamStruct.iPolicyStatusTableId.ToString())
-                {
-                    sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE  GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ";
-                }
-                else if (multiParamStruct.sCodeType == objcache.GetTableId("ROLE_CODES").ToString())
-                {
-                    sSql = "SELECT TABLE_NAME AS CODE_DESC,GL.TABLE_ID as CODE_ID, TABLE_NAME AS SHORT_CODE  FROM GLOSSARY_TEXT GLT,GLOSSARY GL WHERE GLT.TABLE_ID=GL.TABLE_ID AND GL.GLOSSARY_TYPE_CODE IN (4,7) AND ";
-                    sSql += "GL.TABLE_ID IN (SELECT GT.TABLE_ID tableId FROM CODE_X_CODE CXC INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 ";
-                    sSql += "INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE WHERE C.SHORT_CODE = 'RCCRT' ";
-                    sSql += " AND GT.SYSTEM_TABLE_NAME NOT IN ('EMPLOYEES', 'DRIVERS', 'MEDICAL_STAFF', 'PHYSICIANS', 'PATIENTS', 'WITNESS') ";
-                    sSql += "AND CXC.DELETED_FLAG = 0 AND UPPER(G.SYSTEM_TABLE_NAME) = 'POLICY')  ORDER BY SYSTEM_TABLE_NAME";
-                }
-                else
-                {
-                    sSql = (multiParamStruct.sIncludeClaimType == "0") ? "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + ") AND GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC " : "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                }
-                GetCodeDetailsOtherData(p_objXmlDocument, sSql, multiParamStruct);
             }
-            
-            finally
+            else if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
             {
-                if (objcache != null)
+                sSql = "SELECT STATE_NAME +' (' + STATE_ID +')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID  SHORT_CODE FROM STATES WHERE STATE_ROW_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + " AND RMX_TABLE_ID=" + multiParamStruct.iStateTableId + ") AND STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
+                if (multiParamStruct.sIncludeClaimType == "1")
                 {
-                    objcache.Dispose();
+                    sSql = "SELECT STATE_NAME +' (' + STATE_ID +')' CODE_DESC, STATE_ROW_ID CODE_ID,STATE_ID SHORT_CODE FROM STATES WHERE STATE_NAME IS NOT NULL AND DELETED_FLAG <> -1 ORDER BY STATE_NAME";
                 }
 
             }
+            else if (multiParamStruct.sCodeType == multiParamStruct.iPolicyStatusTableId.ToString())
+            {
+                sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE  GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ";
+            }
+            else if (multiParamStruct.sCodeType == objcache.GetTableId("ROLE_CODES").ToString())
+            {
+                sSql = "SELECT TABLE_NAME AS CODE_DESC,GL.TABLE_ID as CODE_ID, TABLE_NAME AS SHORT_CODE  FROM GLOSSARY_TEXT GLT,GLOSSARY GL WHERE GLT.TABLE_ID=GL.TABLE_ID AND GL.GLOSSARY_TYPE_CODE IN (4,7) AND ";
+                sSql += "GL.TABLE_ID IN (SELECT GT.TABLE_ID tableId FROM CODE_X_CODE CXC INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 ";
+                sSql += "INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE WHERE C.SHORT_CODE = 'RCCRT' ";
+                sSql += " AND GT.SYSTEM_TABLE_NAME NOT IN ('EMPLOYEES', 'DRIVERS', 'MEDICAL_STAFF', 'PHYSICIANS', 'PATIENTS', 'WITNESS') ";
+                sSql += "AND CXC.DELETED_FLAG = 0 AND UPPER(G.SYSTEM_TABLE_NAME) = 'POLICY')  ORDER BY SYSTEM_TABLE_NAME";
+            }
+            else
+            {
+                sSql = (multiParamStruct.sIncludeClaimType == "0") ? "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + multiParamStruct.sPolicySystemID + ") AND GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC " : "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
+            }
+            GetCodeDetailsOtherData(p_objXmlDocument, sSql, multiParamStruct);
         }
         private void GetCodeDetailsOtherData(XmlDocument p_objXmlDocument, string sSql, MultiParamStruct multiParamStruct)
         {
             XmlElement objElemChild;
             XmlElement objElemTemp;
             LocalCache objcache;
-            
+
             objcache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
             using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
@@ -347,8 +303,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElemTemp.InnerText = Conversion.ConvertObjToInt(objDbReader.GetValue("CODE_ID"), m_iClientId) > 0 ? Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE")) : "";
                     objElemChild.AppendChild(objElemTemp);
                 }
-                p_objXmlDocument.FirstChild.AppendChild(objElemChild);                
-              
+                p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+
                 sSql = multiParamStruct.sMultipleRelationship == "0" ? GetCodeDetailsMultipleRelationshipWithZero(multiParamStruct) : GetCodeDetailsMultipleRelationshipWithNonZero(multiParamStruct);
             }
             using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
@@ -390,7 +346,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
                 }
             }
-            GetCodeDetailsInnerData(p_objXmlDocument, sSql, multiParamStruct);            
+            GetCodeDetailsInnerData(p_objXmlDocument, sSql, multiParamStruct);
         }
         private void GetCodeDetailsInnerData(XmlDocument p_objXmlDocument, string sSql, MultiParamStruct multiParamStruct)
         {
@@ -425,61 +381,61 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sSql;
 
-                if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
+            if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
+            {
+                if (DbFactory.IsOracleDatabase(m_sConnString))
                 {
-                    if (DbFactory.IsOracleDatabase(m_sConnString))
+                    sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
+                    if (multiParamStruct.sIncludeClaimType == "1")
                     {
-                        sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
-                        if (multiParamStruct.sIncludeClaimType == "1")
-                        {
-                            sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
-                        }
-                    }
-                    else
-                    {
-                        sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
-                        if (multiParamStruct.sIncludeClaimType == "1")
-                        {
-                            sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
-                        }
+                        sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
                     }
                 }
                 else
                 {
-                    sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                    sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
                     if (multiParamStruct.sIncludeClaimType == "1")
                     {
-                        sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                        sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
                     }
                 }
-                return sSql;
-            
+            }
+            else
+            {
+                sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING) AND  GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                if (multiParamStruct.sIncludeClaimType == "1")
+                {
+                    sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                }
+            }
+            return sSql;
+
         }
 
         private string GetCodeDetailsMultipleRelationshipWithNonZero(MultiParamStruct multiParamStruct)
         {
             string sSql;
-              
+
             if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
+            {
+                if (DbFactory.IsOracleDatabase(m_sConnString))
                 {
-                    if (DbFactory.IsOracleDatabase(m_sConnString))
-                    {
-                        sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
-                    }
-                    else
-                    {
-                        sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
-                    }
+                    sSql = "SELECT CODE_DESC ||' (' || CODES_TEXT.SHORT_CODE || ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC ";
                 }
                 else
                 {
-                    sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                    sSql = "SELECT CODE_DESC +' (' + CODES_TEXT.SHORT_CODE + ')' CODE_DESC ,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
                 }
-            
+            }
+            else
+            {
+                sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+            }
+
             return sSql;
         }
 
-       
+
 
 
     }

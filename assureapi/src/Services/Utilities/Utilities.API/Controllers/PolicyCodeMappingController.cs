@@ -4,12 +4,11 @@
 
 namespace Utilities.API.Controllers
 {
-    using System.Collections.Generic;
+    using System;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
-    using Utilities.Application.Models.Common;
     using Utilities.Application.Models.PolicyCodeMapping;
     using Utilities.Infrastructure;
 
@@ -37,7 +36,7 @@ namespace Utilities.API.Controllers
             ICommonService commonService)
             : base(sharedServices, commonService)
         {
-            this.policyCodeMappingAdaptor = policyCodeMappingAdaptor;
+            this.policyCodeMappingAdaptor = policyCodeMappingAdaptor ?? throw new ArgumentNullException(nameof(policyCodeMappingAdaptor));
         }
 
         /// <summary>
@@ -50,18 +49,18 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicycodemapping()
         {
             PolicyCodeMapping policyCodeMappingList = new PolicyCodeMapping();
-            PolicySystem policySystemList = PolicyCodeMappingHelper.GetPolicySystemList(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings);
+            PolicySystem policySystemList = PolicyCodeMappingHelper.GetPolicySystemList(this.policyCodeMappingAdaptor, this.UserLogin);
             policyCodeMappingList.PolicySystemList = policySystemList.PolicySystemList;
             policyCodeMappingList.PolicySystem = policySystemList.DefaultPolicySystem;
-            policyCodeMappingList.CodeTypeList = PolicyCodeMappingHelper.GetCodesTypes(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemList.DefaultPolicySystem);
+            policyCodeMappingList.CodeTypeList = PolicyCodeMappingHelper.GetCodesTypes(this.policyCodeMappingAdaptor, this.UserLogin, policySystemList.DefaultPolicySystem);
             policyCodeMappingList.CodeType = policyCodeMappingList.CodeTypeList.Count > 0 ? policyCodeMappingList.CodeTypeList[0].Value : null;
-            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemList.DefaultPolicySystem, policyCodeMappingList.CodeType);
+            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, policySystemList.DefaultPolicySystem, policyCodeMappingList.CodeType);
             policyCodeMappingList.AssureClaimsCodesList = codeDetails.RMCodes;
             policyCodeMappingList.PolicySystemInterfaceCodesList = codeDetails.PolicySysCodes;
             policyCodeMappingList.IsClaimType = codeDetails.IsClaimType;
             policyCodeMappingList.AssureClaimsCodes = codeDetails.RMCodes.Count > 0 ? codeDetails.RMCodes[0].Value : null;
             policyCodeMappingList.PolicySystemInterfaceCodes = codeDetails.PolicySysCodes.Count > 0 ? codeDetails.PolicySysCodes[0].Value : null;
-            policyCodeMappingList.ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemList.DefaultPolicySystem);
+            policyCodeMappingList.ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin);
             policyCodeMappingList.ClaimTypes = policyCodeMappingList.ClaimTypesList.Count > 0 ? policyCodeMappingList.ClaimTypesList[0].Value : null;
 
             return this.Ok(policyCodeMappingList);
@@ -79,8 +78,8 @@ namespace Utilities.API.Controllers
         {
             PolicySystemTypeDetailList policySystemTypeDetailList = new PolicySystemTypeDetailList
             {
-                CodeTypeList = PolicyCodeMappingHelper.GetCodesTypes(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemCode),
-                ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemCode),
+                CodeTypeList = PolicyCodeMappingHelper.GetCodesTypes(this.policyCodeMappingAdaptor, this.UserLogin, policySystemCode),
+                ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin),
             };
             return this.Ok(policySystemTypeDetailList);
         }
@@ -97,11 +96,11 @@ namespace Utilities.API.Controllers
         public IActionResult GetCodeDetails([FromRoute] string policySystemCode, [FromRoute] string codeType)
         {
             CodeTypeDetailList codeTypeDetailList = new CodeTypeDetailList();
-            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemCode, codeType);
+            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, policySystemCode, codeType);
             codeTypeDetailList.AssureClaimsCodesList = codeDetails.RMCodes;
             codeTypeDetailList.PolicySystemInterfaceCodesList = codeDetails.PolicySysCodes;
             codeTypeDetailList.IsClaimType = codeDetails.IsClaimType;
-            codeTypeDetailList.ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemCode);
+            codeTypeDetailList.ClaimTypesList = PolicyCodeMappingHelper.GetClaimTypes(this.policyCodeMappingAdaptor, this.UserLogin);
             return this.Ok(codeTypeDetailList);
         }
 
@@ -116,7 +115,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetGridData([FromRoute] string policySystemCode, [FromRoute] string codeType)
         {
-            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policySystemCode, codeType);
+            CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, policySystemCode, codeType);
             return this.Ok(codeDetails);
         }
 
@@ -130,7 +129,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveMapping([FromBody] PolicyCodeMapping policyCodeMapping)
         {
-            bool returnStatus = PolicyCodeMappingHelper.SavePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, policyCodeMapping);
+            bool returnStatus = PolicyCodeMappingHelper.SavePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, policyCodeMapping);
             return this.Ok(returnStatus);
         }
 
@@ -144,7 +143,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteMapping([FromRoute] int rowId)
         {
-            bool returnStatus = PolicyCodeMappingHelper.DeletePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, rowId);
+            bool returnStatus = PolicyCodeMappingHelper.DeletePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, rowId);
             return this.Ok(returnStatus);
         }
     }

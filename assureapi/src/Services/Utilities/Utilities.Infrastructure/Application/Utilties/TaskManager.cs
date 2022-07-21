@@ -913,7 +913,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public void SavePeriodicalSettings(XmlDocument p_objXmlDoc)
         {
             ScheduleDetails objSchedule;
-            DbReader objReader = null;
             XmlDocument objXmlDoc;
             XmlElement objTmpElement;
             XmlElement objArgElement;
@@ -931,26 +930,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objSchedule.ScheduleId.ToString() == "" || objSchedule.ScheduleId <= 0)
                 {
                     sSQL = "SELECT CONFIG FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = " + objSchedule.TaskTypeId.ToString();
-                    objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
+                   using DbReader objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
                     if (objReader.Read())
                     {
                         sConfig = objReader.GetString("CONFIG");
                         objXmlDoc = new XmlDocument();
                         objXmlDoc.LoadXml(sConfig);
-                        // Prepare the arguments based on the Task Type.
                         SetValuesByTaskType(p_objXmlDoc, ref objSchedule, objXmlDoc, out objTmpElement, out objArgElement, ref sArgs, this.languageCode);
                     }
-                    //MGaba2:R7:In case of History Tracking,SysAdmin rights are required
-                    //while in case of BES,SysAdmin/SysSecurity both are allowed
+
                     sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
-                    //changed by nadim for BES                 
                     SaveSettings(objSchedule);
-                    //changed by nadim for BES
                 }
                 else
                 {
                     sSQL = "SELECT CONFIG FROM TM_SCHEDULE WHERE SCHEDULE_ID = " + objSchedule.ScheduleId.ToString();
-                    objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
+                    using DbReader objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
                     if (objReader.Read())
                     {
                         sConfig = objReader.GetString("CONFIG");
@@ -958,22 +953,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objXmlDoc.LoadXml(sConfig);
                         objSchedule = SetValueForUpdateTask(p_objXmlDoc, objSchedule, objXmlDoc, out objTmpElement, out objArgElement);
                     }
-                    //MGaba2:R7:In case of History Tracking,SysAdmin rights are required
-                    //while in case of BES,SysAdmin/SysSecurity both are allowed
+
                     sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
-                    //changed by nadim for BES                 
                     UpdateSettings(objSchedule);
-                    //changed by nadim for BES
                 }
             }
             catch (Exception objException)
             {
                 throw new RMAppException(Globalization.GetString("Riskmaster.Application.RMUtilities.TaskManager.SavePeriodicalSettings.Error", this.clientId), objException);
-            }
-            finally
-            {
-                if (objReader != null)
-                    objReader.Dispose();
             }
         }
 
@@ -981,149 +968,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             switch (objSchedule.TaskTypeId)
             {
-                case TASK_WPA:
-                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
-
-                    objTmpElement = objXmlDoc.CreateElement("Args");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.dataSourceName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.loginName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "password");
-                    //psaiteja MITS - 33592 - 08/26/2013
-                    //TM Changes for Password
-                    objArgElement.InnerText = RMCryptography.EncryptString(this.password);
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = "1";
-                    objTmpElement.AppendChild(objArgElement);
-
-                    // The arg mentioned below makes sure that WPA is not running for the infinite time.
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = "1";
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //Add by kuladeep for WPA-Cloud-Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "clientid");
-                    objArgElement.InnerText = Convert.ToString(this.clientId);
-                    objTmpElement.AppendChild(objArgElement);
-                    //Add by kuladeep for WPA-Cloud-End
-                    //Jira 34767 start 
-                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
-                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailSend");
-                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //RMA-41019 start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailTaskStatus");
-                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailToAddr");
-                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Jira 34767 end
-
-                    //Sdalvi3 59378 Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "JobFilesSend");
-                    objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 End
-
-                    objSchedule.Config = objXmlDoc.OuterXml;
-                    break;
-
-                case TASK_FINHIST:
-                case TASK_BILL:
-                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
-
-                    objTmpElement = objXmlDoc.CreateElement("Args");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.dataSourceName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.loginName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "password");
-                    objArgElement.InnerText = RMCryptography.EncryptString(RMX_TM_PWD);
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //Add by kuladeep for Cloud-Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "clientid");
-                    objArgElement.InnerText = Convert.ToString(this.clientId);
-                    objTmpElement.AppendChild(objArgElement);
-                    //Add by kuladeep for Cloud-End
-
-                    if (p_objXmlDoc.SelectSingleNode("//UserArguments").InnerText != "")
-                    {
-                        objArgElement = objXmlDoc.CreateElement("arg");
-                        objArgElement.SetAttribute("type", "user");
-                        objArgElement.InnerText = p_objXmlDoc.SelectSingleNode("//UserArguments").InnerText;
-                        objTmpElement.AppendChild(objArgElement);
-                    }
-                    //Jira 34767 start 
-                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
-                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailSend");
-                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //RMA-41019 start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailTaskStatus");
-                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailToAddr");
-                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Jira 34767 end
-
-                    //Sdalvi3 59378 Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "JobFilesSend");
-                    objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 End
-
-                    objSchedule.Config = objXmlDoc.OuterXml;
-                    break;
                 default:
-                    //rkulavil:RMA-49357 starts
                     if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE && objXmlDoc.SelectNodes("//arg")[2] is object)
                     {
                         objXmlDoc.SelectNodes("//arg")[2].InnerText = p_objXmlDoc.SelectSingleNode("//PolicySystems").InnerText;
                         objXmlDoc.SelectNodes("//arg")[6].InnerText = p_objXmlDoc.SelectSingleNode("//dtActivity").InnerText;
                     }
-                    //rkulavil:RMA-49357 ends
 
                     objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
                     objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
@@ -1134,27 +984,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
                     objTmpElement.AppendChild(objArgElement);
 
-                    //RMA-41019 start
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "EmailTaskStatus");
                     objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
                     objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
 
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "EmailToAddr");
                     objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
                     objTmpElement.AppendChild(objArgElement);
 
-                    //Sdalvi3 59378 Start
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "JobFilesSend");
                     objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
                     objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 End
 
                     objSchedule.Config = objXmlDoc.OuterXml;
-                    //Jira 34767 end
                     break;
             }
 
@@ -1165,137 +1010,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             switch (objSchedule.TaskTypeId)
             {
-                case TASK_WPA:
-                    objTmpElement = objXmlDoc.CreateElement("Args");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.dataSourceName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.loginName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "password");
-                    //TM Changes for Password
-                    //psaiteja MITS - 33592 - 08/26/2013
-                    objArgElement.InnerText = RMCryptography.EncryptString(this.password);
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = "1";
-                    objTmpElement.AppendChild(objArgElement);
-
-                    // The arg mentioned below makes sure that WPA is not running for the infinite time.
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = "1";
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //Add by kuladeep for WPA-Cloud-Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "clientid");//psharma206
-                    objArgElement.InnerText = Convert.ToString(this.clientId);
-                    objTmpElement.AppendChild(objArgElement);
-                    //Add by kuladeep for WPA-Cloud-End
-                    //Jira 34767 start 
-
-                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailSend");
-                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //RMA-41019 start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailTaskStatus");
-                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailToAddr");
-                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Jira 34767 end
-
-                    //Sdalvi3 59378 Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "JobFilesSend");
-                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 Start
-
-                    objSchedule.Config = objXmlDoc.OuterXml;
-                    break;
-                case TASK_FINHIST:
-                case TASK_BILL:
-                    objTmpElement = objXmlDoc.CreateElement("Args");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.dataSourceName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.InnerText = this.loginName;
-                    objTmpElement.AppendChild(objArgElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "password");
-                    objArgElement.InnerText = RMCryptography.EncryptString(RMX_TM_PWD);
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //Add by kuladeep for Cloud-Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "clientid");
-                    objArgElement.InnerText = Convert.ToString(this.clientId);
-                    objTmpElement.AppendChild(objArgElement);
-                    //Add by kuladeep for Cloud-End
-
-                    if (p_objXmlDoc.SelectSingleNode("//UserArguments").InnerText != "")
-                    {
-                        objArgElement = objXmlDoc.CreateElement("arg");
-                        objArgElement.SetAttribute("type", "user");
-                        objArgElement.InnerText = p_objXmlDoc.SelectSingleNode("//UserArguments").InnerText;
-                        objTmpElement.AppendChild(objArgElement);
-                    }
-                    //Jira 34767 start 
-                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
-                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailSend");
-                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-
-                    //RMA-41019 start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailTaskStatus");
-                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
-
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "EmailToAddr");
-                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Jira 34767 end
-
-                    //Sdalvi3 59378 Start
-                    objArgElement = objXmlDoc.CreateElement("arg");
-                    objArgElement.SetAttribute("type", "JobFilesSend");
-                    objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
-                    objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 End
-
-                    objSchedule.Config = objXmlDoc.OuterXml;
-                    break;
                 default:
-
                     if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE)
                     {
                         objTmpElement = objXmlDoc.CreateElement("Args");
@@ -1322,8 +1037,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                         objArgElement = objXmlDoc.CreateElement("arg");
                         objArgElement.SetAttribute("type", "print");
-                        // We will replace the jobid with the actual value from the 
-                        // Task Manager Service at runtime, once it is available.
                         objArgElement.InnerText = "-j jobid";
                         objTmpElement.AppendChild(objArgElement);
                         objArgElement = objXmlDoc.CreateElement("arg");
@@ -1333,8 +1046,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objSchedule.Config = objXmlDoc.OuterXml;
 
                     }
-                    //mbegum6 for RMA-66072  - end 
-                    
                     else if (p_objXmlDoc.SelectSingleNode("//bParams").InnerText != "") // Not a DI task.
                     {
                         objTmpElement = objXmlDoc.CreateElement("Args");
@@ -1347,34 +1058,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objTmpElement.AppendChild(objArgElement);
                         }
                     }
-                    //Jira 34767 start 
+
                     objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
                     objXmlDoc.DocumentElement.AppendChild(objTmpElement);
-
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "EmailSend");
                     objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
                     objTmpElement.AppendChild(objArgElement);
 
-                    //RMA-41019 start
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "EmailTaskStatus");
                     objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
                     objTmpElement.AppendChild(objArgElement);
-                    //RMA-41019 end
 
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "EmailToAddr");
                     objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
                     objTmpElement.AppendChild(objArgElement);
-                    //Jira 34767 end
-
-                    //Sdalvi3 59378 Start
+  
                     objArgElement = objXmlDoc.CreateElement("arg");
                     objArgElement.SetAttribute("type", "JobFilesSend");
                     objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
                     objTmpElement.AppendChild(objArgElement);
-                    //Sdalvi3 59378 End
 
                     objSchedule.Config = objXmlDoc.OuterXml;
                     break;
@@ -1388,7 +1093,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objSchedule.ScheduleId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ScheduleId").InnerText);
             }
-            //JIRA 34767 start
+
             if (p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification") != null && (p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification").InnerText == "True" && p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification").InnerText.Trim() != ""))
             {
                 objSchedule.EmailSend = true;
@@ -1398,7 +1103,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objSchedule.EmailSend = false;
             }
 
-            //RMA-41019 start
             if (p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification") != null && (p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText == "0" && p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText.Trim() != ""))
             {
                 objSchedule.EmailTaskStatus = 0;
@@ -1407,7 +1111,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objSchedule.EmailTaskStatus = 1;
             }
-            //RMA-41019 end
+
             if (p_objXmlDoc.SelectSingleNode("//LoginUserNameToEmail") != null)
             {
                 objSchedule.EmailToUser = p_objXmlDoc.SelectSingleNode("//LoginUserNameToEmail").InnerText;
@@ -1417,7 +1121,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objSchedule.EmailToUser = string.Empty;
             }
 
-            //Sdalvi3 59378 Start
             if (p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles") != null && (p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles").InnerText == "True" && p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles").InnerText.Trim() != ""))
             {
                 objSchedule.JobFilesSend = true;
@@ -1426,9 +1129,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objSchedule.JobFilesSend = false;
             }
-            //Sdalvi3 59378 End
 
-            //JIRA 34767 end
             objSchedule.ScheduleState = 1;
             objSchedule.ScheduleTypeId = 2;
             objSchedule.TaskTypeId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//TaskType").InnerText);
@@ -1437,13 +1138,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objSchedule.TrigDirectory = "";
             objSchedule.TimeToRun = Conversion.GetTime(p_objXmlDoc.SelectSingleNode("//Time").InnerText);
             objSchedule.DayOfMonth = 0;
-            //nagarwal42 RMA-44284 starts
             string nextrundttm = Conversion.GetDateInServerFormat((p_objXmlDoc.SelectSingleNode("//Date").InnerText), m_langCode, this.clientId, this.configKeys, this.connectionStrings) + " " + p_objXmlDoc.SelectSingleNode("//Time").InnerText;
             objSchedule.NextRunDTTM = Conversion.GetDateTime(nextrundttm);
-            //nagarwal42 RMA-44284 ends
             objSchedule.FinalRunDTTM = "";
 
-            //Adding subtask name with Task name : ukusvaha
             if (p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel") != null && (p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText != "None" && p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText.Trim() != ""))
             {
                 objSchedule.TaskName = p_objXmlDoc.SelectSingleNode("//TaskName").InnerText + " - " + p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText;

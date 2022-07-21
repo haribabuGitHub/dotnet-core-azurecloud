@@ -2,9 +2,7 @@
 {
 	using Claims.Common;
 	using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using System;
 	using System.Xml;
 	using Utilities.Infrastructure;
@@ -13,12 +11,12 @@
 
 	public class SecurityAdaptor : BusinessAdaptorBase , ISecurityAdaptor
     {
-		public bool GetDriverList(XmlDocument p_objDocIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public bool GetDriverList(XmlDocument p_objDocIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin)
 		{
 			Security objSecurity;
 			try
 			{				
-				objSecurity = new Security(objUserLogin.ClientId, ConnectionStringKeys);
+				objSecurity = new Security(objUserLogin.ClientId, objUserLogin.ConnectionStrings);
 				SetIds(ref p_objDocIn, ref objSecurity);
 				p_objXmlOut = p_objDocIn;
 				objSecurity.GetXmlData(p_objDocIn.SelectSingleNode("//" + "form").Attributes["name"].InnerText, ref p_objXmlOut);
