@@ -80,7 +80,6 @@ namespace Utilities.API.Controllers
         [HttpGet]
         public IActionResult LossCodes([FromRoute] string policySystemId, [FromQuery]LossCodeFilterData lossCodeFilterData)
         {
-            lossCodeFilterData.PolicySystemID = policySystemId;
             return this.Ok(this.GetLossType(lossCodeFilterData));
         }
 

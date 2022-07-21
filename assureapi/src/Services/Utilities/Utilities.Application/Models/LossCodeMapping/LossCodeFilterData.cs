@@ -13,6 +13,7 @@ namespace Utilities.Application.Models
         [FromQuery(Name = "policyClaimLob")]
         public string PolicyClaimLob { get; set; }
 
+        [FromRoute(Name = "policySystemId")]
         public string PolicySystemID { get; set; }
 
         [FromQuery(Name = "policySystemLossCode")]
