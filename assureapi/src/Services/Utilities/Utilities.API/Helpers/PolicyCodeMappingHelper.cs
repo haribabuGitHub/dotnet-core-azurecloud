@@ -135,7 +135,6 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="policyCodeMappingAdaptor">The policy code mapping adaptor.</param>
         /// <param name="userLogin">The user login.</param>
-        /// <param name="policySystemSelectedValue">The policy system selected value.</param>
         /// <returns>claimTypeList.</returns>
         /// <exception cref="Claims.ExceptionTypes.RMAppException">claimTypeList Error.</exception>
         internal static List<ComboItems> GetClaimTypes(IPolicyCodeMappingAdaptor policyCodeMappingAdaptor, UserLogin userLogin)
@@ -243,23 +242,6 @@ namespace Utilities.API.Helpers
 
             sXml.Append("</AddCode></PolicyCodeMapping>");
             xmlNodeDoc.LoadXml(sXml.ToString());
-
-            return xmlNodeDoc;
-        }
-
-        /// <summary>
-        /// Gets the message template for claim types.
-        /// </summary>
-        /// <param name="selectedPolicySystem">The selected policy system.</param>
-        /// <returns>GetMessageTemplateForClaimTypes.</returns>
-        private static XmlDocument GetMessageTemplateForClaimTypes(string selectedPolicySystem)
-        {
-            StringBuilder sXML = new StringBuilder();
-            XmlDocument xmlNodeDoc = new XmlDocument();
-            sXML.Append("<ClaimTypes><PolicySystemTypeCode>");
-            sXML.Append(!string.IsNullOrEmpty(selectedPolicySystem) && selectedPolicySystem.Split('_').Length == 2 ? selectedPolicySystem.Split('_')[1] : string.Empty);
-            sXML.Append("</PolicySystemTypeCode></ClaimTypes>");
-            xmlNodeDoc.LoadXml(sXML.ToString());
 
             return xmlNodeDoc;
         }
