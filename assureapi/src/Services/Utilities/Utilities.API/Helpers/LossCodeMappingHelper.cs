@@ -177,17 +177,19 @@ namespace Utilities.API.Helpers
         /// <param name="model">Mapping model.</param>
         /// <param name="usePolicyInterface">Use policy system interface.</param>
         /// <returns>Returns template.</returns>
-        public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model, bool usePolicyInterface)
+        public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
         {
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
+
             StringBuilder xml = new StringBuilder("<Message>");
             xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
             xml.Append("<Call><Function>");
             xml.Append("LossCodeMappingAdaptor.AddNewMapping");
             xml.Append("</Function></Call><Document><LossCodeMappingAdaptor><AddCode>");
-            xml.Append("<PolLob>" + model.Policylob + "</PolLob>");
-            xml.Append("<CvgTypeCode>" + model.Coveragetype + "</CvgTypeCode>");
-            xml.Append("<LossCode>" + model.Claimlosscode + "</LossCode>");
-            xml.Append("<PolicySystemID>" + (usePolicyInterface ? model.Policysystem.Split("_")?[0] : "0") + "</PolicySystemID>");
+            xml.Append("<PolLob>" + model.PolicyClaimLob + "</PolLob>");
+            xml.Append("<CvgTypeCode>" + model.CoverageType + "</CvgTypeCode>");
+            xml.Append("<LossCode>" + model.ClaimLossCode + "</LossCode>");
+            xml.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? model.PolicySystem.Split("_")?[0] : "0") + "</PolicySystemID>");
             xml.Append("</AddCode></LossCodeMappingAdaptor></Document></Message>");
 
             XElement oTemplate = XElement.Parse(xml.ToString());

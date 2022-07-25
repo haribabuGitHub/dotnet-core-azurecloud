@@ -20,9 +20,9 @@ namespace Utilities.Application.Models
 		public LossCodes()
         {
 			this.LossTypes = new LossTypes();
-			this.PolsysLossTypCodes = new List<ComboItems>();
-			this.ClaimlosscodeList = new List<ComboItems>();
-			this.PolsyslosscodeList = new Dictionary<string, string>();
+			this.PolSysLossTypCodes = new List<ComboItems>();
+			this.ClaimLossCodeList = new List<ComboItems>();
+			this.PolSysLossCodeList = new Dictionary<string, string>();
 		}
 
 		[XmlElement(ElementName = "IsWorkersComp")]
@@ -41,10 +41,10 @@ namespace Utilities.Application.Models
 			} 
 		}
 
-		public Dictionary<string, string> PolsyslosscodeList { get; set; }
+		public Dictionary<string, string> PolSysLossCodeList { get; set; }
 
 		// Following lists for the app crudgrid pop-up.
-		public List<ComboItems> PolsysLossTypCodes { get; set; }
-		public List<ComboItems> ClaimlosscodeList { get; set; }
+		public List<ComboItems> PolSysLossTypCodes { get; set; }
+		public List<ComboItems> ClaimLossCodeList { get; set; }
 	}
 }

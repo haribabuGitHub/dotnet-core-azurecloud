@@ -17,8 +17,8 @@ namespace Utilities.Application.Models
             CvgCodeTypes = new List<ComboItems>();
             PolicyLob = new List<ComboItems>();
             PolicyIntSystems = new List<ComboItems>();
-            PolsysLossTypCodes = new List<ComboItems>();
-            ClaimlosscodeList = new List<ComboItems>();
+            PolSysLossTypCodes = new List<ComboItems>();
+            ClaimLossCodeList = new List<ComboItems>();
             CvgCodeTypes.Add(new ComboItems { Label = string.Empty, Value = "-1" });
         }
 
@@ -32,12 +32,12 @@ namespace Utilities.Application.Models
         public List<ComboItems> CvgCodeTypes { get; set; }
         public List<ComboItems> PolicyLob { get; set; }       
         public List<ComboItems> PolicyIntSystems { get; set; }
-        public List<ComboItems> PolsysLossTypCodes { get; set; }
-        public List<ComboItems> ClaimlosscodeList { get; set; }
-        public string Policysystem { get; set; }
-        public string Policylob { get; set; }
-        public string Coveragetype { get; set; } = "-1";
-        public string Polsyslosscode { get; set; } = "-1";
-        public string Claimlosscode { get; set; } = "-1";
+        public List<ComboItems> PolSysLossTypCodes { get; set; }
+        public List<ComboItems> ClaimLossCodeList { get; set; }
+        public string PolicySystem { get; set; }
+        public string PolicyClaimLob { get; set; }
+        public string CoverageType { get; set; } = "-1";
+        public string PolSysLossCode { get; set; } = "-1";
+        public string ClaimLossCode { get; set; } = "-1";
     }
 }
