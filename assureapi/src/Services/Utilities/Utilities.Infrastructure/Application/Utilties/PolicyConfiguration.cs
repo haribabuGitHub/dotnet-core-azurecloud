@@ -76,6 +76,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             case "OPEN_POINT_POLICY":
                                 policyConfigurationModel.OpenPointPolicy = Conversion.ConvertObjToBool(objDataset.Tables[0].Rows[i]["STR_PARM_VALUE"], this.clientId);
                                 break;
+                            case "UPLOAD_CHECK_TOTAL":
+                                policyConfigurationModel.UploadCheckTotal = Conversion.ConvertObjToBool(objDataset.Tables[0].Rows[i]["STR_PARM_VALUE"], this.clientId);
+                                break;
                             default:
                                 break;
                         }
@@ -97,38 +100,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 DbConnection objCon;
                 string sSQL;
+
+                string allowPolicySearch = policyConfigurationModel.AllowPolicySearch ? "-1" :"0";
+                string noReqFieldsForPolicySearch = policyConfigurationModel.NoReqFieldsForPolicySearch ? "-1" : "0";
+                string useCodeMapping = policyConfigurationModel.UseCodeMapping ? "-1" : "0";
+                string uploadCheckTotal = policyConfigurationModel.UploadCheckTotal ? "-1" : "0";
+                string allowAutoLogin = policyConfigurationModel.AllowAutoLogin ? "-1" : "0";
+                string enableTPAAccess = policyConfigurationModel.EnableTPAAccess ? "-1" : "0";
+                string showMediaViewButton = policyConfigurationModel.ShowMediaViewButton ? "-1" : "0";
+                string openPointPolicy = policyConfigurationModel.OpenPointPolicy ? "-1" : "0";
+
                 using (objCon = DbFactory.GetDbConnection(this.conectionString))
                 {
                     objCon.Open();
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.AllowPolicySearch + "'  WHERE PARM_NAME = 'ALLOW_POLICY_SEARCH'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + allowPolicySearch + "' WHERE PARM_NAME = 'ALLOW_POLICY_SEARCH'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.NoReqFieldsForPolicySearch + "'  WHERE PARM_NAME = 'NO_REQ_FLD_POLSEARCH'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + noReqFieldsForPolicySearch + "'  WHERE PARM_NAME = 'NO_REQ_FLD_POLSEARCH'";
                     objCon.ExecuteNonQuery(sSQL);
 
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.PolicySearchCount + "'  WHERE PARM_NAME = 'POLICY_SEARCH_COUNT'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.UseCodeMapping + "'  WHERE PARM_NAME = 'USE_CODE_MAPPING'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + useCodeMapping + "'  WHERE PARM_NAME = 'USE_CODE_MAPPING'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.UploadCheckTotal + "'  WHERE PARM_NAME = 'UPLOAD_CHECK_TOTAL'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + uploadCheckTotal + "'  WHERE PARM_NAME = 'UPLOAD_CHECK_TOTAL'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.AllowAutoLogin + "'  WHERE PARM_NAME = 'ALLOW_AUTO_LOGIN'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + allowAutoLogin + "'  WHERE PARM_NAME = 'ALLOW_AUTO_LOGIN'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.EnableTPAAccess + "'  WHERE PARM_NAME = 'Enable_TPA_Access'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + enableTPAAccess + "'  WHERE PARM_NAME = 'Enable_TPA_Access'";
                     objCon.ExecuteNonQuery(sSQL);
 
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.SearchExternalPolicy + "'  WHERE PARM_NAME = 'POLICY_CVG_TYPE'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.ShowMediaViewButton + "'  WHERE PARM_NAME = 'SHOW_MEDIA_VIEW'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + showMediaViewButton + "'  WHERE PARM_NAME = 'SHOW_MEDIA_VIEW'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.OpenPointPolicy + "'  WHERE PARM_NAME = 'OPEN_POINT_POLICY'";
+                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + openPointPolicy + "'  WHERE PARM_NAME = 'OPEN_POINT_POLICY'";
                     objCon.ExecuteNonQuery(sSQL);
                 }
             }

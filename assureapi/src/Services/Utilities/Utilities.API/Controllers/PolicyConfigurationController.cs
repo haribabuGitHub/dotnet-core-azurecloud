@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers
 {
     using System;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -54,6 +55,7 @@ namespace Utilities.API.Controllers
         /// <returns>Update Policy Config.</returns>
         [Route("", Name = "policyconfiguration_update")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdatePolicyConfiguration([FromBody]PolicyConfigurationModel policyConfigurationModel)
         {
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);

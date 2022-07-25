@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Utilities.Application.Models
+﻿namespace Utilities.Application.Models
 {
     public class PolicyConfigurationModel
     {
@@ -16,7 +14,5 @@ namespace Utilities.Application.Models
         public int SearchExternalPolicy { get; set; }
         public bool ShowMediaViewButton { get; set; }
         public bool OpenPointPolicy { get; set; }
-
-        public List<IDictionary<string, object>> SearchExternalPolicyList { get; set; }
     }
 }
