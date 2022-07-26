@@ -20,7 +20,6 @@ namespace ClaimsUtilitiesPolicyConfigurationTestProject
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models;
-    using Utilities.Application.Models.PolicySearch;
     using Utilities.Infrastructure;
 
     public class PolicyConfigurationTest
@@ -124,6 +123,17 @@ namespace ClaimsUtilitiesPolicyConfigurationTestProject
         {
             PolicyConfigurationModel policyConfigurationModel = new PolicyConfigurationModel();
             OkObjectResult result = this.controller.UpdatePolicyConfiguration(policyConfigurationModel) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        /// <summary>
+        /// GetPermission.
+        /// </summary>
+        [Test]
+        public void Test_GetPolicyInterfaceSettingPermission()
+        {
+            OkObjectResult result = this.controller.GetPolicyInterfaceSettingPermission() as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

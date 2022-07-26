@@ -32,7 +32,7 @@
 		<item title='Claim Type Versus ACORD Form Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimtypevsacordform' href='/utilities/claimtypevsacordform'/>
 		<item title='NCCI Class Code and State Relationship' visible='True' active='True' sysName='UTILITIES' sysModuleName='nccistatemappings' href='/utilities/nccistatemappings'/>
 		<item title='IAIABC Funds Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='iaiabcfunds' href='/utilities/iaiabcfunds'/>
-    <item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyinterfacesetting' href='/utilities/policyinterface'/>
+    <item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyinterfacesettings' href='/utilities/policyinterface'/>
 	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>

@@ -10,6 +10,7 @@ namespace Utilities.API.Controllers
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.PolicySystemSetup;

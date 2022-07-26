@@ -300,12 +300,7 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Policy System Setup.
         /// </summary>
-        private const int POLICYSYSSETUPFUNCID = 9400000;
-
-        /// <summary>
-        /// Policy Search Configuration.
-        /// </summary>
-        private const int POLICYSEARCHCONFIGURATIONFUNCID = 78700;
+        private const int POLICYINTERFACESETTINGFUNCID = 9400000;
 
         /// <summary>
         /// Lock Object.
@@ -453,8 +448,7 @@ namespace Utilities.API.Helpers
                 "customtasks" => objHelper.GetSecuritySettings(CUSTOMTASKSFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
-                "policyinterfacesettings" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYSYSSETUPFUNCID, 1, userLogin.ClientId, userLogin),
-                "policysearchconfig" => objHelper.GetSecuritySettings(POLICYSEARCHCONFIGURATIONFUNCID, 1, userLogin.ClientId, userLogin),
+                "policyinterfacesettings" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

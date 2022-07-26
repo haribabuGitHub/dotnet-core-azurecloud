@@ -41,12 +41,11 @@ namespace Utilities.API.Controllers
         /// </returns>
         [Route("", Name = "policysearchconfig_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
 
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
         public IActionResult GetPolicySearchConfigSetups()
         {
             PolicySearchMapping objPolicySearchMapping = PolicySearchConfigHelper.GetPolicySearchConfigSetup(this.UserLogin, this.policysearchconfigAdaptor);
-            objPolicySearchMapping.Options = this.CreateAccessLinks("policyinterfacesettings");
             return this.Ok(objPolicySearchMapping);
         }
 
@@ -57,7 +56,7 @@ namespace Utilities.API.Controllers
         /// <returns>Save the PolicySearchConfig.</returns>
         [Route("", Name = "policysearchconfig_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
         public IActionResult SavePolicySearchConfigSetups([FromBody] PolicySearch inputpolicysearchparams)
         {
             PolicySearch inputpolicysearchparameters = PolicySearchConfigHelper.SavePolicySearchConfigSetup(this.UserLogin, this.policysearchconfigAdaptor, inputpolicysearchparams);

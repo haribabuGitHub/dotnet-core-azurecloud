@@ -5,7 +5,11 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Xml.Linq;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -58,6 +62,30 @@ namespace Utilities.API.Controllers
         {
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);
             return this.Ok(policyConfigurationModel);
+        }
+
+        /// <summary>
+        /// GetPermission.
+        /// </summary>
+        /// <returns>Gets edit/delete permissions.</returns>
+        [Route("permission", Name = "getpolicyinterfacesetting_permission")]
+        [HttpGet]
+        public IActionResult GetPolicyInterfaceSettingPermission()
+        {
+            UtilitiesHelper utilityHelper = new UtilitiesHelper();
+            Dictionary<string, bool> objpermissions = new Dictionary<string, bool>();
+            var permissionNodeName = utilityHelper.GetSecurityPrefix("policyinterfacesettings", this.RouteData, this.UserLogin);
+            var parentNode = this.SecurityPermissions.Descendants().Where(e => e.Attribute("funcid") != null && e.Name == permissionNodeName.ToLower()).Select(e => e);
+            var permissionNodes = parentNode.Descendants().Where(p => p.Name == "item").Select(q => q).ToDictionary(e => utilityHelper.Path(e), e => e.Attribute("funcid").Value);
+            foreach (KeyValuePair<string, string> entry in permissionNodes)
+            {
+                if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
+                {
+                    objpermissions.Add(entry.Key, true);
+                }
+            }
+
+            return this.Ok(objpermissions);
         }
     }
 }
