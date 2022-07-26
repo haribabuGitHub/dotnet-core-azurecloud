@@ -46,7 +46,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicySearchConfigSetups()
         {
             PolicySearchMapping objPolicySearchMapping = PolicySearchConfigHelper.GetPolicySearchConfigSetup(this.UserLogin, this.policysearchconfigAdaptor);
-            objPolicySearchMapping.Options = this.CreateAccessLinks("policysearchconfig");
+            objPolicySearchMapping.Options = this.CreateAccessLinks("policyinterfacesettings");
             return this.Ok(objPolicySearchMapping);
         }
 
