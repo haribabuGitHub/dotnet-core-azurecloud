@@ -165,29 +165,31 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="rM1099">rM1099.</param>
         private void SetDates(RM1099 rM1099)
         {
-            DateTime startDate = default;
-            DateTime endDate = default;
-            var now = DateTime.Now;
-
-            if (rM1099.MonthlyExtract)
+            if (!rM1099.DateRange)
             {
-                startDate = new DateTime(now.Year, now.Month - 1, 1);
-                endDate = startDate.AddMonths(1).AddDays(-1);
-            }
-            else if (rM1099.WeeklyExtract)
-            {
-                startDate = now.AddDays(-(int)now.DayOfWeek - 6);
-                endDate = startDate.AddDays(6).AddSeconds(-1);
-            }
+                DateTime startDate = default;
+                DateTime endDate = default;
+                var now = DateTime.Now;
+                if (rM1099.MonthlyExtract)
+                {
+                    startDate = new DateTime(now.Year, now.Month - 1, 1);
+                    endDate = startDate.AddMonths(1).AddDays(-1);
+                }
+                else if (rM1099.WeeklyExtract)
+                {
+                    startDate = now.AddDays(-(int)now.DayOfWeek - 6);
+                    endDate = startDate.AddDays(6).AddSeconds(-1);
+                }
 
-            if (!string.IsNullOrEmpty(rM1099.FiscalYear))
-            {
-                startDate = new DateTime(Conversion.ConvertStrToInteger(rM1099.FiscalYear), 1, 1);
-                endDate = new DateTime(Conversion.ConvertStrToInteger(rM1099.FiscalYear), 12, 31);
-            }
+                if (!string.IsNullOrEmpty(rM1099.FiscalYear))
+                {
+                    startDate = new DateTime(Conversion.ConvertStrToInteger(rM1099.FiscalYear), 1, 1);
+                    endDate = new DateTime(Conversion.ConvertStrToInteger(rM1099.FiscalYear), 12, 31);
+                }
 
-            rM1099.DateFrom = Conversion.ToDbDate(startDate);
-            rM1099.DateTo = Conversion.ToDbDate(endDate);
+                rM1099.DateFrom = Conversion.ToDbDate(startDate);
+                rM1099.DateTo = Conversion.ToDbDate(endDate);
+            }
         }
 
         /// <summary>
