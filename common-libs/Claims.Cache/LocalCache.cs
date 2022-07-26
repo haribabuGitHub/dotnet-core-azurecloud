@@ -2898,7 +2898,9 @@ namespace Claims.Cache
                         globalResource.Add(
                          reader.GetString("RESOURCE_KEY"), new Resource()
                          {
-                             Description = $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}",
+                             Description = showErrorCode?
+                             $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}"
+                             : $"{reader.GetString("RESOURCE_VALUE")}",
                              Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                          });
                     }
