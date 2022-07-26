@@ -170,11 +170,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtlilitiesHolidaySetu
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesSupplementalGridParameterTestProject", "Tests\ClaimsUtilitiesSupplementalGridParameterTestProject\ClaimsUtilitiesSupplementalGridParameterTestProject.csproj", "{A5CCDD2C-995F-4D70-91D8-2FAD837B4C2C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject", "Tests\ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject\ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject.csproj", "{E67E961E-3B53-4407-93B7-4F5677978EE8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject", "Tests\ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject\ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject.csproj", "{E67E961E-3B53-4407-93B7-4F5677978EE8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesPolicySearchConfigurationTestProject", "Tests\ClaimsUtilitiesPolicySearchConfigurationTestProject\ClaimsUtilitiesPolicySearchConfigurationTestProject.csproj", "{47DF0BAD-23CB-4FF7-97D7-CB7AF27D5D78}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesPolicySearchConfigurationTestProject", "Tests\ClaimsUtilitiesPolicySearchConfigurationTestProject\ClaimsUtilitiesPolicySearchConfigurationTestProject.csproj", "{47DF0BAD-23CB-4FF7-97D7-CB7AF27D5D78}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesPolicySystemSetupTestProject", "Tests\ClaimsUtilitiesPolicySystemSetupTestProject\ClaimsUtilitiesPolicySystemSetupTestProject.csproj", "{8320E966-429A-4D25-90D2-1952EEB01161}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesPolicySystemSetupTestProject", "Tests\ClaimsUtilitiesPolicySystemSetupTestProject\ClaimsUtilitiesPolicySystemSetupTestProject.csproj", "{8320E966-429A-4D25-90D2-1952EEB01161}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesPolicyConfigurationTestProject", "Tests\ClaimsUtilitiesPolicyConfigurationTestProject\ClaimsUtilitiesPolicyConfigurationTestProject.csproj", "{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -728,6 +730,14 @@ Global
 		{8320E966-429A-4D25-90D2-1952EEB01161}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8320E966-429A-4D25-90D2-1952EEB01161}.Release|x64.ActiveCfg = Release|Any CPU
 		{8320E966-429A-4D25-90D2-1952EEB01161}.Release|x64.Build.0 = Release|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Debug|x64.Build.0 = Debug|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Release|x64.ActiveCfg = Release|Any CPU
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -812,6 +822,7 @@ Global
 		{E67E961E-3B53-4407-93B7-4F5677978EE8} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{47DF0BAD-23CB-4FF7-97D7-CB7AF27D5D78} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{8320E966-429A-4D25-90D2-1952EEB01161} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{A3C22CB1-8B5F-4FF7-8C5C-1B068314BD8A} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

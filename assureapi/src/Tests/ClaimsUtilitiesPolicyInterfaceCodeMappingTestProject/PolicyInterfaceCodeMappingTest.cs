@@ -169,7 +169,7 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
                 {
                     xOut.LoadXml(this.returnResponseCodeDetails);
                 }));
-            this.policyCodeMappingAdaptor.Setup(m => m.GetClaimTypes(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
+            this.policyCodeMappingAdaptor.Setup(m => m.GetClaimTypes(ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
                 .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
                 {
                     xOut.LoadXml(this.returnResponseClaimTypes);
