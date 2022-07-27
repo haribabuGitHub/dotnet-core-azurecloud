@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers
     using System;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models.PolicySearch;
@@ -16,7 +17,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-
+    [Authorize]
     public class PolicySearchConfigController : NonFdmBaseController
     {
         // <summary> The IPolicySearchConfigAdaptor adaptor.// </summary>
@@ -41,7 +42,6 @@ namespace Utilities.API.Controllers
         /// </returns>
         [Route("", Name = "policysearchconfig_view")]
         [HttpGet]
-
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
         public IActionResult GetPolicySearchConfigSetups()
         {

@@ -9,6 +9,8 @@ namespace Utilities.API.Controllers
     using System.Linq;
     using System.Xml.Linq;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -19,6 +21,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
+    [Authorize]
     public class PolicyConfigurationController : NonFdmBaseController
     {
         /// <summary>
@@ -44,6 +47,7 @@ namespace Utilities.API.Controllers
         /// <returns>Get Policy Config.</returns>
         [Route("", Name = "policyconfiguration_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
         public IActionResult GetPolicyConfiguration()
         {
             PolicyConfigurationModel policyConfigurationModel = PolicyConfigHelper.GetPolicyConfig(this.UserLogin, this.policyConfigurationAdaptor);
@@ -57,6 +61,7 @@ namespace Utilities.API.Controllers
         /// <returns>Update Policy Config.</returns>
         [Route("", Name = "policyconfiguration_update")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
         public IActionResult UpdatePolicyConfiguration([FromBody]PolicyConfigurationModel policyConfigurationModel)
         {
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);
@@ -69,6 +74,7 @@ namespace Utilities.API.Controllers
         /// <returns>Gets edit/delete permissions.</returns>
         [Route("permission", Name = "getpolicyinterfacesetting_permission")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
         public IActionResult GetPolicyInterfaceSettingPermission()
         {
             UtilitiesHelper utilityHelper = new UtilitiesHelper();
