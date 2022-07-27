@@ -50,7 +50,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <returns>Return configuration data.</returns>
         [Route("configuration/data", Name = "losscodemapping_configuration")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         [HttpGet]
         public IActionResult LossCodeMappingData()
         {
@@ -66,7 +66,7 @@ namespace Utilities.API.Controllers
         /// <param name="lossCodeFilterData">Loss code filter data.</param>
         /// <returns>Return configuration data.</returns>
         [Route("policysystems/{policySystemId}/losscodes", Name = "losscodes_get")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         [HttpGet]
         public IActionResult LossCodes([FromRoute] string policySystemId, [FromQuery]LossCodeFilterData lossCodeFilterData)
         {
@@ -80,7 +80,7 @@ namespace Utilities.API.Controllers
         /// <returns>The mapping list.</returns>
         [Route("list", Name = "losscodemapping_get")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult LossCodeMappings([FromQuery] LossMapDataSearchParams parameters)
         {
             XElement xmlTemplate = null;
@@ -99,7 +99,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("", Name = "losscodemapping_create")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult AddLossCodeMapping([FromBody]LossCodeMappingConfigurationData model)
         {
             XElement xmlTemplate = null;
@@ -116,7 +116,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("{rowID}", Name = "losscodemapping_delete")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult DeleteLossCodeMapping([FromRoute] int rowID)
         {
             XElement xmlTemplate = null;
@@ -134,7 +134,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("policysystems/{policySystemId:int}/export", Name = "losscodemapping_export")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult ExportLossCodeMapping([FromRoute] int policySystemId)
         {
             XElement xmlTemplate = null;
@@ -152,7 +152,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("import", Name = "losscodemapping_import")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult ImportLossCodeMapping([FromBody] ImportLossCodeMappingInput import)
         {
             XElement xmlTemplate = null;
@@ -171,7 +171,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("replicate", Name = "losscodemapping_replicate")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult ReplicateLossCodeMapping([FromBody] ReplicateLossCodeModel replicate)
         {
             XElement xmlTemplate = null;
@@ -190,7 +190,7 @@ namespace Utilities.API.Controllers
         /// <returns>Returns the status code.</returns>
         [Route("policysystems", Name = "policysystems")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult PolicySystems()
         {
             PolicySystemsModel model = new PolicySystemsModel();

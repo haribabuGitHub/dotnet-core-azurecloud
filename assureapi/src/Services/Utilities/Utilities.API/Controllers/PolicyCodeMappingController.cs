@@ -47,7 +47,7 @@ namespace Utilities.API.Controllers
         /// <returns>List of policySystemList.</returns>
         [HttpGet]
         [Route("", Name = "policycodemapping_view")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetPolicycodemapping()
         {
             PolicyCodeMapping policyCodeMappingList = new PolicyCodeMapping();
@@ -75,7 +75,7 @@ namespace Utilities.API.Controllers
         /// <returns>codeTypeList.</returns>
         [HttpGet]
         [Route("policy/{policySystemCode}", Name = "policycodemappingcodetypes_view")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetCodeTypes([FromRoute] string policySystemCode)
         {
             PolicySystemTypeDetailList policySystemTypeDetailList = new PolicySystemTypeDetailList
@@ -94,7 +94,7 @@ namespace Utilities.API.Controllers
         /// <returns>codeDetails.</returns>
         [HttpGet]
         [Route("policy/{policySystemCode}/code/{codeType}", Name = "policycodemappingcodedetails_view")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetCodeDetails([FromRoute] string policySystemCode, [FromRoute] string codeType)
         {
             CodeTypeDetailList codeTypeDetailList = new CodeTypeDetailList();
@@ -114,7 +114,7 @@ namespace Utilities.API.Controllers
         /// <returns>Grid list.</returns>
         [HttpGet]
         [Route("{policySystemCode}/code/{codeType}", Name = "getgriddata")]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetGridData([FromRoute] string policySystemCode, [FromRoute] string codeType)
         {
             CodeDetailsMapping codeDetails = PolicyCodeMappingHelper.GetCodeDetails(this.policyCodeMappingAdaptor, this.UserLogin, policySystemCode, codeType);
@@ -128,7 +128,7 @@ namespace Utilities.API.Controllers
         /// </returns>
         [HttpPost]
         [Route("", Name = "policycodemapping_update")]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult SaveMapping([FromBody] PolicyCodeMapping policyCodeMapping)
         {
             bool returnStatus = PolicyCodeMappingHelper.SavePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, policyCodeMapping);
@@ -142,7 +142,7 @@ namespace Utilities.API.Controllers
         /// <returns>Return status.</returns>
         [HttpDelete]
         [Route("rowId/{rowId:int}", Name = "policycodemapping_delete")]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult DeleteMapping([FromRoute] int rowId)
         {
             bool returnStatus = PolicyCodeMappingHelper.DeletePolicyCodeMapping(this.policyCodeMappingAdaptor, this.UserLogin, rowId);
