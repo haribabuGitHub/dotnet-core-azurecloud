@@ -5,9 +5,6 @@
 namespace Utilities.API.Controllers
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Xml.Linq;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
@@ -51,6 +48,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicyConfiguration()
         {
             PolicyConfigurationModel policyConfigurationModel = PolicyConfigHelper.GetPolicyConfig(this.UserLogin, this.policyConfigurationAdaptor);
+            policyConfigurationModel.Options = this.CreateAccessLinks("policyconfiguration");
             return this.Ok(policyConfigurationModel);
         }
 
@@ -67,14 +65,5 @@ namespace Utilities.API.Controllers
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);
             return this.Ok(policyConfigurationModel);
         }
-
-        /// <summary>
-        /// GetPermission.
-        /// </summary>
-        /// <returns>Gets edit/delete permissions.</returns>
-        [Route("permission", Name = "getpolicyinterfacesetting_permission")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
-        public IActionResult GetPolicyInterfaceSettingPermission() => this.Ok(this.CreateAccessLinks("policyconfiguration"));
     }
 }

@@ -126,16 +126,5 @@ namespace ClaimsUtilitiesPolicyConfigurationTestProject
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
-
-        /// <summary>
-        /// GetPermission.
-        /// </summary>
-        [Test]
-        public void Test_GetPolicyInterfaceSettingPermission()
-        {
-            OkObjectResult result = this.controller.GetPolicyInterfaceSettingPermission() as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result, "the response is not null.");
-        }
     }
 }

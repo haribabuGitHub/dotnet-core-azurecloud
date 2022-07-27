@@ -1,6 +1,6 @@
 ﻿namespace Utilities.Application.Models
 {
-    public class PolicyConfigurationModel
+    public class PolicyConfigurationModel : ViewModel
     {
         public bool UsePolicyInterface { get; set; }
         public bool IsFinancialkeyPolicyType { get; set; }
