@@ -61,7 +61,7 @@ namespace Utilities.API.Controllers
         /// <returns>List of Policy System Setup.</returns>
         [Route("", Name = "policysystemsetup_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetPolicySystemSetupList()
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
@@ -83,7 +83,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("refreshpolicysystems", Name = "refreshpolicysystems")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult RefreshPolicySystems()
         {
             bool bResult;
@@ -98,7 +98,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("{policysysid:int}", Name = "deletepolicysystem")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult DeletePolicySystem([FromRoute] int policysysid)
         {
             bool returnStatus = SetUpPolicySystemHelper.Delete(policysysid, this.UserLogin, this.setUpPolicySystemAdaptor);
@@ -112,7 +112,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("SavePolicySystemSetup", Name = "policysystemsetup_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult SavePolicySystemSetup([FromBody] PolicySystemModel policySystemModel)
         {
             int policySystemId = 0;
@@ -136,7 +136,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("updatepassword", Name = "updatepassword")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult UpdatePassword([FromBody] PolicySystemModel policySystemModel)
         {
             bool returnStatus = SetUpPolicySystemHelper.UpdatePassword(policySystemModel, this.UserLogin, this.setUpPolicySystemAdaptor);
@@ -150,7 +150,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("validatepolicydsn", Name = "validatepolicydsn")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult ValidatePolicyDsn(ValidationTemplateModel validationTemplateModel)
         {
             validationTemplateModel = SetUpPolicySystemHelper.ValidatePolicyDsn(validationTemplateModel, this.UserLogin, this.setUpPolicySystemAdaptor);
@@ -165,7 +165,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("getdsndetailbyid/{policysysid}/{dsntype}", Name = "getdsndetailbyid")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetDsnDetailById([FromRoute] string policysysid, [FromRoute] string dsntype)
         {
             PolicyInterface policyInterface = SetUpPolicySystemHelper.GetDsnDetailById(policysysid, dsntype, this.UserLogin, this.setUpPolicySystemAdaptor);
@@ -179,7 +179,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("getpolicysystemsetupbyid/{policysysid}", Name = "getpolicysystemsetupbyid")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetPolicySystemSetupById([FromRoute] int policysysid)
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
@@ -202,7 +202,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("getversioninfo/{policysystemtypecode}", Name = "getversioninfo")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetVersionInfo([FromRoute]string policysystemtypecode)
         {
             List<VersionMappingModel> versionList = SetUpPolicySystemHelper.GetVersionInfo(policysystemtypecode, this.UserLogin, this.setUpPolicySystemAdaptor);
@@ -215,7 +215,7 @@ namespace Utilities.API.Controllers
         /// <returns>bool.</returns>
         [Route("getdriverlist", Name = "getdriverlist")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetDriverList()
         {
             DbDriverList dbDriverList = SetUpPolicySystemHelper.GetDriverList(this.UserLogin, this.securityAdaptor);
@@ -229,7 +229,7 @@ namespace Utilities.API.Controllers
         /// <returns>True if deleted.</returns>
         [Route("getfinancialkey/{policysysid}", Name = "getfinancialkey")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetFinancialKey(int policysysid)
         {
             FinancialKeyModel financialKey = new FinancialKeyModel();

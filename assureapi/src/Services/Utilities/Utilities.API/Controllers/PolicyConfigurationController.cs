@@ -47,7 +47,7 @@ namespace Utilities.API.Controllers
         /// <returns>Get Policy Config.</returns>
         [Route("", Name = "policyconfiguration_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
         public IActionResult GetPolicyConfiguration()
         {
             PolicyConfigurationModel policyConfigurationModel = PolicyConfigHelper.GetPolicyConfig(this.UserLogin, this.policyConfigurationAdaptor);
@@ -61,7 +61,7 @@ namespace Utilities.API.Controllers
         /// <returns>Update Policy Config.</returns>
         [Route("", Name = "policyconfiguration_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyinterfacesettings")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
         public IActionResult UpdatePolicyConfiguration([FromBody]PolicyConfigurationModel policyConfigurationModel)
         {
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);
@@ -74,23 +74,7 @@ namespace Utilities.API.Controllers
         /// <returns>Gets edit/delete permissions.</returns>
         [Route("permission", Name = "getpolicyinterfacesetting_permission")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyinterfacesettings")]
-        public IActionResult GetPolicyInterfaceSettingPermission()
-        {
-            UtilitiesHelper utilityHelper = new UtilitiesHelper();
-            Dictionary<string, bool> objpermissions = new Dictionary<string, bool>();
-            var permissionNodeName = utilityHelper.GetSecurityPrefix("policyinterfacesettings", this.RouteData, this.UserLogin);
-            var parentNode = this.SecurityPermissions.Descendants().Where(e => e.Attribute("funcid") != null && e.Name == permissionNodeName.ToLower()).Select(e => e);
-            var permissionNodes = parentNode.Descendants().Where(p => p.Name == "item").Select(q => q).ToDictionary(e => utilityHelper.Path(e), e => e.Attribute("funcid").Value);
-            foreach (KeyValuePair<string, string> entry in permissionNodes)
-            {
-                if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
-                {
-                    objpermissions.Add(entry.Key, true);
-                }
-            }
-
-            return this.Ok(objpermissions);
-        }
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
+        public IActionResult GetPolicyInterfaceSettingPermission() => this.Ok(this.CreateAccessLinks("policyconfiguration"));
     }
 }

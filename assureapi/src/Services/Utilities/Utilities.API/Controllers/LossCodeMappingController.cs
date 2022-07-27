@@ -34,11 +34,6 @@ namespace Utilities.API.Controllers
         private readonly IConfiguration configKeys;
 
         /// <summary>
-        /// The connection string keys.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="LossCodeMappingController"/> class.
         /// </summary>
         /// <param name="sharedServices">The shared services.</param>
@@ -48,7 +43,6 @@ namespace Utilities.API.Controllers
             : base(sharedServices, commonService)
         {
             this.configKeys = configuration;
-            this.connectionStringKeys = sharedServices.ConnectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
