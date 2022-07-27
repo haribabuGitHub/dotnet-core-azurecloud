@@ -600,8 +600,7 @@
         private void CreateDefaultXML(XmlDocument p_objPrevXML)
         {
             XmlElement objTempNode;
-            XmlElement objParentNode;
-            XmlDocument objprexmlnode = null;
+            XmlElement objParentNode = null;
             try
             {
                 if (p_objPrevXML == null)
@@ -619,159 +618,159 @@
                 // Create PolicySearchConfig node if Not present.
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "/setting", "PolicySearchConfig");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "/setting", "PolicySearchConfig", "selected");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/SysName");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "SysName");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "SysName", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolSym");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolSym");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolSym", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/Module");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "Module");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "Module", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/Lob");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "Lob");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "Lob", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolNum");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolNum");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolNum", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolState");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolState");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolState", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/LocCmpny");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "LocCmpny");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "LocCmpny", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/LossDate");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "LossDate");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "LossDate", "selected");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/AgntNum");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "AgntNum");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "AgntNum", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdZip");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdZip");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdZip", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/CustNum");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "CustNum");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "CustNum", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/MstrCmpny");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "MstrCmpny");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "MstrCmpny", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdCity");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdCity");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdCity", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdSSN");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdCity");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdSSN", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/GrpNum");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "GrpNum");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "GrpNum", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdLastName");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdLastName");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdLastName", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdFirstName");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdFirstName");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdFirstName", "selected");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdName");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdName");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdName", "selected");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/SysNameText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "SysNameText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "SysNameText", "value");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolSymText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolSymText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolSymText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/ModuleText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "ModuleText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "ModuleText", "value");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/LobText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "LobText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "LobText", "value");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolNumText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolNumText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolNumText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/PolStateText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "PolStateText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "PolStateText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/LocCmpnyText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "LocCmpnyText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "LocCmpnyText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/LossDateText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "LossDateText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "LossDateText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/AgntNumText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "AgntNumText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "AgntNumText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdZipText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdZipText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdZipText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/CustNumText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "CustNumText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "CustNumText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/MstrCmpnyText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "MstrCmpnyText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "MstrCmpnyText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdCityText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdCityText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdCityText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdSSNText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdSSNText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdSSNText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/GrpNumText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "GrpNumText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "GrpNumText", "value");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdLastNameText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdLastNameText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdLastNameText", "value");
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdFirstNameText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdFirstNameText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdFirstNameText", "value");
 
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdNameText");
 
-                objParentNode = GetDefaultXml(objTempNode, objprexmlnode, "//PolicySearchConfig", "InsrdNameText");
+                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdNameText", "value");
             }
             catch (RMAppException)
             {
@@ -784,19 +783,18 @@
 
         }
 
-        private XmlElement GetDefaultXml(XmlElement objTempNode, XmlDocument objprexmlnode, string selectproperty, string createproperty)
+        private XmlElement GetDefaultXml(XmlElement objParentNode, XmlElement objTempNode, XmlDocument objprexmlnode, string selectproperty, string createproperty, string attribute)
         {
             string value = "";
-            XmlElement node = null;
             if (objTempNode == null)
             {
-                node = (XmlElement)objprexmlnode.SelectSingleNode("//" + selectproperty);
+                objParentNode = (XmlElement)objprexmlnode.SelectSingleNode(selectproperty);
                 objTempNode = objprexmlnode.CreateElement(createproperty);
-                objTempNode.SetAttribute("value", value);
-                node.AppendChild(objTempNode);
+                objTempNode.SetAttribute(attribute, value);
+                objParentNode.AppendChild(objTempNode);
             }
 
-            return node;
+            return objParentNode;
         }
 
         /// <summary>
