@@ -22,7 +22,6 @@ namespace Utilities.Application.Models
 			this.LossTypes = new LossTypes();
 			this.PolSysLossTypCodes = new List<ComboItems>();
 			this.ClaimLossCodeList = new List<ComboItems>();
-			this.PolSysLossCodeList = new Dictionary<string, string>();
 		}
 
 		[XmlElement(ElementName = "IsWorkersComp")]
@@ -40,8 +39,6 @@ namespace Utilities.Application.Models
 				_lossTypes.Option.Insert(0, new LossCodeOptions { OptionText = string.Empty, Value = -1, });
 			} 
 		}
-
-		public Dictionary<string, string> PolSysLossCodeList { get; set; }
 
 		// Following lists for the app crudgrid pop-up.
 		public List<ComboItems> PolSysLossTypCodes { get; set; }

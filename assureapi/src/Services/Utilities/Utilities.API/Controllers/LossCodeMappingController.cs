@@ -230,7 +230,6 @@ namespace Utilities.API.Controllers
             {
                 // policy system loss type.
                 lossCodeModel.LossTypes.Option.ForEach(a => lossCodeModel.PolSysLossTypCodes.Add(new ComboItems { Label = a.OptionText, Value = a.Value.ToString(), }));
-                lossCodeModel.LossTypes.Option.ForEach(a => lossCodeModel.PolSysLossCodeList.Add(a.OptionText, a.Value.ToString()));
                 lossCodeModel.ClaimLossCodeList.Insert(0, new ComboItems { Label = string.Empty, Value = "-1", });
             }
 
