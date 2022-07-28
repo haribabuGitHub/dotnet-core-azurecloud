@@ -436,10 +436,16 @@ namespace ImportTools.Helpers
         public object GetPropertyValue(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation)
         {
             object propertyvalue = null;
-            if (config.Required && string.IsNullOrEmpty(spropertyvalue))
+
+            //sbose34 added for RMA-96337:Start
+            string requirefieldvalue = spropertyvalue.Trim();
+            
+            if (config.Required && string.IsNullOrEmpty(requirefieldvalue))
             {
                 requiredfieldvalidation.Add("Field name " + config.SourceFieldName + " is required.");
             }
+            //sbose34 added for RMA-96337:End
+
             switch (config.Type.ToUpper())
             {
                 case "BOOL":
