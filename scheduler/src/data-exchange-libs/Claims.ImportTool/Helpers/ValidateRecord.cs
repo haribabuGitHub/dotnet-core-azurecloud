@@ -19,7 +19,7 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void ValidateData(Globals Globals)
         {
-            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ValidateData", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidateData", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
             if (Globals.IsSilentmode)
             {
@@ -52,12 +52,12 @@ namespace ImportTools.Helpers
 
                 if (lstvalidaterecord.Keys.Count > 0)
                 {
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ValidatingRecords", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidatingRecords", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                     ValidatingRecord(baseHelper, lstvalidaterecord, Globals);
                 }
                 else
                 {
-                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.NoRecordForValidation", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.NoRecordForValidation", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 }
             }
 

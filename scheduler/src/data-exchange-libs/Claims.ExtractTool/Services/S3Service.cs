@@ -24,7 +24,7 @@ namespace Claims.ExtractTool.Services
             IAmazonS3 client =  null;
             try
             {
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.UploadingFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), (int)LogType.Information);                
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.UploadingFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), (int)LogType.Information);                
                 if (!string.IsNullOrEmpty(_globals.S3SecretKey) && !string.IsNullOrEmpty(_globals.S3AccessKey))
                 {
                     client = new AmazonS3Client(_globals.S3AccessKey, _globals.S3SecretKey, RegionEndpoint.GetBySystemName(_globals.S3Region));
@@ -60,7 +60,7 @@ namespace Claims.ExtractTool.Services
                 }
                 objrequest.InputStream = ms;
                 await client.PutObjectAsync(objrequest);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + _globals.FileLocation + "/" + _globals.OutputFileName + ".", (int)LogType.Information);
                 return 1;
             }            
             finally

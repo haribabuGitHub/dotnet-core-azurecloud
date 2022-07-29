@@ -73,7 +73,7 @@ namespace Claims.Scheduler.ExtractTool
             }
             else
             {
-                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExports.KeyNotFound", m_iClientId, languageCode.ToString()) + key);
+                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ExtractTool.KeyNotFound", m_iClientId, languageCode.ToString()) + key);
                 throw exception;
             }
 
@@ -81,7 +81,7 @@ namespace Claims.Scheduler.ExtractTool
         
         private void UpdateLastRunForMBR(string key)
         {
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.UpdateLastRunDate", m_iClientId, languageCode.ToString()) + key);
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.UpdateLastRunDate", m_iClientId, languageCode.ToString()) + key);
 
             Dictionary<string, object> objConfig = GetConfig(out int configId);
             if (objConfig.ContainsKey(key))
@@ -93,7 +93,7 @@ namespace Claims.Scheduler.ExtractTool
 
         private Dictionary<string, object> GetConfig(out int configId)
         {
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.ConfigLastRunDate", m_iClientId, languageCode.ToString()));
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.ConfigLastRunDate", m_iClientId, languageCode.ToString()));
             configId = 0;
             Dictionary<string, object> objConfig = new Dictionary<string, object>();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();            
@@ -116,7 +116,7 @@ namespace Claims.Scheduler.ExtractTool
         private void UpdateConfig(string config, int configId)
         {
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ImportExports.SaveLastRunDate", m_iClientId, languageCode.ToString()));
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.SaveLastRunDate", m_iClientId, languageCode.ToString()));
             string sqlins = "UPDATE DATA_INTEGRATOR_CONFIG SET CONFIG_JSON = ~CONFIG_JSON~  WHERE CONFIG_ID=~CONFIG_ID~ ";
             dictParam.Add("CONFIG_JSON", config);
             dictParam.Add("CONFIG_ID", configId);           

@@ -32,7 +32,7 @@ namespace ImportTools.Helpers
             DataTable DataTable = null;
             try
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 CsvFileReader reader = new CsvFileReader(Globals.FileName);
                 DataTable = reader.ReadFile(separator);
                 if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
@@ -52,7 +52,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
