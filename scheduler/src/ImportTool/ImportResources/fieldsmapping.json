@@ -2527,7 +2527,7 @@
               {
                 "SourceFieldName": "DISPOSITION_CODE",
                 "Fieldlink": "DISPOSITION_CODE",
-                "Type": "string",
+                "Type": "int",
                 "Required": "false",
                 "Length": "101"
               },
