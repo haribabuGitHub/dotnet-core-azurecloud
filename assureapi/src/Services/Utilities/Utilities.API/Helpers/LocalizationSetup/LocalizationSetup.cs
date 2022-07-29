@@ -673,7 +673,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
         private List<ResourceItem> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, List<string> taskPrefix)
         {
-            StringBuilder sql = new ();
+            StringBuilder sql = new StringBuilder();
 
             sql.Append($"SELECT * FROM GLOBAL_RESOURCE WHERE (");
             foreach (var item in taskPrefix.Select((value, index) => new { value, index }))
