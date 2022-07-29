@@ -126,6 +126,10 @@ namespace ImportTools.Helpers
             {
                 fileextention = "xml"; //sbose34 added for BEAKON
             }
+            if (string.Equals(Globals.FileFormat, "QUERY"))
+            {
+                fileextention = "txt"; //sbose34 added for MMSEA
+            }
 
             string[] files = Directory.GetFiles(filepath, "*." + fileextention);
 
@@ -203,6 +207,10 @@ namespace ImportTools.Helpers
             {
                 fileextention = "xml"; //sbose34 added for BEAKON
             }
+            if (string.Equals(Globals.FileFormat, "QUERY"))
+            {
+                fileextention = "txt"; //sbose34 added for MMSEA
+            }
             string filename;
             if (Globals.IsSilentmode)
             {
@@ -265,6 +273,9 @@ namespace ImportTools.Helpers
 
                     case "XML":
                         fileextention = "xml";
+                        break;
+                    case "QUERY":
+                        fileextention = "txt"; //sbose34 added for MMSEA
                         break;
 
                 }

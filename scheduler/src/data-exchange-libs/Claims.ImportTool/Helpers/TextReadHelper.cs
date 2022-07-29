@@ -65,7 +65,8 @@ namespace ImportTools.Helpers
                               int start = pos;
                               value = AddValue(pos, start, row, Convert.ToInt32(config.Length), value);
                               pos = Convert.ToInt32(config.Length) + 1;
-                              if (pos < row.LineText.Length)
+                              //sbose34 modified for MMSEA
+                              if ((pos < row.LineText.Length) || (value != ""))
                               {
                                   AddRow(rows, row, dr, value);
                                   rows++;
@@ -92,12 +93,23 @@ namespace ImportTools.Helpers
         }
         public string AddValue(int pos, int start, CsvRow row, int fixedlength, string value)
         {
-            while (pos < fixedlength && row.LineText[pos] != fixedlength)
+            //sbose34 modified for MMSEA
+            value = String.Empty;
+            if (pos < row.LineText.Length)
             {
-                pos++;
-                value = row.LineText.Substring(start, pos - start);
+                while (pos < fixedlength && row.LineText[pos] != fixedlength)
+                {
+                    pos++;
+                    value = row.LineText.Substring(start, pos - start);
+                }
+                return value;
             }
-            return value;
+            else
+            {
+                return value;
+            }
+
+
         }
         public void AddRow(int rows, CsvRow row, DataRow dr, string value)
         {

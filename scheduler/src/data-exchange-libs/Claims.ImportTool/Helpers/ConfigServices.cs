@@ -69,6 +69,8 @@ namespace ImportTools.Helpers
                             return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
                         case "XML":
                             return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
+                        case "QUERY":
+                            return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
                         default:
                             Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                             LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
