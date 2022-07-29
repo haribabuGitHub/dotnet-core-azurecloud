@@ -128,7 +128,8 @@ namespace UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetTaskResources(int languageCode, int taskId, int resourceType)
         {
-            List<ResourceItem> tasks = this.localizationSetup.GetTaskResources(taskId, resourceType, languageCode, this.ConnectionStrings, this.Configuration);
+            int subTaskId = Conversion.CastToType<int>(CommonFunctions.GetQueryString(this.Request, "subtaskid"), out _);
+            List<ResourceItem> tasks = this.localizationSetup.GetTaskResources(taskId, subTaskId, resourceType, languageCode, this.ConnectionStrings, this.Configuration);
             return this.Ok(tasks);
         }
 

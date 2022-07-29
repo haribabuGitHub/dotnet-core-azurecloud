@@ -7,6 +7,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
     using Claims.Cache;
@@ -205,7 +206,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string subtaskName = this.GetSubTaskNameId(subTaskId, connectionStringKeys);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
             subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
-            taskName = this.GetTakNameforXML(taskName, subtaskName);
+            taskName = this.GetTakName(taskName, subtaskName);
             string menuXmlQuery;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
@@ -565,7 +566,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
             string subtaskName = this.GetSubTaskNameId(subTaskId, objUserLogin.ConnectionStrings);
             subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
-            taskName = this.GetTakNameforXML(taskName, subtaskName);
+            taskName = this.GetTakName(taskName, subtaskName);
             objResourceItem.ResourceKey = taskName;
             objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
             objResourceItem.ResourceValue = objDoc.OuterXml;
@@ -636,16 +637,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// Get the scheduler task resources.
         /// </summary>
         /// <param name="taskId">The task Id.</param>
+        /// <param name="subTaskId">The subtask Id.</param>
         /// <param name="resourceType">The resource type.</param>
         /// <param name="languageCode">The language code.</param>
         /// <param name="connectionStrings">the connection strings.</param>
         /// <param name="configuration"> Configuration.</param>
         /// <returns>List of resources.</returns>
-        public List<ResourceItem> GetTaskResources(int taskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
+        public List<ResourceItem> GetTaskResources(int taskId, int subTaskId, int resourceType, int languageCode, ConnectionStrings connectionStrings, IConfiguration configuration)
         {
             string taskName = this.GetTaskName(taskId, connectionStrings);
-            string taskPrefix = this.GetTaskPrefix(taskName);
-            if (string.IsNullOrEmpty(taskPrefix))
+            string subtaskName = this.GetSubTaskNameId(subTaskId, connectionStrings);
+            List<string> taskPrefix = this.GetTaskPrefix(taskName, subtaskName);
+            if ((taskPrefix != null) && (!taskPrefix.Any()))
             {
                 return new List<ResourceItem>();
             }
@@ -653,7 +656,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return this.GetTaskMessages(resourceType, languageCode, connectionStrings, taskPrefix, configuration);
         }
 
-        private List<ResourceItem> GetTaskMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix, IConfiguration configuration)
+        private List<ResourceItem> GetTaskMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, List<string> taskPrefix, IConfiguration configuration)
         {
             int baseLangCode = Conversion.ConvertStrToInteger(configuration.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0]);
             List<ResourceItem> messages = this.GetTaskMLMessages(resourceType, languageCode, connectionStrings, taskPrefix);
@@ -668,9 +671,25 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return messages;
         }
 
-        private List<ResourceItem> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, string taskPrefix)
+        private List<ResourceItem> GetTaskMLMessages(int resourceType, int languageCode, ConnectionStrings connectionStrings, List<string> taskPrefix)
         {
-            string sql = $"SELECT * FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY LIKE '{taskPrefix}%' AND RESOURCE_TYPE = ~RESOURCETYPE~ AND LANGUAGE_ID = ~LANGUAGEID~";
+            StringBuilder sql = new ();
+
+            sql.Append($"SELECT * FROM GLOBAL_RESOURCE WHERE (");
+            foreach (var item in taskPrefix.Select((value, index) => new { value, index }))
+            {
+                if (item.index == 0)
+                {
+                    sql.Append($"RESOURCE_KEY LIKE '{item.value}%'");
+                }
+                else
+                {
+                    sql.Append($" OR RESOURCE_KEY LIKE '{item.value}%'");
+                }
+            }
+
+            sql.Append($") AND RESOURCE_TYPE = ~RESOURCETYPE~ AND LANGUAGE_ID = ~LANGUAGEID~");
+
             Dictionary<string, int> parms = new Dictionary<string, int>
             {
                 { "RESOURCETYPE", resourceType },
@@ -680,7 +699,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             List<ResourceItem> messages = new List<ResourceItem>();
             ResourceItem message;
             DbReader reader;
-            using (reader = DbFactory.ExecuteReader(connectionStrings.ViewDataSource, sql, parms))
+            using (reader = DbFactory.ExecuteReader(connectionStrings.ViewDataSource, sql.ToString(), parms))
             {
                 while (reader.Read())
                 {
@@ -698,28 +717,43 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return messages;
         }
 
-        private string GetTaskPrefix(string taskName)
+        private List<string> GetTaskPrefix(string taskName, string subtaskName)
         {
-            string taskPrefix = string.Empty;
+            List<string> taskPrefix = new List<string>();
+            taskName = this.GetTakName(taskName, subtaskName);
 
             switch (taskName)
             {
                 case "BES Scheduler":
-                    taskPrefix = "Claims.Scheduler.BesScheduler";
+                    taskPrefix.Add("Claims.Scheduler.BesScheduler");
                     break;
                 case "1099-MISC And NEC":
-                    taskPrefix = "Claims.Scheduler.1099";
+                    taskPrefix.Add("Claims.Scheduler.1099");
                     break;
                 case "Reserve Balance":
-                    taskPrefix = "Claims.Scheduler.ReserveBalance";
+                    taskPrefix.Add("Claims.Scheduler.ReserveBalance");
                     break;
                 case "Financial History Processing":
-                    taskPrefix = "Claims.Scheduler.FinancialHistoryProcessing";
+                    taskPrefix.Add("Claims.Scheduler.FinancialHistoryProcessing");
                     break;
-                case "MBR":
-                case "PositivePay":
+                case "MBR-IMPORT":
+                    taskPrefix.Add("Claims.Scheduler.ImportTool");
+                    taskPrefix.Add("Claims.Scheduler.MBR");
+                    break;
+                case "MBR-EXTRACT":
+                    taskPrefix.Add("Claims.Scheduler.ExtractTool");
+
+                    break;
+                case "PositivePay-IMPORT":
+                    taskPrefix.Add("Claims.Scheduler.ImportTool");
+                    taskPrefix.Add("Claims.Scheduler.PositivePay");
+                    break;
+                case "PositivePay-EXTRACT":
+                    taskPrefix.Add("Claims.Scheduler.ExtractTool");
+                    break;
                 case "Custom Import":
-                    taskPrefix = "Claims.Scheduler.ImportExport";
+                    taskPrefix.Add("Claims.Scheduler.ImportTool");
+                    taskPrefix.Add("Claims.Scheduler.CustomImport");
                     break;
             }
 
@@ -760,7 +794,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return subtaskName;
         }
 
-        private string GetTakNameforXML(string taskname, string subtaskNameId)
+        private string GetTakName(string taskname, string subtaskNameId)
         {
             return string.IsNullOrEmpty(subtaskNameId) ? taskname : taskname + "-" + subtaskNameId;
         }
