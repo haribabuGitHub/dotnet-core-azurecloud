@@ -176,6 +176,10 @@ namespace ImportTools.Models
                 case "CLAIMSGC":
 
                     break;
+                //sbose34 added for MMSEA
+                case "CLAIMANTMMSEA":
+                    break;
+
                 default:
                     return string.Empty;
             }
