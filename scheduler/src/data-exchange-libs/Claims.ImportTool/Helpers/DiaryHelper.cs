@@ -74,7 +74,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception)
             {
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.Importtools.DiaryCreationError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.DiaryCreationError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }

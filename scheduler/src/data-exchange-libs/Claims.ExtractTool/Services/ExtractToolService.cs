@@ -43,9 +43,9 @@ namespace Claims.ExtractTool.Services
         }
         private void CallSearchAPI()
         {
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.ExtractServiceStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractServiceStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.PreparingSearchRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PreparingSearchRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
 
             Globals.OptionSet.FilterCriteria.ForEach(criteria =>
             {
@@ -64,7 +64,7 @@ namespace Claims.ExtractTool.Services
                 {
                     url += $"?_sort={_mapping.SortColumns}";
                 }
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.SendingExtractRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
                 AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
                 if (result.Response != null && result.Response.List.Count > 0)
                 {
@@ -132,7 +132,7 @@ namespace Claims.ExtractTool.Services
         }
         private void TransformExtract(AssureClaimsResponse<SearchResult> result)
         {
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.ExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             if (result.Response != null && result.Response.List != null)
             {
                 var list = (JArray)result.Response.List;
@@ -143,7 +143,7 @@ namespace Claims.ExtractTool.Services
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.ErrorForPreExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                 }
 
                 ProcessDataManipulation(list);               
@@ -152,7 +152,7 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.NoRecordsForExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             }           
         }
 
@@ -210,7 +210,7 @@ namespace Claims.ExtractTool.Services
                 var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
                 if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.PostExtractEvents", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
+                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
                 }
             }   
         }
@@ -296,7 +296,7 @@ namespace Claims.ExtractTool.Services
         {
             if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.SavingExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode));
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SavingExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode));
                 var jsonstr = JsonConvert.SerializeObject(result);
                 _formatter.WriteDocument(jsonstr);
             }
@@ -310,7 +310,7 @@ namespace Claims.ExtractTool.Services
         {            
             if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ImportExports.ExecutingRuleEngine", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
             }
         }
 

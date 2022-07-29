@@ -38,7 +38,7 @@ namespace ImportTools.Helpers
                     if (string.IsNullOrEmpty(jwt))
                     {
 
-                        Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportExport.rmAUXToolsError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
+                        Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.rmAUXToolsError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
                         throw exception;
                     }
@@ -49,7 +49,7 @@ namespace ImportTools.Helpers
             catch (Exception ex)
             {
 
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportExport.JWTError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.JWTError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
         }
