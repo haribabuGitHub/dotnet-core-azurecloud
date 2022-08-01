@@ -2104,7 +2104,8 @@
               "HTTPMethods": "POST",
               "Keyname": "transId",
               "SourceErrorField": "CHECK_NUMBER",
-              "SourceErrorValue": "transNumber"
+              "SourceErrorValue": "transNumber",
+              "Bodykey": "transId"
             },
 
 
