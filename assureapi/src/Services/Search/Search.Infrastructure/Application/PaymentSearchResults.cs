@@ -152,6 +152,15 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_ACCOUNT_ORG_ENTITY.ENTITY_ID", "FUNDS_ACCOUNT.OWNER_EID", "ENTITY FUNDS_ACCOUNT_ORG_ENTITY");
         }
 
+        private void AddFundsXPayeeInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE");
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.TRANS_ID", "FUNDS_X_PAYEE.FUNDS_TRANS_ID", " FUNDS_X_PAYEE");
+            objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE.PAYEE_EID", "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY FUNDS_X_PAYEE_ENTITY");
+        }
+
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
@@ -173,6 +182,7 @@ namespace Search.Infrastructure.Helpers
             this.AddFundsHoldReasonInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, ref queryFields, objSearchResults);
             this.AddFundsClaimantInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsAccountInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            this.AddFundsXPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
         }
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
