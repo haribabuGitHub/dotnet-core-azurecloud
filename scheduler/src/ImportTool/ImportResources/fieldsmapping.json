@@ -2066,7 +2066,7 @@
               {
                 "SourceFieldName": "CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                "Type": "int",
+                "Type": "long",
                 "Required": "true",
                 "Length": "23"
               },
@@ -2121,7 +2121,7 @@
               {
                 "SourceFieldName": "CHECK_NUMBER",
                 "Fieldlink": "transNumber",
-                "Type": "int",
+                "Type": "long",
                 "Required": "true",
                 "Length": "23"
               },
