@@ -45,7 +45,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         ///<Summary>
         /// Gets the Policy System List
         ///</Summary>
-        public PolicySystemList LoadData(int policySystemId, int pageSize, int pageNumber)
+        public PolicySystemList LoadData(int policySystemId, int pageSize, int pageNumber, string lookupSearchFilter)
         {
             string sSQL;            
             PolicySystemList policySystemList = new PolicySystemList
@@ -57,12 +57,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using LocalCache objLocalCache = new LocalCache(this.conectionString, this.clientId, this.configKeys, this.connectionStrings);
                 if(policySystemId > 0)
                 {
-                    sSQL = "SELECT * FROM POLICY_X_WEB WHERE POLICY_SYSTEM_ID = "+ policySystemId + " ORDER BY POLICY_SYSTEM_ID DESC";
+                    sSQL = "SELECT * FROM POLICY_X_WEB  WHERE POLICY_SYSTEM_ID = " + policySystemId ;
                 }
                 else
                 {
-                    sSQL = "SELECT * FROM POLICY_X_WEB ORDER BY POLICY_SYSTEM_ID DESC";
-                }                          
+                    sSQL = "SELECT * FROM POLICY_X_WEB  ";
+
+                    if (!string.IsNullOrEmpty(lookupSearchFilter) && lookupSearchFilter.Contains("SHORT_CODE"))
+                    {
+                        sSQL += " LEFT JOIN CODES_TEXT ON POLICY_SYSTEM_CODE = CODE_ID ";
+
+                        sSQL = $"{sSQL} WHERE {lookupSearchFilter}";
+                    }
+                    else if (!string.IsNullOrEmpty(lookupSearchFilter))
+                    {
+                        sSQL = $"{sSQL} WHERE {lookupSearchFilter}";
+                    }
+
+                    sSQL += " ORDER BY POLICY_SYSTEM_ID DESC ";
+                }
+
 
                 using DataSet objDataset = DbFactory.GetDataSet(this.conectionString, sSQL, this.clientId);
 

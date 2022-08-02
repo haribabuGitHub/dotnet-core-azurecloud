@@ -10,16 +10,14 @@ namespace Utilities.Infrastructure.PolicySystemSetup
     /// </summary>
     public interface ISetUpPolicySystemAdaptor
     {
-        /// <summary>
-        /// GetPolicySystemList
-        /// </summary>
-        /// <param name="policySystemId">policySystemId.</param>
-        /// <param name="p_objErrOut">p_objErrOut.</param>
-        /// <param name="objUserLogin">userLogin.</param>
-        /// <param name="pageSize">pageSize.</param>
-        /// <param name="pageNumber">pageNumber.</param>
-        /// <returns>PolicySystemList.</returns>
-        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber);
+        /// <param name="policySystemId">policySystemId</param>
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>	
+        /// <param name="objUserLogin">User Login Details</param>	
+        /// <param name="pageSize">pageSize/Messages</param>  	
+        /// <param name="pageNumber">pageNumber/Messages</param>  	
+        /// <param name="lookupSearchFilter">lookup Search Filter</param>  	
+        /// <returns>True/False for success or failure of the function</returns>   
+        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber, string lookupSearchFilter);
 
         /// <summary>
         /// RefreshPolicySystems

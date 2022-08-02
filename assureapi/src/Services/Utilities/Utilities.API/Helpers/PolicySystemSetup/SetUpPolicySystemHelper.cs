@@ -7,11 +7,13 @@ namespace Utilities.API.Helpers.PolicySystemSetup
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -27,6 +29,66 @@ namespace Utilities.API.Helpers.PolicySystemSetup
     public static class SetUpPolicySystemHelper
     {
         /// <summary>
+        /// Get Lookup Filter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>string filterExpression.</returns>
+        internal static string GetLookupFilter(Dictionary<string, string> requestParams, UserLogin userLogin)
+        {
+            string filterString = "policySysName,mappingTablePrefix,policySystemType,casServerURL,financialUpdate,urlParam,version,setResBalToZero,defaultUploadFlag,defaultAdd,defaultState,downloadCovgDefault";
+            List<string> filterColumns;
+            filterColumns = filterString.Split(",").ToList();
+            int count = 0;
+            string filterExpression = string.Empty;
+            foreach (var filterPair in filterColumns)
+            {
+                ProcessFilter(requestParams, userLogin, ref count, ref filterExpression, filterPair);
+            }
+
+            return filterExpression;
+        }
+
+        /// <summary>
+        /// Sorting Expression.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <returns>SortingExpression string.</returns>
+        internal static string SortingExpression(Application.Models.TaskManager.JobsRequestParam requestParams)
+        {
+            string sortColumn = requestParams.Sort;
+            if (requestParams.Sort.StartsWith('-'))
+            {
+                sortColumn = requestParams.Sort[1..];
+                requestParams.SortOrder = "DESC";
+            }
+            else
+            {
+                requestParams.SortOrder = "ASC";
+            }
+
+            requestParams.SortColumn = sortColumn.ToLower() switch
+            {
+                "name" => "TASK_NAME",
+                "nextrundatetime" => "NEXT_RUN_DTTM",
+                "crondescription" => "CRON_DESCRIPTION",
+                "status" => "JOB_STATE",
+                "taskname" => "JOB_NAME",
+                "description" => "DESCRIPTION",
+                "startdate" => "START_DTTM",
+                "enddate" => "END_DTTM",
+                _ => string.Empty,
+            };
+            if ((!string.IsNullOrWhiteSpace(requestParams.SortOrder)) && (!string.Equals(requestParams.SortOrder, "none")) && !string.IsNullOrEmpty(requestParams.SortColumn))
+            {
+                return requestParams.SortColumn + " " + requestParams.SortOrder.ToUpper();
+            }
+
+            string sortExpression = requestParams.SortColumn;
+            return sortExpression;
+        }
+
+        /// <summary>
         /// Get Policy System Setup List.
         /// </summary>
         /// <param name="policySystemId">The policySystemId.</param>
@@ -34,11 +96,12 @@ namespace Utilities.API.Helpers.PolicySystemSetup
         /// <param name="setUpPolicySystemAdaptor">The setUpPolicySystemAdaptor.</param>
         /// <param name="pageSize">The pageSize.</param>
         /// <param name="pageNumber">The pageNumber.</param>
+        /// <param name="lookupSearchFilter"> lookup Search Filter.</param>
         /// <returns>Policy System Setup List.</returns>
-        internal static PolicySystemList GetPolicySystemList(int policySystemId, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor, int pageSize, int pageNumber)
+        internal static PolicySystemList GetPolicySystemList(int policySystemId, UserLogin objUserLogin, ISetUpPolicySystemAdaptor setUpPolicySystemAdaptor, int pageSize, int pageNumber, string lookupSearchFilter)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            PolicySystemList policySystemListResponse = setUpPolicySystemAdaptor.GetPolicySystemList(policySystemId, ref businessAdaptorErrors, objUserLogin, pageSize, pageNumber);
+            PolicySystemList policySystemListResponse = setUpPolicySystemAdaptor.GetPolicySystemList(policySystemId, ref businessAdaptorErrors, objUserLogin, pageSize, pageNumber, lookupSearchFilter);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -756,6 +819,85 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             XmlDocument document = new XmlDocument();
             document.LoadXml(data);
             return document;
+        }
+
+        /// <summary>
+        /// ProcessFilter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="count">count.</param>
+        /// <param name="filterExpression">filterExpression.</param>
+        /// <param name="filterPair">filterPair.</param>
+        private static void ProcessFilter(Dictionary<string, string> requestParams, UserLogin userLogin, ref int count, ref string filterExpression, string filterPair)
+        {
+            if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+            {
+                string key = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Key;
+                string value = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Value;
+                if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    filterExpression = filterExpression.ToUpper() + " AND ";
+                }
+
+                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    switch (key.ToLower())
+                    {
+                        case "policysysname":
+                            key = "POLICY_SYSTEM_NAME";
+                            break;
+                        case "mappingtableprefix":
+                            key = "TABLE_PREFIX";
+                            break;
+                        case "policysystemtype":
+                            key = "SHORT_CODE";
+                            break;
+                        case "casserverurl":
+                            key = "CAS_SERVER_URL";
+                            break;
+                        case "financialupdate":
+                            key = "FINANCIAL_UPD_FLAG";
+                            break;
+                        case "urlparam":
+                            key = "URL_PARAMETER";
+                            break;
+                        case "version":
+                            key = "VERSION";
+                            break;
+                        case "setresbaltozero":
+                            key = "SET_RES_BAL_TO_ZERO";
+                            break;
+                        case "defaultuploadflag":
+                            key = "DEFAULT_UPLOAD_FLAG";
+                            break;
+                        case "defaultadd":
+                            key = "DEFAULT_ADDR_TEXT";
+                            break;
+                        case "defaultstate":
+                            key = "DEFAULT_STATE_CODE";
+                            break;
+                        case "downloadcovgdefault":
+                            key = "AUTO_DWNLD_CVG";
+                            break;
+                    }
+
+                    key = SetKeyForOracle(userLogin, key);
+                    filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                }
+
+                count++;
+            }
+        }
+
+        private static string SetKeyForOracle(UserLogin userLogin, string key)
+        {
+            if (DbFactory.IsOracleDatabase(userLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                key = $"UPPER({key})";
+            }
+
+            return key;
         }
     }
 }

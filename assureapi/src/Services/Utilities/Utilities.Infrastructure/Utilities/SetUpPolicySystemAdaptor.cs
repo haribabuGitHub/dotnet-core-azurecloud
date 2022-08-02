@@ -22,14 +22,15 @@
         /// <param name="objUserLogin">User Login Details</param>	
         /// <param name="pageSize">pageSize/Messages</param>  	
         /// <param name="pageNumber">pageNumber/Messages</param>  	
+        /// <param name="lookupSearchFilter">lookup Search Filter</param>  	
         /// <returns>True/False for success or failure of the function</returns>   
-        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber)
+        public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber, string lookupSearchFilter)
         {
             PolicySystemList policySystemList = new PolicySystemList();
             try
             {                
                 SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);
-                policySystemList = objSetUpPolicySystem.LoadData(policySystemId,pageSize, pageNumber);              
+                policySystemList = objSetUpPolicySystem.LoadData(policySystemId,pageSize, pageNumber, lookupSearchFilter);              
             }
             catch (RMAppException p_objException)
             {

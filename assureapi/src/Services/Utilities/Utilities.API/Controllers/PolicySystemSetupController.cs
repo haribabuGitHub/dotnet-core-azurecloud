@@ -66,7 +66,8 @@ namespace Utilities.API.Controllers
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
             RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
-            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(0, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start);
+            string lookupSearchFilter = SetUpPolicySystemHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), this.UserLogin);
+            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(0, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start, lookupSearchFilter);
             if (policySystemListResponse != null)
             {
                 policySystemSetupMapping.Embedded = policySystemListResponse;
@@ -184,7 +185,7 @@ namespace Utilities.API.Controllers
         {
             PolicySystemSetupMapping policySystemSetupMapping = new PolicySystemSetupMapping();
             RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
-            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(policysysid, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start);
+            PolicySystemList policySystemListResponse = SetUpPolicySystemHelper.GetPolicySystemList(policysysid, this.UserLogin, this.setUpPolicySystemAdaptor, pageSize, start, string.Empty);
             if (policySystemListResponse != null)
             {
                 policySystemSetupMapping.Embedded = policySystemListResponse;
