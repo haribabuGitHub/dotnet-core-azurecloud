@@ -460,7 +460,7 @@ namespace ImportTools.Helpers
                     break;
                 case "DOUBLE":
                     propertyvalue = 0;
-                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
                     {
                         propertyvalue = Convert.ToDouble(spropertyvalue);
                     }
@@ -476,14 +476,14 @@ namespace ImportTools.Helpers
                     break;
                 case "INT":
                     propertyvalue = 0;
-                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
                     {
                         propertyvalue = Convert.ToInt32(spropertyvalue);
                     }
                     break;
                 case "LONG":
                     propertyvalue = 0;
-                    if (!string.IsNullOrEmpty(spropertyvalue))
+                    if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
                     {
                         propertyvalue = Convert.ToInt64(spropertyvalue);
                     }
@@ -746,7 +746,7 @@ namespace ImportTools.Helpers
         public object ValidateDate(string spropertyvalue, MappingConfigField config, List<string> requiredfieldvalidation, object propertyvalue)
         {
 
-            if (!string.IsNullOrEmpty(spropertyvalue))
+            if (!string.IsNullOrEmpty(spropertyvalue.Trim()))
             {
                 switch (config.Format)
                 {
