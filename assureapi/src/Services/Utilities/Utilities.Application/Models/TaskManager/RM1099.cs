@@ -227,7 +227,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Bank Accounts.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public List<string> BankAccountsA { get; set; }
+        public List<Codes> BankAccountsA { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Transaction Type.

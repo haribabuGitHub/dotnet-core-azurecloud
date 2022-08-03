@@ -245,14 +245,14 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (doc.SelectSingleNode("//Bank_Accounts") != null)
             {
-                objRequest.BankAccountsA = new List<string>();
+                objRequest.BankAccountsA = new List<Codes>();
                 if (doc.SelectSingleNode("//Bank_Accounts").InnerText != null && doc.SelectSingleNode("//Bank_Accounts").InnerText != string.Empty)
                 {
                     objRequest.SpecifcBankAcCheckbox = true;
                     string[] type = doc.SelectSingleNode("//Bank_Accounts").InnerText.Split(',');
                     foreach (string item in type)
                     {
-                        objRequest.BankAccountsA.Add(this.GetAccountNameInfo(userlogin.objRiskmasterDatabase.ConnectionString, item));
+                        objRequest.BankAccountsA.Add(this.GetCodesInfo(userlogin.objRiskmasterDatabase.ConnectionString, item));
                     }
                 }
             }
@@ -320,19 +320,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        /// <summary>
-        /// Gets or sets Account Names.
-        /// </summary>
-        /// <param name="connectionString">The connection string info.</param>
-        /// <param name="id">The Account ID.</param>
-        /// <returns>The Account Name.</returns>
-        private string GetAccountNameInfo(string connectionString, string id)
-        {
-            string sql = "SELECT ACCOUNT_NAME FROM ACCOUNT WHERE ACCOUNT_ID = " + id;
-            string accountName = (string)DbFactory.ExecuteScalar(connectionString, sql);
-            return accountName;
-        }
-
         private void SetBankAccount(RM1099 objRequest)
         {
             objRequest.BankAccounts = string.Empty;
@@ -342,7 +329,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     foreach (var items2 in objRequest.BankAccountsA)
                     {
-                        if (items.Desc == items2)
+                        if (items == items2)
                         {
                             objRequest.BankAccounts = !string.IsNullOrEmpty(objRequest.BankAccounts) ? $"{objRequest.BankAccounts},{items.Id}" : items.Id.ToString();
                         }

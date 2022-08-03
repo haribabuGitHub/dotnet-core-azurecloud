@@ -5,6 +5,8 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
     using System.Text.RegularExpressions;
     using Claims.Common;
     using Claims.Db;
@@ -61,6 +63,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<int> entityIDLst = new List<int>();
             string message = string.Empty;
+            string bnkaccmessage = string.Empty;
             if (rM1099.PayersToExportA.Count > 0)
             {
                 int count = 0;
@@ -71,11 +74,20 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 message = this.TaxIDExists(userLogin, entityIDLst);
+                if (rM1099.SpecifcBankAcCheckbox == true)
+                {
+                    bnkaccmessage = this.SetBankAccountNames(userLogin, rM1099, entityIDLst);
+                }
             }
 
             if (!string.IsNullOrEmpty(message))
             {
                 throw new RMAppException(message);
+            }
+
+            if (!string.IsNullOrEmpty(bnkaccmessage))
+            {
+                throw new RMAppException(bnkaccmessage);
             }
             else
             {
@@ -207,6 +219,67 @@ namespace Utilities.API.Helpers.TaskManager
                 taxId = reader.GetString("TAX_ID");
                 lastName = reader.GetString("LAST_NAME");
             }
+        }
+
+        /// <summary>
+        /// SetBankAccountNames.
+        /// </summary>
+        /// <param name="userlogin">userlogin.</param>
+        /// <param name="rM1099">rM1099.</param>
+        /// <param name="entiyId">entiyId.</param>
+        /// <returns>message.</returns>
+        private string SetBankAccountNames(UserLogin userlogin, RM1099 rM1099, List<int> entiyId)
+        {
+            StringBuilder sql = new StringBuilder();
+            List<string> accList = new List<string>();
+            StringBuilder inClause = new StringBuilder();
+            string invalidAccount = string.Empty;
+            string message = string.Empty;
+            sql.Append("select ACCOUNT_NAME,OWNER_EID from ACCOUNT where ACCOUNT_ID IN ( ");
+
+            foreach (var item in rM1099.BankAccountsA.Select(items => items.Id))
+            {
+                if (string.IsNullOrEmpty(inClause.ToString()))
+                {
+                    inClause.Append(item);
+                }
+                else
+                {
+                    inClause.Append("," + item);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(inClause.ToString()))
+            {
+                inClause.Append(" )");
+            }
+
+            sql.Append(inClause);
+            using DbReader reader = DbFactory.ExecuteReader(userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
+            while (reader.Read())
+                {
+                    int ownerId = Convert.ToInt32(reader.GetValue("OWNER_EID"));
+                    string accName = Convert.ToString(reader.GetValue("ACCOUNT_NAME"));
+                    bool isOwnerId = entiyId.Any(id => id == ownerId);
+                    if (!isOwnerId)
+                    {
+                    accList.Add(accName);
+                    }
+                }
+
+            invalidAccount = string.Join(",", accList);
+            if (accList.Count == 1)
+            {
+                string appendIs = "is";
+                message = string.Format(Globalization.GetString("Ten99BankAccErr", userlogin.ClientId), invalidAccount, appendIs);
+            }
+            else if (accList.Count > 1)
+            {
+                string appendAre = "are";
+                message = string.Format(Globalization.GetString("Ten99BankAccErr", userlogin.ClientId), invalidAccount, appendAre);
+            }
+
+            return message;
         }
     }
 }
