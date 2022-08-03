@@ -4,15 +4,11 @@
 
 namespace Utilities.API.Controllers.Taskmanager
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
     using Utilities.Application.Models.TaskManager;
 
@@ -85,27 +81,6 @@ namespace Utilities.API.Controllers.Taskmanager
             UserLogin oUser = this.UserLogin;
             this.tenMisc.SaveMiscData(scheduleId, rM1099, oUser, this.Configuration);
             return this.Ok(rM1099);
-        }
-
-        /// <summary>
-        /// Get Bank Accounts.
-        /// </summary>
-        /// <param name="payersToExportA">the payersToExportA.</param>
-        /// <returns>list of bank accounts records.</returns>
-        [Route("bankaccounts", Name = "tenmisc_bankaccounts")]
-        [HttpPost]
-        public IActionResult BankAccounts(List<Codes> payersToExportA)
-        {
-            List<int> entityIDLst = new List<int>();
-            if (payersToExportA != null)
-            {
-                foreach (var items in payersToExportA)
-                {
-                    entityIDLst.Add(items.Id);
-                }
-            }
-
-            return this.Ok(new Ten99Helper().GetBankAccounts(this.UserLogin, entityIDLst).Select(x => x.Desc).ToList());
         }
     }
 }

@@ -76,7 +76,7 @@ namespace Utilities.API.Helpers.TaskManager
                 message = this.TaxIDExists(userLogin, entityIDLst);
                 if (rM1099.SpecifcBankAcCheckbox == true)
                 {
-                    bnkaccmessage = this.SetBankAccountNames(userLogin, rM1099, entityIDLst);
+                    bnkaccmessage = this.ValidateBankAccountNames(userLogin, rM1099, entityIDLst);
                 }
             }
 
@@ -222,20 +222,20 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// SetBankAccountNames.
+        /// ValidateBankAccountNames.
         /// </summary>
         /// <param name="userlogin">userlogin.</param>
         /// <param name="rM1099">rM1099.</param>
         /// <param name="entiyId">entiyId.</param>
         /// <returns>message.</returns>
-        private string SetBankAccountNames(UserLogin userlogin, RM1099 rM1099, List<int> entiyId)
+        private string ValidateBankAccountNames(UserLogin userlogin, RM1099 rM1099, List<int> entiyId)
         {
             StringBuilder sql = new StringBuilder();
             List<string> accList = new List<string>();
             StringBuilder inClause = new StringBuilder();
             string invalidAccount = string.Empty;
             string message = string.Empty;
-            sql.Append("select ACCOUNT_NAME,OWNER_EID from ACCOUNT where ACCOUNT_ID IN ( ");
+            sql.Append("SELECT ACCOUNT_NAME,OWNER_EID FROM ACCOUNT WHERE ACCOUNT_ID IN ( ");
 
             foreach (var item in rM1099.BankAccountsA.Select(items => items.Id))
             {
@@ -270,12 +270,12 @@ namespace Utilities.API.Helpers.TaskManager
             invalidAccount = string.Join(",", accList);
             if (accList.Count == 1)
             {
-                string appendIs = "is";
+                string appendIs = Globalization.GetString("Ten99BankAccErr.Is", userlogin.ClientId);
                 message = string.Format(Globalization.GetString("Ten99BankAccErr", userlogin.ClientId), invalidAccount, appendIs);
             }
             else if (accList.Count > 1)
             {
-                string appendAre = "are";
+                string appendAre = Globalization.GetString("Ten99BankAccErr.Are", userlogin.ClientId);
                 message = string.Format(Globalization.GetString("Ten99BankAccErr", userlogin.ClientId), invalidAccount, appendAre);
             }
 
