@@ -2039,7 +2039,7 @@
 
           "CLEARCHECK": {
             "Metadata": {
-              "sURL": "markchecksclear",
+              "sURL": "markchecksclear?IsImportTool=Y",
               "HTTPMethods": "POST",
               "Keyname": "transId",
               "SourceErrorField": "CHECK_NUMBER",
@@ -2100,7 +2100,7 @@
 
           "CLEARCHECK": {
             "Metadata": {
-              "sURL": "markchecksclear",
+              "sURL": "markchecksclear?IsImportTool=Y",
               "HTTPMethods": "POST",
               "Keyname": "transId",
               "SourceErrorField": "CHECK_NUMBER",
