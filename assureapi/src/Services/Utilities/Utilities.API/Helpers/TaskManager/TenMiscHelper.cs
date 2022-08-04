@@ -74,7 +74,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 message = this.TaxIDExists(userLogin, entityIDLst);
-                if (rM1099.SpecifcBankAcCheckbox)
+                if (rM1099.SpecifcBankAcCheckbox && rM1099.BankAccountsA.Count > 0)
                 {
                     bnkaccmessage = this.ValidateBankAccountNames(userLogin, rM1099, entityIDLst);
                 }
