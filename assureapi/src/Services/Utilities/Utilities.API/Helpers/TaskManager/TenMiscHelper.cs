@@ -8,9 +8,11 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -110,7 +112,7 @@ namespace Utilities.API.Helpers.TaskManager
                     ModuleName = TMConstants.TenMISC,
                     ConfigName = TMConstants.TenMISC,
                 };
-
+                objTMModel.ExtractToolOptionSet = this.MiscExtractOptionSet(rM1099, userLogin);
                 importExtract.ProcessRequest(objTMModel, rM1099.TaskManager.CronExpression, rM1099.TaskManager.CronType, configKeys);
                 return false;
             }
@@ -280,6 +282,146 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return message;
+        }
+
+        /// <summary>
+        /// MiscExtractOptionSet.
+        /// </summary>
+        /// <param name="rM1099">rM1099.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>ExtractToolsOptionset.</returns>
+        private ExtractToolsOptionset MiscExtractOptionSet(RM1099 rM1099, UserLogin objUser)
+        {
+            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            this.SetOptionSet(rM1099, optionSet, objUser);
+            return optionSet;
+        }
+
+        /// <summary>
+        /// SetOptionSetForClaim.
+        /// </summary>
+        /// <param name="rM1099">rM1099.</param>
+        /// <param name="objExtractToolsOption">objExtractToolsOption.</param>
+        /// <param name="objUser">objUser.</param>
+        private void SetOptionSet(RM1099 rM1099, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser)
+        {
+            FilterCriteria filterCriteria = new FilterCriteria();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            Dictionary<string, object> dictParams;
+            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+
+            // Date From/To
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|DATE_OF_CHECK", "BETWEEN", "Payment Search->Funds->Funds->Check Date", TMConstants.DateFieldType, rM1099.DateFrom, rM1099.DateTo);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+            // RollUp Payments on Export
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RollUpPaymentsonExport", rM1099.RollUpPayments));
+
+            // Export Payees with Total Paid
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportPayeeswithTotalPaid", rM1099.ExportPayeesWithTotalPaid));
+
+            // Export Printed Payments Only
+            if (rM1099.ExportPrintedPaymentsOnly)
+            {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("P", "CHECK_STATUS", objCache, lstcodes);
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STATUS_CODE", "=", "Payment Search->Funds->Funds->Check Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", lstcodes));
+            }
+
+            // Exclude Payments to Org Hierarchy
+            if (rM1099.ExcludePaymentsToOrgHier && rM1099.ExcludePaymentsToClaimants)
+            {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("H", "PAYEE_TYPE", objCache, lstcodes);
+                objHelper.SetCodelist("C", "PAYEE_TYPE", objCache, lstcodes);
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT",  lstcodes));
+            }
+            else if (rM1099.ExcludePaymentsToOrgHier)
+            {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("H", "PAYEE_TYPE", objCache, lstcodes);
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", lstcodes));
+            }
+            else if (rM1099.ExcludePaymentsToClaimants)
+            {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("C", "PAYEE_TYPE", objCache, lstcodes);
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", lstcodes));
+            }
+
+            // Export Payees based on 1099 Flag
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportPayeesbasedon1099Flag", rM1099.CheckRM1099Flag));
+
+            // Include EntityID into Payee File
+            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS_X_PAYEE|PAYEE_EID", rM1099.IncludeEIDInPayeeFile, "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid"));
+
+            // Exclude Deleted Entities
+            if (rM1099.ExcludeDeletedEntities)
+            {
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE_ENTITY|DELETED_FLAG", "<>", "Payment Search->Funds Payees->Payee Deleted?", TMConstants.BooleanFieldType, "true", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, null, null));
+            }
+
+            // Export Payments without Claim Link
+            if (rM1099.ExportPaymentsWithoutClaim)
+            {
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.BooleanFieldType, "0", string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            }
+
+            // Use Double Quotes
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseDoubleQuotes", rM1099.UseDoubleQuotes));
+
+            // Ignore TaxID Errors
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("IgnoreTaxIDErrors", rM1099.IgnoreTaxIDErrors));
+
+            // Export Specific Transaction Types
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportSpecificTransactionTypes", rM1099.TransactionTypeA));
+
+            // Export Specific Reserve Types
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportSpecificReserveTypes", rM1099.ReserveTypeA));
+
+            // Export Specific LOB
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|CLAIM|LINE_OF_BUS_CODE", "=", "Payment Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", rM1099.LineOfBusinessA));
+
+            // Box6 Medical Reserve Type
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6MedicalReserveType", rM1099.MedicalReserveTypeBox6A));
+
+            // Box 10 Transaction Type
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box10TransactionType", rM1099.TransactionTypeBox14A));
+
+            // Box 13 Transaction Type
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box13TransactionType", rM1099.TransactionTypeBox13A));
+
+            // Excluded Transaction Type
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "<>", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", rM1099.ExcludeTransactionTypeBox));
+
+            // Payers to Export Data For
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|EVENT|DEPT_EID", "=", "Payment Search->EVENT->Funds->Department", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, null, rM1099.PayersToExportA));
+
+            // Export Specific Bank Accounts OR Bank Account Names
+            if (rM1099.SpecifcBankAcCheckbox)
+            {
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|ACCOUNT_ID", "=", "Payment Search->Funds->Funds->Account Lookup", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ACCOUNT", rM1099.BankAccountsA));
+            }
+
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "<>", "Payment Search->Funds->Funds->Payment?", TMConstants.BooleanFieldType, "false", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|VOID_FLAG", "<>", "Payment Search->Funds->Funds->Void Flag", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STOP_PAY_FLAG", "<>", "Payment Search->Funds->Funds->Stop Pay?", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+            objExtractToolsOption.filterCriteria.Add(filterCriteria);
         }
     }
 }

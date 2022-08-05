@@ -10,6 +10,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Reflection;
     using System.Text;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -64,11 +65,11 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.SaveOptionSetSettings(tMModel);
 
-            if (!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract))
+            if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper() || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper())
+            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
             }
@@ -479,6 +480,18 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// SetCodelist.
+        /// </summary>
+        /// <param name="shortCode">shortCode.</param>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="lstcodes">lstcodes.</param>
+        public void SetCodelist(string shortCode, string tableName, LocalCache objCache, List<Codes> lstcodes)
+        {
+            lstcodes.Add(new Codes { ShortCode = shortCode, Id = objCache.GetCodeId(shortCode, tableName) });
+        }
+
+        /// <summary>
         /// SaveXMLSettings in parms name value table.
         /// </summary>
         /// <param name="tMModel">tMModel.</param>
@@ -602,7 +615,7 @@ namespace Utilities.API.Helpers.TaskManager
             string sOptionsetName = extractToolOption.OptionSetName;
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
             {
-                { extractToolOption.ModuleName.ToUpper() + "-" + extractToolOption.SubModule.ToUpper(), extractToolOption.ExtractToolOptionSet },
+                { extractToolOption.ModuleName.ToUpper() + "-" + extractToolOption?.SubModule?.ToUpper(), extractToolOption.ExtractToolOptionSet },
             };
             string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
             return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId, extractToolOption.SubTaskTypeId);
