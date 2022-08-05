@@ -10,6 +10,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Reflection;
     using System.Text;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -476,6 +477,18 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return JsonConvert.SerializeObject(dictObj);
+        }
+
+        /// <summary>
+        /// SetCodelist.
+        /// </summary>
+        /// <param name="shortCode">shortCode.</param>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="lstcodes">lstcodes.</param>
+        public void SetCodelist(string shortCode, string tableName, LocalCache objCache, List<Codes> lstcodes)
+        {
+            lstcodes.Add(new Codes { ShortCode = shortCode, Id = objCache.GetCodeId(shortCode, tableName) });
         }
 
         /// <summary>

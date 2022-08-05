@@ -6,7 +6,6 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Runtime.InteropServices;
     using System.Text;
     using System.Text.RegularExpressions;
     using Claims.Cache;
@@ -324,25 +323,34 @@ namespace Utilities.API.Helpers.TaskManager
             // Export Printed Payments Only
             if (rM1099.ExportPrintedPaymentsOnly)
             {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("P", "CHECK_STATUS", objCache, lstcodes);
                 dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STATUS_CODE", "=", "Payment Search->Funds->Funds->Check Status", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", this.SetCodelist("P", "CHECK_STATUS", objCache)));
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CHECK_STATUS", lstcodes));
             }
 
             // Exclude Payments to Org Hierarchy
             if (rM1099.ExcludePaymentsToOrgHier && rM1099.ExcludePaymentsToClaimants)
             {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("H", "PAYEE_TYPE", objCache, lstcodes);
+                objHelper.SetCodelist("C", "PAYEE_TYPE", objCache, lstcodes);
                 dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", this.SetCodelist("H", "PAYEE_TYPE", objCache, "BOTH")));
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT",  lstcodes));
             }
             else if (rM1099.ExcludePaymentsToOrgHier)
             {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("H", "PAYEE_TYPE", objCache, lstcodes);
                 dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", this.SetCodelist("H", "PAYEE_TYPE", objCache)));
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", lstcodes));
             }
             else if (rM1099.ExcludePaymentsToClaimants)
             {
+                List<Codes> lstcodes = new List<Codes>();
+                objHelper.SetCodelist("C", "PAYEE_TYPE", objCache, lstcodes);
                 dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE|PAYEE_TYPE_CODE", "<>", "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", this.SetCodelist("C", "PAYEE_TYPE", objCache)));
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", lstcodes));
             }
 
             // Export Payees based on 1099 Flag
@@ -414,29 +422,6 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STOP_PAY_FLAG", "<>", "Payment Search->Funds->Funds->Stop Pay?", TMConstants.BooleanFieldType, "true", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
-        }
-
-        /// <summary>
-        /// SetCodelist.
-        /// </summary>
-        /// <param name="shortCode">shortCode.</param>
-        /// <param name="tableName">tableName.</param>
-        /// <param name="objCache">objCache.</param>
-        /// <returns>List.</returns>
-        private List<Codes> SetCodelist(string shortCode, string tableName, LocalCache objCache, [Optional] string pyeeType)
-        {
-            List<Codes> lst = new List<Codes>();
-            if (pyeeType?.ToUpper() == "BOTH")
-            {
-                lst.Add(new Codes { ShortCode = "H", Id = objCache.GetCodeId("H", "PAYEE_TYPE") });
-                lst.Add(new Codes { ShortCode = "C", Id = objCache.GetCodeId("C", "PAYEE_TYPE") });
-            }
-            else
-            {
-                lst.Add(new Codes { ShortCode = shortCode, Id = objCache.GetCodeId(shortCode, tableName) });
-            }
-
-            return lst;
         }
     }
 }
