@@ -919,12 +919,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sConfig;
             string[] sArgs = null;
             string sSQL;
-            string sModulename;
-            string sLangCode;
 
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = SetScheduleDetails(p_objXmlDoc, this.languageCode);
 
                 if (objSchedule.ScheduleId.ToString() == "" || objSchedule.ScheduleId <= 0)
@@ -939,7 +936,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         SetValuesByTaskType(p_objXmlDoc, ref objSchedule, objXmlDoc, out objTmpElement, out objArgElement, ref sArgs, this.languageCode);
                     }
 
-                    sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
                     SaveSettings(objSchedule);
                 }
                 else
@@ -954,7 +950,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objSchedule = SetValueForUpdateTask(p_objXmlDoc, objSchedule, objXmlDoc, out objTmpElement, out objArgElement);
                     }
 
-                    sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
                     UpdateSettings(objSchedule);
                 }
             }

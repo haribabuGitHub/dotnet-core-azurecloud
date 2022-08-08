@@ -266,11 +266,9 @@
         }
 
         public bool ExportMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
-
         {
-            LossCodeMapping objLossCodeMapping = null;
+            LossCodeMapping objLossCodeMapping;
             int iPolicySystemId = 0;
-            string sFileContent = string.Empty;
 
             try
             {
@@ -287,16 +285,12 @@
                 p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLossCodeMapping = null;
-            }
         }
         public bool ImportMappingFromFile(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             LossCodeMappingFileContent objRequest = new LossCodeMappingFileContent();
-            LossCodeMapping objLossCodeMapping = null;
-            string sFileContent = string.Empty;
+            LossCodeMapping objLossCodeMapping;
+
             try
             {
                 XmlElement objElm = null;
@@ -318,18 +312,11 @@
                 p_objErrOut.Add(e, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLossCodeMapping = null;
-            }
-
         }
         public bool ReplicateMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LossCodeMapping objLossCodeMapping = null;
+            LossCodeMapping objLossCodeMapping;
             ReplicateLossCodeMapping objRequest = new ReplicateLossCodeMapping();
-            string sFileName = string.Empty;
-            string sFileContent = string.Empty;
 
             try
             {
@@ -351,19 +338,13 @@
                 p_objErrOut.Add(e, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLossCodeMapping = null;
-            }
         }
 
         public bool PolicySystems(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
-
         {
-            LossCodeMapping objLossCodeMapping = null;
-            LocalCache objCache = null;
+            LossCodeMapping objLossCodeMapping;
+            LocalCache objCache;
             bool includeInternalPolicy = false;
-            string sFileContent = string.Empty;
 
             try
             {                
@@ -380,10 +361,6 @@
             {
                 p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objLossCodeMapping = null;
             }
         }
 

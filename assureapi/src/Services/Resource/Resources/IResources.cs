@@ -7,7 +7,6 @@ namespace Claims.ResourceAPI.Resources
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
