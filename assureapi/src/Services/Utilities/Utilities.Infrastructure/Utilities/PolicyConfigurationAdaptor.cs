@@ -14,10 +14,9 @@ namespace Utilities.Infrastructure
     {
         public PolicyConfigurationModel GetPolicyConfig(UserLogin userLogin, ref BusinessAdaptorErrors p_objErrOut)
         {
-            PolicyConfigurationModel policyConfigurationModel=new PolicyConfigurationModel();
+            PolicyConfigurationModel policyConfigurationModel = null;
             try
             {
-               
                 PolicyConfiguration policyConfiguration = new PolicyConfiguration(userLogin);
                 policyConfigurationModel = policyConfiguration.Get();
             }

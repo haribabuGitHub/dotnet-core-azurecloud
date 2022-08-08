@@ -26,7 +26,7 @@
         /// <returns>True/False for success or failure of the function</returns>   
         public PolicySystemList GetPolicySystemList(int policySystemId, ref BusinessAdaptorErrors p_objErrOut, UserLogin objUserLogin, int pageSize, int pageNumber, string lookupSearchFilter)
         {
-            PolicySystemList policySystemList = new PolicySystemList();
+            PolicySystemList policySystemList = null;
             try
             {                
                 SetUpPolicySystem objSetUpPolicySystem = new SetUpPolicySystem(objUserLogin);

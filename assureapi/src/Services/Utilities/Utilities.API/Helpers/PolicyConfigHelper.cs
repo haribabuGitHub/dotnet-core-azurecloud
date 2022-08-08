@@ -24,7 +24,7 @@ namespace Utilities.API.Helpers
         internal static PolicyConfigurationModel GetPolicyConfig(UserLogin objUserLogin, IPolicyConfiguration policyConfigurationAdaptor)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            PolicyConfigurationModel policyConfigurationModelResponse = policyConfigurationAdaptor.GetPolicyConfig(objUserLogin,ref businessAdaptorErrors);
+            PolicyConfigurationModel policyConfigurationModelResponse = policyConfigurationAdaptor.GetPolicyConfig(objUserLogin, ref businessAdaptorErrors);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);

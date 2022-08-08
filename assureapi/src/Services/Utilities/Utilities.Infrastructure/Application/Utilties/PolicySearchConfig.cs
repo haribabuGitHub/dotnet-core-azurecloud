@@ -770,7 +770,7 @@
 
                 objTempNode = (XmlElement)p_objPrevXML.SelectSingleNode("//PolicySearchConfig/InsrdNameText");
 
-                objParentNode = GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdNameText", "value");
+                GetDefaultXml(objParentNode, objTempNode, p_objPrevXML, "//PolicySearchConfig", "InsrdNameText", "value");
             }
             catch (RMAppException)
             {

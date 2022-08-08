@@ -5,9 +5,6 @@ namespace Utilities.Application.Models
 {
     using Claims.Models;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     /// <summary>
     /// List containing the mapping data.
