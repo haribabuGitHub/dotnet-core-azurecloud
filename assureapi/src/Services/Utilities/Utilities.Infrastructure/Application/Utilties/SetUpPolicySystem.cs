@@ -355,7 +355,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         throw new RMAppException(Globalization.GetString("SetUpPolicySystem.DeleteInternalSystem.Error", this.clientId));
                     }
-                    sSQL = string.Empty;
                     sSQL = "SELECT SYSTEM_TABLE_NAME FROM GLOSSARY WHERE TABLE_ID IN (SELECT RMX_TABLE_ID FROM PS_MAP_TABLES WHERE POLICY_SYSTEM_TYPE_ID = " + iPolicySystemCode + ")";
                     using (DbReader oReader = DbFactory.GetDbReader(this.conectionString, sSQL))
                     {
@@ -364,14 +363,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             sTableSuffix = Conversion.ConvertObjToStr(oReader[0]);
                             sTableNm = sMappingTablePrefix + "_" + sTableSuffix;
                             sTableNmForMultiRelationship = sTableNm + "(M)";
-                            sSQL = string.Empty;
                             sSQL = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME IN ('" + sTableNm + "','" + sTableNmForMultiRelationship + "')";
                             using DbReader oReaderNew = DbFactory.GetDbReader(this.conectionString, sSQL);
                           
                             if (oReaderNew != null && oReaderNew.Read())
                             {
                                 iTableId = Conversion.ConvertObjToInt(oReaderNew[0], this.clientId);
-                                sSQL = string.Empty;
                                 sSQL = "DELETE FROM GLOSSARY WHERE TABLE_ID = " + iTableId;
                                 objConn.ExecuteNonQuery(sSQL);
                                 sSQL = "DELETE FROM GLOSSARY_TEXT WHERE TABLE_ID =" + iTableId;
@@ -379,7 +376,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             }                              
                         }
                     }
-                    sSQL = string.Empty;
+
                     sSQL = "DELETE FROM POLICY_X_WEB WHERE POLICY_SYSTEM_ID=" + policySysId;                 
                     objConn.ExecuteNonQuery(sSQL);
                     sSQL = "DELETE FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID=" + policySysId;
@@ -401,7 +398,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             bool bIsNew = false;
             bool bIsInternalPolicySystem = false;
             StringBuilder sSql = new StringBuilder();
-            DbParameter objParameter;
             DbCommand objCmd;
             string operation;
             PolicySystemModel objPolicySystemModel = new PolicySystemModel
@@ -422,12 +418,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (operation == "INSERT")
                 {
                     policySystemId = Conversion.ConvertObjToInt(objPolicySystemModel.PolicySysId, this.clientId);
-                    objParameter = SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "INSERT");
+                    SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "INSERT");
                 }
 
                 if (operation == "UPDATE")
                 {
-                    objParameter = SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "UPDATE");
+                    SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "UPDATE");
                 }
 
                 objCmd.CommandText = sSql.ToString();
@@ -448,7 +444,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private static DbParameter SetParameter(bool bIsInternalPolicySystem, DbCommand objCmd, PolicySystemModel objPolicySystemModel, int iUpdatePolicyEntities, string operation)
+        private static void SetParameter(bool bIsInternalPolicySystem, DbCommand objCmd, PolicySystemModel objPolicySystemModel, int iUpdatePolicyEntities, string operation)
         {
             DbParameter objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "PolicySysId";
@@ -708,7 +704,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objParameter.ParameterName = "UsePointAPI";
             objParameter.Value = objPolicySystemModel.UsePointAPI ? "-1" : "0";
             objCmd.Parameters.Add(objParameter);
-            return objParameter;
         }
 
         private string CheckOperation(bool bIsNew, bool bIsInternalPolicySystem, StringBuilder sSql, PolicySystemModel objPolicySystemModel)
@@ -1216,7 +1211,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     return true;
                 }
             }
-            using DbReader objRdr = DbFactory.GetDbReader(sConnectionString, "SELECT * FROM PMSPCL42 WHERE 0 = 1");
+             DbFactory.GetDbReader(sConnectionString, "SELECT * FROM PMSPCL42 WHERE 0 = 1");
             return true;            
            
         }
@@ -1514,7 +1509,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             bool bReturn = false;
             int iPos, iCount, iLastPos;
-            string sDbq, s, sKey;
+            string s, sKey;
             string sValue; 
             const string DRIVER_KEY = "driver";
             const string DATABASE_KEY = "database";
@@ -1576,7 +1571,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     p_sServer = sValue;
                                     break;
                                 case DBQ_KEY:
-                                    sDbq = sValue;
                                     break;
                                 case UID:
                                     p_sUid = sValue;
@@ -1630,7 +1624,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sMultipleRelationship;
             string sSQL;          
             int iRMXTableId;
-            int iRowId;
             string sPSTableNameCopy;
             StringBuilder sPSTableName= new StringBuilder();
             DataTable dtPsMapTables = new DataTable();
@@ -1645,7 +1638,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 foreach (DataRow dr in dtPsMapTables.Rows)
                 {
                     iRMXTableId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(dr["RMX_TABLE_ID"]), out bool bSuccess);
-                    iRowId = Conversion.CastToType<int>(Conversion.ConvertObjToStr(dr["ROW_ID"]), out bSuccess);
                     sMultipleRelationship = Conversion.ConvertObjToStr(dr["MULTIPLE_RELATIONSHIP"]);
 
                     sPSTableName.Clear();

@@ -3,21 +3,12 @@
 // </copyright>
 namespace Utilities.API.Helpers
 {
-    using System;
-    using System.Data;
-    using System.IO;
-    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Cache;
-    using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Utilities.Application.Interfaces;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -54,7 +45,7 @@ namespace Utilities.API.Helpers
         public static XElement GetMessageTemplateForCodeType()
         {
             StringBuilder requestXML = new StringBuilder();
-            XElement element = null;
+            XElement element;
             requestXML.Append("<Message><Authorization>acc6ce9f-a22e-49a6-b1bf-33e1f6510901</Authorization>");
             requestXML.Append("<Call><Function>LossCodeMappingAdaptor.GetCodeType</Function></Call>");
             requestXML.Append("<Document><SystemTableName>");
@@ -76,7 +67,7 @@ namespace Utilities.API.Helpers
         {
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             StringBuilder sXML = new StringBuilder();
-            XElement oTemplate = null;
+            XElement oTemplate;
             sXML.Append("<Message><Authorization>acc6ce9f-a22e-49a6-b1bf-33e1f6510901</Authorization>");
             sXML.Append("<Call><Function>LossCodeMappingAdaptor.GetLossType</Function></Call>");
             sXML.Append("<Document><LossCodeMappingAdaptor>");
@@ -175,7 +166,9 @@ namespace Utilities.API.Helpers
         /// Message template for adding loss type.
         /// </summary>
         /// <param name="model">Mapping model.</param>
-        /// <param name="usePolicyInterface">Use policy system interface.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configKeys">configKeys.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>Returns template.</returns>
         public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
         {
