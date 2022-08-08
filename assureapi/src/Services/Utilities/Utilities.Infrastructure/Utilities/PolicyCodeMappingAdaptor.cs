@@ -93,7 +93,6 @@
                 objPolicyCodeMapping = new PolicyCodeMapping(userLogin);
                 bool result = objPolicyCodeMapping.SavePolicyCodeInfo(p_objXmlIn);
 
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PolicySystemId");
                 if (!result)
                 {
                     p_objErrOut.Add("PolicyCodeMappingAdaptorPolicySystemIdMissing", Globalization.GetString("PolicyCodeMappingAdaptor.SavePolicyCodeInfo.DuplicateMapping", userLogin.ClientId), BusinessAdaptorErrorType.Error);

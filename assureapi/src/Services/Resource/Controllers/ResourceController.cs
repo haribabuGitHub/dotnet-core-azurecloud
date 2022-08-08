@@ -15,7 +15,6 @@ namespace Claims.ResourceAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -29,9 +28,6 @@ namespace Claims.ResourceAPI.Controllers
     [ApiController]
     public class ResourceController : ControllerBase
     {
-
-        private readonly IWebHostEnvironment webHostEnvironment;
-
         /// <summary>
         /// The configuration keys.
         /// </summary>
@@ -84,14 +80,13 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="httpContextAccessor">the httpContextAccessor.</param>
-        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment webHostEnvironment)
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.resource = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            this.webHostEnvironment = webHostEnvironment;
         }
 
         /// <summary>
