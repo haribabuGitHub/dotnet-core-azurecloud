@@ -3,7 +3,12 @@
 // </copyright>
 namespace Claims.ResourceAPI.Helpers
 {
+    using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Xml;
+    using System.Xml.Linq;
+    using System.Xml.Xsl;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -11,6 +16,7 @@ namespace Claims.ResourceAPI.Helpers
     using Claims.ResourceAPI.Models;
     using Claims.ResourceAPI.Resources;
     using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
@@ -19,11 +25,37 @@ namespace Claims.ResourceAPI.Helpers
     /// </summary>
     public class ResourceProvider : IResources
     {
+        private readonly string contentRootPath;
+
+        private XslCompiledTransform viewXMLConvert = default;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="ResourceProvider"/> class.
         /// </summary>
-        public ResourceProvider()
+        /// <param name="webHostEnvironment">The webHostEnvironment.</param>
+        public ResourceProvider(IWebHostEnvironment webHostEnvironment)
         {
+            this.contentRootPath = webHostEnvironment.ContentRootPath;
+        }
+
+        /// <summary>
+        /// Gets the view ml convert.
+        /// </summary>
+        /// <value>
+        /// The view ml convert.
+        /// </value>
+        private XslCompiledTransform XslJsonTransform
+        {
+            get
+            {
+                if (this.viewXMLConvert == default(XslCompiledTransform))
+                {
+                    this.viewXMLConvert = new XslCompiledTransform();
+                    this.viewXMLConvert.Load(Path.Combine(this.contentRootPath, Path.Combine("App_Data", "TaskManagerJsonTransformer.xslt")));
+                }
+
+                return this.viewXMLConvert;
+            }
         }
 
         /// <summary>
@@ -58,6 +90,28 @@ namespace Claims.ResourceAPI.Helpers
         {
             string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys, false);
             return griState;
+        }
+
+        /// <summary>
+        /// Gets the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>dynamic value.</returns>
+        public object GetGridView(string gridId, ConnectionStrings connectionStringKeys)
+        {
+            string result = CommonFunctions.GetXmlNetFormViewsExt(gridId, connectionStringKeys.ViewDataSource);
+            XmlDocument viewXmlDoc = new XmlDocument();
+            viewXmlDoc.LoadXml(result);
+            XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+            XsltArgumentList xsltArgs = new XsltArgumentList();
+            JsonExtensionObject obj2 = new JsonExtensionObject(document);
+            StringWriter sw = new StringWriter();
+            xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+            this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+            object returnValue = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+
+            return returnValue;
         }
 
         /// <summary>

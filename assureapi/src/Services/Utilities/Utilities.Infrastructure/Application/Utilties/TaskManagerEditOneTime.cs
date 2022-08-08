@@ -802,9 +802,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         {
             try
             {
+                int isUxJob = 1;
                 using DbConnection objConn = DbFactory.GetDbConnection(this.ConnectionString);
                 objConn.Open();
                 using DbCommand objCommand = objConn.CreateCommand();
+                if ((scheduleDetails.TaskTypeId.Equals(9) && scheduleDetails.TaskName.Equals("Policy System Update")))
+                {
+                    isUxJob = 0;
+                }
+               
                 string querySQL = "UPDATE TM_SCHEDULE " +
                       "SET SCHEDULE_STATE = " + scheduleDetails.ScheduleState.ToString() + ", " +
                       "SCHEDULE_TYPE_ID = " + scheduleDetails.ScheduleTypeId.ToString() + ", " +
@@ -817,7 +823,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                       "TASK_NAME = '" + scheduleDetails.TaskName.ToString() + "' ," +
                       "CRON_EXPRESSION = '" + scheduleDetails.CronExpression + "' ," +
                       "CRON_DESCRIPTION = '" + scheduleDetails.CronDescription + "' ," +
-                      "IS_UX_JOB = 1," +
+                      "IS_UX_JOB ='"+ isUxJob + "," +
                       "TM_DSNID = " + this.dataSourceId +
                       $", START_DATE= '{scheduleDetails.StartDate}'"+
                       $", END_DATE= '{scheduleDetails.EndDate}'" +

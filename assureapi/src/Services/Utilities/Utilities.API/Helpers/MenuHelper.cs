@@ -298,6 +298,11 @@ namespace Utilities.API.Helpers
         private const int WORKERSCOMPTRANSACTIONMAPPINGSFUNCID = 920000;
 
         /// <summary>
+        /// Policy System Setup.
+        /// </summary>
+        private const int POLICYINTERFACESETTINGFUNCID = 9400000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -443,6 +448,7 @@ namespace Utilities.API.Helpers
                 "customtasks" => objHelper.GetSecuritySettings(CUSTOMTASKSFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
+                "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

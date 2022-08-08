@@ -2276,4 +2276,8 @@
     <item id="view" funcid="59181" />
     <item id="update" funcid="59182" />
   </customtasks>
+  <policyconfiguration funcid="9400000">
+    <item id="view" funcid="9400001" />
+    <item id="update" funcid="9400002" />
+  </policyconfiguration>
 </rm>

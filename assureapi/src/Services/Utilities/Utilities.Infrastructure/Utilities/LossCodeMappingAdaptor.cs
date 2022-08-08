@@ -1,7 +1,6 @@
 ﻿namespace Utilities.Infrastructure
 {
     using System;
-    using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using System.Xml;
@@ -14,15 +13,15 @@
     using Claims.Settings;
     using Conversion = Claims.Common.Conversion;
 
-    public  class LossCodeMappingAdaptor : BusinessAdaptorBase 
+    public class LossCodeMappingAdaptor : BusinessAdaptorBase
     {
         public bool GetCodeType(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LossCodeMapping objLossCodeMapping = null;
+            LossCodeMapping objLossCodeMapping;
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
-                p_objXmlOut = objLossCodeMapping.GetCodeType(p_objXmlIn, base.userLogin);   
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                p_objXmlOut = objLossCodeMapping.GetCodeType(p_objXmlIn);
                 return true;
 
             }
@@ -36,10 +35,6 @@
                 p_objErrOut.Add(p_objException, Globalization.GetString("LossCodeMappingAdaptor.GetCodeType.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLossCodeMapping = null;
-            }
         }
         public bool GetMultiCurrencySetting(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
@@ -52,7 +47,7 @@
                 p_objXmlIn.SelectSingleNode("//UseMultiCurrency").InnerText = Conversion.ConvertStrToBool(objSettings.UseMultiCurrency.ToString()).ToString();
                 p_objXmlIn.SelectSingleNode("//Basecurrency").InnerText = objCache.GetCodeDesc(objSettings.BaseCurrencyType, m_userLogin.objUser.NlsCode);
 
-                p_objXmlOut = p_objXmlIn;   
+                p_objXmlOut = p_objXmlIn;
                 return true;
 
             }
@@ -74,8 +69,8 @@
             LossCodeMapping objLossCodeMapping = null;
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
-                p_objXmlOut = objLossCodeMapping.GetLossType(p_objXmlIn, base.userLogin);  
+                objLossCodeMapping = new LossCodeMapping(base.userLogin);
+                p_objXmlOut = objLossCodeMapping.GetLossType(p_objXmlIn);
                 return true;
 
             }
@@ -98,7 +93,7 @@
         public bool AddNewMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             XmlElement objElement = null;
-            LossCodeMapping objLossCodeMapping = null;
+            LossCodeMapping objLossCodeMapping;
 
             try
             {
@@ -126,8 +121,8 @@
                     return false;
                 }
 
-               
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
+
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
                 objLossCodeMapping.AddNewMapping(p_objXmlIn);
                 return true;
             }
@@ -152,8 +147,8 @@
             LossCodeMapping objLossCodeMapping = null;
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
-                p_objXmlOut = objLossCodeMapping.GetAllMapping(p_objXmlIn,base.userLogin); 
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                p_objXmlOut = objLossCodeMapping.GetAllMapping(p_objXmlIn, base.userLogin);
                 return true;
 
             }
@@ -175,10 +170,10 @@
 
         public bool DeleteCodeMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LossCodeMapping objLossCodeMapping = null; 			
+            LossCodeMapping objLossCodeMapping;
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
                 objLossCodeMapping.DeleteCodeMapping(p_objXmlIn);
                 return true;
             }
@@ -198,9 +193,9 @@
             }
         }
 
-	
-       
-        
+
+
+
         public bool AddReserveNewMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             XmlElement objElement = null;
@@ -209,7 +204,7 @@
 
             try
             {
-                //remove '$' from reserve amount
+                // remove '$' from reserve amount
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//ReserveAmount");
                 if (objElement != null && !string.IsNullOrEmpty(objElement.InnerText))
                 {
@@ -217,7 +212,7 @@
                     objElement.InnerText = objElement.InnerText.Replace(",", "");
                 }
 
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
                 objLossCodeMapping.AddReserveNewMapping(p_objXmlIn, out sError);
                 if (sError != string.Empty)
                 {
@@ -247,10 +242,10 @@
 
         public bool GetReserveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LossCodeMapping objLossCodeMapping = null; 	
+            LossCodeMapping objLossCodeMapping = null;
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
                 p_objXmlOut = objLossCodeMapping.GetReserveMapping(p_objXmlIn);
                 return true;
             }
@@ -269,18 +264,25 @@
                 objLossCodeMapping = null;
             }
         }
-		 
-        public bool ExportMapping(int iPolicySystemId,ref string sFileContent, ref BusinessAdaptorErrors p_objErrOut)
+
+        public bool ExportMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
         {
             LossCodeMapping objLossCodeMapping = null;
+            int iPolicySystemId = 0;
+            string sFileContent = string.Empty;
+
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
-                //sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.GetSessionObject().SessionId);
-                sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.userID.ToString()); //SessionId is no longer used.
+                XmlElement objElm = null;
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//PolicySystemId");
+                if (objElm != null)
+                    iPolicySystemId = Conversion.ConvertObjToInt(objElm.InnerText, this.ClientId);
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                p_objXmlOut = objLossCodeMapping.ExportMapping(iPolicySystemId, base.userID.ToString());
                 return true;
             }
-                        catch (Exception p_objException)
+            catch (Exception p_objException)
             {
                 p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
                 return false;
@@ -290,61 +292,25 @@
                 objLossCodeMapping = null;
             }
         }
-        public bool ImportMappingFromFile(LossCodeMappingFileContent objRequest,out LossCodeMappingOutput oResponse, ref BusinessAdaptorErrors p_objErrOut)
+        public bool ImportMappingFromFile(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-                 oResponse= new LossCodeMappingOutput();
-               LossCodeMapping objLossCodeMapping = null;
-            string sFileContent=string.Empty;
-            bool bTaskScheduled=false;
-            try
-            {
-                objLossCodeMapping = new LossCodeMapping(connectionString, m_loginName, m_userLogin.objRiskmasterDatabase.DataSourceName, configKeys, connectionStringKeys);
-                bTaskScheduled = objLossCodeMapping.ImportMapping(objRequest.FileContent, objRequest.PolicySystemIds, ref sFileContent);
-                oResponse.FileContent = sFileContent;
-                oResponse.TaskScheduled = bTaskScheduled;
-                if (string.IsNullOrEmpty(sFileContent))
-                {
-                    oResponse.HasError = false;
-                }
-                else
-                {
-                    oResponse.HasError = true;
-                }
-                             return true;
-            }
-            catch (Exception e)
-            {
-                p_objErrOut.Add(e, BusinessAdaptorErrorType.Error);
-                return false;
-            }
-            finally
-            {
-                objLossCodeMapping = null;
-            }
-       
-        }
-        public bool RepicateMapping(ReplicateLossCodeMapping objRequest, out LossCodeMappingOutput oResponse, ref BusinessAdaptorErrors p_objErrOut)
-        {
-            oResponse = new LossCodeMappingOutput();
+            LossCodeMappingFileContent objRequest = new LossCodeMappingFileContent();
             LossCodeMapping objLossCodeMapping = null;
-            string sFileName = string.Empty;
             string sFileContent = string.Empty;
-            bool bTaskScheduled = false;
-                  
             try
             {
-                objLossCodeMapping = new LossCodeMapping(connectionString, m_loginName, m_userLogin.objRiskmasterDatabase.DataSourceName, configKeys, connectionStringKeys);
-                bTaskScheduled = objLossCodeMapping.ReplicateMapping(Conversion.ConvertStrToInteger(objRequest.ReplicateFromPolicySystemId), objRequest.ReplicateToPolicySystemIds, ref sFileContent);
-                oResponse.FileContent = sFileContent;
-                oResponse.TaskScheduled = bTaskScheduled;
-                if (string.IsNullOrEmpty(sFileContent))
-                {
-                    oResponse.HasError = false;
-                }
-                else
-                {
-                    oResponse.HasError = true;
-                }
+                XmlElement objElm = null;
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//FileContent");
+                if (objElm != null)
+                    objRequest.FileContent = objElm.InnerText;
+
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//PolicySystemIds");
+                if (objElm != null)
+                    objRequest.PolicySystemIds = objElm.InnerText;
+
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                p_objXmlOut = objLossCodeMapping.ImportMapping(objRequest.FileContent, objRequest.PolicySystemIds);
+
                 return true;
             }
             catch (Exception e)
@@ -355,8 +321,71 @@
             finally
             {
                 objLossCodeMapping = null;
-                        }
+            }
+
         }
-		 
+        public bool ReplicateMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            LossCodeMapping objLossCodeMapping = null;
+            ReplicateLossCodeMapping objRequest = new ReplicateLossCodeMapping();
+            string sFileName = string.Empty;
+            string sFileContent = string.Empty;
+
+            try
+            {
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                XmlElement objElm = null;
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//SourcePolicySystemId");
+                if (objElm != null)
+                    objRequest.ReplicateFromPolicySystemId = objElm.InnerText;
+
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//DestinationPolicySystemIds");
+                if (objElm != null)
+                    objRequest.ReplicateToPolicySystemIds = objElm.InnerText;
+                p_objXmlOut = objLossCodeMapping.ReplicateMapping(Conversion.ConvertStrToInteger(objRequest.ReplicateFromPolicySystemId.Split("_")[0]), objRequest.ReplicateToPolicySystemIds);
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                p_objErrOut.Add(e, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            finally
+            {
+                objLossCodeMapping = null;
+            }
+        }
+
+        public bool PolicySystems(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
+        {
+            LossCodeMapping objLossCodeMapping = null;
+            LocalCache objCache = null;
+            bool includeInternalPolicy = false;
+            string sFileContent = string.Empty;
+
+            try
+            {                
+                objCache = new LocalCache(base.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                XmlElement objElm = null;
+                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//IncludeInternalPolicySystems");
+                if (objElm != null)
+                    includeInternalPolicy = Conversion.ConvertStrToBool(objElm.InnerText);
+                objLossCodeMapping = new LossCodeMapping(this.userLogin);
+                p_objXmlOut = objLossCodeMapping.GetPolicySystems(this.userLogin, objCache, includeInternalPolicy);
+                return true;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            finally
+            {
+                objLossCodeMapping = null;
+            }
+        }
+
     }
 }

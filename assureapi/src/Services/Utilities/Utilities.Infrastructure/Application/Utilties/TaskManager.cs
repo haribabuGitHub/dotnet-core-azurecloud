@@ -879,7 +879,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("m_sDataSourceName", this.dataSourceName);
                 dictParams.Add("m_iDataSourceId", this.dataSourceId);
                 dictParams.Add("cron_expression", scheduleDetails.CronExpression);
-                dictParams.Add("is_ux_job", 1);
+
+                if (scheduleDetails.TaskTypeId.Equals(9) && scheduleDetails.TaskName.Equals("Policy System Update"))
+                {
+                    dictParams.Add("is_ux_job", 0);
+                }
+                else
+                {
+                    dictParams.Add("is_ux_job", 1);
+                }                
                 dictParams.Add("cron_description", scheduleDetails.CronDescription);
                 dictParams.Add("Sub_task_id", scheduleDetails.SubTaskId);
 				dictParams.Add("start_date", scheduleDetails.StartDate);
@@ -896,6 +904,272 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveSettings.Error", this.clientId), ex);
             }
+        }
+
+        /// <summary>
+        /// This method saves the user entered settings in case of Periodical Schedule Type.
+        /// </summary>
+        /// <param name="p_objXmlDoc">XmlIn containing user entered values</param>
+        public void SavePeriodicalSettings(XmlDocument p_objXmlDoc)
+        {
+            ScheduleDetails objSchedule;
+            XmlDocument objXmlDoc;
+            XmlElement objTmpElement;
+            XmlElement objArgElement;
+            string sConfig;
+            string[] sArgs = null;
+            string sSQL;
+            string sModulename;
+            string sLangCode;
+
+            try
+            {
+                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
+                objSchedule = SetScheduleDetails(p_objXmlDoc, this.languageCode);
+
+                if (objSchedule.ScheduleId.ToString() == "" || objSchedule.ScheduleId <= 0)
+                {
+                    sSQL = "SELECT CONFIG FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = " + objSchedule.TaskTypeId.ToString();
+                   using DbReader objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
+                    if (objReader.Read())
+                    {
+                        sConfig = objReader.GetString("CONFIG");
+                        objXmlDoc = new XmlDocument();
+                        objXmlDoc.LoadXml(sConfig);
+                        SetValuesByTaskType(p_objXmlDoc, ref objSchedule, objXmlDoc, out objTmpElement, out objArgElement, ref sArgs, this.languageCode);
+                    }
+
+                    sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
+                    SaveSettings(objSchedule);
+                }
+                else
+                {
+                    sSQL = "SELECT CONFIG FROM TM_SCHEDULE WHERE SCHEDULE_ID = " + objSchedule.ScheduleId.ToString();
+                    using DbReader objReader = DbFactory.GetDbReader(ConnectionString, sSQL);
+                    if (objReader.Read())
+                    {
+                        sConfig = objReader.GetString("CONFIG");
+                        objXmlDoc = new XmlDocument();
+                        objXmlDoc.LoadXml(sConfig);
+                        objSchedule = SetValueForUpdateTask(p_objXmlDoc, objSchedule, objXmlDoc, out objTmpElement, out objArgElement);
+                    }
+
+                    sModulename = p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText;
+                    UpdateSettings(objSchedule);
+                }
+            }
+            catch (Exception objException)
+            {
+                throw new RMAppException(Globalization.GetString("Riskmaster.Application.RMUtilities.TaskManager.SavePeriodicalSettings.Error", this.clientId), objException);
+            }
+        }
+
+        private ScheduleDetails SetValueForUpdateTask(XmlDocument p_objXmlDoc, ScheduleDetails objSchedule, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
+        {
+            switch (objSchedule.TaskTypeId)
+            {
+                default:
+                    if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE && objXmlDoc.SelectNodes("//arg")[2] is object)
+                    {
+                        objXmlDoc.SelectNodes("//arg")[2].InnerText = p_objXmlDoc.SelectSingleNode("//PolicySystems").InnerText;
+                        objXmlDoc.SelectNodes("//arg")[6].InnerText = p_objXmlDoc.SelectSingleNode("//dtActivity").InnerText;
+                    }
+
+                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
+                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
+                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailSend");
+                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailTaskStatus");
+                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailToAddr");
+                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "JobFilesSend");
+                    objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objSchedule.Config = objXmlDoc.OuterXml;
+                    break;
+            }
+
+            return objSchedule;
+        }
+
+        private void SetValuesByTaskType(XmlDocument p_objXmlDoc, ref ScheduleDetails objSchedule, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement, ref string[] sArgs, string m_langCode)
+        {
+            switch (objSchedule.TaskTypeId)
+            {
+                default:
+                    if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_POLICY_SYSTEM_UPDATE)
+                    {
+                        objTmpElement = objXmlDoc.CreateElement("Args");
+                        objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.InnerText = this.dataSourceName;
+                        objTmpElement.AppendChild(objArgElement);
+
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.InnerText = this.loginName;
+                        objTmpElement.AppendChild(objArgElement);
+
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.InnerText = p_objXmlDoc.SelectSingleNode("//PolicySystems").InnerText;
+                        objTmpElement.AppendChild(objArgElement);
+
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.InnerText = "0";
+                        objTmpElement.AppendChild(objArgElement);
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.InnerText = "false";
+                        objTmpElement.AppendChild(objArgElement);
+
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        objArgElement.SetAttribute("type", "print");
+                        objArgElement.InnerText = "-j jobid";
+                        objTmpElement.AppendChild(objArgElement);
+                        objArgElement = objXmlDoc.CreateElement("arg");
+                        if (!string.IsNullOrEmpty(p_objXmlDoc.SelectSingleNode("//dtActivity").InnerText))
+                            objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(p_objXmlDoc.SelectSingleNode("//dtActivity").InnerText, m_langCode, this.clientId, this.configKeys, this.connectionStrings));//nagarwal42 RMA-48028
+                        objTmpElement.AppendChild(objArgElement);
+                        objSchedule.Config = objXmlDoc.OuterXml;
+
+                    }
+                    else if (p_objXmlDoc.SelectSingleNode("//bParams").InnerText != "") // Not a DI task.
+                    {
+                        objTmpElement = objXmlDoc.CreateElement("Args");
+                        objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+                        sArgs = p_objXmlDoc.SelectSingleNode("//Arguments").InnerText.Trim().Split(' ');
+                        for (int count = 0; count < sArgs.Length; count++)
+                        {
+                            objArgElement = objXmlDoc.CreateElement("arg");
+                            objArgElement.InnerText = sArgs[count];
+                            objTmpElement.AppendChild(objArgElement);
+                        }
+                    }
+
+                    objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
+                    objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailSend");
+                    objArgElement.InnerText = "-ES " + Conversion.ConvertBoolToInt(objSchedule.EmailSend, this.clientId).ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailTaskStatus");
+                    objArgElement.InnerText = "-ETT " + objSchedule.EmailTaskStatus.ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "EmailToAddr");
+                    objArgElement.InnerText = "-EToAdd " + objSchedule.EmailToUser.ToString();
+                    objTmpElement.AppendChild(objArgElement);
+  
+                    objArgElement = objXmlDoc.CreateElement("arg");
+                    objArgElement.SetAttribute("type", "JobFilesSend");
+                    objArgElement.InnerText = "-JFS " + Conversion.ConvertBoolToInt(objSchedule.JobFilesSend, this.clientId).ToString();
+                    objTmpElement.AppendChild(objArgElement);
+
+                    objSchedule.Config = objXmlDoc.OuterXml;
+                    break;
+            }
+        }
+
+        private ScheduleDetails SetScheduleDetails(XmlDocument p_objXmlDoc, string m_langCode)
+        {
+            ScheduleDetails objSchedule = new ScheduleDetails();
+            if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
+            {
+                objSchedule.ScheduleId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ScheduleId").InnerText);
+            }
+
+            if (p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification") != null && (p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification").InnerText == "True" && p_objXmlDoc.SelectSingleNode("//chkAdd_EmailNotification").InnerText.Trim() != ""))
+            {
+                objSchedule.EmailSend = true;
+            }
+            else
+            {
+                objSchedule.EmailSend = false;
+            }
+
+            if (p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification") != null && (p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText == "0" && p_objXmlDoc.SelectSingleNode("//rbStatus_TMEmailNotification").InnerText.Trim() != ""))
+            {
+                objSchedule.EmailTaskStatus = 0;
+            }
+            else
+            {
+                objSchedule.EmailTaskStatus = 1;
+            }
+
+            if (p_objXmlDoc.SelectSingleNode("//LoginUserNameToEmail") != null)
+            {
+                objSchedule.EmailToUser = p_objXmlDoc.SelectSingleNode("//LoginUserNameToEmail").InnerText;
+            }
+            else
+            {
+                objSchedule.EmailToUser = string.Empty;
+            }
+
+            if (p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles") != null && (p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles").InnerText == "True" && p_objXmlDoc.SelectSingleNode("//chkRemove_JobFiles").InnerText.Trim() != ""))
+            {
+                objSchedule.JobFilesSend = true;
+            }
+            else
+            {
+                objSchedule.JobFilesSend = false;
+            }
+
+            objSchedule.ScheduleState = 1;
+            objSchedule.ScheduleTypeId = 2;
+            objSchedule.TaskTypeId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//TaskType").InnerText);
+            objSchedule.IntervalTypeId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//IntervalTypeId").InnerText);
+            objSchedule.Interval = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//Interval").InnerText);
+            objSchedule.TrigDirectory = "";
+            objSchedule.TimeToRun = Conversion.GetTime(p_objXmlDoc.SelectSingleNode("//Time").InnerText);
+            objSchedule.DayOfMonth = 0;
+            string nextrundttm = Conversion.GetDateInServerFormat((p_objXmlDoc.SelectSingleNode("//Date").InnerText), m_langCode, this.clientId, this.configKeys, this.connectionStrings) + " " + p_objXmlDoc.SelectSingleNode("//Time").InnerText;
+            objSchedule.NextRunDTTM = Conversion.GetDateTime(nextrundttm);
+            objSchedule.FinalRunDTTM = "";
+
+            if (p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel") != null && (p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText != "None" && p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText.Trim() != ""))
+            {
+                objSchedule.TaskName = p_objXmlDoc.SelectSingleNode("//TaskName").InnerText + " - " + p_objXmlDoc.SelectSingleNode("//SubTaskNameLabel").InnerText;
+            }
+            else
+            {
+                objSchedule.TaskName = p_objXmlDoc.SelectSingleNode("//TaskName").InnerText;
+            }
+            objSchedule.Mon = 0;
+            objSchedule.Tue = 0;
+            objSchedule.Wed = 0;
+            objSchedule.Thu = 0;
+            objSchedule.Fri = 0;
+            objSchedule.Sat = 0;
+            objSchedule.Sun = 0;
+            objSchedule.Jan = 0;
+            objSchedule.Feb = 0;
+            objSchedule.Mar = 0;
+            objSchedule.Apr = 0;
+            objSchedule.May = 0;
+            objSchedule.Jun = 0;
+            objSchedule.Jul = 0;
+            objSchedule.Aug = 0;
+            objSchedule.Sep = 0;
+            objSchedule.Oct = 0;
+            objSchedule.Nov = 0;
+            objSchedule.Dec = 0;
+            return objSchedule;
         }
 
         private void CreateProcessOverviewDiary(XmlDocument xmlDocument, XmlDocument xmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)

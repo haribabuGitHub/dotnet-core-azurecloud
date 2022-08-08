@@ -13,18 +13,18 @@
 
     public class PolicySystemInterface
     {
-        private string m_sConnectString = string.Empty;
-        private int m_iClientId = 0;
+        private readonly string m_sConnectString;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service.
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         public PolicySystemInterface(string conn, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
@@ -34,20 +34,20 @@
             connectionStrings = ConnectionStringKeys;
         }
 
-        public PolicySystemInterface(UserLogin objUserLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public PolicySystemInterface(UserLogin objUserLogin)
         {
             m_sConnectString = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
+            m_iClientId = objUserLogin.ClientId;
+            configKeys = objUserLogin.Configuration;
+            connectionStrings = objUserLogin.ConnectionStrings;
         }
 
         public int GetPSMappedCodeIDFromRMXCodeId(int RMXCodeId, string TableName, string ExceptionParameter, string sPolicySystemID)
         {
-            string sSQL = string.Empty;
+            string sSQL;
             int PSMappedCodeID = 0;
-            DbReader objDbReader = null;
-            SysSettings objSettings = null;
+            DbReader objDbReader;
+            SysSettings objSettings;
             try
             {
                 objSettings = new SysSettings(m_sConnectString, m_iClientId, configKeys, connectionStrings);
@@ -84,15 +84,15 @@
 
         public XmlDocument GetPolicySystemList(ref int p_iDefaultPolicyId, bool bincludeinternalpolicysystem = false)
         {
-            XmlDocument objXmlDocument = null;
-            XmlElement objOptionXmlElement = null;
+            XmlDocument objXmlDocument;
+            XmlElement objOptionXmlElement;
             XmlElement objRootElement = null;
-            string sSQL = string.Empty;
+            string sSQL;
             DbReader objDbReader = null;
             bool isRecordsFound = false;
-            string sValue = string.Empty;
-            string sPolSysTypeCd = string.Empty;
-            LocalCache objCache = null;
+            string sValue;
+            string sPolSysTypeCd;
+            LocalCache objCache;
             SysSettings oSysSettings = null;
             try
             {
@@ -105,7 +105,7 @@
                         sSQL = sSQL + "  WHERE POLICY_SYSTEM_CODE != " + objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
                     }
 
-                    sSQL = sSQL + "    ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
+                    sSQL += "    ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
                     using (objDbReader = DbFactory.GetDbReader(m_sConnectString, sSQL))
                     {
                         objRootElement = objXmlDocument.CreateElement("PolicySystemList");
@@ -117,12 +117,12 @@
                             isRecordsFound = true;
                             objOptionXmlElement = objXmlDocument.CreateElement("option");
                             sPolSysTypeCd = objCache.GetShortCode(objDbReader.GetInt("POLICY_SYSTEM_CODE"));
-                            sValue = objDbReader.GetString("POLICY_SYSTEM_ID") + " | " + objDbReader.GetString("CLIENTFILE_FLAG")
+                            sValue = Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_ID")) + " | " + Conversion.ConvertObjToStr(objDbReader.GetValue("CLIENTFILE_FLAG"))
                                     + "|" + objDbReader.GetString("LOC_COMPNY") + " | " + objDbReader.GetString("MASTER_COMPANY")
                                      + "|" + (objDbReader.GetString("SHORT_CODE")).ToUpper()
-                                     + "|" + sPolSysTypeCd + "|" + objDbReader.GetString("POLICY_SYSTEM_CODE");
-                            objOptionXmlElement.SetAttribute("value", objDbReader.GetString("POLICY_SYSTEM_ID"));
-                            objOptionXmlElement.SetAttribute("policy_system_type", objDbReader.GetString("POLICY_SYSTEM_CODE"));
+                                     + "|" + sPolSysTypeCd + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_CODE"));
+                            objOptionXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_ID")));
+                            objOptionXmlElement.SetAttribute("policy_system_type", Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_CODE")));
                             objOptionXmlElement.SetAttribute("default_policy_flag", Convert.ToString(objDbReader.GetInt16("DEFAULT_POL_FLAG")));
                             objOptionXmlElement.SetAttribute("cf_lc_value", sValue);
                             objOptionXmlElement.InnerText = objDbReader.GetString("POLICY_SYSTEM_NAME");
@@ -148,11 +148,6 @@
             catch (Exception p_objException)
             {
                 throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.PolicySysFetchingError", m_iClientId), p_objException);
-            }
-            finally
-            {
-                objOptionXmlElement = null;
-                objRootElement = null;
             }
             return objXmlDocument;
         }
