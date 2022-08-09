@@ -46,7 +46,12 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 catch (Exception)
                 {
-                    // do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                    if (optionsetId >= 0)
+                    {
+                        throw;
+                    }
+
+                    // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
                 }
             }
 
