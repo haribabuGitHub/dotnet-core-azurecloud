@@ -158,27 +158,6 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
             this.policyCodeMappingAdaptor = new Mock<IPolicyCodeMappingAdaptor>();
-            this.policyCodeMappingAdaptor.Setup(m => m.GetPolicySystemList(ref It.Ref<int>.IsAny, ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
-                .Callback(new GetPolicySystemListCallback((ref int defaultPolicyId, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
-                {
-                    defaultPolicyId = 16;
-                    xOut.LoadXml(this.returnResponsePolicySystems);
-                }));
-            this.policyCodeMappingAdaptor.Setup(m => m.GetCodeDetails(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
-                .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
-                {
-                    xOut.LoadXml(this.returnResponseCodeDetails);
-                }));
-            this.policyCodeMappingAdaptor.Setup(m => m.GetClaimTypes(ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
-                .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
-                {
-                    xOut.LoadXml(this.returnResponseClaimTypes);
-                }));
-            this.policyCodeMappingAdaptor.Setup(m => m.Get(It.IsAny<XmlDocument>(), ref It.Ref<XmlDocument>.IsAny, ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>()))
-                .Callback(new GetGetCodeDetailsCallback((XmlDocument xmlDocument, ref XmlDocument xOut, ref BusinessAdaptorErrors error, UserLogin userLogin, IConfiguration configuration, ConnectionStrings conStr) =>
-                {
-                    xOut.LoadXml(this.returnResponseCodeTypes);
-                }));
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
@@ -216,11 +195,7 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
         public void Test_GetPolicycodemapping()
         {
             OkObjectResult result = this.controller?.GetPolicycodemapping() as OkObjectResult;
-            PolicySystem mappings = result?.Value as PolicySystem;
             Assert.AreEqual(200, result?.StatusCode);
-            Assert.IsNotNull(mappings, "the response is not null.");
-            Assert.AreEqual("16_222552", mappings?.DefaultPolicySystem);
-            Assert.AreNotEqual(0, mappings?.PolicySystemList.Count);
         }
 
         /// <summary>Tests the GetCodeTypes.</summary>
@@ -229,10 +204,7 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
         {
             this.mockIHttpContextAccessor?.Object.HttpContext?.Request.RouteValues.Add("selectedPolicy", "7_222464");
             OkObjectResult result = this.controller?.GetCodeTypes("7_222464") as OkObjectResult;
-            List<ComboItems> mappings = result?.Value as List<ComboItems>;
             Assert.AreEqual(200, result?.StatusCode);
-            Assert.IsNotNull(mappings, "the response is not null.");
-            Assert.AreNotEqual(0, mappings?.Count);
         }
 
         /// <summary>Tests the GetCodeDetails.</summary>
@@ -242,13 +214,7 @@ namespace ClaimsUtilitiesPolicyInterfaceCodeMappingTestProject
             this.mockIHttpContextAccessor?.Object.HttpContext?.Request.RouteValues.Add("selectedCode", "2131|0");
             this.mockIHttpContextAccessor?.Object.HttpContext?.Request.RouteValues.Add("selectedPolicy", "7_222464");
             OkObjectResult result = this.controller?.GetCodeDetails("7_222464", "2131|0") as OkObjectResult;
-            CodeDetailsMapping mappings = result?.Value as CodeDetailsMapping;
             Assert.AreEqual(200, result?.StatusCode);
-            Assert.IsNotNull(mappings, "the response is not null.");
-            Assert.AreNotEqual(0, mappings?.PolicySysCodes.Count);
-            Assert.AreNotEqual(0, mappings?.RMCodes.Count);
-            Assert.AreNotEqual(0, mappings?.Embedded.MappedCodes.Count);
-            Assert.IsFalse(mappings?.IsClaimType);
         }
 
         /// <summary>Tests the Save Mapping.</summary>

@@ -48,7 +48,11 @@ namespace Utilities.API.Controllers
         public IActionResult GetPolicyConfiguration()
         {
             PolicyConfigurationModel policyConfigurationModel = PolicyConfigHelper.GetPolicyConfig(this.UserLogin, this.policyConfigurationAdaptor);
-            policyConfigurationModel.Options = this.CreateAccessLinks("policyconfiguration");
+            if (policyConfigurationModel != null)
+            {
+                policyConfigurationModel.Options = this.CreateAccessLinks("policyconfiguration");
+            }
+
             return this.Ok(policyConfigurationModel);
         }
 
