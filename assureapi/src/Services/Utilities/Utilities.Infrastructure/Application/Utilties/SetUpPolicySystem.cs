@@ -418,12 +418,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (operation == "INSERT")
                 {
                     policySystemId = Conversion.ConvertObjToInt(objPolicySystemModel.PolicySysId, this.clientId);
-                    SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "INSERT");
+                    objPolicySystemModel.MappingTablePrefix = bIsInternalPolicySystem ? " " : objPolicySystemModel.MappingTablePrefix;
+                    SetParameter(objCmd, objPolicySystemModel, iUpdatePolicyEntities, "INSERT");
                 }
 
                 if (operation == "UPDATE")
                 {
-                    SetParameter(bIsInternalPolicySystem, objCmd, objPolicySystemModel, iUpdatePolicyEntities, "UPDATE");
+                    SetParameter(objCmd, objPolicySystemModel, iUpdatePolicyEntities, "UPDATE");
                 }
 
                 objCmd.CommandText = sSql.ToString();
@@ -444,12 +445,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private static void SetParameter(bool bIsInternalPolicySystem, DbCommand objCmd, PolicySystemModel objPolicySystemModel, int iUpdatePolicyEntities, string operation)
+        private static void SetParameter(DbCommand objCmd, PolicySystemModel objPolicySystemModel, int iUpdatePolicyEntities, string operation)
         {
-            DbParameter objParameter = objCmd.CreateParameter();
-            objParameter.ParameterName = "PolicySysId";
-            objParameter.Value = objPolicySystemModel.PolicySysId;
-            objCmd.Parameters.Add(objParameter);
+            DbParameter objParameter;
+
+            if (operation.Equals("INSERT"))
+            {
+                objParameter = objCmd.CreateParameter();
+                objParameter.ParameterName = "PolicySysId";
+                objParameter.Value = objPolicySystemModel.PolicySysId;
+                objCmd.Parameters.Add(objParameter);
+            }
+            
             objParameter = objCmd.CreateParameter();
             objParameter.ParameterName = "PolicyName";
             objParameter.Value = objPolicySystemModel.PolicyName;
@@ -519,7 +526,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objParameter = objCmd.CreateParameter();
                 objParameter.ParameterName = "MappingTablePrefix";   
-                objParameter.Value = bIsInternalPolicySystem ? " " : objPolicySystemModel.MappingTablePrefix;
+                objParameter.Value = objPolicySystemModel.MappingTablePrefix;
                 objCmd.Parameters.Add(objParameter);
             }
             objParameter = objCmd.CreateParameter();
@@ -704,6 +711,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objParameter.ParameterName = "UsePointAPI";
             objParameter.Value = objPolicySystemModel.UsePointAPI ? "-1" : "0";
             objCmd.Parameters.Add(objParameter);
+
+            if (operation.Equals("UPDATE"))
+            {
+                objParameter = objCmd.CreateParameter();
+                objParameter.ParameterName = "PolicySysId";
+                objParameter.Value = objPolicySystemModel.PolicySysId;
+                objCmd.Parameters.Add(objParameter);
+            }
         }
 
         private string CheckOperation(bool bIsNew, bool bIsInternalPolicySystem, StringBuilder sSql, PolicySystemModel objPolicySystemModel)
@@ -790,7 +805,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSql.Append("UPLOAD_SERVICE_URL= ~UploadServiceUrl~, ");
             sSql.Append("UPLOAD_PAYEE2_PMSPAP00= ~UploadPayee2PMSPAP00~, "); 
             sSql.Append("WS_PARAM_1= ~Region~ ,");
-
             sSql.Append("WS_SEARCH_USERNAME= ~SearchUserName~, ");
 
             if (objPolicySystemModel.SearchPassword != "##########")
@@ -801,14 +815,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSql.Append("WS_PARAM_3= ~SearchUserDomain~, ");
             sSql.Append("WS_PARAM_2= ~SearchInstance~, ");
             sSql.Append("WS_PARAM_4= ~CSAValueType~, ");
-          
             sSql.Append("SET_RES_BAL_TO_ZERO= ~SetResBalToZero~, "); 
             sSql.Append("DEFAULT_UPLOAD_FLAG= ~DefaultUploadFlag~, ");
             sSql.Append("DEFAULT_ADDR_TEXT= ~DefaultAdd~, ");
             sSql.Append("DEFAULT_STATE_CODE= ~DefaultState~, ");
             sSql.Append("AUTO_DWNLD_CVG= ~DownloadCovgDefault~, "); 
-            sSql.Append("USE_CLIENT_API= ~UsePointAPI~, ");
-            sSql.Append("POINT_API_URL= ~UsePointAPIURL~ ");
+            sSql.Append("POINT_API_URL= ~UsePointAPIURL~, ");
+            sSql.Append("USE_CLIENT_API= ~UsePointAPI~ ");
             sSql.Append(" WHERE POLICY_SYSTEM_ID= ~PolicySysId~ ");
             return operation;
         }
