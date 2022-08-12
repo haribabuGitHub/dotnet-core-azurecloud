@@ -24,6 +24,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
 
     public class PolicySystemSetupTest
     {
+        private readonly string purgeReturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document /></ResultMessage>";
         private PolicySystemSetupController controller;
         private IConfiguration mockConfiguration;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
@@ -35,14 +36,14 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         private DefaultHttpContext context;
 
         /// <summary>Sets up this instance.</summary>
-        [SetUp]
-        public void Setup()
+        private void Setup(string returnResponse = null)
         {
             Dictionary<string, string> configuration = new Dictionary<string, string>
             {
                 { "CloudDeployed", "false" },
             };
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
+            commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(returnResponse);
             this.mockConfiguration = new ConfigurationBuilder().AddInMemoryCollection(configuration).Build();
             this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             this.context = new DefaultHttpContext();
@@ -117,6 +118,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetPolicySystemSetupList()
         {
+            this.Setup();
             OkObjectResult result = this.controller.GetPolicySystemSetupList() as OkObjectResult;
             PolicySystemSetupMapping policySystemList = (PolicySystemSetupMapping)result.Value;
             Assert.AreEqual(200, result.StatusCode);
@@ -128,6 +130,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetPolicySystemSetupById()
         {
+            this.Setup();
             int policySystemId = 0;
             OkObjectResult result = this.controller.GetPolicySystemSetupById(policySystemId) as OkObjectResult;
             PolicySystemSetupMapping policySystemList = (PolicySystemSetupMapping)result.Value;
@@ -140,6 +143,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetDsnDetailById()
         {
+            this.Setup();
             string reportId = "0";
             string dsnType = "";
             OkObjectResult result = this.controller.GetDsnDetailById(reportId, dsnType) as OkObjectResult;
@@ -153,6 +157,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetVersionInfo()
         {
+            this.Setup();
             OkObjectResult result = this.controller.GetVersionInfo("0") as OkObjectResult;
             List<VersionMappingModel> versionList = result.Value as List<VersionMappingModel>;
             Assert.AreEqual(200, result.StatusCode);
@@ -164,6 +169,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetDriverList()
         {
+            this.Setup();
             OkObjectResult result = this.controller.GetDriverList() as OkObjectResult;
             DbDriverList dbDriverList = result.Value as DbDriverList;
             Assert.AreEqual(200, result.StatusCode);
@@ -175,7 +181,8 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_GetFinancialKey()
         {
-            OkObjectResult result = this.controller.GetFinancialKey(0) as OkObjectResult;
+            this.Setup(this.purgeReturnResponse);
+            OkObjectResult result = this.controller.GetFinancialKey(443) as OkObjectResult;
             FinancialKeyModel financialKeyModel = result.Value as FinancialKeyModel;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
@@ -186,6 +193,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_UpdatePassword()
         {
+            this.Setup();
             PolicySystemModel policySystemModel = new PolicySystemModel
             {
                 CSAValueType = new Codes(),
@@ -195,16 +203,15 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
             };
 
             OkObjectResult result = this.controller.UpdatePassword(policySystemModel) as OkObjectResult;
-            SuccessResponse successResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-            Assert.IsNotNull(successResponse, "the successResponse is not null.");
         }
 
         /// <summary>Tests the ValidatePolicyDsn.</summary>
         [Test]
         public void Test_ValidatePolicyDsn()
         {
+            this.Setup();
             ValidationTemplateModel validationTemplateModel = new ValidationTemplateModel
             {
                 DataDSN = "",
@@ -228,17 +235,17 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_DeletePolicySystem()
         {
+            this.Setup();
             OkObjectResult result = this.controller.DeletePolicySystem(0) as OkObjectResult;
-            SuccessResponse successResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-            Assert.IsNotNull(successResponse, "the successResponse is not null.");
         }
 
         /// <summary>Tests the RefreshPolicySystems.</summary>
         [Test]
         public void Test_RefreshPolicySystems()
         {
+            this.Setup();
             OkObjectResult result = this.controller.RefreshPolicySystems() as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
@@ -249,6 +256,7 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
         [Test]
         public void Test_SavePolicySystemSetup()
         {
+            this.Setup();
             PolicySystemModel policySystemModel = new PolicySystemModel
             {
                 CSAValueType = new Codes(),
