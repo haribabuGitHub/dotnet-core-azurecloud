@@ -388,19 +388,19 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 List<string> categoryIds = new List<string>();
                 List<Codes> lst = new List<Codes>();
-                List<Codes> lstCodeId = new List<Codes>();
+                List<Codes> lstCodeId;
                 if (rM1099?.TransactionTypeA?.Count > 0 && rM1099?.ReserveTypeA?.Count > 0)
                 {
-                    this.GetChildCodeIds(rM1099.ReserveTypeA, lst, objCache);
+                    this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
                     lstCodeId = rM1099.TransactionTypeA.Concat(lst).ToList();
                     dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
                     filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lstCodeId));
                 }
                 else if (rM1099?.ReserveTypeA?.Count > 0)
                 {
-                    this.GetChildCodeIds(rM1099.ReserveTypeA, lst, objCache);
+                    this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
                     dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lstCodeId));
+                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lst));
                 }
                 else if (rM1099?.TransactionTypeA?.Count > 0)
                 {
@@ -448,7 +448,7 @@ namespace Utilities.API.Helpers.TaskManager
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
         }
 
-        private void GetChildCodeIds(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
+        private void TransTypeforReserveId(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
         {
             List<string> categoryIds = new List<string>();
             foreach (var item in reserveTypeA)
