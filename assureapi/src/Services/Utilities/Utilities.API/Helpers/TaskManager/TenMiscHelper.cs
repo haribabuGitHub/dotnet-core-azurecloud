@@ -386,7 +386,6 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (!rM1099.ExportAllPymts)
             {
-                List<string> categoryIds = new List<string>();
                 List<Codes> lst = new List<Codes>();
                 List<Codes> lstCodeId;
                 if (rM1099?.TransactionTypeA?.Count > 0 && rM1099?.ReserveTypeA?.Count > 0)
