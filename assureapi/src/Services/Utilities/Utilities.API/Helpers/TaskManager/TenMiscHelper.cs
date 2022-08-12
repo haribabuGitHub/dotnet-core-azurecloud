@@ -384,11 +384,30 @@ namespace Utilities.API.Helpers.TaskManager
             // Ignore TaxID Errors
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("IgnoreTaxIDErrors", rM1099.IgnoreTaxIDErrors));
 
-            // Export Specific Transaction Types
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportSpecificTransactionTypes", rM1099.TransactionTypeA));
-
-            // Export Specific Reserve Types
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportSpecificReserveTypes", rM1099.ReserveTypeA));
+            if (!rM1099.ExportAllPymts)
+            {
+                List<string> categoryIds = new List<string>();
+                List<Codes> lst = new List<Codes>();
+                List<Codes> lstCodeId;
+                if (rM1099?.TransactionTypeA?.Count > 0 && rM1099?.ReserveTypeA?.Count > 0)
+                {
+                    this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
+                    lstCodeId = rM1099.TransactionTypeA.Concat(lst).ToList();
+                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lstCodeId));
+                }
+                else if (rM1099?.ReserveTypeA?.Count > 0)
+                {
+                    this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
+                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lst));
+                }
+                else if (rM1099?.TransactionTypeA?.Count > 0)
+                {
+                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", rM1099.TransactionTypeA));
+                }
+            }
 
             // Export Specific LOB
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|CLAIM|LINE_OF_BUS_CODE", "=", "Payment Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
@@ -427,6 +446,33 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|STOP_PAY_FLAG", "<>", "Payment Search->Funds->Funds->Stop Pay?", TMConstants.BooleanFieldType, "true", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
+        }
+
+        private void TransTypeforReserveId(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
+        {
+            List<string> categoryIds = new List<string>();
+            foreach (var item in reserveTypeA)
+                {
+                    categoryIds.Add(objCache.GetChildCodeIds(objCache.GetTableId("TRANS_TYPES"), item.Id));
+                }
+
+            if (categoryIds.Count > 0)
+            {
+                string ids = string.Join(",", categoryIds);
+                var query = from val in ids.Split(',')
+                            select int.Parse(val);
+                foreach (var item in query)
+                {
+                    if (item.ToString() != string.Empty)
+                    {
+                        Codes codes = new Codes
+                        {
+                            Id = Conversion.ConvertStrToInteger(item.ToString()),
+                        };
+                        lst.Add(codes);
+                    }
+                }
+            }
         }
     }
 }
