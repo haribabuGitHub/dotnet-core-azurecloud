@@ -1,5 +1,15 @@
 ﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
+    using GrapeCity.Documents.Pdf;
+    using GrapeCity.Documents.Text;
+    using Microsoft.Extensions.Configuration;
     using System;
     using System.Collections;
     using System.Collections.Generic;
@@ -11,20 +21,6 @@
     using System.Threading;
     using System.Xml;
     using System.Xml.Linq;
-    using Utilities.Infrastructure.PolicySystem;
-    using Claims.Cache;
-    using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
-    using Claims.Models;
-    using Claims.Security;
-    using Claims.Settings;
-    using DocumentFormat.OpenXml;
-    using DocumentFormat.OpenXml.Packaging;
-    using DocumentFormat.OpenXml.Spreadsheet;
-    using GrapeCity.Documents.Pdf;
-    using GrapeCity.Documents.Text;
-    using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
     using RMConfigurationManager = Claims.Common.RMConfigurationManager;
     using RMConfigurator = Claims.Common.RMConfigurator;
@@ -927,7 +923,11 @@
                     }
                 }
             }
-            catch (RMAppException p_objRMExp)
+            catch(RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objRMExp)
             {
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.Save.Error", m_iClientId), p_objRMExp);
 
@@ -1185,6 +1185,7 @@
             }
         }
 
+
         private bool CheckDuplicate(string sPolicyLob, string sCvgTypeCode, string sLossCode, string iPolicySystemID)
         {
             bool blnReturn = false;
@@ -1210,13 +1211,17 @@
                 iRecordCounts = Conversion.CastToType<int>(DbFactory.ExecuteScalar(m_sConnString, sbSQL.ToString(), dictParams).ToString(), out _);
                 if (iRecordCounts > 0)
                 {
-                    blnReturn = true;
+                    throw new RMAppException();
                 }
 
                 return blnReturn;
             }
-            catch (Exception p_objEx)
+            catch (RMAppException p_objEx)
             {
+                throw new RMAppException(Globalization.GetString("LossCodeMapping.Error.Duplicate", m_iClientId), p_objEx);
+            }
+			catch (Exception p_objEx)
+			{
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.Save.Error", m_iClientId), p_objEx);
             }
         }
