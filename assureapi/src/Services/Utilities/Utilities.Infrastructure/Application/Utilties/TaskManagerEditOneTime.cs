@@ -823,8 +823,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                       "TASK_NAME = '" + scheduleDetails.TaskName.ToString() + "' ," +
                       "CRON_EXPRESSION = '" + scheduleDetails.CronExpression + "' ," +
                       "CRON_DESCRIPTION = '" + scheduleDetails.CronDescription + "' ," +
-                      "IS_UX_JOB ='"+ isUxJob + "," +
-                      "TM_DSNID = " + this.dataSourceId +
+                      "IS_UX_JOB = " + isUxJob +
+                      ", TM_DSNID = " + this.dataSourceId +
                       $", START_DATE= '{scheduleDetails.StartDate}'"+
                       $", END_DATE= '{scheduleDetails.EndDate}'" +
                       " WHERE SCHEDULE_ID = " + scheduleDetails.ScheduleId.ToString();
