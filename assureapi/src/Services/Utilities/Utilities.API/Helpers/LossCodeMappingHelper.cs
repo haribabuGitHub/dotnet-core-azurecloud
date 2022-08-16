@@ -6,9 +6,6 @@ namespace Utilities.API.Helpers
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Security;
-    using Claims.Settings;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -59,13 +56,9 @@ namespace Utilities.API.Helpers
         /// Loss type template.
         /// </summary>
         /// <param name="lossCodeFilterData">Loss code filter data.</param>
-        /// <param name="userLogin">User login.</param>
-        /// <param name="configKeys">Configuration instance.</param>
-        /// <param name="connectionStrings">Connection strings.</param>
         /// <returns>Returns the element.</returns>
-        public static XElement GetMessageTemplateForLossType(LossCodeFilterData lossCodeFilterData, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
+        public static XElement GetMessageTemplateForLossType(LossCodeFilterData lossCodeFilterData)
         {
-            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             StringBuilder sXML = new StringBuilder();
             XElement oTemplate;
             sXML.Append("<Message><Authorization>acc6ce9f-a22e-49a6-b1bf-33e1f6510901</Authorization>");
@@ -78,7 +71,7 @@ namespace Utilities.API.Helpers
             sXML.Append(lossCodeFilterData.CoverageType);
             sXML.Append("</CvgTypeCode>");
 
-            if (sysSettings.UsePolicyInterface)
+            if (lossCodeFilterData.UsePolicyInterface)
             {
                 sXML.Append("<PolicySystemID>");
                 sXML.Append(lossCodeFilterData.PolicySystemID);
@@ -166,14 +159,9 @@ namespace Utilities.API.Helpers
         /// Message template for adding loss type.
         /// </summary>
         /// <param name="model">Mapping model.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="configKeys">configKeys.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>Returns template.</returns>
-        public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
+        public static XElement GetMessageTemplateForAdd(LossCodeMappingConfigurationData model)
         {
-            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
-
             StringBuilder xml = new StringBuilder("<Message>");
             xml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
             xml.Append("<Call><Function>");
@@ -182,7 +170,7 @@ namespace Utilities.API.Helpers
             xml.Append("<PolLob>" + model.PolicyClaimLob + "</PolLob>");
             xml.Append("<CvgTypeCode>" + model.CoverageType + "</CvgTypeCode>");
             xml.Append("<LossCode>" + model.ClaimLossCode + "</LossCode>");
-            xml.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? model.PolicySystem.Split("_")?[0] : "0") + "</PolicySystemID>");
+            xml.Append("<PolicySystemID>" + (model.UsePolicyInterface ? model.PolicySystem.Split("_")?[0] : "0") + "</PolicySystemID>");
             xml.Append("</AddCode></LossCodeMappingAdaptor></Document></Message>");
 
             XElement oTemplate = XElement.Parse(xml.ToString());
@@ -193,21 +181,16 @@ namespace Utilities.API.Helpers
         /// Message template for fetching all mappings.
         /// </summary>
         /// <param name="parameters">Mapping parameters.</param>
-        /// <param name="userLogin">User login.</param>
-        /// <param name="configKeys">Configuration instance.</param>
-        /// <param name="connectionStrings">Connectionstring instance.</param>
         /// <returns>Returns template.</returns>
-        public static XElement GetMessageTemplateForAllMappings(LossMapDataSearchParams parameters, UserLogin userLogin, IConfiguration configKeys, Claims.Models.ConnectionStrings connectionStrings)
+        public static XElement GetMessageTemplateForAllMappings(LossMapDataSearchParams parameters)
         {
-            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
-
             StringBuilder requestXML = new StringBuilder("<Message>");
             requestXML.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
             requestXML.Append("<Call><Function>");
             requestXML.Append("LossCodeMappingAdaptor.GetAllMapping");
             requestXML.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
             requestXML.Append("<AddCode><PolLob>" + parameters.PolicyLob + "</PolLob>");
-            requestXML.Append("<PolicySystemID>" + (sysSettings.UsePolicyInterface ? parameters.PolicySystemID : "0") + "</PolicySystemID>");
+            requestXML.Append("<PolicySystemID>" + parameters.PolicySystemID + "</PolicySystemID>");
             requestXML.Append("<CodeID>" + parameters.CodeID + "</CodeID>");
             requestXML.Append("<CvgTypeCodeID>" + parameters.CvgTypeCodeID + "</CvgTypeCodeID>");
             requestXML.Append("</AddCode>");

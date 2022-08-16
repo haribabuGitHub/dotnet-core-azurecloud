@@ -24,5 +24,9 @@ namespace Utilities.Application.Models
 
         [FromQuery(Name = "isInternalLossType")]
         public bool IsInternalLossType { get; set; }
+
+        [FromQuery(Name = "usePolicyInterface")]
+        public bool UsePolicyInterface { get; set; }
+
     }
 }
