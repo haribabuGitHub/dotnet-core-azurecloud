@@ -781,7 +781,6 @@ namespace Utilities.API.Helpers
         {
             List<ListItem> listItems = new List<ListItem>()
             {
-                new ListItem() { Text = string.Empty, Value = string.Empty },
                 new ListItem() { Text = "Admin Tracking Lookup", Value = "41" },
                 new ListItem() { Text = "Checkbox", Value = "31" },
                 new ListItem() { Text = "Claim Number Lookup", Value = "10" },
