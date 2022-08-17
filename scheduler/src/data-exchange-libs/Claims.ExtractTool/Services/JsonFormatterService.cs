@@ -14,21 +14,22 @@ namespace Claims.ExtractTool.Services
         private readonly IHelperService _helper;
         private readonly ModificationProfile _profile;        
         private readonly List<string> _headers = null;
-        private readonly IFileService _fileService;
+        internal readonly IFileService _fileService;
         private readonly string primaryFieldHeader;
         private readonly JArray jHeaderList;
         private readonly JArray jDetailList;
         private readonly JArray jTrailerList;
-        private readonly JArray jFinalList;  
+        internal readonly JArray jFinalList;  
         private readonly Globals _globals;
 
-        public JsonFormatterService(IOptions<Mapping> mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
+        public JsonFormatterService(IHelperService helper, Mapping mapping, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
         {
-            _mapping = mapping.Value;
+            _mapping = mapping;
             _helper = helper;
             _profile = profile.Value;
             _fileService = fileService;
             _globals = globals;
+            _headers = new List<string>();
             primaryFieldHeader = _mapping.DisplayFields.Where(x => x.IsPrimaryField).Select(x => x.Text).FirstOrDefault().ToString();
             jHeaderList = new JArray();
             jDetailList = new JArray();
@@ -38,11 +39,11 @@ namespace Claims.ExtractTool.Services
 
         public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
         {
-            List<string> values = new List<string>();
+            JObject JRow = new JObject();
             List<string> missingValues = new List<string>();
             string primaryFieldValue = _helper.GetPrimaryFieldValue(obj, primaryFieldHeader);
-            bool addRow = _helper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
-            AddFinalResultRow(addRow, obj, missingValues, primaryFieldValue);
+            bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
+            AddFinalResultRow(addRow, JRow, missingValues, primaryFieldValue);
             IsValidRecord = addRow;
         }
 
@@ -139,19 +140,25 @@ namespace Claims.ExtractTool.Services
             jTrailerList.Clear();
         }
 
-        public void WriteDocument(string content = "")
+        public virtual void WriteDocument(ExportDetails exportDetails)
         {
-            content = JsonConvert.SerializeObject(jFinalList);            
-            _fileService.WriteFile(content);
+            string content = JsonConvert.SerializeObject(jFinalList);
+            _fileService.WriteFile(content, exportDetails);
         }
 
-        private void AddFinalResultRow(bool addRow, Dictionary<string, object> obj, List<string> missingValues, string primaryFieldValue)
+        public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
+        {
+            foreach (KeyValuePair<string, object> srcKey in srcObj)
+            {
+                destObj.Add(srcKey.Key, srcKey.Value.ToString());
+            }
+        }
+
+        private void AddFinalResultRow(bool addRow, JObject JRow, List<string> missingValues, string primaryFieldValue)
         {
             if (addRow)
-            {
-                JObject jObj = new JObject();
-                _helper.DeepCopyJObjects(obj, jObj);
-                jDetailList.Add(jObj);
+            {                                
+                jDetailList.Add(JRow);
                 _globals.TotalRows++;
             }
             else
@@ -159,5 +166,53 @@ namespace Claims.ExtractTool.Services
                 _helper.AddLog(missingValues, primaryFieldHeader, primaryFieldValue);
             }
         }
+
+        private bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, JObject jRow)
+        {
+            bool addRow = true;
+            bool addValue = true;
+            _mapping.DisplayFields.ForEach(x =>
+            {
+                addValue = true;
+                Profile profile = null;
+                var value = "";
+
+                if (_profile.Profiles.ContainsKey(x.Profile))
+                {
+                    profile = _profile.Profiles[x.Profile];
+                }
+                value = _helper.GetPropertryValue(obj, x, profile);
+                addRow = _helper.CheckForRequiredField(x, value, missingValues);
+
+                if (addRow && profile != null)
+                {
+                    addValue = !profile.IgnoreInExtract;
+                    var pvalue = _helper.ProcessProfile(profile, value);
+                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
+                }
+
+                if (addValue)
+                {
+                    string HeaderText = "";
+                    if (_mapping.ApplyHeadingProfile)
+                    {
+                        HeaderText = _helper.ProcessHeaderProfile(_headers, x.Text, profile, _mapping.ApplyHeadingProfile);
+                    }
+                    else
+                    {
+                        HeaderText = _helper.ReplaceBlankWithSpace(x.Text);
+                    }
+                    jRow.Add(HeaderText, value);
+                    _headers.Add(HeaderText);
+                }
+            });
+            if (missingValues.Count > 0)
+            {
+                addRow = false;
+            }
+
+            return addRow;
+        }
+                
     }
 }

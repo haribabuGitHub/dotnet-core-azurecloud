@@ -3,63 +3,215 @@ using System.IO;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
+using System.Linq;
+using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Services
 {
     public class FileService : IFileService
     {
-        private readonly ISftpService _sftpService;        
-        private readonly IHelperService _helperService;
+        private readonly ISftpService _sftpService;                
         private readonly IS3Service _s3Service;
-        private readonly Globals Globals;
+        private readonly Globals _globals;
         private readonly LogService _logService;
-        public FileService(ISftpService sftpService, IHelperService helper,IS3Service s3Service, Globals globals, LogService logservice)
+        public FileService(ISftpService sftpService, IS3Service s3Service, Globals globals, LogService logservice)
         {
-            _sftpService = sftpService;           
-            _helperService = helper;
+            _sftpService = sftpService;            
             _s3Service = s3Service;
-            Globals = globals;
+            _globals = globals;
             _logService = logservice;
         }
-        public void WriteFile(string content)
-        {   
-            Globals.OutputFileName += _helperService.GetOutputFileExtension();
-            //write at the tmp output directory so that file content can be attached to TM
-            if (!Globals.IsSilentmode)
-            {
-                string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
-                if (!Directory.Exists(OutputLogDirectory))
-                {
-                    Directory.CreateDirectory(OutputLogDirectory);
-                }
-                var tmpoutfile = Path.Join(OutputLogDirectory, Globals.OutputFileName);
-                File.WriteAllText(tmpoutfile, content);
-            }
 
-            if (Globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
+        public void UploadLogFiles()
+        {           
+            List<FileDetails> LogFiles = _globals.ExtractFileDetails.Where(x => x.FileTypeEnum == Enums.FileType.LOG).ToList();
+            switch (_globals.FileLocationType.ToLower())
             {
-                _sftpService.UploadFile(content);
-            }
-            else if (!string.IsNullOrEmpty(Globals.FileLocation) && Globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
-            {
-                File.WriteAllText(Path.Join(Globals.FileLocation, Globals.OutputFileName), content);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + Path.Join(Globals.FileLocation, Globals.OutputFileName) + ".", (int)LogType.Information);
-            }
-            else if (Globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
-            {
-                string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
-                var tmpoutfile = Path.Join(OutputLogDirectory, Globals.OutputFileName);
-                bool deleterLater = false;
-                if (!File.Exists(tmpoutfile))
-                {
-                    File.WriteAllText(tmpoutfile, content);
-                    deleterLater = true;
-                }
-                _s3Service.InitiateS3(tmpoutfile);
-                if (deleterLater)
-                    File.Delete(tmpoutfile);
-
+                case "sftp":
+                    UploadLogFilesToSFTP(LogFiles);
+                    break;
+                case "sharedpath":
+                    UploadLogFilesToNetworkPath(LogFiles);
+                    break;
+                case "s3aws":
+                    UploadLogFilesToS3(LogFiles);
+                    break;
             }
         }
+
+        public void WriteFile(string content, ExportDetails ExportDetails)
+        {
+            string TmpOutPutDir = CreateTmpOutPutDirectory(ExportDetails);
+            string TmpOutPutFileName =  SetOutPutFileName(ExportDetails);
+            string completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            if (ExportDetails.ExportFormat != Enums.ExportType.EXCEL.ToString() && !File.Exists(completeFilePath))
+            {
+                File.WriteAllText(completeFilePath, content);
+                
+            }
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
+            }
+            if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
+            {                
+                _sftpService.UploadFile(completeFilePath, ExportDetails);
+            }
+            else if (!string.IsNullOrEmpty(_globals.FileLocation) && _globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
+            {
+                string SourceDir = _globals.AppSettings.OutputLogDirectory;
+                string DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
+                //copy all files from temp directory to user specified shared location
+                CopyDirectory(SourceDir, DestDir, true);
+
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + Path.Join(_globals.FileLocation, _globals.OutputFileName) + ".", (int)LogType.Information);
+            }
+            else if (_globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
+            {                
+                _s3Service.InitiateS3(completeFilePath, ExportDetails);             
+            }
+        }
+               
+        public string GetTmpFileLocaltion(ExportDetails ExportDetails)
+        {
+            SetOutPutFileName(ExportDetails);            
+            return Path.Join(CreateTmpOutPutDirectory(ExportDetails), ExportDetails.ExportFileName);                     
+        }
+
+        private void UploadLogFilesToSFTP(List<FileDetails> LogFiles)
+        {
+            ExportDetails ExportDetails;
+            LogFiles.ForEach(logFile =>
+            {
+                ExportDetails = new ExportDetails() { ExportFileName = logFile.FileName };
+                _sftpService.UploadFile(logFile.FullFilePath, ExportDetails);
+            });
+            
+        }
+        private void UploadLogFilesToNetworkPath(List<FileDetails> LogFiles)
+        {
+            LogFiles.ForEach(logFile =>
+            {
+                File.Copy(logFile.FullFilePath, _globals.FileLocation + logFile.FileName, true);
+            });
+        }
+
+        private void UploadLogFilesToS3(List<FileDetails> LogFiles)
+        {
+            ExportDetails ExportDetails;
+            LogFiles.ForEach(logFile =>
+            {
+                ExportDetails = new ExportDetails() { ExportFileName = logFile.FileName };
+                _s3Service.InitiateS3(logFile.FullFilePath, ExportDetails);
+            });
+        }
+
+        private string SetOutPutFileName(ExportDetails ExportDetails)
+        {
+            if (!string.IsNullOrEmpty(ExportDetails.ExportFileName))
+            {
+                _globals.OutputFileName = ExportDetails.ExportFileName;
+            }
+            else
+            {
+                ExportDetails.ExportFileName = _globals.OutputFileName;
+            }
+            string fileExtention = GetOutputFileExtension(ExportDetails.ExportFormat);
+            if (!_globals.OutputFileName.Contains(fileExtention))
+            {
+                _globals.OutputFileName += fileExtention;
+            }
+            if (!ExportDetails.ExportFileName.Contains(fileExtention))
+            {
+                ExportDetails.ExportFileName += fileExtention;
+            }
+            return _globals.OutputFileName;
+        }
+
+        private void CreateDirectory(string path)
+        {            
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+            }
+        }
+
+        private string GetOutputFileExtension(string ExportType)
+        {
+            switch (ExportType.ToUpper())
+            {
+                case "CSV":
+                    {
+                        return ".csv";
+                    }
+                case "JSON":
+                    {
+                        return ".json";
+                    }
+                case "EXCEL":
+                    {
+                        return ".xlsx";
+                    }
+                case "FIXEDLENGTH":
+                    {
+                        return ".txt";
+                    }
+                default:
+                    {
+                        return ".txt";
+                    }
+            }
+        }
+
+        private string CreateTmpOutPutDirectory(ExportDetails ExportDetails)
+        {
+            string FileLocationPath = _globals.AppSettings.OutputLogDirectory;
+            if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+            {
+                FileLocationPath = Path.Join(_globals.AppSettings.OutputLogDirectory, ExportDetails.ExportFolder);                
+            }
+            CreateDirectory(FileLocationPath);
+            return FileLocationPath;
+        }
+
+        private void CopyDirectory(string sourceDir, string destinationDir, bool recursive)
+        {
+            // Get information about the source directory
+            var dir = new DirectoryInfo(sourceDir);
+
+            // Check if the source directory exists
+            if (!dir.Exists)
+                throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
+
+            // Cache directories before we start copying
+            DirectoryInfo[] dirs = dir.GetDirectories();
+
+            // Create the destination directory
+            if (!Directory.Exists(destinationDir))
+            {
+                Directory.CreateDirectory(destinationDir);
+            }
+
+            // Get the files in the source directory and copy to the destination directory
+            foreach (FileInfo file in dir.GetFiles())
+            {
+                string targetFilePath = Path.Combine(destinationDir, file.Name);
+                if (!File.Exists(targetFilePath))
+                {
+                    file.CopyTo(targetFilePath);
+                }
+            }
+
+            // If recursive and copying subdirectories, recursively call this method
+            if (recursive)
+            {
+                foreach (DirectoryInfo subDir in dirs)
+                {
+                    string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
+                    CopyDirectory(subDir.FullName, newDestinationDir, true);
+                }
+            }
+        }
+
     }
 }

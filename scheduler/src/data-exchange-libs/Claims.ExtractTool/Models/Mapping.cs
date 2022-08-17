@@ -4,7 +4,11 @@ namespace Claims.ExtractTool.Models
 {
     public class Mapping
     {
+        public string Description { get; set; }
+        public string Identifier { get; set; }
+        public bool ApplyHeadingProfile { get; set; }
         public string ExportType { get; set; }
+        public List<ExportDetails> ExportDetails { get; set; }
         public bool DisplayColumnHeads { get; set; }
         public string SearchCategory { get; set; }
         public string SearchName { get; set; }
@@ -44,8 +48,9 @@ namespace Claims.ExtractTool.Models
 
         public bool DisplayHeaderRecord { get; set; }
         public string JoinCharactor { get; set; }
-
         public bool IsGroupHeader { get; set; }
-       
+        public string ApiLink { get; set; }
+        public string ExportFileName { get; set; }        
     }
+
 }

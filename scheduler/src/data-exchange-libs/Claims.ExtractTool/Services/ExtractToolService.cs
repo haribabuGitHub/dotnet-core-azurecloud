@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using Claims.Common;
@@ -14,45 +15,104 @@ namespace Claims.ExtractTool.Services
     public class ExtractToolService : IExtractToolService
     {
         private readonly IHelperService _helper;
-        private readonly IAssureClaimsService _claimsService;
-        private readonly Mapping _mapping;        
-        private readonly IFormatterService _formatter;        
-        private readonly Globals Globals;
-        private readonly LogService LogService;
+        private readonly IAssureClaimsService _claimsService;        
+        private readonly MappingCollection _mappingCollection;        
+        private readonly IFileService _fileService;
+        private readonly ApiLink _apiLink;        
+        private readonly IOptions<ModificationProfile> _profile;        
+        private readonly Globals _Globals;
+        private readonly LogService _logService;
         private readonly ICommon CommonService;
-        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, IOptions<Mapping> mapping, IFormatterService formatter, LogService logService, ICommon common, Globals globals)
+        
+        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mapping, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService)
         {
             _helper = helper;
             _claimsService = claimsService;
-            _mapping = mapping.Value;            
-            _formatter = formatter;            
-            Globals = globals;            
-            LogService = logService;
+            _mappingCollection = mapping;
+            _apiLink = apiLink.Value;            
+            _fileService = fileService;
+            _profile = profile;
+            _Globals = globals;            
+            _logService = logService;
             CommonService = common;
-        }
+        }        
+
         public void Begin()
         {
             CallSearchAPI();
-            //write logs at the end.
-            LogService.WriteProcessLog();
-            LogService.WriteValidationLog();
-            if (Globals.JobId > 0)
+            // write logs at the end.
+            _logService.WriteProcessLog();
+            _logService.WriteValidationLog();
+            _fileService.UploadLogFiles();
+            if (_Globals.JobId > 0)
             {
-                CommonService.AttachTMfiles();
+                CommonService.AttachFilesInTMDatabase();
+            }
+            else
+            {
+                Directory.Delete(_Globals.AppSettings.OutputLogDirectory, true);
             }
         }
         private void CallSearchAPI()
         {
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractServiceStarted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
-            AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PreparingSearchRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+            Dictionary<string, IFormatterService> ExportFormatters;
+            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractServiceStarted", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PreparingSearchRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+            AssureClaimsResponse<SearchResult> finalResults;
+            
+            Dictionary<string, AssureClaimsResponse<SearchResult>> dSerachAPIResults = new Dictionary<string, AssureClaimsResponse<SearchResult>>();
+            _mappingCollection.MappingArray.ForEach(_mapping =>
+                {
+                    ExportFormatters = new Dictionary<string, IFormatterService>();
+                    if (_mapping.ExportDetails == null || _mapping.ExportDetails.Count == 0)
+                    {
+                        ExportDetails exDetails = new ExportDetails()
+                        {
+                            ExportTypeEnum = (Enums.ExportType)Enum.Parse(typeof(Enums.ExportType), _mapping.ExportType.ToUpper(), true),
+                            ExportFormat = _mapping.ExportType.ToUpper(),
+                        };
+                        _mapping.ExportDetails = new List<ExportDetails>();
+                        _mapping.ExportDetails.Add(exDetails);
+                    }
 
-            Globals.OptionSet.FilterCriteria.ForEach(criteria =>
+                    _mapping.ExportDetails.ForEach(exportType =>
+                    {
+                        ExportFormatters.Add(exportType.ExportFormat, GetFormatterService(exportType.ExportFormat, _mapping));
+                    });
+
+                    finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
+                    _Globals.TotalRows = 0;
+                    _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
+                    if (string.IsNullOrEmpty(_mapping.ApiLink))
+                    {                        
+                        finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet);
+                        TransformExtract(finalResults, _mapping, ExportFormatters);
+                    }
+                    else if (!string.IsNullOrEmpty(_mapping.ApiLink))
+                    {
+                        if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
+                        {
+                            TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
+                        }
+                        else
+                        {
+                            finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet);
+                            dSerachAPIResults.Add(_mapping.ApiLink, finalResults);
+                            TransformExtract(finalResults, _mapping, ExportFormatters);
+                        }
+                    }
+                });
+            
+        }
+        private AssureClaimsResponse<SearchResult> GetSearchAPIResult(Mapping _mapping, Optionset OptionSet)
+        {
+            AssureClaimsResponse<SearchResult> finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
+            OptionSet.FilterCriteria.ForEach(criteria =>
             {
                 var search = new SearchMain() { SearchFields = new List<Field>() };
-                MappingForSearchFields(criteria, search);
+                MappingForSearchFields(criteria, search, _mapping);
                 search.DisplayFields = new List<Field>();
-                MappingForDisplayFields(criteria, search);
+                MappingForDisplayFields(criteria, search, _mapping);
                 search.ViewName = "";
                 search.LookUpId = "0";
                 search.IgnoreDynamiSearchSsnMask = true;
@@ -64,11 +124,10 @@ namespace Claims.ExtractTool.Services
                 {
                     url += $"?_sort={_mapping.SortColumns}";
                 }
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
                 AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
                 if (result.Response != null && result.Response.List.Count > 0)
-                {
-
+                {                    
                     if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
                     {
                         JArray Finallist = (JArray)finalResults.Response.List;
@@ -80,18 +139,36 @@ namespace Claims.ExtractTool.Services
                     }
                 }
             });
-            TransformExtract(finalResults);            
+            return finalResults;
         }
-        private void MappingForSearchFields(FilterCriteria criteria, SearchMain search)
+        private void MappingForSearchFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
-            _mapping.SearchFields.ForEach(f =>
+            List<SearchField> searchFields = new List<SearchField>();
+            if (!string.IsNullOrEmpty(_mapping.ApiLink))
+            {
+                if (_apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
+                {
+                    searchFields = _apiLink.APIDetails[_mapping.ApiLink].SearchFields;
+                }
+                else
+                {
+                    //write log
+                }
+            }
+            else
+            {
+                searchFields = _mapping.SearchFields;
+            }
+
+            searchFields.ForEach(f =>
             {
                 Field field = new Field()
                 {
                     Operation = "="
                 };
                 _helper.DeepCopy(f, field);
-                var optionsetMapping = criteria.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                var optionsetMapping = criteria.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink
+                );
                 if (optionsetMapping != null)
                 {
                     _helper.DeepCopy(optionsetMapping, field);
@@ -99,24 +176,27 @@ namespace Claims.ExtractTool.Services
                 field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
                 search.SearchFields.Add(field);
             });
-
-            criteria.SearchFields.ForEach(f =>
+            if (_mapping.SearchFields != null)
             {
-                Field field = new Field()
-                {
-                    Operation = "="
-                };
-                _helper.DeepCopy(f, field);
-                var mappingField = _mapping.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
-                if (mappingField == null)
-                {
-                    field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
-                    search.SearchFields.Add(field);
-                }
-               
-            });
+                criteria.SearchFields.ForEach(f =>
+                 {
+                    Field field = new Field()
+                    {
+                        Operation = "="
+                    };
+                    _helper.DeepCopy(f, field);
+
+
+                    var mappingField = _mapping.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
+                    if (mappingField == null)
+                    {
+                        field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+                        search.SearchFields.Add(field);
+                    }
+                });
+            }   
         }
-        private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search)
+        private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
             _mapping.DisplayFields.ForEach(f =>
             {
@@ -130,32 +210,31 @@ namespace Claims.ExtractTool.Services
                 }
             });
         }
-        private void TransformExtract(AssureClaimsResponse<SearchResult> result)
-        {
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+        private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        {            
+            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
             if (result.Response != null && result.Response.List != null)
             {
                 var list = (JArray)result.Response.List;
-                var preResponse = ProcessPreExtractEvents(result);
+                var preResponse = ProcessPreExtractEvents(result, _mapping);
                 if (preResponse != null && preResponse.ResultList != null)
                 {
                     list = (JArray)preResponse.ResultList;
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                 }
 
-                ProcessDataManipulation(list);               
-                ProcessPostExtractEvents();
-                WriteDocument(result);
+                ProcessDataManipulation(list, _mapping, ExportFormmaters);
+                ProcessPostExtractEvents(_mapping);
+                WriteDocument(_mapping, ExportFormmaters);
             }
             else
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
             }           
         }
-
         private bool ShouldAddDisplayField(DisplayField displayField, DisplayField mappingDisplayField)
         {
             if (displayField != null && !displayField.Visible)
@@ -181,13 +260,13 @@ namespace Claims.ExtractTool.Services
             }
             return ValidationError;
         }
-        private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result)
+        private RuleEngine ProcessPreExtractEvents(AssureClaimsResponse<SearchResult> result, Mapping _mapping)
         {
             if (_mapping.PreExtractRuleEngine)
             {
                 var ruleEnginePreExtract = new RuleEngine
                 {
-                    OptionSet = Globals.OptionSet,
+                    OptionSet = _Globals.OptionSet,
                     ResultList = result.Response.List,
                     Errors = new Dictionary<string, List<string>>()
                 };
@@ -198,49 +277,48 @@ namespace Claims.ExtractTool.Services
                 return null;
             }
         }
-        private void ProcessPostExtractEvents()
+        private void ProcessPostExtractEvents(Mapping _mapping)
         {
             if (_mapping.PostExtractRuleEngine)
             {
                 var ruleEnginePostExtract = new RuleEngine
                 {
-                    OptionSet = Globals.OptionSet,
+                    OptionSet = _Globals.OptionSet,
                     Errors = new Dictionary<string, List<string>>()
                 };
                 var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
                 if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
                 {
-                    LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
                 }
             }   
         }
-        private void ProcessDataManipulation(JArray list)
+        private void ProcessDataManipulation(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             if (!string.IsNullOrEmpty(_mapping.GroupBy))
             {
                 var distictGroupByValues = list.Select(x => x[_mapping.GroupBy].ToString()).Distinct().ToList();
                 distictGroupByValues.ForEach(a =>
                 {
-                    ProcessEachRecordManipulation(list, a);
+                    ProcessEachRecordManipulation(list, a, _mapping, ExportFormmaters);
                     var grpRecords = list.Where(x => x[_mapping.GroupBy].ToString() == a);
                     var groupedList = new JArray(grpRecords);
-                    ProcessHeaderRecord(groupedList, true);
-                    ProcessTrailerRecord(groupedList, true);
-                    MergeAllData();
+                    ProcessHeaderRecord(groupedList, _mapping, ExportFormmaters, true);
+                    ProcessTrailerRecord(groupedList, _mapping, ExportFormmaters, true);
+                    MergeAllData(_mapping, ExportFormmaters);
                 });
-               MergeGroupStaticHeaders(list);
-               MergeGroupStaticTrailors(list);
+               MergeGroupStaticHeaders(list, _mapping, ExportFormmaters);
+               MergeGroupStaticTrailors(list, _mapping, ExportFormmaters);
             }
             else
             {
-                ProcessEachRecordManipulation(list, string.Empty);
-                ProcessHeaderRecord(list);
-                ProcessTrailerRecord(list);
-                MergeAllData();
+                ProcessEachRecordManipulation(list, string.Empty, _mapping,ExportFormmaters);
+                ProcessHeaderRecord(list, _mapping, ExportFormmaters);
+                ProcessTrailerRecord(list, _mapping, ExportFormmaters);
+                MergeAllData(_mapping, ExportFormmaters);
             }
-        }
-      
-        private void ProcessEachRecordManipulation(JArray List, string GroupByFieldValue)
+        }      
+        private void ProcessEachRecordManipulation(JArray List, string GroupByFieldValue, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             bool IsValidRecord = true;
             foreach (var e in List)
@@ -253,7 +331,7 @@ namespace Claims.ExtractTool.Services
                 var ruleEngine = new RuleEngine
                 {
                     InputObject = InputObject,
-                    OptionSet = Globals.OptionSet,
+                    OptionSet = _Globals.OptionSet,
                     Errors = new Dictionary<string, List<string>>()
                 };
                 if (_mapping.DataManipulatiOnRuleEngine)
@@ -266,63 +344,105 @@ namespace Claims.ExtractTool.Services
                     }
                     WriteScriptErrorsForDataManipulation(reResponse);
                 }
-
-
                 JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
                 Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
-                _formatter.FormatDocument(dInputObject, ref IsValidRecord);
+               
+                // when a mapping has multiple export type, we assume that the same result set is to be generated in different file format.
+                _mapping.ExportDetails.ForEach(formatter =>
+                    {                        
+                        ExportFormmaters[formatter.ExportFormat].FormatDocument(dInputObject, ref IsValidRecord);
+                    });
                 e["IsValidRecord"] = IsValidRecord;
-                // copy the formatted object/row back to orignal list so that a final updated list is available at end 
+                // copy the formatted object/row back to orignal list so that a final updated list is available at end. note that profile formatted values are not updated back to orignal list.
                 _helper.DeepCopyJObjects(dInputObject, (JObject)e);
             }
         }
 
-        
-
-        private void ProcessHeaderRecord(JArray List, bool IsGroupHeader = true)
+        private IFormatterService GetFormatterService(string ExportType, Mapping _mapping)
         {
-            _formatter.FormatHeader(List, IsGroupHeader);
-        }
-        private void ProcessTrailerRecord(JArray List, bool IsGroupTrailor = true)
-        {
-            _formatter.FormatTrailer(List, IsGroupTrailor);
-        }
-        private void MergeAllData()
-        {
-            _formatter.MergeAllStrings();
-        }
-
-        private void WriteDocument(AssureClaimsResponse<SearchResult> result)
-        {
-            if (_mapping.ExportType.Equals("json", StringComparison.InvariantCultureIgnoreCase))
+            switch (ExportType.ToUpper())
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SavingExtractResponse", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode));
-                var jsonstr = JsonConvert.SerializeObject(result);
-                _formatter.WriteDocument(jsonstr);
-            }
-            else
-            {
-                _formatter.WriteDocument();
+                case "CSV":
+                    {
+                        return new CsvFormatterService(_mapping, _helper, _claimsService, _logService, _profile, _fileService, _Globals);
+                    }
+
+                case "FIXEDLENGTH":
+                    {
+                        return new FixedLengthFormtterService(_mapping, _helper, _claimsService, _logService, _profile, _fileService, _Globals);
+                    }
+                case "JSON":
+                    {
+                        return new JsonFormatterService(_helper, _mapping, _profile, _fileService, _Globals);
+
+                    }
+                case "EXCEL":
+                    {
+                        return new ExcelFormatterService(_mapping, _helper, _profile, _fileService, _Globals);
+                    }
+                default:
+                    {
+                        string msg = Globalization.GetString("Claims.Scheduler.ExtractTool.ExportTypeNotSupported", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode);
+                        msg = string.Format(msg, ExportType);
+                        Exception ex = new Exception(msg);
+                        throw ex;
+                    }
+
             }
         }
 
+        private void ProcessHeaderRecord(JArray List, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupHeader = true)
+        {            
+            _mapping.ExportDetails.ForEach(x =>
+            {                
+                ExportFormmaters[x.ExportFormat].FormatHeader(List, IsGroupHeader);
+            });
+           
+        }
+        private void ProcessTrailerRecord(JArray List, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters, bool IsGroupTrailor = true)
+        {
+            _mapping.ExportDetails.ForEach(x =>
+            {                
+                ExportFormmaters[x.ExportFormat].FormatTrailer(List, IsGroupTrailor);
+            });            
+        }
+        private void MergeAllData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        {
+            _mapping.ExportDetails.ForEach(x =>
+            {                
+                ExportFormmaters[x.ExportFormat].MergeAllStrings();
+            });
+            
+        }
+        private void WriteDocument(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        {
+            _mapping.ExportDetails.ForEach(x =>
+            {
+                ExportFormmaters[x.ExportFormat].WriteDocument(x);
+            });
+        }
         private void WriteScriptErrorsForDataManipulation(RuleEngine reResponse)
         {            
             if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
             {
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
             }
         }
-
-        private void MergeGroupStaticHeaders(JArray list)
+        private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
-            ProcessHeaderRecord(list, false);
-            _formatter.MergeStaticHeadersWithGroupedData();
+            ProcessHeaderRecord(list, _mapping, ExportFormmaters, false);
+            _mapping.ExportDetails.ForEach(x =>
+            {             
+                ExportFormmaters[x.ExportFormat].MergeStaticHeadersWithGroupedData();
+            });           
         }
-        private void MergeGroupStaticTrailors(JArray list)
+        private void MergeGroupStaticTrailors(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
-            ProcessTrailerRecord(list, false);
-            _formatter.MergeStaticTrailorsWithGroupedData();
+            ProcessTrailerRecord(list, _mapping, ExportFormmaters, false);
+            _mapping.ExportDetails.ForEach(x =>
+            {                
+                ExportFormmaters[x.ExportFormat].MergeStaticHeadersWithGroupedData();
+            });
         }
 
     }
