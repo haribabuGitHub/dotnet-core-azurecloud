@@ -162,7 +162,7 @@ namespace Claims.ExtractTool
             }
         }
 
-        private void GetParameters(Dictionary<string, string> DicParms)
+        public void GetParameters(Dictionary<string, string> DicParms)
         {
             oGlobals.DSN = GetValueFromDictionary(DicParms, "dsn");
             oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
@@ -183,8 +183,9 @@ namespace Claims.ExtractTool
             switch (oGlobals.FileLocationType)
             {
                 case "SHAREDPATH":
-                    oGlobals.FileLocation = oGlobals.FileLocationDetails;                    
+                    oGlobals.FileLocation = oGlobals.FileLocationDetails;
                     break;
+
                 case "SFTP":
                     if (oGlobals.FileLocationDetails.Split("--").Length != 4)
                     {
@@ -198,6 +199,7 @@ namespace Claims.ExtractTool
                         oGlobals.SftpPass = oGlobals.FileLocationDetails.Split("--")[2];
                         oGlobals.SftpFolder = oGlobals.FileLocationDetails.Split("--")[3];
                     }
+
                     break;
                 case "S3AWS":
                     string[] arr = oGlobals.FileLocationDetails.Split("--");
@@ -214,22 +216,46 @@ namespace Claims.ExtractTool
                         oGlobals.FileLocation = arr[2];
                         oGlobals.S3Region = arr[3];
                     }
+
                     break;
             }
 
+            this.SetSilentMode();
+            this.ReadMappingOptionSetParams(DicParms);
+            this.WriteParametersLog(DicParms);
+        }
 
+        private void WriteParametersLog(Dictionary<string, string> DicParms)
+        {
+            if (_jobLogger != null)
+            {
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.ArgumentCount") + DicParms.Count);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.User") + oGlobals.UserName);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.DSN") + oGlobals.DSN);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.SubModule") + oGlobals.SubModule);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.JobId") + oGlobals.JobId.ToString());
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.OptionSetId") + oGlobals.OptionSetId.ToString());
+            }
+        }
+
+        private void SetSilentMode()
+        {
             if (oGlobals.JobId > 0)
-            {                
+            {
                 oGlobals.IsSilentmode = false;
             }
             else
-            {                
+            {
                 oGlobals.IsSilentmode = true;
             }
+        }
+
+        private void ReadMappingOptionSetParams(Dictionary<string, string> DicParms)
+        {
             if (oGlobals.IsSilentmode)
-            {                
+            {
                 oGlobals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
-                oGlobals.OptionSetFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "optionset.json");                
+                oGlobals.OptionSetFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "optionset.json");
                 oGlobals.OptionSetFile = oGlobals.OptionSetFile.Replace("#^#replacespace#^#", " ");
                 oGlobals.MappingFile = oGlobals.MappingFile.Replace("#^#replacespace#^#", " ");
                 oGlobals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary(DicParms, "RiskmasterAPI");
@@ -243,16 +269,8 @@ namespace Claims.ExtractTool
                 oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
-            if (_jobLogger != null)
-            {                
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.ArgumentCount") + DicParms.Count);
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.User") + oGlobals.UserName);
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.DSN") + oGlobals.DSN);
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.SubModule") + oGlobals.SubModule);
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.JobId") + oGlobals.JobId.ToString());
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.OptionSetId") + oGlobals.OptionSetId.ToString());                
-            }
         }
+
 
         private string GetResourceValue(string ResourceKey)
         {

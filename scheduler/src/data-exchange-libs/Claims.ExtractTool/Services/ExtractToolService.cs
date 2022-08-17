@@ -23,8 +23,10 @@ namespace Claims.ExtractTool.Services
         private readonly Globals _Globals;
         private readonly LogService _logService;
         private readonly ICommon CommonService;
-        
+
+        #pragma warning disable S107 // Methods should not have too many parameters
         public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mapping, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService)
+        #pragma warning disable S107 // Methods should not have too many parameters
         {
             _helper = helper;
             _claimsService = claimsService;
@@ -143,22 +145,7 @@ namespace Claims.ExtractTool.Services
         }
         private void MappingForSearchFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
-            List<SearchField> searchFields = new List<SearchField>();
-            if (!string.IsNullOrEmpty(_mapping.ApiLink))
-            {
-                if (_apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
-                {
-                    searchFields = _apiLink.APIDetails[_mapping.ApiLink].SearchFields;
-                }
-                else
-                {
-                    //write log
-                }
-            }
-            else
-            {
-                searchFields = _mapping.SearchFields;
-            }
+            List<SearchField> searchFields = GetSearchFields(_mapping);
 
             searchFields.ForEach(f =>
             {
@@ -195,6 +182,27 @@ namespace Claims.ExtractTool.Services
                     }
                 });
             }   
+        }
+
+        private List<SearchField> GetSearchFields(Mapping _mapping)
+        {
+            List<SearchField> searchFields = new List<SearchField>();
+            if (!string.IsNullOrEmpty(_mapping.ApiLink))
+            {
+                if (_apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
+                {
+                    searchFields = _apiLink.APIDetails[_mapping.ApiLink].SearchFields;
+                }
+                else
+                {
+                    //write log
+                }
+            }
+            else
+            {
+                searchFields = _mapping.SearchFields;
+            }
+            return searchFields;
         }
         private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
