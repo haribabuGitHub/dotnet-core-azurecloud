@@ -162,7 +162,7 @@ namespace Claims.ExtractTool
             }
         }
 
-        public void GetParameters(Dictionary<string, string> DicParms)
+        private void GetParameters(Dictionary<string, string> DicParms)
         {
             oGlobals.DSN = GetValueFromDictionary(DicParms, "dsn");
             oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
