@@ -6,6 +6,7 @@
         public string GetValidationLogFilePath();
         public string GetExtractResultFilePath();
         public void AttachTMfiles();
+        public void AttachFilesInTMDatabase();
         public dynamic CallAPI(string sUrl, string methodtype, dynamic inputobject);
     }
 }

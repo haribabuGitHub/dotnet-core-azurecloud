@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using Claims.ExtractTool.Interfaces;
+using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
 {
-
     public class Globals
     {
         public string OptionSetFile { get; set; }
@@ -11,6 +11,7 @@ namespace Claims.ExtractTool.Models
         public string ValidationLogFileName { get; set; }
         public bool IsSilentmode { get; set; }
         public string OptionsetJson { get; set; }
+        public List<Optionset> OptionSetCollection { get; set; }
         public Optionset OptionSet { get; set; }
         public string Module { get; set; }
         public AppSettingsConfig AppSettings { get; set; }
@@ -27,12 +28,10 @@ namespace Claims.ExtractTool.Models
         public string LanguageCode { get; set; }
         public string Password { get; set; }
         public int JobId { get; set; }
-        public string OptionSetId { get; set; }
-        public List<string> ProcessLogCollection { get; set; }
-        public List<string> ValidationLogCollection { get; set; }
+        public string OptionSetId { get; set; }       
         public string SubModule { get; set; }
         public string OutputFileName { get; set; }
-        public string SubDirForLog { get; set; }
+        public string JobDirectory { get; set; }
         public string S3Bucket { get; set; }
         public string S3Region { get; set; }
         public string S3AccessKey { get; set; }
@@ -43,6 +42,19 @@ namespace Claims.ExtractTool.Models
         public string SftpFolder { get; set; }
         public int TotalRows { get; set; }
         public const string IgnoreFieldInExtract = "IgnoreFieldInExtract";
+
+        public delegate IFormatterService FormatterServiceResolver(string exportType);        
+        public List<FileDetails> ExtractFileDetails { get; set; }
+        
+        /// <summary>
+        /// to Temporarily store the process log untill log service is initialized
+        /// </summary>
+        public List<string> ProcessLogCollection { get; set; }
+        
+        /// <summary>
+        /// to Temporarily store the validation log untill log service is initialized
+        /// </summary>
+        public List<string> ValidationLogCollection { get; set; }
     }
 
 }

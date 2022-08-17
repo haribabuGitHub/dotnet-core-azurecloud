@@ -18,27 +18,27 @@ namespace Claims.ExtractTool.Services
     }
     public class CommonService : ICommon
     {        
-        private readonly Globals Globals;
+        private readonly Globals _globals;
         public CommonService(Globals globals)
         {            
-            Globals = globals;
+            _globals = globals;
         }
        
         public string GetProcessLogFilePath()
         {
-            string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
-            return Path.Combine(OutputLogDirectory, Globals.ProcessLogFileName);
+            string OutputLogDirectory = Path.Combine(_globals.AppSettings.OutputLogDirectory, _globals.JobDirectory);
+            return Path.Combine(OutputLogDirectory, _globals.ProcessLogFileName);
         }
 
         public string GetValidationLogFilePath()
         {
-            string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
-            return Path.Combine(OutputLogDirectory, Globals.ValidationLogFileName);
+            string OutputLogDirectory = Path.Combine(_globals.AppSettings.OutputLogDirectory, _globals.JobDirectory);
+            return Path.Combine(OutputLogDirectory, _globals.ValidationLogFileName);
         }
         public string GetExtractResultFilePath()
         {
-            string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
-            return Path.Join(OutputLogDirectory, Globals.OutputFileName);
+            string OutputLogDirectory = Path.Combine(_globals.AppSettings.OutputLogDirectory, _globals.JobDirectory);
+            return Path.Join(OutputLogDirectory, _globals.OutputFileName);
         }
         public void AttachTMfiles()
         {
@@ -52,11 +52,11 @@ namespace Claims.ExtractTool.Services
                     {
                         FileExtension = "txt",
                         FileContent = Convert.ToBase64String(File.ReadAllBytes(GetProcessLogFilePath())),
-                        FileName = Globals.ProcessLogFileName.Split(".")[0],
-                        JobId = Globals.JobId
+                        FileName = _globals.ProcessLogFileName.Split(".")[0],
+                        JobId = _globals.JobId
                     };
                     listTaskManagerLogsModel.Add(TaskManagerLogsModel);
-                    if (!Globals.IsSilentmode)
+                    if (!_globals.IsSilentmode)
                     {
                         File.Delete(GetProcessLogFilePath());
                     }
@@ -67,11 +67,11 @@ namespace Claims.ExtractTool.Services
                     {
                         FileExtension = "txt",
                         FileContent = Convert.ToBase64String(File.ReadAllBytes(GetValidationLogFilePath())),
-                        FileName = Globals.ValidationLogFileName.Split(".")[0],
-                        JobId = Globals.JobId
+                        FileName = _globals.ValidationLogFileName.Split(".")[0],
+                        JobId = _globals.JobId
                     };
                     listTaskManagerLogsModel.Add(TaskManagerLogsModel);
-                    if (!Globals.IsSilentmode)
+                    if (!_globals.IsSilentmode)
                     {
                         File.Delete(GetValidationLogFilePath());
                     }
@@ -80,20 +80,20 @@ namespace Claims.ExtractTool.Services
                 {
                     TaskManagerLogsModel = new TaskManagerLogsModel
                     {
-                        FileExtension = Globals.OutputFileName.Split(".")[1],
-                        FileName = Globals.OutputFileName.Split(".")[0],
-                        JobId = Globals.JobId,
+                        FileExtension = _globals.OutputFileName.Split(".")[1],
+                        FileName = _globals.OutputFileName.Split(".")[0],
+                        JobId = _globals.JobId,
                         FileContent = Convert.ToBase64String(File.ReadAllBytes(GetExtractResultFilePath()))
                     };
                     listTaskManagerLogsModel.Add(TaskManagerLogsModel);
-                    if (!Globals.IsSilentmode)
+                    if (!_globals.IsSilentmode)
                     {
                         File.Delete(GetExtractResultFilePath());
                     }
                 }
-                if (!Globals.IsSilentmode)
+                if (!_globals.IsSilentmode)
                 {
-                    string OutputLogDirectory = Path.Combine(Globals.AppSettings.OutputLogDirectory, Globals.SubDirForLog);
+                    string OutputLogDirectory = Path.Combine(_globals.AppSettings.OutputLogDirectory, _globals.JobDirectory);
                     Directory.Delete(OutputLogDirectory, true);
                 }
                 if (listTaskManagerLogsModel.Count > 0)
@@ -119,11 +119,11 @@ namespace Claims.ExtractTool.Services
                 string pathSeparator = "/";
                 try
                 {                    
-                    client.Timeout = TimeSpan.FromMinutes(Globals.AppSettings.HttpClientTimeOut);
-                    client.BaseAddress = new Uri(Globals.AppSettings.RiskmasterBaseUrl + pathSeparator + sUrl);
-                    client.DefaultRequestHeaders.Add("clientId", Globals.EncryptedClientId);
+                    client.Timeout = TimeSpan.FromMinutes(_globals.AppSettings.HttpClientTimeOut);
+                    client.BaseAddress = new Uri(_globals.AppSettings.RiskmasterBaseUrl + pathSeparator + sUrl);
+                    client.DefaultRequestHeaders.Add("clientId", _globals.EncryptedClientId);
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", Globals.AuthToken);
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", _globals.AuthToken);
                     
                     System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
                     switch (methodtype.ToUpper())
@@ -160,8 +160,51 @@ namespace Claims.ExtractTool.Services
             return objreturn;
         }
 
-        
-    }
+        public void PrepareFilesForTMDatabase(List<TaskManagerLogsModel> listTaskManagerLogsModel, string SourceDirectory)
+        {
+            // Get information about the output directory
+            var dir = new DirectoryInfo(SourceDirectory);
 
-   
+            // Check if the source directory exists
+            if (!dir.Exists)
+                throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
+
+            // Cache directories before we start copying
+            DirectoryInfo[] dirs = dir.GetDirectories();
+
+
+            // Get the files in the source directory and copy to the destination directory
+            foreach (FileInfo file in dir.GetFiles())
+            {
+                TaskManagerLogsModel TaskManagerLogsModel = new TaskManagerLogsModel
+                {
+                    FileExtension = file.Extension,
+                    FileContent = Convert.ToBase64String(File.ReadAllBytes(file.FullName)),
+                    FileName = file.Name.Split(".")[0],
+                    JobId = _globals.JobId
+                };
+                listTaskManagerLogsModel.Add(TaskManagerLogsModel);
+
+            }
+
+            // recursively copy all files under sub directories if any
+            foreach (DirectoryInfo subDir in dirs)
+            {                
+                PrepareFilesForTMDatabase(listTaskManagerLogsModel, subDir.FullName);
+            }
+
+        }
+
+        public void AttachFilesInTMDatabase()
+        {       
+            List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
+            PrepareFilesForTMDatabase(listTaskManagerLogsModel, _globals.AppSettings.OutputLogDirectory);
+            if (listTaskManagerLogsModel.Count > 0)
+            {
+                CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel);
+            }            
+            Directory.Delete(_globals.AppSettings.OutputLogDirectory, true);
+        }
+
+    }   
 }

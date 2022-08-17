@@ -13,6 +13,7 @@ namespace Claims.ExtractTool.Services
     {
         private readonly Mapping _mapping;
         private readonly IHelperService _helper;
+        private readonly IFormatterHelperService _formatterhelper;
         private readonly ModificationProfile _profile;
         private readonly StringBuilder _stringBuilder;
         private readonly List<string> _headers = null;
@@ -23,10 +24,23 @@ namespace Claims.ExtractTool.Services
         private readonly StringBuilder _trailerString;
         private readonly StringBuilder _allData;
         private readonly Globals Globals;
-        public FormatterBaseService(IOptions<Mapping> mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
-        {
-            _mapping = mapping.Value;
-            _helper = helper;
+        
+        /// <summary>
+        /// FormatterBaseService is basically a base implementation for FIXED Length and CSV file formats. all methods are same for both the 
+        /// service except the join chanracter and the file extention. So we created a common base implementation for both of these file formats.
+        /// </summary>
+        /// <param name="mapping">Mapping Object.</param>
+        /// <param name="claimService">Asusre Claim Service.</param>
+        /// <param name="logService">Log Service.</param>
+        /// <param name="profile">Profiles.</param>
+        /// <param name="fileService">File Service.</param>
+        /// <param name="globals">Globals Instance.</param>
+        /// <param name="exportType">Export Type Enum (FIXEDLENGTH or CSV)</param>    
+        public FormatterBaseService(Mapping mapping, IHelperService helper, IAssureClaimsService claimService, LogService logService, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals)
+        {            
+            _mapping = mapping;
+            _formatterhelper = new FormatterHelperService(helper, mapping);
+            _helper = helper; 
             _profile = profile.Value;
             _fileService = fileService;
             _stringBuilder = new StringBuilder();
@@ -46,7 +60,7 @@ namespace Claims.ExtractTool.Services
             List<string> values = new List<string>();
             List<string> missingValues = new List<string>();
             primaryFieldValue = _helper.GetPrimaryFieldValue(obj, primaryFieldHeader);
-            bool addRow = _helper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
+            bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
             AddFinalResultRow(addRow, values, missingValues);
             IsValidRecord = addRow;
         }
@@ -150,7 +164,7 @@ namespace Claims.ExtractTool.Services
             _trailerString.Clear();
         }
 
-        public virtual void WriteDocument(string content = "")
+        public virtual void WriteDocument(ExportDetails exportDetails)
         {            
             if (_headers != null && _mapping.DisplayColumnHeads)
             {
@@ -159,7 +173,8 @@ namespace Claims.ExtractTool.Services
                 _allData.Insert(0, Environment.NewLine);//prepand                                                        
                 _allData.Insert(0, sbHeadings.ToString());
             }
-            _fileService.WriteFile(_allData.ToString());
+
+            _fileService.WriteFile(_allData.ToString(), exportDetails);
         }
 
         private void AddFinalResultRow(bool addRow, List<string> values, List<string> missingValues)
@@ -196,5 +211,6 @@ namespace Claims.ExtractTool.Services
             _trailerString.AppendJoin(_mapping.JoinCharactor, values);
             Globals.TotalRows++;
         }
+
     }
 }

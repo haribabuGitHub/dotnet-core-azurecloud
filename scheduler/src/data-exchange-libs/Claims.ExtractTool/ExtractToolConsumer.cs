@@ -13,53 +13,57 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Linq;
 using Claims.Security.Encryption;
+using System.Diagnostics;
 
 namespace Claims.ExtractTool
 {
     public class ExtractToolConsumer
     {
         private readonly Globals oGlobals;
-        private readonly Dictionary<string, string> dictGlobals;
-        LogService logService;        
+        private readonly Dictionary<string, string> dictGlobals;        
+        ILogger _jobLogger;
         public ExtractToolConsumer()
         {
             oGlobals = new Globals();
             dictGlobals = new Dictionary<string, string>();
         }
-
         
         public void InitiateExtractProcess(Dictionary<string, string> DicParms, ILogger jobLogger)
-        {            
+        {
+            this._jobLogger = jobLogger;
+            LogService logService = null;
+            
             try
             {
                 oGlobals.ClientId = GetValueFromDictionary(DicParms, "clientid");
                 oGlobals.LanguageCode = GetValueFromDictionary(DicParms, "languageCode");
-                jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
-                Initialize();
-                dictGlobals.Add("OutputLogDirectory", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources"));
+                if (_jobLogger != null)
+                {
+                    WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));                    
+                }
+                Initialize();                
                 dictGlobals.Add("LanguageCode", oGlobals.LanguageCode);
-                dictGlobals.Add("clientid", oGlobals.ClientId);
-                oGlobals.AppSettings.OutputLogDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");                
-                GetParameters(DicParms, jobLogger);
-                SetLogDirectory();
-                logService = new LogService(dictGlobals, jobLogger);
-                logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
-                GetOptionSet(jobLogger);
+                dictGlobals.Add("clientid", oGlobals.ClientId);                
+                GetParameters(DicParms);
+                SetJobFilesDirectory();                
+                GetOptionSet();
                 SetOutPutFileName();
+                logService = new LogService(oGlobals, _jobLogger);
+               
 
                 var builder = Host.CreateDefaultBuilder()
                     .ConfigureAppConfiguration(config =>
                     {
                         config.AddJsonFile(oGlobals.MappingFile);
-                        config.AddInMemoryCollection(dictGlobals);
-                       
+                        config.AddInMemoryCollection(dictGlobals);                        
                     })
                     .ConfigureServices((ctx, services) =>
                     {
                         services.AddHttpClient();
                         services.AddSingleton(typeof(LogService), logService);
                         services.AddSingleton(typeof(Globals), oGlobals);
-                        services.ConfigureServices(ctx.Configuration);                        
+                        services.ConfigureServices(ctx.Configuration);
+                        
                     })
                     .Build();
 
@@ -69,50 +73,96 @@ namespace Claims.ExtractTool
             }
             catch (Exception ex)
             {
-                jobLogger.LogError(ex.Message);
+                string Message = GetExceptionInfo(ex);
+                if (_jobLogger != null)
+                {
+                    _jobLogger.LogError(Message);
+                }
+                else
+                {
+                    Console.WriteLine(Message);
+                }
                 if (logService != null)
                 {
                     logService.WriteProcessLog();
                     logService.WriteValidationLog();
-                }
-                throw;
-            }
-            
+                }                
+            }            
         }
 
-        private void GetOptionSet(ILogger logger)
+        private string GetExceptionInfo(Exception exception)
         {
-            logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingOptionset", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
+            ExceptionInfo exceptionInfo = new ExceptionInfo();
+            
+            // Get stack trace and frame for the exception with source file information
+            var st = new StackTrace(exception, true);
+            var frame = st.GetFrame(0);
+
+            // Get the Class Name, Method name and line number from the stack frame
+            exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
+            exceptionInfo.MethodName = frame.GetMethod().Name;
+            exceptionInfo.LineNumber = frame.GetFileLineNumber();
+            exceptionInfo.ExceptionMessage = string.Format(exception.Message + "{0} {1} {2}", exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber);
+            return exceptionInfo.ExceptionMessage;
+        }
+
+        private void GetOptionSet()
+        {
+
+            WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingOptionset", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
             string OptionSetJsonString;
-            oGlobals.OptionSet = new Optionset();
+            oGlobals.OptionSetCollection = new List<Optionset>();
+            JwtTokenAuth tokenService = new JwtTokenAuth();
+            WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingJWT", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
+
+            string token = tokenService.GetRMAJWT(oGlobals.EncryptedClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, _jobLogger, oGlobals.AppSettings.HttpClientTimeOut);
+            oGlobals.AuthToken = token;
+
             if (oGlobals.IsSilentmode)
             {
-                logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromFile", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
+                WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromFile", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
+
                 if (!File.Exists(oGlobals.OptionSetFile))
                 {
-                    string error = "Option set File does not exists at the given location - " + oGlobals.OptionSetFile;
-                    logService.AddProcessLog(error, (int)LogType.Error);
+                    string error = Globalization.GetString("Claims.Scheduler.ExtractTool.OptionSetFileNotFound", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.OptionSetFile;
+                    WriteInJobLogger(error);
                     Exception exception = new Exception(error);
                     throw exception;
                 }
                 OptionSetJsonString = File.ReadAllText(oGlobals.OptionSetFile);
+
             }
             else
             {
-                logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromDB", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
-                JwtTokenAuth tokenService = new JwtTokenAuth();
-                logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingJWT", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode), (int)LogType.Information);
-                string token = tokenService.GetRMAJWT(oGlobals.EncryptedClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, logger, oGlobals.AppSettings.HttpClientTimeOut);
-                oGlobals.AuthToken = token;
+                WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromDB", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
                 OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
-            }                      
-            Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
-            oGlobals.OptionSet = dOptionSet[oGlobals.Module.ToUpper()];
-            oGlobals.OptionSet.Module = oGlobals.Module;
-            oGlobals.OptionSet.SubModule = oGlobals.SubModule;
+            }
+            if (OptionSetJsonString.Contains("mappingarray"))
+            {
+                Dictionary<string, OptionSetCollection> dOptionSet;
+                dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, OptionSetCollection>>(OptionSetJsonString);
+                OptionSetCollection oCollection = dOptionSet[oGlobals.Module.ToUpper()];
+                oGlobals.OptionSetCollection = oCollection.OptionSetArray;
+                foreach (Optionset opSet in oGlobals.OptionSetCollection)
+                {
+                    opSet.Module = oGlobals.Module;
+                    opSet.SubModule = oGlobals.SubModule;
+                }
+            }
+            else
+            {
+                Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
+                Optionset opSet = dOptionSet[oGlobals.Module.ToUpper()];
+                opSet.Module = oGlobals.Module;
+                opSet.SubModule = oGlobals.SubModule;
+                List<Optionset> osArray = new List<Optionset>();
+                osArray.Add(opSet);
+                oGlobals.OptionSetCollection = osArray;
+
+            }
         }
 
-        private void GetParameters(Dictionary<string, string> DicParms, ILogger jobLogger)
+        private void GetParameters(Dictionary<string, string> DicParms)
         {
             oGlobals.DSN = GetValueFromDictionary(DicParms, "dsn");
             oGlobals.UserName = GetValueFromDictionary(DicParms, "username");
@@ -121,7 +171,10 @@ namespace Claims.ExtractTool
             oGlobals.EncryptedClientId = RMCryptography.EncryptString(oGlobals.ClientId);
             oGlobals.Module = GetValueFromDictionary(DicParms, "module");
             oGlobals.SubModule = GetValueFromDictionary(DicParms, "submodule");
-            oGlobals.Module = oGlobals.Module + "-" + oGlobals.SubModule;
+            if (!string.IsNullOrEmpty(oGlobals.SubModule))
+            {
+                oGlobals.Module = oGlobals.Module + "-" + oGlobals.SubModule;
+            }
             oGlobals.OptionSetId = !DicParms.ContainsKey("optionsetid") ? "0" : GetValueFromDictionary(DicParms, "optionsetid");
             oGlobals.JobId = !DicParms.ContainsKey("jobid") ? 0 : Convert.ToInt32(GetValueFromDictionary(DicParms, "jobid"));
             oGlobals.FileLocationDetails = GetValueFromDictionary(DicParms, "fc");
@@ -130,8 +183,7 @@ namespace Claims.ExtractTool
             switch (oGlobals.FileLocationType)
             {
                 case "SHAREDPATH":
-                    oGlobals.FileLocation = oGlobals.FileLocationDetails;
-                    dictGlobals.Add("FileLocation", GetValueFromDictionary(DicParms, "fl"));
+                    oGlobals.FileLocation = oGlobals.FileLocationDetails;                    
                     break;
                 case "SFTP":
                     if (oGlobals.FileLocationDetails.Split("--").Length != 4)
@@ -175,11 +227,14 @@ namespace Claims.ExtractTool
                 oGlobals.IsSilentmode = true;
             }
             if (oGlobals.IsSilentmode)
-            {   
-                oGlobals.MappingFile = GetValueFromDictionary(DicParms, "mappingfile");
-                oGlobals.OptionSetFile = GetValueFromDictionary(DicParms, "optionfile");
+            {                
+                oGlobals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
+                oGlobals.OptionSetFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "optionset.json");                
                 oGlobals.OptionSetFile = oGlobals.OptionSetFile.Replace("#^#replacespace#^#", " ");
                 oGlobals.MappingFile = oGlobals.MappingFile.Replace("#^#replacespace#^#", " ");
+                oGlobals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary(DicParms, "RiskmasterAPI");
+                oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
             else
             {
@@ -188,26 +243,44 @@ namespace Claims.ExtractTool
                 oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
+            if (_jobLogger != null)
+            {                
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.ArgumentCount") + DicParms.Count);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.User") + oGlobals.UserName);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.DSN") + oGlobals.DSN);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.SubModule") + oGlobals.SubModule);
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.JobId") + oGlobals.JobId.ToString());
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.OptionSetId") + oGlobals.OptionSetId.ToString());                
+            }
+        }
 
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.ArgumentCount", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + DicParms.Count, (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.User", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.UserName, (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.DSN", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.DSN, (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.Module", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.Module, (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.SubModule", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.SubModule, (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.JobId", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.JobId.ToString(), (int)LogType.Information);
-            jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetId", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) + oGlobals.OptionSetId.ToString(), (int)LogType.Information);
+        private string GetResourceValue(string ResourceKey)
+        {
+            return Globalization.GetString(ResourceKey, Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode);
+        }
+
+        private void WriteInJobLogger(string Message)
+        {
+            oGlobals.ProcessLogCollection.Add(Message);
+            if (_jobLogger != null)
+            {
+                _jobLogger.LogInformation(Message);
+            }
         }
 
         private string GetValueFromDictionary(Dictionary<string, string> dictKeys, string key)
-        {
+        {            
+
             if (dictKeys.ContainsKey(key))
             {
                 return dictKeys[key];
             }
             else
             {
-                Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidArguments", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
-
+                string Message = GetResourceValue("Claims.Scheduler.ExtractTool.InvalidArguments");
+                Message += "(" + key + ")";
+                WriteInJobLogger(Message);                
+                Exception exception = new Exception(Message);
                 throw exception;
             }
 
@@ -215,45 +288,52 @@ namespace Claims.ExtractTool
         private void Initialize()
         {
             oGlobals.AppSettings = new AppSettingsConfig();
-            oGlobals.ProcessLogCollection = new List<string>();//pending
-            oGlobals.ValidationLogCollection = new List<string>();//pending
+            oGlobals.OptionSetCollection = new List<Optionset>();
+            oGlobals.ProcessLogCollection = new List<string>();
+            oGlobals.ValidationLogCollection = new List<string>();
             oGlobals.ProcessLogFileName = "Processlog.txt";
             oGlobals.ValidationLogFileName = "ValidationErrors.txt";
             oGlobals.TotalRows = 0;//pending
-
-            dictGlobals.Add("ProcessLogFileName", "Processlog.txt");
-            dictGlobals.Add("ValidationLogFileName", "ValidationErrors.txt");
+            oGlobals.ExtractFileDetails = new List<FileDetails>();            
         }
 
-        private void SetLogDirectory()
+        private void SetJobFilesDirectory()
         {
+            string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");            
             DateTime dtNow = System.DateTime.Now;
-            string LogDir = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + dtNow.ToString("yyyyMMdd") + "-" + dtNow.ToString("HHmm");
-            dictGlobals.Add("SubDirForLog", LogDir);
-            oGlobals.SubDirForLog = LogDir;
+            string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + dtNow.ToString("yyyyMMdd") + "-" + dtNow.ToString("HHmm");
+            TempDirPath = Path.Combine(TempDirPath, SubDirJob);         
+            oGlobals.AppSettings.OutputLogDirectory = TempDirPath;
+            oGlobals.JobDirectory = SubDirJob;     
         }
 
-        private void SetOutPutFileName()
+        private void SetOutPutFileName() 
         {
             string module = string.IsNullOrEmpty(oGlobals.SubModule) ? oGlobals.Module : oGlobals.SubModule;
             string filename = GetValueFromAdditionalSettings("FileName");
             filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
             module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
-            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyyMMddHHmmss");
-            dictGlobals.Add("OutputFileName", oGlobals.OutputFileName);
+            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyyMMddHHmmss");            
         }
 
         private string GetValueFromAdditionalSettings(string keyName)
         {
             string value = string.Empty;
-            oGlobals.OptionSet.FilterCriteria.ForEach(criteria =>
+            
+            oGlobals.OptionSetCollection.ForEach(optionset =>
             {
-                var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == keyName);
-                if (Setting != null)
+                if (!string.IsNullOrEmpty(value))
                 {
-                    value = Setting.Value.ToString();
+                    optionset.FilterCriteria.ForEach(criteria =>
+                    {
+                        var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == keyName);
+                        if (Setting != null)
+                        {
+                            value = Setting.Value.ToString();
+                        }
+                    });
                 }
-            });
+            });                
 
             return value;
 
