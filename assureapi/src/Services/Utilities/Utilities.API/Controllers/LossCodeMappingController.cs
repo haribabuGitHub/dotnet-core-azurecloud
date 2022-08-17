@@ -111,8 +111,8 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate;
             LossCodeMappingConfigurationData model = new LossCodeMappingConfigurationData();
             xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForDeletion(rowID);
-            this.CallCWS("LossCodeMappingAdaptor.DeleteCodeMapping", xmlTemplate, out string _, false, false, model);
-            return this.Ok(new HttpResponseMessage(System.Net.HttpStatusCode.OK));
+            bool result = this.CallCWS("LossCodeMappingAdaptor.DeleteCodeMapping", xmlTemplate, out string _, false, false, model);
+            return this.Ok(result);
         }
 
         /// <summary>
