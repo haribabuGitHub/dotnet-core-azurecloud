@@ -27,11 +27,6 @@ namespace Utilities.API.Controllers
     public class LossCodeMappingController : NonFdmBaseController
     {
         /// <summary>
-        /// The configuration keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="LossCodeMappingController"/> class.
         /// </summary>
         /// <param name="sharedServices">The shared services.</param>
@@ -40,7 +35,6 @@ namespace Utilities.API.Controllers
         public LossCodeMappingController(ISharedServices sharedServices, ICommonService commonService, IConfiguration configuration)
             : base(sharedServices, commonService)
         {
-            this.configKeys = configuration;
         }
 
         /// <summary>
@@ -82,7 +76,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate;
             LossCodeMappingData model = new LossCodeMappingData();
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAllMappings(parameters, this.UserLogin, this.configKeys, this.ConnectionStrings);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAllMappings(parameters);
             this.CallCWS("LossCodeMappingAdaptor.GetAllMapping", xmlTemplate, out string data, false, true, parameters);
             model.Embedded = LossCodeMappingHelper.ReturnXmlDocument(data).SelectSingleNode("//LossCodeMappingAdaptor")?.OuterXml?.DeserializeXML<MappingData>();
             return this.Ok(model);
@@ -99,7 +93,7 @@ namespace Utilities.API.Controllers
         public IActionResult AddLossCodeMapping([FromBody]LossCodeMappingConfigurationData model)
         {
             XElement xmlTemplate;
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAdd(model, this.UserLogin, this.configKeys, this.ConnectionStrings);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAdd(model);
             this.CallCWS("LossCodeMappingAdaptor.AddNewMapping", xmlTemplate, out _, false, false, model);
             return this.Ok(new HttpResponseMessage(System.Net.HttpStatusCode.Created));
         }
@@ -205,7 +199,7 @@ namespace Utilities.API.Controllers
         {
             XElement xmlTemplate = null;
             LossCodes lossCodeModel = new LossCodes();
-            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForLossType(lossCodeFilterData, this.UserLogin, this.configKeys, this.ConnectionStrings);
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForLossType(lossCodeFilterData);
             this.CallCWS("LossCodeMappingAdaptor.GetLossType", xmlTemplate, out string data, false, false, lossCodeModel);
             lossCodeModel.LossTypes = LossCodeMappingHelper.ReturnXmlDocument(data).SelectSingleNode("//LossCodeMapping//LossTypes")?.OuterXml?.DeserializeXML<LossTypes>();
 
@@ -271,6 +265,7 @@ namespace Utilities.API.Controllers
                     PolicySystemTypeID = model.PolicySystem.Split("_")[1],
                     PolicySystemLossCode = model.PolSysLossCode,
                     IsInternalLossType = isInternalLossType,
+                    UsePolicyInterface = model.UsePolicyInterface,
                 };
 
                 LossCodes losscodes = this.GetLossType(filterData);

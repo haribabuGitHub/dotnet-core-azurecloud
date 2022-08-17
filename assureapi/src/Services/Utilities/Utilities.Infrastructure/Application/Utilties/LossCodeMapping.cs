@@ -1021,7 +1021,7 @@
 
                 sPolicyClaimLOB = p_objInputXMLDoc.SelectSingleNode("//PolLob") != null ? p_objInputXMLDoc.SelectSingleNode("//PolLob").InnerText : string.Empty;
 
-                sPolicySystemID = p_objInputXMLDoc.SelectSingleNode("//PolicySystemID") != null ? p_objInputXMLDoc.SelectSingleNode("//PolicySystemID").InnerText : string.Empty;
+                sPolicySystemID = p_objInputXMLDoc.SelectSingleNode("//PolicySystemID") != null && this.UsePolicyInterface ? p_objInputXMLDoc.SelectSingleNode("//PolicySystemID").InnerText : "0";
 
                 iCvgTypeCodeID = p_objInputXMLDoc.SelectSingleNode("//CvgTypeCodeID") != null ? Conversion.CastToType<int>(p_objInputXMLDoc.SelectSingleNode("//CvgTypeCodeID").InnerText, out _) : 0;
 
