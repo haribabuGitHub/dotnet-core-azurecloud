@@ -19,10 +19,24 @@ namespace Utilities.Application.Models.TaskManager
         }
 
         /// <summary>
+        /// Identifier
+        /// </summary>
+        public string Identifier { get; set; }
+
+        /// <summary>
         /// FilterCriteria
         /// </summary>
         public List<FilterCriteria> filterCriteria { get; set; }
     }
-    
-    
+
+    public class ExtractToolOptionSetCollection
+    {
+        public ExtractToolOptionSetCollection() {
+            OptionSetArray = new List<ExtractToolsOptionset>();
+        }
+        /// <summary>
+        /// OptionSetArray
+        /// </summary>
+        public List<ExtractToolsOptionset> OptionSetArray { get; set; }
+    }
 }

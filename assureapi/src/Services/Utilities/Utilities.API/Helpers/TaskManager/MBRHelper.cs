@@ -60,7 +60,7 @@ namespace Utilities.API.Helpers.TaskManager
             if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
                 objTMModel.SubModule = mbr.ExportTypeA.Desc.ToUpper();
-                objTMModel.ExtractToolOptionSet = this.MBRExtractOptionSet(mbr, userLogin);
+                objTMModel.ExtractToolOptionSetCollection = this.MBRExtractOptionSet(mbr, userLogin);
             }
             else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
@@ -312,24 +312,25 @@ namespace Utilities.API.Helpers.TaskManager
             return optionSet;
         }
 
-        private ExtractToolsOptionset MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
+        private ExtractToolOptionSetCollection MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
         {
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
             SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
             if (mbr.ExportTypeA.ShortCode.ToString().ToUpper() == "CLAIM")
             {
-                this.SetOptionSetForClaim(mbr, optionSet, objUser);
+                this.SetOptionSetForClaim(mbr, extractToolOptionSetCollection, objUser);
             }
             else
             {
-                this.SetOptionSetForEntity(mbr, optionSet, objUser, sysSettingsGlobal);
+                this.SetOptionSetForEntity(mbr, extractToolOptionSetCollection, objUser, sysSettingsGlobal);
             }
 
-            return optionSet;
+            return extractToolOptionSetCollection;
         }
 
-        private void SetOptionSetForClaim(Mbr mbr, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser)
+        private void SetOptionSetForClaim(Mbr mbr, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
+            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
@@ -368,10 +369,12 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", mbr.OrganizationHirearchyA));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
-        private void SetOptionSetForEntity(Mbr mbr, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser, SysSettings objSysSettings)
+        private void SetOptionSetForEntity(Mbr mbr, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, SysSettings objSysSettings)
         {
+            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
@@ -410,6 +413,7 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UpdateEntitySuffixforAllEntities", Convert.ToBoolean(mbr.UpdAllSuffixes)));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
         private List<Codes> GetEntityCategoryCodeIdFromRelatedCode(UserLogin objUser, List<Codes> codeId)

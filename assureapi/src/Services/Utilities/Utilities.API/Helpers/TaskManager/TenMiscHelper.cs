@@ -117,7 +117,7 @@ namespace Utilities.API.Helpers.TaskManager
                     ModuleName = TMConstants.TenMISC,
                     ConfigName = TMConstants.TenMISC,
                 };
-                objTMModel.ExtractToolOptionSet = this.MiscExtractOptionSet(rM1099, userLogin);
+                objTMModel.ExtractToolOptionSetCollection = this.MiscExtractOptionSet(rM1099, userLogin);
                 importExtract.ProcessRequest(objTMModel, rM1099.TaskManager.CronExpression, rM1099.TaskManager.CronType, configKeys);
                 return false;
             }
@@ -295,21 +295,22 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="rM1099">rM1099.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>ExtractToolsOptionset.</returns>
-        private ExtractToolsOptionset MiscExtractOptionSet(RM1099 rM1099, UserLogin objUser)
+        private ExtractToolOptionSetCollection MiscExtractOptionSet(RM1099 rM1099, UserLogin objUser)
         {
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
-            this.SetOptionSet(rM1099, optionSet, objUser);
-            return optionSet;
+            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            this.SetOptionSet(rM1099, extractToolOptionSetCollection, objUser);
+            return extractToolOptionSetCollection;
         }
 
         /// <summary>
         /// SetOptionSetForClaim.
         /// </summary>
         /// <param name="rM1099">rM1099.</param>
-        /// <param name="objExtractToolsOption">objExtractToolsOption.</param>
+        /// <param name="extractToolOptionSetCollection">extractToolOptionSetCollection.</param>
         /// <param name="objUser">objUser.</param>
-        private void SetOptionSet(RM1099 rM1099, ExtractToolsOptionset objExtractToolsOption, UserLogin objUser)
+        private void SetOptionSet(RM1099 rM1099, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
+            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
@@ -373,7 +374,22 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddExportSpecificLOB(rM1099, filterCriteria, objHelper);
             }
 
+            objExtractToolsOption.Identifier = "1099Data";
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            List<ExtractToolsOptionset> lts = new List<ExtractToolsOptionset>();
+
+            lts.Add(objExtractToolsOption);
+
+            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption.Identifier = "1099NEC";
+            objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            lts.Add(objExtractToolsOption);
+
+            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption.Identifier = "1099Payees";
+            objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            lts.Add(objExtractToolsOption);
+            extractToolOptionSetCollection.OptionSetArray = lts;
         }
 
         private void TransTypeforReserveId(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
