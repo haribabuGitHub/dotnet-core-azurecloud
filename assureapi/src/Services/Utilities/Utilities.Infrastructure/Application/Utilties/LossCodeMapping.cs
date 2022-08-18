@@ -470,7 +470,7 @@
                     }
                     else
                     {
-                        throw new RMAppException("TaskNotFound");
+                        throw new RMAppException(Globalization.GetString("LossCodeMapping.NotFound.Task", m_iClientId));
                     }
                 }
                 objSchedule.TaskTypeId = iTypeId;
@@ -542,9 +542,13 @@
                 objTaskManager.SaveSettings(objSchedule);
                 iTimer++;
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception e)
             {
-                throw new RMAppException("TaskScheduleException", e.InnerException);
+                throw new RMAppException(Globalization.GetString("LossCodeMapping.TaskScheduler.Exception", m_iClientId), e.InnerException);
             }
 
             return true;
@@ -553,22 +557,22 @@
         {
             if (iPolicyLob == 0)
             {
-                sErrorMsg = "Policy LOB not found";
+                sErrorMsg = Globalization.GetString("LossCodeMapping.NotFound.PolicyLob", m_iClientId);
                 return true;
             }
 
             if (iCvgTypeCode == 0)
             {
-                sErrorMsg = "Coverage Type  not found";
+                sErrorMsg = Globalization.GetString("LossCodeMapping.NotFound.CoverageType", m_iClientId);
                 return true;
             }
-
 
             if (iLossCode == 0)
             {
-                sErrorMsg = "Loss Code not found";
+                sErrorMsg = Globalization.GetString("LossCodeMapping.NotFound.LossCode", m_iClientId);
                 return true;
             }
+
             return false;
 
         }
