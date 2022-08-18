@@ -65,7 +65,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
 
                 objTMModel.ConfigName = TMConstants.PostitivePayTaskNameConst;
-                objTMModel.ExtractToolOptionSet = this.PPYExtractOptionSet(ppy, userLogin);
+                objTMModel.ExtractToolOptionSetCollection = this.PPYExtractOptionSet(ppy, userLogin);
             }
             else if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
@@ -178,15 +178,16 @@ namespace Utilities.API.Helpers.TaskManager
             return optionSet;
         }
 
-        private ExtractToolsOptionset PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
+        private ExtractToolOptionSetCollection PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
         {
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
-            this.SetOptionSet(ppy, optionSet, objUser);
-            return optionSet;
+            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            this.SetOptionSet(ppy, extractToolOptionSetCollection, objUser);
+            return extractToolOptionSetCollection;
         }
 
-        private void SetOptionSet(PositivePay ppy, ExtractToolsOptionset optionSet, UserLogin objUser)
+        private void SetOptionSet(PositivePay ppy, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
+            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
@@ -274,6 +275,7 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
 
             optionSet.filterCriteria.Add(filterCriteria);
+            extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
         }
     }
 }

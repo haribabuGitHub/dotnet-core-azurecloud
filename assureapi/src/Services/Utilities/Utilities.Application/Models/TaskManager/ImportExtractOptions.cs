@@ -15,14 +15,14 @@ namespace Utilities.Application.Models.TaskManager
         public string SubModule { get; set; }
 
         /// <summary>
-        /// Gets or sets the ExtractToolsOptionset
-        /// </summary>
-        public ExtractToolsOptionset ExtractToolOptionSet { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ExtractToolsOptionset
+        /// Gets or sets the ImportToolsOptionset
         /// </summary>
         public ImportToolsOptionset ImportToolsOptionset { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ExtractToolOptionSetCollection
+        /// </summary>
+        public ExtractToolOptionSetCollection ExtractToolOptionSetCollection { get; set; }
 
     }
 }
