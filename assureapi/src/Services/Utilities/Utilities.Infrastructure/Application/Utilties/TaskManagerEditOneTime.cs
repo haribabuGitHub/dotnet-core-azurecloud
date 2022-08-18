@@ -1184,6 +1184,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     oNode.SetAttribute("Name", "ImportTools");
                     ScheduleImportToolTask(xmlConfig, ArgsElement);
                     break;
+                case "1099-miscandnec":
+                    oNode.SetAttribute("Name", "ExtractTool");
+                    ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
+                    break;
             }
         }
     }
