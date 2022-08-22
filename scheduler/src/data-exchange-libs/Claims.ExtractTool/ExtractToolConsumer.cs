@@ -137,27 +137,15 @@ namespace Claims.ExtractTool
                 WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromDB", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
                 OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
             }
-            if (OptionSetJsonString.Contains("mappingarray"))
-            {
+
                 Dictionary<string, OptionSetCollection> dOptionSet;
                 dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, OptionSetCollection>>(OptionSetJsonString);
                 OptionSetCollection oCollection = dOptionSet[oGlobals.Module.ToUpper()];
                 oGlobals.OptionSetCollection = oCollection.OptionSetArray;
                 foreach (Optionset opSet in oGlobals.OptionSetCollection)
-                {
-                    opSet.Module = oGlobals.Module;
-                    opSet.SubModule = oGlobals.SubModule;
-                }
-            }
-            else
             {
-                Dictionary<string, Optionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, Optionset>>(OptionSetJsonString);
-                Optionset opSet = dOptionSet[oGlobals.Module.ToUpper()];
                 opSet.Module = oGlobals.Module;
                 opSet.SubModule = oGlobals.SubModule;
-                List<Optionset> osArray = new List<Optionset>();
-                osArray.Add(opSet);
-                oGlobals.OptionSetCollection = osArray;
 
             }
         }
