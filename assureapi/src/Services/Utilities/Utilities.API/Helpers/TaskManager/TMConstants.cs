@@ -66,6 +66,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// 1099MISC constant.
         /// </summary>
-        public const string TenMISC = "1099-MISC-NEC";
+        public const string TenMISC = "1099MiscNEC";
+
+        /// <summary>
+        /// TenMISCTaskNameConst constant.
+        /// </summary>
+        public const string TenMISCTaskNameConst = "1099-MISC And NEC";
     }
 }
