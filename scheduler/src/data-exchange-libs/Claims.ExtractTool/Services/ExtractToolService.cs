@@ -25,12 +25,12 @@ namespace Claims.ExtractTool.Services
         private readonly ICommon CommonService;
 
         #pragma warning disable S107 // Methods should not have too many parameters
-        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mapping, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService)
+        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mappingColl, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService)
         #pragma warning disable S107 // Methods should not have too many parameters
         {
             _helper = helper;
             _claimsService = claimsService;
-            _mappingCollection = mapping;
+            _mappingCollection = mappingColl;
             _apiLink = apiLink.Value;            
             _fileService = fileService;
             _profile = profile;

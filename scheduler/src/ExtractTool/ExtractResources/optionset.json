@@ -1,2519 +1,84 @@
 {
 	"MBR-CLAIM": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
+		"OptionSetArray": [
+			{				
+				"FilterCriteria": [
 					{
-						"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-						"fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-						"CodeValues": [
+						"SearchFields": [
 							{
-								"ShortCode": "",
-								"CodeId": "243"
+								"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "243"
+									}
+								],
+								"CodeTable": "LINE_OF_BUSINESS"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "39200"
+									}
+								],
+								"CodeTable": "SERVICE_CODE"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "CLAIM_STATUS"
+							},
+							{
+								"fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+								"fieldDescription": "Claim Search->EVENT->Event Info->Department",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "DEPARTMENT"
+							},
+							{
+								"fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+								"fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+								"CodeTable": "ADJUSTERS",
+								"Text": "Claim Adjuster",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								]
 							}
 						],
-						"CodeTable": "LINE_OF_BUSINESS"
-					},
-					{
-						"fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
-						"fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
-						"CodeValues": [
+						"DisplayFields": [
 							{
-								"ShortCode": "",
-								"CodeId": "39200"
+								"fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+								"fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+								"Visible": true
 							}
 						],
-						"CodeTable": "SERVICE_CODE"
-					},
-					{
-						"fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
-						"fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": ""
-							}
-						],
-						"CodeTable": "CLAIM_STATUS"
-					},
-					{
-						"fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
-						"fieldDescription": "Claim Search->EVENT->Event Info->Department",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": ""
-							}
-						],
-						"CodeTable": "DEPARTMENT"
-					},
-					{
-						"fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
-						"fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
-						"CodeTable": "ADJUSTERS",
-						"Text": "Claim Adjuster",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": ""
-							}
-						]
+						"AdditionalSettings": []
 					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
-						"fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
-						"Visible": true
-					}
-				],
-				"AdditionalSettings": []
+				]
 			}
 		]
 	},
 	"MBR-ENTITY": {
-		"FilterCriteria": [
+		"OptionSetArray": [
 			{
-				"SearchFields": [
-					{
-						"FieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
-						"fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date",
-						"Key": null,
-						"Operation": "=",
-						"StartDate": "",
-						"EndDate": null,
-						"StartTime": null,
-						"EndTime": null,
-						"CodeList": null,
-						"SearchInputValue": null,
-						"CodeTable": "",
-						"CodeValues": []
-					},
-					{
-						"fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-						"fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
-						"Key": null,
-						"Operation": "=",
-						"StartDate": "",
-						"EndDate": null,
-						"StartTime": null,
-						"EndTime": null,
-						"CodeList": null,
-						"SearchInputValue": null,
-						"CodeTable": "4|5|7",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "1049"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "1047"
-							}
-						]
-					}
-				],
-				"DisplayFields": [],
-				"AdditionalSettings": [
-					{
-						"Key": "UseSourceFileforSuffixUpdates",
-						"Value": false
-					},
-					{
-						"Key": "UpdateEntitySuffixforAllEntities",
-						"Value": false
-					}
-				]
-			}
-		]
-	},
-	"PPY-BOAEC": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-BOAEC12": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-COM": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "COM.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "COM.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-NT": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "NT.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "NT.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-CITI": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180301",
-						"endDate": "20220309",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CITI.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180301",
-						"endDate": "20220309",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-MT": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180301",
-						"endDate": "20220309",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CITI.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180301",
-						"endDate": "20220309",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-WAC": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-KEY": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "KEY.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "KEY.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-CORP": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CORP.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "28"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CORP.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-WACALT": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "22"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "22"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BOAEC12.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-WF": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "29"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "23"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "WF.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "29"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "23"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "WF.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-ST": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "31"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20220310",
-						"endDate": "20220316",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CORP.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "31"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"SearchInputValue": "false"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20220310",
-						"endDate": "20220316",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "CORP.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-WFHT": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "34"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "35"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "WFHT.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "34"
-							},
-							{
-								"ShortCode": "",
-								"CodeId": "35"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "WFHT.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-BNYCOMP": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BNYComp-ExtractTool.txt"
-					},
-					{
-						"Key": "CompanyName",
-						"Value": "MelonBankCompany"
-					},
-					{
-						"Key": "Destination",
-						"Value": "BOSTONNOW"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "",
-						"Value": ""
-					}
-				]
-			}
-		]
-	},
-	"PPY-BNYDET": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					},
-					{
-						"fieldLink": "CompanyName",
-						"fieldDescription": "Option set company name",
-						"Visible": false
-					},
-					{
-						"fieldLink": "Destination",
-						"fieldDescription": "Option set destination",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "BNYDetailed-ExtractTool"
-					},
-					{
-						"Key": "CompanyName",
-						"Value": "BNYDetailedCompany"
-					},
-					{
-						"Key": "Destination",
-						"Value": "BOSTONNOW"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "21"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180101",
-						"endDate": "20230101",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					},
-					{
-						"fieldLink": "CompanyName",
-						"fieldDescription": "Option set company name",
-						"Visible": false
-					},
-					{
-						"fieldLink": "Destination",
-						"fieldDescription": "Option set destination",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "",
-						"Value": ""
-					}
-				]
-			}
-		]
-	},
-	"PPY-US": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "42"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Text": "CheckDate",
-						"startDate": "20180310",
-						"endDate": "20220322",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "US.txt"
-					}
-				]
-			},
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "42"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
-						"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
-						"Text": "ClearFlag",
-						"Operation": "<>",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-						"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-						"Text": "PaymentFlag",
-						"SearchInputValue": "true"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-						"Text": "Amount",
-						"Operation": ">",
-						"StartCurrency": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Number",
-						"Text": "CheckNumber",
-						"Operation": "<>",
-						"SearchInputValue": "0"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Date",
-						"Text": "VoidDate",
-						"startDate": "20180310",
-						"endDate": "20220322",
-						"Operation": "BETWEEN"
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
-						"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
-						"Text": "VoidFlag",
-						"SearchInputValue": "true"
-					}
-				],
-				"DisplayFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
-						"fieldDescription": "Payment Search->Funds->Funds->Check Date",
-						"Visible": false
-					}
-				],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "US.txt"
-					}
-				]
-			}
-		]
-	},
-	"PPY-COMBZ": {
-		"FilterCriteria": [
-			{
-				"SearchFields": [
-					{
-						"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
-						"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
-						"Text": "Account Lookup",
-						"CodeValues": [
-							{
-								"ShortCode": "",
-								"CodeId": "15"
-							}
-						]
-					},
-					{
-						"fieldLink": "ccf2b89e7ea4a867e3f4a6095d2556c9ca3fb24d30a88d58",
-						"fieldDescription": "Payment Search->Funds->Funds->Batch Number",
-						"Text": "BatchNumber",
-						"Operation": "=",
-						"SearchInputValue": "88"
-					}
-				],
-				"DisplayFields": [],
-				"AdditionalSettings": [
-					{
-						"Key": "FileName",
-						"Value": "COMBZ.txt"
-					}
-				]
-			}
-		]
-	},
-	"1099": {
-		"optionsetarray": [
-			{
-				"Identifier": "1099Data",
-				"FilterCriteria": [
+				"FilterCriteria":	[
 					{
 						"SearchFields": [
 							{
@@ -2563,6 +128,2874 @@
 							{
 								"Key": "UpdateEntitySuffixforAllEntities",
 								"Value": false
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"PPY-BOAEC": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC.txt"
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"PPY-BOAEC12": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					}
+				]
+			}
+		]
+		
+	},
+	"PPY-COM": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "COM.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "COM.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-NT": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "NT.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "NT.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-CITI": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180301",
+								"endDate": "20220309",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CITI.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180301",
+								"endDate": "20220309",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-MT": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180301",
+								"endDate": "20220309",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CITI.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180301",
+								"endDate": "20220309",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-WAC": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-KEY": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "KEY.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "KEY.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-CORP": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CORP.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "28"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CORP.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-WACALT": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "22"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "22"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BOAEC12.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-WF": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "29"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "23"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "WF.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "29"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "23"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "WF.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-ST": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "31"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20220310",
+								"endDate": "20220316",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CORP.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "31"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"SearchInputValue": "false"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20220310",
+								"endDate": "20220316",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "CORP.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-WFHT": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "34"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "35"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "WFHT.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "34"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "35"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "WFHT.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-BNYCOMP": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BNYComp-ExtractTool.txt"
+							},
+							{
+								"Key": "CompanyName",
+								"Value": "MelonBankCompany"
+							},
+							{
+								"Key": "Destination",
+								"Value": "BOSTONNOW"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "",
+								"Value": ""
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-BNYDET": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							},
+							{
+								"fieldLink": "CompanyName",
+								"fieldDescription": "Option set company name",
+								"Visible": false
+							},
+							{
+								"fieldLink": "Destination",
+								"fieldDescription": "Option set destination",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "BNYDetailed-ExtractTool"
+							},
+							{
+								"Key": "CompanyName",
+								"Value": "BNYDetailedCompany"
+							},
+							{
+								"Key": "Destination",
+								"Value": "BOSTONNOW"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "21"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Fungds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180101",
+								"endDate": "20230101",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							},
+							{
+								"fieldLink": "CompanyName",
+								"fieldDescription": "Option set company name",
+								"Visible": false
+							},
+							{
+								"fieldLink": "Destination",
+								"fieldDescription": "Option set destination",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "",
+								"Value": ""
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-US": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "42"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Text": "CheckDate",
+								"startDate": "20180310",
+								"endDate": "20220322",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "US.txt"
+							}
+						]
+					},
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "42"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a86739340c145842d309c0aba19b99b979d7",
+								"fieldDescription": "Payment Search->Funds->Funds->Clear Flag",
+								"Text": "ClearFlag",
+								"Operation": "<>",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+								"Text": "PaymentFlag",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+								"Text": "Amount",
+								"Operation": ">",
+								"StartCurrency": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Number",
+								"Text": "CheckNumber",
+								"Operation": "<>",
+								"SearchInputValue": "0"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Date",
+								"Text": "VoidDate",
+								"startDate": "20180310",
+								"endDate": "20220322",
+								"Operation": "BETWEEN"
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Text": "VoidFlag",
+								"SearchInputValue": "true"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"fieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Visible": false
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "US.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},
+	"PPY-COMBZ": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"fieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Text": "Account Lookup",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "15"
+									}
+								]
+							},
+							{
+								"fieldLink": "ccf2b89e7ea4a867e3f4a6095d2556c9ca3fb24d30a88d58",
+								"fieldDescription": "Payment Search->Funds->Funds->Batch Number",
+								"Text": "BatchNumber",
+								"Operation": "=",
+								"SearchInputValue": "88"
+							}
+						],
+						"DisplayFields": [],
+						"AdditionalSettings": [
+							{
+								"Key": "FileName",
+								"Value": "COMBZ.txt"
+							}
+						]
+					}
+				]
+			}
+		]		
+	},	
+	"1099-MISC-NEC": {
+		"OptionSetArray": [
+			{
+				"Identifier": "1099Data",
+				"filterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"FieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"FieldDescription": "Payment Search->Funds->Funds->Check Date",
+								"Key": null,
+								"Operation": "BETWEEN",
+								"StartDate": "20220701",
+								"EndDate": "20220731",
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e186652b1aa20a6e5694c2ccf8a908e92",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "DEPARTMENT",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "H",
+										"CodeId": "39273"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325a80455ec30000390f7b180dbe6f9205f",
+								"FieldDescription": "Payment Search->Funds Payees->Payee Deleted?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "240 EMPLOYER PAID",
+										"CodeId": "23289"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3116"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4663"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4665"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4669"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4671"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4672"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4675"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4676"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4685"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2556"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "37932"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3037"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3038"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2358"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2359"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2360"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2361"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2455"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2951"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2952"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "GRX",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "GSAL",
+										"CodeId": "4684"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "f6b4511141722420c96ffd8579cf4e076bece1e1edfc264b",
+								"FieldDescription": "Payment Search->EVENT->Funds->Department",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "530501",
+										"CodeId": "38619"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"FieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "ACCOUNT",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "999999999",
+										"CodeId": "4"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"FieldDescription": "Payment Search->Funds->Funds->Payment?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "false",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"FieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a8671031fe0bd0063ad2a84b28dcd6304cb248ef2667ea1b1af3",
+								"FieldDescription": "Payment Search->Funds->Funds->Stop Pay?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							}
+						],
+						"DisplayFields": [
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e6f94f810b113d1c5",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid",
+								"Visible": true
+							}
+						],
+						"AdditionalSettings": [
+							{
+								"Key": "RollUpPaymentsonExport",
+								"Value": false
+							},
+							{
+								"Key": "ExportPayeeswithTotalPaid",
+								"Value": ""
+							},
+							{
+								"Key": "ExportPayeesbasedon1099Flag",
+								"Value": true
+							},
+							{
+								"Key": "UseDoubleQuotes",
+								"Value": true
+							},
+							{
+								"Key": "IgnoreTaxIDErrors",
+								"Value": true
+							},
+							{
+								"Key": "Box6MedicalReserveType",
+								"Value": [
+									{
+										"Id": 370,
+										"ShortCode": "M",
+										"Desc": "Medical",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 376,
+										"ShortCode": "BI",
+										"Desc": "Bodily Injury",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 372,
+										"ShortCode": "C",
+										"Desc": "Compensation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 369,
+										"ShortCode": "I",
+										"Desc": "Indemnity",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 371,
+										"ShortCode": "L",
+										"Desc": "Litigation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box10TransactionType",
+								"Value": [
+									{
+										"Id": 4665,
+										"ShortCode": "GCAF-BI",
+										"Desc": "GC/VA Claimant Attorney Fees-BI",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box13TransactionType",
+								"Value": [
+									{
+										"Id": 4672,
+										"ShortCode": "GINT",
+										"Desc": "GC/VA Interest",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4661,
+										"ShortCode": "GACRE",
+										"Desc": "VA Accident Reconstruction",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4660,
+										"ShortCode": "GADJ",
+										"Desc": "GC/VA Adjusting",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4662,
+										"ShortCode": "GAPP",
+										"Desc": "GC/VA Appraisal Fees",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4663,
+										"ShortCode": "GBI",
+										"Desc": "GC/VA Bodily Injury Payment",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
 							}
 						]
 					}
@@ -2570,56 +3003,412 @@
 			},
 			{
 				"Identifier": "1099NEC",
-				"FilterCriteria": [
+				"filterCriteria": [
 					{
 						"SearchFields": [
 							{
-								"FieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
-								"fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date",
+								"FieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"FieldDescription": "Payment Search->Funds->Funds->Check Date",
 								"Key": null,
-								"Operation": "=",
-								"StartDate": "",
-								"EndDate": null,
+								"Operation": "BETWEEN",
+								"StartDate": "20220701",
+								"EndDate": "20220731",
 								"StartTime": null,
 								"EndTime": null,
 								"CodeList": null,
 								"SearchInputValue": null,
-								"CodeTable": "",
-								"CodeValues": []
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
 							},
 							{
-								"fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-								"fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e186652b1aa20a6e5694c2ccf8a908e92",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type",
 								"Key": null,
-								"Operation": "=",
-								"StartDate": "",
+								"Operation": "<>",
+								"StartDate": null,
 								"EndDate": null,
 								"StartTime": null,
 								"EndTime": null,
 								"CodeList": null,
 								"SearchInputValue": null,
-								"CodeTable": "4|5|7",
+								"CodeTable": "DEPARTMENT",
+								"CodeId": null,
 								"CodeValues": [
 									{
-										"ShortCode": "",
-										"CodeId": "1049"
+										"ShortCode": "H",
+										"CodeId": "39273"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325a80455ec30000390f7b180dbe6f9205f",
+								"FieldDescription": "Payment Search->Funds Payees->Payee Deleted?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "240 EMPLOYER PAID",
+										"CodeId": "23289"
 									},
 									{
 										"ShortCode": "",
-										"CodeId": "1047"
+										"CodeId": "3116"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4663"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4665"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4669"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4671"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4672"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4675"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4676"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4685"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2556"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "37932"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3037"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3038"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2358"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2359"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2360"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2361"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2455"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2951"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2952"
 									}
-								]
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "GRX",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "GSAL",
+										"CodeId": "4684"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "f6b4511141722420c96ffd8579cf4e076bece1e1edfc264b",
+								"FieldDescription": "Payment Search->EVENT->Funds->Department",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "530501",
+										"CodeId": "38619"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"FieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "ACCOUNT",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "999999999",
+										"CodeId": "4"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"FieldDescription": "Payment Search->Funds->Funds->Payment?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "false",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"FieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a8671031fe0bd0063ad2a84b28dcd6304cb248ef2667ea1b1af3",
+								"FieldDescription": "Payment Search->Funds->Funds->Stop Pay?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
 							}
 						],
-						"DisplayFields": [],
+						"DisplayFields": [
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e6f94f810b113d1c5",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid",
+								"Visible": true
+							}
+						],
 						"AdditionalSettings": [
 							{
-								"Key": "UseSourceFileforSuffixUpdates",
+								"Key": "RollUpPaymentsonExport",
 								"Value": false
 							},
 							{
-								"Key": "UpdateEntitySuffixforAllEntities",
-								"Value": false
+								"Key": "ExportPayeeswithTotalPaid",
+								"Value": ""
+							},
+							{
+								"Key": "ExportPayeesbasedon1099Flag",
+								"Value": true
+							},
+							{
+								"Key": "UseDoubleQuotes",
+								"Value": true
+							},
+							{
+								"Key": "IgnoreTaxIDErrors",
+								"Value": true
+							},
+							{
+								"Key": "Box6MedicalReserveType",
+								"Value": [
+									{
+										"Id": 370,
+										"ShortCode": "M",
+										"Desc": "Medical",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 376,
+										"ShortCode": "BI",
+										"Desc": "Bodily Injury",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 372,
+										"ShortCode": "C",
+										"Desc": "Compensation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 369,
+										"ShortCode": "I",
+										"Desc": "Indemnity",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 371,
+										"ShortCode": "L",
+										"Desc": "Litigation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box10TransactionType",
+								"Value": [
+									{
+										"Id": 4665,
+										"ShortCode": "GCAF-BI",
+										"Desc": "GC/VA Claimant Attorney Fees-BI",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box13TransactionType",
+								"Value": [
+									{
+										"Id": 4672,
+										"ShortCode": "GINT",
+										"Desc": "GC/VA Interest",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4661,
+										"ShortCode": "GACRE",
+										"Desc": "VA Accident Reconstruction",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4660,
+										"ShortCode": "GADJ",
+										"Desc": "GC/VA Adjusting",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4662,
+										"ShortCode": "GAPP",
+										"Desc": "GC/VA Appraisal Fees",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4663,
+										"ShortCode": "GBI",
+										"Desc": "GC/VA Bodily Injury Payment",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
 							}
 						]
 					}
@@ -2627,56 +3416,412 @@
 			},
 			{
 				"Identifier": "1099Payees",
-				"FilterCriteria": [
+				"filterCriteria": [
 					{
 						"SearchFields": [
 							{
-								"FieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
-								"fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Last Updated Date",
+								"FieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+								"FieldDescription": "Payment Search->Funds->Funds->Check Date",
 								"Key": null,
-								"Operation": "=",
-								"StartDate": "",
-								"EndDate": null,
+								"Operation": "BETWEEN",
+								"StartDate": "20220701",
+								"EndDate": "20220731",
 								"StartTime": null,
 								"EndTime": null,
 								"CodeList": null,
 								"SearchInputValue": null,
-								"CodeTable": "",
-								"CodeValues": []
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
 							},
 							{
-								"fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-								"fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e186652b1aa20a6e5694c2ccf8a908e92",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type",
 								"Key": null,
-								"Operation": "=",
-								"StartDate": "",
+								"Operation": "<>",
+								"StartDate": null,
 								"EndDate": null,
 								"StartTime": null,
 								"EndTime": null,
 								"CodeList": null,
 								"SearchInputValue": null,
-								"CodeTable": "4|5|7",
+								"CodeTable": "DEPARTMENT",
+								"CodeId": null,
 								"CodeValues": [
 									{
-										"ShortCode": "",
-										"CodeId": "1049"
+										"ShortCode": "H",
+										"CodeId": "39273"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325a80455ec30000390f7b180dbe6f9205f",
+								"FieldDescription": "Payment Search->Funds Payees->Payee Deleted?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "240 EMPLOYER PAID",
+										"CodeId": "23289"
 									},
 									{
 										"ShortCode": "",
-										"CodeId": "1047"
+										"CodeId": "3116"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4663"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4665"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4669"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4671"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4672"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4675"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4676"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "4685"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2556"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "37932"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3037"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "3038"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2358"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2359"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2360"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2361"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2455"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2951"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "2952"
 									}
-								]
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+								"FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "TRANS_TYPES",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "GRX",
+										"CodeId": "4683"
+									},
+									{
+										"ShortCode": "GSAL",
+										"CodeId": "4684"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "f6b4511141722420c96ffd8579cf4e076bece1e1edfc264b",
+								"FieldDescription": "Payment Search->EVENT->Funds->Department",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "530501",
+										"CodeId": "38619"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+								"FieldDescription": "Payment Search->Funds->Funds->Account Lookup",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "ACCOUNT",
+								"CodeId": null,
+								"CodeValues": [
+									{
+										"ShortCode": "999999999",
+										"CodeId": "4"
+									}
+								],
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+								"FieldDescription": "Payment Search->Funds->Funds->Payment?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "false",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+								"FieldDescription": "Payment Search->Funds->Funds->Void Flag",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
+							},
+							{
+								"FieldLink": "ccf2b89e7ea4a8671031fe0bd0063ad2a84b28dcd6304cb248ef2667ea1b1af3",
+								"FieldDescription": "Payment Search->Funds->Funds->Stop Pay?",
+								"Key": null,
+								"Operation": "<>",
+								"StartDate": null,
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": "true",
+								"CodeTable": null,
+								"CodeId": null,
+								"CodeValues": null,
+								"StartCurrency": null,
+								"EndCurrency": null
 							}
 						],
-						"DisplayFields": [],
+						"DisplayFields": [
+							{
+								"FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e6f94f810b113d1c5",
+								"FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid",
+								"Visible": true
+							}
+						],
 						"AdditionalSettings": [
 							{
-								"Key": "UseSourceFileforSuffixUpdates",
+								"Key": "RollUpPaymentsonExport",
 								"Value": false
 							},
 							{
-								"Key": "UpdateEntitySuffixforAllEntities",
-								"Value": false
+								"Key": "ExportPayeeswithTotalPaid",
+								"Value": ""
+							},
+							{
+								"Key": "ExportPayeesbasedon1099Flag",
+								"Value": true
+							},
+							{
+								"Key": "UseDoubleQuotes",
+								"Value": true
+							},
+							{
+								"Key": "IgnoreTaxIDErrors",
+								"Value": true
+							},
+							{
+								"Key": "Box6MedicalReserveType",
+								"Value": [
+									{
+										"Id": 370,
+										"ShortCode": "M",
+										"Desc": "Medical",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 376,
+										"ShortCode": "BI",
+										"Desc": "Bodily Injury",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 372,
+										"ShortCode": "C",
+										"Desc": "Compensation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 369,
+										"ShortCode": "I",
+										"Desc": "Indemnity",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 371,
+										"ShortCode": "L",
+										"Desc": "Litigation",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box10TransactionType",
+								"Value": [
+									{
+										"Id": 4665,
+										"ShortCode": "GCAF-BI",
+										"Desc": "GC/VA Claimant Attorney Fees-BI",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
+							},
+							{
+								"Key": "Box13TransactionType",
+								"Value": [
+									{
+										"Id": 4672,
+										"ShortCode": "GINT",
+										"Desc": "GC/VA Interest",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4661,
+										"ShortCode": "GACRE",
+										"Desc": "VA Accident Reconstruction",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4660,
+										"ShortCode": "GADJ",
+										"Desc": "GC/VA Adjusting",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4662,
+										"ShortCode": "GAPP",
+										"Desc": "GC/VA Appraisal Fees",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									},
+									{
+										"Id": 4663,
+										"ShortCode": "GBI",
+										"Desc": "GC/VA Bodily Injury Payment",
+										"CodeTable": "",
+										"RelatedShortCode": ""
+									}
+								]
 							}
 						]
 					}
