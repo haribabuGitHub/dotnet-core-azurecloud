@@ -36,7 +36,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             RM1099 rM1099 = new RM1099();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.TenMISC, subTaskType, userLogin.DatabaseId, configName);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.TenMISCTaskNameConst, subTaskType, userLogin.DatabaseId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try
@@ -115,7 +115,7 @@ namespace Utilities.API.Helpers.TaskManager
                     TaskTypeId = rM1099.TaskManager.TaskType,
                     SubTaskTypeId = rM1099.TaskManager.SubTaskId,
                     ModuleName = TMConstants.TenMISC,
-                    ConfigName = TMConstants.TenMISC,
+                    ConfigName = TMConstants.TenMISCTaskNameConst,
                 };
                 objTMModel.ExtractToolOptionSetCollection = this.MiscExtractOptionSet(rM1099, userLogin);
                 importExtract.ProcessRequest(objTMModel, rM1099.TaskManager.CronExpression, rM1099.TaskManager.CronType, configKeys);
