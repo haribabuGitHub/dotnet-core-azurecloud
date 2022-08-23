@@ -4061,7 +4061,7 @@
           "ExportDetails": [
             {
               "exportformat": "EXCEL",
-              "exportfolder": "TextPortAPFiles",
+              "exportfolder" : "TextPortAPFiles",
               "exportfilename": "1099Data"
             },
             {
@@ -4071,43 +4071,50 @@
             }
           ],
           "displayColumnHeads": false,
-          "searchCategory": "entity",
+          "searchCategory": "funds",
           "datamanipulationruleengine": false,
           "postextractruleengine": false,
-          "ApiLink": "1099Serach", //Use API link when you have multiple files for extract under a same Module but serach api result is same for all files. in this case we will call search api only once and the same result set will be used to generate separate files. Ideally, the same search result will be used for different files that support different diplay fields and formatting          
+          "ApiLink": "1099Search", //Use API link when you have multiple files for extract under a same Module but serach api result is same for all files. in this case we will call search api only once and the same result set will be used to generate separate files. Ideally, the same search result will be used for different files that support different diplay fields and formatting        
+          //"exportFileName": "1099Data",
           "displayFields": [
             {
-              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
-              "fieldDescription": "Payer Tax Id",
-              "Text": "PayerTaxId",
-              "profile": "MaxLength10"
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+              "Text": "Org Hier.-SSN/Tax ID",
+              "profile": "MaxLength10",
+              "IsPrimaryField": true,
+              "IsRequiredField": true
             },
             {
-              "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
-              "fieldDescription": "Payee SSN",
-              "Text": "Payee SSN",
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "Payee SSN/Tax ID",
               "profile": "MaxLength12",
               "IsRequiredField": true
             },
             {
-              "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
-              "fieldDescription": "Medical Box 6",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "Medical Box 6",
+              "valueFn": "self",
               "Text": "Medical(Box 6)",
-              "profile": "MaxLength255",
-              "IsRequiredField": true,
-              "IsPrimaryField": true
+              "profile": "Fixed10SpaceProfile",
+              "visible": true
             },
             {
-              "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
-              "fieldDescription": "Special Box 13",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "Special Box 13",
+              "valueFn": "self",
               "Text": "Special(Box 13)",
-              "profile": "MaxLength255"
+              "profile": "MaxLength255",
+              "visible": true
             },
             {
-              "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
-              "fieldDescription": "Special (Box 10)",
-              "Text": "Special(Box 10)",
-              "profile": "MaxLength50"
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "Special Box 13",
+              "valueFn": "self",
+              "Text": "Special(Box 13)",
+              "profile": "MaxLength255",
+              "visible": true
             }
           ]
         },
@@ -4125,143 +4132,210 @@
               "exportfilename": "1099Nec"
             }
           ],
-          "searchCategory": "entity",
+          "searchCategory": "funds",
           "displayColumnHeads": false,
           "datamanipulationruleengine": false,
           "postextractruleengine": false,
+          "ApiLink": "1099Search",
           "displayFields": [
             {
-              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
-              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Id",
-              "Text": "Internal Entity Id",
-              "profile": "MaxLength10"
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+              "Text": "Org Hier.-SSN/Tax ID",
+              "profile": "MaxLength10",
+              "IsPrimaryField": true,
+              "IsRequiredField": true
             },
             {
-              "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
-              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Tax Id",
-              "Text": "Tax ID with hyphens",
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "Payee SSN/Tax ID",
               "profile": "MaxLength12",
               "IsRequiredField": true
             },
             {
-              "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
-              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
-              "Text": "Entity Last Name",
-              "profile": "MaxLength255",
-              "IsRequiredField": true,
-              "IsPrimaryField": true
-            },
-            {
-              "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
-              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->First Name",
-              "Text": "Entity First Name",
-              "profile": "MaxLength255"
-            },
-            {
-              "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
-              "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 1",
-              "Text": "Address line one",
-              "profile": "MaxLength50"
-            },
-            {
-              "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cf7b4da2beea479a",
-              "fieldDescription": "People/Entity Search->Address->Addresses->Entity Address 2",
-              "Text": "Address line two",
-              "profile": "MaxLength50"
-            },
-            {
-              "fieldLink": "dca88cfbe4a18f67307ebf6a5ff3da1fa91d4b9771047669",
-              "fieldDescription": "People/Entity Search->Address->Addresses->Entity City",
-              "Text": "City",
-              "profile": "MaxLength50"
-            },
-            {
-              "fieldLink": "dca88cfbe4a18f679ef03bd8374536ab075afbb93d8abcec",
-              "fieldDescription": "People/Entity Search->Address->Addresses->State",
-              "Text": "State",
-              "profile": "MaxLength4"
-            },
-            {
-              "fieldLink": "dca88cfbe4a18f67f5e787a6aa7580a89982a379ba78fa5f",
-              "fieldDescription": "People/Entity Search->Address->Addresses->Zip Code",
-              "Text": "Zip Code",
-              "profile": "MaxLength10"
-            },
-            {
-              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-              "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
-              "Text": "Type of entity in Riskmaster",
-              "profile": "MaxLength18"
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
+              "Text": "Amount"
             }
-          ],
-          "searchFields": [
-            {
-              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-              "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id"
-            },
-            {
-              "fieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
-              "fieldDescription": "People/Entity Search->Entity->Entity Last Updated Date"
-            },
-            {
-              "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
-              "fieldDescription": "People/Entity Search->Entity->Entity Category code id"
-            }
+
           ]
         },
         {
           "Identifier": "1099Payees",
-          "description": "Export MISC Data  - 1099Payees",
+          "description": "Export Payees  - 1099Payees",
           "ExportDetails": [
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099DataPayees"
+              "exportfilename": "1099Payees"
             },
             {
               "exportformat": "FIXEDLENGTH",
-              "exportfilename": "1099DataPayees"
+              "exportfilename": "1099Payees"
             }
           ],
           "displayColumnHeads": false,
-          "searchCategory": "entity",
+          "searchCategory": "funds",
           "datamanipulationruleengine": false,
           "postextractruleengine": false,
-          "ApiLink": "1099Serach", //Use API link when you have multiple files for extract under a same Module but serach api result is same for all files. in this case we will call search api only once and the same result set will be used to generate separate files. Ideally, the same search result will be used for different files that support different diplay fields and formatting        
-          //"exportFileName": "1099Data",
+          "ApiLink": "1099Search",
           "displayFields": [
             {
-              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
-              "fieldDescription": "Payer Tax Id",
-              "Text": "PayerTaxId",
-              "profile": "MaxLength10"
-            },
-            {
-              "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
-              "fieldDescription": "Payee SSN",
-              "Text": "Payee SSN",
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "Payee SSN/Tax ID",
               "profile": "MaxLength12",
               "IsRequiredField": true
             },
             {
-              "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
-              "fieldDescription": "Medical Box 6",
-              "Text": "Medical(Box 6)",
-              "profile": "MaxLength255",
-              "IsRequiredField": true,
-              "IsPrimaryField": true
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "Tax ID Type",
+              "profile": "MaxLength12"
             },
             {
-              "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
-              "fieldDescription": "Special Box 13",
-              "Text": "Special(Box 13)",
-              "profile": "MaxLength255"
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c0a0c69c96a840ae3e70c7b6bb3d6d24",
+              "fieldDescription": "Payment Search->Funds Payees->Payee First Name",
+              "Text": "Payee First Name",
+              "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
-              "fieldDescription": "Special (Box 10)",
-              "Text": "Special(Box 10)",
-              "profile": "MaxLength50"
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325dc8dedd34965eecd7ccd426ffc447cac",
+              "fieldDescription": "Payment Search->Funds Payees->Payee Last Name",
+              "Text": "Payee Last Name",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325dc8dedd34965eecd7ccd426ffc447cac",
+              "fieldDescription": "Payment Search->Funds Payees->Payee Last Name",
+              "Text": "PayeeFirstAndLastName",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c46f01b38578ac97",
+              "fieldDescription": "Payment Search->Funds Payees->Payee Address 1",
+              "Text": "Payee Address 1",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325bab3502799986b6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee Address 2",
+              "Text": "Payee Address 2",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325f041025d8b8d3734",
+              "fieldDescription": "Payment Search->Funds Payees->Payee City",
+              "Text": "Payee City",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f3253447770c0e6a9d8e58432301c581f684",
+              "fieldDescription": "Payment Search->Funds Payees->Payee State",
+              "Text": "Payee State",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c2427dd8256eaa1ff2b81e548f6ae957",
+              "fieldDescription": "Payment Search->Funds Payees->Payee ZIP Code",
+              "Text": "Payee ZIP Code",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e6f94f810b113d1c5",
+              "fieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid",
+              "Text": "Payee Eid",
+              "profile": "MaxLength12"
+            }
+          ]
+        },
+        {
+          "Identifier": "1099Org",
+          "description": "Export Payers  - 1099Org",
+          "ExportDetails": [
+            {
+              "exportformat": "EXCEL",
+              "exportfolder": "TextPortAPFiles",
+              "exportfilename": "1099Org"
+            },
+            {
+              "exportformat": "FIXEDLENGTH",
+              "exportfilename": "1099Org"
+            }
+          ],
+          "displayColumnHeads": false,
+          "searchCategory": "funds",
+          "datamanipulationruleengine": false,
+          "postextractruleengine": false,
+          "ApiLink": "1099Search",
+          "displayFields": [
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+              "Text": "Payer Tax ID",
+              "profile": "MaxLength12",
+              "IsRequiredField": true
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+              "Text": "Tax ID Type",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Name",
+              "Text": "Payer Last Name",
+              "profile": ""
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
+              "Text": "Also Known As",
+              "profile": ""
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "Text": "Payer Address 1",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029f81cbfb48ea0840e",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 2",
+              "Text": "Payer Address 2",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "Text": "Payer Address",
+              "profile": ""
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0297fcdff23a05fdd2b",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-City",
+              "Text": "Payer City",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029ec371ada6c41b6f8dba2e4eac63103ca",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "Text": "Payer State",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029472e9ecf93f6c6fd68da6a8b75e03686",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "Text": "Payer ZIP Code",
+              "profile": "MaxLength12"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0291e835c61f7b4c0c1",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
+              "Text": "Payer Phone 1",
+              "profile": "MaxLength12"
             }
           ]
         }
@@ -4270,48 +4344,178 @@
   },
   "ApiLink": {
     "ApiDetails": {
-      "1099Serach": {
+      "1099Search": {
         "description": "Export MISC Data  - 1099Data",
         "searchCategory": "funds",
         "displayFields": [
           {
-            "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
-            "fieldDescription": "Payer Tax Id",
-            "Text": "PayerTaxId"
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+            "Text": "Org Hier.-SSN/Tax ID"
           },
           {
-            "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
-            "fieldDescription": "Payee SSN",
-            "Text": "Payee SSN"
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+            "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+            "Text": "Payee SSN/Tax ID"
           },
           {
-            "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
-            "fieldDescription": "Medical Box 6",
+            "source": "OptionSet.AdditionalSettings",
+            "fieldLink": "Medical Box 6",
+            "valueFn": "self",
             "Text": "Medical(Box 6)"
           },
           {
-            "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
-            "fieldDescription": "Special Box 13",
+            "source": "OptionSet.AdditionalSettings",
+            "fieldLink": "Special Box 13",
+            "valueFn": "self",
             "Text": "Special(Box 13)"
           },
           {
-            "fieldLink": "dca88cfbe4a18f67dc4e0a00ae88d189cc14e70360e3a43a",
-            "fieldDescription": "Special (Box 10)",
-            "Text": "Special(Box 10)"
+            "source": "OptionSet.AdditionalSettings",
+            "fieldLink": "Special Box 13",
+            "valueFn": "self",
+            "Text": "Special(Box 13)"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+            "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+            "Text": "Tax ID Type"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c0a0c69c96a840ae3e70c7b6bb3d6d24",
+            "fieldDescription": "Payment Search->Funds Payees->Payee First Name",
+            "Text": "Payee First Name"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325dc8dedd34965eecd7ccd426ffc447cac",
+            "fieldDescription": "Payment Search->Funds Payees->Payee Last Name",
+            "Text": "Payee Last Name"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c46f01b38578ac97",
+            "fieldDescription": "Payment Search->Funds Payees->Payee Address 1",
+            "Text": "Payee Address 1"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325bab3502799986b6d",
+            "fieldDescription": "Payment Search->Funds Payees->Payee Address 2",
+            "Text": "Payee Address 2"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325f041025d8b8d3734",
+            "fieldDescription": "Payment Search->Funds Payees->Payee City",
+            "Text": "Payee City"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f3253447770c0e6a9d8e58432301c581f684",
+            "fieldDescription": "Payment Search->Funds Payees->Payee State",
+            "Text": "Payee State"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c2427dd8256eaa1ff2b81e548f6ae957",
+            "fieldDescription": "Payment Search->Funds Payees->Payee ZIP Code",
+            "Text": "Payee ZIP Code"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e6f94f810b113d1c5",
+            "fieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Eid",
+            "Text": "Payee Eid"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Name",
+            "Text": "Payer Last Name"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
+            "Text": "Also Known As"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+            "Text": "Payer Address 1"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c029f81cbfb48ea0840e",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 2",
+            "Text": "Payer Address 2"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+            "Text": "Payer Address"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c0297fcdff23a05fdd2b",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-City",
+            "Text": "Payer City"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c029ec371ada6c41b6f8dba2e4eac63103ca",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+            "Text": "Payer State"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c029472e9ecf93f6c6fd68da6a8b75e03686",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+            "Text": "Payer ZIP Code"
+          },
+          {
+            "fieldLink": "12daf08e382a7b3a011fb5b87290c0291e835c61f7b4c0c1",
+            "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
+            "Text": "Payer Phone 1"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+            "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
+            "Text": "Amount"
           }
         ],
         "searchFields": [
           {
-            "fieldLink": "5b18733b9227b1437cf616e0432a0d4b7014babd3307aa1fd7a034738740e05e",
-            "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id"
+            "FieldLink": "ccf2b89e7ea4a867a50e5d9d372798d4cee0a34d511245d4821e14a6debefd0a",
+            "FieldDescription": "Payment Search->Funds->Funds->Check Date"
           },
           {
-            "fieldLink": "5b18733b9227b1433394a0d5383cf2429665ddc5edd72e5f29423dbd86eb90c2",
-            "fieldDescription": "People/Entity Search->Entity->Entity Last Updated Date"
+            "fieldLink": "f6b4511141722420c96ffd8579cf4e076bece1e1edfc264b",
+            "fieldDescription": "Payment Search->EVENT->Event Info->Payer Department"
           },
           {
-            "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
-            "fieldDescription": "People/Entity Search->Entity->Entity Category code id"
+            "FieldLink": "ccf2b89e7ea4a867e5747d6449f8a660bcd629408df4aa5e186652b1aa20a6e5694c2ccf8a908e92",
+            "FieldDescription": "Payment Search->FUNDS_X_PAYEE->Funds Payees->Payee Type"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325a80455ec30000390f7b180dbe6f9205f",
+            "FieldDescription": "Payment Search->Funds Payees->Payee Deleted?"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867bedc654dffbcd8ec141a319a96da80f5",
+            "FieldDescription": "Payment Search->Funds->Funds->Claim Id"
+          },
+          {
+            "FieldLink": "b58cc59c6c473410186f94545b08cf5cdda7bd809b3b549baa8afb4db1a00721",
+            "FieldDescription": "Payment Search->Claim->Claim Info->Line of Business"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
+            "FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867bc2dad72cae372b4c4a13301413f3df7",
+            "FieldDescription": "Payment Search->Funds->Funds->Account Lookup"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+            "FieldDescription": "Payment Search->Funds->Funds->Payment?"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+            "FieldDescription": "Payment Search->Funds->Funds->Void Flag"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a8671031fe0bd0063ad2a84b28dcd6304cb248ef2667ea1b1af3",
+            "FieldDescription": "Payment Search->Funds->Funds->Stop Pay?"
           }
         ]
       }

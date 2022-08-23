@@ -183,6 +183,20 @@ namespace Search.Infrastructure.Helpers
             this.AddFundsClaimantInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsAccountInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
             this.AddFundsXPayeeInPaymentSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+            this.AddEventInPayementSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+        }
+
+        private void AddEventInPayementSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("CLAIM");
+            objSearchResults.Tablelist.Add("EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "FUNDS.CLAIM_ID", "CLAIM");
+            objSearchResults.Tablelist.Add("EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.EVENT_ID", "EVENT.EVENT_ID", "EVENT");
+            objSearchResults.Tablelist.Add("ORG_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EVENT.DEPT_EID", "ORG_ENTITY.ENTITY_ID", "ENTITY ORG_ENTITY");
         }
 
         private void AddFundsTransSplitInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
