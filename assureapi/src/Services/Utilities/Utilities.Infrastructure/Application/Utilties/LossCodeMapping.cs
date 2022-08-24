@@ -24,10 +24,11 @@
     using System.Threading;
     using System.Xml;
     using System.Xml.Linq;
-    using Utilities.Infrastructure.PolicySystem;
     using Conversion = Claims.Common.Conversion;
     using RMConfigurationManager = Claims.Common.RMConfigurationManager;
     using RMConfigurator = Claims.Common.RMConfigurator;
+    using static Claims.Shared.Business.PolicyInterface.LossCodeMapping;
+    using Claims.Shared.Business.PolicyInterface;
 
     public class LossCodeMapping
     {
@@ -45,13 +46,6 @@
         /// Connection String List property
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
-
-        public enum ImportMaping
-        {
-            SavedSuccessfully = 0,
-            DuplicateMappingExists = 1,
-            ErrorOccured = 2
-        };
 
         private struct LosstypeStruct
         {
@@ -587,7 +581,7 @@
         /// <param name="bSaveType"></param>
         /// <param name="sErrorMsg"></param>
         /// <returns></returns>
-        public ImportMaping SaveMapping(int iPolicySystemID, string sPolicyLob, string sCvgTypeCode, string sLossCode, bool bSaveType, ref string sErrorMsg)
+        public MappingStatus SaveMapping(int iPolicySystemID, string sPolicyLob, string sCvgTypeCode, string sLossCode, bool bSaveType, ref string sErrorMsg)
         {
             int iPolicyLob ;
             int iCvgTypeCode;
@@ -609,7 +603,7 @@
                     iLossCode = objCache.GetRelatedShortCode(iPolicyLob) == "WL" ? objCache.GetCodeId(sLossCode, "DISABILITY_TYPE") : objCache.GetCodeId(sLossCode, "LOSS_CODES");
                     if (ValidateData(iPolicyLob, iCvgTypeCode, iLossCode, ref sErrorMsg))
                     {
-                        return ImportMaping.ErrorOccured;
+                        return MappingStatus.ErrorOccured;
                     }
                 }
                 else
@@ -619,7 +613,7 @@
 
                 if (CheckDuplicate(iPolicyLob, iCvgTypeCode, iLossCode, iPolicySystemID, iTableId))
                 {
-                    return ImportMaping.DuplicateMappingExists;
+                    return MappingStatus.DuplicateMappingExists;
                 }
 
                 using DbWriter dbWriter = DbFactory.GetDbWriter(m_sConnString);
@@ -630,13 +624,13 @@
                 dbWriter.Fields.Add("LOSS_CODE", iLossCode);
                 dbWriter.Fields.Add("POLICY_SYSTEM_ID", iPolicySystemID);
                 dbWriter.Execute();
-                return ImportMaping.SavedSuccessfully;
+                return MappingStatus.SavedSuccessfully;
 
             }
             catch (Exception p_objExp)
             {
                 sErrorMsg = (p_objExp.InnerException != null) ? p_objExp.InnerException.Message : p_objExp.Message;
-                return ImportMaping.ErrorOccured;
+                return MappingStatus.ErrorOccured;
             }
         }
 
@@ -697,7 +691,7 @@
         {
 
             string[] sPolicySystemIdArray = sPolicySystemIds.Split(',');
-            ImportMaping iReturnValue;
+            MappingStatus iReturnValue;
             StringBuilder objStr;
             string policysystemname;
             string sErrorMsg = string.Empty;
@@ -737,14 +731,14 @@
             return sFileContent;
         }
 
-        private void BindErrorText(StringBuilder objStr, ImportMaping iReturnValue, string policylob, string coveragetype, string losscode, string policysystem)
+        private void BindErrorText(StringBuilder objStr, MappingStatus iReturnValue, string policylob, string coveragetype, string losscode, string policysystem)
         {
             switch (iReturnValue)
             {
-                case ImportMaping.DuplicateMappingExists:
+                case MappingStatus.DuplicateMappingExists:
                     objStr.AppendLine(" Duplicate mapping exits for Policy LOB :" + policylob + ",  Coverage type :" + coveragetype + " Loss code:" + losscode + " for Policy System " + policysystem);
                     break;
-                case UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured:
+                case MappingStatus.ErrorOccured:
                     objStr.AppendLine(" Error occured while saving  mapping  for Policy LOB :" + policylob + ",  Coverage type :" + coveragetype + " Loss code:" + losscode + " for Policy System " + policysystem);
                     objStr.AppendLine(" Error message :-");
                     break;

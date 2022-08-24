@@ -4,7 +4,6 @@
     using System.IO;
     using System.Text;
     using System.Xml;
-    using Utilities.Infrastructure.PolicySystem;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -13,6 +12,7 @@
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
     using RMConfigurator = Claims.Common.RMConfigurator;
+    using Claims.Shared.Business.PolicyInterface;
 
     public class PolicyBatchFile 
     {
