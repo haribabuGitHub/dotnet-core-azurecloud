@@ -1,6 +1,4 @@
-﻿
-
-namespace Claims.Scheduler.LossCodesImportReplicate
+﻿namespace Claims.Scheduler.LossCodesImportReplicate
 {
     using Claims.Cache;
     using Claims.Common;
@@ -15,7 +13,6 @@ namespace Claims.Scheduler.LossCodesImportReplicate
     using System;
     using System.Collections.Generic;
     using System.Data;
-    using System.Globalization;
     using System.IO;
     using System.Text;
 
@@ -65,31 +62,16 @@ namespace Claims.Scheduler.LossCodesImportReplicate
         public string Execute()
         {
             StringBuilder logInfo;
-            LossCodeMapping.MappingStatus mappingStatus;
 
-            string fileName, filePath, errorMessage = String.Empty;
-            DataTable objDataTable = null;
+            string fileName, filePath;
+            DataTable objDataTable;
 
             if (this.userlogin.DatabaseId <= 0)
             {
                 throw new RMAppException(this.GlobalString("Claims.Scheduler.LossCodesImportReplicate.Authentication"));
             }
 
-
-            if (this.isReplicationTask)
-            {
-                using DataSet objDataSet = DbFactory.GetDataSet(this.userlogin.objRiskmasterDatabase.ConnectionString, $"SELECT POLICY_LOB, CVG_TYPE_CODE, LOSS_CODE FROM CVG_LOSS_LOB_MAPPING WHERE POLICY_SYSTEM_ID = {this.replicationSourcePolicysystemId}", this.clientId);
-
-                if ((objDataSet != null) && (objDataSet.Tables[0] != null))
-                {
-                    objDataTable = objDataSet.Tables[0];
-                }
-
-            }
-            else
-            {
-                objDataTable = GetDataTable(Conversion.ConvertObjToStr(this.base64ImportFile));
-            }
+            objDataTable = GetLossCodeMappingCodes();
 
             var rmConfigurator = new RMConfigurator(this.configKeys);
             filePath = rmConfigurator.TempPath + "\\LossCodeMappingImport\\";
@@ -98,41 +80,12 @@ namespace Claims.Scheduler.LossCodesImportReplicate
             if (objDataTable != null)
             {
                 logInfo = new StringBuilder();
-                if (this.isReplicationTask)
-                {
-                    this.Log("Claims.Scheduler.LossCodesImportReplicate.ReplicationStart");
-                }
-                else
-                {
-                    this.Log("Claims.Scheduler.LossCodesImportReplicate.ImportStart");
-                }
 
-                string policyLob, coverageType, lossCode, policySystemName;
+                GetLogPrefix();
+                
                 foreach (string sPolicySystemId in this.destinaionPolicySystemIds.Split(','))
                 {
-                    foreach (DataRow dr in objDataTable.Rows)
-                    {
-
-                        mappingStatus = this.sharedFunc.SaveMapping(Conversion.ConvertStrToInteger(sPolicySystemId), dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), this.isReplicationTask, ref errorMessage);
-
-                        if (this.isReplicationTask)
-                        {
-                            policyLob = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[0], this.clientId));
-                            coverageType = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[1], this.clientId));
-                            lossCode = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[2], this.clientId));
-                        }
-                        else
-                        {
-                            policyLob = Conversion.ConvertObjToStr(dr[0]);
-                            coverageType = Conversion.ConvertObjToStr(dr[1]);
-                            lossCode = Conversion.ConvertObjToStr(dr[2]);
-                        }
-
-                        policySystemName = GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId.Split("_")[0]));
-
-                        // Will append in the stringbuilder logInfo.
-                        FailedMappingReason(logInfo, mappingStatus, policyLob, coverageType, lossCode, policySystemName, errorMessage);
-                    }
+                    ValidateAndSaveMappings(logInfo, objDataTable, sPolicySystemId);
                 }
 
                 if (File.Exists(filePath + fileName))
@@ -147,6 +100,74 @@ namespace Claims.Scheduler.LossCodesImportReplicate
             }
 
             return this.GlobalString("Claims.Scheduler.LossCodesImportReplicate.TaskSuccessMessage");
+        }
+
+        private void ValidateAndSaveMappings(StringBuilder logInfo, DataTable objDataTable, string sPolicySystemId)
+        {
+            string policySystemName, errorMessage = String.Empty;
+            LossCodeMapping.MappingStatus mappingStatus;
+
+            foreach (DataRow dr in objDataTable.Rows)
+            {
+
+                mappingStatus = this.sharedFunc.SaveMapping(Conversion.ConvertStrToInteger(sPolicySystemId), dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), this.isReplicationTask, ref errorMessage);
+
+                GetMappingKeys(out string policyLob, out string coverageType, out string lossCode, dr);
+
+                policySystemName = GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId.Split("_")[0]));
+
+                // Will append in the stringbuilder logInfo.
+                FailedMappingReason(logInfo, mappingStatus, policyLob, coverageType, lossCode, policySystemName, errorMessage);
+            }
+        }
+
+        private void GetMappingKeys(out string policyLob, out string coverageType, out string lossCode, DataRow dr)
+        {
+            if (this.isReplicationTask)
+            {
+                policyLob = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[0], this.clientId));
+                coverageType = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[1], this.clientId));
+                lossCode = this.localcache.GetShortCode(Conversion.ConvertObjToInt(dr[2], this.clientId));
+            }
+            else
+            {
+                policyLob = Conversion.ConvertObjToStr(dr[0]);
+                coverageType = Conversion.ConvertObjToStr(dr[1]);
+                lossCode = Conversion.ConvertObjToStr(dr[2]);
+            }
+        }
+
+        private void GetLogPrefix()
+        {
+            if (this.isReplicationTask)
+            {
+                this.Log("Claims.Scheduler.LossCodesImportReplicate.ReplicationStart");
+            }
+            else
+            {
+                this.Log("Claims.Scheduler.LossCodesImportReplicate.ImportStart");
+            }
+        }
+
+        DataTable GetLossCodeMappingCodes()
+        {
+            DataTable objDataTable = null;
+
+            if (this.isReplicationTask)
+            {
+                using DataSet objDataSet = DbFactory.GetDataSet(this.userlogin.objRiskmasterDatabase.ConnectionString, $"SELECT POLICY_LOB, CVG_TYPE_CODE, LOSS_CODE FROM CVG_LOSS_LOB_MAPPING WHERE POLICY_SYSTEM_ID = {this.replicationSourcePolicysystemId}", this.clientId);
+
+                if ((objDataSet != null) && (objDataSet.Tables[0] != null))
+                {
+                    objDataTable = objDataSet.Tables[0];
+                }
+            }
+            else
+            {
+                objDataTable = GetDataTable(Conversion.ConvertObjToStr(this.base64ImportFile));
+            }
+
+            return objDataTable;
         }
 
         public void FileToDatabase(string sFileName, string iJobId, string sFilePath)
