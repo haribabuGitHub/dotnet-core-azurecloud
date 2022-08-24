@@ -402,18 +402,23 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (categoryIds.Count > 0)
             {
+                categoryIds.RemoveAll(id => id == string.Empty);
                 string ids = string.Join(",", categoryIds);
                 var query = from val in ids.Split(',')
                             select int.Parse(val);
-                foreach (var item in query)
+
+                if (query != null)
                 {
-                    if (item.ToString() != string.Empty)
+                    foreach (var item in query)
                     {
-                        Codes codes = new Codes
+                        if (item.ToString() != string.Empty)
                         {
-                            Id = Conversion.ConvertStrToInteger(item.ToString()),
-                        };
-                        lst.Add(codes);
+                            Codes codes = new Codes
+                            {
+                                Id = Conversion.ConvertStrToInteger(item.ToString()),
+                            };
+                            lst.Add(codes);
+                        }
                     }
                 }
             }
