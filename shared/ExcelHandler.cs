@@ -163,7 +163,9 @@ namespace Claims.Shared.SharedFunctions
                 cellFormat.ApplyNumberFormat = BooleanValue.FromBoolean(true);
             }
 
-            styleSheet.CellFormats.Append(cellFormat);
+            List<CellFormat> cellFormats = new List<CellFormat>();
+            cellFormats.Add(cellFormat);
+            styleSheet.CellFormats.Append(cellFormats);
             UInt32Value result = styleSheet.CellFormats.Count;
             styleSheet.CellFormats.Count++;
             return result;
