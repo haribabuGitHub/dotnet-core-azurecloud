@@ -1,4 +1,4 @@
-﻿namespace Utilities.Infrastructure.PolicySystem
+﻿namespace Claims.Shared.Business.PolicyInterface
 {
     using System;
     using System.Xml;
@@ -46,38 +46,30 @@
         {
             string sSQL;
             int PSMappedCodeID = 0;
-            DbReader objDbReader;
             SysSettings objSettings;
+
             try
             {
                 objSettings = new SysSettings(m_sConnectString, m_iClientId, configKeys, connectionStrings);
                 if (objSettings.UseCodeMapping)
                 {
-                    sSQL = "SELECT POLICY_CODE_MAPPING.PS_CODE_ID FROM POLICY_CODE_MAPPING INNER JOIN GLOSSARY ON POLICY_CODE_MAPPING.RMX_TABLE_ID = GLOSSARY.TABLE_ID" +
-                            " INNER JOIN CODES ON POLICY_CODE_MAPPING.PS_CODE_ID = CODES.CODE_ID WHERE GLOSSARY.SYSTEM_TABLE_NAME ='" + TableName +
-                            "' AND POLICY_CODE_MAPPING.RMX_CODE_ID =" + RMXCodeId + " AND CODES.DELETED_FLAG <> -1"
-                            + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + sPolicySystemID;
-                    using (objDbReader = DbFactory.GetDbReader(m_sConnectString, sSQL))
-                    {
+                    sSQL = $"SELECT POLICY_CODE_MAPPING.PS_CODE_ID FROM POLICY_CODE_MAPPING INNER JOIN GLOSSARY ON POLICY_CODE_MAPPING.RMX_TABLE_ID = GLOSSARY.TABLE_ID INNER JOIN CODES ON POLICY_CODE_MAPPING.PS_CODE_ID = CODES.CODE_ID WHERE GLOSSARY.SYSTEM_TABLE_NAME ='{TableName}' AND POLICY_CODE_MAPPING.RMX_CODE_ID ={RMXCodeId} AND CODES.DELETED_FLAG <> -1 AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID ={sPolicySystemID}";
+                    using DbReader objDbReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+
                         if (objDbReader.Read())
                         {
                             PSMappedCodeID = objDbReader.GetInt("PS_CODE_ID");
                         }
-                    }
                 }
 
-
-                if (int.Equals(PSMappedCodeID, 0))
+                if (Equals(PSMappedCodeID, 0))
                 {
-                    if (TableName == "STATES")
-                        return 0;
-                    else
-                        PSMappedCodeID = RMXCodeId;
+                    PSMappedCodeID = TableName == "STATES" ? 0 : RMXCodeId;
                 }
             }
             catch (Exception p_objException)
             {
-                throw new RMAppException(String.Format(Globalization.GetString("PolicySystemInterface.GetPSMappedCodesFromRMXCode.FetchingMappedCodesError", m_iClientId), ExceptionParameter), p_objException);
+                throw new RMAppException(string.Format(Globalization.GetString("PolicySystemInterface.GetPSMappedCodesFromRMXCode.FetchingMappedCodesError", m_iClientId), ExceptionParameter), p_objException);
             }
             return PSMappedCodeID;
         }
@@ -102,7 +94,7 @@
                     sSQL = "SELECT POLICY_X_WEB.POLICY_SYSTEM_ID,POLICY_X_WEB.POLICY_SYSTEM_NAME,POLICY_X_WEB.DEFAULT_POL_FLAG,POLICY_X_WEB.POLICY_SYSTEM_CODE,POLICY_X_WEB.CLIENTFILE_FLAG, POLICY_X_WEB.LOC_COMPNY,MASTER_COMPANY, CODES.SHORT_CODE FROM POLICY_X_WEB LEFT JOIN CODES ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID ";
                     if (!bincludeinternalpolicysystem)
                     {
-                        sSQL = sSQL + "  WHERE POLICY_SYSTEM_CODE != " + objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
+                        sSQL = $"{sSQL}  WHERE POLICY_SYSTEM_CODE != {objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE")}";
                     }
 
                     sSQL += "    ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";
@@ -117,10 +109,7 @@
                             isRecordsFound = true;
                             objOptionXmlElement = objXmlDocument.CreateElement("option");
                             sPolSysTypeCd = objCache.GetShortCode(objDbReader.GetInt("POLICY_SYSTEM_CODE"));
-                            sValue = Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_ID")) + " | " + Conversion.ConvertObjToStr(objDbReader.GetValue("CLIENTFILE_FLAG"))
-                                    + "|" + objDbReader.GetString("LOC_COMPNY") + " | " + objDbReader.GetString("MASTER_COMPANY")
-                                     + "|" + (objDbReader.GetString("SHORT_CODE")).ToUpper()
-                                     + "|" + sPolSysTypeCd + "|" + Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_CODE"));
+                            sValue = $"{Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_ID"))} | {Conversion.ConvertObjToStr(objDbReader.GetValue("CLIENTFILE_FLAG"))}|{objDbReader.GetString("LOC_COMPNY")} | {objDbReader.GetString("MASTER_COMPANY")}|{objDbReader.GetString("SHORT_CODE").ToUpper()}|{sPolSysTypeCd}|{Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_CODE"))}";
                             objOptionXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_ID")));
                             objOptionXmlElement.SetAttribute("policy_system_type", Conversion.ConvertObjToStr(objDbReader.GetValue("POLICY_SYSTEM_CODE")));
                             objOptionXmlElement.SetAttribute("default_policy_flag", Convert.ToString(objDbReader.GetInt16("DEFAULT_POL_FLAG")));

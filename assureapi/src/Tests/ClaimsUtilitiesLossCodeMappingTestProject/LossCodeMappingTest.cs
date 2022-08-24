@@ -104,7 +104,7 @@ namespace ClaimsUtilitiesLossCodeMappingTestProject
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
 
-            this.controller = new LossCodeMappingController(mockSharedservices.Object, commonServiceMock.Object, mockConfiguration)
+            this.controller = new LossCodeMappingController(mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

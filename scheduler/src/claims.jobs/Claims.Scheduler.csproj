@@ -59,6 +59,7 @@
     <ProjectReference Include="..\BESScheduler\Claims.Scheduler.BESScheduler.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.ReserveBalance\Claims.Scheduler.ReserveBalance.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.FinancialHistoryProcessing\Claims.Scheduler.FinancialHistoryProcessing.csproj" />
+    <ProjectReference Include="..\ClaimsScheduler.LossCodeMapping\Claims.Scheduler.LossCodesImportReplicate.csproj" />
     <ProjectReference Include="..\DA1099\Claims.Scheduler.DA1099.csproj" />
     <ProjectReference Include="..\ImportTool\Claims.Scheduler.ImportTools.csproj" />
     <ProjectReference Include="..\ExtractTool\Claims.Scheduler.ExtractTool.csproj" />    

@@ -14,7 +14,6 @@ namespace Utilities.API.Controllers
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Application.Models.Common;
@@ -31,8 +30,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The commonService.</param>
-        /// <param name="configuration">The Configurations.</param>
-        public LossCodeMappingController(ISharedServices sharedServices, ICommonService commonService, IConfiguration configuration)
+        public LossCodeMappingController(ISharedServices sharedServices, ICommonService commonService)
             : base(sharedServices, commonService)
         {
         }

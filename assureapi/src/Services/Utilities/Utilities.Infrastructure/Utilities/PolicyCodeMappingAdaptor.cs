@@ -7,7 +7,7 @@
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
-    using Utilities.Infrastructure.PolicySystem;
+    using Claims.Shared.Business.PolicyInterface;
 
     public class PolicyCodeMappingAdaptor:BusinessAdaptorBase, IPolicyCodeMappingAdaptor
     {
