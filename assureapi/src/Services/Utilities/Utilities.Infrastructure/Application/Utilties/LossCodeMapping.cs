@@ -1531,6 +1531,7 @@
 
         private UInt32Value CreateCellFormat(Stylesheet styleSheet, UInt32Value fontIndex, UInt32Value fillIndex, UInt32Value numberFormatId)
         {
+
             CellFormat cellFormat = new CellFormat();
 
             if (fontIndex != null)
@@ -1545,7 +1546,9 @@
                 cellFormat.ApplyNumberFormat = BooleanValue.FromBoolean(true);
             }
 
-            styleSheet.CellFormats.Append(cellFormat);
+            List<CellFormat> cellFormats = new List<CellFormat>();
+            cellFormats.Add(cellFormat);
+            styleSheet.CellFormats.Append(cellFormats);
 
             UInt32Value result = styleSheet.CellFormats.Count;
             styleSheet.CellFormats.Count++;
