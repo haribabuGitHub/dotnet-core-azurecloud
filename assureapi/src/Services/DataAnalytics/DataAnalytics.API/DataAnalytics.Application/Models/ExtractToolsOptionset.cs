@@ -8,6 +8,12 @@ namespace DataAnalytics.Application.Models
     /// </summary>
     public class ExtractToolsOptionset
     {
+
+        /// <summary>
+        /// Identifier
+        /// </summary>
+        public string Identifier { get; set; }
+
         /// <summary>
         /// FilterCriteria
         /// </summary>

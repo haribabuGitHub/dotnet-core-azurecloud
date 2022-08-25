@@ -177,11 +177,17 @@ namespace Claims.ExtractTool.Services
                 Profile profile = null;
                 var value = "";
 
-                if (_profile.Profiles.ContainsKey(x.Profile))
+                if (string.IsNullOrEmpty(x.Profile))
+                {
+                    profile = new Profile();
+                    value = _helper.GetPropertryValue(obj, x, profile);
+                    profile.Length = value.Length;
+                }
+                else if (_profile.Profiles.ContainsKey(x.Profile))
                 {
                     profile = _profile.Profiles[x.Profile];
+                    value = _helper.GetPropertryValue(obj, x, profile);
                 }
-                value = _helper.GetPropertryValue(obj, x, profile);
                 addRow = _helper.CheckForRequiredField(x, value, missingValues);
 
                 if (addRow && profile != null)

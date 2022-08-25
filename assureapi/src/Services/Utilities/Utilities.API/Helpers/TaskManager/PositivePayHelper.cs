@@ -223,15 +223,6 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
 
-            if (bankFormat == "BNY" && ppy.Fileformat.ShortCode.ToUpper() == "DET")
-            {
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name", false));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination", false));
-            }
-
-            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-
             optionSet.filterCriteria.Add(filterCriteria);
             filterCriteria = new FilterCriteria();
 
@@ -264,15 +255,6 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("CompanyName", ppy.Companyname));
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
-
-            if (bankFormat == "BNY" && ppy.Fileformat.ShortCode.ToUpper() == "DET")
-            {
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CompanyName", false, "Option set company name", false));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("Destination", false, "Option set destination", false));
-            }
-
-            filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS|VOID_DATE", false, "Payment Search->Funds->Funds->Void/Clear Date"));
 
             optionSet.filterCriteria.Add(filterCriteria);
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);

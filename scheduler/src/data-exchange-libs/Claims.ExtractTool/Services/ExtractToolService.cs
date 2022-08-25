@@ -192,6 +192,7 @@ namespace Claims.ExtractTool.Services
                 if (_apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
                 {
                     searchFields = _apiLink.APIDetails[_mapping.ApiLink].SearchFields;
+                    _mapping.SearchFields = searchFields;
                 }
                 else
                 {
@@ -206,17 +207,37 @@ namespace Claims.ExtractTool.Services
         }
         private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
-            _mapping.DisplayFields.ForEach(f =>
+            _mapping.DisplayFields.ForEach(mappingDisplayField =>
             {
-                DisplayField optionsetMapping = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == f.FieldLink);
-                if (ShouldAddDisplayField(optionsetMapping, f))
+                bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
+                DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                if(opDisplayField != null)
+                {
+                    SendToSearchApi = opDisplayField.SendToSearchApi;
+                }
+                if (opDisplayField != null && !opDisplayField.Visible)
+                {
+                    mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;                    
+                }
+                if (ShouldAddDisplayField(mappingDisplayField.FieldLink, SendToSearchApi))
+                {
+                    Field field = new Field();
+                    _helper.DeepCopy(mappingDisplayField, field);
+                    field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+                    search.DisplayFields.Add(field);
+                }
+            });
+            if (!string.IsNullOrEmpty(_mapping.ApiLink) && _apiLink.APIDetails.ContainsKey(_mapping.ApiLink))
+            {
+                List<DisplayField> DisplayFields = _apiLink.APIDetails[_mapping.ApiLink].DisplayFields;
+                DisplayFields.ForEach(f =>
                 {
                     Field field = new Field();
                     _helper.DeepCopy(f, field);
                     field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
                     search.DisplayFields.Add(field);
-                }
-            });
+                });
+            }
         }
         private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {            
@@ -243,21 +264,17 @@ namespace Claims.ExtractTool.Services
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
             }           
         }
-        private bool ShouldAddDisplayField(DisplayField displayField, DisplayField mappingDisplayField)
+        private bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
         {
-            if (displayField != null && !displayField.Visible)
-            {
-                mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
-                return false;
-            }
-            else if (string.IsNullOrEmpty(mappingDisplayField.FieldLink))
+            if (string.IsNullOrEmpty(FieldLink))
             {
                 return false;
             }
-            else
+            else if (SendToSearchApi)
             {
                 return true;
             }
+            return false;
         }
         private List<string> GetScriptErrors(Dictionary<string, List<string>> errors)
         {

@@ -255,8 +255,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="fieldValue">fieldValue.</param>
         /// <param name="fieldDescription">fieldDescription.</param>
         /// <param name="encryptFieldLink">encryptFieldLink.</param>
+        /// <param name="sendToSearchApi">sendToSearchApi.</param>
         /// <returns>OptionsetDisplayField object.</returns>
-        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true)
+        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true)
         {
             if (encryptFieldLink)
             {
@@ -267,8 +268,9 @@ namespace Utilities.API.Helpers.TaskManager
             OptionsetDisplayField objOptionsetDisplayField = new OptionsetDisplayField
             {
                 FieldLink = fieldLink,
-                Visible = Conversion.CastToType<bool>(fieldValue.ToString(), out _),
+                Visible = fieldValue,
                 FieldDescription = fieldDescription,
+                SendToSearchApi = sendToSearchApi,
             };
             return objOptionsetDisplayField;
         }

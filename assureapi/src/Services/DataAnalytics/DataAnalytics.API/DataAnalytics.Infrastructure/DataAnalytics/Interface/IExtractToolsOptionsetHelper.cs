@@ -31,6 +31,6 @@ namespace DataAnalytics.Infrastructure.Interface
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns></returns>
-        public Dictionary<string, ExtractToolsOptionset> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings);
+        public Dictionary<string, ExtractToolOptionSetCollection> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings);
     }
 }
