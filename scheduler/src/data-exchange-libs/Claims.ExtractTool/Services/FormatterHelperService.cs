@@ -25,7 +25,7 @@ namespace Claims.ExtractTool.Services
                 Profile profile = null;
                 var value = "";
 
-                if(string.IsNullOrEmpty(x.Profile))
+                if (string.IsNullOrEmpty(x.Profile))
                 {
                     profile = new Profile();
                     value = _helper.GetPropertryValue(obj, x, profile);
@@ -34,8 +34,9 @@ namespace Claims.ExtractTool.Services
                 else if (_profile.Profiles.ContainsKey(x.Profile))
                 {
                     profile = _profile.Profiles[x.Profile];
-                value = _helper.GetPropertryValue(obj, x, profile);
+                    value = _helper.GetPropertryValue(obj, x, profile);
                 }
+
                 addRow = _helper.CheckForRequiredField(x, value, missingValues);
 
                 if (addRow && profile != null)
@@ -54,13 +55,17 @@ namespace Claims.ExtractTool.Services
                     }
                 }
             });
-            if (missingValues.Count > 0)
-            {
-                addRow = false;
-            }
+            ShouldAddRow(missingValues, ref addRow);
             return addRow;
         }
 
+        private void ShouldAddRow(List<string> missingValues, ref bool addRow)
+        {            
+            if (missingValues.Count > 0)
+            {
+                addRow = false;
+            }            
+        }
     }
    
 }

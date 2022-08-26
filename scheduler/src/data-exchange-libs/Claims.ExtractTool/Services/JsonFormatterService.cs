@@ -212,13 +212,19 @@ namespace Claims.ExtractTool.Services
                     _headers.Add(HeaderText);
                 }
             });
+
+            ShouldAddRow(missingValues, ref addRow);
+
+            return addRow;
+        }
+
+        private void ShouldAddRow(List<string> missingValues, ref bool addRow)
+        {
             if (missingValues.Count > 0)
             {
                 addRow = false;
             }
-
-            return addRow;
         }
-                
+
     }
 }
