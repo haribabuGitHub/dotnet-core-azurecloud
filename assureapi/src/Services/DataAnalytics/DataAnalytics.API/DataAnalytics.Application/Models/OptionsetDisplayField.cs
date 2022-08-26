@@ -18,7 +18,7 @@
         /// <summary>
         /// Gets or sets the Visible Name
         /// </summary>
-        public bool Visible { get; set; }.
+        public bool Visible { get; set; }
 
         /// <summary>
         /// Gets or sets the SendToSearchApi
