@@ -29,6 +29,7 @@
     using RMConfigurator = Claims.Common.RMConfigurator;
     using static Claims.Shared.Business.PolicyInterface.LossCodeMapping;
     using Claims.Shared.Business.PolicyInterface;
+    using CronExpressionDescriptor;
 
     public class LossCodeMapping
     {
@@ -440,7 +441,6 @@
         {
             TaskManager objTaskManager;
             string sTMConnectionString;
-            int iTimer = 2;
 
             try
             {
@@ -527,14 +527,17 @@
                 }
 
                 #endregion
-                objSchedule.TimeToRun = Conversion.GetTime(DateTime.Now.TimeOfDay.Add(new TimeSpan(0, iTimer, 0)).ToString());
-                objSchedule.NextRunDTTM = Conversion.ToDbDateTime(DateTime.Now);
+
+                DateTime date;
+                string dateTime = $"{Conversion.GetOverRideDate(this.m_iClientId, this.localConfig, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.m_iClientId, this.localConfig, this.connectionStrings).ToShortTimeString()}";
+                date = Convert.ToDateTime(dateTime);
+                objSchedule.NextRunDTTM = date.ToString("yyyyMMddHHmmss");
                 objSchedule.DayOfMonth = 0;
-                string immidateTime = $"{Conversion.GetOverRideDate(this.m_iClientId, this.localConfig, this.connectionStrings).ToShortDateString()} {Conversion.GetOverRideDate(this.m_iClientId, this.localConfig, this.connectionStrings).ToShortTimeString()}";
-                DateTime date = Convert.ToDateTime(immidateTime);
-                objSchedule.CronExpression = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
+                string cronExpression = $"0 {date.Minute} {date.Hour} {date.Day} {date.Month} ? {date.Year}";
+                objSchedule.CronExpression = cronExpression;
+                objSchedule.CronDescription = ExpressionDescriptor.GetDescription(cronExpression);
+
                 objTaskManager.SaveSettings(objSchedule);
-                iTimer++;
             }
             catch (RMAppException)
             {
