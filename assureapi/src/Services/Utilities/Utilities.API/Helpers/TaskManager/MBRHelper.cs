@@ -403,11 +403,11 @@ namespace Utilities.API.Helpers.TaskManager
                 List<Codes> lstCode = this.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
                 dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", TMConstants.CodeFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY|ENTITY_TABLE_ID", false, "People/Entity Search->ENTITY->Entity/People Info->Type", false), false);
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY|ENTITY_TABLE_ID", false, "People/Entity Search->ENTITY->Entity/People Info->Type", true, false));
             }
             else
             {
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_X_CATEGORY|CODE_ID", false, "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", false, false));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY_X_CATEGORY|CODE_ID", false, "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", true, false));
             }
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));
