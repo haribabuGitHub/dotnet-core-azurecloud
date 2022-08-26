@@ -71,11 +71,11 @@ namespace DataAnalytics.Infrastructure.Application
         /// </summary>
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <returns></returns>
-        public Dictionary<string, ExtractToolsOptionset> GetOptionSet(int iOptionsetId)
+        public Dictionary<string, ExtractToolOptionSetCollection> GetOptionSet(int iOptionsetId)
         {
             OptionsetResults os = new OptionsetResults(this.objUserLogin, this.connectionStrings, this.m_iClientId);
             string sJsonString = os.GetOptionsetJson(iOptionsetId);
-            Dictionary<string, ExtractToolsOptionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, ExtractToolsOptionset>>(sJsonString);
+            Dictionary<string, ExtractToolOptionSetCollection> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, ExtractToolOptionSetCollection>>(sJsonString);
             return dOptionSet;
         }
     }

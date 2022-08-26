@@ -14,6 +14,7 @@
         public bool IsValidRecord { get; set; }
         public string Source { get; set; }
         public string ValueFn { get; set; }
+        public bool SendToSearchApi { get; set; } = true;
 
     }
 }

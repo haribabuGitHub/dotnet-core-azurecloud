@@ -36,7 +36,7 @@ namespace DataAnalytics.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns></returns>
-        public Dictionary<string, ExtractToolsOptionset> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings)
+        public Dictionary<string, ExtractToolOptionSetCollection> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings)
         {
             ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new ExtractToolsOptionsetResults(userLogin, connectionStrings, userLogin.ClientId);
             return objExtractToolsOptionsetResults.GetOptionSet(iOptionsetId);

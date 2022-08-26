@@ -484,12 +484,12 @@
       ]
     },
     "MBR-ENTITY": {
-      "exportType": "CSV",
-      "displayColumnHeads": false,
+      "exportType": "EXCEL",
+      "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
-      "datamanipulationruleengine": true,
-      "postextractruleengine": true,
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
       "JoinCharactor": ",",
       "displayFields": [
         {
@@ -554,12 +554,6 @@
           "fieldDescription": "People/Entity Search->Entity->Entity->Entity Table Id",
           "Text": "Type of entity in Riskmaster",
           "profile": "MaxLength18"
-        },
-        {
-          "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
-          "fieldDescription": "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category",
-          "Text": "Type of entity in Riskmaster",
-          "profile": "MaxLength18DescOnly"
         },
         {
           "fieldLink": "5b18733b9227b143d815e25b9272f94d2f1ff0afafd2663edcbf4284e4e10045",
@@ -654,7 +648,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -823,7 +817,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         }
       ],
@@ -1105,7 +1099,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1244,7 +1238,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1396,7 +1390,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1415,7 +1409,7 @@
           "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
           "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
           "Text": "FirstAndLastName",
-          "profile": "MaxLength100ForMT"
+          "profile": "MaxLength100"
         },
         {
           "fieldLink": "",
@@ -1558,7 +1552,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1666,7 +1660,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1809,7 +1803,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -1999,7 +1993,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -2182,7 +2176,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -2312,7 +2306,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -2456,7 +2450,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
         {
@@ -2757,7 +2751,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         }
       ],
@@ -2874,7 +2868,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
-      "datamanipulationruleengine": false,
+      "datamanipulationruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -3000,7 +2994,8 @@
           "valueFn": "self",
           "Text": "CompanyName",
           "profile": "Fixed10SpaceProfile",
-          "visible": false
+          //"visible": false,
+          "SendToSearchApi" : false
         },
         {
           "source": "OptionSet.AdditionalSettings",
@@ -3008,7 +3003,8 @@
           "valueFn": "self",
           "Text": "Destination",
           "profile": "Fixed10SpaceProfile",
-          "visible": false
+          //"visible": false
+          "SendToSearchApi": false
         },
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
@@ -3045,7 +3041,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",          
           "profile": "IgnoreFieldInExtract"
         }
       ],
@@ -3204,7 +3200,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "IssueOrVoidDate",
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         },
 
@@ -4098,7 +4094,15 @@
               "valueFn": "self",
               "Text": "Medical(Box 6)",
               "profile": "Fixed10SpaceProfile",
-              "visible": true
+              "visible": false
+            },
+            {
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "Special Box 10",
+              "valueFn": "self",
+              "Text": "Special(Box 10)",
+              "profile": "MaxLength255",
+              "visible": false
             },
             {
               "source": "OptionSet.AdditionalSettings",
@@ -4106,15 +4110,7 @@
               "valueFn": "self",
               "Text": "Special(Box 13)",
               "profile": "MaxLength255",
-              "visible": true
-            },
-            {
-              "source": "OptionSet.AdditionalSettings",
-              "fieldLink": "Special Box 13",
-              "valueFn": "self",
-              "Text": "Special(Box 13)",
-              "profile": "MaxLength255",
-              "visible": true
+              "visible": false
             }
           ]
         },
@@ -4471,6 +4467,7 @@
             "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
             "Text": "Amount"
           }
+          
         ],
         "searchFields": [
           {
@@ -4740,11 +4737,6 @@
       "MaxLength18": {
         "length": 18
       },
-      "MaxLength18DescOnly": {
-        "length": 18,
-        "DisplayCodeDescOnly": true
-
-      },
       "Fixed10Pad0": {
         "length": 10,
         "chartoappend": "0",
@@ -4873,11 +4865,6 @@
       },
       "MaxLength100": {
         "length": 100
-      },
-      "MaxLength100ForMT": {
-        "length": 100,
-        "chartoappend": " ",
-        "position": "append"
       },
       "AmountPPYLength10": {
         "length": 10,

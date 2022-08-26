@@ -6,12 +6,13 @@ namespace Claims.ExtractTool.Services
 {
     public class FormatterHelperService : IFormatterHelperService
     {
-        private readonly Mapping _mapping;        
+        private readonly Mapping _mapping;
         private readonly IHelperService _helper;
+
         public FormatterHelperService(IHelperService helpservice, Mapping mapping)
         {
             _helper = helpservice;
-            _mapping = mapping;            
+            _mapping = mapping;
         }
 
         public bool GenerateRowForExtract(Dictionary<string, object> obj, ModificationProfile _profile, List<string> _headers, List<string> missingValues, List<string> values)
@@ -24,11 +25,17 @@ namespace Claims.ExtractTool.Services
                 Profile profile = null;
                 var value = "";
 
-                if (_profile.Profiles.ContainsKey(x.Profile))
+                if(string.IsNullOrEmpty(x.Profile))
+                {
+                    profile = new Profile();
+                    value = _helper.GetPropertryValue(obj, x, profile);
+                    profile.Length = value.Length;
+                }
+                else if (_profile.Profiles.ContainsKey(x.Profile))
                 {
                     profile = _profile.Profiles[x.Profile];
-                }
                 value = _helper.GetPropertryValue(obj, x, profile);
+                }
                 addRow = _helper.CheckForRequiredField(x, value, missingValues);
 
                 if (addRow && profile != null)
@@ -53,5 +60,7 @@ namespace Claims.ExtractTool.Services
             }
             return addRow;
         }
+
     }
+   
 }

@@ -23,5 +23,10 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets the visible
         /// </summary>
         public bool Visible { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SendToSearchApi
+        /// </summary>
+        public bool SendToSearchApi { get; set; }
     }
 }

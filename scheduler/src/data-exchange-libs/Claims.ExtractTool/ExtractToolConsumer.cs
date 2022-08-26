@@ -37,11 +37,11 @@ namespace Claims.ExtractTool
             {
                 oGlobals.ClientId = GetValueFromDictionary(DicParms, "clientid");
                 oGlobals.LanguageCode = GetValueFromDictionary(DicParms, "languageCode");
+                Initialize();
                 if (_jobLogger != null)
                 {
                     WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.ProcessStarted", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));                    
-                }
-                Initialize();                
+                }        
                 dictGlobals.Add("LanguageCode", oGlobals.LanguageCode);
                 dictGlobals.Add("clientid", oGlobals.ClientId);                
                 GetParameters(DicParms);

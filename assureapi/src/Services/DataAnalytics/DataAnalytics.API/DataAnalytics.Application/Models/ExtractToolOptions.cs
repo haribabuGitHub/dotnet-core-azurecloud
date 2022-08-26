@@ -30,6 +30,6 @@
         /// <summary>
         /// Gets or sets the ExtractToolsOptionset
         /// </summary>
-        public ExtractToolsOptionset optionSet { get; set; }
+        public ExtractToolOptionSetCollection optionSet { get; set; }
     }
 }
