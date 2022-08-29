@@ -4,6 +4,7 @@
 namespace Claims.ResourceAPI.Helpers
 {
     using System;
+    using System.Globalization;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -13,6 +14,7 @@ namespace Claims.ResourceAPI.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Resource.API.Models.Formats;
 
     /// <summary>
     /// ResourceProvider class.
@@ -117,6 +119,21 @@ namespace Claims.ResourceAPI.Helpers
                             break;
                     }
                 }
+            }
+
+            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT CT.CODE_ID,CT.SHORT_CODE,CT.CODE_DESC FROM PARMS_NAME_VALUE P INNER JOIN CODES_TEXT CT ON P.STR_PARM_VALUE = CT.CODE_ID WHERE PARM_NAME = 'BASE_CURRENCY_CODE'"))
+            {
+                CurrencyFormat baseCurrency = new CurrencyFormat();
+                while (objReader.Read())
+                {
+                    baseCurrency.ShortCode = Convert.ToString(objReader["SHORT_CODE"]);
+                    baseCurrency.CodeId = Convert.ToInt32(objReader["CODE_ID"]);
+                    baseCurrency.Description = Convert.ToString(objReader["CODE_DESC"]);
+                    string culture = CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, connectionString);
+                    baseCurrency.CurrencySymbol = CultureInfo.CreateSpecificCulture(culture).NumberFormat.CurrencySymbol;
+                }
+
+                settings.BaseCurrency = baseCurrency;
             }
 
             return settings;

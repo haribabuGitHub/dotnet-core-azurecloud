@@ -3,6 +3,8 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models.Formats
 {
+    using Resource.API.Models.Formats;
+
     /// <summary>
     /// Settings model class.
     /// </summary>
@@ -87,5 +89,10 @@ namespace Claims.ResourceAPI.Models.Formats
         /// The TaskRefreshDuration.
         /// </value>
         public int TaskRefreshDuration { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the base currency detail.
+        /// </summary>
+        public CurrencyFormat BaseCurrency { get; set; }
     }
 }

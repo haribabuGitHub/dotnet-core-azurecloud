@@ -27,9 +27,9 @@
     using Conversion = Claims.Common.Conversion;
     using RMConfigurationManager = Claims.Common.RMConfigurationManager;
     using RMConfigurator = Claims.Common.RMConfigurator;
-    using static Claims.Shared.Business.PolicyInterface.LossCodeMapping;
     using Claims.Shared.Business.PolicyInterface;
     using CronExpressionDescriptor;
+    using static Claims.Shared.Business.PolicyInterface.LossCodeMapping;
 
     public class LossCodeMapping
     {
@@ -106,7 +106,7 @@
                 if (int.Equals(iUserLangCode, 0) || int.Equals(iBaseLangCode, iUserLangCode))
                     isBaseLangCode = true;
                 sbSQL = new StringBuilder();
-                sSystemTableName = p_objXmlDocument.SelectSingleNode("SystemTableName").InnerText;
+                sSystemTableName = p_objXmlDocument.SelectSingleNode("//SystemTableName").InnerText;
 
                 sbSQL.Append(" SELECT G.SYSTEM_TABLE_NAME, CT.CODE_ID, CT.CODE_DESC, C.SHORT_CODE,  ");
                 if (!isBaseLangCode)
@@ -162,6 +162,13 @@
                 objEleRmaCarrierPolicySystemType = objDOM.CreateElement("InternalCarrierPolicyType");
                 objEleRmaCarrierPolicySystemType.InnerText = objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE").ToString();
                 objElemParent.AppendChild(objEleRmaCarrierPolicySystemType);
+
+                string rowId = p_objXmlDocument.SelectSingleNode("//RowId")?.InnerText;
+
+                if (!string.IsNullOrEmpty(rowId))
+                {
+                    GetMappingDataByRowId(this.userLogin.objUser.NlsCode, Conversion.ConvertStrToInteger(rowId), objDOM);
+                }
 
                 return objDOM;
             }
@@ -1007,6 +1014,72 @@
 
             return sbSQL;
         }
+
+        private StringBuilder GetMappingDataQuery(int iUserLangCode, int rowId)
+        { 
+            StringBuilder query = new StringBuilder();
+            int iBaseLangCode = Conversion.CastToType<int>(localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0], out _);
+            bool isBaseLangCode = int.Equals(iUserLangCode, 0) || int.Equals(iBaseLangCode, iUserLangCode);
+
+            query.Append("SELECT  ");
+            query.Append("POLICY_SYSTEM_NAME, ");
+            query.Append(" CLLM.ROW_ID, PL.SHORT_CODE AS POLICY_LOB_ST, PL.CODE_DESC AS POLICY_LOB, ");
+            query.Append(!isBaseLangCode ? " UPL.CODE_DESC AS USER_POLICY_LOB,  " : " '' USER_POLICY_LOB,  ");
+            query.Append(" CTC.SHORT_CODE AS CVG_TYPE_CODE_ST, CTC.CODE_DESC AS CVG_TYPE_CODE,");
+            query.Append(!isBaseLangCode ? " UCTC.CODE_DESC AS USER_CVG_TYPE_CODE,   " : "  '' USER_CVG_TYPE_CODE,  ");
+            query.Append(" LC.SHORT_CODE AS LOSS_CODE_ST, LC.CODE_DESC AS LOSS_CODE, ");
+            query.Append(!isBaseLangCode ? "  ULC.CODE_DESC AS USER_LOSS_CODE,   " : "  '' USER_LOSS_CODE,  ");
+            query.Append(" PCT.SHORT_CODE AS POINT_LOSS_CODE_ST, PCT.CODE_DESC AS POINT_LOSS_CODE, ");
+            query.Append(!isBaseLangCode ? "  UPCT.CODE_DESC AS USER_POINT_LOSS_CODE,   " : "  '' USER_POINT_LOSS_CODE, ");
+            query.Append(" CLLM.POLICY_LOB AS POLICY_LOB_ID, CLLM.CVG_TYPE_CODE AS CVG_TYPE_CODE_ID, CLLM.LOSS_CODE AS LOSS_CODE_ID ");
+            query.Append(" FROM CVG_LOSS_LOB_MAPPING CLLM ");
+            query.Append(" INNER JOIN POLICY_X_WEB PXW ON PXW.POLICY_SYSTEM_ID = CLLM.POLICY_SYSTEM_ID ");
+            query.Append($" INNER JOIN CODES_TEXT PL ON PL.CODE_ID = CLLM.POLICY_LOB AND PL.LANGUAGE_CODE = {iBaseLangCode}");
+            query.Append($" INNER JOIN CODES_TEXT CTC ON CTC.CODE_ID = CLLM.CVG_TYPE_CODE AND CTC.LANGUAGE_CODE = {iBaseLangCode}");
+            query.Append($" INNER JOIN CODES_TEXT LC ON LC.CODE_ID = CLLM.LOSS_CODE AND LC.LANGUAGE_CODE = {iBaseLangCode}");
+            query.Append(" LEFT OUTER JOIN POLICY_CODE_MAPPING PCM ON PCM.RMX_CODE_ID = LC.CODE_ID");
+            query.Append(" AND CLLM.POLICY_SYSTEM_ID = PCM.POLICY_SYSTEM_ID");
+            query.Append($" LEFT OUTER JOIN CODES_TEXT PCT ON PCT.CODE_ID = PCM.PS_CODE_ID AND PCT.LANGUAGE_CODE = {iBaseLangCode}");
+
+            if (!isBaseLangCode)
+            {
+                query.Append($" LEFT OUTER JOIN CODES_TEXT UPL ON UPL.CODE_ID = CLLM.POLICY_LOB AND UPL.LANGUAGE_CODE = {iUserLangCode}");
+                query.Append($" LEFT OUTER JOIN CODES_TEXT UCTC ON UCTC.CODE_ID = CLLM.CVG_TYPE_CODE AND UCTC.LANGUAGE_CODE = {iUserLangCode}");
+                query.Append($" LEFT OUTER JOIN CODES_TEXT ULC ON ULC.CODE_ID = CLLM.LOSS_CODE AND ULC.LANGUAGE_CODE = {iUserLangCode}");
+                query.Append($" LEFT OUTER JOIN CODES_TEXT UPCT ON UPCT.CODE_ID = PCM.PS_CODE_ID AND UPCT.LANGUAGE_CODE = {iUserLangCode}");
+            }
+
+            query.Append($" WHERE CLLM.ROW_ID = {rowId}");
+          
+            return query;
+        }
+
+        private void GetMappingDataByRowId(int iUserLangCode, int rowId, XmlDocument resultDoc)
+        {          
+            string lossCodeString;
+            XmlElement childElem;
+
+            using DbReader reader = DbFactory.GetDbReader(m_sConnString, GetMappingDataQuery(iUserLangCode, rowId).ToString());
+
+            if (reader.Read())
+             {
+                childElem = resultDoc.CreateElement("CaptionData");
+                childElem.SetAttribute("PolicyName", reader.GetString("POLICY_SYSTEM_NAME"));
+                childElem.SetAttribute("PolicyLob", GetMapCodeDes(reader, "POLICY_LOB_ST", "USER_POLICY_LOB", "POLICY_LOB"));
+                childElem.SetAttribute("CvgTypeCode", GetMapCodeDes(reader, "CVG_TYPE_CODE_ST", "USER_CVG_TYPE_CODE", "CVG_TYPE_CODE"));
+                lossCodeString = GetMapCodeDes(reader, "LOSS_CODE_ST", "USER_LOSS_CODE", "LOSS_CODE");
+                string str = GetMapCodeDes(reader, "POINT_LOSS_CODE_ST", "USER_POINT_LOSS_CODE", "POINT_LOSS_CODE");
+                string pollosscode = str.Trim().Equals("-") 
+                                     ? string.Empty 
+                                     : $" ({str})";
+                lossCodeString = $"{lossCodeString}{pollosscode}";
+                childElem.SetAttribute("LossCode", lossCodeString);
+                resultDoc.FirstChild.AppendChild(childElem);
+             }
+        }
+
+        private static string GetMapCodeDes(DbReader reader, string shortCode, string userPolicyCode, string pointPolicyCode) => $"{reader.GetString(shortCode)} - {(string.IsNullOrEmpty(reader.GetString(userPolicyCode)) ? reader.GetString(pointPolicyCode) : reader.GetString(userPolicyCode))}";
+
         public XmlDocument GetAllMapping(XmlDocument p_objInputXMLDoc, UserLogin objUser)
         {
             string sHiddenKey;
@@ -1140,12 +1213,16 @@
                 }
                 else
                 {
-                    sError = "Reserve Already Exist";
+                    throw new RMAppException(Globalization.GetString("LossCodeMapping.Reserve.Save.DuplicateError", m_iClientId));
                 }
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objRMExp)
             {
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.Save.Error", m_iClientId), p_objRMExp);
             }
