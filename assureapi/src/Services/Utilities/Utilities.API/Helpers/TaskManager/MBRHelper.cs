@@ -336,11 +336,7 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParams;
             if (mbr.RemoveSSN)
             {
-                // CLAIM|CLAIMANT_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|CLAIMANT_ENTITY|TAX_ID", !mbr.RemoveSSN, "Claim Search->Claimant->Claimant SSN/Tax ID"));
-
-                // CLAIM|ORG_ENTITY|TAX_ID
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|ORG_ENTITY|TAX_ID", !mbr.RemoveSSN, "Claim Search->Organization Heirarchy->Org Hier. - SSN/Tax ID"));
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("removessn", Convert.ToBoolean(mbr.IncludeSuffix)));
             }
 
             string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
