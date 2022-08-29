@@ -29,7 +29,7 @@ namespace Claims.ExtractTool.Services
             client.ChangeDirectory(Globals.SftpFolder);
             string SftpPathSeparator = "/";
             string DirPath = string.Empty;
-            if (!string.IsNullOrEmpty(Globals.JobDirectory))
+            if (ExportDetails.CreateJobFolder && !string.IsNullOrEmpty(Globals.JobDirectory))
             {
                 DirPath = Globals.SftpFolder + SftpPathSeparator + Globals.JobDirectory;
                 if (!client.Exists(DirPath))
@@ -48,7 +48,7 @@ namespace Claims.ExtractTool.Services
                 }
                 client.ChangeDirectory(DirPath);
             }
-            client.UploadFile(stream, ExportDetails.ExportFileName);
+            client.UploadFile(stream, ExportDetails.ExportFileName, true);
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUploadedTo", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + DirPath + "/" + ExportDetails.ExportFileName + ".", (int)LogType.Information);
         }
     }

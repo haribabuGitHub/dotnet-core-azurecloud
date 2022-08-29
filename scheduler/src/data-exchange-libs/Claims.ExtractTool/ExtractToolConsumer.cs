@@ -328,17 +328,14 @@ namespace Claims.ExtractTool
             
             oGlobals.OptionSetCollection.ForEach(optionset =>
             {
-                if (!string.IsNullOrEmpty(value))
-                {
                     optionset.FilterCriteria.ForEach(criteria =>
                     {
                         var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == keyName);
-                        if (Setting != null)
+                    if (Setting != null && string.IsNullOrEmpty(value))
                         {
                             value = Setting.Value.ToString();
                         }
                     });
-                }
             });                
 
             return value;
