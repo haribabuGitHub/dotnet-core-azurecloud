@@ -60,9 +60,20 @@ namespace Claims.ExtractTool.Services
             else if (!string.IsNullOrEmpty(_globals.FileLocation) && _globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
             {
                 string SourceDir = _globals.AppSettings.OutputLogDirectory;
+                if (ExportDetails.CreateJobFolder)
+                {
                 string DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
                 //copy all files from temp directory to user specified shared location
                 CopyDirectory(SourceDir, DestDir, true);
+                }
+                else
+                {
+                    string targetFilePath = Path.Combine(_globals.FileLocation, TmpOutPutFileName);
+                    if (!File.Exists(targetFilePath))
+                    {
+                        File.Copy(completeFilePath, targetFilePath);
+                    }
+                }
 
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + Path.Join(_globals.FileLocation, _globals.OutputFileName) + ".", (int)LogType.Information);
             }
@@ -90,9 +101,11 @@ namespace Claims.ExtractTool.Services
         }
         private void UploadLogFilesToNetworkPath(List<FileDetails> LogFiles)
         {
+            string DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
             LogFiles.ForEach(logFile =>
             {
-                File.Copy(logFile.FullFilePath, _globals.FileLocation + logFile.FileName, true);
+                DestFilePath = Path.Combine(DestFilePath, logFile.FileName);
+                File.Copy(logFile.FullFilePath, DestFilePath, true);
             });
         }
 

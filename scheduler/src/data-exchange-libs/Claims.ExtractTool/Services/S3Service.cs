@@ -46,7 +46,15 @@ namespace Claims.ExtractTool.Services
                     request.BucketName = _globals.S3Bucket;
                     await client.PutBucketAsync(request);
                 }
-                string Key = string.IsNullOrEmpty(ExportDetails.ExportFolder) ? _globals.FileLocation + "/" + _globals.JobDirectory : _globals.FileLocation + "/" + _globals.JobDirectory + "/" + ExportDetails.ExportFolder;
+                string Key = string.Empty;
+                if (ExportDetails.CreateJobFolder)
+                {                    
+                    Key = string.IsNullOrEmpty(ExportDetails.ExportFolder) ? _globals.FileLocation + "/" + _globals.JobDirectory : _globals.FileLocation + "/" + _globals.JobDirectory + "/" + ExportDetails.ExportFolder;
+                }
+                else
+                {
+                    Key = string.IsNullOrEmpty(ExportDetails.ExportFolder) ? _globals.FileLocation : _globals.FileLocation + "/" + ExportDetails.ExportFolder;
+                }
                 PutObjectRequest objrequest = new PutObjectRequest()
                 {
                     BucketName = _globals.S3Bucket,

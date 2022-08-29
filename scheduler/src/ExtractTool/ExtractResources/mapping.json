@@ -3268,7 +3268,15 @@
     },
     "PPY-COMBZ": {
       "description": "CommBiz",
-      "exportType": "FIXEDLENGTH",
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",

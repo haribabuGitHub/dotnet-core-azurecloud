@@ -43,9 +43,6 @@ namespace Claims.ExtractTool.Services
         {
             CallSearchAPI();
             // write logs at the end.
-            _logService.WriteProcessLog();
-            _logService.WriteValidationLog();
-            _fileService.UploadLogFiles();
             if (_Globals.JobId > 0)
             {
                 CommonService.AttachFilesInTMDatabase();
@@ -444,6 +441,12 @@ namespace Claims.ExtractTool.Services
             _mapping.ExportDetails.ForEach(x =>
             {
                 ExportFormmaters[x.ExportFormat].WriteDocument(x);
+                _logService.WriteProcessLog();
+                _logService.WriteValidationLog();
+                if (x.CopyJobLogs)
+                {
+                    _fileService.UploadLogFiles();
+                }
             });
         }
         private void WriteScriptErrorsForDataManipulation(RuleEngine reResponse)
