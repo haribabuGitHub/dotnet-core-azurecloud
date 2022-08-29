@@ -419,6 +419,14 @@ namespace Search.Application.Models
         public string SearchInputValue { get; set; }
 
         /// <summary>
+        /// Gets or sets the SearchInputArray.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputArray.
+        /// </value>
+        public List<SearchInputValues> SearchInputArray { get; set; }
+
+        /// <summary>
         /// Gets or sets the SearchInputValue.
         /// </summary>
         /// <value>
@@ -510,6 +518,15 @@ namespace Search.Application.Models
         public bool ShouldSerializeEndDate()
         {
             return this.SetPropDate();
+        }
+
+        /// <summary>
+        /// ShouldSerializeSearchInputArray.
+        /// </summary>
+        /// <returns>SetPropSearchInputArray.</returns>
+        public bool ShouldSerializeSearchInputArray()
+        {
+            return this.SetPropSearchInputArray();
         }
 
         /// <summary>
@@ -671,6 +688,34 @@ namespace Search.Application.Models
             else
             {
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// SetPropSearchInputArray.
+        /// </summary>
+        /// <returns>true/false.</returns>
+        private bool SetPropSearchInputArray()
+        {
+            if (this.IsSupp)
+            {
+                switch (this.FieldType)
+                {
+                    case "1":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (this.FieldType)
+                {
+                    case "11":
+                        return true;
+                    default:
+                        return false;
+                }
             }
         }
     }

@@ -7,6 +7,7 @@ namespace Search.Infrastructure.Helpers
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
@@ -1542,10 +1543,16 @@ namespace Search.Infrastructure.Helpers
 
         private void GetCriteriaOnNumericType(Field objField, ref string criteria, List<string> arrlstQueryTables)
         {
-            string searchName = objField.Name + this.Cntcriteria;
-            string searchValue = (objField.SearchInputValue != null) ? objField.SearchInputValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
-            string searchOperator = objField.Operation;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            string searchName = objField.Name + this.Cntcriteria;
+            string searchOperator = objField.Operation;
+            if (objField.SearchInputArray.Count > 0)
+            {
+                this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, objResultListHelper, searchOperator);
+            }
+            else
+            {
+                string searchValue = (objField.SearchInputValue != null) ? objField.SearchInputValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
 
             if (searchValue != string.Empty && searchValue != searchOperator)
             {
@@ -1567,7 +1574,8 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
                 }
 
-                objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                    objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+                }
             }
         }
 
@@ -1768,6 +1776,100 @@ namespace Search.Infrastructure.Helpers
             }
 
             return inClause.ToString();
+        }
+
+        private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, ResultListHelper objResultListHelper, string searchOperator)
+        {
+            if (objField.SearchInputArray.Count == 1 && (objField.SearchInputArray[0].Value == null || objField.SearchInputArray[0].Value == string.Empty))
+            {
+                if (criteria != string.Empty)
+                {
+                    criteria += " AND ";
+                }
+
+                if (this.caseSen == 1)
+                {
+                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "IS NULL";
+                }
+                else
+                {
+                    criteria = criteria + objField.Table + "." + objField.Name + " " + "IS NULL";
+                }
+            }
+            else if (objField.SearchInputArray.Count > 1 && objField.SearchInputArray.Any(x => x.Value == null))
+            {
+                string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
+                searchOperator = this.GetSearchOperator(searchOperator);
+                criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
+                criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
+            }
+            else
+            {
+                searchOperator = this.GetSearchOperator(searchOperator);
+                string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
+                criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause + " )";
+            }
+
+            objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
+        }
+
+        private string GetSearchOperator(string searchOperator)
+        {
+            if (searchOperator == "=")
+            {
+                searchOperator = "IN";
+            }
+            else if (searchOperator == "<>")
+            {
+                searchOperator = "NOT IN";
+            }
+
+            return searchOperator;
+        }
+
+        private string PrepareParameterizedInClauseForNumeric(Field objField, string searchOperator)
+        {
+            int i = 0;
+            StringBuilder inClause = new StringBuilder();
+            foreach (var searchValue in objField.SearchInputArray.Select(x => x.Value))
+            {
+                string searchTemp = (searchValue != null) ? searchValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
+                if (searchTemp != string.Empty && searchTemp != searchOperator && this.CheckForNumeric(searchTemp))
+                {
+                    string paramName = objField.Name + this.Cntcriteria + i;
+                    this.DictParamsQuery.Add(paramName, searchTemp);
+                    if (i == 0)
+                    {
+                        inClause.Append("~" + paramName + "~");
+                    }
+                    else
+                    {
+                        inClause.Append(",~" + paramName + "~");
+                    }
+
+                    i++;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(inClause.ToString()))
+            {
+                inClause.Append(" )");
+            }
+
+            return inClause.ToString();
+        }
+
+        private bool CheckForNumeric(string searchValue)
+        {
+            if (Regex.IsMatch(searchValue, @"^\d+$"))
+            {
+                return true;
+            }
+            else
+            {
+                string message = string.Format(Globalization.GetString("ResultList.PrepareParameterizedInClauseForNumeric.ParseError", this.objUserLogin.ClientId), searchValue);
+                throw new RMAppException(message);
+            }
         }
     }
 }

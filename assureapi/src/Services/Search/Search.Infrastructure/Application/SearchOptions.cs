@@ -653,6 +653,7 @@ namespace Search.Infrastructure.Helpers
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                     CodeIDValues = new List<CodeIdValues>(),
+                    SearchInputArray = new List<SearchInputValues>(),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });

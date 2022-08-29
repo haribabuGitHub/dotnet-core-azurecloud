@@ -1081,6 +1081,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             objField.SearchInputValue = inputField.SearchInputValue;
+            objField.SearchInputArray = inputField.SearchInputArray;
             objField.FieldLink = inputField.FieldLink;
             objField.Text = string.IsNullOrEmpty(inputField.Text) ? objField.Text : inputField.Text;
             objField.Operation = inputField.Operation;
