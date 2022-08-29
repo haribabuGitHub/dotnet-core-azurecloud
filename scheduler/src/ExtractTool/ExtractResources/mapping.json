@@ -556,6 +556,12 @@
           "profile": "MaxLength18"
         },
         {
+          "fieldLink": "5b18733b9227b143353de6bfc85c5c8e8bf534d5bf84c5ebe997c0b0da9b90ef",
+          "fieldDescription": "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category",
+          "Text": "Type of entity in Riskmaster",
+          "profile": "MaxLength18"
+        },
+        {
           "fieldLink": "5b18733b9227b143d815e25b9272f94d2f1ff0afafd2663edcbf4284e4e10045",
           "fieldDescription": "People/Entity Search->Entity Supp->Entity Suffix",
           "Text": "EntitySuffix",
