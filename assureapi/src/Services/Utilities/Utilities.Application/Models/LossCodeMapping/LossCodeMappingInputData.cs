@@ -20,5 +20,8 @@ namespace Utilities.Application.Models
 
         [XmlElement(ElementName = "InternalCarrierPolicyType")]
         public int InternalCarrierPolicyType { get; set; }
+
+        [XmlElement(ElementName = "CaptionData")]
+        public CaptionData CaptionData { get; set; }
     }
 }

@@ -189,6 +189,56 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
+        /// Get the list of all available loss code mappings.
+        /// </summary>
+        /// <param name="id">Coverage loss mapping identifier.</param>
+        /// <returns>The mapping list.</returns>
+        [Route("{id:int}/reserves", Name = "losscodemapping_getreservemappings")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
+        public IActionResult CoverageLossReserveMappings([FromRoute] int id)
+        {
+            XElement xmlTemplate;
+            MappedReserves model = new MappedReserves();
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAllReserveMappings(id);
+            this.CallCWS("LossCodeMappingAdaptor.GetReserveMapping", xmlTemplate, out string data, false, true, model);
+            model.Embedded = LossCodeMappingHelper.ReturnXmlDocument(data).SelectSingleNode("//LossCodeMappingAdaptor//ReserveList")?.OuterXml?.DeserializeXML<ReserveList>();
+            return this.Ok(model);
+        }
+
+        /// <summary>
+        /// Loss code mapping data.
+        /// </summary>
+        /// <param name="rowId">Coverage loss code mapping identifier.</param>
+        /// <returns>Return configuration data.</returns>
+        [Route("reserves", Name = "losscodemapping_reservetypes")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "policyconfiguration")]
+        [HttpGet]
+        public IActionResult ReserveTypes([FromQuery] int rowId)
+        {
+            MappingReserveTypes model = new MappingReserveTypes();
+            model.RowID = rowId;
+            this.GetReserveTypes(model);
+            return this.Ok(model);
+        }
+
+        /// <summary>
+        /// Adds a loss code mapping.
+        /// </summary>
+        /// <param name="model">Loss code mapping model.</param>
+        /// <returns>Returns the status code.</returns>
+        [Route("reserves", Name = "losscodemapping_addmapping")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "policyconfiguration")]
+        public IActionResult AddLossCodeMAppingReserve([FromBody] ReserveMappingModel model)
+        {
+            XElement xmlTemplate;
+            xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForAddingReserve(model);
+            this.CallCWS("LossCodeMappingAdaptor.AddReserveNewMapping", xmlTemplate, out _, false, false, model);
+            return this.Ok(new HttpResponseMessage(System.Net.HttpStatusCode.Created));
+        }
+
+        /// <summary>
         /// Gets either policy system loss type code or claims loss type code.
         /// </summary>
         /// <param name="lossCodeFilterData">Loss code filter data.</param>
@@ -220,7 +270,7 @@ namespace Utilities.API.Controllers
         private void GetCodeType(LossCodeMappingConfigurationData model)
         {
             bool isInternalLossType = true;
-            XElement xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForCodeType();
+            XElement xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForCodeType(false);
             this.CallCWS("LossCodeMappingAdaptor.GetCodeType", xmlTemplate, out string data, false, true, model);
 
             if (!string.IsNullOrEmpty(data))
@@ -269,6 +319,28 @@ namespace Utilities.API.Controllers
                 LossCodes losscodes = this.GetLossType(filterData);
                 model.PolSysLossTypCodes = losscodes.PolSysLossTypCodes;
                 model.ClaimLossCodeList.Insert(0, new ComboItems { Label = string.Empty, Value = "-1" });
+            }
+        }
+
+        private void GetReserveTypes(MappingReserveTypes model)
+        {
+            XElement xmlTemplate = LossCodeMappingHelper.GetMessageTemplateForCodeType(true, model.RowID);
+            this.CallCWS("LossCodeMappingAdaptor.GetCodeType", xmlTemplate, out string data, false, true, model);
+            if (!string.IsNullOrEmpty(data))
+            {
+                XmlDocument xmlRequest = LossCodeMappingHelper.ReturnXmlDocument(data);
+                LossCodeMappingInput reserveTypes = xmlRequest.SelectSingleNode("//LossCodeMapping")?.OuterXml?.DeserializeXML<LossCodeMappingInput>();
+
+                if (reserveTypes != null)
+                {
+                    reserveTypes.CodeTypes.Option.Where(a => a.TableName.Equals(LossCodeMappingHelper.ReserveType)).Select(x => x).ToList<PolicyOptions>().ForEach(a => model.ReserveTypeList.Add(new ComboItems { Label = a.OptionText, Value = a.Value.ToString(), }));
+                }
+                else
+                {
+                    model.ReserveTypeList.Clear();
+                }
+
+                model.CaptionData = reserveTypes?.CaptionData;
             }
         }
 

@@ -29,6 +29,11 @@ namespace Utilities.API.Helpers
         public const string LossCodes = "LOSS_CODES";
 
         /// <summary>
+        /// Reserve Type constant.
+        /// </summary>
+        public const string ReserveType = "RESERVE_TYPE";
+
+        /// <summary>
         /// Initializes static members of the <see cref="LossCodeMappingHelper"/> class.
         /// </summary>
         static LossCodeMappingHelper()
@@ -36,18 +41,27 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Get template for fetching coverages, policy systems, loss codes etc.
+        /// Get template for fetching coverages, policy systems, loss codes, reserve type.
         /// </summary>
-        /// <returns>Returns the code types.</returns>
-        public static XElement GetMessageTemplateForCodeType()
+        /// <param name="forReserve">Request for reserve types.</param>
+        /// <param name="rowId">Coverage loss code mapping row Identifier.</param>
+        /// <returns>Retruns the code types.</returns>
+        public static XElement GetMessageTemplateForCodeType(bool forReserve, int? rowId = null)
         {
             StringBuilder requestXML = new StringBuilder();
             XElement element;
             requestXML.Append("<Message><Authorization>acc6ce9f-a22e-49a6-b1bf-33e1f6510901</Authorization>");
             requestXML.Append("<Call><Function>LossCodeMappingAdaptor.GetCodeType</Function></Call>");
-            requestXML.Append("<Document><SystemTableName>");
-            requestXML.Append("'" + PolicyClaimLOB + "', '" + CoverageType + "', '" + LossCodes + "'");
-            requestXML.Append("</SystemTableName></Document></Message>");
+            requestXML.Append("<Document><CodeTypes><SystemTableName>");
+            requestXML.Append(forReserve ? $"'{ReserveType}'" : $"'{PolicyClaimLOB}', '{CoverageType}', '{LossCodes}'");
+            requestXML.Append("</SystemTableName>");
+
+            if (rowId != null)
+            {
+                requestXML.Append($"<RowId>{rowId}</RowId>");
+            }
+
+            requestXML.Append("</CodeTypes></Document></Message>");
             element = XElement.Parse(requestXML.ToString());
             return element;
         }
@@ -247,6 +261,44 @@ namespace Utilities.API.Helpers
             xml.Append("<IncludeInternalPolicySystems>true</IncludeInternalPolicySystems>");
             xml.Append("</LossCodeMappingAdaptor></Document></Message>");
             XElement oTemplate = XElement.Parse(xml.ToString());
+            return oTemplate;
+        }
+
+        /// <summary>
+        /// Mapped reserves against selected coverage loss template.
+        /// </summary>
+        /// <param name="coverageLossId">Coverage loss mapping identifier.</param>
+        /// <returns>Returns the request template.</returns>
+        public static XElement GetMessageTemplateForAllReserveMappings(int coverageLossId)
+        {
+            StringBuilder request = new StringBuilder("<Message>");
+            request.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            request.Append("<Call><Function>");
+            request.Append("LossCodeMappingAdaptor.GetReserveMapping");
+            request.Append("</Function></Call><Document><LossCodeMappingAdaptor>");
+            request.Append("<AddCode><CoverageLossID>" + coverageLossId + "</CoverageLossID></AddCode>");
+            request.Append("</LossCodeMappingAdaptor></Document></Message>");
+            XElement oTemplate = XElement.Parse(request.ToString());
+            return oTemplate;
+        }
+
+        /// <summary>
+        /// Add reserve template.
+        /// </summary>
+        /// <param name="model">Reserve mapping model.</param>
+        /// <returns>Returns template.</returns>
+        public static XElement GetMessageTemplateForAddingReserve(ReserveMappingModel model)
+        {
+            StringBuilder request = new StringBuilder("<Message>");
+            request.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            request.Append("<Call><Function>");
+            request.Append("LossCodeMappingAdaptor.AddNewMapping");
+            request.Append("</Function></Call><Document><LossCodeMappingAdaptor><AddCode>");
+            request.Append("<CoverageLossLOBID>" + model.RowID + "</CoverageLossLOBID>");
+            request.Append("<ReserveType>" + model.ReserveType + "</ReserveType>");
+            request.Append("<ReserveAmount>" + model.ReserveAmount + "</ReserveAmount>");
+            request.Append("</AddCode></LossCodeMappingAdaptor></Document></Message>");
+            XElement oTemplate = XElement.Parse(request.ToString());
             return oTemplate;
         }
     }
