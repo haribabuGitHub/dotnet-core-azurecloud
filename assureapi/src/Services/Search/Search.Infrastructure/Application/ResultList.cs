@@ -1834,7 +1834,7 @@ namespace Search.Infrastructure.Helpers
             foreach (var searchValue in objField.SearchInputArray.Select(x => x.Value))
             {
                 string searchTemp = (searchValue != null) ? searchValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
-                if (searchTemp != string.Empty && searchTemp != searchOperator && this.CheckForNumeric(searchTemp))
+                if (searchTemp != string.Empty && searchTemp != searchOperator && this.CheckForNumeric(searchTemp, objField.Text))
                 {
                     string paramName = objField.Name + this.Cntcriteria + i;
                     this.DictParamsQuery.Add(paramName, searchTemp);
@@ -1859,7 +1859,7 @@ namespace Search.Infrastructure.Helpers
             return inClause.ToString();
         }
 
-        private bool CheckForNumeric(string searchValue)
+        private bool CheckForNumeric(string searchValue, string objFieldText)
         {
             if (Regex.IsMatch(searchValue, @"^\d+$"))
             {
@@ -1867,7 +1867,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                string message = string.Format(Globalization.GetString("ResultList.PrepareParameterizedInClauseForNumeric.ParseError", this.objUserLogin.ClientId), searchValue);
+                string message = string.Format(Globalization.GetString("ResultList.PrepareParameterizedInClauseForNumeric.ParseError", this.objUserLogin.ClientId), objFieldText);
                 throw new RMAppException(message);
             }
         }
