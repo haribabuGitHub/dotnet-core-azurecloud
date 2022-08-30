@@ -336,7 +336,7 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParams;
             if (mbr.RemoveSSN)
             {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("removessn", Convert.ToBoolean(mbr.IncludeSuffix)));
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("removessn", mbr.RemoveSSN));
             }
 
             string fromDate = objHelper.GetLastRunDate(mbr.ClaimExportLastRunDate, mbr.ExportDateOnUIForClaim, objUser);
