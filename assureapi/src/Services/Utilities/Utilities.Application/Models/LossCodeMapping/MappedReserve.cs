@@ -1,11 +1,9 @@
-﻿// <copyright file="Reserve.cs" company="DXC">
+﻿// <copyright file="MappedReserve.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Utilities.Application.Models
 {
-	using System;
 	using System.Xml.Serialization;
-	using System.Collections.Generic;
 
 	[XmlRoot(ElementName = "Reserve")]
 	public class MappedReserve
