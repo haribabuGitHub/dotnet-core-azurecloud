@@ -5,7 +5,7 @@
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
-      "datamanipulationruleengine": false,
+      "datamanipulationruleengine": true,
       "postextractruleengine": false,
       "preextractruleengine": true,
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",

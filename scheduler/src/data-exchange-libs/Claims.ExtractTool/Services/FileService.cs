@@ -101,10 +101,10 @@ namespace Claims.ExtractTool.Services
         }
         private void UploadLogFilesToNetworkPath(List<FileDetails> LogFiles)
         {
-            string DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
+            string DestFilePath = string.Empty;
             LogFiles.ForEach(logFile =>
             {
-                DestFilePath = Path.Combine(DestFilePath, logFile.FileName);
+                DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
                 File.Copy(logFile.FullFilePath, DestFilePath, true);
             });
         }
