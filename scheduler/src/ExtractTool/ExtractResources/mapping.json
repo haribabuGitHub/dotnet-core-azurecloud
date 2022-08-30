@@ -484,12 +484,12 @@
       ]
     },
     "MBR-ENTITY": {
-      "exportType": "EXCEL",
+      "exportType": "CSV",
       "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
-      "datamanipulationruleengine": false,
-      "postextractruleengine": false,
+      "datamanipulationruleengine": true,
+      "postextractruleengine": true,
       "JoinCharactor": ",",
       "displayFields": [
         {
