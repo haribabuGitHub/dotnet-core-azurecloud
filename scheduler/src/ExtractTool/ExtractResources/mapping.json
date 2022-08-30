@@ -11,6 +11,12 @@
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
       "displayFields": [
         {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "Text": "LOB",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
           "fieldDescription": "Claim Search->Claim Info->Claim Id",
           "profile": "IgnoreFieldInExtract",
