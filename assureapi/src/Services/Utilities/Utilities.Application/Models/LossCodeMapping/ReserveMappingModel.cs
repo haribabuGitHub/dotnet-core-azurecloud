@@ -1,7 +1,6 @@
 ﻿// <copyright file="ReserveMappingModel.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-using Microsoft.AspNetCore.Mvc;
 
 namespace Utilities.Application.Models
 {

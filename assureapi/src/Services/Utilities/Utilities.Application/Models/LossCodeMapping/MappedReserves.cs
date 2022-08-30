@@ -1,11 +1,11 @@
-﻿using Claims.Models;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿// <copyright file="MappedReserves.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Utilities.Application.Models
 {
+    using Claims.Models;
+    using Newtonsoft.Json;
+
     public class MappedReserves : ViewModel
     {
         public MappedReserves()
