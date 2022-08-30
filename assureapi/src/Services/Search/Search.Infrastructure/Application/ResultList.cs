@@ -1780,13 +1780,13 @@ namespace Search.Infrastructure.Helpers
 
         private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, ResultListHelper objResultListHelper, string searchOperator)
         {
+            if (criteria != string.Empty)
+            {
+                criteria += " AND ";
+            }
+
             if (objField.SearchInputArray.Count == 1 && (objField.SearchInputArray[0].Value == null || objField.SearchInputArray[0].Value == string.Empty))
             {
-                if (criteria != string.Empty)
-                {
-                    criteria += " AND ";
-                }
-
                 if (this.caseSen == 1)
                 {
                     criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "IS NULL";

@@ -691,6 +691,7 @@ namespace Search.Infrastructure.Helpers
                             FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString().ToUpper() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToUpper()),
                             FieldDescription = p_Description,
                             CodeValues = new List<CodeValue>(),
+                            SearchInputArray = new List<SearchInputValues>(),
                         };
                         field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                         searchFields.Add(field);
@@ -755,6 +756,7 @@ namespace Search.Infrastructure.Helpers
                     FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString().ToUpper() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
+                    SearchInputArray = new List<SearchInputValues>(),
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 searchFields.Add(field);
