@@ -525,7 +525,7 @@
                     ? $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE TO_CHAR(LOWER(CONFIG)) = TO_CHAR(LOWER('{objSchedule.Config}'))" //for Oracle db
                     : $"SELECT COUNT(*) FROM TM_SCHEDULE WHERE LOWER(CONFIG) = LOWER('{objSchedule.Config}')"; //for sql serevr db
 
-                iAlreadyScheduledCount = (int)DbFactory.ExecuteScalar(sTMConnectionString, sSql);
+                iAlreadyScheduledCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(sTMConnectionString, sSql), m_iClientId);
 
                 if (iAlreadyScheduledCount > 0)
                 {
@@ -552,7 +552,7 @@
             }
             catch (Exception e)
             {
-                throw new RMAppException(Globalization.GetString("LossCodeMapping.TaskScheduler.Exception", m_iClientId), e.InnerException);
+                throw new RMAppException(Globalization.GetString("LossCodeMapping.TaskScheduler.Exception", m_iClientId), e);
             }
 
             return true;
@@ -1626,8 +1626,10 @@
                 cellFormat.ApplyNumberFormat = BooleanValue.FromBoolean(true);
             }
 
-            List<CellFormat> cellFormats = new List<CellFormat>();
-            cellFormats.Add(cellFormat);
+            List<CellFormat> cellFormats = new List<CellFormat>
+            {
+                cellFormat
+            };
             styleSheet.CellFormats.Append(cellFormats);
 
             UInt32Value result = styleSheet.CellFormats.Count;
@@ -1648,6 +1650,7 @@
             {
                 Text = text
             };
+
             inlineString.AppendChild(t);
             c.AppendChild(inlineString);
             return c;
