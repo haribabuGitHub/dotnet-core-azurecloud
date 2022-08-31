@@ -352,9 +352,6 @@ namespace Utilities.API.Helpers.TaskManager
             // Box 13 Transaction Type
             this.AddBox13TransactionType(rM1099, filterCriteria, objHelper);
 
-            // Excluded Transaction Type
-            this.AddExcludedTransactionType(rM1099, filterCriteria, objHelper);
-
             // Payers to Export Data For
             this.AddPayerstoExportDataFor(rM1099, filterCriteria, objHelper);
 
@@ -392,6 +389,12 @@ namespace Utilities.API.Helpers.TaskManager
             extractToolOptionSetCollection.OptionSetArray = lts;
         }
 
+        /// <summary>
+        /// TransTypeforReserveId.
+        /// </summary>
+        /// <param name="reserveTypeA">reserveTypeA.</param>
+        /// <param name="lst">lst.</param>
+        /// <param name="objCache">objCache.</param>
         private void TransTypeforReserveId(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
         {
             List<string> categoryIds = new List<string>();
@@ -531,26 +534,80 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (!rM1099.ExportAllPymts)
             {
-                Dictionary<string, object> dictParams;
                 List<Codes> lst = new List<Codes>();
                 List<Codes> lstCodeId;
+
+                if ((rM1099?.TransactionTypeA?.Count == 0 && rM1099?.ReserveTypeA?.Count == 0) && rM1099?.ExcludeTransactionTypeBox.Count > 0)
+                {
+                    this.AddExcludedTransactionType(rM1099.ExcludeTransactionTypeBox, filterCriteria, objHelper);
+                }
+
                 if (rM1099?.TransactionTypeA?.Count > 0 && rM1099?.ReserveTypeA?.Count > 0)
                 {
                     this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
                     lstCodeId = rM1099.TransactionTypeA.Concat(lst).ToList();
-                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lstCodeId));
+                    this.RemoveCommanTransaction(rM1099.ExcludeTransactionTypeBox, lstCodeId);
+                    this.SetOptionSetFortTransaction(lstCodeId, filterCriteria, objHelper, rM1099.ExcludeTransactionTypeBox);
                 }
                 else if (rM1099?.ReserveTypeA?.Count > 0)
                 {
                     this.TransTypeforReserveId(rM1099.ReserveTypeA, lst, objCache);
-                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lst));
+                    this.RemoveCommanTransaction(rM1099.ExcludeTransactionTypeBox, lst);
+                    this.SetOptionSetFortTransaction(lst, filterCriteria, objHelper, rM1099?.ExcludeTransactionTypeBox);
                 }
                 else if (rM1099?.TransactionTypeA?.Count > 0)
                 {
-                    dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                    filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", rM1099.TransactionTypeA));
+                    this.RemoveCommanTransaction(rM1099.ExcludeTransactionTypeBox, rM1099.TransactionTypeA);
+                    this.SetOptionSetFortTransaction(rM1099.TransactionTypeA, filterCriteria, objHelper, rM1099?.ExcludeTransactionTypeBox);
+                }
+            }
+           else if (rM1099?.ExcludeTransactionTypeBox.Count > 0)
+            {
+                this.AddExcludedTransactionType(rM1099.ExcludeTransactionTypeBox, filterCriteria, objHelper);
+            }
+        }
+
+        /// <summary>
+        /// SetOptionSetFortTransaction.
+        /// </summary>
+        /// <param name="lstCodeId">lstCodeId.</param>
+        /// <param name="filterCriteria">filterCriteria.</param>
+        /// <param name="objHelper">objHelper.</param>
+        /// <param name="excludeTransactionTypeBox">excludeTransactionTypeBox.</param>
+        private void SetOptionSetFortTransaction(List<Codes> lstCodeId, FilterCriteria filterCriteria, ImportExtractHelper objHelper, List<Codes> excludeTransactionTypeBox)
+        {
+            if (lstCodeId.Count > 0)
+            {
+                Dictionary<string, object> dictParams;
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "=", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", lstCodeId));
+            }
+            else if (excludeTransactionTypeBox.Count > 0)
+            {
+                this.AddExcludedTransactionType(excludeTransactionTypeBox, filterCriteria, objHelper);
+            }
+        }
+
+        /// <summary>
+        /// RemoveCommanTransaction.
+        /// </summary>
+        /// <param name="excludeTransactionTypeBox">excludeTransactionTypeBox.</param>
+        /// <param name="lstCodeId">lstCodeId.</param>
+        private void RemoveCommanTransaction(List<Codes> excludeTransactionTypeBox, List<Codes> lstCodeId)
+        {
+            if (excludeTransactionTypeBox.Count > 0)
+            {
+                var commanResult = from typeBox in excludeTransactionTypeBox
+                                   join typeA in lstCodeId
+                                   on typeBox.Id equals typeA.Id
+                                   select typeBox;
+
+                if (commanResult != null)
+                {
+                    foreach (var item in commanResult.ToList())
+                    {
+                        lstCodeId.RemoveAll(x => x.Id == item.Id);
+                    }
                 }
             }
         }
@@ -582,11 +639,11 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // Excluded Transaction Type
-        private void AddExcludedTransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        private void AddExcludedTransactionType(List<Codes> excludeTransactionTypeBox, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
             Dictionary<string, object> dictParams;
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_TRANS_SPLIT|TRANS_TYPE_CODE", "<>", "Payment Search->Funds - Splits->Funds Detail->Transaction Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", rM1099.ExcludeTransactionTypeBox));
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "TRANS_TYPES", excludeTransactionTypeBox));
         }
 
         // Payers to Export Data For
