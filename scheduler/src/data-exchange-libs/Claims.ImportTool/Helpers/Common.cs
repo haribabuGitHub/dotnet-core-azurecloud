@@ -390,6 +390,11 @@ namespace ImportTools.Helpers
                                 response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
 
                                 break;
+                            //sbose34 added for MMSEA
+                            case "PUT":
+                                sJsonString = JsonSerializer.Serialize(inputobject);
+                                response = client.PutAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
+                                break;
                         }
                         try
                         {

@@ -2467,8 +2467,8 @@
         "QUERY": {
           "CLAIMANTMMSEA": {
             "Metadata": {
-              "sURL": "",
-              "HTTPMethods": "",
+              "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
+              "HTTPMethods": "{HTTPMethod}",
               "Keyname": "",
               "SourceErrorField": "",
               "SourceErrorValue": "",
@@ -2477,21 +2477,21 @@
             "Fields": [
               {
                 "SourceFieldName": "MEDICARE_ID",
-                "Fieldlink": "MEDICARE_ID",
+                "Fieldlink": "medicareId",
                 "Type": "string",
                 "Required": "false",
                 "Length": "12"
               },
               {
                 "SourceFieldName": "LAST_NAME",
-                "Fieldlink": "LAST_NAME",
+                "Fieldlink": "lastName",
                 "Type": "string",
                 "Required": "false",
                 "Length": "18"
               },
               {
                 "SourceFieldName": "FIRST_INITIAL",
-                "Fieldlink": "FIRST_INITIAL",
+                "Fieldlink": "firstInitial",
                 "Type": "string",
                 "Required": "false",
                 "Length": "19"
@@ -2506,7 +2506,7 @@
               },
               {
                 "SourceFieldName": "SEX_CODE",
-                "Fieldlink": "SEX_CODE",
+                "Fieldlink": "sexCode",
                 "Type": "string",
                 "Required": "false",
                 "Length": "28"
@@ -2527,28 +2527,28 @@
               },
               {
                 "SourceFieldName": "DISPOSITION_CODE",
-                "Fieldlink": "DISPOSITION_CODE",
+                "Fieldlink": "dispositionCd",
                 "Type": "int",
                 "Required": "false",
                 "Length": "101"
               },
               {
                 "SourceFieldName": "CMS_DOCUMENT_CONTROL_NUMBER",
-                "Fieldlink": "CMS_DOCUMENT_CONTROL_NUMBER",
+                "Fieldlink": "cmsDocumentControlNumber",
                 "Type": "string",
                 "Required": "false",
                 "Length": "116"
               },
               {
                 "SourceFieldName": "RRE_DCN_1",
-                "Fieldlink": "RRE_DCN_1",
+                "Fieldlink": "rreDcn1",
                 "Type": "string",
                 "Required": "true",
                 "Length": "146"
               },
               {
                 "SourceFieldName": "RRE_DCN_2",
-                "Fieldlink": "RRE_DCN_2",
+                "Fieldlink": "rreDcn2",
                 "Type": "string",
                 "Required": "false",
                 "Length": "176"
@@ -4821,16 +4821,16 @@
           //sbose34 added for MMSEA of Query Response
           {
 
-            "FieldName": "MEDICARE_ID",
-            "propertyname": "MEDICARE_ID"
+            "FieldName": "medicareId",
+            "propertyname": "medicareId"
           },
           {
-            "FieldName": "LAST_NAME",
-            "propertyname": "LAST_NAME"
+            "FieldName": "lastName",
+            "propertyname": "lastName"
           },
           {
-            "FieldName": "FIRST_INITIAL",
-            "propertyname": "FIRST_INITIAL"
+            "FieldName": "firstInitial",
+            "propertyname": "firstInitial"
           },
           {
 
@@ -4839,8 +4839,8 @@
           },
           {
 
-            "FieldName": "SEX_CODE",
-            "propertyname": "SEX_CODE"
+            "FieldName": "sexCode",
+            "propertyname": "sexCode"
           },
           {
 
@@ -4848,22 +4848,22 @@
             "propertyname": "SSN"
           },
           {
-            "FieldName": "DISPOSITION_CODE",
-            "propertyname": "DISPOSITION_CODE"
+            "FieldName": "dispositionCd",
+            "propertyname": "dispositionCd"
           },
           {
-            "FieldName": "CMS_DOCUMENT_CONTROL_NUMBER",
-            "propertyname": "CMS_DOCUMENT_CONTROL_NUMBER"
-          },
-          {
-
-            "FieldName": "RRE_DCN_1",
-            "propertyname": "RRE_DCN_1"
+            "FieldName": "cmsDocumentControlNumber",
+            "propertyname": "cmsDocumentControlNumber"
           },
           {
 
-            "FieldName": "RRE_DCN_2",
-            "propertyname": "RRE_DCN_2"
+            "FieldName": "rreDcn1",
+            "propertyname": "rreDcn1"
+          },
+          {
+
+            "FieldName": "rreDcn2",
+            "propertyname": "rreDcn2"
           },
           //PAID ACT START:PART A
           {
@@ -6335,8 +6335,54 @@
             "FieldName": "PREVIOUS11_PART_D_ADD_ZIP",
             "propertyname": "PREVIOUS11_PART_D_ADD_ZIP",
             "parentproperty": "supplementals"
-          }
+          },
           //PAID ACT END:PART D
+          //sbose34 added for API handling(claimantmmsea)
+          {
+            "FieldName": "claimantRowId",
+            "propertyname": "claimantRowId"
+          },
+          {
+            "FieldName": "idType",
+            "propertyname": "idType"
+          },
+          {
+            "FieldName": "healthClaimNumber",
+            "propertyname": "healthClaimNumber"
+          },
+          {
+            "FieldName": "mmseaEditedFlag",
+            "propertyname": "mmseaEditedFlag"
+          },
+          {
+            "FieldName": "HTTPMethod",
+            "propertyname": "HTTPMethod"
+          },
+          {
+
+            "FieldName": "formId",
+            "propertyname": "formId"
+          },
+          {
+
+            "FieldName": "parentId",
+            "propertyname": "parentId"
+          },
+          {
+
+            "FieldName": "ParentformName",
+            "propertyname": "ParentformName"
+          },
+          {
+
+            "FieldName": "isBenificaryCode",
+            "propertyname": "isBenificaryCode"
+          },
+          {
+
+            "FieldName": "confirmedDate",
+            "propertyname": "confirmedDate"
+          }
 
         ]
 

@@ -411,7 +411,8 @@ namespace ImportTools.Helpers
                 }
                 else
                 {
-                    sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), Globals.Metadata.HTTPMethods, importToolDataModel.InputObject, Globals);
+                    //sbose34 changes for MMSEA
+                    sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals);
                 }
 
 
