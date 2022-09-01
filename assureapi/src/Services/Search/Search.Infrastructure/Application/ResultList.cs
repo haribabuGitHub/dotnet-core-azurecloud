@@ -1780,12 +1780,13 @@ namespace Search.Infrastructure.Helpers
 
         private void GetSearchInputArray(Field objField, ref string criteria, List<string> arrlstQueryTables, ResultListHelper objResultListHelper, string searchOperator)
         {
+            var searchInputArray = objField.SearchInputArray.Select(x => x.Value).Distinct().ToList();
             if (criteria != string.Empty)
             {
                 criteria += " AND ";
             }
 
-            if (objField.SearchInputArray.Count == 1 && (objField.SearchInputArray[0].Value == null || objField.SearchInputArray[0].Value == string.Empty))
+            if (searchInputArray.Count == 1 && (searchInputArray[0] == null || searchInputArray[0] == string.Empty || searchInputArray[0].ToLower() == "null"))
             {
                 if (this.caseSen == 1)
                 {
@@ -1796,19 +1797,12 @@ namespace Search.Infrastructure.Helpers
                     criteria = criteria + objField.Table + "." + objField.Name + " " + "IS NULL";
                 }
             }
-            else if (objField.SearchInputArray.Count > 1 && objField.SearchInputArray.Any(x => x.Value == null))
+            else if (searchInputArray.Count > 1 && searchInputArray.Any(x => x == null || x.ToLower() == "null" || x == string.Empty))
             {
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
                 searchOperator = this.GetSearchOperator(searchOperator);
-                if (objField.SearchInputArray.Any(x => x.Value != null))
-                {
-                    criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
-                    criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
-                }
-                else
-                {
-                    criteria = criteria + objField.Table + "." + objField.Name + " " + "IS NULL";
-                }
+                criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
+                criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
             }
             else
             {
@@ -1868,7 +1862,11 @@ namespace Search.Infrastructure.Helpers
 
         private bool CheckForNumeric(string searchValue, string objFieldText)
         {
-            if (Regex.IsMatch(searchValue, @"^\d+$"))
+            if (searchValue.ToLower() == "null")
+            {
+                return false;
+            }
+            else if (Regex.IsMatch(searchValue, @"^\d+$"))
             {
                 return true;
             }
