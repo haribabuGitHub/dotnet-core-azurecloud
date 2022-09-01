@@ -1800,8 +1800,15 @@ namespace Search.Infrastructure.Helpers
             {
                 string paramClause = this.PrepareParameterizedInClauseForNumeric(objField, searchOperator);
                 searchOperator = this.GetSearchOperator(searchOperator);
-                criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
-                criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
+                if (objField.SearchInputArray.Any(x => x.Value != null))
+                {
+                    criteria = criteria + " (" + objField.Table + "." + objField.Name + " " + searchOperator + " " + " (" + paramClause;
+                    criteria = criteria + " OR " + objField.Table + "." + objField.Name + " " + "IS NULL" + " )";
+                }
+                else
+                {
+                    criteria = criteria + objField.Table + "." + objField.Name + " " + "IS NULL";
+                }
             }
             else
             {
