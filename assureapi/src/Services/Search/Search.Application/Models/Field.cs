@@ -5,6 +5,7 @@
 namespace Search.Application.Models
 {
     using System.Collections.Generic;
+    using Claims.Models;
     using Newtonsoft.Json;
 
     /// <summary>

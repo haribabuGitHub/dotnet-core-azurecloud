@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Search.Application.Models
+namespace Claims.Models
 {
     /// <summary>
     /// CodeIdS.

@@ -281,8 +281,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="dictParams">dictParams.</param>
         /// <param name="codeTable">codeTable.</param>
         /// <param name="lstCodeId">lstCodeId.</param>
+        /// <param name="lstSearchInput">lstSearchInput.</param>
         /// <returns>OptionsetField object.</returns>
-        public OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId)
+        public OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId, List<SearchInputValues> lstSearchInput = null)
         {
             OptionsetField objOptionsetField = new OptionsetField();
             if (dictParams != null)
@@ -296,21 +297,21 @@ namespace Utilities.API.Helpers.TaskManager
 
                 switch (dictParams["fieldType"].ToString().ToUpper())
                 {
-                    case "DATE":
+                    case TMConstants.DateFieldType:
                         {
                             objOptionsetField.StartDate = dictParams["fieldValue1"] == null ? string.Empty : dictParams["fieldValue1"].ToString();
                             objOptionsetField.EndDate = dictParams["fieldValue2"] == null ? string.Empty : dictParams["fieldValue2"].ToString();
                             break;
                         }
 
-                    case "BOOLEAN":
-                    case "TEXT":
+                    case TMConstants.BooleanFieldType:
+                    case TMConstants.TextFieldType:
                         {
                             objOptionsetField.SearchInputValue = dictParams["fieldValue1"].ToString();
                             break;
                         }
 
-                    case "CODE":
+                    case TMConstants.CodeFieldType:
                         {
                             objOptionsetField.CodeTable = codeTable;
                             if (lstCodeId != null && lstCodeId.Count > 0)
@@ -321,10 +322,16 @@ namespace Utilities.API.Helpers.TaskManager
                             break;
                         }
 
-                    case "CURRENCY":
+                    case TMConstants.CurrencyFieldType:
                         {
                             objOptionsetField.StartCurrency = dictParams["fieldValue1"].ToString();
                             objOptionsetField.EndCurrency = dictParams["fieldValue1"].ToString();
+                            break;
+                        }
+
+                    case TMConstants.NumericFieldType:
+                        {
+                            objOptionsetField.SearchInputArray = lstSearchInput;
                             break;
                         }
                 }

@@ -310,7 +310,61 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="objUser">objUser.</param>
         private void SetOptionSet(RM1099 rM1099, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
+            this.Add1099OptionSetFields(rM1099, extractToolOptionSetCollection, objUser);
+        }
+
+        private void Add1099OptionSetFields(RM1099 rM1099, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        {
             ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
+            List<ExtractToolsOptionset> lts = new List<ExtractToolsOptionset>();
+
+            objExtractToolsOption.Identifier = "1099Data";
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            if (rM1099.ExportPaymentsWithoutClaim)
+            {
+                // add one more criteria
+                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
+            }
+
+            lts.Add(objExtractToolsOption);
+
+            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption.Identifier = "1099NEC";
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            if (rM1099.ExportPaymentsWithoutClaim)
+            {
+                // add one more criteria
+                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
+            }
+
+            lts.Add(objExtractToolsOption);
+
+            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption.Identifier = "1099Payees";
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            if (rM1099.ExportPaymentsWithoutClaim)
+            {
+                // add one more criteria
+                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
+            }
+
+            lts.Add(objExtractToolsOption);
+
+            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption.Identifier = "1099Org";
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            if (rM1099.ExportPaymentsWithoutClaim)
+            {
+                // add one more criteria
+                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
+            }
+
+            lts.Add(objExtractToolsOption);
+            extractToolOptionSetCollection.OptionSetArray = lts;
+        }
+
+        private FilterCriteria CreateFilterCriteriaFor1099ExtractOptionset(RM1099 rM1099, bool exportPaymentsWithOutClaimLink, UserLogin objUser)
+        {
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
@@ -352,9 +406,6 @@ namespace Utilities.API.Helpers.TaskManager
             // Box 13 Transaction Type
             this.AddBox13TransactionType(rM1099, filterCriteria, objHelper);
 
-            // Payers to Export Data For
-            this.AddPayerstoExportDataFor(rM1099, filterCriteria, objHelper);
-
             // Export Specific Bank Accounts OR Bank Account Names
             this.AddExportSpecificBankAccounts(rM1099, filterCriteria, objHelper);
 
@@ -362,39 +413,27 @@ namespace Utilities.API.Helpers.TaskManager
             this.AddVoidFlag(filterCriteria, objHelper);
             this.AddStopPayFlag(filterCriteria, objHelper);
 
-            if (!rM1099.ExportPaymentsWithoutClaim)
+            if (!exportPaymentsWithOutClaimLink)
+            {
+                // Export Specific LOB
+                this.AddExportSpecificLOB(rM1099, filterCriteria, objHelper);
+
+                // Payers to Export Data For
+                this.AddPayerstoExportDataFor(rM1099, filterCriteria, objHelper);
+            }
+            else
             {
                 // Export Payments without Claim Link
                 this.AddExportPaymentswithoutClaimLink(rM1099, filterCriteria, objHelper);
-
-                // Export Specific LOB
-                this.AddExportSpecificLOB(rM1099, filterCriteria, objHelper);
             }
 
-            objExtractToolsOption.Identifier = "1099Data";
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
-            List<ExtractToolsOptionset> lts = new List<ExtractToolsOptionset>();
-
-            lts.Add(objExtractToolsOption);
-
-            objExtractToolsOption = new ExtractToolsOptionset();
-            objExtractToolsOption.Identifier = "1099NEC";
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
-            lts.Add(objExtractToolsOption);
-
-            objExtractToolsOption = new ExtractToolsOptionset();
-            objExtractToolsOption.Identifier = "1099Payees";
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
-            lts.Add(objExtractToolsOption);
-            extractToolOptionSetCollection.OptionSetArray = lts;
+            return filterCriteria;
         }
 
         /// <summary>
-        /// TransTypeforReserveId.
+        /// For filter Export Payments with out link.
         /// </summary>
         /// <param name="reserveTypeA">reserveTypeA.</param>
-        /// <param name="lst">lst.</param>
-        /// <param name="objCache">objCache.</param>
         private void TransTypeforReserveId(List<Codes> reserveTypeA, List<Codes> lst, LocalCache objCache)
         {
             List<string> categoryIds = new List<string>();
@@ -409,18 +448,17 @@ namespace Utilities.API.Helpers.TaskManager
                 string ids = string.Join(",", categoryIds);
                 var query = from val in ids.Split(',')
                             select int.Parse(val);
-
                 if (query != null)
                 {
-                    foreach (var item in query)
+                foreach (var item in query)
+                {
+                    if (item.ToString() != string.Empty)
                     {
-                        if (item.ToString() != string.Empty)
+                        Codes codes = new Codes
                         {
-                            Codes codes = new Codes
-                            {
-                                Id = Conversion.ConvertStrToInteger(item.ToString()),
-                            };
-                            lst.Add(codes);
+                            Id = Conversion.ConvertStrToInteger(item.ToString()),
+                        };
+                        lst.Add(codes);
                         }
                     }
                 }
@@ -512,9 +550,12 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (rM1099.ExportPaymentsWithoutClaim)
             {
+                List<SearchInputValues> svalues = new List<SearchInputValues>();
+                svalues.Add(new SearchInputValues() { Value = "0" });
+                svalues.Add(new SearchInputValues() { Value = "null" });
                 Dictionary<string, object> dictParams;
-                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.BooleanFieldType, "0", string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
             }
         }
 
@@ -536,7 +577,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 List<Codes> lst = new List<Codes>();
                 List<Codes> lstCodeId;
-
                 if ((rM1099?.TransactionTypeA?.Count == 0 && rM1099?.ReserveTypeA?.Count == 0) && rM1099?.ExcludeTransactionTypeBox.Count > 0)
                 {
                     this.AddExcludedTransactionType(rM1099.ExcludeTransactionTypeBox, filterCriteria, objHelper);
@@ -561,7 +601,7 @@ namespace Utilities.API.Helpers.TaskManager
                     this.SetOptionSetFortTransaction(rM1099.TransactionTypeA, filterCriteria, objHelper, rM1099?.ExcludeTransactionTypeBox);
                 }
             }
-           else if (rM1099?.ExcludeTransactionTypeBox.Count > 0)
+            else if (rM1099?.ExcludeTransactionTypeBox.Count > 0)
             {
                 this.AddExcludedTransactionType(rM1099.ExcludeTransactionTypeBox, filterCriteria, objHelper);
             }
@@ -623,19 +663,22 @@ namespace Utilities.API.Helpers.TaskManager
         // Box6 Medical Reserve Type
         private void AddBox6MedicalReserveType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6MedicalReserveType", rM1099.MedicalReserveTypeBox6A));
+            List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6MedicalReserveType", lstBoxIds));
         }
 
         // Box 10 Transaction Type
         private void AddBox10TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box10TransactionType", rM1099.TransactionTypeBox14A));
+            List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box10TransactionType", lstBoxIds));
         }
 
         // Box 13 Transaction Type
         private void AddBox13TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box13TransactionType", rM1099.TransactionTypeBox13A));
+            List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box13TransactionType", lstBoxIds));
         }
 
         // Excluded Transaction Type

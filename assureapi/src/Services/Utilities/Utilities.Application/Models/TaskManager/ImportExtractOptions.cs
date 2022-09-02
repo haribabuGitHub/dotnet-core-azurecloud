@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Models;
+
 namespace Utilities.Application.Models.TaskManager
 {
     // <summary>

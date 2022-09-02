@@ -1,8 +1,14 @@
-﻿using System.Collections.Generic;
-using DataAnalytics.API.DataAnalytics.Application.Models;
+﻿// <copyright file="OptionsetField.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
-namespace DataAnalytics.Application.Models
+namespace Claims.Models
 {
+    using System.Collections.Generic;
+    
+    /// <summary>
+    /// Contains the Optionset Field
+    /// </summary>
     public class OptionsetField
     {
         /// <summary>
@@ -44,6 +50,7 @@ namespace DataAnalytics.Application.Models
         ///Gets or sets the Short Code
         /// </summary>
         public string CodeList { get; set; }
+        
         /// <summary>
         /// Gets or sets the Search Input Value
         /// </summary>
@@ -56,6 +63,13 @@ namespace DataAnalytics.Application.Models
         /// The code table.
         /// </value>
         public string CodeTable { get; set; }
+        /// <summary>
+        /// Gets or sets the CodeId.
+        /// </summary>
+        /// <value>
+        /// The code table.
+        /// </value>
+        public string CodeId { get; set; }
 
         /// <summary>
         /// Gets or sets the SearchInputValue.
@@ -64,5 +78,29 @@ namespace DataAnalytics.Application.Models
         /// The  SearchInputValue.
         /// </value>
         public List<CodeValue> CodeValues { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start currency.
+        /// </summary>
+        /// <value>
+        /// The start currency.
+        /// </value>
+        public string StartCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end currency.
+        /// </summary>
+        /// <value>
+        /// The end currency.
+        /// </value>
+        public string EndCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SearchInputArray.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputArray.
+        /// </value>
+        public List<SearchInputValues> SearchInputArray { get; set; }
     }
 }

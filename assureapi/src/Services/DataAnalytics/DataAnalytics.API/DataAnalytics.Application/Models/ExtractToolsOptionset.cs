@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using DataAnalytics.API.DataAnalytics.Application.Models;
+using Claims.Models;
 
 namespace DataAnalytics.Application.Models
 {

@@ -1,4 +1,6 @@
-﻿namespace DataAnalytics.Application.Models
+﻿using Claims.Models;
+
+namespace DataAnalytics.Application.Models
 {
     /// <summary>
     /// This is a ExtractToolOptions Class.
