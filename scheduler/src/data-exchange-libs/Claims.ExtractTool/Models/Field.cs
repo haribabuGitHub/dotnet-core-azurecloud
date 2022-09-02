@@ -164,7 +164,14 @@
         /// </value>
         public string SearchInputValue { get; set; }
 
-       
+        /// <summary>
+        /// Gets or sets the SearchInputArray.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputArray.
+        /// </value>
+        public List<SearchInputValues> SearchInputArray { get; set; }
+
     }
 
 }
