@@ -171,6 +171,7 @@ namespace Claims.ExtractTool.Services
         {
             bool addRow = true;
             bool addValue = true;
+            bool isValidRecord = true;
             _mapping.DisplayFields.ForEach(x =>
             {
                 addValue = true;
@@ -212,15 +213,15 @@ namespace Claims.ExtractTool.Services
                     _headers.Add(HeaderText);
                 }
             });
-
-            ShouldAddRow(missingValues, ref addRow);
+            isValidRecord = _helper.GetPropertryValueForValidRecord(obj);
+            ShouldAddRow(missingValues, ref addRow, isValidRecord);
 
             return addRow;
         }
 
-        private void ShouldAddRow(List<string> missingValues, ref bool addRow)
+        private void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord)
         {
-            if (missingValues.Count > 0)
+            if (missingValues.Count > 0 && !isValidRecord)
             {
                 addRow = false;
             }

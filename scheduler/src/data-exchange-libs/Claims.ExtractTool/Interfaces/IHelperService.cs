@@ -25,6 +25,7 @@ namespace Claims.ExtractTool.Interfaces
         public string ReplaceBlankWithSpace(string text);
         public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj);
         public bool CheckForRequiredField(DisplayField x, string value, List<string> missingValues);
-        public string ProcessHeaderProfile(List<string> _headers, string Text, Profile profile, bool ApplyHeadingProfile);        
+        public string ProcessHeaderProfile(List<string> _headers, string Text, Profile profile, bool ApplyHeadingProfile);
+        public bool GetPropertryValueForValidRecord(Dictionary<string, object> objProperty);
     }
 }
