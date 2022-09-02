@@ -1546,7 +1546,7 @@ namespace Search.Infrastructure.Helpers
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             string searchName = objField.Name + this.Cntcriteria;
             string searchOperator = objField.Operation;
-            if (objField.SearchInputArray.Count > 0)
+            if (objField.SearchInputArray != null && objField.SearchInputArray.Count > 0)
             {
                 this.GetSearchInputArray(objField, ref criteria, arrlstQueryTables, objResultListHelper, searchOperator);
             }
