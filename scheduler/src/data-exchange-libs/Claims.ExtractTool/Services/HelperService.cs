@@ -128,6 +128,12 @@ namespace Claims.ExtractTool.Services
                     return value;
             }
         }
+        public bool GetPropertryValueForValidRecord(Dictionary<string, object> objProperty)
+        {
+            string key = "IsValidRecord";
+            bool value = !objProperty.ContainsKey(key) || Convert.ToBoolean(objProperty[key]);
+            return value;
+        }
 
         public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, Dictionary<string, object> RuleEngineObject)
         {
@@ -438,7 +444,7 @@ namespace Claims.ExtractTool.Services
 
                 return ProcessWrapStringCharacter(profile, sb.ToString());
             }
-            else if (sb.Length > profile.Length)
+            else if (profile.Length > 0 && sb.Length > profile.Length)
             {
                 int StartIndex = 0;                
                 if (profile.LeftTrim)

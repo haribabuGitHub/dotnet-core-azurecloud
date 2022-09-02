@@ -2292,16 +2292,6 @@
 								"fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
 								"fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
 								"Visible": false
-							},
-							{
-								"fieldLink": "CompanyName",
-								"fieldDescription": "Option set company name",
-								"Visible": false
-							},
-							{
-								"fieldLink": "Destination",
-								"fieldDescription": "Option set destination",
-								"Visible": false
 							}
 						],
 						"AdditionalSettings": [

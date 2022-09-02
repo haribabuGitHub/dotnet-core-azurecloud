@@ -16,5 +16,11 @@ namespace Claims.ExtractTool.Models
         public string Operation { get; set; }
         public string Text { get; set; }
         public string CodeList { get; set; }
+        public string FieldDescription { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SearchInputArray.
+        /// </summary>        
+        public List<SearchInputValues> SearchInputArray { get; set; }
     }
 }       
