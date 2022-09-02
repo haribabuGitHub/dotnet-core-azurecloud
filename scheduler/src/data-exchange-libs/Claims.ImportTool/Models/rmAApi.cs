@@ -21,17 +21,40 @@ namespace ImportTools.Models
 
                 //sbose34 added for ppy
                 case "CLEARCHECK":
-                    return Globals.Metadata.sURL;
+                    return APIUrl(inputobject, Globals);
                 //sbose34 added for BEAKON
                 case "CLAIMSGC":
-                    return Globals.Metadata.sURL;
-                    
+                    return APIUrl(inputobject, Globals);
+                //sbose34 added for MMSEA
+                case "CLAIMANTMMSEA":
+                    return APIUrl(inputobject, Globals);
 
                 default:
                     return string.Empty;
             }
         }
+        //sbose34 added for API URL Manipulation
+        public string APIUrl(dynamic inputobject, Globals Globals)
+        {
+            if ((((IDictionary<string, object>)inputobject).ContainsKey("parentformName")) && (((IDictionary<string, object>)inputobject).ContainsKey("formId")) && (((IDictionary<string, object>)inputobject).ContainsKey("parentId")))
+            {
+                string url = Globals.Metadata.sURL.Replace("{formName}", inputobject.parentformName).Replace("{formId}", inputobject.formId).Replace("{parentId}", inputobject.parentId);
+                Globals.Metadata.sURL = url;
+            }
 
+            return Globals.Metadata.sURL;
+        }
+        //sbose34 added for HTTP Method Identification
+        public string HTTPMethods(dynamic inputobject, Globals Globals)
+        {
+            if (((IDictionary<string, object>)inputobject).ContainsKey("httpMethod"))
+            {
+                string HTTPMethod = Globals.Metadata.HTTPMethods.Replace("{HTTPMethod}", inputobject.httpMethod);
+                Globals.Metadata.HTTPMethods = HTTPMethod;
+            }
+
+            return Globals.Metadata.HTTPMethods;
+        }
         //sbose34 added for PPY
         public object GetMatchingValue(dynamic obj, string name)
         {
