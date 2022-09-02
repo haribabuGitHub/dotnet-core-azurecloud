@@ -1,27 +1,31 @@
-﻿namespace DataAnalytics.API.DataAnalytics.Application.Models
+﻿// <copyright file="OptionsetDisplayField.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.Models
 {
     /// <summary>
-    /// This is a Class.
+    /// OptionsetDisplayField
     /// </summary>
     public class OptionsetDisplayField
     {
         /// <summary>
-        /// Gets or sets the FieldLink Name
+        /// Gets or sets the FieldLink
         /// </summary>
         public string FieldLink { get; set; }
 
-        // <summary>
+        /// <summary>
         /// Gets or sets the FieldDescription
         /// </summary>
         public string FieldDescription { get; set; }
 
         /// <summary>
-        /// Gets or sets the Visible Name
+        /// Gets or sets the visible
         /// </summary>
         public bool Visible { get; set; }
 
         /// <summary>
-        /// Gets or sets the SendToSearchApi
+        /// Gets or sets the visible
         /// </summary>
         public bool SendToSearchApi { get; set; }
     }

@@ -59,6 +59,11 @@ namespace Utilities.API.Helpers.TaskManager
         public const string TextFieldType = "TEXT";
 
         /// <summary>
+        /// Numeric FieldType.
+        /// </summary>
+        public const string NumericFieldType = "NUMERIC";
+
+        /// <summary>
         /// CustomImport constant.
         /// </summary>
         public const string CustomImport = "CustomImport";

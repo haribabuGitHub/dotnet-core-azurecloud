@@ -85,7 +85,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("ENTITY_X_BANKING");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS.PAYEE_EID", "ENTITY_X_BANKING.ENTITY_ID", "ENTITY_X_BANKING");
         }
-        
+
         private void AddFundsClaimantInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);

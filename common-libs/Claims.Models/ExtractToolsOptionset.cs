@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Utilities.Application.Models.TaskManager
+namespace Claims.Models
 {
     using System.Collections.Generic;
     /// <summary>
