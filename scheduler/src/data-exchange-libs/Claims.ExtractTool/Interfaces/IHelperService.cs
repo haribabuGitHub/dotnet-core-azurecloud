@@ -26,6 +26,9 @@ namespace Claims.ExtractTool.Interfaces
         public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj);
         public bool CheckForRequiredField(DisplayField x, string value, List<string> missingValues);
         public string ProcessHeaderProfile(List<string> _headers, string Text, Profile profile, bool ApplyHeadingProfile);
-        public bool GetPropertryValueForValidRecord(Dictionary<string, object> objProperty);
+        public string GetPropertryValueByName(Dictionary<string, object> row, string PropertyName);
+        public void AddCustomLog(Dictionary<string, object> row, string PropertyName);
+        void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord);
+        bool IsValidRecord(Dictionary<string, object> row);
     }
 }

@@ -670,14 +670,14 @@ namespace Utilities.API.Helpers.TaskManager
         // Box 10 Transaction Type
         private void AddBox10TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
+            List<int> lstBoxIds = rM1099.TransactionTypeBox13A.Select(x => x.Id).ToList();
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box10TransactionType", lstBoxIds));
         }
 
         // Box 13 Transaction Type
         private void AddBox13TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
+            List<int> lstBoxIds = rM1099.TransactionTypeBox14A.Select(x => x.Id).ToList();
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box13TransactionType", lstBoxIds));
         }
 

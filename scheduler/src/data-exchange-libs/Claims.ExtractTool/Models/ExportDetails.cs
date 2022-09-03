@@ -32,5 +32,7 @@
         /// destination, then this property should be set to false.
         /// </summary>
         public bool CopyJobLogs { get; set; } = true;
+
+        public string LogFileName { get; set; }
     }
 }

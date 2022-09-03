@@ -3,6 +3,7 @@ using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -213,19 +214,11 @@ namespace Claims.ExtractTool.Services
                     _headers.Add(HeaderText);
                 }
             });
-            isValidRecord = _helper.GetPropertryValueForValidRecord(obj);
-            ShouldAddRow(missingValues, ref addRow, isValidRecord);
+            isValidRecord = _helper.IsValidRecord(obj);
+            _helper.ShouldAddRow(missingValues, ref addRow, isValidRecord);
 
             return addRow;
-        }
-
-        private void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord)
-        {
-            if (missingValues.Count > 0 && !isValidRecord)
-            {
-                addRow = false;
-            }
-        }
+        }      
 
     }
 }

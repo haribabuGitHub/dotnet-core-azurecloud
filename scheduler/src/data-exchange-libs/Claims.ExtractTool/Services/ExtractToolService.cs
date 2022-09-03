@@ -377,6 +377,7 @@ namespace Claims.ExtractTool.Services
                 e["IsValidRecord"] = IsValidRecord;
                 // copy the formatted object/row back to orignal list so that a final updated list is available at end. note that profile formatted values are not updated back to orignal list.
                 _helper.DeepCopyJObjects(dInputObject, (JObject)e);
+                _helper.AddCustomLog(dInputObject, "ValidationMessage");
             }
         }
 
@@ -441,6 +442,11 @@ namespace Claims.ExtractTool.Services
             _mapping.ExportDetails.ForEach(x =>
             {
                 ExportFormmaters[x.ExportFormat].WriteDocument(x);
+                if (!string.IsNullOrEmpty(x.LogFileName))
+                {
+                    _Globals.ValidationLogFileName = x.LogFileName.Replace(".", "") + ".txt";
+                }
+
                 _logService.WriteProcessLog();
                 _logService.WriteValidationLog();
                 if (x.CopyJobLogs)
