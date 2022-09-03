@@ -1,5 +1,6 @@
 ﻿using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
+using System;
 using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Services
@@ -20,6 +21,7 @@ namespace Claims.ExtractTool.Services
             bool addRow = true;
             bool addValue = true;
             bool isValidRecord = true;
+            
             _mapping.DisplayFields.ForEach(x =>
             {
                 addValue = true;
@@ -56,18 +58,12 @@ namespace Claims.ExtractTool.Services
                     }
                 }
             });
-            isValidRecord = _helper.GetPropertryValueForValidRecord(obj);
-            ShouldAddRow(missingValues, ref addRow, isValidRecord);
+            isValidRecord = _helper.IsValidRecord(obj);
+            _helper.ShouldAddRow(missingValues, ref addRow, isValidRecord);
             return addRow;
         }
 
-        private void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord)
-        {
-            if (missingValues.Count > 0 && !isValidRecord)
-            {
-                addRow = false;
-            }
-        }
+        
 
     }
 }

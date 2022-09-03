@@ -85,6 +85,15 @@ namespace Claims.ExtractTool.Services
             LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + GetCommaSeparatedString(missingValues));
         }
 
+        public void AddCustomLog(Dictionary<string, object> row, string PropertyName)
+        {
+            string message = GetPropertryValueByName(row, PropertyName);
+            if (!string.IsNullOrEmpty(message))
+            {
+                LogService.AddValidationLog(message);
+            }
+        }
+
         public void UpdateJsonProperty(JProperty property, object value)
         {
             switch (property.Value.Type)
@@ -128,11 +137,26 @@ namespace Claims.ExtractTool.Services
                     return value;
             }
         }
-        public bool GetPropertryValueForValidRecord(Dictionary<string, object> objProperty)
+        public string GetPropertryValueByName(Dictionary<string, object> row, string PropertyName)
         {
-            string key = "IsValidRecord";
-            bool value = !objProperty.ContainsKey(key) || Convert.ToBoolean(objProperty[key]);
-            return value;
+            string PropValue = string.Empty;
+            if (row.ContainsKey(PropertyName))
+            {
+                PropValue = row[PropertyName].ToString();
+            }
+            return PropValue;
+        }
+
+        public bool IsValidRecord(Dictionary<string, object> row)
+        {
+            if (string.IsNullOrEmpty(GetPropertryValueByName(row, "IsValidRecord")))
+            {
+                return true;
+            }
+            else
+            {
+                return Convert.ToBoolean(GetPropertryValueByName(row, "IsValidRecord"));
+            }
         }
 
         public string GetValueFromSource(string Source, string FieldLink, string ValueFn, JArray List, Dictionary<string, object> RuleEngineObject)
@@ -395,7 +419,6 @@ namespace Claims.ExtractTool.Services
             }
             return commaSeparatedString.ToString();
         }
-
         public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)
         {
             foreach (var destKey in ((IEnumerable<KeyValuePair<string, JToken>>)destObj).Select(destKey => destKey.Key))
@@ -405,6 +428,13 @@ namespace Claims.ExtractTool.Services
                 {
                     destObj[destKey] = srcKey.Value.ToString();
                 }
+            }
+        }
+        public void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord)
+        {
+            if (missingValues.Count > 0 || !isValidRecord)
+            {
+                addRow = false;
             }
         }
         private string ProcessStringProfile(Profile profile, string value)
