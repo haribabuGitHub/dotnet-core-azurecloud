@@ -91,6 +91,7 @@ namespace Claims.ExtractTool.Services
                     {
                         if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
                         {
+                        UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping);
                             TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
                         }
                         else
@@ -201,6 +202,20 @@ namespace Claims.ExtractTool.Services
                 searchFields = _mapping.SearchFields;
             }
             return searchFields;
+        }
+        private void UpdateMappingFeildsFromOptionSet(Optionset OptionSet, Mapping _mapping)
+        {
+            OptionSet.FilterCriteria.ForEach(criteria =>
+            {
+                _mapping.DisplayFields.ForEach(mappingDisplayField =>
+                {
+                    DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                    if (opDisplayField != null && !opDisplayField.Visible)
+                    {
+                        mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
+                    }
+                });
+            });
         }
         private void MappingForDisplayFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
         {
