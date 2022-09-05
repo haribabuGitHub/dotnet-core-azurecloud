@@ -193,16 +193,8 @@
                 }
 
                 objLossCodeMapping = new LossCodeMapping(this.userLogin);
-                objLossCodeMapping.AddReserveNewMapping(p_objXmlIn, out string sError);
-                if (sError != string.Empty)
-                {
-                    p_objErrOut.Add("LossCodeMappingAdaptorReserveAlreadyExist", Globalization.GetString("LossCodeMappingAdaptorReserveAlreadyExist", base.ClientId), BusinessAdaptorErrorType.Error);
-                    return false;
-                }
-                else
-                {
-                    return true;
-                }
+                
+                return objLossCodeMapping.AddReserveNewMapping(p_objXmlIn);
             }
             catch (RMAppException p_objException)
             {
