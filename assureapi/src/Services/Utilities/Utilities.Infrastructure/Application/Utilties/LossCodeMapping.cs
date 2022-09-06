@@ -7,9 +7,6 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using DocumentFormat.OpenXml;
-    using DocumentFormat.OpenXml.Packaging;
-    using DocumentFormat.OpenXml.Spreadsheet;
     using GrapeCity.Documents.Pdf;
     using GrapeCity.Documents.Text;
     using Microsoft.Extensions.Configuration;
