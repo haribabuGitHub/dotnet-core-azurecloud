@@ -320,45 +320,33 @@ namespace Utilities.API.Helpers.TaskManager
 
             objExtractToolsOption.Identifier = "1099Data";
             objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
-            if (rM1099.ExportPaymentsWithoutClaim)
-            {
-                // add one more criteria
-                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
-            }
 
+            // add one more criteria for getting payments with out claim link
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
             lts.Add(objExtractToolsOption);
 
             objExtractToolsOption = new ExtractToolsOptionset();
             objExtractToolsOption.Identifier = "1099NEC";
             objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
-            if (rM1099.ExportPaymentsWithoutClaim)
-            {
-                // add one more criteria
-                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
-            }
 
+            // add one more criteria for getting payments with out claim link
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
             lts.Add(objExtractToolsOption);
 
             objExtractToolsOption = new ExtractToolsOptionset();
             objExtractToolsOption.Identifier = "1099Payees";
             objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
-            if (rM1099.ExportPaymentsWithoutClaim)
-            {
-                // add one more criteria
-                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
-            }
 
+            // add one more criteria for getting payments with out claim link
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
             lts.Add(objExtractToolsOption);
 
             objExtractToolsOption = new ExtractToolsOptionset();
             objExtractToolsOption.Identifier = "1099Org";
             objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
-            if (rM1099.ExportPaymentsWithoutClaim)
-            {
-                // add one more criteria
-                objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, rM1099.ExportPaymentsWithoutClaim, objUser));
-            }
 
+            // add one more criteria for getting payments with out claim link
+            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
             lts.Add(objExtractToolsOption);
             extractToolOptionSetCollection.OptionSetArray = lts;
         }
@@ -370,6 +358,8 @@ namespace Utilities.API.Helpers.TaskManager
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
 
             this.AddDates(rM1099, filterCriteria, objHelper);
+
+            this.AddExportPaymentsWithOutClaimLink(rM1099, filterCriteria, objHelper);
 
             // RollUp Payments on Export
             this.AddRollUpPaymentsonExport(rM1099, filterCriteria, objHelper);
@@ -424,7 +414,7 @@ namespace Utilities.API.Helpers.TaskManager
             else
             {
                 // Export Payments without Claim Link
-                this.AddExportPaymentswithoutClaimLink(rM1099, filterCriteria, objHelper);
+                this.AddExportPaymentswithoutClaimLink(filterCriteria, objHelper);
             }
 
             return filterCriteria;
@@ -477,6 +467,12 @@ namespace Utilities.API.Helpers.TaskManager
         private void AddRollUpPaymentsonExport(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RollUpPaymentsonExport", rM1099.RollUpPayments));
+        }
+
+        // Export Payments with out claim link
+        private void AddExportPaymentsWithOutClaimLink(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        {
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExportPaymentsWithoutClaim", rM1099.ExportPaymentsWithoutClaim));
         }
 
         // Export Payees with Total Paid
@@ -546,17 +542,14 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // Export Payments without Claim Link
-        private void AddExportPaymentswithoutClaimLink(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        private void AddExportPaymentswithoutClaimLink(FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            if (rM1099.ExportPaymentsWithoutClaim)
-            {
-                List<SearchInputValues> svalues = new List<SearchInputValues>();
-                svalues.Add(new SearchInputValues() { Value = "0" });
-                svalues.Add(new SearchInputValues() { Value = "null" });
-                Dictionary<string, object> dictParams;
-                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
-            }
+            List<SearchInputValues> svalues = new List<SearchInputValues>();
+            svalues.Add(new SearchInputValues() { Value = "0" });
+            svalues.Add(new SearchInputValues() { Value = "null" });
+            Dictionary<string, object> dictParams;
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
         }
 
         // Use Double Quotes

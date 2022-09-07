@@ -265,6 +265,7 @@ namespace Claims.ExtractTool.Services
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                    AddScriptValidationLogs(preResponse.Errors);
                 }
 
                 ProcessDataManipulation(list, _mapping, ExportFormmaters);
@@ -275,6 +276,19 @@ namespace Claims.ExtractTool.Services
             {
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
             }           
+        }
+        private void AddScriptValidationLogs(Dictionary<string,List<string>> logs)
+        {
+            foreach(var logKey  in logs.Select(logKey => logKey.Key))
+            {
+                if(logKey.ToLower() == "PreExtractValidationErrors".ToLower() || logKey.ToLower() == "PostExtractValidationErrors".ToLower())
+                {
+                    foreach(var log in logs[logKey])
+                    {
+                        _logService.AddValidationLog(log);
+                    }                    
+                }
+            }
         }
         private bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
         {
@@ -307,6 +321,7 @@ namespace Claims.ExtractTool.Services
                     ResultList = result.Response.List,
                     Errors = new Dictionary<string, List<string>>()
                 };
+                ruleEnginePreExtract.Errors.Add("PreExtractValidationErrors", new List<string>());
                 return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
             }
             else
