@@ -2635,7 +2635,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
-      "datamanipulationruleengine": false,
+      "datamanipulationruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
