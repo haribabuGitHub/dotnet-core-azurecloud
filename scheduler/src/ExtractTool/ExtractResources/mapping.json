@@ -4161,16 +4161,14 @@
               "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
               "Text": "PayerTaxID",
-              "profile": "1099Default",
-              "IsPrimaryField": true,
-              "IsRequiredField": true
+              "profile": "1099Default"              
             },
             {
               "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
               "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
               "Text": "PayeeTaxID",
               "profile": "1099Default",
-              "IsRequiredField": true
+              "IsPrimaryField": true
             },
             {
               "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
@@ -4220,16 +4218,14 @@
               "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
               "Text": "PayerTaxID",
-              "profile": "1099Default",
-              "IsPrimaryField": true,
-              "IsRequiredField": true
+              "profile": "1099Default"
             },
             {
               "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
               "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
               "Text": "PayeeTaxID",
               "profile": "1099Default",
-              "IsRequiredField": true
+              "IsPrimaryField": true
             },
             {
               "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
@@ -4279,8 +4275,7 @@
               "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
               "Text": "PayeeTaxID",
               "profile": "ReplaceHyphen",
-              "IsPrimaryField": true,
-              "IsRequiredField": true
+              "IsPrimaryField": true
             },
             {
               "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
@@ -4444,8 +4439,7 @@
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
               "Text": "PayerTaxID",
               "profile": "ReplaceHyphen",
-              "IsPrimaryField": true,
-              "IsRequiredField": true
+              "IsPrimaryField": true
             },
             {
               "fieldLink": "",
@@ -4518,6 +4512,16 @@
         "description": "Export MISC Data-1099Data",
         "searchCategory": "funds",
         "displayFields": [
+          {
+            "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+            "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+            "Text": "ControlNumber"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867bedc654dffbcd8ec141a319a96da80f5",
+            "fieldDescription": "Payment Search->Funds->Funds->Claim Id",
+            "Text": "ClaimId"
+          },
           {
             "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
             "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
@@ -4642,6 +4646,16 @@
             "FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
             "FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type",
             "Text": "TransactionType"
+          },
+          {
+            "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+            "fieldDescription": "Payment Search->Reserve Current->Funds Detail->Reserve Type Code Id",
+            "Text": "ReserveTypeCodeId"
+          },
+          {
+            "FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+            "FieldDescription": "Payment Search->Funds - Splits->Funds Detail->Transaction Type Code Id",
+            "Text": "TransactionTypeCodeId"
           },
           {
             "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325ccac99ccad3e8f84b4ab7526c94f26aa84f8091e19cb61f3",
