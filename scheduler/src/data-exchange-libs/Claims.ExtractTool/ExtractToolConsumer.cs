@@ -177,7 +177,9 @@ namespace Claims.ExtractTool
                 case "SFTP":
                     if (oGlobals.FileLocationDetails.Split("--").Length != 4)
                     {
-                        Exception exception1 = new Exception("Invalid configuration for SFTP.");
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForSFTP", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) ;
+                        WriteInJobLogger(error);
+                        Exception exception1 = new Exception(error);
                         throw exception1;
                     }
                     else
@@ -193,7 +195,9 @@ namespace Claims.ExtractTool
                     string[] arr = oGlobals.FileLocationDetails.Split("--");
                     if (arr.Length != 5)
                     {
-                        Exception exception1 = new Exception("Invalid configuration for S3 Bucket Storage.");
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForS3", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode);
+                        WriteInJobLogger(error);
+                        Exception exception1 = new Exception(error);
                         throw exception1;
                     }
                     else
