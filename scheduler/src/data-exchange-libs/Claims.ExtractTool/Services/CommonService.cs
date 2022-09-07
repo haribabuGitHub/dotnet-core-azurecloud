@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
@@ -103,7 +104,8 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception e)
             {
-                Exception ex = new Exception("Error occured while saving TM Files." + e.Message);
+                string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForS3", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ e.Message;
+                Exception ex = new Exception(error);
                 throw ex;
             }
         }
