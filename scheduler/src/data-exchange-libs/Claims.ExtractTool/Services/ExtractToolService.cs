@@ -505,7 +505,7 @@ namespace Claims.ExtractTool.Services
             ProcessTrailerRecord(list, _mapping, ExportFormmaters, false);
             _mapping.ExportDetails.ForEach(x =>
             {                
-                ExportFormmaters[x.ExportFormat].MergeStaticHeadersWithGroupedData();
+                ExportFormmaters[x.ExportFormat].MergeStaticTrailorsWithGroupedData();
             });
         }
 
