@@ -1092,6 +1092,7 @@ namespace Search.Infrastructure.Helpers
             objField.EndDate = inputField.EndDate;
             objField.EndTime = inputField.EndTime;
             objField.CodeValues = inputField.CodeValues;
+            objField.CodeIDValues = inputField.CodeIDValues;
             this.SetCodeValues(objField);
             objField.ShortCode = inputField.ShortCode;
             objField.TableID = inputField.TableID;
@@ -1115,6 +1116,24 @@ namespace Search.Infrastructure.Helpers
                     objField.CodeId = this.GetCodeIdfromCodeValues(objField.CodeValues[0], objField.CodeTable, objField.Text);
                 }
             }
+            else if (objField.CodeIDValues != null)
+            {
+                objField.CodeList = this.GetCodeIdValues(objField);
+                if (objField.CodeIDValues.Count == 1)
+                {
+                    objField.CodeId = objField.CodeIDValues[0].CodeId;
+                }
+            }
+        }
+
+        private string GetCodeIdValues(Field objField)
+        {
+            if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
+            {
+                return string.Join(",", objField.CodeIDValues.Select(x => x.CodeId));
+            }
+
+            return string.Empty;
         }
 
         private string GetCodeIdfromCodeValues(CodeValue code, string codeTable, string fieldText)

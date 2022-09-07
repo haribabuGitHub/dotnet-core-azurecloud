@@ -443,10 +443,10 @@ namespace Search.Application.Models
         /// <summary>
         /// ShouldSerializeCodeIDValues.
         /// </summary>
-        /// <returns>SetPropAccount.</returns>
+        /// <returns>SetPropCodeIdValues.</returns>
         public bool ShouldSerializeCodeIDValues()
         {
-            return this.SetPropAccount();
+            return this.SetPropCodeIdValues();
         }
 
         /// <summary>
@@ -548,18 +548,33 @@ namespace Search.Application.Models
         }
 
         /// <summary>
-        /// SetPropAccount.
+        /// SetPropCodeIdValues.
         /// </summary>
         /// <param name="sFieldType">sFieldType.</param>
         /// <returns>true/false.</returns>
-        private bool SetPropAccount()
+        private bool SetPropCodeIdValues()
         {
-            switch (this.FieldType)
+            if (!this.IsSupp)
             {
-                case "14":
-                    return this.CodeTable.ToUpper() == "ACCOUNT";
-                default:
-                    return false;
+                switch (this.FieldType)
+                {
+                    case "14":
+                        return this.CodeTable.ToUpper() == "ACCOUNT";
+                    case "4":
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                switch (this.FieldType)
+                {
+                    case "8":
+                        return true;
+                    default:
+                        return false;
+                }
             }
         }
 
@@ -588,7 +603,6 @@ namespace Search.Application.Models
                     case "15":
                     case "16":
                     case "3":
-                    case "4":
                     case "6":
                     case "9":
                         return true;
@@ -603,7 +617,6 @@ namespace Search.Application.Models
                     case "14":
                     case "15":
                     case "16":
-                    case "8":
                     case "6":
                     case "22":
                     case "9":

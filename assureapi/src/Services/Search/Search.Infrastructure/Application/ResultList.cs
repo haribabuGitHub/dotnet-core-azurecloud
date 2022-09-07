@@ -726,6 +726,17 @@ namespace Search.Infrastructure.Helpers
                     this.GetCriteriaOnMultiCodeType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
                 }
             }
+            else if (objField.CodeIDValues != null)
+            {
+                if (objField.CodeIDValues.Count == 1 && objField.Type == GlobalConstants.CODE_LOOKUP)
+                {
+                    this.GetCriteriaOnLookUpType(objField, ref criteria, arrlstQueryTables);
+                }
+                else
+                {
+                    this.GetCriteriaOnMultiCodeType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                }
+            }
         }
 
         private void GetCriteriaOnMultiCodeType(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
