@@ -2469,6 +2469,10 @@
             "Metadata": {
               "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
               "HTTPMethods": "{HTTPMethod}",
+              "SecondURL": "admintracking/admintracking-{tableid}",
+              "SecondHTTPMethods": "POST",
+              "RuleEngineAPIUpdation": "true",
+              "PostRuleEngineMethod": "true",
               "Keyname": "",
               "SourceErrorField": "",
               "SourceErrorValue": "",
@@ -4763,8 +4767,8 @@
                 "Length": "5457"
               },
               {
-                "SourceFieldName": "[PREVIOUS11_PART_D_CONT_ADD1",
-                "Fieldlink": "[PREVIOUS11_PART_D_CONT_ADD1",
+                "SourceFieldName": "PREVIOUS11_PART_D_CONT_ADD1",
+                "Fieldlink": "PREVIOUS11_PART_D_CONT_ADD1",
                 "Caption": "Previous11 Medicare Part D Plan Contract Address 1",
                 "Type": "supptypetext",
                 "IsList": "true",
@@ -4806,8 +4810,50 @@
                 "IsList": "true",
                 "Required": "false",
                 "Length": "5608"
-              }
+              },
               //PAID ACT END:PART:D
+              {
+                "SourceFieldName": "CLAIMANT_ROW_ID",
+                "Fieldlink": "CLAIMANT_ROW_ID",
+                "Caption": "CLAIMANT ROW ID",
+                "Type": "supptypeprimarykey",
+                "IsList": "true",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "CLAIM_NUMBER",
+                "Fieldlink": "CLAIM_NUMBER",
+                "Caption": "CLAIM NUMBER",
+                "Type": "supptypetext",
+                "IsList": "true",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "CLAIMANT_LASTNAME",
+                "Fieldlink": "CLAIMANT_LASTNAME",
+                "Caption": "Claimant Last Name",
+                "Type": "supptypetext",
+                "IsList": "true",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "CLAIMANT_FIRSTNAME",
+                "Fieldlink": "CLAIMANT_FIRSTNAME",
+                "Caption": "Claimant First Name",
+                "Type": "supptypetext",
+                "IsList": "true",
+                "Required": "false"
+              },
+              {
+                "SourceFieldName": "DTTM_IMPORTED",
+                "Fieldlink": "DTTM_IMPORTED",
+                "Caption": "Imported Date",
+                "Type": "supptypedate",
+                "Format": "yyyyMMdd",
+                "IsList": "true",
+                "Required": "false"
+              }
+
             ]
           }
         }
@@ -6382,6 +6428,62 @@
 
             "FieldName": "confirmedDate",
             "propertyname": "confirmedDate"
+          },
+          //sbose34 added for PaidAct Handling(adminTracking)
+          {
+
+            "FieldName": "CLAIMANT_ROW_ID",
+            "propertyname": "CLAIMANT_ROW_ID",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "CLAIM_NUMBER",
+            "propertyname": "CLAIM_NUMBER",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "CLAIMANT_LASTNAME",
+            "propertyname": "CLAIMANT_LASTNAME",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "CLAIMANT_FIRSTNAME",
+            "propertyname": "CLAIMANT_FIRSTNAME",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "DTTM_IMPORTED",
+            "propertyname": "DTTM_IMPORTED",
+            "parentproperty": "supplementals"
+          },
+          {
+
+            "FieldName": "formName",
+            "propertyname": "formName"
+          },
+          {
+
+            "FieldName": "admTableName",
+            "propertyname": "admTableName"
+          },
+          {
+
+            "FieldName": "admRecordCount",
+            "propertyname": "admRecordCount"
+          },
+          {
+
+            "FieldName": "tableid",
+            "propertyname": "tableid"
+          },
+          {
+
+            "FieldName": "sysFormName",
+            "propertyname": "sysFormName"
           }
 
         ]

@@ -42,6 +42,12 @@ namespace ImportTools.Models
                 Globals.Metadata.sURL = url;
             }
 
+            if ((!string.IsNullOrEmpty(Globals.Metadata.SecondURL)) && ((IDictionary<string, object>)inputobject).ContainsKey("tableid"))
+            {
+                string surl = Globals.Metadata.SecondURL.Replace("{tableid}", inputobject.tableid);
+                Globals.Metadata.SecondURL = surl;
+            }
+
             return Globals.Metadata.sURL;
         }
         //sbose34 added for HTTP Method Identification
