@@ -6,6 +6,7 @@
         public string FileContent { get; set; }
         public int JobId { get; set; }
         public string FileExtension { get; set; }
+        public string FolderName { get; set; }
     }
 
 }

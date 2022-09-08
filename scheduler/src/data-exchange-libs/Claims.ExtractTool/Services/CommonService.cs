@@ -6,10 +6,10 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
-using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
+using System.Linq;
 
 namespace Claims.ExtractTool.Services
 {
@@ -104,8 +104,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception e)
             {
-                string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForS3", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ e.Message;
-                Exception ex = new Exception(error);
+                Exception ex = new Exception("Error occured while saving TM Files." + e.Message);
                 throw ex;
             }
         }
@@ -183,7 +182,8 @@ namespace Claims.ExtractTool.Services
                     FileExtension = file.Extension,
                     FileContent = Convert.ToBase64String(File.ReadAllBytes(file.FullName)),
                     FileName = file.Name.Split(".")[0],
-                    JobId = _globals.JobId
+                    JobId = _globals.JobId,
+                    FolderName = GetFolderName(file.Name)
                 };
                 listTaskManagerLogsModel.Add(TaskManagerLogsModel);
 
@@ -195,6 +195,11 @@ namespace Claims.ExtractTool.Services
                 PrepareFilesForTMDatabase(listTaskManagerLogsModel, subDir.FullName);
             }
 
+        }
+
+        public string GetFolderName(string FileName)
+        {
+            return Convert.ToString(_globals.ExtractFileDetails.Where(x => x.FileName == FileName).Select(x => x.FolderName).FirstOrDefault());
         }
 
         public void AttachFilesInTMDatabase()

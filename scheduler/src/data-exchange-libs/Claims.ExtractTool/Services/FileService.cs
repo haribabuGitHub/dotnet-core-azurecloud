@@ -51,7 +51,7 @@ namespace Claims.ExtractTool.Services
             }
             if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
             {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
+                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName= ExportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
             }
             if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
             {                
