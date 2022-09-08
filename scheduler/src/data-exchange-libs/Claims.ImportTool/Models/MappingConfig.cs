@@ -114,6 +114,11 @@ namespace ImportTools.Models
         //sbose34 added for Generic API
         public string Bodykey { get; set; }
 
+        public string SecondURL { get; set; }
+
+        public string SecondHTTPMethods { get; set; }
+        //sbose34 added for RMA-96394
+        public string RuleEngineAPIUpdation { get; set; }
     }
 
     public class FieldMapping

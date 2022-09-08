@@ -415,7 +415,8 @@ namespace ImportTools.Helpers
                     sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals);
                 }
 
-
+                //sbose34 added for MMSEA
+                SecondAPICalling(Globals, importToolDataModel);
 
                 if (!String.IsNullOrEmpty(sresponse))
                 {
@@ -439,6 +440,37 @@ namespace ImportTools.Helpers
                 throw;
             }
 
+        }
+
+        //sbose34 added for MMSEA
+        public void SecondAPICalling(Globals Globals, ImportToolDataModel importToolDataModel)
+        {
+            BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
+            CommonService Common = null;
+            Common = new CommonService();
+            dynamic finalinputobject = null;
+            string response = string.Empty;
+
+            if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL))
+            {
+                //Inputobject updation for API if required && second API calling
+                if (!String.IsNullOrEmpty(Globals.Metadata.RuleEngineAPIUpdation) && (Globals.Metadata.RuleEngineAPIUpdation == "true"))
+                {
+                    finalinputobject = objBasehelp.CallruleEngineforAPIDataSave(importToolDataModel, Globals);
+                    response = Common.CallAPI(Globals.Metadata.SecondURL, Globals.Metadata.SecondHTTPMethods, finalinputobject.InputObject, Globals);
+                }
+                else
+                {
+                    response = Common.CallAPI(Globals.Metadata.SecondURL, Globals.Metadata.SecondHTTPMethods, importToolDataModel.InputObject, Globals);
+                }
+
+
+
+                if (!String.IsNullOrEmpty(response))
+                {
+                    AddLog(importToolDataModel, response, Globals);
+                }
+            }
         }
 
         public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)

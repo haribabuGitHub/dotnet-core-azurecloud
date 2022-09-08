@@ -499,6 +499,15 @@ namespace ImportTools.Helpers
                     break;
 
                 //sbose34 added for supplemental fields
+                case "SUPPTYPEPRIMARYKEY":
+                    dynamic supptypeprimarykey = new ExpandoObject();
+                    supptypeprimarykey.caption = config.Caption;
+                    supptypeprimarykey.fieldName = config.PropertyName;
+                    supptypeprimarykey.fieldType = config.Type;
+                    supptypeprimarykey.value = spropertyvalue;
+                    propertyvalue = supptypeprimarykey;
+                    break;
+
                 case "SUPPTYPETEXT":
                     dynamic supptypetext = new ExpandoObject();
                     supptypetext.caption = config.Caption;
