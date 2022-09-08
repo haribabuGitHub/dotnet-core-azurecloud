@@ -71,6 +71,7 @@ namespace Utilities.API.Controllers
 
             TransferDiaryDto transferDiary = new TransferDiaryDto();
             this.BindDataToControl(oMessageRespElement, transferDiary);
+            transferDiary.Message = oMessageRespElement.Value;
             return new OkObjectResult(transferDiary);
         }
 
