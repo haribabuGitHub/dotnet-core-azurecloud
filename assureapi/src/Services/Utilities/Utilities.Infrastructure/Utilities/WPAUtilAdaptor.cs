@@ -133,11 +133,12 @@ namespace Utilities.Infrastructure
             try
             {
                 objUtil = new WPAUtil(userLogin.objRiskmasterDatabase.DataSourceId.ToString(), userID.ToString(), securityConnectionString, connectionString, base.ClientId);
-
                 objUtil.SaveDiaryTransfer(p_objXmlIn, ref iRowsAffected);
 
-                System.Exception exc = new Exception(iRowsAffected.ToString() + " Rows affected.");
-                p_objErrOut.Add(exc, iRowsAffected.ToString() + " Rows affected.", BusinessAdaptorErrorType.PopupMessage);
+                // Create rows affected element (MsgStatus)
+                XmlElement xmlElement = p_objXmlOut.CreateElement("rowsaffected");
+                xmlElement.InnerText = iRowsAffected.ToString() + " Rows affected.";
+                p_objXmlOut.AppendChild(xmlElement);
 
                 return true;
 
