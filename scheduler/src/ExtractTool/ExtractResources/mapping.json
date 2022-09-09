@@ -4139,7 +4139,8 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Org"
+              "exportfilename": "1099Org",
+			   "logfilename": "1099Log"
             },
             {
               "exportformat": "FIXEDLENGTH",
@@ -4231,12 +4232,14 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Payees"
+              "exportfilename": "1099Payees",
+			   "logfilename": "1099Log"
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Payees",
               "logfilename": "1099Log"
+			  
             }
           ],
           "displayColumnHeads": false,
@@ -4477,7 +4480,8 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Nec"
+              "exportfilename": "1099Nec",
+			   "logfilename": "1099Log"
             },
             {
               "exportformat": "FIXEDLENGTH",
