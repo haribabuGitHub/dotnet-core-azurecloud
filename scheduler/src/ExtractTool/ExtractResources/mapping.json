@@ -4133,141 +4133,94 @@
     "1099MISCNEC": {
       "mappingarray": [
         {
-          "Identifier": "1099Data", //should be unique for a module (only identifier)
-          "description": "Export MISC Data  - 1099Data",
+          "Identifier": "1099Org",
+          "description": "Export Payers  - 1099Org",
           "ExportDetails": [
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Data",
-              "logfilename" : "1099Log"
+              "exportfilename": "1099Org"
             },
             {
               "exportformat": "FIXEDLENGTH",
-              "exportfolder": "",
-              "exportfilename": "1099Data",
+              "exportfilename": "1099Org",
               "logfilename": "1099Log"
             }
           ],
           "displayColumnHeads": false,
           "searchCategory": "funds",
-          "datamanipulationruleengine": true,
+          "datamanipulationruleengine": false,
           "postextractruleengine": false,
           "preextractruleengine": true,
           "JoinCharactor": ",",
-          "DoNotFormatCurrencyAmount": true,
-          "ApiLink": "1099Search", //Use API link when you have multiple files for extract under a same Module but serach api result is same for all files. in this case we will call search api only once and the same result set will be used to generate separate files. Ideally, the same search result will be used for different files that support different diplay fields and formatting
-          "displayFields": [
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
-              "Text": "PayerTaxID",
-              "profile": "1099Default"              
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
-              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
-              "Text": "PayeeTaxID",
-              "profile": "1099Default",
-              "IsPrimaryField": true
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
-              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent TaxId",
-              "text": "Payee1099ParentTaxID",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
-              "Text": "Amount",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
-              "Text": "PaymentCurrencyAmount",
-              "Profile": "IgnoreFieldInExtract"
-
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
-              "Text": "Box6Amount",
-              "profile": "Amount1099"
-
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
-              "Text": "Box10Amount",
-              "profile": "Amount1099"
-
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
-              "Text": "Box13Amount",
-              "profile": "Amount1099"
-
-            }
-           
-          ]
-        },
-        {
-          "Identifier": "1099NEC",
-          "description": "Export NEC Data  - 1099NEC",
-          "ExportDetails": [
-            {
-              "exportformat": "EXCEL",
-              "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Nec"
-            },
-            {
-              "exportformat": "FIXEDLENGTH",
-              "exportfilename": "1099Nec",
-              "logfilename": "1099Log"
-            }
-          ],
-          "searchCategory": "funds",
-          "displayColumnHeads": false,
-          "datamanipulationruleengine": true,
-          "postextractruleengine": false,
-          "preextractruleengine": true,
-          "JoinCharactor": ",",
-          "DoNotFormatCurrencyAmount": true,
           "ApiLink": "1099Search",
           "displayFields": [
             {
               "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
               "Text": "PayerTaxID",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
-              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
-              "Text": "PayeeTaxID",
-              "profile": "1099Default",
+              "profile": "ReplaceHyphen",
               "IsPrimaryField": true
             },
             {
-              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
-              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent TaxId",
-              "text": "Payee1099ParentTaxID",
+              "fieldLink": "",
+              "fieldDescription": "Payer TaxID Hardcoded 1",
+              "Text": "PayerTaxIDType",
+              "profile": "1099DefaultValue1"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Name",
+              "Text": "PayerLastName",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
+              "Text": "AlsoKnownAs",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "Text": "PayerAddress1",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
-              "Text": "Amount",
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029f81cbfb48ea0840e",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 2",
+              "Text": "PayerAddress2",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
-              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
-              "Text": "PaymentCurrencyAmount",
-              "Profile": "Amount1099"
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "Text": "PayerAddress",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0297fcdff23a05fdd2b",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-City",
+              "Text": "PayerCity",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029ec371ada6c41b6f8dba2e4eac63103ca",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "Text": "PayerState",
+              "profile": "1099ShortCodeOnly"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c029472e9ecf93f6c6fd68da6a8b75e03686",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "Text": "PayerZIPCode",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0291e835c61f7b4c0c1",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
+              "Text": "PayerPhone1",
+              "profile": "1099Default"
             }
           ]
         },
@@ -4436,97 +4389,146 @@
           ]
         },
         {
-          "Identifier": "1099Org",
-          "description": "Export Payers  - 1099Org",
+          "Identifier": "1099Data", //should be unique for a module (only identifier)
+          "description": "Export MISC Data  - 1099Data",
           "ExportDetails": [
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Org"
+              "exportfilename": "1099Data",
+              "logfilename": "1099Log"
             },
             {
               "exportformat": "FIXEDLENGTH",
-              "exportfilename": "1099Org",
+              "exportfolder": "",
+              "exportfilename": "1099Data",
               "logfilename": "1099Log"
             }
           ],
           "displayColumnHeads": false,
           "searchCategory": "funds",
-          "datamanipulationruleengine": false,
+          "datamanipulationruleengine": true,
           "postextractruleengine": false,
           "preextractruleengine": true,
           "JoinCharactor": ",",
+          "DoNotFormatCurrencyAmount": true,
+          "ApiLink": "1099Search", //Use API link when you have multiple files for extract under a same Module but serach api result is same for all files. in this case we will call search api only once and the same result set will be used to generate separate files. Ideally, the same search result will be used for different files that support different diplay fields and formatting
+          "displayFields": [
+            {
+              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
+              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
+              "Text": "PayerTaxID",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "PayeeTaxID",
+              "profile": "1099Default",
+              "IsPrimaryField": true
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent TaxId",
+              "text": "Payee1099ParentTaxID",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
+              "Text": "Amount",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+              "Text": "PaymentCurrencyAmount",
+              "Profile": "IgnoreFieldInExtract"
+
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+              "Text": "Box6Amount",
+              "profile": "Amount1099"
+
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+              "Text": "Box10Amount",
+              "profile": "Amount1099"
+
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+              "Text": "Box13Amount",
+              "profile": "Amount1099"
+
+            }
+
+          ]
+        },
+        {
+          "Identifier": "1099NEC",
+          "description": "Export NEC Data  - 1099NEC",
+          "ExportDetails": [
+            {
+              "exportformat": "EXCEL",
+              "exportfolder": "TextPortAPFiles",
+              "exportfilename": "1099Nec"
+            },
+            {
+              "exportformat": "FIXEDLENGTH",
+              "exportfilename": "1099Nec",
+              "logfilename": "1099Log"
+            }
+          ],
+          "searchCategory": "funds",
+          "displayColumnHeads": false,
+          "datamanipulationruleengine": true,
+          "postextractruleengine": false,
+          "preextractruleengine": true,
+          "JoinCharactor": ",",
+          "DoNotFormatCurrencyAmount": true,
           "ApiLink": "1099Search",
           "displayFields": [
             {
               "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
               "Text": "PayerTaxID",
-              "profile": "ReplaceHyphen",
+              "profile": "1099Default"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325c123d16edbc1c8968f5c400298c94a6d",
+              "fieldDescription": "Payment Search->Funds Payees->Payee SSN/Tax ID",
+              "Text": "PayeeTaxID",
+              "profile": "1099Default",
               "IsPrimaryField": true
             },
             {
-              "fieldLink": "",
-              "fieldDescription": "Payer TaxID Hardcoded 1",
-              "Text": "PayerTaxIDType",
-              "profile": "1099DefaultValue1"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Name",
-              "Text": "PayerLastName",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
-              "Text": "AlsoKnownAs",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
-              "Text": "PayerAddress1",
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d95a3128f6a55fdd14d389b8c20e922177b",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent TaxId",
+              "text": "Payee1099ParentTaxID",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029f81cbfb48ea0840e",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 2",
-              "Text": "PayerAddress2",
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c061373634ff41618e71b07813",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Amount",
+              "Text": "Amount",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
-              "Text": "PayerAddress",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0297fcdff23a05fdd2b",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-City",
-              "Text": "PayerCity",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029ec371ada6c41b6f8dba2e4eac63103ca",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
-              "Text": "PayerState",
-              "profile": "1099ShortCodeOnly"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029472e9ecf93f6c6fd68da6a8b75e03686",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
-              "Text": "PayerZIPCode",
-              "profile": "1099Default"
-            },
-            {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0291e835c61f7b4c0c1",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
-              "Text": "PayerPhone1",
-              "profile": "1099Default"
+              "fieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736346ceefe8fa8e73c28d73742f42137e012ee6a38d3ca8b78bb",
+              "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
+              "Text": "PaymentCurrencyAmount",
+              "Profile": "Amount1099"
             }
           ]
         }
+       
+
       ]
     }
   },
