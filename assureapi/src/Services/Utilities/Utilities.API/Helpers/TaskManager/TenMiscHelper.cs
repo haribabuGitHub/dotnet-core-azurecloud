@@ -380,7 +380,7 @@ namespace Utilities.API.Helpers.TaskManager
             this.AddExcludeDeletedEntities(rM1099, filterCriteria, objHelper);
 
             // Use Double Quotes
-            this.AddUseDoubleQuotes(rM1099, filterCriteria, objHelper);
+            this.AddUseDoubleQuotes(filterCriteria, objHelper);
 
             // Ignore TaxID Errors
             this.AddIgnoreTaxIDErrors(rM1099, filterCriteria, objHelper);
@@ -553,9 +553,9 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // Use Double Quotes
-        private void AddUseDoubleQuotes(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        private void AddUseDoubleQuotes(FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseDoubleQuotes", rM1099.UseDoubleQuotes));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormat", "\""));
         }
 
         // Ignore TaxID Errors
@@ -663,14 +663,14 @@ namespace Utilities.API.Helpers.TaskManager
         // Box 10 Transaction Type
         private void AddBox10TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            List<int> lstBoxIds = rM1099.TransactionTypeBox13A.Select(x => x.Id).ToList();
+            List<int> lstBoxIds = rM1099.TransactionTypeBox14A.Select(x => x.Id).ToList();
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box10TransactionType", lstBoxIds));
         }
 
         // Box 13 Transaction Type
         private void AddBox13TransactionType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            List<int> lstBoxIds = rM1099.TransactionTypeBox14A.Select(x => x.Id).ToList();
+            List<int> lstBoxIds = rM1099.TransactionTypeBox13A.Select(x => x.Id).ToList();
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box13TransactionType", lstBoxIds));
         }
 

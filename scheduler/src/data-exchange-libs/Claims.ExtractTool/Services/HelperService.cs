@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
 using System.Text;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
@@ -82,7 +83,10 @@ namespace Claims.ExtractTool.Services
 
         public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue)
         {
+            if (missingValues.Count > 0)
+            {
             LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + GetCommaSeparatedString(missingValues));
+            }
         }
 
         public void AddCustomLog(Dictionary<string, object> row, string PropertyName)
@@ -698,9 +702,11 @@ namespace Claims.ExtractTool.Services
 
         private string ProcessWrapStringCharacter(Profile profile, string value)
         {
-            if (!string.IsNullOrEmpty(profile.WrapFormat))
+            string OptionSetValue = GetProfilePropertyFromOptionSet("WrapFormat");
+            string WrapFormat = string.IsNullOrEmpty(OptionSetValue) ? profile.WrapFormat : OptionSetValue;
+            if (!string.IsNullOrEmpty(WrapFormat))
             {
-                value = profile.WrapFormat + value + profile.WrapFormat;
+                value = WrapFormat + value + WrapFormat;
             }
             return value;
         }
@@ -730,5 +736,20 @@ namespace Claims.ExtractTool.Services
             return value;
         }
         
+        public void UpdateProfilePropertyFromOptionSet(Profile profile)
+        {
+            foreach (PropertyInfo prop in profile.GetType().GetProperties())
+            {
+                string ProfileProp = GetValueFromAdditionalSettingsForSelf(prop.Name);
+                if (!string.IsNullOrEmpty(ProfileProp))
+                {
+                    prop.SetValue(prop.Name, ProfileProp);
+                }                
+            }            
+        }
+        public string GetProfilePropertyFromOptionSet(string ProfilePropertyName)
+        {
+            return GetValueFromAdditionalSettingsForSelf(ProfilePropertyName);            
+        }
     }
 }
