@@ -702,11 +702,14 @@ namespace Claims.ExtractTool.Services
 
         private string ProcessWrapStringCharacter(Profile profile, string value)
         {
-            string OptionSetValue = GetProfilePropertyFromOptionSet("WrapFormat");
-            string WrapFormat = string.IsNullOrEmpty(OptionSetValue) ? profile.WrapFormat : OptionSetValue;
-            if (!string.IsNullOrEmpty(WrapFormat))
+            if (!string.IsNullOrEmpty(profile.WrapFormat))
             {
-                value = WrapFormat + value + WrapFormat;
+                string OptionSetValue = GetProfilePropertyFromOptionSet("WrapFormat");
+                string WrapFormat = string.IsNullOrEmpty(OptionSetValue) ? profile.WrapFormat : OptionSetValue;
+                if (!string.IsNullOrEmpty(WrapFormat))
+                {
+                    value = WrapFormat + value + WrapFormat;
+                }
             }
             return value;
         }

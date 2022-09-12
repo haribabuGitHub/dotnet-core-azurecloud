@@ -380,7 +380,7 @@ namespace Utilities.API.Helpers.TaskManager
             this.AddExcludeDeletedEntities(rM1099, filterCriteria, objHelper);
 
             // Use Double Quotes
-            this.AddUseDoubleQuotes(filterCriteria, objHelper);
+            this.AddUseDoubleQuotes(rM1099, filterCriteria, objHelper);
 
             // Ignore TaxID Errors
             this.AddIgnoreTaxIDErrors(rM1099, filterCriteria, objHelper);
@@ -553,9 +553,12 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // Use Double Quotes
-        private void AddUseDoubleQuotes(FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        private void AddUseDoubleQuotes(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormat", "\""));
+            if (rM1099.UseDoubleQuotes)
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormat", "\""));
+            }
         }
 
         // Ignore TaxID Errors
