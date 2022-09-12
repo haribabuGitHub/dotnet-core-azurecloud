@@ -707,7 +707,7 @@ namespace Utilities.API.Helpers.TaskManager
         private void AddPaymentFlag(FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
             Dictionary<string, object> dictParams;
-            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "<>", "Payment Search->Funds->Funds->Payment?", TMConstants.BooleanFieldType, "false", string.Empty);
+            dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|PAYMENT_FLAG", "=", "Payment Search->Funds->Funds->Payment?", TMConstants.BooleanFieldType, "true", string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
         }
 
