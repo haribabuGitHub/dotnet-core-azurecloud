@@ -4153,6 +4153,7 @@
           "datamanipulationruleengine": false,
           "postextractruleengine": false,
           "preextractruleengine": true,
+		  "DoNotFormatCurrencyAmount": true,
           "JoinCharactor": ",",
           "ApiLink": "1099Search",
           "displayFields": [
@@ -4247,6 +4248,7 @@
           "datamanipulationruleengine": true,
           "postextractruleengine": false,
           "preextractruleengine": true,
+		  "DoNotFormatCurrencyAmount": true,
           "JoinCharactor": ",",
           "ApiLink": "1099Search",
           "displayFields": [
