@@ -264,12 +264,15 @@ namespace Claims.ExtractTool.Services
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
+                    if(preResponse.Errors.ContainsKey("validationerrors"))
+                    {
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                    }
                     AddScriptValidationLogs(preResponse.Errors);
                 }
 
                 ProcessDataManipulation(list, _mapping, ExportFormmaters);
-                ProcessPostExtractEvents(_mapping);
+                ProcessPostExtractEvents(list, _mapping);
                 WriteDocument(_mapping, ExportFormmaters);
             }
             else
@@ -281,7 +284,7 @@ namespace Claims.ExtractTool.Services
         {
             foreach(var logKey  in logs.Select(logKey => logKey.Key))
             {
-                if(logKey.ToLower() == "PreExtractValidationErrors".ToLower() || logKey.ToLower() == "PostExtractValidationErrors".ToLower())
+                if(logKey.ToLower() == "PreExtractValidationLogs".ToLower() || logKey.ToLower() == "PostExtractValidationLogs".ToLower())
                 {
                     foreach(var log in logs[logKey])
                     {
@@ -329,19 +332,25 @@ namespace Claims.ExtractTool.Services
                 return null;
             }
         }
-        private void ProcessPostExtractEvents(Mapping _mapping)
+        private void ProcessPostExtractEvents(JArray list, Mapping _mapping)
         {
             if (_mapping.PostExtractRuleEngine)
             {
                 var ruleEnginePostExtract = new RuleEngine
                 {
                     OptionSet = _Globals.OptionSet,
+                    ResultList = list,
                     Errors = new Dictionary<string, List<string>>()
                 };
+                ruleEnginePostExtract.Errors.Add("PostExtractValidationErrors", new List<string>());
                 var reResponsePostExtract = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpostextract", HttpMethod.Post, ruleEnginePostExtract).Result;
                 if (reResponsePostExtract != null && reResponsePostExtract.Errors != null && reResponsePostExtract.Errors.Count > 0)
                 {
+                    if (reResponsePostExtract.Errors.ContainsKey("validationerrors"))
+                    {
                     _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.PostExtractEvents", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponsePostExtract.Errors)),(int)LogType.Error);
+                    }
+                    AddScriptValidationLogs(reResponsePostExtract.Errors);
                 }
             }   
         }
@@ -489,7 +498,10 @@ namespace Claims.ExtractTool.Services
         {            
             if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
             {
+                if (reResponse.Errors.ContainsKey("validationerrors"))
+                {
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
+                }
             }
         }
         private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
