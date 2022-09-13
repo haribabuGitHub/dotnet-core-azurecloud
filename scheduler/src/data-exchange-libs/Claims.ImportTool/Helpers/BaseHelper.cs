@@ -608,5 +608,35 @@ namespace ImportTools.Helpers
             }
 
         }
+        //sbose34 added for RMA-97360
+        public ImportToolDataModel CallruleEngineforPostDataSave(ImportToolDataModel importToolDataModel, Globals Globals)
+        {
+            //sbose34 created common class object
+            CommonService Common = null;
+            Common = new CommonService();
+            try
+            {
+                string sresponse = Common.CallAPI("ImportToolPostImportData", "POST", importToolDataModel, Globals);
+                ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
+
+                if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
+                {
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
+                    return null;
+                }
+                else
+                {
+                    ImportToolDataModel output = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(sresponse);
+                    return output;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
+
+        }
     }
 }
