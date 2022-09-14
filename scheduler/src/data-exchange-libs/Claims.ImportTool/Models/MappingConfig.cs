@@ -117,6 +117,10 @@ namespace ImportTools.Models
         public string SecondURL { get; set; }
 
         public string SecondHTTPMethods { get; set; }
+
+        //sbose34 added for RMA-97360
+        public string PostRuleEngineMethod { get; set; }
+
         //sbose34 added for RMA-96394
         public string RuleEngineAPIUpdation { get; set; }
     }

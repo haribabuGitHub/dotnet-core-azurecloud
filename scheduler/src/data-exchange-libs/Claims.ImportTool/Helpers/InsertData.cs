@@ -92,9 +92,6 @@ namespace ImportTools.Helpers
                     {
                         GenericAPICall(outputobject, Globals);
                     }
-
-
-                    _DbLayer.ReplaceCollection(outputobject, Globals);
                 }
 
                 lstvalidrecords.RemoveAt(irandom - 1);
@@ -152,7 +149,6 @@ namespace ImportTools.Helpers
                     {
                         GenericAPICall(outputobject, Globals);
                     }
-                    _DbLayer.ReplaceCollection(outputobject, Globals);
                 }
 
             }
@@ -171,8 +167,7 @@ namespace ImportTools.Helpers
                     {
                         GenericAPICall(outputobject, Globals);
                     }
-
-                    _DbLayer.ReplaceCollection(outputobject, Globals);
+                    
                 });
             }
         }
@@ -418,6 +413,9 @@ namespace ImportTools.Helpers
                 //sbose34 added for MMSEA
                 SecondAPICalling(Globals, importToolDataModel);
 
+                //sbose34 added for Post Rule Engine calling
+                PostRuleEngineCalling(importToolDataModel, Globals);
+
                 if (!String.IsNullOrEmpty(sresponse))
                 {
                     AddLog(importToolDataModel, sresponse, Globals);
@@ -473,6 +471,23 @@ namespace ImportTools.Helpers
             }
         }
 
+        //sbose34 added for Post Rule Engine calling
+        public void PostRuleEngineCalling(ImportToolDataModel importToolDataModel,Globals Globals)
+        {
+            ImportToolDataModel outputobject = importToolDataModel;
+            BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
+
+            if (!String.IsNullOrEmpty(Globals.Metadata.PostRuleEngineMethod) && (Globals.Metadata.PostRuleEngineMethod == "true"))
+            {
+                ImportToolDataModel finaloutputobject = objBasehelp.CallruleEngineforPostDataSave(importToolDataModel, Globals);
+                _DbLayer.ReplaceCollection(finaloutputobject, Globals);
+            }
+            else
+            {
+                _DbLayer.ReplaceCollection(outputobject, Globals);
+
+            }
+        }
         public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)
         {
             dynamic objDynamic;
