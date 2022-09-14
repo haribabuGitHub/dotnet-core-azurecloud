@@ -496,12 +496,9 @@ namespace Claims.ExtractTool.Services
         }
         private void WriteScriptErrorsForDataManipulation(RuleEngine reResponse)
         {            
-            if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0)
+            if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0 && reResponse.Errors.ContainsKey("validationerrors"))
             {
-                if (reResponse.Errors.ContainsKey("validationerrors"))
-                {
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
-                }
             }
         }
         private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
