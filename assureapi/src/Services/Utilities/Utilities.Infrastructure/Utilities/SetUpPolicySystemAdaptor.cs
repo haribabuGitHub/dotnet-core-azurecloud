@@ -282,26 +282,22 @@
                 {
                     sDSNDetails[2] = objElement.InnerText;
                 }
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//inputlibrarylist");
-                if (objElement != null)
-                {
-                    sDSNDetails[3] = objElement.InnerText;
-                }
+               
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//inputloginuser");
                 if (objElement != null)
                 {
-                    sDSNDetails[4] = objElement.InnerText;
+                    sDSNDetails[3] = objElement.InnerText;
                 }
 
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//inputpassword");
                 if (objElement != null)
                 {
-                    sDSNDetails[5] = objElement.InnerText;
+                    sDSNDetails[4] = objElement.InnerText;
                 }
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//dsntype");
                 if (objElement != null)
                 {
-                    sDSNDetails[6] = objElement.InnerText;
+                    sDSNDetails[5] = objElement.InnerText;
                 }
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//control[@name='hdnPolicySystemId']");
                 if (objElement != null)

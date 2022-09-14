@@ -1191,17 +1191,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sConnPwd, sDSNField = string.Empty;
          
             sConnectionString = string.Empty;
-            if (sDSNDetails[5] == "##########" && p_iPolicySystemId != 0)
+            if (sDSNDetails[4] == "##########" && p_iPolicySystemId != 0)
             {
-                if (sDSNDetails[6] == "DataDSN")
+                if (sDSNDetails[5] == "DataDSN")
                 {
                     sDSNField = "DATA_DSN_CONN_STR";
                 }
-                else if (sDSNDetails[6] == "ClientDSN")
+                else if (sDSNDetails[5] == "ClientDSN")
                 {
                     sDSNField = "CLIENT_DSN_CONN_STR";
                 }
-                else if (sDSNDetails[6] == "StagingConn")
+                else if (sDSNDetails[5] == "StagingConn")
                 {
                     sDSNField = "STAGING_DSN_CONN_STR";
                 }
@@ -1211,10 +1211,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {                        
                     throw new RMAppException(Globalization.GetString("Password not set for the connection string"));
                 }
-                sDSNDetails[5] = sConnPwd.Substring(sConnPwd.ToUpper().IndexOf("PWD=") + 4).Replace(";", "");
+                sDSNDetails[4] = sConnPwd.Substring(sConnPwd.ToUpper().IndexOf("PWD=") + 4).Replace(";", "");
             }
             sConnectionString = CreatePolSysConnectionString(sDSNDetails);
-            if (sDSNDetails[6] == "StagingConn")
+            if (sDSNDetails[5] == "StagingConn")
             {
                 using DbConnection objStgConnection = DbFactory.GetDbConnection(sConnectionString);
                 objStgConnection.Open();
@@ -1269,7 +1269,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SetXmlData(DbReader objDbReader, string sPolicySysRowId, XmlElement objPolicySysXMLEle, LocalCache objLocalCache)
         {            
-            string sConnectionStr, sDataDSN = string.Empty, sDataUser = string.Empty, sDataPwd = string.Empty, sDataLibraryList = string.Empty, sServerNm = string.Empty, sDriverNm = string.Empty;
+            string sConnectionStr, sDataDSN = string.Empty, sDataUser = string.Empty, sDataPwd = string.Empty, sServerNm = string.Empty, sDriverNm = string.Empty;
             objPolicySysXMLEle.GetElementsByTagName("PolicySysName").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["POLICY_SYSTEM_NAME"]);
             objPolicySysXMLEle.GetElementsByTagName("MappingTablePrefix").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["TABLE_PREFIX"]); // aaggarwal29: Code mapping change
             objPolicySysXMLEle.GetElementsByTagName("Domain").Item(0).InnerText = Conversion.ConvertObjToStr(objDbReader["DOMAIN"].ToString());
@@ -1330,21 +1330,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objPolicySysXMLEle.GetElementsByTagName("DSNType").Item(0).InnerText == "DataDSN")
                 {
                     sConnectionStr = RMCryptography.DecryptString(Conversion.ConvertObjToStr(objDbReader["DATA_DSN_CONN_STR"]));
-                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDataLibraryList, ref sDriverNm, ref sDataUser, ref sDataPwd);
+                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDriverNm, ref sDataUser, ref sDataPwd);
                 }
                 else if (objPolicySysXMLEle.GetElementsByTagName("DSNType").Item(0).InnerText == "ClientDSN")
                 {
                     sConnectionStr = RMCryptography.DecryptString(Conversion.ConvertObjToStr(objDbReader["CLIENT_DSN_CONN_STR"]));
-                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDataLibraryList, ref sDriverNm, ref sDataUser, ref sDataPwd);
+                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDriverNm, ref sDataUser, ref sDataPwd);
                 }
                 else if (objPolicySysXMLEle.GetElementsByTagName("DSNType").Item(0).InnerText == "StagingConn")
                 {
                     sConnectionStr = RMCryptography.DecryptString(Conversion.ConvertObjToStr(objDbReader["STAGING_DSN_CONN_STR"]));
-                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDataLibraryList, ref sDriverNm, ref sDataUser, ref sDataPwd);
+                    GetConnectionFields(sConnectionStr, ref sServerNm, ref sDataDSN, ref sDriverNm, ref sDataUser, ref sDataPwd);
                 }
                 objPolicySysXMLEle.GetElementsByTagName("DataDriverNm").Item(0).InnerText = sDriverNm;
                 objPolicySysXMLEle.GetElementsByTagName("DataServerNm").Item(0).InnerText = sServerNm;
-                objPolicySysXMLEle.GetElementsByTagName("DataLibraryList").Item(0).InnerText = sDataLibraryList;
                 objPolicySysXMLEle.GetElementsByTagName("DataDSN").Item(0).InnerText = sDataDSN;
                 objPolicySysXMLEle.GetElementsByTagName("DataDSNUser").Item(0).InnerText = sDataUser;
                 objPolicySysXMLEle.GetElementsByTagName("DataDSNPwd").Item(0).InnerText = sDataPwd;
@@ -1498,27 +1497,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public string CreatePolSysConnectionString(string[] sDSNDetails)
         {
-            StringBuilder connBldr = new StringBuilder();
-            string strConnectionString;
-
-            if (sDSNDetails[0].ToLower().IndexOf("iseries") > -1)
-            {
-                connBldr.AppendFormat("Driver={{{0}}};", sDSNDetails[0]);
-                connBldr.AppendFormat("System={0};", sDSNDetails[1]);
-                connBldr.Append("Naming=SQL;");
-                connBldr.AppendFormat("DefaultLibraries={0};", sDSNDetails[2] + "," + sDSNDetails[3]);
-                connBldr.AppendFormat("UID={0};", sDSNDetails[4]);
-                connBldr.AppendFormat("PWD={0};", sDSNDetails[5]);
-                strConnectionString = connBldr.ToString();
-            }
-            else
-            {
-                strConnectionString = ADODbFactory.BuildRMConnectionString(sDSNDetails[0], sDSNDetails[1], sDSNDetails[2], sDSNDetails[4], sDSNDetails[5]);
-            }
-            return strConnectionString;
+            return ADODbFactory.BuildRMConnectionString(sDSNDetails[0], sDSNDetails[1], sDSNDetails[2], sDSNDetails[3], sDSNDetails[4]);
         }
 
-        public bool GetConnectionFields(string sConnectionStr, ref string p_sServer, ref string p_sDatabase, ref string p_sLibraryList, ref string p_sDriver, ref string p_sUid, ref string p_sPwd)
+        public bool GetConnectionFields(string sConnectionStr, ref string p_sServer, ref string p_sDatabase, ref string p_sDriver, ref string p_sUid, ref string p_sPwd)
         {
             bool bReturn = false;
             int iPos, iCount, iLastPos;
@@ -1535,7 +1517,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             const string PWD = "pwd";
 
             const string SYSTEM_KEY = "system";
-            const string LIBRARYLIST_KEY = "defaultlibraries";
             const string USER_KEY = "userid";
             const string USER_PASSWORD = "password";
             try
@@ -1563,10 +1544,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     break;
                                 case DATABASE_KEY:
                                     p_sDatabase = sValue;
-                                    break;
-                                case LIBRARYLIST_KEY:
-                                    p_sDatabase = sValue.Substring(0, sValue.IndexOf(","));
-                                    p_sLibraryList = sValue.Substring(sValue.IndexOf(",") + 1);
                                     break;
                                 case DATABASESYBASE_KEY:
                                     p_sDatabase = sValue;

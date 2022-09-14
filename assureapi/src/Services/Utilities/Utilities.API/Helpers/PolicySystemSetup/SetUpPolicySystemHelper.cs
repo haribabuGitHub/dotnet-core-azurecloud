@@ -389,7 +389,6 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             sXml.Append("<StagingConn>" + policySystemModel.StagingConn + "</StagingConn>");
             sXml.Append("<DataDriverNm></DataDriverNm>");
             sXml.Append("<DataServerNm></DataServerNm>");
-            sXml.Append("<DataLibraryList></DataLibraryList>");
             sXml.Append("<DataDSN></DataDSN>");
             sXml.Append("<DataDSNUser></DataDSNUser>");
             sXml.Append("<DataDSNPwd></DataDSNPwd>");
@@ -580,7 +579,6 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                               <inputdrivername>" + validationTemplateModel.DataDriverNm + @"</inputdrivername>
                               <inputservername>" + validationTemplateModel.DataServerNm + @"</inputservername> 
                               <inputdatabasename>" + validationTemplateModel.DataDSN + @"</inputdatabasename> 
-                              <inputlibrarylist>" + validationTemplateModel.DataLibraryList + @"</inputlibrarylist>
                               <inputloginuser>" + validationTemplateModel.DataDSNUser + @"</inputloginuser> 
                               <inputpassword>" + validationTemplateModel.DataDSNPwd + @"</inputpassword> 
                               <dsntype>" + validationTemplateModel.DsnType + @"</dsntype>
@@ -653,7 +651,6 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                 sXml.Append("<DSNType>" + dsnType + "</DSNType>");
                 sXml.Append("<DataDriverNm></DataDriverNm>");
                 sXml.Append("<DataServerNm></DataServerNm>");
-                sXml.Append("<DataLibraryList></DataLibraryList>");
                 sXml.Append("<DataDSN></DataDSN>");
                 sXml.Append("<DataDSNUser></DataDSNUser>");
                 sXml.Append("<DataDSNPwd></DataDSNPwd>");

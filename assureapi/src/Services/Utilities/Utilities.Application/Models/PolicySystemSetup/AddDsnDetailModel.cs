@@ -122,9 +122,6 @@ namespace Utilities.Application.Models
 		[XmlElement(ElementName = "DataServerNm")]
 		public string DataServerNm { get; set; }
 
-		[XmlElement(ElementName = "DataLibraryList")]
-		public string DataLibraryList { get; set; }
-
 		[XmlElement(ElementName = "DataDSN")]
 		public string DataDSN { get; set; }
 

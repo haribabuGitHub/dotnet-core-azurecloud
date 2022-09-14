@@ -215,7 +215,6 @@ namespace ClaimsUtilitiesPolicySystemSetupTestProject
             ValidationTemplateModel validationTemplateModel = new ValidationTemplateModel
             {
                 DataDSN = "",
-                DataLibraryList = "",
                 DataServerNm = "",
                 DataDSNUser = "",
                 DsnType = "",
