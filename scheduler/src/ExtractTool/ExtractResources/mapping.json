@@ -4754,6 +4754,12 @@
             "fieldDescription": "Payment Search->Funds - Splits->Funds Detail->Check - Payment Currency Amount",
             "Text": "PaymentCurrencyAmount",
             "Profile": "Amount1099"
+          },
+          {
+            "fieldLink": "b58cc59c6c47341006d71e51f1cc53ac5e2f2b9ef3951f33",
+            "fieldDescription": "Payment Search->Claim->Claim Info->Claim Number",
+            "Text": "ClaimNumber",
+            "profile": "IgnoreFieldInExtract"
           }
 
         ],
