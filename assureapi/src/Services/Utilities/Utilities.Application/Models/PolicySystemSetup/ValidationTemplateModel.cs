@@ -5,7 +5,6 @@ namespace Utilities.Application.Models
     {
         public string DataServerNm { get; set; }
         public string DataDSN { get; set; }
-        public string DataLibraryList { get; set; }
         public string DataDSNUser { get; set; }
         public string DataDSNPwd { get; set; }
         public string DsnType { get; set; }

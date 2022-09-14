@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Runtime.InteropServices;
 
 namespace Utilities.Infrastructure.Security
 {
@@ -58,17 +57,11 @@ namespace Utilities.Infrastructure.Security
 			List<string> arrFilteredDrivers = new List<string>();			
 			const string SQL_SERVER_FILTER = "SQL Server";			
 			const string ORACLE_FILTER = "Oracle";
-			const string Db2_FILTER = "iSeries Access ODBC Driver";
 			List<string> arrODBCDrivers = new List<string>(){ SQL_SERVER_FILTER, ORACLE_FILTER};
-
-			if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-			{
-				arrODBCDrivers.Add(Db2_FILTER);
-			}
 
 			foreach (string strODBCDriver in arrODBCDrivers)
 			{				
-				if (strODBCDriver.Contains(SQL_SERVER_FILTER) || strODBCDriver.Contains(ORACLE_FILTER) || strODBCDriver.Contains(Db2_FILTER))
+				if (strODBCDriver.Contains(SQL_SERVER_FILTER) || strODBCDriver.Contains(ORACLE_FILTER))
 				{
 					arrFilteredDrivers.Add(strODBCDriver);
 				}
