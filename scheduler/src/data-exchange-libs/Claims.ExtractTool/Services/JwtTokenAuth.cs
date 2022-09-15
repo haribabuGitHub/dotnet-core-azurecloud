@@ -11,13 +11,12 @@ namespace Claims.ExtractTool.Services
 {
     public class JwtTokenAuth
     {
-        private readonly Globals _globals;
 
-        public JwtTokenAuth(Globals globals)
+        public JwtTokenAuth()
         {
-            _globals = globals;
+            
         }
-        public string GetRMAJWT(string ClientId, string DsnName, string UserName, string Password, string RiskmasterBaseUrl, ILogger logger, Double TimeOut)
+        public string GetRMAJWT( JwtParameters jwtParms, ILogger logger)
         {
             string jwt = string.Empty;
             string sJsonString = string.Empty;
@@ -26,26 +25,26 @@ namespace Claims.ExtractTool.Services
             {
                 dynamic thirdPartyAuthentication = new ExpandoObject();
                 thirdPartyAuthentication.Audience = "rmAUXTools";
-                thirdPartyAuthentication.ClientId = ClientId;
-                thirdPartyAuthentication.DsnName = DsnName;
-                thirdPartyAuthentication.UserName = UserName;
-                thirdPartyAuthentication.Password = Password;
+                thirdPartyAuthentication.ClientId = jwtParms.ClientId;
+                thirdPartyAuthentication.DsnName = jwtParms.DsnName;
+                thirdPartyAuthentication.UserName = jwtParms.UserName;
+                thirdPartyAuthentication.Password = jwtParms.Password;
                 thirdPartyAuthentication.IsSAMLSSOEnabled = false;
                 thirdPartyAuthentication.IsFromUX = true;
 
                 using (HttpClient client = new HttpClient())
                 {
-                    string sUrl = RiskmasterBaseUrl + "/authentications/thirdparty";
+                    string sUrl = jwtParms.RiskmasterBaseUrl + "/authentications/thirdparty";
                     sJsonString = JsonSerializer.Serialize(thirdPartyAuthentication);
-                    client.Timeout = TimeSpan.FromMinutes(TimeOut);
-                    client.DefaultRequestHeaders.Add("clientId", ClientId);
+                    client.Timeout = TimeSpan.FromMinutes(jwtParms.TimeOut);
+                    client.DefaultRequestHeaders.Add("clientId", jwtParms.ClientId);
 
                     HttpResponseMessage response = client.PostAsync(sUrl, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                     responseString = response.Content.ReadAsStringAsync().Result;
                     jwt = JsonSerializer.Deserialize<string>(responseString);
                     if (string.IsNullOrEmpty(jwt))
                     {
-                        string error = Globalization.GetString("Claims.Scheduler.1099-MISC.AudienceIsSetup", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
+                        string error = Globalization.GetString("Claims.Scheduler.1099Extract.AudienceIsSetup", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
                         Exception exception = new Exception(error);
                         throw exception;
                     }
@@ -56,7 +55,7 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 StringBuilder sb = new StringBuilder();
-                string error = Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFetchingJWT", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
+                string error = Globalization.GetString("Claims.Scheduler.1099Extract.ErrorFetchingJWT", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
                 sb.AppendLine(error);
                 sb.AppendLine(ex.Message);
                 logger.LogError(sb.ToString());
