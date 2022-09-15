@@ -86,7 +86,7 @@ namespace Claims.ExtractTool.Services
         {
             if (missingValues.Count > 0)
             {
-                LogService.AddValidationLog(string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), primaryFieldHeader, primaryFieldValue, GetCommaSeparatedString(missingValues)));
+                LogService.AddValidationLog(string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), primaryFieldHeader, primaryFieldValue, GetCommaSeparatedString(missingValues)));
             }
         }
 
@@ -201,7 +201,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromExtractListSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ ex.Message, FieldLink, ValueFn);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromExtractListSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ ex.Message, FieldLink, ValueFn);
                 LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
@@ -226,7 +226,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromSystemSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, ValueFn);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromSystemSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, ValueFn);
                 LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
@@ -247,7 +247,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromOptionSetAdditionalSettings", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromOptionSetAdditionalSettings", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
                 LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
@@ -268,7 +268,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromRuleEngine", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromRuleEngine", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
                 LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;

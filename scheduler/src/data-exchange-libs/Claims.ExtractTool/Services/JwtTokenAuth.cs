@@ -44,7 +44,7 @@ namespace Claims.ExtractTool.Services
                     jwt = JsonSerializer.Deserialize<string>(responseString);
                     if (string.IsNullOrEmpty(jwt))
                     {
-                        string error = Globalization.GetString("Claims.Scheduler.1099Extract.AudienceIsSetup", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.AudienceIsSetup", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
                         Exception exception = new Exception(error);
                         throw exception;
                     }
@@ -55,7 +55,7 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 StringBuilder sb = new StringBuilder();
-                string error = Globalization.GetString("Claims.Scheduler.1099Extract.ErrorFetchingJWT", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
+                string error = Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFetchingJWT", Convert.ToInt32(jwtParms.ClientId), jwtParms.LanguageCode);
                 sb.AppendLine(error);
                 sb.AppendLine(ex.Message);
                 logger.LogError(sb.ToString());

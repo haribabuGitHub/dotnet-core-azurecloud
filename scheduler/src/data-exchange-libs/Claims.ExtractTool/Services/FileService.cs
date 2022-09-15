@@ -194,7 +194,7 @@ namespace Claims.ExtractTool.Services
 
             // Check if the source directory exists
             if (!dir.Exists)
-                throw new DirectoryNotFoundException(string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.SourceDirNotFound", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), dir.FullName));
+                throw new DirectoryNotFoundException(string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.SourceDirNotFound", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), dir.FullName));
 
             // Cache directories before we start copying
             DirectoryInfo[] dirs = dir.GetDirectories();
