@@ -112,7 +112,7 @@ namespace Claims.ExtractTool
             WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingOptionset", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
             string OptionSetJsonString;
             oGlobals.OptionSetCollection = new List<Optionset>();
-            JwtTokenAuth tokenService = new JwtTokenAuth();
+            JwtTokenAuth tokenService = new JwtTokenAuth(oGlobals);
             WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingJWT", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
 
             string token = tokenService.GetRMAJWT(oGlobals.EncryptedClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, _jobLogger, oGlobals.AppSettings.HttpClientTimeOut);

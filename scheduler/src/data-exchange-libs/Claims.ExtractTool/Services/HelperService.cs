@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
+using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
@@ -85,7 +86,7 @@ namespace Claims.ExtractTool.Services
         {
             if (missingValues.Count > 0)
             {
-            LogService.AddValidationLog("Validation Failed. " + primaryFieldHeader + ":" + primaryFieldValue + " has validation errors on following columns :" + GetCommaSeparatedString(missingValues));
+                LogService.AddValidationLog(string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), primaryFieldHeader, primaryFieldValue, GetCommaSeparatedString(missingValues)));
             }
         }
 
@@ -200,7 +201,8 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the ExtractList source. FieldLink-" + FieldLink + ". Function Name-" + ValueFn + "." + ex.Message, (int)LogType.Error);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromExtractListSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ ex.Message, FieldLink, ValueFn);
+                LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -224,7 +226,8 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the System source. Function name :" + ValueFn + "." + ex.Message, (int)LogType.Error);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromSystemSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, ValueFn);
+                LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -244,7 +247,8 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the OptionSet Additional Settings source. FieldLink is-" + FieldLink + ". Function Name is-" + ValueFn + "." + ex.Message, (int)LogType.Error);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromOptionSetAdditionalSettings", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
+                LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
         }
@@ -264,7 +268,8 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                LogService.AddProcessLog("Error while getting value from the RuleEngine source.Field Link-" + FieldLink + ". Function Name-" + ValueFn + "." + ex.Message, (int)LogType.Error);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFromRuleEngine", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
+                LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
         }

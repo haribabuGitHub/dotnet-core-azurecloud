@@ -10,6 +10,7 @@ using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
 using System.Linq;
+using Claims.Common;
 
 namespace Claims.ExtractTool.Services
 {
@@ -104,7 +105,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception e)
             {
-                Exception ex = new Exception("Error occured while saving TM Files." + e.Message);
+                Exception ex = new Exception(string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorForTMFiles", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), e.Message));
                 throw ex;
             }
         }
@@ -168,7 +169,7 @@ namespace Claims.ExtractTool.Services
 
             // Check if the source directory exists
             if (!dir.Exists)
-                throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
+                throw new DirectoryNotFoundException(string.Format(Globalization.GetString("Claims.Scheduler.1099-MISC.SourceDirNotFound", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), dir.FullName));
 
             // Cache directories before we start copying
             DirectoryInfo[] dirs = dir.GetDirectories();

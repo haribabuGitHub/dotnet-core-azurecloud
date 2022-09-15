@@ -728,7 +728,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     taskPrefix.Add("Claims.Scheduler.BesScheduler");
                     break;
                 case "1099-MISC And NEC":
-                    taskPrefix.Add("Claims.Scheduler.1099");
+                    taskPrefix.Add("Claims.Scheduler.1099-MISC");
                     taskPrefix.Add("Claims.Scheduler.ExtractTool");
                     break;
                 case "Reserve Balance":

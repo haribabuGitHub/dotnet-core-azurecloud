@@ -4,15 +4,18 @@ using System.Text;
 using System.Text.Json;
 using System.Dynamic;
 using Microsoft.Extensions.Logging;
+using Claims.Common;
+using Claims.ExtractTool.Models;
 
 namespace Claims.ExtractTool.Services
 {
     public class JwtTokenAuth
     {
+        private readonly Globals _globals;
 
-        public JwtTokenAuth()
+        public JwtTokenAuth(Globals globals)
         {
-
+            _globals = globals;
         }
         public string GetRMAJWT(string ClientId, string DsnName, string UserName, string Password, string RiskmasterBaseUrl, ILogger logger, Double TimeOut)
         {
@@ -42,7 +45,7 @@ namespace Claims.ExtractTool.Services
                     jwt = JsonSerializer.Deserialize<string>(responseString);
                     if (string.IsNullOrEmpty(jwt))
                     {
-                        string error = "Please make sure audience 'rmAUXTools' is setup in the system.";
+                        string error = Globalization.GetString("Claims.Scheduler.1099-MISC.AudienceIsSetup", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
                         Exception exception = new Exception(error);
                         throw exception;
                     }
@@ -53,7 +56,8 @@ namespace Claims.ExtractTool.Services
             catch (Exception ex)
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine(" An error occured while fetching JWT: ");
+                string error = Globalization.GetString("Claims.Scheduler.1099-MISC.ErrorFetchingJWT", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
+                sb.AppendLine(error);
                 sb.AppendLine(ex.Message);
                 logger.LogError(sb.ToString());
                 Exception exception = new Exception(sb.ToString());
