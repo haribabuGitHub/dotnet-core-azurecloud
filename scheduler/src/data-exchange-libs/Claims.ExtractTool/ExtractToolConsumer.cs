@@ -113,9 +113,18 @@ namespace Claims.ExtractTool
             string OptionSetJsonString;
             oGlobals.OptionSetCollection = new List<Optionset>();
             JwtTokenAuth tokenService = new JwtTokenAuth();
+            JwtParameters jwtParms = new JwtParameters();
+            jwtParms.ClientId = oGlobals.EncryptedClientId;
+            jwtParms.DsnName = oGlobals.DSN;
+            jwtParms.UserName = oGlobals.UserName;
+            jwtParms.Password = oGlobals.Password;
+            jwtParms.LanguageCode = oGlobals.LanguageCode;
+            jwtParms.RiskmasterBaseUrl = oGlobals.AppSettings.RiskmasterBaseUrl;
+            jwtParms.TimeOut = oGlobals.AppSettings.HttpClientTimeOut;
+
             WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingJWT", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
 
-            string token = tokenService.GetRMAJWT(oGlobals.EncryptedClientId, oGlobals.DSN, oGlobals.UserName, oGlobals.Password, oGlobals.AppSettings.RiskmasterBaseUrl, _jobLogger, oGlobals.AppSettings.HttpClientTimeOut);
+            string token = tokenService.GetRMAJWT(jwtParms, _jobLogger);
             oGlobals.AuthToken = token;
 
             if (oGlobals.IsSilentmode)

@@ -49,7 +49,7 @@ namespace Claims.ExtractTool.Services
                 client.ChangeDirectory(DirPath);
             }
             client.UploadFile(stream, ExportDetails.ExportFileName, true);
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUploadedTo", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + DirPath + "/" + ExportDetails.ExportFileName + ".", (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + DirPath + "/" + ExportDetails.ExportFileName + ".", (int)LogType.Information);
         }
     }
 }
