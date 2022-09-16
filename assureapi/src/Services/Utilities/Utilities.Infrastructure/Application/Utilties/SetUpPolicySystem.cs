@@ -1561,6 +1561,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     p_sServer = sValue;
                                     break;
                                 case DBQ_KEY:
+                                    p_sDatabase = sValue;
                                     break;
                                 case UID:
                                     p_sUid = sValue;
