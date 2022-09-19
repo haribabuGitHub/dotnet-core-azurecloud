@@ -86,7 +86,8 @@ namespace Claims.ExtractTool
                 {
                     logService.WriteProcessLog();
                     logService.WriteValidationLog();
-                }                
+                }
+                throw;
             }            
         }
 
