@@ -31,6 +31,11 @@ namespace Utilities.Application.Models.QueryDesigner
         public string CatName { get; set; }
 
         /// <summary>
+        /// Gets or sets Category Title.
+        /// </summary>
+        public string CatTitle { get; set; }
+
+        /// <summary>
         /// Gets or sets CategoryId.
         /// </summary>
         public string CatId { get; set; }

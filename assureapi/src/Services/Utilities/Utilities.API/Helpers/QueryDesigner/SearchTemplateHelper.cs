@@ -73,6 +73,7 @@ namespace Utilities.API.Helpers.QueryDesigner
                     SearchItem item = new SearchItem();
                     XElement xItem = (XElement)x;
                     item.CatName = xItem.Attribute("CatName")?.Value;
+                    item.CatTitle = xItem.Attribute("CatTitle")?.Value;
                     item.CatId = xItem.Attribute("CatId")?.Value;
                     item.SearchId = xItem.Attribute("SearchId")?.Value;
                     item.SearchName = xItem.Attribute("SearchName")?.Value;
