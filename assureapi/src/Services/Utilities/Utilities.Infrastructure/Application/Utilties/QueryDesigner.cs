@@ -151,7 +151,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNewElm = p_objXmlDoc.CreateElement("SearchCategory");
                         objNewElm.SetAttribute("CatId", objRdr.GetInt32("CAT_ID").ToString());
                         strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                        objNewElm.SetAttribute("CatName", sResourceVal ?? objRdr.GetString("CAT_NAME").ToString());
+                        objNewElm.SetAttribute("CatName", sResourceVal ?? Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", string.Empty));
+                        objNewElm.SetAttribute("CatTitle", sResourceVal ?? objRdr.GetString("CAT_NAME").ToString());
                         objRoot.AppendChild(objNewElm);
                     }
                 }
