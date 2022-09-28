@@ -215,6 +215,7 @@ namespace Search.API.Helpers
                     formname = "FUNDS";
                     break;
                 default:
+                    catID = ConstGlobals.ENTITYSEARCH;
                     break;
             }
 

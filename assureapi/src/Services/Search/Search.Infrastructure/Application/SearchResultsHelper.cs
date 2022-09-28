@@ -354,37 +354,190 @@ namespace Search.Infrastructure.Helpers
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         internal void GetLinkOnCategoryId(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson, IHttpContextAccessor httpContextAccessor)
         {
-            if (catId == 1 && arrClaimSpecificData[0] != string.Empty)
+            if (arrClaimSpecificData[0] != string.Empty)
             {
-                int eventId = Convert.ToInt32(arrClaimSpecificData[0]);
-                int lobCode = Convert.ToInt32(arrClaimSpecificData[1]);
-                int claimId = Convert.ToInt32(arrClaimSpecificData[2]);
-                arrClaimSpecificData = arrClaimSpecificData.Skip(2).ToArray();
-                fieldCount = arrClaimSpecificData.Length - 1;
-                var request = httpContextAccessor.HttpContext;
-                bool isHttps = request.Request.IsHttps;
-                var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
-
-                string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
-                if (eventId > 0 && claimId > 0 && catId == 1)
+                switch (catId)
                 {
-                    string shortCode = string.Empty;
-                    string shortCodeDes = string.Empty;
-                    objCache.GetCodeInfo(lobCode, ref shortCode, ref shortCodeDes);
-                    var properties = new Dictionary<string, string>
+                    case 1:
+                        this.ClaimCategoryLink(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson, httpContextAccessor);
+                        break;
+                    case 4:
+                        this.EntityCategoryLink(ref arrClaimSpecificData, objCache, objResponseJson);
+                        break;
+                    case 7:
+                        this.PaymentCategoryLink(ref arrClaimSpecificData, objResponseJson);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Claim Category Link.
+        /// </summary>
+        /// <param name="catId">catId.</param>
+        /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
+        /// <param name="fieldCount">fieldCount.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="objResponseJson">objResponseJson.</param>
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        internal void ClaimCategoryLink(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson, IHttpContextAccessor httpContextAccessor)
+        {
+            int eventId = Convert.ToInt32(arrClaimSpecificData[0]);
+            int lobCode = Convert.ToInt32(arrClaimSpecificData[1]);
+            int claimId = Convert.ToInt32(arrClaimSpecificData[2]);
+            arrClaimSpecificData = arrClaimSpecificData.Skip(2).ToArray();
+            fieldCount = arrClaimSpecificData.Length - 1;
+            var request = httpContextAccessor.HttpContext;
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
+
+            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
+            if (eventId > 0 && claimId > 0 && catId == 1)
+            {
+                string shortCode = string.Empty;
+                string shortCodeDes = string.Empty;
+                objCache.GetCodeInfo(lobCode, ref shortCode, ref shortCodeDes);
+                var properties = new Dictionary<string, string>
                     {
                         { "href", baseRequestUrl + "/riskmasterapi/events/" + eventId + "/claim" + shortCode.ToLower().ToString() + "/" + claimId },
                         { "method", "GET" },
                         { "recordId", Convert.ToString(claimId) },
                         { "rel", "claim" + shortCode.ToLower().ToString() },
                     };
-                    var lstLinks = new List<Dictionary<string, string>>
+                var lstLinks = new List<Dictionary<string, string>>
                     {
                         properties,
                     };
-                    objResponseJson["links"] = lstLinks;
-                    objResponseJson["searchType"] = "claim";
+                objResponseJson["links"] = lstLinks;
+                objResponseJson["searchType"] = "claim";
+            }
+        }
+
+        /// <summary>
+        /// Entity Category Link.
+        /// </summary>
+        /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="objResponseJson">objResponseJson.</param>
+        internal void EntityCategoryLink(ref string[] arrClaimSpecificData, LocalCache objCache, IDictionary<string, object> objResponseJson)
+        {
+            int entityId = Convert.ToInt32(arrClaimSpecificData[0]);
+            if (entityId > 0)
+            {
+                string entityFormName = this.GetEntityFormName(entityId, objCache);
+                if (entityFormName == "people")
+                {
+                    var properties = new Dictionary<string, string>();
+                    properties.Add("href", "/riskmasterapi/People/" + entityId);
+                    properties.Add("method", "GET");
+                    properties.Add("recordId", Convert.ToString(entityId));
+                    properties.Add("rel", "people");
+                    objResponseJson["links"] = properties;
+                    objResponseJson["searchType"] = "entity";
                 }
+                else if (entityFormName.IndexOf("orghierarchymaint") != -1)
+                {
+                    var properties = new Dictionary<string, string>();
+                    properties.Add("href", "/riskmasterapi/orghierarchyentities/" + entityId);
+                    properties.Add("method", "GET");
+                    properties.Add("recordId", Convert.ToString(entityId));
+                    properties.Add("rel", "orghierarchyentities");
+                    objResponseJson["links"] = properties;
+                    objResponseJson["searchType"] = "entity";
+                }
+                else
+                {
+                    var properties = new Dictionary<string, string>();
+                    properties.Add("href", "/riskmasterapi/Entities/" + entityId);
+                    properties.Add("method", "GET");
+                    properties.Add("recordId", Convert.ToString(entityId));
+                    properties.Add("rel", "entities");
+                    objResponseJson["links"] = properties;
+                    objResponseJson["searchType"] = "entity";
+                }
+            }
+        }
+
+        /// <summary>
+        /// Payment Category Link.
+        /// </summary>
+        /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
+        /// <param name="objResponseJson">objResponseJson.</param>
+        internal void PaymentCategoryLink(ref string[] arrClaimSpecificData, IDictionary<string, object> objResponseJson)
+        {
+            int transId = Convert.ToInt32(arrClaimSpecificData[0]);
+            if (transId > 0)
+            {
+                var properties = new Dictionary<string, string>();
+                properties.Add("href", "/riskmasterapi/transaction/" + transId);
+                properties.Add("method", "GET");
+                properties.Add("recordId", Convert.ToString(transId));
+                properties.Add("rel", "transaction");
+                objResponseJson["links"] = properties;
+                objResponseJson["searchType"] = "diary";
+            }
+        }
+
+        /// <summary>
+        /// Gets the name of the entity form.
+        /// </summary>
+        /// <param name="entityId">The entity identifier.</param>
+        /// <param name="objCache">The Local cache.</param>
+        /// <returns>Entity form Name.</returns>
+        internal string GetEntityFormName(int entityId, LocalCache objCache)
+        {
+            int p_iTableId;
+            if (entityId == 0)
+            {
+                return "entitymaint";
+            }
+
+            p_iTableId = objCache.GetOrgTableId(entityId);
+            if (this.SysSettingsGlobal.UseEntityRole)
+            {
+               return this.GetFormNameEntiyRoleOn(p_iTableId);
+            }
+
+            if (p_iTableId == objCache.GetTableId("EMPLOYEES"))
+            {
+                return "employee";
+            }
+            else if (p_iTableId == objCache.GetTableId("PHYSICIANS"))
+            {
+                return "physician";
+            }
+            else if (p_iTableId == objCache.GetTableId("MEDICAL_STAFF"))
+            {
+                return "staff";
+            }
+            else
+            {
+                int glossType = objCache.GetGlossaryType(p_iTableId);
+                if (glossType == 7)
+                {
+                    return "people";
+                }
+                else
+                {
+                    return this.GetFormNameEntiyRoleOn(p_iTableId);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get Form name on Entity RoleOn.
+        /// </summary>
+        /// <param name="p_iTableId">p_iTableId.</param>
+        /// <returns>Entity form Name.</returns>
+        internal string GetFormNameEntiyRoleOn(int p_iTableId)
+        {
+            if (p_iTableId >= 1005 && p_iTableId <= 1012)
+            {
+                return "orghierarchymaint|" + p_iTableId;
+            }
+            else
+            {
+                return "entitymaint";
             }
         }
 
