@@ -362,10 +362,10 @@ namespace Search.Infrastructure.Helpers
                         this.ClaimCategoryLink(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson, httpContextAccessor);
                         break;
                     case 4:
-                        this.EntityCategoryLink(ref arrClaimSpecificData, objCache, objResponseJson);
+                        this.EntityCategoryLink(ref arrClaimSpecificData, objCache, objResponseJson, httpContextAccessor);
                         break;
                     case 7:
-                        this.PaymentCategoryLink(ref arrClaimSpecificData, objResponseJson);
+                        this.PaymentCategoryLink(ref arrClaimSpecificData, objResponseJson, httpContextAccessor);
                         break;
                 }
             }
@@ -387,11 +387,7 @@ namespace Search.Infrastructure.Helpers
             int claimId = Convert.ToInt32(arrClaimSpecificData[2]);
             arrClaimSpecificData = arrClaimSpecificData.Skip(2).ToArray();
             fieldCount = arrClaimSpecificData.Length - 1;
-            var request = httpContextAccessor.HttpContext;
-            bool isHttps = request.Request.IsHttps;
-            var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
-
-            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
+            string baseRequestUrl = this.GetBaseRequestUrl(httpContextAccessor);
             if (eventId > 0 && claimId > 0 && catId == 1)
             {
                 string shortCode = string.Empty;
@@ -419,16 +415,18 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
         /// <param name="objCache">objCache.</param>
         /// <param name="objResponseJson">objResponseJson.</param>
-        internal void EntityCategoryLink(ref string[] arrClaimSpecificData, LocalCache objCache, IDictionary<string, object> objResponseJson)
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        internal void EntityCategoryLink(ref string[] arrClaimSpecificData, LocalCache objCache, IDictionary<string, object> objResponseJson, IHttpContextAccessor httpContextAccessor)
         {
             int entityId = Convert.ToInt32(arrClaimSpecificData[0]);
             if (entityId > 0)
             {
+                string baseRequestUrl = this.GetBaseRequestUrl(httpContextAccessor);
                 string entityFormName = this.GetEntityFormName(entityId, objCache);
                 if (entityFormName == "people")
                 {
                     var properties = new Dictionary<string, string>();
-                    properties.Add("href", "/riskmasterapi/People/" + entityId);
+                    properties.Add("href", baseRequestUrl + "/riskmasterapi/People/" + entityId);
                     properties.Add("method", "GET");
                     properties.Add("recordId", Convert.ToString(entityId));
                     properties.Add("rel", "people");
@@ -438,7 +436,7 @@ namespace Search.Infrastructure.Helpers
                 else if (entityFormName.IndexOf("orghierarchymaint") != -1)
                 {
                     var properties = new Dictionary<string, string>();
-                    properties.Add("href", "/riskmasterapi/orghierarchyentities/" + entityId);
+                    properties.Add("href", baseRequestUrl + "/riskmasterapi/orghierarchyentities/" + entityId);
                     properties.Add("method", "GET");
                     properties.Add("recordId", Convert.ToString(entityId));
                     properties.Add("rel", "orghierarchyentities");
@@ -448,7 +446,7 @@ namespace Search.Infrastructure.Helpers
                 else
                 {
                     var properties = new Dictionary<string, string>();
-                    properties.Add("href", "/riskmasterapi/Entities/" + entityId);
+                    properties.Add("href", baseRequestUrl + "/riskmasterapi/Entities/" + entityId);
                     properties.Add("method", "GET");
                     properties.Add("recordId", Convert.ToString(entityId));
                     properties.Add("rel", "entities");
@@ -463,13 +461,15 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
         /// <param name="objResponseJson">objResponseJson.</param>
-        internal void PaymentCategoryLink(ref string[] arrClaimSpecificData, IDictionary<string, object> objResponseJson)
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        internal void PaymentCategoryLink(ref string[] arrClaimSpecificData, IDictionary<string, object> objResponseJson, IHttpContextAccessor httpContextAccessor)
         {
             int transId = Convert.ToInt32(arrClaimSpecificData[0]);
             if (transId > 0)
             {
+                string baseRequestUrl = this.GetBaseRequestUrl(httpContextAccessor);
                 var properties = new Dictionary<string, string>();
-                properties.Add("href", "/riskmasterapi/transaction/" + transId);
+                properties.Add("href", baseRequestUrl + "/riskmasterapi/transaction/" + transId);
                 properties.Add("method", "GET");
                 properties.Add("recordId", Convert.ToString(transId));
                 properties.Add("rel", "transaction");
@@ -539,6 +539,19 @@ namespace Search.Infrastructure.Helpers
             {
                 return "entitymaint";
             }
+        }
+
+        /// <summary>
+        /// Get Base RequestUrl.
+        /// </summary>
+        /// <param name="httpContextAccessor">httpContextAccessor.</param>
+        /// <returns>BaseRequestUrl.</returns>
+        internal string GetBaseRequestUrl(IHttpContextAccessor httpContextAccessor)
+        {
+            var request = httpContextAccessor.HttpContext;
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
+            return string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
         }
 
         /// <summary>
