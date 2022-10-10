@@ -193,7 +193,7 @@ namespace Search.Infrastructure.Helpers
             }
             else if (objSearchRun.EntityTableRestrict > 0 && !objSearchResults.SysSettingsGlobal.UseEntityRole)
             {
-                where = "  ENTITY.ENTITY_TABLE_ID = {0}" + objSearchRun.EntityTableRestrict;
+                where = "  ENTITY.ENTITY_TABLE_ID = " + objSearchRun.EntityTableRestrict;
                 objSearchResults.AppendWhereClause(where);
             }
             else if (objSearchRun.EntityTableRestrict == -1 || objSearchRun.EntityTableRestrict == 0)
