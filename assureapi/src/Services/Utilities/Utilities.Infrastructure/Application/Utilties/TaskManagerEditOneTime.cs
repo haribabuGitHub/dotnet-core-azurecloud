@@ -1168,6 +1168,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             switch (sTaskTypeName.ToLower())
             {
                 case "mbr":
+                case "mmsea":
                 case "positivepay":
                     if (SubTaskValue.ToUpper() == "EXTRACT")
                     {

@@ -1,0 +1,191 @@
+﻿// <copyright file="MMSEAHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Helpers.TaskManager
+{
+    using System;
+    using System.Collections.Generic;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+    using Utilities.Application.Interfaces;
+    using Utilities.Application.Models.ActivityLogs;
+    using Utilities.Application.Models.TaskManager;
+
+    /// <summary>
+    /// MMSEAHelper.
+    /// </summary>
+    public class MMSEAHelper : IMmsea
+    {
+        /// <summary>
+        /// Saves MMSEA Job.
+        /// </summary>
+        /// <param name="scheduleId">ScheduleId.</param>
+        /// <param name="mmsea">MMSEA model.</param>
+        /// <param name="userLogin">user login.</param>
+        /// <param name="configKeys">config keys.</param>
+        /// <returns>return true or false.</returns>
+        public bool SaveMMSEA(int scheduleId, MMSEA mmsea, UserLogin userLogin, IConfiguration configKeys)
+        {
+            if (scheduleId != mmsea.TaskManager.ScheduleId)
+            {
+                throw new RMAppException(Globalization.GetString("TaskUpdate.InvalidScheduleId.Error", userLogin.ClientId));
+            }
+
+            mmsea.TaskManager.SystemModuleName = TMConstants.MMSEAConst;
+            ImportExtractHelper importExtract = new ImportExtractHelper(userLogin);
+            mmsea.TaskManager.SubTaskId = importExtract.GetSubTaskId(mmsea.TaskManager.TaskType, mmsea.TaskManager.SubTaskType, out string subTaskName);
+            mmsea.TaskManager.SubTaskLabel = subTaskName;
+            mmsea.TaskManager.SubTaskName = subTaskName;
+            ImportExtractOptions objTMModel = new ImportExtractOptions
+            {
+                TaskManagerXml = new MessageTemplateHelper().MessageTemplateForTaskManager(mmsea.TaskManager, userLogin),
+                OptionSetJson = importExtract.PrepareOptionSetConfigJson(mmsea),
+                OptionSetName = mmsea.OptionSetName,
+                OptionSetId = mmsea.TaskManager.OptionSetId,
+                TaskTypeId = mmsea.TaskManager.TaskType,
+                SubTaskTypeId = mmsea.TaskManager.SubTaskId,
+                SubTaskNameId = mmsea.TaskManager.SubTaskType,
+                ModuleName = TMConstants.MMSEAConst,
+                ConfigUserId = 0,
+                ConfigName = TMConstants.MMSEAConst,
+            };
+
+            if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                objTMModel.ImportToolsOptionset = this.MMSEAImportOptionSet(mmsea);
+            }
+
+            importExtract.ProcessRequest(objTMModel, mmsea.TaskManager.CronExpression, mmsea.TaskManager.CronType, configKeys);
+            return false;
+        }
+
+        /// <summary>
+        /// Get MMSEA Data.
+        /// </summary>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="subTaskType">subtasktype.</param>
+        /// <param name="configName">configName.</param>
+        /// <returns>oject of MMSEA class.</returns>
+        public MMSEA GetMMSEAData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
+        {
+            MMSEA mmsea = new MMSEA();
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MMSEAConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
+            if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
+            {
+                try
+                {
+                    mmsea = JsonConvert.DeserializeObject<MMSEA>(optionSet.ConfigJson);
+                    mmsea.OptionSetName = optionSet.OptionSetName;
+                    mmsea.TaskManager.SubTaskType = optionSet.SubTaskNameId;
+                }
+                catch (Exception)
+                {
+                    if (optionsetId >= 0)
+                    {
+                        throw;
+                    }
+
+                    // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                }
+            }
+
+            if (string.IsNullOrEmpty(subTaskType))
+            {
+                subTaskType = mmsea.TaskManager.SubTaskType;
+            }
+
+            if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
+            {
+                this.BindImportData(mmsea, userLogin);
+            }
+
+            return mmsea;
+        }
+
+        private void BindImportData(MMSEA objRequest, UserLogin userLogin)
+        {
+            List<string> tasktypeSCodes = new List<string>();
+            List<string> importTypeSCodes = new List<string>();
+            tasktypeSCodes.Add("MMSEA");
+            importTypeSCodes.Add("CLAIMANTMMSEA");
+
+            ImportExtractHelper objHelper = new ImportExtractHelper(userLogin);
+            LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
+            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userLogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+
+            if (objRequest.ImportTaskTypeList.Count == 1)
+            {
+                objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
+            }
+
+            if (objRequest.ImportTypeList.Count == 1)
+            {
+                objRequest.ImportTypeA = objRequest.ImportTypeList[0].Label;
+            }
+
+            if (objRequest.ModeTypeA.Id == 0)
+            {
+                string shortCode = string.Empty;
+                string codeDesc = string.Empty;
+                objRequest.ModeTypeA.Id = objCache.GetShortCodeId("BOTH", "MODE_TYPE");
+                objCache.GetCodeInfo(objRequest.ModeTypeA.Id, ref shortCode, ref codeDesc);
+                objRequest.ModeTypeA.ShortCode = shortCode;
+                objRequest.ModeTypeA.Desc = codeDesc;
+            }
+
+            objRequest.RREIdList = this.AppendRREIdList(userLogin.objRiskmasterDatabase.ConnectionString);
+        }
+
+        private List<SubTaskType> AppendRREIdList(string connectionString)
+        {
+            List<SubTaskType> lstItem = new List<SubTaskType>();
+
+            string sql = "SELECT ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT,ENTITY.LAST_NAME FROM ENTITY_X_MMSEA "
+                    + " LEFT OUTER JOIN ENTITY ON ENTITY_X_MMSEA.ENTITY_ID=ENTITY.ENTITY_ID";
+
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    SubTaskType objItem = new SubTaskType
+                    {
+                        Value = objReader.GetString("LAST_NAME"),
+                        Label = objReader.GetString("MMSEA_REPRTER_TEXT"),
+                    };
+                    lstItem.Add(objItem);
+                }
+            }
+
+            return lstItem;
+        }
+
+        private ImportToolsOptionset MMSEAImportOptionSet(MMSEA mmsea)
+        {
+            ImportToolsOptionset optionSet = new ImportToolsOptionset
+            {
+                MainTab = new ImportToolsMainTab(),
+                GlobalTab = new ImportToolsGlobalTab(),
+                PaymentTab = new ImportToolsPaymentTab(),
+            };
+
+            optionSet.GlobalTab.FileName = mmsea.FileName;
+            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = mmsea.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
+            optionSet.MainTab.FileFormat = new Codes { ShortCode = mmsea.FileFormat.ShortCode, CodeTable = "MMSEAIMPORT_File_Format" };
+            optionSet.MainTab.ImportType = new Codes { ShortCode = mmsea.ImportTypeA, CodeTable = "IMPORT_TYPE" };
+            optionSet.MainTab.MigrationImport = false;
+            optionSet.MainTab.Mode = mmsea.ModeTypeA.ShortCode;
+            optionSet.MainTab.OptionsetName = mmsea.OptionSetName;
+            return optionSet;
+        }
+    }
+}
