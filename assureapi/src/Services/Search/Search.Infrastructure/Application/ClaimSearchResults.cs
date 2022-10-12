@@ -165,6 +165,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT_EMPLOYEE");
             objSearchResults.Tablelist.Add("ORG_EMPLOYEE_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
+            objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
             bool bAddClaimantInSearch = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIMANT.CLAIM_ID", "CLAIMANT");
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
@@ -181,6 +182,8 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
+            objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA");
         }
 
         private void AddAdjusterinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
