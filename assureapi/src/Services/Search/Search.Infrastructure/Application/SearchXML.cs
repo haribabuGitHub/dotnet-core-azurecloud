@@ -386,7 +386,7 @@ namespace Search.Infrastructure.Helpers
                         field.Required = Convert.ToBoolean(objReaderSupp.GetValue("IS_REQUIRED"));
                     }
 
-                    string fieldLink = objSearchRun.FormName + "|" + field.Table + "|" + field.Name;
+                    string fieldLink = this.GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldtypeForSupp(field);
                     Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink.ToUpper() == fieldLink.ToUpper());
                     if (searchfield != null)
@@ -1244,7 +1244,7 @@ namespace Search.Infrastructure.Helpers
                         field.Required = Convert.ToBoolean(objReader.GetValue("IS_REQUIRED"));
                     }
 
-                    string fieldLink = objSearchRun.FormName + "|" + field.Table + "|" + field.Name;
+                    string fieldLink = this.GetFormNameOnCatId(objSearchRun) + "|" + field.Table + "|" + field.Name;
                     this.UpdateFieldType(field, objExp.restrictTables, objExp.catId, objExp.arrRestrictTables);
                     Field searchfield = objSearchRun.SearchFields.FirstOrDefault(o => o.FieldLink.ToUpper() == fieldLink.ToUpper());
                     if (searchfield != null)
@@ -1255,6 +1255,22 @@ namespace Search.Infrastructure.Helpers
                     lstSearchDisplayFields.Add(field);
                 }
             }
+        }
+
+        private string GetFormNameOnCatId(SearchRun objSearchRun)
+        {
+            string formName;
+            switch (objSearchRun.CatId)
+            {
+                case ConstGlobals.ENTITYSEARCH:
+                    formName = "ENTITY";
+                    break;
+                default:
+                    formName = objSearchRun.FormName;
+                    break;
+            }
+
+            return formName;
         }
 
         private string GetSafeString(DbReader objReader, string fieldName)
