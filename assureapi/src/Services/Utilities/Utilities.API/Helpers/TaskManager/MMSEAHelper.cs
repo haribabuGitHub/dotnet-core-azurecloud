@@ -4,6 +4,8 @@
 
 namespace Utilities.API.Helpers.TaskManager
 {
+    using System;
+    using System.Collections.Generic;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -12,8 +14,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
