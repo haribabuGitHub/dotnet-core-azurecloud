@@ -7,9 +7,9 @@ namespace Utilities.Application.Models.TaskManager
     using Claims.Models;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    public class MMSEA : OptionSetCommonModel
+    public class Mmsea : OptionSetCommonModel
     {
-        public MMSEA()
+        public Mmsea()
         {
             this.TaskManager = new TaskManagers();
         }
@@ -27,7 +27,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets RREId.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string RREId { get; set; } 
+        public string RREId { get; set; }
 
         /// <summary>
         /// Gets or Sets FileFormat.
@@ -46,37 +46,7 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         public string ImportFile { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Gets or Sets TINImportFile.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public string TINImportFile { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or Sets DoNotSendDiaryNotification.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public bool DoNotSendDiaryNotification { get; set; } 
-
-        /// <summary>
-        /// Gets or Sets SendDiaryToAdjuster.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public bool SendDiaryToAdjuster { get; set; }
-
-        /// <summary>
-        /// Gets or Sets SendDiaryToOthUsers.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public bool SendDiaryToOthUsers { get; set; } 
-
-        /// <summary>
-        /// Gets or Sets SelectUsers.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public Codes SelectUsers { get; set; } = new Codes();
-
-        /// <summary>
+         /// <summary>
         /// Gets or sets Import Type.
         /// </summary>
         [OptionsetPropertyAttribute]

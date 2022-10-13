@@ -14,7 +14,7 @@
         /// <param name="userLogin">user login.</param>
         /// <param name="configKeys">config keys.</param>
         /// <returns>return true or false.</returns>
-        public bool SaveMMSEA(int scheduleId, MMSEA mmsea, UserLogin userLogin, IConfiguration configKeys);
+        public bool SaveMMSEA(int scheduleId, Mmsea mmsea, UserLogin userLogin, IConfiguration configKeys);
 
         /// <summary>
         /// Get MMSEA Data.
@@ -24,6 +24,6 @@
         /// <param name="subTaskType">subtasktype.</param>
         /// <param name="configName">configName.</param>
         /// <returns>oject of MMSEA class.</returns>
-        public MMSEA GetMMSEAData(int optionsetId, UserLogin userLogin, string subTaskType, string configName);
+        public Mmsea GetMMSEAData(int optionsetId, UserLogin userLogin, string subTaskType, string configName);
     }
 }
