@@ -20,7 +20,6 @@ namespace Utilities.API.Controllers.Taskmanager
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
-    using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>

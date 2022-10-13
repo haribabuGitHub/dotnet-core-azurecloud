@@ -1,4 +1,4 @@
-﻿// <copyright file="MmseaController.cs" company="PlaceholderCompany">
+﻿// <copyright file="MMSEAController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
