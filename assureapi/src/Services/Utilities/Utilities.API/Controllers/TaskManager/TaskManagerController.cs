@@ -324,6 +324,23 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "mmsea":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        MMSEAHelper mmseaHelper = new MMSEAHelper();
+                                        MMSEA mmsea = mmseaHelper.GetMMSEAData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<MMSEA> scheduler = new DataIntegratorScheduler<MMSEA>(mmsea);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("mmsea");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
+
                                 default:
                                     {
                                         return this.Ok(true);

@@ -77,5 +77,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// TenMISCTaskNameConst constant.
         /// </summary>
         public const string TenMISCTaskNameConst = "1099-MISC And NEC";
+
+        /// <summary>
+        /// MMSEA Constant.
+        /// </summary>
+        public const string MMSEAConst = "MMSEA";
     }
 }
