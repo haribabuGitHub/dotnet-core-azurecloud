@@ -1,4 +1,4 @@
-﻿// <copyright file="MMSEAController.cs" company="PlaceholderCompany">
+﻿// <copyright file="MmseaController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -19,14 +19,14 @@ namespace Utilities.API.Controllers.TaskManager
     [Route("")]
     [Authorize]
     [ApiController]
-    public class MMSEAController : NonFdmBaseController
+    public class MmseaController : NonFdmBaseController
     {
         /// <summary>
         /// The mmsea.
         /// </summary>
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="MMSEAController"/> class.
+        /// Initializes a new instance of the <see cref="MmseaController"/> class.
         /// </summary>
         /// <param name="mmsea">mmsea.</param>
         /// <param name="sharedServices">sharedServices.</param>
@@ -34,13 +34,13 @@ namespace Utilities.API.Controllers.TaskManager
         private readonly IMmsea mmsea;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="MMSEAController"/> class.
+        /// Initializes a new instance of the <see cref="MmseaController"/> class.
         /// MMSEA Controller.
         /// </summary>
         /// <param name="mmsea">mmsea.</param>
         /// <param name="sharedServices">sharedServices.</param>
         /// <param name="commonService">commonService.</param>
-        public MMSEAController(IMmsea mmsea, ISharedServices sharedServices, ICommonService commonService)
+        public MmseaController(IMmsea mmsea, ISharedServices sharedServices, ICommonService commonService)
             : base(sharedServices, commonService)
         {
             this.mmsea = mmsea;
@@ -50,11 +50,11 @@ namespace Utilities.API.Controllers.TaskManager
         /// Create MMSEA data.
         /// </summary>
         /// <param name="oMmsea">oMmsea.</param>
-        /// <returns>model of MMSEA class.</returns>
+        /// <returns>model of Mmsea class.</returns>
         [Route("mmsea", Name = "mmsea_Create")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult CreateMMSEA(MMSEA oMmsea)
+        public IActionResult CreateMMSEA(Mmsea oMmsea)
         {
             int iScheduleId = 0;
             this.mmsea.SaveMMSEA(iScheduleId, oMmsea, this.UserLogin, this.Configuration);
@@ -70,7 +70,7 @@ namespace Utilities.API.Controllers.TaskManager
         [Route("mmsea/{scheduleId:int}", Name = "mmsea_Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
-        public IActionResult UpdateMMSEA([FromRoute] int scheduleId, MMSEA oMmsea)
+        public IActionResult UpdateMMSEA([FromRoute] int scheduleId, Mmsea oMmsea)
         {
             UserLogin oUser = this.UserLogin;
             this.mmsea.SaveMMSEA(scheduleId, oMmsea, oUser, this.Configuration);
@@ -87,7 +87,7 @@ namespace Utilities.API.Controllers.TaskManager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult MMSEAData(int optionsetId)
         {
-            MMSEA mmseaObj = this.mmsea.GetMMSEAData(optionsetId, this.UserLogin, string.Empty, string.Empty);
+            Mmsea mmseaObj = this.mmsea.GetMMSEAData(optionsetId, this.UserLogin, string.Empty, string.Empty);
             return this.Ok(mmseaObj);
         }
     }

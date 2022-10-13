@@ -20,6 +20,7 @@ namespace Utilities.API.Controllers.Taskmanager
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.TaskManager;
     using Utilities.Application;
+    using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
@@ -332,9 +333,9 @@ namespace Utilities.API.Controllers.Taskmanager
                                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
                                         JobsImplementation obj2 = new JobsImplementation(document);
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
-                                        MMSEAHelper mmseaHelper = new MMSEAHelper();
-                                        MMSEA mmsea = mmseaHelper.GetMMSEAData(optionSetId, this.UserLogin, subTaskType, configName);
-                                        DataIntegratorScheduler<MMSEA> scheduler = new DataIntegratorScheduler<MMSEA>(mmsea);
+                                        MmseaHelper mmseaHelper = new MmseaHelper();
+                                        Mmsea mmsea = mmseaHelper.GetMMSEAData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<Mmsea> scheduler = new DataIntegratorScheduler<Mmsea>(mmsea);
                                         scheduler.Models.Options.Links = this.UpdateLinks("mmsea");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));

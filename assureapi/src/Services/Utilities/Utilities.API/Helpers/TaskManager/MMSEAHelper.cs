@@ -1,4 +1,4 @@
-﻿// <copyright file="MMSEAHelper.cs" company="PlaceholderCompany">
+﻿// <copyright file="MmseaHelper.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -15,13 +15,12 @@ namespace Utilities.API.Helpers.TaskManager
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Utilities.Application.Interfaces;
-    using Utilities.Application.Models.ActivityLogs;
     using Utilities.Application.Models.TaskManager;
 
     /// <summary>
-    /// MMSEAHelper.
+    /// MmseaHelper.
     /// </summary>
-    public class MMSEAHelper : IMmsea
+    public class MmseaHelper : IMmsea
     {
         /// <summary>
         /// Saves MMSEA Job.
@@ -31,7 +30,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="userLogin">user login.</param>
         /// <param name="configKeys">config keys.</param>
         /// <returns>return true or false.</returns>
-        public bool SaveMMSEA(int scheduleId, MMSEA mmsea, UserLogin userLogin, IConfiguration configKeys)
+        public bool SaveMMSEA(int scheduleId, Mmsea mmsea, UserLogin userLogin, IConfiguration configKeys)
         {
             if (scheduleId != mmsea.TaskManager.ScheduleId)
             {
@@ -74,16 +73,16 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="subTaskType">subtasktype.</param>
         /// <param name="configName">configName.</param>
         /// <returns>oject of MMSEA class.</returns>
-        public MMSEA GetMMSEAData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
+        public Mmsea GetMMSEAData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
         {
-            MMSEA mmsea = new MMSEA();
+            Mmsea mmsea = new Mmsea();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
             ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.MMSEAConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try
                 {
-                    mmsea = JsonConvert.DeserializeObject<MMSEA>(optionSet.ConfigJson);
+                    mmsea = JsonConvert.DeserializeObject<Mmsea>(optionSet.ConfigJson);
                     mmsea.OptionSetName = optionSet.OptionSetName;
                     mmsea.TaskManager.SubTaskType = optionSet.SubTaskNameId;
                 }
@@ -111,7 +110,7 @@ namespace Utilities.API.Helpers.TaskManager
             return mmsea;
         }
 
-        private void BindImportData(MMSEA objRequest, UserLogin userLogin)
+        private void BindImportData(Mmsea objRequest, UserLogin userLogin)
         {
             List<string> tasktypeSCodes = new List<string>();
             List<string> importTypeSCodes = new List<string>();
@@ -169,7 +168,7 @@ namespace Utilities.API.Helpers.TaskManager
             return lstItem;
         }
 
-        private ImportToolsOptionset MMSEAImportOptionSet(MMSEA mmsea)
+        private ImportToolsOptionset MMSEAImportOptionSet(Mmsea mmsea)
         {
             ImportToolsOptionset optionSet = new ImportToolsOptionset
             {
