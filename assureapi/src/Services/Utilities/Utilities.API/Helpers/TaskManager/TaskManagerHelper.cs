@@ -726,6 +726,7 @@ namespace Utilities.API.Helpers.TaskManager
             switch (reader.GetString("NAME").ToLower())
             {
                 case "mbr":
+                case "mmsea":
                 case "positivepay":
                     {
                         if (reader.GetString("SUB_TASK_NAME_ID").ToUpper() == TMConstants.SubTaskImport && objSettings.EnableImportTool)
