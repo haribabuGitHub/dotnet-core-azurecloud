@@ -81,7 +81,7 @@ namespace Claims.ImportTools
                                 objConsumer.ProcessXML(' ', Globals);
                                 break; // sbose34 added for BEAKON
                             case "QUERY":
-                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                                 objConsumer.ProcessTextData(' ', Globals);
                                 break; //sbose34 added of MMSEA for Query Response
 
@@ -135,7 +135,7 @@ namespace Claims.ImportTools
                                     objConsumer.ProcessXML(' ', Globals);
                                     break; // sbose34 added for BEAKON
                                 case "QUERY":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                                     objConsumer.ProcessTextData(' ', Globals);
                                     break; //sbose34 added of MMSEA for Query Response
 
@@ -199,7 +199,7 @@ namespace Claims.ImportTools
                                     objConsumer.ProcessXML(' ', Globals);
                                     break; // sbose34 added for BEAKON
                                 case "QUERY":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                                     objConsumer.ProcessTextData(' ', Globals);
                                     break; //sbose34 added of MMSEA for Query Response
 
