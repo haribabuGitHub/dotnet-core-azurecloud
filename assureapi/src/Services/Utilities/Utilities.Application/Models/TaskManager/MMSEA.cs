@@ -40,12 +40,6 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         public List<SubTaskType> RREIdList { get; set; } = new List<SubTaskType>();
 
-        /// <summary>
-        /// Gets or Sets FileName.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public string ImportFile { get; set; } = string.Empty;
-
          /// <summary>
         /// Gets or sets Import Type.
         /// </summary>

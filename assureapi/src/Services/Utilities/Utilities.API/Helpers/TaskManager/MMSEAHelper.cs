@@ -158,7 +158,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     SubTaskType objItem = new SubTaskType
                     {
-                        Value = objReader.GetString("LAST_NAME"),
+                        Value = objReader.GetString("MMSEA_REPRTER_TEXT"),
                         Label = objReader.GetString("MMSEA_REPRTER_TEXT"),
                     };
                     lstItem.Add(objItem);
@@ -184,6 +184,7 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.MainTab.MigrationImport = false;
             optionSet.MainTab.Mode = mmsea.ModeTypeA.ShortCode;
             optionSet.MainTab.OptionsetName = mmsea.OptionSetName;
+            optionSet.MainTab.RREId = mmsea.RREId;
             return optionSet;
         }
     }
