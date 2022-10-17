@@ -16,6 +16,7 @@ namespace Utilities.Application.Models.TaskManager
         public Codes ImportType { get; set; }
         public bool AllowParallelProcessing { get; set; }
         public bool MigrationImport { get; set; } = true;
+        public string RREId { get; set; }
         public List<IDictionary<string, object>> ModeList { get; set; }
     }
 }
