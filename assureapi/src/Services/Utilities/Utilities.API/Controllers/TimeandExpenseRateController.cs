@@ -5,7 +5,6 @@
 namespace Utilities.API.Controllers
 {
     using System;
-    using Claims.Cache;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
@@ -48,12 +47,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetTimeandExpense()
         {
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
-            {
-                TimeandExpenseRateMapping objMapping = TimeandExpenseRateHelper.GetTimeandExpense(this.UserLogin, objCache, this.itimeandExpenseRate);
-                objMapping.Options = this.CreateAccessLinks("timeandexpenserate");
-                return this.Ok(objMapping);
-            }
+            TimeandExpenseRateMapping objMapping = TimeandExpenseRateHelper.GetTimeandExpense(this.UserLogin, this.itimeandExpenseRate);
+            objMapping.Options = this.CreateAccessLinks("timeandexpenserate");
+            return this.Ok(objMapping);
         }
 
         /// <summary>
@@ -109,11 +105,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetRateDetails([FromRoute] int id)
         {
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
-            {
-                RateTableDetailsMapping objMapping = TimeandExpenseRateHelper.GetRateDetails(this.UserLogin, objCache, this.itimeandExpenseRate, id);
-                return this.Ok(objMapping);
-            }
+            RateTableDetailsMapping objMapping = TimeandExpenseRateHelper.GetRateDetails(this.UserLogin, this.itimeandExpenseRate, id);
+            return this.Ok(objMapping);
         }
 
         /// <summary>

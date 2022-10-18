@@ -1,5 +1,4 @@
 ﻿using Claims.Models;
-using System.Collections.Generic;
 
 namespace Utilities.Application.Models.TimeandExpenseRate
 {

@@ -64,7 +64,7 @@
 			try
 			{
 				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
-				p_objXmlOut = objtimeexpense.GetRateXml(p_objXmlIn, base.userLogin);
+				p_objXmlOut = objtimeexpense.GetRateXml(p_objXmlIn);
 				return true;
 			}
 			catch (RMAppException p_objException)
@@ -91,7 +91,7 @@
 			try
 			{
 				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
-				objtimeexpense.SaveTimeandExpenseXml(p_objXmlIn, base.userLogin);
+				objtimeexpense.SaveTimeandExpenseXml(p_objXmlIn);
 				return true;
 			}
 			catch (RMAppException p_objException)
@@ -118,7 +118,7 @@
 			try
 			{
 				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
-				objtimeexpense.SaveRatedetailXml(p_objXmlIn, base.userLogin);
+				objtimeexpense.SaveRatedetailXml(p_objXmlIn);
 				return true;
 			}
 			catch (RMAppException p_objException)
@@ -145,7 +145,7 @@
 			try
 			{
 				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
-				objtimeexpense.DeleteTimeandExpense(p_objXmlIn, base.userLogin);
+				objtimeexpense.DeleteTimeandExpense(p_objXmlIn);
 				return true;
 			}
 			catch (RMAppException p_objException)
@@ -172,7 +172,7 @@
 			try
 			{
 				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
-				objtimeexpense.DeleteRate(p_objXmlIn, base.userLogin);
+				objtimeexpense.DeleteRate(p_objXmlIn);
 				return true;
 			}
 			catch (RMAppException p_objException)

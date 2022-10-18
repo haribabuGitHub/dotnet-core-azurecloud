@@ -6,11 +6,9 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -28,10 +26,9 @@ namespace Utilities.API.Helpers
         /// Get the time and expense rate tables.
         /// </summary>
         /// <param name="objUserLogin">User login.</param>
-        /// <param name="objCache">Local Cache.</param>
         /// <param name="timeandExpenseRate">interface timeandExpenseRate.</param>
         /// <returns>time and expense rate tables.</returns>
-        internal static TimeandExpenseRateMapping GetTimeandExpense(UserLogin objUserLogin, LocalCache objCache, ITimeandExpenseRate timeandExpenseRate)
+        internal static TimeandExpenseRateMapping GetTimeandExpense(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate)
         {
             TimeandExpenseRateMapping objMapping = new TimeandExpenseRateMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
@@ -55,8 +52,8 @@ namespace Utilities.API.Helpers
                     Codes codes = new Codes()
                     {
                         Id = Convert.ToInt32(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                        Desc = objCache.GetEntityLastName(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                        ShortCode = objCache.GetEntityAbbreviation(Conversion.ConvertStrToInteger(clientid.InnerText)),
+                        ShortCode = client.InnerText.Split(" ")[0],
+                        Desc = client.InnerText,
                     };
                     TimeandExpenseRate listItem = new TimeandExpenseRate()
                     {
@@ -87,23 +84,21 @@ namespace Utilities.API.Helpers
         /// Get the rate details.
         /// </summary>
         /// <param name="objUserLogin">User login.</param>
-        /// <param name="objCache">Local Cache.</param>
         /// <param name="timeandExpenseRate">interface timeandExpenseRate.</param>
         /// <param name="id">The rate ID.</param>
         /// <returns>rate details list.</returns>
-        internal static RateTableDetailsMapping GetRateDetails(UserLogin objUserLogin, LocalCache objCache, ITimeandExpenseRate timeandExpenseRate, int id)
+        internal static RateTableDetailsMapping GetRateDetails(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate, int id)
         {
             RateTableDetailsMapping objmapping = new RateTableDetailsMapping();
-            List<RateTable> list = null;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetRateTemplate(id);
             timeandExpenseRate.GetRateDetailsXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
+                List<RateTable> list = new List<RateTable>();
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
-                list = new List<RateTable>();
                 if (xmlServiceDoc.SelectSingleNode("//option") != null)
                 {
                     foreach (XmlNode objHead in xmlServiceDoc.SelectNodes("//option"))
@@ -116,8 +111,8 @@ namespace Utilities.API.Helpers
                         Codes trans = new Codes()
                         {
                             Id = Conversion.ConvertStrToInteger(transcode.InnerText),
-                            Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(transcode.InnerText)),
-                            ShortCode = objCache.GetShortCode(Conversion.ConvertStrToInteger(transcode.InnerText)),
+                            ShortCode = transtype.InnerText.Split(" ")[0],
+                            Desc = transtype.InnerText,
                         };
                         var str = unit.InnerText.Split(' ');
                         Codes unitcode = new Codes()
@@ -162,7 +157,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = TemplateSaveTimeAndExpense(timeandExpense);
-
             timeandExpenseRate.SaveTimeandExpenseXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -186,7 +180,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SaveRatedetail(rates, id);
-
             timeandExpenseRate.SaveRatedetailXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -211,7 +204,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = UpdateRatedetail(custId, rates, id);
-
             timeandExpenseRate.SaveRatedetailXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -236,7 +228,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = UpdateTimeandExpenseTemplate(rates, id);
-
             timeandExpenseRate.SaveTimeandExpenseXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -259,7 +250,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = TemplateDeleteTimeAndExpense(rateId);
-
             timeandExpenseRate.DeleteTimeandExpense(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -282,7 +272,6 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = TemplateDeleteRate(rateId);
-
             timeandExpenseRate.DeleteRate(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -300,12 +289,12 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<InputXml>");
-            sXml = sXml.Append("<TandE/>");
-            sXml = sXml.Append("</InputXml>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<InputXml>");
+            sXml.Append("<TandE/>");
+            sXml.Append("</InputXml>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -324,9 +313,9 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<rateTable id='");
-            sXml = sXml.Append(id);
-            sXml = sXml.Append("'>");
-            sXml = sXml.Append("</rateTable>");
+            sXml.Append(id);
+            sXml.Append("'>");
+            sXml.Append("</rateTable>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -345,20 +334,20 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<FrmName>ratetable</FrmName>");
-            sXml = sXml.Append("<TableId>");
-            sXml = sXml.Append(timeandExpense.CustId);
-            sXml = sXml.Append("</TableId>");
-            sXml = sXml.Append("<InputXml>");
-            sXml = sXml.Append("<form>");
-            sXml = sXml.Append("<group name='ratetable'>");
-            sXml = sXml.Append("<control name='rtname' value='" + timeandExpense.RateTable + "' type='text'/>");
-            sXml = sXml.Append("<control name='customer' value='" + timeandExpense.Client.Id + "'/>");
-            sXml = sXml.Append("<control name='efdate' value='" + timeandExpense.EffectiveDateId + "' type='date'/>");
-            sXml = sXml.Append("<control name='exdate' value='" + timeandExpense.ExpirationDateId + "' type='date'/>");
-            sXml = sXml.Append("</group></form></InputXml></TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<FrmName>ratetable</FrmName>");
+            sXml.Append("<TableId>");
+            sXml.Append(timeandExpense.CustId);
+            sXml.Append("</TableId>");
+            sXml.Append("<InputXml>");
+            sXml.Append("<form>");
+            sXml.Append("<group name='ratetable'>");
+            sXml.Append("<control name='rtname' value='" + timeandExpense.RateTable + "' type='text'/>");
+            sXml.Append("<control name='customer' value='" + timeandExpense.Client.Id + "'/>");
+            sXml.Append("<control name='efdate' value='" + timeandExpense.EffectiveDateId + "' type='date'/>");
+            sXml.Append("<control name='exdate' value='" + timeandExpense.ExpirationDateId + "' type='date'/>");
+            sXml.Append("</group></form></InputXml></TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -378,21 +367,21 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<FrmName>ratetable</FrmName>");
-            sXml = sXml.Append("<TableId>");
-            sXml = sXml.Append(rateId);
-            sXml = sXml.Append("</TableId>");
-            sXml = sXml.Append("<InputXml>");
-            sXml = sXml.Append("<form>");
-            sXml = sXml.Append("<group name='ratetable'>");
-            sXml = sXml.Append("<control name='rtname' value='" + rates.RateTable + "' type='text'/>");
-            sXml = sXml.Append("<control name='customer' value='" + rates.Client.Id + "'/>");
-            sXml = sXml.Append("<control name='efdate' value='" + rates.EffectiveDateId + "' type='date'/>");
-            sXml = sXml.Append("<control name='exdate' value='" + rates.ExpirationDateId + "' type='date'/>");
-            sXml = sXml.Append("</group></form></InputXml>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<FrmName>ratetable</FrmName>");
+            sXml.Append("<TableId>");
+            sXml.Append(rateId);
+            sXml.Append("</TableId>");
+            sXml.Append("<InputXml>");
+            sXml.Append("<form>");
+            sXml.Append("<group name='ratetable'>");
+            sXml.Append("<control name='rtname' value='" + rates.RateTable + "' type='text'/>");
+            sXml.Append("<control name='customer' value='" + rates.Client.Id + "'/>");
+            sXml.Append("<control name='efdate' value='" + rates.EffectiveDateId + "' type='date'/>");
+            sXml.Append("<control name='exdate' value='" + rates.ExpirationDateId + "' type='date'/>");
+            sXml.Append("</group></form></InputXml>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -411,12 +400,12 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<TableId>");
-            sXml = sXml.Append(rateid);
-            sXml = sXml.Append("</TableId>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<TableId>");
+            sXml.Append(rateid);
+            sXml.Append("</TableId>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -436,15 +425,15 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<TableId>");
-            sXml = sXml.Append(id);
-            sXml = sXml.Append("</TableId>");
-            sXml = sXml.Append("<control name='ratetables'>");
-            sXml = sXml.Append("<option id='" + rates.Id + "' transcode ='" + rates.Transaction.Id + "' unit='" + rates.Unit.ShortCode + " " + rates.Unit.Desc + "' rate='" + rates.Rate + "'/>");
-            sXml = sXml.Append("</control>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<TableId>");
+            sXml.Append(id);
+            sXml.Append("</TableId>");
+            sXml.Append("<control name='ratetables'>");
+            sXml.Append("<option id='" + rates.Id + "' transcode ='" + rates.Transaction.Id + "' unit='" + rates.Unit.ShortCode + " " + rates.Unit.Desc + "' rate='" + rates.Rate + "'/>");
+            sXml.Append("</control>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -465,15 +454,15 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<TableId>");
-            sXml = sXml.Append(custId);
-            sXml = sXml.Append("</TableId>");
-            sXml = sXml.Append("<control name='ratetables'>");
-            sXml = sXml.Append("<option id='" + id + "' transcode ='" + rates.Transaction.Id + "' unit='" + rates.Unit.ShortCode + " " + rates.Unit.Desc + "' rate='" + rates.Rate + "'/>");
-            sXml = sXml.Append("</control>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<TableId>");
+            sXml.Append(custId);
+            sXml.Append("</TableId>");
+            sXml.Append("<control name='ratetables'>");
+            sXml.Append("<option id='" + id + "' transcode ='" + rates.Transaction.Id + "' unit='" + rates.Unit.ShortCode + " " + rates.Unit.Desc + "' rate='" + rates.Rate + "'/>");
+            sXml.Append("</control>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -492,12 +481,12 @@ namespace Utilities.API.Helpers
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<Document>");
-            sXml = sXml.Append("<FunctionToCall/>");
-            sXml = sXml.Append("<TimeExpense>");
-            sXml = sXml.Append("<RateId>");
-            sXml = sXml.Append(rateid);
-            sXml = sXml.Append("</RateId>");
-            sXml = sXml.Append("</TimeExpense></Document>");
+            sXml.Append("<FunctionToCall/>");
+            sXml.Append("<TimeExpense>");
+            sXml.Append("<RateId>");
+            sXml.Append(rateid);
+            sXml.Append("</RateId>");
+            sXml.Append("</TimeExpense></Document>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
