@@ -61,7 +61,6 @@ namespace Utilities.Infrastructure.Application.Utilties
 		private XmlDocument GetXML()
 		{
 			string sSQL;
-			DbConnection objConn;
 			XmlDocument objXMLDoc;
 			XmlElement objXMLElement;
 			XmlNode objXMLNode;
@@ -69,29 +68,29 @@ namespace Utilities.Infrastructure.Application.Utilties
 
 			try
 			{
-				objConn = DbFactory.GetDbConnection(ConnectString);
-				objConn.Open();
-				sSQL = "SELECT RATE_TABLE_ID,TABLE_NAME,CUSTOMER_EID,CUST_RATE.EFFECTIVE_DATE,CUST_RATE.EXPIRATION_DATE,FIRST_NAME," +
-						   "LAST_NAME FROM CUST_RATE,ENTITY WHERE CUSTOMER_EID=ENTITY_ID ORDER BY TABLE_NAME";
-				objXMLDoc = m_objXmlDocument;
-				objXMLNode = objXMLDoc.SelectSingleNode("TandE");
-				using (objReader = objConn.ExecuteReader(sSQL))
+				using (DbConnection objConn = DbFactory.GetDbConnection(ConnectString))
 				{
-					while (objReader.Read())
+					objConn.Open();
+					sSQL = "SELECT RATE_TABLE_ID,TABLE_NAME,CUSTOMER_EID,CUST_RATE.EFFECTIVE_DATE,CUST_RATE.EXPIRATION_DATE,FIRST_NAME," +
+							   "LAST_NAME FROM CUST_RATE,ENTITY WHERE CUSTOMER_EID=ENTITY_ID ORDER BY TABLE_NAME";
+					objXMLDoc = m_objXmlDocument;
+					objXMLNode = objXMLDoc.SelectSingleNode("TandE");
+					using (objReader = objConn.ExecuteReader(sSQL))
 					{
-						objXMLElement = (XmlElement)objXMLDoc.ImportNode(GetNewElement("rateTableData"), false);
-						string id1 = objReader["RATE_TABLE_ID"].ToString();
-						objXMLElement.SetAttribute("id", id1);
-						objXMLElement.SetAttribute("name", objReader["TABLE_NAME"].ToString());
-						objXMLElement.SetAttribute("custid", objReader["CUSTOMER_EID"].ToString());
-						objXMLElement.SetAttribute("efdate", Conversion.GetDate(objReader["EFFECTIVE_DATE"].ToString()));
-						objXMLElement.SetAttribute("exdate", Conversion.GetDate(objReader["EXPIRATION_DATE"].ToString()));
-						objXMLElement.SetAttribute("custname", UTILITY.GetOrg(objReader["CUSTOMER_EID"].ToString(), base.ConnectString, m_iClientId, localConfig, connectionstringkeys));
-						objXMLNode.AppendChild(objXMLElement);
+						while (objReader.Read())
+						{
+							objXMLElement = (XmlElement)objXMLDoc.ImportNode(GetNewElement("rateTableData"), false);
+							string id1 = objReader["RATE_TABLE_ID"].ToString();
+							objXMLElement.SetAttribute("id", id1);
+							objXMLElement.SetAttribute("name", objReader["TABLE_NAME"].ToString());
+							objXMLElement.SetAttribute("custid", objReader["CUSTOMER_EID"].ToString());
+							objXMLElement.SetAttribute("efdate", Conversion.GetDate(objReader["EFFECTIVE_DATE"].ToString()));
+							objXMLElement.SetAttribute("exdate", Conversion.GetDate(objReader["EXPIRATION_DATE"].ToString()));
+							objXMLElement.SetAttribute("custname", UTILITY.GetOrg(objReader["CUSTOMER_EID"].ToString(), base.ConnectString, m_iClientId, localConfig, connectionstringkeys));
+							objXMLNode.AppendChild(objXMLElement);
+						}
 					}
-				}               
-				objConn.Close();
-				objConn.Dispose();
+				}
 			}
 			catch (Exception p_objException)
 			{
@@ -151,7 +150,6 @@ namespace Utilities.Infrastructure.Application.Utilties
                     objXMLNode.AppendChild(objXMLElement);
                 }
             }
-            objReader.Close();
 
             return XMLDoc;
         }

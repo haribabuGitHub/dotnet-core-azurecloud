@@ -31,7 +31,6 @@ namespace Utilities.API.Helpers
         /// <returns>time and expense rate tables.</returns>
         internal static TimeandExpenseRateMapping GetTimeandExpense(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate)
         {
-            LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             TimeandExpenseRateMapping objMapping = new TimeandExpenseRateMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -47,32 +46,35 @@ namespace Utilities.API.Helpers
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 List<TimeandExpenseRate> rateList = new List<TimeandExpenseRate>();
-                foreach (XmlNode objListHead in xmlServiceDoc.SelectNodes("//rateTableData"))
+                using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
                 {
-                    XmlNode ratetable = objListHead.SelectSingleNode("@name");
-                    XmlNode custid = objListHead.SelectSingleNode("@id");
-                    XmlNode clientid = objListHead.SelectSingleNode("@custid");
-                    XmlNode client = objListHead.SelectSingleNode("@custname");
-                    XmlNode expirationdate = objListHead.SelectSingleNode("@exdate");
-                    XmlNode effectivedate = objListHead.SelectSingleNode("@efdate");
-                    Codes codes = new Codes()
+                    foreach (XmlNode objListHead in xmlServiceDoc.SelectNodes("//rateTableData"))
                     {
-                        Id = Convert.ToInt32(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                        Desc = objCache.GetEntityLastName(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                        ShortCode = objCache.GetEntityAbbreviation(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                    };
-                    TimeandExpenseRate listItem = new TimeandExpenseRate()
-                    {
-                        RateTable = ratetable.InnerText,
-                        CustId = custid.InnerText,
-                        Client = codes,
-                        ClientName = client.InnerText,
-                        ExpirationDateId = expirationdate.InnerText,
-                        ExpirationDate = DateTime.ParseExact(expirationdate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
-                        EffectiveDateId = effectivedate.InnerText,
-                        EffectiveDate = DateTime.ParseExact(effectivedate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
-                    };
-                    rateList.Add(listItem);
+                        XmlNode ratetable = objListHead.SelectSingleNode("@name");
+                        XmlNode custid = objListHead.SelectSingleNode("@id");
+                        XmlNode clientid = objListHead.SelectSingleNode("@custid");
+                        XmlNode client = objListHead.SelectSingleNode("@custname");
+                        XmlNode expirationdate = objListHead.SelectSingleNode("@exdate");
+                        XmlNode effectivedate = objListHead.SelectSingleNode("@efdate");
+                        Codes codes = new Codes()
+                        {
+                            Id = Convert.ToInt32(Conversion.ConvertStrToInteger(clientid.InnerText)),
+                            Desc = objCache.GetEntityLastName(Conversion.ConvertStrToInteger(clientid.InnerText)),
+                            ShortCode = objCache.GetEntityAbbreviation(Conversion.ConvertStrToInteger(clientid.InnerText)),
+                        };
+                        TimeandExpenseRate listItem = new TimeandExpenseRate()
+                        {
+                            RateTable = ratetable.InnerText,
+                            CustId = custid.InnerText,
+                            Client = codes,
+                            ClientName = client.InnerText,
+                            ExpirationDateId = expirationdate.InnerText,
+                            ExpirationDate = DateTime.ParseExact(expirationdate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                            EffectiveDateId = effectivedate.InnerText,
+                            EffectiveDate = DateTime.ParseExact(effectivedate.InnerText, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
+                        };
+                        rateList.Add(listItem);
+                    }
                 }
 
                 objMapping.Embedded = new TimeandExpenseRateList() { TimeandExpenseRates = rateList };
@@ -90,7 +92,6 @@ namespace Utilities.API.Helpers
         /// <returns>rate details list.</returns>
         internal static RateTableDetailsMapping GetRateDetails(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate, int id)
         {
-            LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             RateTableDetailsMapping objmapping = new RateTableDetailsMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -108,35 +109,38 @@ namespace Utilities.API.Helpers
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 if (xmlServiceDoc.SelectSingleNode("//option") != null)
                 {
-                    foreach (XmlNode objHead in xmlServiceDoc.SelectNodes("//option"))
+                    using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings))
                     {
-                        XmlNode rowid = objHead.SelectSingleNode("@id");
-                        XmlNode rate = objHead.SelectSingleNode("@rate");
-                        XmlNode unit = objHead.SelectSingleNode("@unit");
-                        XmlNode transcode = objHead.SelectSingleNode("@transcode");
-                        XmlNode transtype = objHead.SelectSingleNode("@transType");
-                        Codes trans = new Codes()
+                        foreach (XmlNode objHead in xmlServiceDoc.SelectNodes("//option"))
                         {
-                            Id = Conversion.ConvertStrToInteger(transcode.InnerText),
-                            Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(transcode.InnerText)),
-                            ShortCode = objCache.GetShortCode(Conversion.ConvertStrToInteger(transcode.InnerText)),
-                        };
-                        var str = unit.InnerText.Split(' ');
-                        Codes unitcode = new Codes()
-                        {
-                            ShortCode = str[0],
-                            Desc = str[1],
-                        };
-                        RateTable listvalues = new RateTable()
-                        {
-                            Rate = Conversion.ConvertStrToInteger(rate.InnerText),
-                            Unit = unitcode,
-                            Id = rowid.InnerText,
-                            Transaction = trans,
-                            TransactionType = transtype.InnerText,
-                            UnitType = unit.InnerText,
-                        };
-                        list.Add(listvalues);
+                            XmlNode rowid = objHead.SelectSingleNode("@id");
+                            XmlNode rate = objHead.SelectSingleNode("@rate");
+                            XmlNode unit = objHead.SelectSingleNode("@unit");
+                            XmlNode transcode = objHead.SelectSingleNode("@transcode");
+                            XmlNode transtype = objHead.SelectSingleNode("@transType");
+                            Codes trans = new Codes()
+                            {
+                                Id = Conversion.ConvertStrToInteger(transcode.InnerText),
+                                Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(transcode.InnerText)),
+                                ShortCode = objCache.GetShortCode(Conversion.ConvertStrToInteger(transcode.InnerText)),
+                            };
+                            var str = unit.InnerText.Split(' ');
+                            Codes unitcode = new Codes()
+                            {
+                                ShortCode = str[0],
+                                Desc = str[1],
+                            };
+                            RateTable listvalues = new RateTable()
+                            {
+                                Rate = Conversion.ConvertStrToInteger(rate.InnerText),
+                                Unit = unitcode,
+                                Id = rowid.InnerText,
+                                Transaction = trans,
+                                TransactionType = transtype.InnerText,
+                                UnitType = unit.InnerText,
+                            };
+                            list.Add(listvalues);
+                        }
                     }
                 }
 
