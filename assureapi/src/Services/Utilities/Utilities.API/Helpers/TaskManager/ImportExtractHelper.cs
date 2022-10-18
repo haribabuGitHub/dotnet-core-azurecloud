@@ -501,6 +501,44 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// GetEntityCategoryCodeIdFromRelatedCode.
+        /// </summary>
+        /// <param name="objUser">shortCode.</param>
+        /// <param name="codeId">tableName.</param>
+        /// <returns>List<Codes></Codes>.</returns>
+        public List<Codes> GetEntityCategoryCodeIdFromRelatedCode(UserLogin objUser, List<Codes> codeId)
+        {
+            List<string> categoryIds = new List<string>();
+            List<Codes> lst = new List<Codes>();
+            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+
+            if (codeId.Count > 0)
+            {
+                foreach (var item in codeId)
+                {
+                    categoryIds.Add(objCache.GetChildCodeIds(objCache.GetTableId("ER_USER_CATEGORY"), item.Id));
+                }
+            }
+
+            if (categoryIds.Count > 0)
+            {
+                foreach (var item in categoryIds)
+                {
+                    if (item != null && item != string.Empty)
+                    {
+                        Codes codes = new Codes
+                        {
+                            Id = Conversion.ConvertStrToInteger(item),
+                        };
+                        lst.Add(codes);
+                    }
+                }
+            }
+
+            return lst;
+        }
+
+        /// <summary>
         /// SaveXMLSettings in parms name value table.
         /// </summary>
         /// <param name="tMModel">tMModel.</param>

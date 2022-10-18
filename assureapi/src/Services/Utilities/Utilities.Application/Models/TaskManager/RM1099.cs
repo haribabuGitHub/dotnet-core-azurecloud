@@ -287,5 +287,48 @@ namespace Utilities.Application.Models.TaskManager
 
         public bool SpecifcBankAcCheckbox { get; set; }
 
+        /// <summary>
+        /// Gets or sets Transaction Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string Box6EntityCategory { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets Transaction Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string Box6PeopleType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets Transaction Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public string Box6EntityType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets Medical Reserve Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+
+        public List<Codes> Box6EntityCategoryA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets Medical Reserve Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+
+        public List<Codes> Box6PeopleTypeA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// Gets or sets Medical Reserve Type Box6.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+
+        public List<Codes> Box6EntityTypeA { get; set; } = new List<Codes>();
+
+        /// <summary>
+        /// IsEntityRole
+        /// </summary>
+        public bool IsEntityRole { get; set; }
     }
 }
