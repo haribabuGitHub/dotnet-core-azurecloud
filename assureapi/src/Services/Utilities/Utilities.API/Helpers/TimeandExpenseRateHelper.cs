@@ -35,6 +35,10 @@ namespace Utilities.API.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplate();
             timeandExpenseRate.GetTimeandExpenseXmlData(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -72,11 +76,6 @@ namespace Utilities.API.Helpers
                 objMapping.Embedded = new TimeandExpenseRateList() { TimeandExpenseRates = rateList };
             }
 
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
-            }
-
             return objMapping;
         }
 
@@ -94,6 +93,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetRateTemplate(id);
             timeandExpenseRate.GetRateDetailsXml(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 List<RateTable> list = new List<RateTable>();
@@ -134,11 +138,6 @@ namespace Utilities.API.Helpers
                 }
 
                 objmapping.Embedded = new RateTableList() { RateDetails = list };
-            }
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return objmapping;
