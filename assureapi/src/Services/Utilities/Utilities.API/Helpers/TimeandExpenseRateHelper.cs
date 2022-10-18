@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -30,6 +31,7 @@ namespace Utilities.API.Helpers
         /// <returns>time and expense rate tables.</returns>
         internal static TimeandExpenseRateMapping GetTimeandExpense(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate)
         {
+            LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             TimeandExpenseRateMapping objMapping = new TimeandExpenseRateMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -56,8 +58,8 @@ namespace Utilities.API.Helpers
                     Codes codes = new Codes()
                     {
                         Id = Convert.ToInt32(Conversion.ConvertStrToInteger(clientid.InnerText)),
-                        ShortCode = client.InnerText.Split(" ")[0],
-                        Desc = client.InnerText,
+                        Desc = objCache.GetEntityLastName(Conversion.ConvertStrToInteger(clientid.InnerText)),
+                        ShortCode = objCache.GetEntityAbbreviation(Conversion.ConvertStrToInteger(clientid.InnerText)),
                     };
                     TimeandExpenseRate listItem = new TimeandExpenseRate()
                     {
@@ -88,6 +90,7 @@ namespace Utilities.API.Helpers
         /// <returns>rate details list.</returns>
         internal static RateTableDetailsMapping GetRateDetails(UserLogin objUserLogin, ITimeandExpenseRate timeandExpenseRate, int id)
         {
+            LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.ConnectionStrings);
             RateTableDetailsMapping objmapping = new RateTableDetailsMapping();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -115,8 +118,8 @@ namespace Utilities.API.Helpers
                         Codes trans = new Codes()
                         {
                             Id = Conversion.ConvertStrToInteger(transcode.InnerText),
-                            ShortCode = transtype.InnerText.Split(" ")[0],
-                            Desc = transtype.InnerText,
+                            Desc = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(transcode.InnerText)),
+                            ShortCode = objCache.GetShortCode(Conversion.ConvertStrToInteger(transcode.InnerText)),
                         };
                         var str = unit.InnerText.Split(' ');
                         Codes unitcode = new Codes()

@@ -33,7 +33,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				p_objXmlOut = objtimeexpense.GetTimeandExpenseXmlData(p_objXmlIn);
 				return true;
 			}
@@ -63,7 +63,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				p_objXmlOut = objtimeexpense.GetRateXml(p_objXmlIn);
 				return true;
 			}
@@ -90,7 +90,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				objtimeexpense.SaveTimeandExpenseXml(p_objXmlIn);
 				return true;
 			}
@@ -117,7 +117,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				objtimeexpense.SaveRatedetailXml(p_objXmlIn);
 				return true;
 			}
@@ -144,7 +144,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				objtimeexpense.DeleteTimeandExpense(p_objXmlIn);
 				return true;
 			}
@@ -171,7 +171,7 @@
 		{
 			try
 			{
-				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
+				TimeandExpenseRate objtimeexpense = new TimeandExpenseRate(userLogin);
 				objtimeexpense.DeleteRate(p_objXmlIn);
 				return true;
 			}
