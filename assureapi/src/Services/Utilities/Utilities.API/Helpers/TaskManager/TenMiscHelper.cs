@@ -14,6 +14,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Utilities.Application;
@@ -55,7 +56,21 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
+            this.BindEntityRole(rM1099, userLogin);
+
             return rM1099;
+        }
+
+        /// <summary>
+        /// Get Bind entity role.
+        /// </summary>
+        /// <param name="objRequest">objRequest.</param>
+        /// <param name="userlogin">userlogin.</param>
+        public void BindEntityRole(RM1099 objRequest, UserLogin userlogin)
+        {
+            SysSettings sysSettingsGlobal = new SysSettings(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
+
+            objRequest.IsEntityRole = sysSettingsGlobal.UseEntityRole;
         }
 
         /// <summary>
@@ -355,6 +370,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            SysSettings objSysSettings = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
 
             this.AddDates(rM1099, filterCriteria, objHelper);
@@ -389,6 +405,9 @@ namespace Utilities.API.Helpers.TaskManager
 
             // Box6 Medical Reserve Type
             this.AddBox6MedicalReserveType(rM1099, filterCriteria, objHelper);
+
+            // Box6 combined Entity category/Entity type/people Type
+            this.AddBox6EntityType(rM1099, filterCriteria, objHelper, objSysSettings, objUser);
 
             // Box 10 Transaction Type
             this.AddBox10TransactionType(rM1099, filterCriteria, objHelper);
@@ -661,6 +680,22 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<int> lstBoxIds = rM1099.MedicalReserveTypeBox6A.Select(x => x.Id).ToList();
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6MedicalReserveType", lstBoxIds));
+        }
+
+        private void AddBox6EntityType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper, SysSettings objSysSettings, UserLogin objUser)
+        {
+            List<Codes> lstCodeId;
+
+            if (objSysSettings.UseEntityRole)
+            {
+                List<Codes> lstCode = objHelper.GetEntityCategoryCodeIdFromRelatedCode(objUser, rM1099.Box6EntityCategoryA);
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCode));
+            }
+            else
+            {
+                lstCodeId = rM1099.Box6PeopleTypeA.Concat(rM1099.Box6EntityTypeA).ToList();
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCodeId));
+            }
         }
 
         // Box 10 Transaction Type

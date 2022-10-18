@@ -396,7 +396,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (objSysSettings.UseEntityRole)
             {
-                List<Codes> lstCode = this.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
+                List<Codes> lstCode = objHelper.GetEntityCategoryCodeIdFromRelatedCode(objUser, mbr.Entity_Category);
                 dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY_X_CATEGORY|CODE_ID", "=", "Entity Search->ENTTITY CATEGORY->Entity->Entity/People Info->Category", TMConstants.CodeFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "ER_USER_CATEGORY", lstCode));
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("ENTITY|ENTITY|ENTITY_TABLE_ID", false, "People/Entity Search->ENTITY->Entity/People Info->Type", true, false));
@@ -410,38 +410,6 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UpdateEntitySuffixforAllEntities", Convert.ToBoolean(mbr.UpdAllSuffixes)));
             objExtractToolsOption.filterCriteria.Add(filterCriteria);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
-        }
-
-        private List<Codes> GetEntityCategoryCodeIdFromRelatedCode(UserLogin objUser, List<Codes> codeId)
-        {
-            List<string> categoryIds = new List<string>();
-            List<Codes> lst = new List<Codes>();
-            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
-
-            if (codeId.Count > 0)
-            {
-                foreach (var item in codeId)
-                {
-                    categoryIds.Add(objCache.GetChildCodeIds(objCache.GetTableId("ER_USER_CATEGORY"), item.Id));
-                }
-            }
-
-            if (categoryIds.Count > 0)
-            {
-                foreach (var item in categoryIds)
-                {
-                    if (item != null && item != string.Empty)
-                    {
-                        Codes codes = new Codes
-                        {
-                            Id = Conversion.ConvertStrToInteger(item),
-                        };
-                        lst.Add(codes);
-                    }
-                }
-            }
-
-            return lst;
         }
 
         private void SetLastRunDateOnEdit(ImportExtractOptions optionSet, UserLogin userLogin, string configName, ImportExtractHelper helper, Mbr mbr)
