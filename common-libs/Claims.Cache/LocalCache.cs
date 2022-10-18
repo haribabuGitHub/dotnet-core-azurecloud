@@ -408,6 +408,7 @@ namespace Claims.Cache
         public int GetTableId(string tableName)
         {
             tableName = tableName.ToUpper();
+            string orignalTable = tableName;
             string sKey = String.Format("TID_{0}", tableName);
             try
             {
@@ -422,6 +423,12 @@ namespace Claims.Cache
 
                     string SQL = $"SELECT TABLE_ID FROM GLOSSARY WHERE Upper(SYSTEM_TABLE_NAME) ='{tableName}'";
                     int tableId = CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.DbConnectionString, SQL));
+                    if (tableId == 0)
+                    {
+                        SQL = $"SELECT TABLE_ID FROM GLOSSARY WHERE Upper(SYSTEM_TABLE_NAME) ='{orignalTable}'";
+                        tableId = CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.DbConnectionString, SQL));
+                    }
+
                     m_Cache.Add(sKey, tableId);
                     return tableId;
                 }
