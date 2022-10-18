@@ -207,6 +207,7 @@ namespace ImportTools.Models
                     break;
                 //sbose34 added for MMSEA
                 case "CLAIMANTMMSEA":
+                    optionset.RREID = Globals.ImportToolsOptionset.MainTab.RREID;
                     break;
 
                 default:
