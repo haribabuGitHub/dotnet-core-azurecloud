@@ -21,6 +21,8 @@ namespace ImportTools.Models
         public Codes FileFormat { get; set; }
         public string Mode { get; set; }
         public Codes ImportType { get; set; }
+
+        public string RREID { get; set; }
     }
 
     public class ImportToolsGlobalTab
