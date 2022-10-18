@@ -90,6 +90,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 							objXMLNode.AppendChild(objXMLElement);
 						}
 					}
+					objConn.Close();
 				}
 			}
 			catch (Exception p_objException)
