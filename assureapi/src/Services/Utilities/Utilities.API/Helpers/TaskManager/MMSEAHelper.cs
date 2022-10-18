@@ -143,6 +143,11 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             objRequest.RREIdList = this.AppendRREIdList(userLogin.objRiskmasterDatabase.ConnectionString);
+            bool isRREPresent = objRequest.RREIdList.Exists(x => x.Value == objRequest.RREId);
+            if (objRequest.RREIdList.Count == 0 || isRREPresent == false)
+            {
+                objRequest.RREId = string.Empty;
+            }
         }
 
         private List<SubTaskType> AppendRREIdList(string connectionString)
