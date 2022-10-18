@@ -75,24 +75,20 @@ namespace Utilities.Infrastructure.Application.Utilties
 				objReader = objConn.ExecuteReader(sSQL);
 				objXMLDoc = m_objXmlDocument;
 				objXMLNode = objXMLDoc.SelectSingleNode("TandE");
-
-				if (objReader != null)
-				{
-					while (objReader.Read())
-					{
-						objXMLElement = (XmlElement)objXMLDoc.ImportNode(GetNewElement("rateTableData"), false);
-						string id1 = objReader["RATE_TABLE_ID"].ToString();
-						objXMLElement.SetAttribute("id", id1);
-						objXMLElement.SetAttribute("name", objReader["TABLE_NAME"].ToString());
-						objXMLElement.SetAttribute("custid", objReader["CUSTOMER_EID"].ToString());
-						objXMLElement.SetAttribute("efdate", Conversion.GetDate(objReader["EFFECTIVE_DATE"].ToString()));
-						objXMLElement.SetAttribute("exdate", Conversion.GetDate(objReader["EXPIRATION_DATE"].ToString()));
-						objXMLElement.SetAttribute("custname", UTILITY.GetOrg(objReader["CUSTOMER_EID"].ToString(), base.ConnectString, m_iClientId, localConfig, connectionstringkeys));
-						objXMLNode.AppendChild(objXMLElement);
-					}
-					objReader.Close();
-				}
-				objReader.Dispose();
+                while (objReader.Read())
+                {
+                    objXMLElement = (XmlElement)objXMLDoc.ImportNode(GetNewElement("rateTableData"), false);
+                    string id1 = objReader["RATE_TABLE_ID"].ToString();
+                    objXMLElement.SetAttribute("id", id1);
+                    objXMLElement.SetAttribute("name", objReader["TABLE_NAME"].ToString());
+                    objXMLElement.SetAttribute("custid", objReader["CUSTOMER_EID"].ToString());
+                    objXMLElement.SetAttribute("efdate", Conversion.GetDate(objReader["EFFECTIVE_DATE"].ToString()));
+                    objXMLElement.SetAttribute("exdate", Conversion.GetDate(objReader["EXPIRATION_DATE"].ToString()));
+                    objXMLElement.SetAttribute("custname", UTILITY.GetOrg(objReader["CUSTOMER_EID"].ToString(), base.ConnectString, m_iClientId, localConfig, connectionstringkeys));
+                    objXMLNode.AppendChild(objXMLElement);
+                }
+                objReader.Close();
+                objReader.Dispose();
 				objConn.Close();
 				objConn.Dispose();
 			}
@@ -136,28 +132,24 @@ namespace Utilities.Infrastructure.Application.Utilties
 			this.dictParams.Add("clientid", clientid);
 			objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString(), this.dictParams);
 			objXMLNode = XMLDoc.SelectSingleNode("//rateTable");
-
-			if (objReader != null)
-			{
-				while (objReader.Read())
-				{
-					objXMLElement = (XmlElement)XMLDoc.ImportNode(GetNewElement("option"), false);
-					objXMLElement.SetAttribute("id", objReader["CUST_RATE_DETAIL_ROW_ID"].ToString());
-					string code = objReader["TRANS_TYPE_CODE"].ToString();
-					objXMLElement.SetAttribute("transcode", code);
-					string sql = "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID = ~CODE~";					
-					string sSql = "SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID = ~CODE~";
-					this.dictParams.Clear();
-					this.dictParams.Add("CODE", code);
-					string codedesc = Convert.ToString(DbFactory.ExecuteScalar(ConnectString, sql, this.dictParams));
-					string shortcode = Convert.ToString(DbFactory.ExecuteScalar(ConnectString, sSql, this.dictParams));
-					objXMLElement.SetAttribute("transType", shortcode + " " + codedesc);
-					objXMLElement.SetAttribute("rate", objReader["RATE"].ToString());
-					objXMLElement.SetAttribute("unit", objReader["UNIT"].ToString());
-					objXMLNode.AppendChild(objXMLElement);
-				}
-			}
-			objReader.Close();
+            while (objReader.Read())
+            {
+                objXMLElement = (XmlElement)XMLDoc.ImportNode(GetNewElement("option"), false);
+                objXMLElement.SetAttribute("id", objReader["CUST_RATE_DETAIL_ROW_ID"].ToString());
+                string code = objReader["TRANS_TYPE_CODE"].ToString();
+                objXMLElement.SetAttribute("transcode", code);
+                string sql = "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID = ~CODE~";
+                string sSql = "SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID = ~CODE~";
+                this.dictParams.Clear();
+                this.dictParams.Add("CODE", code);
+                string codedesc = Convert.ToString(DbFactory.ExecuteScalar(ConnectString, sql, this.dictParams));
+                string shortcode = Convert.ToString(DbFactory.ExecuteScalar(ConnectString, sSql, this.dictParams));
+                objXMLElement.SetAttribute("transType", shortcode + " " + codedesc);
+                objXMLElement.SetAttribute("rate", objReader["RATE"].ToString());
+                objXMLElement.SetAttribute("unit", objReader["UNIT"].ToString());
+                objXMLNode.AppendChild(objXMLElement);
+            }
+            objReader.Close();
 			objReader.Dispose();
 			return XMLDoc;
 		}
@@ -203,12 +195,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 					{
 						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
 					}
-					this.dictParams.Clear();
-					this.dictParams.Add("rateid", rateid.ToString());
-					this.dictParams.Add("ratetable", ratetable);
-					this.dictParams.Add("clientid", clientid);
-					this.dictParams.Add("effdate", effdate);
-					this.dictParams.Add("expdate", expdate);
+					this.dictParams.Add("rateid", rateid.ToString());					
 					this.dictParams.Add("m_sUserName", m_sUserName);
 					this.dictParams.Add("datetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
 					DbFactory.ExecuteNonQuery(ConnectString, SQL, this.dictParams);
@@ -269,23 +256,18 @@ namespace Utilities.Infrastructure.Application.Utilties
 						int iNextId = Claims.Common.Utilities.GetNextUID(ConnectString, "CUST_RATE_DETAIL", m_iClientId);
 						SQL = "INSERT INTO CUST_RATE_DETAIL(RATE_TABLE_ID,TRANS_TYPE_CODE,UNIT,RATE,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,CUST_RATE_DETAIL_ROW_ID) VALUES" +
 							"(~rateid~,~transcode~,~unit~,~rate~,~m_sUserName~,~m_sUserName~,~datetime~,~datetime~,~iNextId~)";
-						this.dictParams.Clear();
 						this.dictParams.Add("iNextId", iNextId.ToString());
 					}
 					else if (id != "")
 					{
 						SQL = "UPDATE CUST_RATE_DETAIL SET TRANS_TYPE_CODE = ~transcode~, UNIT = ~unit~, RATE = ~rate~, UPDATED_BY_USER = ~m_sUserName~, DTTM_RCD_LAST_UPD = ~datetime~ WHERE RATE_TABLE_ID = ~rateid~ AND CUST_RATE_DETAIL_ROW_ID = ~id~";
-						this.dictParams.Clear();
 						this.dictParams.Add("id", id);
 					}
 					else
 					{
 						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
 					}
-					this.dictParams.Add("rateid", rateid.ToString());
-					this.dictParams.Add("transcode", transcode);
-					this.dictParams.Add("unit", unit);
-					this.dictParams.Add("rate", rate);
+					
 					this.dictParams.Add("m_sUserName", m_sUserName);
 					this.dictParams.Add("datetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
 					DbFactory.ExecuteScalar(ConnectString, SQL.ToString(), this.dictParams);
