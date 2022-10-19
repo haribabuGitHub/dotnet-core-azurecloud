@@ -381,8 +381,17 @@
         "tableName": "orgh",
         "key": "orgh",
         "level": "<xsl:value-of select="../@orglevel"/>"
-        }
-      </xsl:when>
+		  }
+	  </xsl:when>
+	  <xsl:when test=".= 'singleorgh'">
+		  "type": "orgh",
+		  "selectionType": 0,
+		  "params": {
+		  "tableName": "orgh",
+		  "key": "orgh",
+		  "level": "<xsl:value-of select="../@orglevel"/>"
+		  }
+	  </xsl:when>
       <xsl:when test=".= 'customhierarchy'">
         "type": "customhierarchylookuptext",
         "params": {
