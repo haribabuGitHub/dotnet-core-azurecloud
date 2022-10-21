@@ -182,23 +182,37 @@ namespace Utilities.Infrastructure.Application.Utilties
 					dictParams.Add("effdate", effdate);
 					dictParams.Add("expdate", expdate);					
 					int Count = Convert.ToInt32(DbFactory.ExecuteScalar(ConnectString, SQL.ToString(), dictParams));
+					dictParams.Clear();
 					if (Count == 0 && rateid == 0)
 					{
 						rateid = Claims.Common.Utilities.GetNextUID(ConnectString, "CUST_RATE", m_iClientId);
 						SQL = "INSERT INTO CUST_RATE(RATE_TABLE_ID,TABLE_NAME,CUSTOMER_EID,EFFECTIVE_DATE,EXPIRATION_DATE,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD)" +
-							" VALUES (~rateid~ , ~ratetable~, ~clientid~, ~effdate~, ~expdate~, ~m_sUserName~, ~m_sUserName~, ~datetime~, ~datetime~)";
+							" VALUES (~rateid~ , ~ratetable~, ~clientid~, ~effdate~, ~expdate~, ~addUserName~, ~updateUserName~, ~adddatetime~, ~updatedatetime~)";
+						dictParams.Add("rateid", rateid.ToString());
+						dictParams.Add("ratetable", ratetable);
+						dictParams.Add("clientid", clientid);
+						dictParams.Add("effdate", effdate);
+						dictParams.Add("expdate", expdate);
+						dictParams.Add("addUserName", m_sUserName);
+						dictParams.Add("updateUserName", m_sUserName);
+						dictParams.Add("adddatetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+						dictParams.Add("updatedatetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
 					}
 					else if (rateid != 0)
 					{
 						SQL = "UPDATE CUST_RATE SET TABLE_NAME = ~ratetable~, CUSTOMER_EID = ~clientid~, EFFECTIVE_DATE = ~effdate~, EXPIRATION_DATE = ~expdate~, UPDATED_BY_USER = ~m_sUserName~, DTTM_RCD_LAST_UPD = ~datetime~ WHERE RATE_TABLE_ID = ~rateid~";
+						dictParams.Add("ratetable", ratetable);
+						dictParams.Add("clientid", clientid);
+						dictParams.Add("effdate", effdate);
+						dictParams.Add("expdate", expdate);
+						dictParams.Add("m_sUserName", m_sUserName);
+						dictParams.Add("datetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+						dictParams.Add("rateid", rateid.ToString());
 					}
 					else
 					{
 						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
-					}
-					dictParams.Add("rateid", rateid.ToString());					
-					dictParams.Add("m_sUserName", m_sUserName);
-					dictParams.Add("datetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+					}					
 					DbFactory.ExecuteNonQuery(ConnectString, SQL, dictParams);
 				}
 				return true;
@@ -253,25 +267,38 @@ namespace Utilities.Infrastructure.Application.Utilties
 					dictParams.Add("unit", unit);
 					dictParams.Add("rate", rate);
 					int count = Convert.ToInt32(DbFactory.ExecuteScalar(ConnectString, SQL.ToString(), dictParams));
+					dictParams.Clear();
 					if (count == 0 && id == "")
 					{
 						int iNextId = Claims.Common.Utilities.GetNextUID(ConnectString, "CUST_RATE_DETAIL", m_iClientId);
 						SQL = "INSERT INTO CUST_RATE_DETAIL(RATE_TABLE_ID,TRANS_TYPE_CODE,UNIT,RATE,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,CUST_RATE_DETAIL_ROW_ID) VALUES" +
-							"(~rateid~,~transcode~,~unit~,~rate~,~m_sUserName~,~m_sUserName~,~datetime~,~datetime~,~iNextId~)";
+							"(~rateid~,~transcode~,~unit~,~rate~,~addUserName~,~updateUserName~,~adddatetime~,~updatedatetime~,~iNextId~)";
+						dictParams.Add("rateid", rateid.ToString());
+						dictParams.Add("transcode", transcode);
+						dictParams.Add("unit", unit);
+						dictParams.Add("rate", rate);
+						dictParams.Add("addUserName", m_sUserName);
+						dictParams.Add("updateUserName", m_sUserName);
+						dictParams.Add("adddatetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+						dictParams.Add("updatedatetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
 						dictParams.Add("iNextId", iNextId.ToString());
 					}
 					else if (id != "")
 					{
-						SQL = "UPDATE CUST_RATE_DETAIL SET TRANS_TYPE_CODE = ~transcode~, UNIT = ~unit~, RATE = ~rate~, UPDATED_BY_USER = ~m_sUserName~, DTTM_RCD_LAST_UPD = ~datetime~ WHERE RATE_TABLE_ID = ~rateid~ AND CUST_RATE_DETAIL_ROW_ID = ~id~";
+						SQL = "UPDATE CUST_RATE_DETAIL SET TRANS_TYPE_CODE = ~transcode~, UNIT = ~unit~, RATE = ~rate~, UPDATED_BY_USER = ~updateUserName~, DTTM_RCD_LAST_UPD = ~updatedatetime~ WHERE RATE_TABLE_ID = ~rateid~ AND CUST_RATE_DETAIL_ROW_ID = ~id~";
+						dictParams.Add("transcode", transcode);
+						dictParams.Add("unit", unit);
+						dictParams.Add("rate", rate);
+						dictParams.Add("updateUserName", m_sUserName);
+						dictParams.Add("updatedatetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+						dictParams.Add("rateid", rateid.ToString());
 						dictParams.Add("id", id);
 					}
 					else
 					{
 						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
 					}
-					
-					dictParams.Add("m_sUserName", m_sUserName);
-					dictParams.Add("datetime", Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss")));
+										
 					DbFactory.ExecuteScalar(ConnectString, SQL.ToString(), dictParams);
 				}
 			}
