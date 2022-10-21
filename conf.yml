@@ -1,0 +1,58 @@
+#########################################CHANGE-ME############################################################
+# Name of current repository for validation. It has to match the name of the repository where this file is.
+repositoryName: "dxc-assure-claims"
+
+# Artifactory complete path without repository name and branch
+artifactPath: "riskmaster-jenkins-ci-docker/build-assure-claims-base-API"
+# Name of the descriptor file that we create in artifactory
+artifactoryFileName: "identity"
+# Docker tag: this version will be composed by artifactoryTag + build_number
+artifactoryTag: "1.0.0"
+# Name of the docker file to be used for build. Include path if it's required
+buildFromDockerFile: "assureapi/src/Services/Identity/Dockerfile"
+# Path where docker will be built. Default "."
+buildTarget: "."
+
+#########################################END-OF-CHANGE-ME######################################################
+
+# Pipeline to be executed. It has to match the constants defined in the Assure Library (pipelineRunner.groovy).
+# It does not need to be modified for standard -deploy projects (value='TERRAFORM_DEPLOY_PIPELINE')
+pipelineType: "DOCKER_PIPELINE"
+
+##### Rest of values can remain without any change across all the deployment projects:
+
+#### Jenkins Assure library Repo values #####
+libraryOrg: "diaas"
+libraryRepo: "assure-platform-jenkins-projects-library"
+libraryBranch: "master"
+libraryRunnerPath: "/src/org/assure/jenkins/pipelineRunner.groovy"
+
+##### GitHub data
+#gitHubUrl: "" // Not required as using PDXC default URL
+gitHubCredential: "pdxc-jenkins-insurance"
+gitEmail: "jenkins@dxc.com"
+gitUsername: "Jenkins User"
+
+##### Notification (post)
+sendMail: "false"
+emailFrom: "no-reply@platformdxc-mg.com"
+emailTo: "ksingh50@dxc.com"
+attachmentFileEmail: ""
+# teamsSecretHookId: "TEAMS_PUSH_WEBHOOK"
+
+##### Upload artifact (upload) and Update artifact properties (update)
+artifactoryUrl: "docker.dxc.com"
+artifactoryCredentials: "riskmaster-jenkins-ci"
+npmcredentials-required: true
+npmcredentials-userpassword: "riskmaster-jenkins-ro"
+##
+npmcredentials-token: "token"
+npmcredentials-auth: "auth"
+##
+artifactRepository: "riskmaster-jenkins-ci-docker"
+artifactRepositoryJson: "riskmaster-jenkins-ci-generic"
+artifactProperties:
+  - prop: "status"
+    value: "ready"
+  - prop: "type"
+    value: "docker"
