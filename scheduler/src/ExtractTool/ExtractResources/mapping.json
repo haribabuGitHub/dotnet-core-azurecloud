@@ -4494,7 +4494,7 @@
           "searchCategory": "funds",
           "displayColumnHeads": false,
           "datamanipulationruleengine": false,
-          "postextractruleengine": false,
+          "postextractruleengine": true,
           "preextractruleengine": true,
           "JoinCharactor": ",",
           "DoNotFormatCurrencyAmount": true,
