@@ -552,12 +552,7 @@ namespace Utilities.API.Helpers.TaskManager
         // Exclude Deleted Entities
         private void AddExcludeDeletedEntities(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
         {
-            if (rM1099.ExcludeDeletedEntities)
-            {
-                Dictionary<string, object> dictParams;
-                dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS_X_PAYEE_ENTITY|DELETED_FLAG", "<>", "Payment Search->Funds Payees->Payee Deleted?", TMConstants.BooleanFieldType, "true", string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, null, null));
-            }
+           filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ExcludeDeletedEntities", rM1099.ExcludeDeletedEntities));
         }
 
         // Export Payments without Claim Link
