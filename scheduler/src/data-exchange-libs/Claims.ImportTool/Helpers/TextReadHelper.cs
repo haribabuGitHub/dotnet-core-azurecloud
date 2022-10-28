@@ -95,21 +95,12 @@ namespace ImportTools.Helpers
         {
             //sbose34 modified for MMSEA
             value = String.Empty;
-            if (pos < row.LineText.Length)
-            {
-                while (pos < fixedlength && row.LineText[pos] != fixedlength)
+              while (pos < fixedlength && row.LineText[pos] != fixedlength)
                 {
                     pos++;
                     value = row.LineText.Substring(start, pos - start);
                 }
                 return value;
-            }
-            else
-            {
-                return value;
-            }
-
-
         }
         public void AddRow(int rows, CsvRow row, DataRow dr, string value)
         {
