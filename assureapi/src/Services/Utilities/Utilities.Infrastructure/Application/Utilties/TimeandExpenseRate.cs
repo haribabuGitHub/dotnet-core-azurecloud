@@ -176,7 +176,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 					objXMLNode = p_objXmlIn.SelectSingleNode("//control[@name='exdate']/@value");
 					string expdate = objXMLNode.InnerText;
 
-					SQL = "SELECT COUNT(*) FROM CUST_RATE WHERE TABLE_NAME ='~ratetable~' AND CUSTOMER_EID = ~clientid~ AND EFFECTIVE_DATE = ~effdate~ AND EXPIRATION_DATE = ~expdate~";
+					SQL = "SELECT COUNT(*) FROM CUST_RATE WHERE TABLE_NAME = ~ratetable~ AND CUSTOMER_EID = ~clientid~ AND EFFECTIVE_DATE = ~effdate~ AND EXPIRATION_DATE = ~expdate~";
 					dictParams.Add("ratetable", ratetable);
 					dictParams.Add("clientid", clientid);
 					dictParams.Add("effdate", effdate);
@@ -260,7 +260,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 					string transcode = xmltranscode.InnerText;
 					XmlNode xmlId = objListHead.SelectSingleNode("@id");
 					string id = xmlId.InnerText;
-					SQL = "SELECT COUNT(*) FROM CUST_RATE_DETAIL WHERE RATE_TABLE_ID = ~rateid~ AND TRANS_TYPE_CODE = ~transcode~ AND UNIT = '~unit~' AND RATE = ~rate~";
+					SQL = "SELECT COUNT(*) FROM CUST_RATE_DETAIL WHERE RATE_TABLE_ID = ~rateid~ AND TRANS_TYPE_CODE = ~transcode~ AND UNIT = ~unit~ AND RATE = ~rate~";
 					dictParams.Clear();
 					dictParams.Add("rateid", rateid.ToString());
 					dictParams.Add("transcode", transcode);
