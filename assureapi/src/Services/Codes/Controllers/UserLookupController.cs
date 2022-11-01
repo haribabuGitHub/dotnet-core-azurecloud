@@ -416,5 +416,18 @@ namespace Claims.CodesAPI.Controllers
             var myAnonymousType = new { links, properties = schema1.ActualProperties, title = "System Users" };
             return this.Ok(myAnonymousType);
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>test roUte for platform.</returns>
+        [HttpGet]
+        [Route("codestest")]
+        [AllowAnonymous]
+        public IActionResult CodesTest()
+        {
+            string success = "Connected With Codes Services master";
+            return new OkObjectResult(success);
+        }
     }
 }

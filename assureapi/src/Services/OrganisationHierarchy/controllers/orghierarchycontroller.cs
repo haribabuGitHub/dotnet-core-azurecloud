@@ -501,5 +501,18 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
             return new OkObjectResult(success);
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>route for platform test.</returns>
+        [HttpGet]
+        [Route("organisationhierarchytest")]
+        [AllowAnonymous]
+        public IActionResult OrganisationHierarchyTest()
+        {
+            string success = "Connected With OrganisationHierarchy Services master";
+            return new OkObjectResult(success);
+        }
     }
 }

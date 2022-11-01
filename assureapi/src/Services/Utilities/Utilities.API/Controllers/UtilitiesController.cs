@@ -54,5 +54,18 @@ namespace Utilities.API.Controllers
 
             return await Task.Run(() => this.Ok(menuList));
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>Test route for platform.</returns>
+        [HttpGet]
+        [Route("utilitiestest")]
+        [AllowAnonymous]
+        public IActionResult UtilityTest()
+        {
+            string success = "Connected With Utilities Services master";
+            return new OkObjectResult(success);
+        }
     }
 }

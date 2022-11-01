@@ -175,5 +175,17 @@ namespace Claims.ResourceAPI.Controllers
             Formats formatResponse = this.format.GetFormats(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.configKeys, this.Request, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys);
             return this.Ok(formatResponse);
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>test route for platform.</returns>
+        [HttpGet]
+        [Route("format/dummy", Name = "GetFormats2")]
+        public IActionResult GetFormatsTest2()
+        {
+            string success = "Connected With Format Services2";
+            return new OkObjectResult(success);
+        }
     }
 }
