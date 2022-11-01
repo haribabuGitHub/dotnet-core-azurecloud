@@ -573,6 +573,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormatFIXEDLENGTH", "\""));
             }
+
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormatEXCEL", "None"));
         }
 
