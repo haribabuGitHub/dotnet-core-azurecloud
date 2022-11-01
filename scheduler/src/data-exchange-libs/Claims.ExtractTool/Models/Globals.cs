@@ -55,6 +55,10 @@ namespace Claims.ExtractTool.Models
         /// to Temporarily store the validation log untill log service is initialized
         /// </summary>
         public List<string> ValidationLogCollection { get; set; }
+        /// <summary>
+        /// Sets the current export format like FIXEDLENGTH,EXCEL,CSV or JSON
+        /// </summary>
+        public string CurrentExportFormat { get; set; }
     }
 
 }

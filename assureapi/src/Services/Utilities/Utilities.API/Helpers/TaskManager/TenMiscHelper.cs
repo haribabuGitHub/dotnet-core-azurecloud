@@ -571,8 +571,9 @@ namespace Utilities.API.Helpers.TaskManager
         {
             if (rM1099.UseDoubleQuotes)
             {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormat", "\""));
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormatFIXEDLENGTH", "\""));
             }
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("WrapFormatEXCEL", "None"));
         }
 
         // Ignore TaxID Errors
