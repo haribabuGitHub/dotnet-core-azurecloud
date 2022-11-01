@@ -411,6 +411,7 @@ namespace Claims.ExtractTool.Services
                 // when a mapping has multiple export type, we assume that the same result set is to be generated in different file format.
                 _mapping.ExportDetails.ForEach(formatter =>
                     {                        
+                        _Globals.CurrentExportFormat = formatter.ExportFormat;
                         ExportFormmaters[formatter.ExportFormat].FormatDocument(dInputObject, ref IsValidRecord);
                     });
                 e["IsValidRecord"] = IsValidRecord;

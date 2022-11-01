@@ -709,8 +709,12 @@ namespace Claims.ExtractTool.Services
         {
             if (!string.IsNullOrEmpty(profile.WrapFormat))
             {
-                string OptionSetValue = GetProfilePropertyFromOptionSet("WrapFormat");
+                string OptionSetValue = GetProfilePropertyFromOptionSet("WrapFormat" + _globals.CurrentExportFormat);
                 string WrapFormat = string.IsNullOrEmpty(OptionSetValue) ? profile.WrapFormat : OptionSetValue;
+                if (WrapFormat.ToUpper() == "NONE")
+                {
+                    WrapFormat = string.Empty;
+                }
                 if (!string.IsNullOrEmpty(WrapFormat))
                 {
                     value = WrapFormat + value + WrapFormat;
