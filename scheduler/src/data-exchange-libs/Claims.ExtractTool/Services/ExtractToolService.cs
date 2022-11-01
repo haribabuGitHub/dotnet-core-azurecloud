@@ -91,7 +91,7 @@ namespace Claims.ExtractTool.Services
                     {
                         if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
                         {
-                        UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping);
+                            UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping);
                             TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
                         }
                         else
@@ -264,9 +264,9 @@ namespace Claims.ExtractTool.Services
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
-                    if(preResponse.Errors.ContainsKey("validationerrors"))
+                    if (preResponse.Errors.ContainsKey("validationerrors"))
                     {
-                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                        _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
                     }
                     AddScriptValidationLogs(preResponse.Errors);
                 }
@@ -278,8 +278,15 @@ namespace Claims.ExtractTool.Services
             else
             {
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
-            }           
+                WriteBlankFilesWhenNoData(_mapping, ExportFormmaters);
+            }          
         }
+
+        private void WriteBlankFilesWhenNoData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
+        {
+            WriteDocument(_mapping, ExportFormmaters);
+        }
+
         private void AddScriptValidationLogs(Dictionary<string,List<string>> logs)
         {
             foreach(var logKey  in logs.Select(logKey => logKey.Key))
