@@ -96,6 +96,8 @@ namespace ClaimsAPI
             app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod().Build());
 
 
+            //New Change for including Identity
+            app.UsePathBase(new PathString("/identity"));
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthentication();

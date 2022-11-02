@@ -2,6 +2,7 @@ namespace SharedFileAPI
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -53,6 +54,8 @@ namespace SharedFileAPI
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
+            //New Change for including settings
+            app.UsePathBase(new PathString("/settings"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
