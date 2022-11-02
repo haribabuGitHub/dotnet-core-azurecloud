@@ -17,7 +17,7 @@ namespace Utilities.API.Controllers
     /// <summary>
     /// UtilitiesController Controller.
     /// </summary>
-    [Route("[controller]")]
+    [Route("")]
     [ApiController]
     public class UtilitiesController : NonFdmBaseController
     {
