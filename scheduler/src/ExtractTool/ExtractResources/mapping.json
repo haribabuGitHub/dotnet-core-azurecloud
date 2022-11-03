@@ -4536,6 +4536,101 @@
        
 
       ]
+    },
+    "MMSEA-QUERYINPUT": {
+      "exportType": "FIXEDLENGTH",
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "datamanipulationruleengine": true,
+      "postextractruleengine": false,
+      "preextractruleengine": true,
+      "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "displayFields": [
+
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->HIC",
+          "text": "HIC",
+          "profile": "Fixed12Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
+          "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
+          "Text": "PatLastName",
+          "profile": "Fixed6Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+          "Text": "PatFirstName",
+          "profile": "Fixed1LengthFN",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+          "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+          "Text": "DOB",
+          "profile": "Fixed8Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+          "fieldDescription": "Claim Search->Claimant->Claimant Gender",
+          "Text": "Sex",
+          "profile": "Fixed1Length",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+          "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+          "Text": "PatientSSN",
+          "profile": "Fixed9LengthTaxId",
+          "IsRequiredField": true
+        },
+        {
+          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+          "Text": "Claimant Row Id",
+          "profile": "Fixed30LengthRRE",
+          "IsPrimaryField": true
+        },
+
+        {
+          "fieldLink": "",
+          "Text": "RRE DCN 2",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "",
+          "Text": "Filler",
+          "profile": "Fixed103Length"
+        }
+      ],
+      "SearchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
+          "CodeValues": [
+            {
+              "ShortCode": "PROP",
+              "CodeId": ""
+            }
+          ],
+          "CodeTable": "CLAIM_TYPE"
+        },
+        {
+          "fieldLink": "d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Primary Claimant?",
+          "Text": "Primary Claimant?",
+          "Operation": "=",
+          "SearchInputValue": "true"
+        }
+
+      ]
+
+
     }
   },
   "ApiLink": {
@@ -4856,6 +4951,21 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "Fixed12Length": {
+        "length": 12,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed6Length": {
+        "length": 6,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LengthFN": {
+        "length": 1,
+        "chartoappend": " ",
+        "position": "append"
+      },
       "Fixed9LengthTaxId": {
         "length": 9,
         "chartoappend": " ",
@@ -4866,6 +4976,22 @@
             "replacewith": ""
           }
         ]
+      },
+      "Fixed30LengthRRE": {
+        "length": 30,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
+      "Fixed103Length": {
+        "length": 103,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed30Length": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "append"
       },
       "Fixed9Length": {
         "length": 9,
@@ -4951,15 +5077,11 @@
       },
       "Fixed1Length": {
         "length": 1,
-        "chartoappend": " ",
+        "chartoappend": "0",
         "position": "append",
         "displayshortcodeonly": true
       },
-      "Fixed30Length": {
-        "length": 30,
-        "chartoappend": " ",
-        "position": "append"
-      },
+     
       "Fixed16Length": {
         "length": 16,
         "chartoappend": " ",
