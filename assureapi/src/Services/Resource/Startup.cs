@@ -63,7 +63,7 @@ namespace Claims.ResourceAPI
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
             //New Change for including resource
-            app.UsePathBase(new PathString("/resource"));
+            //app.UsePathBase(new PathString("/resource"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
