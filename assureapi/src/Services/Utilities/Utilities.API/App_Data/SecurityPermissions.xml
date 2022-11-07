@@ -1,0 +1,2275 @@
+<rm>
+  <gc funcid="150">
+    <item id="view"		funcid="151" />
+    <item id="edit"     funcid="152" />
+    <item id="add"      funcid="153"/>
+    <item id="delete"   funcid="154" />
+    <arbitration funcid="47000"/>
+    <liabilityloss funcid="54000"/>
+    <attachment           funcid="156" >
+      <item id="add"      funcid="15601"/>
+      <item id="delete"   funcid="15602"/>
+      <item id="edit"     funcid="15603" />
+      <item id="email"    funcid="15604" />
+      <item id="download" funcid="15605" />
+      <item id="annotate" funcid="15606" />
+    </attachment>
+
+    <reserve funcid="2250">
+      <item id="view" funcid="2251"></item>
+    </reserve>
+
+    <global360 funcid="670150">
+      <item id="createmeeting" funcid="670151"></item>
+      <item id="requestforevidence" funcid="670152"></item>
+    </global360>
+
+    <notes funcid="1220400070">
+      <item id="create" funcid="1220400071"/>
+      <item id="delete" funcid="1220400074"/>
+      <item id="edit" funcid="1220400073" />
+      <item id="print" funcid="1220400072" />
+      <item id="viewall" funcid="1220400075" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="1220400076" />
+    </notes>
+    <claimant funcid="1800">
+      <item id="view"		funcid="1801" />
+      <item id="edit"     funcid="1802" />
+      <item id="add"      funcid="1803"/>
+      <item id="delete"   funcid="1804" />
+      <attachment           funcid="1806" >
+        <item id="add"      funcid="180601" />
+        <item id="delete"   funcid="180602"  />
+        <item id="edit"     funcid="180603" />
+        <item id="email"    funcid="180604" />
+        <item id="download" funcid="180605" />
+      </attachment>
+      <notes funcid="1960">
+        <item id="create" funcid="1961"/>
+        <item id="delete" funcid="1964"/>
+        <item id="edit" funcid="1963" />
+        <item id="print" funcid="1962" />
+        <item id="viewall" funcid="1965" />
+        <!--//JIRA RMA-33456 ajohari2-->
+        <item id="attachments" funcid="1966" />
+      </notes>
+      <demandoffer funcid="1860">
+        <attachment           funcid="1866"  >
+          <item id="add"      funcid="186601"/>
+          <item id="delete"   funcid="186602"/>
+          <item id="edit"     funcid="186603" />
+          <item id="email"    funcid="186604" />
+          <item id="download" funcid="186605" />
+        </attachment>
+        <item id="view"		funcid="1861" />
+        <item id="edit"     funcid="1862" />
+        <item id="add"      funcid="1863"/>
+        <item id="delete"   funcid="1864" />
+      </demandoffer>
+      <claimantmmsea funcid="1900000">
+        <item id="view"     funcid="1900001" />
+        <item id="edit"     funcid="1900002" />
+        <item id="create"     funcid="1900003" />
+
+      </claimantmmsea>
+      <reserve funcid="1950">
+        <item id="view"     funcid="1951" />
+      </reserve>
+    </claimant>
+
+    <defendant funcid="1650">
+      <attachment           funcid="1656" >
+        <item id="add"      funcid="165601" />
+        <item id="delete"   funcid="165602" />
+        <item id="edit"     funcid="165603" />
+        <item id="email"    funcid="165604" />
+        <item id="download" funcid="165605"  />
+      </attachment>
+    </defendant>
+    <personsinvolved funcid="27100">
+      <!--<item id="view"		funcid="27101" />-->
+      <item id="edit"     funcid="27102" />
+      <item id="add"      funcid="27103"/>
+      <item id="delete"   funcid="27104" />
+      <piprocedure funcid="27700"/>
+      <piworkloss funcid="27550"/>
+      <pirestriction funcid="27400"/>
+      <PiDependents funcid="27250"/>
+      <medicalmanagement funcid="27800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid ="27106" >
+        <item id="add"      funcid="2710601"  />
+        <item id="delete"   funcid="2710602" />
+        <item id="edit"     funcid="2710603" />
+        <item id="email"    funcid="2710604"  />
+        <item id="download" funcid="2710605" />
+      </attachment>
+    </personsinvolved>
+
+    <!-- RMA-27383 start -->
+    <cmxtreatmentpln funcid ="27100">
+      <attachment           funcid ="27106" >
+        <item id="add"      funcid="2710601"  />
+        <item id="delete"   funcid="2710602" />
+        <item id="edit"     funcid="2710603" />
+        <item id="email"    funcid="2710604"  />
+        <item id="download" funcid="2710605" />
+      </attachment>
+    </cmxtreatmentpln>
+
+    <cmxmedmgtsavings funcid ="27100">
+      <attachment           funcid ="27106" >
+        <item id="add"      funcid="2710601"  />
+        <item id="delete"   funcid="2710602" />
+        <item id="edit"     funcid="2710603" />
+        <item id="email"    funcid="2710604"  />
+        <item id="download" funcid="2710605" />
+      </attachment>
+    </cmxmedmgtsavings>
+    <!-- RMA-27383 end -->
+
+    <propertyloss funcid="46000">
+      <attachment           funcid="46006" >
+        <item id="add"      funcid="4600601" />
+        <item id="delete"   funcid="4600602" />
+        <item id="edit"     funcid="4600603" />
+        <item id="email"    funcid="4600604" />
+        <item id="download" funcid="4600605" />
+      </attachment>
+      <demandoffer>
+        <attachment           funcid="50606" >
+          <item id="add"      funcid="5060601" />
+          <item id="delete"   funcid="5060602" />
+          <item id="edit"     funcid="5060603" />
+          <item id="email"    funcid="5060604" />
+          <item id="download" funcid="5060605" />
+        </attachment>
+      </demandoffer>
+      <salvages funcid="49000"></salvages>
+
+    </propertyloss>
+
+    <litigation funcid="1350">
+      <attachment           funcid="1356">
+        <item id="add"      funcid="135601" />
+        <item id="delete"   funcid="135602" />
+        <item id="edit"     funcid="135603" />
+        <item id="email"    funcid="135604" />
+        <item id="download" funcid="135601" />
+      </attachment>
+      <expert funcid="1500">
+        <attachment           funcid="1506"  >
+          <item id="add"      funcid="150601"/>
+          <item id="delete"   funcid="150602"/>
+          <item id="edit"     funcid="150603" />
+          <item id="email"    funcid="150604" />
+          <item id="download" funcid="150605" />
+        </attachment>
+      </expert>
+      <personsinvolved funcid="33100">
+        <piprocedure funcid="33700"/>
+        <piworkloss funcid="33550"/>
+        <pirestriction funcid="33400"/>
+        <PiDependents funcid="33250"/>
+        <medicalmanagement funcid="133500" />
+        <!-- rgulati9 RMA-65514 -->
+
+        <attachment           funcid="33106" >
+          <item id="add"      funcid="3310601"  />
+          <item id="delete"   funcid="3310602" />
+          <item id="edit"     funcid="3310603" />
+          <item id="email"    funcid="3310604"  />
+          <item id="download" funcid="3310605" />
+        </attachment>
+      </personsinvolved>
+      <demandoffer funcid="45000">
+        <attachment           funcid="45006" >
+          <item id="add"      funcid="4500601"  />
+          <item id="delete"   funcid="4500602" />
+          <item id="edit"     funcid="4500603" />
+          <item id="email"    funcid="4500604"  />
+          <item id="download" funcid="4500605" />
+        </attachment>
+      </demandoffer>
+    </litigation>
+    <mediations funcid="77000">
+      <item id="view"		funcid="77001" />
+      <item id="edit"     funcid="77002" />
+      <item id="add"      funcid="77003"/>
+      <item id="delete"   funcid="77004" />
+      <demandoffer funcid="65000">
+        <attachment           funcid="65006" >
+          <item id="add"      funcid="6500601" />
+          <item id="delete"   funcid="6500602" />
+          <item id="edit"     funcid="6500603" />
+          <item id="email"    funcid="6500604" />
+          <item id="download" funcid="6500605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+    <vehicleloss funcid="56000">
+      <attachment           funcid="56006">
+        <item id="add"      funcid="5600601" />
+        <item id="delete"   funcid="5600602" />
+        <item id="edit"     funcid="5600603" />
+        <item id="email"    funcid="5600604" />
+        <item id="download" funcid="5600605" />
+      </attachment>
+      <demandoffer funcid="58000">
+        <attachment           funcid="58002">
+          <item id="add"      funcid="5800201" />
+          <item id="delete"   funcid="5800202" />
+          <item id="edit"     funcid="5800203" />
+          <item id="email"    funcid="5800204" />
+          <item id="download" funcid="5800205" />
+        </attachment>
+      </demandoffer>
+      <salvages funcid="57000"></salvages>
+    </vehicleloss>
+
+    <policyenh funcid="23000">
+      <attachment             funcid="23006" >
+        <item id="add"        funcid="2300601" />
+        <item id="delete"     funcid="2300602" />
+        <item id="edit"       funcid="2300603" />
+        <item id="email"      funcid="2300604" />
+        <item id="download"   funcid="2300605" />
+      </attachment>
+    </policyenh>
+
+    <subrogation funcid="44000" >
+      <attachment funcid="44006" >
+      </attachment>
+      <demandoffer funcid="44500">
+        <attachment             funcid="44506" >
+          <item id="add"        funcid="4450601" />
+          <item id="delete"     funcid="4450602" />
+          <item id="edit"       funcid="4450603" />
+          <item id="email"      funcid="4450604" />
+          <item id="download"   funcid="4450605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+
+    <adjusters funcid="1050">
+      <datedtext            funcid="1200">
+        <attachment           funcid="1206"  >
+          <item id="add"      funcid="120601"/>
+          <item id="delete"   funcid="120602"/>
+          <item id="edit"     funcid="120603" />
+          <item id="email"    funcid="120604" />
+          <item id="download" funcid="120605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+    <unit funcid="56000">
+      <attachment           funcid="56006"  >
+        <item id="add"      funcid="5600601"/>
+        <item id="delete"   funcid="5600602"/>
+        <item id="edit"     funcid="5600603" />
+        <item id="email"    funcid="5600604" />
+        <item id="download" funcid="5600605" />
+      </attachment>
+      <salvages funcid="57000"></salvages>
+    </unit>
+    <timeandexpense funcid="2550"></timeandexpense>
+  </gc>
+
+  <wc funcid="3000">
+    <attachment           funcid="3006">
+      <item id="add"      funcid="300601" />
+      <item id="delete"   funcid="300602" />
+      <item id="edit"     funcid="300603" />
+      <item id="email"    funcid="300604" />
+      <item id="download" funcid="300605" />
+      <item id="annotate" funcid="300606" />
+    </attachment>
+    <reserve funcid="5400">
+      <item id="view" funcid="5401"></item>
+    </reserve>
+    <arbitration funcid="47200"/>
+    <liabilityloss funcid="55000"/>
+    <notes funcid="1220400130">
+      <item id="create" funcid="1220400131"/>
+      <item id="delete" funcid="1220400134"/>
+      <item id="edit" funcid="1220400133" />
+      <item id="print" funcid="1220400132" />
+      <item id="viewall" funcid="1220400135" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="1220400136" />
+    </notes>
+
+    <cmxcmgrhist funcid="23100">
+      <attachment           funcid="23106" >
+        <item id="add"      funcid="231061" />
+        <item id="delete"   funcid="231062" />
+        <item id="edit"     funcid="231063" />
+        <item id="email"    funcid="231064" />
+        <item id="download" funcid="231065" />
+      </attachment>
+      <casemgrnotes funcid="231000">
+        <attachment           funcid="231006" >
+          <item id="add"      funcid="2310061" />
+          <item id="delete"   funcid="2310062" />
+          <item id="edit"     funcid="2310063" />
+          <item id="email"    funcid="2310064" />
+          <item id="download" funcid="2310065" />
+        </attachment>
+        <item id="delete"   funcid="231004" />
+      </casemgrnotes>
+    </cmxcmgrhist>
+
+    <defendant funcid="4500">
+      <attachment           funcid="4506" >
+        <item id="add"      funcid="450601" />
+        <item id="delete"   funcid="450602" />
+        <item id="edit"     funcid="450603" />
+        <item id="email"    funcid="450604" />
+        <item id="download" funcid="450605" />
+      </attachment>
+    </defendant>
+
+    <litigation funcid="4200">
+      <attachment           funcid="4206">
+        <item id="add"      funcid="420601" />
+        <item id="delete"   funcid="420602" />
+        <item id="edit"     funcid="420603" />
+        <item id="email"    funcid="420604" />
+        <item id="download" funcid="420605" />
+      </attachment>
+      <expert funcid="4350">
+        <attachment           funcid="4356">
+          <item id="add"      funcid="435601" />
+          <item id="delete"   funcid="435602" />
+          <item id="edit"     funcid="435603" />
+          <item id="email"    funcid="435604" />
+          <item id="download" funcid="435605" />
+        </attachment>
+      </expert>
+      <personsinvolved funcid="34100">
+        <piprocedure funcid="34700"/>
+        <piworkloss funcid="34550"/>
+        <pirestriction funcid="34400"/>
+        <PiDependents funcid="34250"/>
+        <medicalmanagement funcid="34800" />
+        <!-- rgulati9 RMA-65514 -->
+        <attachment           funcid="34106" >
+          <item id="add"      funcid="3410601"  />
+          <item id="delete"   funcid="3410602" />
+          <item id="edit"     funcid="3410603" />
+          <item id="email"    funcid="3410604"  />
+          <item id="download" funcid="3410605" />
+        </attachment>
+      </personsinvolved>
+      <demandoffer funcid="45200">
+        <attachment           funcid="45206" >
+          <item id="add"      funcid="4520601"  />
+          <item id="delete"   funcid="4520602" />
+          <item id="edit"     funcid="4520603" />
+          <item id="email"    funcid="4520604"  />
+          <item id="download" funcid="4520605" />
+        </attachment>
+      </demandoffer>
+    </litigation>
+
+    <personsinvolved funcid="28100">
+      <piprocedure funcid="28700"/>
+      <piworkloss funcid="28550"/>
+      <PiDependents funcid="28250"/>
+      <pirestriction funcid="28400"/>
+      <medicalmanagement funcid="28800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid="28106" >
+        <item id="add"      funcid="2810601" />
+        <item id="delete"   funcid="2810602" />
+        <item id="edit"     funcid="2810603" />
+        <item id="email"    funcid="2810604" />
+        <item id="download" funcid="2810605" />
+      </attachment>
+    </personsinvolved>
+
+    <policyenh funcid="25000">
+      <attachment           funcid="25006" >
+        <item id="add"      funcid="2500601" />
+        <item id="delete"   funcid="2500602" />
+        <item id="edit"     funcid="2500603" />
+        <item id="email"    funcid="2500604" />
+        <item id="download" funcid="2500605" />
+      </attachment>
+    </policyenh>
+
+    <treatmentplan funcid="23200">
+      <attachment           funcid="23206" >
+        <item id="add"      funcid="2320601" />
+        <item id="delete"   funcid="2320602" />
+        <item id="edit"     funcid="2320603" />
+        <item id="email"    funcid="2320604" />
+        <item id="download" funcid="2320605" />
+      </attachment>
+    </treatmentplan>
+
+    <mediations funcid="77200">
+      <item id="view"		funcid="77201" />
+      <item id="edit"     funcid="77202" />
+      <item id="add"      funcid="77203"/>
+      <item id="delete"   funcid="77204" />
+      <demandoffer funcid="65200">
+        <attachment           funcid="65206" >
+          <item id="add"      funcid="6520601" />
+          <item id="delete"   funcid="6520602" />
+          <item id="edit"     funcid="6520603" />
+          <item id="email"    funcid="6520604" />
+          <item id="download" funcid="6520605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+
+    <cmxmedicalcertificate funcid="45500">
+      <attachment           funcid="45506" >
+        <item id="add"      funcid="4550601" />
+        <item id="delete"   funcid="4550602" />
+        <item id="edit"     funcid="4550603" />
+        <item id="email"    funcid="4550604" />
+        <item id="download" funcid="4550605" />
+      </attachment>
+    </cmxmedicalcertificate>
+
+
+    <adjusters funcid="3900">
+      <datedtext funcid="4050">
+        <attachment           funcid="4056" >
+          <item id="add"      funcid="405601" />
+          <item id="delete"   funcid="405602" />
+          <item id="edit"     funcid="405603" />
+          <item id="email"    funcid="405604" />
+          <item id="download" funcid="405605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+
+    <cmxaccommodation funcid="23400">
+      <attachment           funcid="23406" >
+        <item id="add"      funcid="2340601" />
+        <item id="delete"   funcid="2340602" />
+        <item id="edit"     funcid="2340603" />
+        <item id="email"    funcid="2340604" />
+        <item id="download" funcid="2340605" />
+      </attachment>
+    </cmxaccommodation>
+    <subrogation funcid="44200">
+      <attachment           funcid="44206" >
+        <item id="add"      funcid="4420601" />
+        <item id="delete"   funcid="4420602" />
+        <item id="edit"     funcid="4420603" />
+        <item id="email"    funcid="4420604" />
+        <item id="download" funcid="4420605" />
+      </attachment>
+      <demandoffer funcid="44700">
+        <attachment           funcid="44706" >
+          <item id="add"      funcid="4470601" />
+          <item id="delete"   funcid="4470602" />
+          <item id="edit"     funcid="4470603" />
+          <item id="email"    funcid="4470604" />
+          <item id="download" funcid="4470605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+
+    <cmxvocrehab funcid="23500">
+      <attachment           funcid="3006">
+        <item id="add"      funcid="300601" />
+        <item id="delete"   funcid="300602" />
+        <item id="edit"     funcid="300603" />
+        <item id="email"    funcid="300604" />
+        <item id="download" funcid="300605" />
+      </attachment>
+    </cmxvocrehab>
+    <siteloss funcid="90000"/>
+    <claimantmmsea funcid="1900004" >
+      <item id="view"     funcid="1900005" />
+      <item id="edit"     funcid="1900006" />
+      <item id="create"     funcid="1900007" />
+
+    </claimantmmsea>
+    <timeandexpense funcid="5700"></timeandexpense>
+  </wc>
+
+  <pc funcid="40000">
+    <attachment           funcid="40006">
+      <item id="add"      funcid="4000601" />
+      <item id="delete"   funcid="4000602" />
+      <item id="edit"     funcid="4000603" />
+      <item id="email"    funcid="4000604" />
+      <item id="download" funcid="4000605" />
+      <item id="annotate" funcid="4000606" />
+    </attachment>
+    <reserve funcid="43000">
+      <item id="view" funcid="43001"></item>
+    </reserve>
+    <arbitration funcid="47400"/>
+    <timeandexpense funcid="41900"></timeandexpense>
+    <notes  funcid="1220400150">
+      <item id="create" funcid="1220400151"/>
+      <item id="delete" funcid="1220400154"/>
+      <item id="edit" funcid="1220400153" />
+      <item id="print" funcid="1220400152" />
+      <item id="viewall" funcid="1220400155" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="1220400156" />
+    </notes>
+
+    <claimant funcid="41800">
+      <item id="view"		funcid="41801" />
+      <item id="edit"     funcid="41802" />
+      <item id="add"      funcid="41803"/>
+      <item id="delete"   funcid="41804" />
+      <attachment           funcid="41806" >
+        <item id="add"      funcid="4180601" />
+        <item id="delete"   funcid="4180602"  />
+        <item id="edit"     funcid="4180603" />
+        <item id="email"    funcid="4180604" />
+        <item id="download" funcid="4180605" />
+      </attachment>
+      <notes funcid="41960">
+        <item id="create" funcid="41961"/>
+        <item id="delete" funcid="41964"/>
+        <item id="edit" funcid="41963" />
+        <item id="print" funcid="41962" />
+        <item id="viewall" funcid="41965" />
+        <!--//JIRA RMA-33456 ajohari2-->
+        <item id="attachments" funcid="41966" />
+      </notes>
+      <demandoffer funcid="41860">
+        <attachment           funcid="41866" >
+          <item id="add"      funcid="4186601" />
+          <item id="delete"   funcid="4186602"  />
+          <item id="edit"     funcid="4186603" />
+          <item id="email"    funcid="4186604" />
+          <item id="download" funcid="4186605" />
+        </attachment>
+      </demandoffer>
+      <reserve funcid="41950">
+        <item id="view"     funcid="41951" />
+      </reserve>
+    </claimant>
+
+
+    <defendant funcid="41650">
+      <attachment           funcid="41656" >
+        <item id="add"      funcid="4165601" />
+        <item id="delete"   funcid="4165602" />
+        <item id="edit"     funcid="4165603" />
+        <item id="email"    funcid="4165604" />
+        <item id="download" funcid="4165605" />
+      </attachment>
+    </defendant>
+    <litigation funcid="41350">
+      <attachment           funcid="41356">
+        <item id="add"      funcid="4135601" />
+        <item id="delete"   funcid="4135602" />
+        <item id="edit"     funcid="4135603" />
+        <item id="email"    funcid="4135604" />
+        <item id="download" funcid="4135605" />
+      </attachment>
+      <expert funcid="41500">
+        <attachment           funcid="41506">
+          <item id="add"      funcid="4150601" />
+          <item id="delete"   funcid="4150602" />
+          <item id="edit"     funcid="4150603" />
+          <item id="email"    funcid="4150604" />
+          <item id="download" funcid="4150605" />
+        </attachment>
+      </expert>
+      <demandoffer funcid="45400">
+        <attachment           funcid="45406">
+          <item id="add"      funcid="4540601" />
+          <item id="delete"   funcid="4540602" />
+          <item id="edit"     funcid="4540603" />
+          <item id="email"    funcid="4540604" />
+          <item id="download" funcid="4540605" />
+        </attachment>
+      </demandoffer>
+      <personsinvolved funcid="37100">
+        <piprocedure funcid="37700"/>
+        <piworkloss funcid="37550"/>
+        <pirestriction funcid="37400"/>
+        <PiDependents funcid="37250"/>
+        <medicalmanagement funcid="37800" />
+        <!-- rgulati9 RMA-65514 -->
+        <attachment           funcid="37106" >
+          <item id="add"      funcid="3710601" />
+          <item id="delete"   funcid="3710602" />
+          <item id="edit"     funcid="3710603" />
+          <item id="email"    funcid="3710604" />
+          <item id="download" funcid="3710605" />
+        </attachment>
+      </personsinvolved>
+    </litigation>
+
+    <personsinvolved funcid="29100">
+      <piprocedure funcid="29700"/>
+      <PiDependents funcid="29250"/>
+      <piworkloss funcid="29550"/>
+      <pirestriction funcid="29400"/>
+      <medicalmanagement funcid="29800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid="29106" >
+        <item id="add"      funcid="2910601" />
+        <item id="delete"   funcid="2910602" />
+        <item id="edit"     funcid="2910603" />
+        <item id="email"    funcid="2910604" />
+        <item id="download" funcid="2910605" />
+      </attachment>
+    </personsinvolved>
+    <policyenh funcid="42000">
+      <attachment             funcid="42006" >
+        <item id="add"        funcid="4200601" />
+        <item id="delete"     funcid="4200602" />
+        <item id="edit"       funcid="4200603" />
+        <item id="email"      funcid="4200604" />
+        <item id="download"   funcid="4200605" />
+      </attachment>
+    </policyenh>
+    <mediations funcid="77400">
+      <item id="view"		funcid="77401" />
+      <item id="edit"     funcid="77402" />
+      <item id="add"      funcid="77403"/>
+      <item id="delete"   funcid="77404" />
+      <demandoffer funcid="65400">
+        <attachment           funcid="65406" >
+          <item id="add"      funcid="6540601" />
+          <item id="delete"   funcid="6540602" />
+          <item id="edit"     funcid="6540603" />
+          <item id="email"    funcid="6540604" />
+          <item id="download" funcid="6540605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+    <subrogation funcid="44400">
+      <attachment funcid="44406" >
+
+      </attachment>
+      <demandoffer funcid="44900">
+        <attachment             funcid="44906" >
+          <item id="add"        funcid="4490601" />
+          <item id="delete"     funcid="4490602" />
+          <item id="edit"       funcid="4490603" />
+          <item id="email"      funcid="4490604" />
+          <item id="download"   funcid="4490605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+
+    <adjusters funcid="41050">
+      <datedtext funcid="41200">
+        <attachment           funcid="41206" >
+          <item id="add"      funcid="4120601" />
+          <item id="delete"   funcid="4120602" />
+          <item id="edit"     funcid="4120603" />
+          <item id="email"    funcid="4120604" />
+          <item id="download" funcid="4120605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+
+  </pc>
+
+  <di funcid="60000">
+    <attachment           funcid="60006">
+      <item id="add"      funcid="6000601" />
+      <item id="delete"   funcid="6000602" />
+      <item id="edit"     funcid="6000603" />
+      <item id="email"    funcid="6000604" />
+      <item id="download" funcid="6000605" />
+      <item id="annotate" funcid="6000606" />
+    </attachment>
+    <reserve funcid="62400">
+      <item id="view" funcid="62401"></item>
+    </reserve>
+    <arbitration funcid="47300"/>
+    <timeandexpense funcid="62700"></timeandexpense>
+    <notes  funcid="1220400090">
+      <item id="create" funcid="1220400091"/>
+      <item id="delete" funcid="1220400094"/>
+      <item id="edit" funcid="1220400093" />
+      <item id="print" funcid="1220400092" />
+      <item id="viewall" funcid="1220400095" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="1220400096" />
+    </notes>
+    <defendant funcid="61500">
+      <attachment           funcid="61506" >
+        <item id="add"      funcid="6150601" />
+        <item id="delete"   funcid="6150602" />
+        <item id="edit"     funcid="6150603" />
+        <item id="email"    funcid="6150604" />
+        <item id="download" funcid="6150605" />
+      </attachment>
+    </defendant>
+    <litigation funcid="61200">
+      <attachment           funcid="61206">
+        <item id="add"      funcid="6120601" />
+        <item id="delete"   funcid="6120602" />
+        <item id="edit"     funcid="6120603" />
+        <item id="email"    funcid="6120604" />
+        <item id="download" funcid="6120605" />
+      </attachment>
+      <demandoffer funcid="45300">
+        <attachment           funcid="45306">
+          <item id="add"      funcid="4530601" />
+          <item id="delete"   funcid="4530602" />
+          <item id="edit"     funcid="4530603" />
+          <item id="email"    funcid="4530604" />
+          <item id="download" funcid="4530605" />
+        </attachment>
+      </demandoffer>
+      <expert funcid="61350">
+        <attachment           funcid="61356">
+          <item id="add"      funcid="6135601" />
+          <item id="delete"   funcid="6135602" />
+          <item id="edit"     funcid="6135603" />
+          <item id="email"    funcid="6135604" />
+          <item id="download" funcid="6135605" />
+        </attachment>
+      </expert>
+      <personsinvolved funcid="36100">
+        <piprocedure funcid="36700"/>
+        <piworkloss funcid="36550"/>
+        <pirestriction funcid="36400"/>
+        <PiDependents funcid="36250"/>
+        <medicalmanagement funcid="36800" />
+        <!-- rgulati9 RMA-65514 -->
+        <attachment           funcid="36106" >
+          <item id="add"      funcid="3610601"  />
+          <item id="delete"   funcid="3610602" />
+          <item id="edit"     funcid="3610603" />
+          <item id="email"    funcid="3610604"  />
+          <item id="download" funcid="3610605" />
+        </attachment>
+      </personsinvolved>
+    </litigation>
+
+    <personsinvolved funcid="31100">
+      <piprocedure funcid="31700"/>
+      <pirestriction funcid="31400"/>
+      <PiDependents funcid="31250"/>
+      <piworkloss funcid="31550"/>
+      <medicalmanagement funcid="31800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid="31106" >
+        <item id="add"      funcid="3110601" />
+        <item id="delete"   funcid="3110602" />
+        <item id="edit"     funcid="3110603" />
+        <item id="email"    funcid="3110604" />
+        <item id="download" funcid="3110605" />
+      </attachment>
+    </personsinvolved>
+    <mediations funcid="77300">
+      <item id="view"		funcid="77301" />
+      <item id="edit"     funcid="77302" />
+      <item id="add"      funcid="77303"/>
+      <item id="delete"   funcid="77304" />
+      <demandoffer funcid="65300">
+        <attachment           funcid="65306" >
+          <item id="add"      funcid="6530601" />
+          <item id="delete"   funcid="6530602" />
+          <item id="edit"     funcid="6530603" />
+          <item id="email"    funcid="6530604" />
+          <item id="download" funcid="6530605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+    <subrogation funcid="44300">
+      <attachment funcid="44306" >
+      </attachment>
+      <demandoffer funcid="44800">
+        <attachment           funcid="44806" >
+          <item id="add"      funcid="4480601" />
+          <item id="delete"   funcid="4480602" />
+          <item id="edit"     funcid="4480603" />
+          <item id="email"    funcid="4480604" />
+          <item id="download" funcid="4480605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+    <adjusters funcid="60900">
+      <datedtext funcid="61050">
+        <attachment           funcid="61056">
+          <item id="add"      funcid="6105601" />
+          <item id="delete"   funcid="6105602" />
+          <item id="edit"     funcid="6105603" />
+          <item id="email"    funcid="6105604" />
+          <item id="download" funcid="6105605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+    <leave funcid="64000">
+      <attachment           funcid="64006">
+        <item id="add"      funcid="6400601" />
+        <item id="delete"   funcid="6400602" />
+        <item id="edit"     funcid="6400603" />
+        <item id="email"    funcid="6400604" />
+        <item id="download" funcid="6400605" />
+      </attachment>
+    </leave>
+    <treatmentplan funcid="623200">
+      <attachment           funcid="623206" >
+        <item id="add"      funcid="62320601" />
+        <item id="delete"   funcid="62320602" />
+        <item id="edit"     funcid="62320603" />
+        <item id="email"    funcid="62320604" />
+        <item id="download" funcid="62320605" />
+      </attachment>
+    </treatmentplan>
+    <cmxvocrehab funcid="623500">
+      <attachment           funcid="60006">
+        <item id="add"      funcid="6000601" />
+        <item id="delete"   funcid="6000602" />
+        <item id="edit"     funcid="6000603" />
+        <item id="email"    funcid="6000604" />
+        <item id="download" funcid="6000605" />
+      </attachment>
+    </cmxvocrehab>
+
+    <cmxmedicalcertificate funcid="623700">
+      <attachment           funcid="623706" >
+        <item id="add"      funcid="6237061" />
+        <item id="delete"   funcid="6237062" />
+        <item id="edit"     funcid="6237063" />
+        <item id="email"    funcid="6237064" />
+        <item id="download" funcid="6237065" />
+      </attachment>
+    </cmxmedicalcertificate>
+
+  </di>
+
+  <va funcid="6000">
+    <item id="view"	  funcid="6001"/>
+    <item id="edit"     funcid="6002"/>
+    <item id="add"      funcid="6003"/>
+    <item id="delete"   funcid="6004"/>
+    <arbitration funcid="47100"/>
+    <attachment           funcid="6006">
+      <item id="add"      funcid="600601" />
+      <item id="delete"   funcid="600602" />
+      <item id="edit"     funcid="600603" />
+      <item id="email"    funcid="600604" />
+      <item id="download" funcid="600605" />
+      <item id="annotate" funcid="600606" />
+    </attachment>
+    <reserve funcid="8550">
+      <item id="view" funcid="8551"></item>
+    </reserve>
+
+    <global360 funcid="676000">
+      <item id="createmeeting" funcid="676001"></item>
+      <item id="requestforevidence" funcid="676002"></item>
+    </global360>
+    
+    <adjusters funcid="6900">
+      <datedtext funcid="7050">
+        <attachment           funcid="7056">
+          <item id="add"      funcid="705601" />
+          <item id="delete"   funcid="705602" />
+          <item id="edit"     funcid="705603" />
+          <item id="email"    funcid="705604" />
+          <item id="download" funcid="705605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+    <timeandexpense funcid="8850"></timeandexpense>
+    <notes funcid="1220400110">
+      <item id="create" funcid="1220400111"/>
+      <item id="delete" funcid="1220400114"/>
+      <item id="edit" funcid="1220400113" />
+      <item id="print" funcid="1220400112" />
+      <item id="viewall" funcid="1220400115" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="1220400116" />
+    </notes>
+
+    <claimant  funcid="7650">
+      <item id="view"		funcid="7651" />
+      <item id="edit"     funcid="7652" />
+      <item id="add"      funcid="7653"/>
+      <item id="delete"   funcid="7654" />
+      <attachment           funcid ="7656" >
+        <item id="add"      funcid="765601" />
+        <item id="delete"   funcid="765602"  />
+        <item id="edit"     funcid="765603" />
+        <item id="email"    funcid="765604" />
+        <item id="download" funcid="765605" />
+      </attachment>
+
+      <notes funcid="7910">
+        <item id="create" funcid="7911"/>
+        <item id="delete" funcid="7914"/>
+        <item id="edit" funcid="7913" />
+        <item id="print" funcid="7912" />
+        <item id="viewall" funcid="7915" />
+        <!--//JIRA RMA-33456 ajohari2-->
+        <item id="attachments" funcid="7916" />
+      </notes>
+
+      <demandoffer funcid="7680">
+        <attachment           funcid="7686" >
+          <item id="add"      funcid="768601" />
+          <item id="delete"   funcid="768602"  />
+          <item id="edit"     funcid="768603" />
+          <item id="email"    funcid="768604" />
+          <item id="download" funcid="768605" />
+        </attachment>
+      </demandoffer>
+      <claimantmmsea funcid="1900008">
+        <item id="view"     funcid="1900009" />
+        <item id="edit"     funcid="1900010" />
+        <item id="create"     funcid="1900011" />
+
+      </claimantmmsea>
+      <reserve funcid="7800">
+        <item id="view" funcid="7801"></item>
+      </reserve>
+    </claimant>
+
+    <defendant funcid ="7500">
+      <attachment           funcid ="7506" >
+        <item id="add"      funcid="750601" />
+        <item id="delete"   funcid="750602" />
+        <item id="edit"     funcid="750603" />
+        <item id="email"    funcid="750604" />
+        <item id="download" funcid="750605"  />
+      </attachment>
+    </defendant>
+    <mediations funcid="77100">
+      <item id="view"		funcid="77101" />
+      <item id="edit"     funcid="77102" />
+      <item id="add"      funcid="77103"/>
+      <item id="delete"   funcid="77104" />
+      <demandoffer funcid="65100">
+        <attachment           funcid="65106" >
+          <item id="add"      funcid="6510601" />
+          <item id="delete"   funcid="6510602" />
+          <item id="edit"     funcid="6510603" />
+          <item id="email"    funcid="6510604" />
+          <item id="download" funcid="6510605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+    <litigation funcid="7200">
+      <attachment           funcid="7206">
+        <item id="add"      funcid="720601" />
+        <item id="delete"   funcid="720602" />
+        <item id="edit"     funcid="720603" />
+        <item id="email"    funcid="720604" />
+        <item id="download" funcid="720605" />
+      </attachment>
+
+      <expert funcid="7350">
+        <attachment           funcid="7356">
+          <item id="add"      funcid="735601" />
+          <item id="delete"   funcid="735602" />
+          <item id="edit"     funcid="735603" />
+          <item id="email"    funcid="735604" />
+          <item id="download" funcid="735605" />
+        </attachment>
+      </expert>
+
+      <personsinvolved funcid="35100">
+        <piprocedure funcid="35700"/>
+        <piworkloss funcid="35550"/>
+        <pirestriction funcid="35400"/>
+        <PiDependents funcid="35250"/>
+        <medicalmanagement funcid="35800" />
+        <!-- rgulati9 RMA-65514 -->
+        <attachment           funcid="35106" >
+          <item id="add"      funcid="3510601"  />
+          <item id="delete"   funcid="3510602" />
+          <item id="edit"     funcid="3510603" />
+          <item id="email"    funcid="3510604"  />
+          <item id="download" funcid="3510605" />
+        </attachment>
+      </personsinvolved>
+
+      <demandoffer funcid="45100">
+        <attachment           funcid="45106" >
+          <item id="add"      funcid="4510601"  />
+          <item id="delete"   funcid="4510602" />
+          <item id="edit"     funcid="4510603" />
+          <item id="email"    funcid="4510604"  />
+          <item id="download" funcid="4510605" />
+        </attachment>
+      </demandoffer>
+    </litigation>
+
+    <personsinvolved funcid="30100">
+      <piprocedure funcid="30700"/>
+      <piworkloss funcid="30550"/>
+      <PiDependents funcid="30250"/>
+      <pirestriction funcid="30400"/>
+      <medicalmanagement funcid="30800" />
+      <!-- rgulati9 RMA-65514 -->
+      <item id="view"	  funcid="30101"/>
+      <item id="edit"     funcid="30102"/>
+      <item id="add"      funcid="30103"/>
+      <item id="delete"   funcid="30104"/>
+
+      <attachment           funcid="30106" >
+        <item id="add"      funcid="3010601" />
+        <item id="delete"   funcid="3010602" />
+        <item id="edit"     funcid="3010603" />
+        <item id="email"    funcid="3010604" />
+        <item id="download" funcid="3010605" />
+      </attachment>
+    </personsinvolved>
+
+    <policyenh funcid="26000">
+      <attachment           funcid="26006" >
+        <item id="add"      funcid="2600601" />
+        <item id="delete"   funcid="2600602" />
+        <item id="edit"     funcid="2600603" />
+        <item id="email"    funcid="2600604" />
+        <item id="download" funcid="2600605" />
+      </attachment>
+    </policyenh>
+
+    <subrogation funcid="44100">
+      <attachment funcid="44106" >
+      </attachment>
+      <demandoffer funcid="44600">
+        <attachment           funcid="44606" >
+          <item id="add"      funcid="4460601" />
+          <item id="delete"   funcid="4460602" />
+          <item id="edit"     funcid="4460603" />
+          <item id="email"    funcid="4460604" />
+          <item id="download" funcid="4460605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+
+    <unit funcid="8100">
+
+      <attachment           funcid="8106">
+        <item id="add"      funcid="810601" />
+        <item id="delete"   funcid="810602" />
+        <item id="edit"     funcid="810603" />
+        <item id="email"    funcid="810604" />
+        <item id="download" funcid="810605" />
+      </attachment>
+
+    </unit>
+  </va>
+
+  <hc funcid="4700000">
+    <attachment   funcid="4700006"  >
+      <item id="add"      funcid="470000601"/>
+      <item id="delete"   funcid="470000602"/>
+      <item id="edit"     funcid="470000603" />
+      <item id="email"    funcid="470000604" />
+      <item id="download" funcid="470000605" />
+      <item id="annotate" funcid="470000606" />
+    </attachment>
+    <reserve funcid="4706000">
+      <item id="view" funcid="4706001"></item>
+    </reserve>
+    <arbitration funcid="4703500"/>
+    <notes funcid="4702260">
+      <item id="create" funcid="4702261"/>
+      <item id="delete" funcid="4702262"/>
+      <item id="edit" funcid="4702263" />
+      <item id="print" funcid="4702264" />
+      <item id="viewall" funcid="4702265" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="4702266" />
+    </notes>
+    <claimant funcid="4701650">
+      <item id="view"		funcid="4701651" />
+      <item id="edit"     funcid="4701652" />
+      <item id="add"      funcid="4701653"/>
+      <item id="delete"   funcid="4701654" />
+
+      <attachment           funcid="4701656" >
+        <item id="add"      funcid="470165601" />
+        <item id="delete"   funcid="470165602"  />
+        <item id="edit"     funcid="470165603" />
+        <item id="email"    funcid="470165604" />
+        <item id="download" funcid="470165605" />
+      </attachment>
+      <notes funcid="4701810">
+        <item id="create" funcid="4701811"/>
+        <item id="delete" funcid="4701812"/>
+        <item id="edit" funcid="4701813" />
+        <item id="print" funcid="4701814" />
+        <item id="viewall" funcid="4701815" />
+        <!--//JIRA RMA-33456 ajohari2-->
+        <item id="attachments" funcid="4701816" />
+      </notes>
+      <demandoffer>
+        <attachment           funcid="4701716"  >
+          <item id="add"      funcid="470171601"/>
+          <item id="delete"   funcid="470171602"/>
+          <item id="edit"     funcid="470171603" />
+          <item id="email"    funcid="470171604" />
+          <item id="download" funcid="470171605" />
+        </attachment>
+      </demandoffer>
+      <claimantmmsea funcid="4701820">
+        <item id="view"     funcid="4701821" />
+        <item id="edit"     funcid="4701822" />
+        <item id="create"     funcid="4701823" />
+
+      </claimantmmsea>
+      <reserve funcid="4701800">
+        <item id="view" funcid="4701801"></item>
+      </reserve>
+    </claimant>
+    <defendant>
+      <attachment           funcid="4701506" >
+        <item id="add"      funcid="470150601" />
+        <item id="delete"   funcid="470150602" />
+        <item id="edit"     funcid="470150603" />
+        <item id="email"    funcid="470150604" />
+        <item id="download" funcid="470150605"  />
+      </attachment>
+    </defendant>
+    <mediations funcid="77500">
+      <item id="view"		funcid="7501" />
+      <item id="edit"     funcid="77502" />
+      <item id="add"      funcid="77503"/>
+      <item id="delete"   funcid="77504" />
+      <demandoffer funcid="65500">
+        <attachment           funcid="65506" >
+          <item id="add"      funcid="6550601" />
+          <item id="delete"   funcid="6550602" />
+          <item id="edit"     funcid="6550603" />
+          <item id="email"    funcid="6550604" />
+          <item id="download" funcid="6550605" />
+        </attachment>
+      </demandoffer>
+    </mediations>
+    <personsinvolved funcid="4702900">
+      <piprocedure funcid="4703400"/>
+      <pirestriction funcid="4703200"/>
+      <piworkloss funcid="4703250"/>
+      <PiDependents funcid="4703050"/>
+      <medicalmanagement funcid="4703800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid ="4702906" >
+        <item id="add"      funcid="470290601"  />
+        <item id="delete"   funcid="470290602" />
+        <item id="edit"     funcid="470290603" />
+        <item id="email"    funcid="470290604"  />
+        <item id="download" funcid="470290605" />
+      </attachment>
+    </personsinvolved>
+
+
+
+    <litigation funcid="4701200">
+      <attachment           funcid="4701206"  >
+        <item id="add"      funcid="470120601"/>
+        <item id="delete"   funcid="470120602"/>
+        <item id="edit"     funcid="470120603" />
+        <item id="email"    funcid="470120604" />
+        <item id="download" funcid="470120605" />
+      </attachment>
+      <expert>
+        <attachment           funcid="4701356"  >
+          <item id="add"      funcid="470135601"/>
+          <item id="delete"   funcid="470135602"/>
+          <item id="edit"     funcid="470135603" />
+          <item id="email"    funcid="470135604" />
+          <item id="download" funcid="470135605" />
+        </attachment>
+      </expert>
+
+      <personsinvolved>
+        <piprocedure funcid="4704600"/>
+        <piworkloss funcid="4704450"/>
+        <pirestriction funcid="4704300"/>
+        <PiDependents funcid="4704150"/>
+        <medicalmanagement funcid="4704800" />
+        <!-- rgulati9 RMA-65514 -->
+        <attachment           funcid="4704006" >
+          <item id="add"      funcid="470400601"  />
+          <item id="delete"   funcid="470400602" />
+          <item id="edit"     funcid="470400603" />
+          <item id="email"    funcid="470400604"  />
+          <item id="download" funcid="470400605" />
+        </attachment>
+      </personsinvolved>
+      <demandoffer>
+        <attachment           funcid="4701906" >
+          <item id="add"      funcid="470190601"  />
+          <item id="delete"   funcid="470190602" />
+          <item id="edit"     funcid="470190603" />
+          <item id="email"    funcid="470190604"  />
+          <item id="download" funcid="470190605" />
+        </attachment>
+      </demandoffer>
+    </litigation>
+
+    <subrogation funcid="4702400">
+      <attachment             funcid="4702406" >
+        <item id="add"        funcid="470240601" />
+        <item id="delete"     funcid="470240602" />
+        <item id="edit"       funcid="470240603" />
+        <item id="email"      funcid="470240604" />
+        <item id="download"   funcid="470240605" />
+      </attachment>
+      <demandoffer>
+        <attachment             funcid="4702466" >
+          <item id="add"        funcid="470246601" />
+          <item id="delete"     funcid="470246602" />
+          <item id="edit"       funcid="470246603" />
+          <item id="email"      funcid="470246604" />
+          <item id="download"   funcid="470246605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+    <insuredloss>
+      <!--pagarwal42-->
+      <attachment           funcid="4705000" >
+        <item id="add"      funcid="4705001" />
+        <item id="delete"   funcid="4705002" />
+        <item id="edit"     funcid="4705003" />
+        <item id="email"    funcid="4705004" />
+        <item id="download" funcid="4705005" />
+      </attachment>
+      <!--pagarwal42-->
+      <demandoffer>
+        <attachment             funcid="4702766" >
+          <item id="add"        funcid="470276601" />
+          <item id="delete"     funcid="470276602" />
+          <item id="edit"       funcid="470276603" />
+          <item id="email"      funcid="470276604" />
+          <item id="download"   funcid="470276605" />
+        </attachment>
+      </demandoffer>
+    </insuredloss>
+
+    <adjusters funcid="4700900">
+      <datedtext >
+        <attachment           funcid="4701056"  >
+          <item id="add"      funcid="470105601"/>
+          <item id="delete"   funcid="470105602"/>
+          <item id="edit"     funcid="470105603" />
+          <item id="email"    funcid="470105604" />
+          <item id="download" funcid="470105605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+
+  </hc>
+
+  <lc funcid="4800000">
+    <item id="view"		funcid="4800001" />
+    <item id="edit"     funcid="4800002" />
+    <item id="add"      funcid="4800003"/>
+    <item id="delete"   funcid="4800004" />
+    <arbitration funcid="4803500"/>
+    <liabilityloss funcid="54000"/>
+    <attachment           funcid="4800006" >
+      <item id="add"      funcid="480000601"/>
+      <item id="delete"   funcid="480000602"/>
+      <item id="edit"     funcid="480000603" />
+      <item id="email"    funcid="480000604" />
+      <item id="download" funcid="480000605" />
+      <item id="annotate" funcid="480000606" />
+    </attachment>
+    <reserve funcid="4800000">
+      <item id="view" funcid="4800001"></item>
+    </reserve>
+    <Designation           funcid="4800055" >
+      <item id="add"      funcid="4800056"/>
+      <item id="update"   funcid="4800057"/>
+      <item id="delete"   funcid="4800058"/>
+    </Designation>
+    <Adjudicate           funcid="4800059" >
+      <item id="add"      funcid="4800060"/>
+      <item id="update"   funcid="4800061"/>
+      <item id="delete"   funcid="4800062"/>
+    </Adjudicate>
+    <notes funcid="4802260">
+      <item id="create" funcid="4802261"/>
+      <item id="delete" funcid="4802264"/>
+      <item id="edit" funcid="4802263" />
+      <item id="print" funcid="4802262" />
+      <item id="viewall" funcid="4802265" />
+      <item id="attachments" funcid="1220400076" />
+    </notes>
+    <claimant funcid="4801650">
+      <item id="view"		funcid="4801651" />
+      <item id="edit"     funcid="4801652" />
+      <item id="add"      funcid="4801653"/>
+      <item id="delete"   funcid="4801654" />
+      <attachment           funcid="4801656" >
+        <item id="add"      funcid="480165601" />
+        <item id="delete"   funcid="480165602"  />
+        <item id="edit"     funcid="480165603" />
+        <item id="email"    funcid="480165604" />
+        <item id="download" funcid="480165605" />
+      </attachment>
+      <notes funcid="4801810">
+        <item id="create" funcid="4801811"/>
+        <item id="delete" funcid="4801814"/>
+        <item id="edit" funcid="4801813" />
+        <item id="print" funcid="4801812" />
+        <item id="viewall" funcid="4801815" />
+      </notes>
+      <demandoffer funcid="4801900">
+        <attachment           funcid="4801906"  >
+          <item id="add"      funcid="480190601"/>
+          <item id="delete"   funcid="480190602"/>
+          <item id="edit"     funcid="480190603" />
+          <item id="email"    funcid="480190604" />
+          <item id="download" funcid="480190605" />
+        </attachment>
+        <item id="view"		funcid="4801901" />
+        <item id="edit"     funcid="4801902" />
+        <item id="add"      funcid="4801903"/>
+        <item id="delete"   funcid="4801904" />
+      </demandoffer>
+      <claimantmmsea funcid="4801820">
+        <item id="view"     funcid="4801821" />
+        <item id="edit"     funcid="4801822" />
+        <item id="create"     funcid="4801823" />
+      </claimantmmsea>
+    </claimant>
+    <defendant funcid="4801500">
+      <attachment           funcid="4801506" >
+        <item id="add"      funcid="480150601" />
+        <item id="delete"   funcid="480150602" />
+        <item id="edit"     funcid="480150603" />
+        <item id="email"    funcid="480150604" />
+        <item id="download" funcid="480150605"  />
+      </attachment>
+    </defendant>
+    <personsinvolved funcid="4802900">
+      <item id="edit"     funcid="4802902" />
+      <item id="add"      funcid="4802903"/>
+      <item id="delete"   funcid="4802904" />
+      <piprocedure funcid="4803400"/>
+      <piworkloss funcid="4803250"/>
+      <pirestriction funcid="4803200"/>
+      <PiDependents funcid="4803050"/>
+      <medicalmanagement funcid="4803800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid ="4802906" >
+        <item id="add"      funcid="480290601"  />
+        <item id="delete"   funcid="480290602" />
+        <item id="edit"     funcid="480290603" />
+        <item id="email"    funcid="480290604"  />
+        <item id="download" funcid="480290605" />
+      </attachment>
+    </personsinvolved>
+    <litigation funcid="4801200">
+      <attachment           funcid="4801206">
+        <item id="add"      funcid="480120601" />
+        <item id="delete"   funcid="480120602" />
+        <item id="edit"     funcid="480120603" />
+        <item id="email"    funcid="480120604" />
+        <item id="download" funcid="480120605" />
+      </attachment>
+      <expert funcid="4801350">
+        <attachment           funcid="4801356"  >
+          <item id="add"      funcid="480135601"/>
+          <item id="delete"   funcid="480135602"/>
+          <item id="edit"     funcid="480135603" />
+          <item id="email"    funcid="480135604" />
+          <item id="download" funcid="480135605" />
+        </attachment>
+      </expert>
+      <personsinvolved funcid="4804000">
+        <piprocedure funcid="4804600"/>
+        <piworkloss funcid="4804450"/>
+        <pirestriction funcid="4804300"/>
+        <PiDependents funcid="4804150"/>
+        <medicalmanagement funcid="4804800" />
+        <!-- rgulati9 RMA-65514 -->
+
+        <attachment           funcid="4804006" >
+          <item id="add"      funcid="480400601"  />
+          <item id="delete"   funcid="480400602" />
+          <item id="edit"     funcid="480400603" />
+          <item id="email"    funcid="480400604"  />
+          <item id="download" funcid="480400605" />
+        </attachment>
+      </personsinvolved>
+      <demandoffer funcid="4801900">
+        <attachment           funcid="4801906" >
+          <item id="add"      funcid="480190601"  />
+          <item id="delete"   funcid="480190602" />
+          <item id="edit"     funcid="480190603" />
+          <item id="email"    funcid="480190604"  />
+          <item id="download" funcid="480190605" />
+        </attachment>
+      </demandoffer>
+    </litigation>
+    <subrogation funcid="4802400" >
+      <attachment funcid="4802406" >
+      </attachment>
+      <demandoffer>
+        <attachment             funcid="4802466" >
+          <item id="add"        funcid="480246601" />
+          <item id="delete"     funcid="480246602" />
+          <item id="edit"       funcid="480246603" />
+          <item id="email"      funcid="480246604" />
+          <item id="download"   funcid="480246605" />
+        </attachment>
+      </demandoffer>
+    </subrogation>
+    <adjusters funcid="4800900">
+      <datedtext            funcid="4801050">
+        <attachment           funcid="4801056"  >
+          <item id="add"      funcid="480105601"/>
+          <item id="delete"   funcid="480105602"/>
+          <item id="edit"     funcid="480105603" />
+          <item id="email"    funcid="480105604" />
+          <item id="download" funcid="480105605" />
+        </attachment>
+      </datedtext>
+    </adjusters>
+    <insuredloss funcid="4802700">
+      <item id="view"		  funcid="4802701" />
+      <item id="edit"     funcid="4802702" />
+      <item id="add"      funcid="4802703"/>
+      <item id="delete"   funcid="4802704" />
+      <attachment           funcid="4805000" >
+        <item id="add"      funcid="4805001" />
+        <item id="delete"   funcid="4805002"  />
+        <item id="edit"     funcid="4805003" />
+        <item id="email"    funcid="4805004" />
+        <item id="download" funcid="4805005" />
+      </attachment>
+      <notes funcid="4801810">
+        <item id="create" funcid="4801811"/>
+        <item id="delete" funcid="4801814"/>
+        <item id="edit" funcid="4801813" />
+        <item id="print" funcid="4801812" />
+        <item id="viewall" funcid="4801815" />
+      </notes>
+      <demandoffer funcid="4802760">
+        <attachment           funcid="4802766"  >
+          <item id="add"      funcid="480276601"/>
+          <item id="delete"   funcid="480276602"/>
+          <item id="edit"     funcid="480276603" />
+          <item id="email"    funcid="480276604" />
+          <item id="download" funcid="480276605" />
+        </attachment>
+        <item id="view"		  funcid="4802761" />
+        <item id="edit"     funcid="4802762" />
+        <item id="add"      funcid="4802763"/>
+        <item id="delete"   funcid="4802764" />
+      </demandoffer>
+    </insuredloss>
+  </lc>
+
+  <fm>
+    <transactions funcid="9650">
+
+      <attachment           funcid="9656"  >
+        <item id="add"      funcid="965601"/>
+        <item id="delete"   funcid="965602"/>
+        <item id="edit"     funcid="965603" />
+        <item id="email"    funcid="965604" />
+        <item id="download" funcid="965605" />
+      </attachment>
+
+    </transactions>
+  </fm>
+  <bankaccount funcid="9800">
+    <deposit funcid="10650"/>
+    <bankaccountsub funcid="10550"/>
+  </bankaccount>
+  <checkstock funcid="9950">
+    <view funcid="9951"/>
+    <update funcid="9952"/>
+    <add funcid="9953"/>
+    <delete funcid="9954"/>
+  </checkstock>
+  <adjtransfer funcid="1500000201">
+  </adjtransfer>
+  <suptransfer funcid="1500000202">
+  </suptransfer>
+
+
+  <event funcid="11000">
+    <osha funcid="12500"/>
+    <medwatch funcid="12050">
+      <concomitant funcid="12350"/>
+      <medwatchtest funcid="12200"/>
+    </medwatch>
+    <eventintervention funcid="12750"/>
+    <fallinfo funcid="11900"/>
+    <item id="add"      funcid="11003"/>
+    <item id="edit"     funcid="11002" />
+    <item id="email"    funcid="1100604" />
+    <item id="view" funcid="11001" />
+    
+    <global360 funcid="6711000">
+      <item id="createmeeting" funcid="6711001"></item>
+      <item id="requestforevidence" funcid="6711002"></item>
+    </global360>
+
+
+    <attachment           funcid="11006"  >
+      <item id="add"      funcid="1100601"/>
+      <item id="delete"   funcid="1100602"/>
+      <item id="edit"     funcid="1100603" />
+      <item id="email"    funcid="1100604" />
+      <item id="download" funcid="1100605" />
+      <item id="annotate" funcid="1100606" />
+    </attachment>
+    <notes funcid="29000000">
+      <item id="create" funcid="29000001"/>
+      <item id="delete" funcid="29000004"/>
+      <item id="edit" funcid="29000003" />
+      <item id="print" funcid="29000002" />
+      <item id="viewall" funcid="29000005" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="29000016" />
+    </notes>
+    <personsinvolved funcid="11150">
+      <piprocedure funcid="11750"/>
+      <PiDependents funcid="11300"/>
+      <piworkloss funcid="11600"/>
+      <pirestriction funcid="11450"/>
+      <medicalmanagement funcid="112000" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid="11156" >
+        <item id="add"      funcid="1115601" />
+        <item id="delete"   funcid="1115602" />
+        <item id="edit"     funcid="1115603" />
+        <item id="email"    funcid="1115604" />
+        <item id="download" funcid="1115605" />
+      </attachment>
+    </personsinvolved>
+    <datedtext funcid ="12650">
+      <item id="view"		funcid="12651" />
+      <item id="edit"     funcid="12652" />
+      <item id="add"      funcid="12653"/>
+      <item id="delete"   funcid="12654" />
+
+      <attachment           funcid="12656"  >
+        <item id="add"      funcid="1265601"/>
+        <item id="delete"   funcid="1265602"/>
+        <item id="edit"     funcid="1265603" />
+        <item id="email"    funcid="1265604" />
+        <item id="download" funcid="1265605" />
+      </attachment>
+    </datedtext>
+
+  </event>
+
+  <policy funcid="9000">
+    <notes funcid="9350">
+      <item id="create" funcid="9351"/>
+      <item id="delete" funcid="9354"/>
+      <item id="edit" funcid="9353" />
+      <item id="print" funcid="9352" />
+      <item id="viewall" funcid="9355" />
+      <!--//JIRA RMA-33456 ajohari2-->
+      <item id="attachments" funcid="9356" />
+    </notes>
+
+    <attachment           funcid="9006">
+      <item id="add"      funcid="900601" />
+      <item id="delete"   funcid="900602" />
+      <item id="edit"     funcid="900603" />
+      <item id="email"    funcid="900604" />
+      <item id="download" funcid="900605" />
+    </attachment>
+
+    <personsinvolved funcid="32100">
+      <medicalmanagement funcid="32800" />
+      <!-- rgulati9 RMA-65514 -->
+      <attachment           funcid="32106" >
+        <item id="add"      funcid="3210601"  />
+        <item id="delete"   funcid="3210602" />
+        <item id="edit"     funcid="3210603" />
+        <item id="email"    funcid="3210604"  />
+        <item id="download" funcid="3210605" />
+      </attachment>
+    </personsinvolved>
+
+  </policy>
+
+  <entity funcid="16500">
+    <item id="view"        funcid="16501"/>
+    <item id="update"      funcid="16502"/>
+    <item id="add"         funcid="16503"/>
+    <item id="delete"      funcid="16504"/>
+    <item id="attachto"    funcid="16508"/>
+    <item id="detachfrom"  funcid="16509"/>
+    <item id="print"       funcid="16507"/>
+    <attachment            funcid="16506"  >
+      <item id="add"       funcid="1650601"/>
+      <item id="delete"    funcid="1650602"/>
+      <item id="edit"      funcid="1650603" />
+      <item id="email"     funcid="1650604" />
+      <item id="download"  funcid="1650605" />
+    </attachment>
+    <withholding funcid="16512">
+      <item id="backupwithholding"     funcid="16540" />
+    </withholding>
+    <entityidtype         funcid="1220400250"  >
+      <item id="add"      funcid="1220400253"/>
+      <item id="delete"   funcid="1220400254"/>
+      <item id="edit"     funcid="1220400252" />
+      <item id="view" funcid="1220400251" />
+    </entityidtype>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="1500000203"  >
+      <item id="add"      funcid="1500000206"/>
+      <item id="update"   funcid="1500000205"/>
+      <item id="view"     funcid="1500000204" />
+      <item id="mask"     funcid="1500000208" />
+      <item id="delete"     funcid="1500000207" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+  </entity>
+
+  <attachment             funcid="50">
+    <item id="add"        funcid="80" />
+    <item id="delete"     funcid="82" />
+    <item id="edit"       funcid="81" />
+    <item id="detachall"  funcid="85" />
+    <item id="export"     funcid="86" />
+    <item id="tranferto"  funcid="87" />
+    <item id="view"       funcid="51" />
+    <item id="viewplay"   funcid="83" />
+    <item id="print"      funcid="84" />
+    <item id="copyto"     funcid="88" />
+    <item id="download" funcid="79" />
+  </attachment>
+
+  <template funcid="29000006" >
+    <item id="create" funcid="29000007"/>
+    <item id="delete" funcid="29000010"/>
+    <item id="edit" funcid="29000009" />
+    <item id="view" funcid="29000008" />
+  </template>
+
+  <vendor>
+    <attachment           funcid="13006"  >
+      <item id="add"      funcid="1300601"/>
+      <item id="delete"   funcid="1300602"/>
+      <item id="edit"     funcid="1300603" />
+      <item id="email"    funcid="1300604" />
+      <item id="download" funcid="1300605" />
+    </attachment>
+  </vendor>
+
+  <vehicle funcid="13500">
+    <item id="view"        funcid="13501"/>
+    <item id="update"      funcid="13502"/>
+    <item id="add"         funcid="13503"/>
+    <item id="delete"      funcid="13504"/>
+    <item id="attachto"    funcid="13508"/>
+    <item id="detachfrom"  funcid="13509"/>
+    <item id="print"       funcid="13507"/>
+    <item id="export"      funcid="13510" />
+    <attachment            funcid="13506"  >
+      <item id="add"       funcid="1350601"/>
+      <item id="delete"    funcid="1350602"/>
+      <item id="edit"      funcid="1350603" />
+      <item id="email"     funcid="1350604" />
+      <item id="download"  funcid="1350605" />
+    </attachment>
+  </vehicle>
+
+  <people funcid="14000">
+    <item id="view"        funcid="14001"/>
+    <item id="update"      funcid="14002"/>
+    <item id="add"         funcid="14003"/>
+    <item id="delete"      funcid="14004"/>
+    <item id="attachto"    funcid="14008"/>
+    <item id="detachfrom"  funcid="14009"/>
+    <item id="print"       funcid="14007"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="18513"  >
+      <item id="add"      funcid="18516"/>
+      <item id="update"   funcid="18515"/>
+      <item id="view"     funcid="18514" />
+      <item id="mask"     funcid="18518" />
+      <item id="delete"     funcid="18517" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <item id="export"     funcid="14010" />
+    <attachment           funcid="14006"  >
+      <item id="add"      funcid="1400601"/>
+      <item id="delete"   funcid="1400602"/>
+      <item id="edit"     funcid="1400603" />
+      <item id="email"    funcid="1400604" />
+      <item id="download" funcid="1400605" />
+    </attachment>
+    <withholding funcid="18512">
+      <item id="backupwithholding"     funcid="18540" />
+    </withholding>
+  </people>
+
+  <employee funcid="14500">
+    <item id="view"        funcid="14501"/>
+    <item id="update"      funcid="14502"/>
+    <item id="add"         funcid="14503"/>
+    <item id="delete"      funcid="14504"/>
+    <item id="attachto"    funcid="14508"/>
+    <item id="detachfrom"  funcid="14509"/>
+    <item id="print"       funcid="14507"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="17513"  >
+      <item id="add"      funcid="17516"/>
+      <item id="update"   funcid="17515"/>
+      <item id="view"     funcid="17514" />
+      <item id="mask"     funcid="17518" />
+      <item id="delete"     funcid="17517" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <item id="export"     funcid="14510" />
+    <attachment           funcid="14506"  >
+      <item id="add"      funcid="1450601"/>
+      <item id="delete"   funcid="1450602"/>
+      <item id="edit"     funcid="1450603" />
+      <item id="email"    funcid="1450604" />
+      <item id="download" funcid="1450605" />
+    </attachment>
+    <dependents           funcid="14650"  >
+      <item id="view"      funcid="14651"/>
+      <item id="add"      funcid="14653"/>
+      <item id="delete"   funcid="14654"/>
+      <item id="edit"     funcid="14652" />
+    </dependents>
+    <withholding funcid="15570">
+      <item id="backupwithholding"     funcid="15670" />
+    </withholding>
+    <medicalmanagement funcid="2000200" />
+    <!-- rgulati9 RMA-65514 -->
+  </employee>
+
+  <organization funcid="17000">
+    <item id="add"      funcid="17003"/>
+    <item id="delete"      funcid="17004"/>
+    <item id="detachfrom"      funcid="17009"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="17011"  >
+      <item id="add"      funcid="17014"/>
+      <item id="update"   funcid="17013"/>
+      <item id="view"     funcid="17012" />
+      <item id="mask"     funcid="17016" />
+      <item id="delete"     funcid="17015" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+
+    <item id="attachto"      funcid="17008"/>
+    <item id="update"      funcid="17002"/>
+    <item id="view"      funcid="17001"/>
+    <item id="print"      funcid="17007"/>
+    <attachment funcid="17006">
+      <item id="add"      funcid="1700601"/>
+      <item id="delete"   funcid="1700602"/>
+      <item id="edit"     funcid="1700603" />
+      <item id="email"    funcid="1700604" />
+      <item id="download" funcid="1700605" />
+    </attachment>
+    <withholding funcid="17010">
+      <item id="backupwithholding"     funcid="17040" />
+    </withholding>
+    <entityexposure funcid="17150">
+      <item id="add"      funcid="17153"/>
+      <item id="delete"   funcid="17154"/>
+      <item id="rollup"     funcid="17180" />
+      <item id="update"     funcid="17152" />
+      <item id="view"     funcid="17151" />
+    </entityexposure>
+  </organization>
+
+  <patient funcid="21000">
+    <item id="add"      funcid="21003"/>
+    <item id="delete"      funcid="21004"/>
+    <item id="detachfrom"      funcid="21009"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="21513"  >
+      <item id="add"      funcid="21516"/>
+      <item id="update"   funcid="21515"/>
+      <item id="view"     funcid="21514" />
+      <item id="mask"     funcid="21518" />
+      <item id="delete"     funcid="21517" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <item id="attachto"      funcid="21008"/>
+    <item id="update"      funcid="21002"/>
+    <item id="view"      funcid="21001"/>
+    <item id="viewssn"      funcid="21011"/>
+    <item id="print"      funcid="21007"/>
+    <attachment           funcid="21006"  >
+      <item id="add"      funcid="2100601"/>
+      <item id="delete"   funcid="2100602"/>
+      <item id="edit"     funcid="2100603" />
+      <item id="email"    funcid="2100604" />
+      <item id="download" funcid="2100605" />
+    </attachment>
+    <withholding funcid="21512">
+      <item id="backupwithholding"     funcid="21540" />
+    </withholding>
+    <patientprocedure funcid="21100">
+      <item id="add"      funcid="21103"/>
+      <item id="delete"      funcid="21104"/>
+      <item id="update"      funcid="21102"/>
+      <item id="view"      funcid="21101"/>
+    </patientprocedure>
+  </patient>
+
+  <physician funcid="21200">
+    <attachment           funcid="21206"  >
+      <item id="add"      funcid="2120601"/>
+      <item id="delete"   funcid="2120602"/>
+      <item id="edit"     funcid="2120603" />
+      <item id="email"    funcid="2120604" />
+      <item id="download" funcid="2120605" />
+    </attachment>
+    <item id="add"      funcid="21203"/>
+    <item id="delete"      funcid="21204"/>
+    <item id="detachfrom"      funcid="21209"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="21580"  >
+      <item id="add"      funcid="21583"/>
+      <item id="update"   funcid="21582"/>
+      <item id="view"     funcid="21581" />
+      <item id="mask"     funcid="21585" />
+      <item id="delete"     funcid="21584" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <item id="attachto"      funcid="21208"/>
+    <item id="update"      funcid="21202"/>
+    <item id="view"      funcid="21201"/>
+    <item id="print"      funcid="21207"/>
+    <withholding funcid="21370">
+      <item id="backupwithholding"     funcid="21470" />
+    </withholding>
+  </physician>
+
+  <staff funcid="21300">
+    <item id="view"        funcid="21301"/>
+    <item id="update"      funcid="21302"/>
+    <item id="add"         funcid="21303"/>
+    <item id="delete"      funcid="21304"/>
+    <item id="attachto"    funcid="21308"/>
+    <item id="detachfrom"  funcid="21309"/>
+    <item id="print"       funcid="21307"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="22360"  >
+      <item id="add"      funcid="22363"/>
+      <item id="update"   funcid="22362"/>
+      <item id="view"     funcid="22361" />
+      <item id="mask"     funcid="22365" />
+      <item id="delete"     funcid="22364" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <attachment           funcid="21306"  >
+      <item id="add"      funcid="2130601"/>
+      <item id="delete"   funcid="2130602"/>
+      <item id="edit"     funcid="2130603" />
+      <item id="email"    funcid="2130604" />
+      <item id="download" funcid="2130605" />
+    </attachment>
+    <withholding funcid="21380">
+      <item id="backupwithholding"     funcid="21480" />
+    </withholding>
+  </staff>
+
+  <catastrophe funcid="80000">
+    <item id="view"        funcid="80001"/>
+    <item id="update"      funcid="80002"/>
+    <item id="add"         funcid="80003"/>
+    <item id="delete"      funcid="80004"/>
+  </catastrophe>
+
+  <plan funcid="22000">
+    <item id="view"        funcid="22001"/>
+    <item id="update"      funcid="22002"/>
+    <item id="add"         funcid="22003"/>
+    <item id="delete"      funcid="22004"/>
+    <attachment           funcid="22005"  >
+      <item id="add"      funcid="2200501"/>
+      <item id="delete"   funcid="2200502"/>
+      <item id="edit"     funcid="2200503" />
+      <item id="email"    funcid="2200504" />
+      <item id="download" funcid="2200505" />
+    </attachment>
+  </plan>
+  <leaveplan>
+    <attachment           funcid="24006"  >
+      <item id="add"      funcid="2400601"/>
+      <item id="delete"   funcid="2400602"/>
+      <item id="edit"     funcid="2400603" />
+      <item id="email"    funcid="2400604" />
+      <item id="download" funcid="2400605" />
+    </attachment>
+  </leaveplan>
+
+  <propertyunit funcid="24500">
+    <item id="view"       funcid="24501"/>
+    <item id="update"     funcid="24502"/>
+    <item id="add"        funcid="24503"/>
+    <item id="delete"     funcid="24504"/>
+    <item id="attachto"   funcid="24508"/>
+    <item id="detachfrom" funcid="24509"/>
+    <item id="print"      funcid="24507"/>
+    <item id="export"     funcid="24510" />
+    <attachment           funcid="24506"  >
+      <item id="add"      funcid="2450601"/>
+      <item id="delete"   funcid="2450602"/>
+      <item id="edit"     funcid="2450603" />
+      <item id="email"    funcid="2450604" />
+      <item id="download" funcid="2450605" />
+    </attachment>
+  </propertyunit>
+
+  <driver funcid="25200">
+    <item id="view"        funcid="25201"/>
+    <item id="update"      funcid="25202"/>
+    <item id="add"         funcid="25203"/>
+    <item id="delete"      funcid="25204"/>
+    <item id="attachto"    funcid="25208"/>
+    <item id="detachfrom"  funcid="25209"/>
+    <item id="print"       funcid="25207"/>
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="25580"  >
+      <item id="add"      funcid="25583"/>
+      <item id="update"   funcid="25582"/>
+      <item id="view"     funcid="25581" />
+      <item id="mask"     funcid="25585" />
+      <item id="delete"     funcid="25584" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <attachment            funcid="25206"  >
+      <item id="add"       funcid="2520601"/>
+      <item id="delete"    funcid="2520602"/>
+      <item id="edit"      funcid="2520603" />
+      <item id="email"     funcid="2520604" />
+      <item id="download"  funcid="2520605" />
+    </attachment>
+    <withholding funcid="25370">
+      <item id="backupwithholding"     funcid="25380" />
+    </withholding>
+  </driver>
+
+  <funds funcid="9650">
+    <!--//rsaini31 (RMA-60076)- start-->
+    <bankinginformations         funcid="1500000203"  >
+      <item id="addBankinginformations"      funcid="1500000206"/>
+      <item id="updateBankinginformations"   funcid="1500000205"/>
+      <item id="viewBankinginformations"     funcid="1500000204" />
+      <item id="maskBankinginformations"     funcid="1500000208" />
+      <item id="deleteBankinginformations"     funcid="1500000207" />
+    </bankinginformations>
+    <!--//rsaini31 (RMA-60076)- end-->
+    <stoppayinitiation funcid="9705" ></stoppayinitiation>
+    <stoppayapproval funcid="9706"></stoppayapproval>
+    <attachment funcid ="9656"  >
+      <item id="add"      funcid="965601"/>
+      <item id="delete"   funcid="965602"/>
+      <item id="edit"     funcid="965603" />
+      <item id="email"    funcid="965604" />
+      <item id="download" funcid="965605" />
+    </attachment>
+
+  </funds>
+
+  <diary>
+    <allowactions funcid="19042"></allowactions>
+    <complete funcid="19031"></complete>
+    <create funcid="19003"></create>
+    <Calendar funcid="19039"></Calendar>
+    <HeaderConfig funcid="19038"></HeaderConfig>
+    <history funcid="19500"></history>
+    <item id="delete" funcid="19501" />
+    <nomanagercriteria funcid="19043"></nomanagercriteria>
+    <edit funcid="19002"></edit>
+    <go funcid="19036"></go>
+    <peek funcid="19037"></peek>
+    <roll funcid="19035"></roll>
+    <item id="notrollable" funcid="19041" />
+    <route funcid="19034"></route>
+    <item id="notrouteable" funcid="19040" />
+    <suppfields funcid="19050"></suppfields>
+    <item id="suppcreateNew" funcid="19053" />
+    <item id="suppupdate" funcid="19052" />
+    <item id="suppview" funcid="19051" />
+    <view funcid="19001"></view>
+    <void funcid="19033"></void>
+  </diary>
+  <search funcid="8000000">
+    <item id ="claim" funcid="8000001"/>
+    <item id ="event" funcid="8000002"/>
+    <item id ="employee" funcid="8000003"/>
+    <item id ="entity" funcid="8000004"/>
+    <item id ="vehicle" funcid="8000005"/>
+    <item id ="policy" funcid="8000006"/>
+    <item id ="payment" funcid="8000007"/>
+    <item id ="patient" funcid="8000008"/>
+    <item id ="physician" funcid="8000009"/>
+    <item id ="medstaff" funcid="8000010"/>
+    <item id ="displan" funcid="8000011"/>
+    <item id ="at" funcid="8000020"/>
+    <item id ="enhPolicy" funcid="8000021"/>
+    <item id ="enhPolicyBilling" funcid="8000022"/>
+    <item id ="leaveplan" funcid="8000023"/>
+    <item id ="propertyunit" funcid="8000012"/>
+    <item id ="diary" funcid="8000024"/>
+    <item id ="driver" funcid="8000025"/>
+    <item id ="catastrophe" funcid="8000026"/>
+    <item id ="globalSearch" funcid="8000030"/>
+  </search>
+  <flexiblesearch funcid="8100000">
+    <item id ="claim" funcid="8100001"/>
+    <item id ="entity" funcid="8100004"/>
+    <item id ="payment" funcid="8100007"/>
+
+
+  </flexiblesearch>
+  <tempAccess funcid="33330">
+    <item id="add" funcid="33331"/>
+    <item id="delete"  funcid="33332"/>
+    <item id="mail"  funcid="33333"/>
+  </tempAccess>
+  <utilities funcid ="100000" />
+  <usesupervisory funcid="67000"/>
+  <payeecheckreview funcid="10900"/>
+  <applypaymenttocoverage funcid="10500"/>
+  <executivesummary funcid ="350000" />
+  <configuration funcid ="350001" />
+  <admintrackinglist funcid ="5000000"/>
+  <tablemaintenance funcid="16000">
+    <item id="view"        funcid="16001"/>
+    <item id="update"      funcid="16002"/>
+    <item id="add"         funcid="16003"/>
+    <item id="delete"      funcid="16004"/>
+    <item id="import"    funcid="16005"/>
+  </tablemaintenance>
+
+  <organizationhierarchy funcid="17000"/>
+  <statesmaintenance funcid="18000" >
+    <item id="view"        funcid="18001"/>
+    <item id="update"      funcid="18002"/>
+    <item id="add"         funcid="18003"/>
+    <item id="delete"      funcid="18004"/>
+  </statesmaintenance>
+
+  <wordmergeemaildetails funcid="89" >
+    <item id="view"        funcid="93"/>
+    <item id="update"      funcid="92"/>
+    <item id="add"         funcid="90"/>
+    <item id="delete"      funcid="91"/>
+  </wordmergeemaildetails>
+
+  <resetchecks funcid="10253"></resetchecks>
+  <unclearchecks funcid="10251"></unclearchecks>
+  <clearchecks funcid="10200"></clearchecks>
+  <voidchecks funcid="10250"></voidchecks>
+  <froibatch funcid="300300"></froibatch>
+  <oshareports funcid="300200"></oshareports>
+  <deletereports funcid="300200"></deletereports>
+  <jobqueue funcid="300200"></jobqueue>
+  <availablereports funcid="300200"></availablereports>
+  <gridsetting funcid="100005">
+    <grid funcid="100006" ></grid>
+    <gridconfiguration funcid="100007"></gridconfiguration>
+    <gridpreferencemenu funcid ="100008"></gridpreferencemenu>
+  </gridsetting>
+  <bulkcheckrelease funcid="10810"></bulkcheckrelease>
+  <paymentnotification funcid="10800"></paymentnotification>
+  <custompaymentnotification funcid="10700"></custompaymentnotification>
+  <wordmergesetup funcid="10"></wordmergesetup>
+  <generalsystemparameter funcid="410000">
+    <item id="view" funcid="410001" />
+    <item id="update" funcid="410002" />
+  </generalsystemparameter>
+  <systemadmintables funcid="650000">
+    <item id="view" funcid="650001" />
+    <item id="update" funcid="650002" />
+  </systemadmintables>
+  <admintables funcid="640000">
+    <item id="view" funcid="640001" />
+    <item id="update" funcid="640002" />
+  </admintables>
+  <juristables funcid="660000">
+    <item id="view" funcid="660001" />
+    <item id="update" funcid="660002" />
+  </juristables>
+  <querydesigner funcid="710000">
+    <item id="view" funcid="710001" />
+    <item id="update" funcid="710002" />
+  </querydesigner>
+  <scripts funcid="690000">
+    <item id="create" funcid="690002" />
+    <item id="view" funcid="690001" />
+    <item id="update" funcid="690002" />
+    <item id="delete" funcid="690002" />
+  </scripts>
+  <supplementals funcid="630000">
+    <item id="view" funcid="630001" />
+    <item id="update" funcid="630002" />
+  </supplementals>
+  <paymentparameter funcid="420000">
+    <item id="view" funcid="420001" />
+    <item id="update" funcid="420002" />
+  </paymentparameter>
+  <generalclaimparameter funcid="430000">
+    <item id="view" funcid="430001" />
+    <item id="update" funcid="430002" />
+  </generalclaimparameter>
+  <healthclaimparameter funcid="440000">
+    <item id="view" funcid="440001" />
+    <item id="update" funcid="440002" />
+  </healthclaimparameter>
+  <lifeclaimparameter funcid="610000">
+    <item id="view" funcid="610001" />
+    <item id="update" funcid="610002" />
+  </lifeclaimparameter>
+  <nonoccparameter funcid="460000">
+    <item id="view" funcid="460001" />
+    <item id="update" funcid="460002" />
+  </nonoccparameter>
+  <propertyclaimparameter funcid="470000">
+    <item id="view" funcid="470001" />
+    <item id="update" funcid="470002" />
+  </propertyclaimparameter>
+  <vehicleclaimparameter funcid="480000">
+    <item id="view" funcid="480001" />
+    <item id="update" funcid="480002" />
+  </vehicleclaimparameter>
+  <workercompparameter funcid="490000">
+    <item id="view" funcid="490001" />
+    <item id="update" funcid="490002" />
+  </workercompparameter>
+  <coderelationships funcid="59150">
+    <item id="view" funcid="59151" />
+    <item id="update" funcid="59152" />
+  </coderelationships>
+	<exchangeratesetup funcid="724500">
+		<item id="view" funcid="724501" />
+		<item id="update" funcid="724502" />
+	</exchangeratesetup>
+	<fundsdormancy funcid="797200">
+		<item id="view" funcid="797201" />
+		<item id="update" funcid="797202" />
+	</fundsdormancy>
+		<worklossrestrictions funcid="79540">
+		<item id="view" funcid="79541" />
+		<item id="update" funcid="79542" />
+	</worklossrestrictions>
+	<iaiabcfunds funcid="78500">
+		<item id="view" funcid="78501" />
+		<item id="update" funcid="78502" />
+	</iaiabcfunds>
+		<autodiary funcid="724600">
+		<item id="view" funcid="724601" />
+		<item id="update" funcid="724602" />
+	</autodiary>
+  <maintenancemode funcid="59450">
+	 <item id="view" funcid="59451" />
+	 <item id="update" funcid="59452" />
+  </maintenancemode>
+  <leaveplan funcid="59460">
+	 <item id="view" funcid="59461" />
+	 <item id="update" funcid="59462" />
+  </leaveplan>
+  <reportaccessrights funcid="59470">
+	 <item id="view" funcid="59471" />
+	 <item id="update" funcid="59472" />	 
+  </reportaccessrights>
+  <nccistatemappings funcid="59480">
+	<item id="view" funcid="59481" />
+  	<item id="update" funcid="59482" />
+  </nccistatemappings>
+   <thirdpartysetup funcid="59200">
+    <item id="view" funcid="59201" />
+    <item id="update" funcid="59202" />
+	<item id="delete" funcid="59202" />
+  </thirdpartysetup>
+  <dataverification funcid="1600000210">
+    <item id="update" funcid="1600000212" />
+    <item id="delete" funcid="1600000211" />
+    <item id="view" funcid="1600000213" />
+  </dataverification>
+<localization funcid="700000">
+		<item id="view" funcid="700001" />
+		<item id="update" funcid="700002" />
+</localization>
+  <autoassignadjustercustomization funcid="778000">
+    <item id="view" funcid="778001" />
+    <item id="update" funcid="778002" />
+  </autoassignadjustercustomization>
+  <global360 funcid="670000">
+    <item id="view" funcid="670001" />
+    <item id="update" funcid="670002" />
+  </global360>
+  <clientinformationsetup funcid="59160">
+    <item id="view" funcid="59161" />
+    <item id="update" funcid="59162" />
+  </clientinformationsetup>
+  <jurispreparerinfo funcid="910000">
+    <item id="view" funcid="910001" />
+    <item id="update" funcid="910002" />
+  </jurispreparerinfo>
+  <occurenceparam funcid="7600000">
+    <item id="view" funcid="7600001" />
+    <item id="update" funcid="7600002" />
+  </occurenceparam>
+	<claimsactivitylog funcid="7200000">
+		<item id="view" funcid="7200001" />
+		<item id="update" funcid="7200002" />
+	</claimsactivitylog>
+	<autofroiacord funcid="49200">
+		<item id="view" funcid="49201" />
+		<item id="update" funcid="49202" />
+	</autofroiacord>
+  <froipreparerinfo funcid="900000">
+    <item id="view" funcid="900001" />
+    <item id="update" funcid="900002" />
+  </froipreparerinfo>
+	<flmaxrate funcid="7500000">
+		<item id="view" funcid="7500001" />
+		<item id="update" funcid="7500002" />
+	</flmaxrate>
+	<claimtypechangeoption funcid="7400000">
+		<item id="view" funcid="7400001" />
+		<item id="update" funcid="7400002" />
+	</claimtypechangeoption>
+  <diaryutilities funcid="770000">
+    <item id="view" funcid="770001" />
+    <item id="update" funcid="770002" />
+  </diaryutilities>
+	<transreservemapping funcid="7300000">
+		<item id="view" funcid="7300001" />
+		<item id="update" funcid="7300002" />
+	</transreservemapping>
+    <checkstubtext funcid="7900000">
+		<item id="view" funcid="7900001" />
+		<item id="update" funcid="7900002" />
+	</checkstubtext>
+	<claimtypevsacordform funcid="8200000">
+		<item id="view" funcid="8200001" />
+		<item id="update" funcid="8200002" />
+	</claimtypevsacordform>
+ <oshareportqueue funcid="9200000">
+    <item id="view" funcid="9200001" />
+    <item id="update" funcid="9200002" />
+  </oshareportqueue>
+  <oshaavailablereports funcid="9300000">
+    <item id="view" funcid="9300001" />
+  </oshaavailablereports>
+  <taskmanager funcid="59170">
+    <item id="view" funcid="59171" />
+    <item id="update" funcid="59172" />
+  </taskmanager>
+  <hippaactivitylog funcid="4039">
+    <item id="view" funcid="4040" />
+  </hippaactivitylog>
+  <workerscomptransmapping funcid="920000">  
+    <item id="view" funcid="920001" />
+    <item id="update" funcid="920002" />
+  </workerscomptransmapping>
+</rm>

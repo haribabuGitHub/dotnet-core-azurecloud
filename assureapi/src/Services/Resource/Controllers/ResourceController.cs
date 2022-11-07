@@ -422,6 +422,19 @@ namespace Claims.ResourceAPI.Controllers
             return this.Ok(resourceLastUpdatedResponse);
         }
 
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>this is a test route.</returns>
+        [HttpGet]
+        [Route("resourcetest")]
+        [AllowAnonymous]
+        public IActionResult ResourceTest()
+        {
+            string success = "Connected With Resource Services";
+            return new OkObjectResult(success);
+        }
+
         private void ProcessQueryData(out string format, out int pageSize, out int start)
         {
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);

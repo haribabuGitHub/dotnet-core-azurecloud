@@ -213,5 +213,18 @@ namespace Settings.API.Controllers
             bool response = _helper.ClearCachedKeys(this.ClientId, configKeys);
             return Ok(response);
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>Test route for platform.</returns>
+        [HttpGet]
+        [Route("settingstest")]
+        [AllowAnonymous]
+        public IActionResult SettingsTest()
+        {
+            string success = "Connected With Settings Services master";
+            return new OkObjectResult(success);
+        }
     }
 }

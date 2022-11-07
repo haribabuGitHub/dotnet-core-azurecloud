@@ -315,5 +315,18 @@ namespace ClaimsAPI.Controllers
             helper.LoadUserFromToken(token);
             return new OkObjectResult("User Loaded");
         }
+
+        /// <summary>
+        /// Test route for platform.
+        /// </summary>
+        /// <returns>test route For plaform.</returns>
+        [HttpGet]
+        [Route("identitytest")]
+        [AllowAnonymous]
+        public IActionResult IdentityTest()
+        {
+            string success = "Connected With Identity Services master";
+            return new OkObjectResult(success);
+        }
     }
 }

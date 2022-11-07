@@ -251,5 +251,18 @@ namespace Utilities.API.Controllers
             success = true;
             return new OkObjectResult(success);
         }
+
+        /// <summary>
+        /// Note : test route for platform
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("testgeneralsystem")]
+        [AllowAnonymous]
+        public IActionResult TestGeneralSystem()
+        {
+            string success = "Connected With Generalsystem params from master";
+            return new OkObjectResult(success);
+        }
     }
 }

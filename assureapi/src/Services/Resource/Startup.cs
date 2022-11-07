@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI
     using Claims.Core.Installers;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -61,6 +62,8 @@ namespace Claims.ResourceAPI
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
+            //New Change for including resource
+            //app.UsePathBase(new PathString("/resource"));
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
