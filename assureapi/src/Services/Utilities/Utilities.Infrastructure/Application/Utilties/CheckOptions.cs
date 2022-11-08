@@ -160,6 +160,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"AccMasterDepositBal","USE_MAIN_DEPOSIT" },
             {"UseResFilter","USE_RES_FILTER"},
             {"BillReviewFee","USE_BILL_REV_FEE"},
+            {"UseTandE", "USETANDE"},
             {"OrgBillRevFee","ORG_BILL_REV_FEE"},
             {"OrgBillLevelEntityId","ORG_BILL_REV_FEE_EID"},
             {"AutoCrtWrkLossRest","CREATE_WL_RES_RCDS"},
