@@ -54,7 +54,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 			}
 			catch (RMAppException p_objException)
 			{
-				throw new RMAppException(Globalization.GetString("TimeExpenseAdaptor.Get.Error", m_iClientId), p_objException);
+				throw new RMAppException(Globalization.GetString("InvoiceDriver.GetRateTable.ErrorGet", m_iClientId), p_objException);
 			}
 		}
 
@@ -211,7 +211,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 					}
 					else
 					{
-						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
+						throw new RMAppException(Globalization.GetString("InvoiceDriver.DuplicateRateTableXml.ErrorSave", m_iClientId));
 					}					
 					DbFactory.ExecuteNonQuery(ConnectString, SQL, dictParams);
 				}
@@ -296,7 +296,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 					}
 					else
 					{
-						throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId));
+						throw new RMAppException(Globalization.GetString("InvoiceDriver.DuplicateRateTableXml.ErrorSave", m_iClientId));
 					}
 										
 					DbFactory.ExecuteScalar(ConnectString, SQL.ToString(), dictParams);
@@ -329,7 +329,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 			}
 			catch (Exception p_objException)
 			{
-				throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId), p_objException);
+				throw new RMAppException(Globalization.GetString("InvoiceDriver.DelRateTable.ErrorDelete", m_iClientId), p_objException);
 			}
 		}
 
@@ -356,7 +356,7 @@ namespace Utilities.Infrastructure.Application.Utilties
 			}
 			catch (Exception p_objException)
 			{
-				throw new RMAppException(Globalization.GetString("InvoiceDriver.SaveRateTableXml.ErrorSave", m_iClientId), p_objException);
+				throw new RMAppException(Globalization.GetString("InvoiceDriver.DelRateTable.ErrorDelete", m_iClientId), p_objException);
 			}
 		}
 	}
