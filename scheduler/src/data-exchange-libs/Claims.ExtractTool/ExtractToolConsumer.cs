@@ -236,7 +236,7 @@ namespace Claims.ExtractTool
                 WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.DSN") + oGlobals.DSN);
                 WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.SubModule") + oGlobals.SubModule);
                 WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.JobId") + oGlobals.JobId.ToString());
-                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.OptionSetId") + oGlobals.OptionSetId.ToString());
+                WriteInJobLogger(GetResourceValue("Claims.Scheduler.ExtractTool.OptionsetId") + oGlobals.OptionSetId.ToString());
             }
         }
 
