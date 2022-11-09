@@ -994,6 +994,15 @@ namespace Utilities.Application.Models
         public bool BillReviewFee { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether Use Time and Expense.
+        /// </summary>
+        /// <value>
+        ///   Time and Expense.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='UseTandE']")]
+        public int UseTandE { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating Org Bill Review Fee.
         /// </summary>
         /// <value>
