@@ -163,6 +163,12 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE.PAYEE_EID", "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY FUNDS_X_PAYEE_ENTITY");
             objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_ENTITY.ENTITY_ID", "ENTITY FUNDSXPAYEE_PARENT1099_ENTITY");
+            if (objSearchResults.SysSettingsGlobal.UseEntityRole)
+            {
+                objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
+                objSearchResults.Tablelist.Add("ENTITY_X_CATEGORY");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
+            }
         }
 
         private void AddFundsSuppInPaymentSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)

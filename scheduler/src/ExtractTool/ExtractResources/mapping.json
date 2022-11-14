@@ -4223,6 +4223,18 @@
               "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
               "Text": "PayerPhone1",
               "profile": "1099Default"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f3251694590a3da0ed71b4fefc8b92c41ba7648dc8e30dbf62fc",
+              "fieldDescription": "Payment Search->Funds Payees->Type",
+              "Text": "EntityType",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "8559973c8b220ad6b37615f136a08e58573c966477152b97b5216f15223cfada",
+              "fieldDescription": "Payment Search->ENTTITY CATEGORY->Funds Payees->Category",
+              "Text": "EntityType",
+              "profile": "IgnoreFieldInExtract"
             }
           ]
         },
