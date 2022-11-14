@@ -687,11 +687,13 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 List<Codes> lstCode = objHelper.GetEntityCategoryCodeIdFromRelatedCode(objUser, rM1099.Box6EntityCategoryA);
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCode));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS_X_PAYEE_ENTITY|ENTITY_TABLE_ID", false, "Payment Search->Funds Payees->Type", true, false));
             }
             else
             {
                 lstCodeId = rM1099.Box6PeopleTypeA.Concat(rM1099.Box6EntityTypeA).ToList();
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCodeId));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|ENTITY_X_CATEGORY|CODE_ID", false, "Payment Search->ENTTITY CATEGORY->Funds Payees->Category", true, false));
             }
         }
 
