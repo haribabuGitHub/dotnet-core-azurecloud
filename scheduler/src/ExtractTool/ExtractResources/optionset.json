@@ -3818,5 +3818,76 @@
 				]
 			}
 		]
+	},
+	"MMSEA-QUERYINPUT": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
+								"CodeValues": [
+									{
+										"ShortCode": "PROP",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "CLAIM_TYPE"
+							},
+							{
+								"fieldLink": "d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326",
+								"fieldDescription": "Claim Search->Claimant->Claimant->Primary Claimant?",
+								"Text": "Primary Claimant?",
+								"Operation": "=",
+								"SearchInputValue": "true"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
+								"fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
+								"CodeValues": [
+									{
+										"ShortCode": "Y",
+										"CodeId": "1803"
+									}
+
+								],
+								"Operation": "<>",
+								"CodeTable": "CLAIMANT_MMSEA"
+
+							},
+							{
+								"fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
+								"fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
+								"Key": null,
+								"Operation": "=",
+								"StartDate": "",
+								"EndDate": null,
+								"StartTime": null,
+								"EndTime": null,
+								"CodeList": null,
+								"SearchInputValue": null,
+								"CodeTable": "",
+								"CodeValues": []
+							},
+							{
+								"fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+								"fieldDescription": "Claim Search->Claimant->Claimant First Name",
+								"Text": "PatFirstName",
+								"Operation": "<>",
+								"SearchInputValue": null
+
+
+							}
+						],
+						"DisplayFields": [
+
+						],
+						"AdditionalSettings": []
+					}
+				]
+			}
+		]
 	}
 }
