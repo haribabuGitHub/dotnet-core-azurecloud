@@ -5035,6 +5035,12 @@
         "position": "prepend",
         "lefttrim": true
       },
+      "Fixed9LengthRRE": {
+        "length": 9,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
       "Fixed103Length": {
         "length": 103,
         "chartoappend": " ",
@@ -5312,6 +5318,11 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "FixedLength177": {
+        "length": 177,
+        "chartoappend": " ",
+        "position": "append"
+      },
       "CheckNumberPPY": {
         "length": 10,
         "chartoappend": "0",
@@ -5416,6 +5427,15 @@
       "DefaultConstantR": {
         "length": 1,
         "DefaultValue": "R"
+      },
+      "DefaultConstantHeaderH0": {
+        "length": 2,
+        "DefaultValue": "H0"
+      },
+
+      "DefaultFileType": {
+        "length": 4,
+        "DefaultValue": "NGHQ"
       },
 
       "Fixed6DateFormatCiti": {
