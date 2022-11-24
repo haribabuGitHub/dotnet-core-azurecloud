@@ -4554,10 +4554,50 @@
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
+      "DisplayHeaderRecord": true,
       "datamanipulationruleengine": true,
       "postextractruleengine": false,
       "preextractruleengine": true,
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeaderH0",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantHeaderH0"
+            },
+            {
+              "key": "RREID",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "RREID",
+              "valueFn": "self",
+              "profile": "Fixed9LengthRRE"
+            },
+            {
+              "key": "FileType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultFileType"
+            },
+            {
+              "fieldLink": "",
+              "key": "CurrentDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "profile": "Fixed8LengthMMDDYYYY"
+            },
+            {
+              "key": "Filler177",
+              "fieldLink": "",
+              "profile": "FixedLength177"
+            }
+          ]
+        }
+      ],
+
+
       "displayFields": [
 
         {
@@ -4995,6 +5035,12 @@
         "position": "prepend",
         "lefttrim": true
       },
+      "Fixed9LengthRRE": {
+        "length": 9,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
       "Fixed103Length": {
         "length": 103,
         "chartoappend": " ",
@@ -5272,6 +5318,11 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "FixedLength177": {
+        "length": 177,
+        "chartoappend": " ",
+        "position": "append"
+      },
       "CheckNumberPPY": {
         "length": 10,
         "chartoappend": "0",
@@ -5376,6 +5427,15 @@
       "DefaultConstantR": {
         "length": 1,
         "DefaultValue": "R"
+      },
+      "DefaultConstantHeaderH0": {
+        "length": 2,
+        "DefaultValue": "H0"
+      },
+
+      "DefaultFileType": {
+        "length": 4,
+        "DefaultValue": "NGHQ"
       },
 
       "Fixed6DateFormatCiti": {
