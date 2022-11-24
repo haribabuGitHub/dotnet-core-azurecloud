@@ -4554,10 +4554,50 @@
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
+      "DisplayHeaderRecord": true,
       "datamanipulationruleengine": true,
       "postextractruleengine": false,
       "preextractruleengine": true,
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "ConstantHeaderH0",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantHeaderH0"
+            },
+            {
+              "key": "RREID",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "RREID",
+              "valueFn": "self",
+              "profile": "Fixed9LengthRRE"
+            },
+            {
+              "key": "FileType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultFileType"
+            },
+            {
+              "fieldLink": "",
+              "key": "CurrentDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "profile": "Fixed8LengthMMDDYYYY"
+            },
+            {
+              "key": "Filler177",
+              "fieldLink": "",
+              "profile": "FixedLength177"
+            }
+          ]
+        }
+      ],
+
+
       "displayFields": [
 
         {
