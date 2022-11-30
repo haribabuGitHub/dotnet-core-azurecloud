@@ -167,7 +167,11 @@ namespace Search.Infrastructure.Helpers
             {
                 objSearchResults.Tablelist.Add("FUNDS_X_PAYEE_ENTITY");
                 objSearchResults.Tablelist.Add("ENTITY_X_CATEGORY");
+                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
                 objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
+
+                objSearchResults.Tablelist.Add("FUNDSXPAYEE_PARENT1099_CATEGORY");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "FUNDS_X_PAYEE_ENTITY.PARENT_1099_EID", "FUNDSXPAYEE_PARENT1099_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY FUNDSXPAYEE_PARENT1099_CATEGORY");
             }
         }
 

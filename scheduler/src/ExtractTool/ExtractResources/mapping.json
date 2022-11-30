@@ -4235,6 +4235,18 @@
               "fieldDescription": "Payment Search->ENTTITY CATEGORY->Funds Payees->Category",
               "Text": "EntityType",
               "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d953ad79c925069f297b948bc57d3b60dd7d91ae8458eb47042",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Type",
+              "text": "ParentEntityType",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f01e9cc6d709c1f49ec48cb8bd97bf6dd8a98385cd7ec02745",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Category",
+              "text": "ParentEntityType",
+              "profile": "IgnoreFieldInExtract"
             }
           ]
         },
