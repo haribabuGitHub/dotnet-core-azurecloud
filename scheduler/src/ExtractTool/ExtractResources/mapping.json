@@ -4670,6 +4670,12 @@
           "fieldLink": "",
           "Text": "Filler",
           "profile": "Fixed103Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
+          "text": "DateMedicareConfirmedasBeneficiary",
+          "profile": "Fixed8LengthMMDDYYYY"
         }
       ],
       "SearchFields": [
@@ -4690,6 +4696,29 @@
           "Text": "Primary Claimant?",
           "Operation": "=",
           "SearchInputValue": "true"
+        },
+
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
+          "Operation": "<>",
+          "CodeValues": [
+            {
+              "ShortCode": "Y",
+              "CodeId": "1803"
+            }
+
+          ],
+          "CodeTable": "CLAIMANT_MMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+          "Text": "PatFirstName",
+          "Operation": "<>",
+          "SearchInputValue": null
+
+
         }
 
       ]
