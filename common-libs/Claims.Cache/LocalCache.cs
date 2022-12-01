@@ -9,6 +9,7 @@ namespace Claims.Cache
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
+    using System.Xml.Linq;
     using Claims.Common;
     using Claims.CoreLib;
     using Claims.Db;
@@ -436,6 +437,34 @@ namespace Claims.Cache
             catch (Exception e) 
             { 
                 throw new DataModelException(Globalization.GetString("LocalCache.GetTableId.Exception", m_iClientId), e); 
+            }
+        }
+
+        /// <summary>
+        /// Gets MDI Menu
+        /// </summary>
+        /// <param name="sKey">string containing the Key.</param>
+        /// <param name="path">Path of the file</param>
+        /// <returns>XDocument containing the MDI Menu</returns>
+        /// <remarks>
+        /// XDocument containg the MDI Menu
+        /// </remarks>
+        public XDocument GetMDIMenu(string sKey, string path)
+        {            
+            try
+            {
+                if (m_Cache.ContainsKey(sKey))
+                    return m_Cache.RetriveValue<XDocument>(sKey);
+                else
+                {                    
+                    XDocument mdiMenu = XDocument.Load(path + "//Mdi//UXMDIMenu.xml");
+                    m_Cache.Add(sKey, mdiMenu);
+                    return mdiMenu;
+                }
+            }
+            catch (Exception e)
+            {
+                throw new DataModelException(Globalization.GetString("LocalCache.GetTableId.Exception", m_iClientId), e);
             }
         }
 

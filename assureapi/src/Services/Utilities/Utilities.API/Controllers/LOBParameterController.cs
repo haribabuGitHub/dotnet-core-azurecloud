@@ -497,7 +497,7 @@ namespace Utilities.API.Controllers
         /// Gets Vehicle Settings.
         /// </summary>
         /// <param name="lobCode">LOB Code.</param>
-        /// <param name="claimtype">claimtype</param>
+        /// <param name="claimtype">claimtype.</param>
         /// <param name="specifyReserveByClaimType">reservetype.</param>
         /// <returns>Reserve Types.</returns>
         [Route("{lobCode:int}/claimTypes/{claimType:int}/Reserves")]

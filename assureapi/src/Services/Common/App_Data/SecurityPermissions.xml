@@ -2280,4 +2280,24 @@
     <item id="view" funcid="9400001" />
     <item id="update" funcid="9400002" />
   </policyconfiguration>
+  <TMView funcid="1100000">   
+  </TMView>
+  <TMScheduledView funcid="1100100">
+  </TMScheduledView>
+  <gridstates funcid="1100200">		
+  </gridstates>
+  <gridconfig funcid="1100300">		
+  </gridconfig>
+  <mpconfigsetting funcid="1100400">
+  </mpconfigsetting>
+  <adjusterTransfer funcid="1100500">
+  </adjusterTransfer>
+  <supervisorTransfer funcid="1100600">		
+  </supervisorTransfer>
+  <temporaryaccesslinks funcid="1100700">		
+  </temporaryaccesslinks>
+  <ExecSummConfig funcid="1100800">
+  </ExecSummConfig>
+  <chartconfiglist funcid="1100900">
+  </chartconfiglist>
 </rm>

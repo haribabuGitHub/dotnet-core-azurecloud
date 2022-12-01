@@ -14,6 +14,7 @@ namespace Utilities.API.Helpers
     using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
+    using Resource.API.Helpers;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -303,6 +304,56 @@ namespace Utilities.API.Helpers
         private const int POLICYINTERFACESETTINGFUNCID = 9400000;
 
         /// <summary>
+        /// View Taskmanager Jobs.
+        /// </summary>
+        private const int VIEWTASKMANAGERJOBSFUNCID = 1100000;
+
+        /// <summary>
+        /// View Schedules Tasks.
+        /// </summary>
+        private const int VIEWSCHEDULEDSTASKSFUNCID = 1100100;
+
+        /// <summary>
+        /// View Grid State.
+        /// </summary>
+        private const int VIEWGRIDSTATEFUNCID = 1100200;
+
+        /// <summary>
+        /// View Grid CONFIGURATION.
+        /// </summary>
+        private const int VIEWGRIDCONFIGURATIONFUNCID = 1100300;
+
+        /// <summary>
+        /// View Grid CONFIGURATION.
+        /// </summary>
+        private const int MOVETRANSACTIONSETUPFUNCID = 1100400;
+
+        /// <summary>
+        /// View Adjuster Transfer.
+        /// </summary>
+        private const int ADJUSTERTRANSFERFUNCID = 1100500;
+
+        /// <summary>
+        /// View Supervisor Transfer.
+        /// </summary>
+        private const int SUPERVISORTRANSFERFUNCID = 1100600;
+
+        /// <summary>
+        /// Temporary Access Link.
+        /// </summary>
+        private const int TEMPORARYACCESSLINKFUNCID = 1100700;
+
+        /// <summary>
+        /// Executive Summary.
+        /// </summary>
+        private const int EXECUTIVESUMMARYFUNCID = 1100800;
+
+        /// <summary>
+        /// Chart Configuration.
+        /// </summary>
+        private const int CHARTCONFIGURATIONFUNCID = 1100900;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -375,7 +426,11 @@ namespace Utilities.API.Helpers
                         lastMenuItem = item;
                         menuItems.Add(item);
                     }
-                    else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                    else if (item.SystemName.ToLower().Equals("utilities", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                    {
+                        lastMenuItem.SubMenu.Add(item);
+                    }
+                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin))
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
@@ -394,14 +449,14 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="systemModuleName">systemModuleName.</param>
         /// <param name="objSettings">objSettings.</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <returns>Is Allowed.</returns>
         private bool IsAllowed(string systemModuleName, SysSettings objSettings, UserLogin userLogin)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             bool isAllowed = systemModuleName switch
             {
-                "claimgc" => objSettings.UseGCLOB
-                                       && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimgc" => objSettings.UseGCLOB && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimhc" => objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimlc" => objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimdi" => objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFUNCID, 1, userLogin.ClientId, userLogin),
@@ -449,6 +504,35 @@ namespace Utilities.API.Helpers
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
+             _ => true,
+            };
+            return isAllowed;
+        }
+
+        /// <summary>
+        /// Is Allowed Permission Riskmaster UX.
+        /// </summary>
+        /// <param name="systemModuleName">systemModuleName.</param>
+        /// <param name="userLogin">UserLogin.</param>
+        /// <returns>Is Allowed.</returns>
+        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin)
+        {
+            MdiMenu mdiMenu = new MdiMenu();
+            UtilitiesHelper objHelper = new UtilitiesHelper();
+            bool isAllowed = systemModuleName switch
+            {
+                "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
+                "temporaryaccesslinks" => objHelper.GetSecuritySettings(TEMPORARYACCESSLINKFUNCID, 0, userLogin.ClientId, userLogin),
+                "PolicyOptions" => mdiMenu.CheckBillingOptions(userLogin),
+                "BillingOptions" => mdiMenu.CheckPolicyManagement(userLogin),
+                "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
+                "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "gridstates" => objHelper.GetSecuritySettings(VIEWGRIDSTATEFUNCID, 0, userLogin.ClientId, userLogin),
+                "adjusterTransfer" => objHelper.GetSecuritySettings(ADJUSTERTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
+                "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
+                "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
+                "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
