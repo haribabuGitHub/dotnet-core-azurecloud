@@ -3884,7 +3884,12 @@
 						"DisplayFields": [
 
 						],
-						"AdditionalSettings": []
+						"AdditionalSettings": [
+							{
+								"Key": "RREID",
+								"Value": 1511
+							}
+						]
 					}
 				]
 			}

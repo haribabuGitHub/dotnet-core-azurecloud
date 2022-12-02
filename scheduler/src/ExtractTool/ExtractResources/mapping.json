@@ -4568,7 +4568,7 @@
       "searchName": "",
       "DisplayHeaderRecord": true,
       "datamanipulationruleengine": true,
-      "postextractruleengine": false,
+      "postextractruleengine": true,
       "preextractruleengine": true,
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
       "headerRecords": [
