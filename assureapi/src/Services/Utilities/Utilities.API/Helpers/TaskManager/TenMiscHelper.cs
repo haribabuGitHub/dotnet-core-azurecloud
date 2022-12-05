@@ -407,7 +407,7 @@ namespace Utilities.API.Helpers.TaskManager
             this.AddBox6MedicalReserveType(rM1099, filterCriteria, objHelper);
 
             // Box6 combined Entity category/Entity type/people Type
-            this.AddBox6EntityType(rM1099, filterCriteria, objHelper, objSysSettings, objUser);
+            this.AddBox6EntityType(rM1099, filterCriteria, objHelper, objSysSettings);
 
             // Box 10 Transaction Type
             this.AddBox10TransactionType(rM1099, filterCriteria, objHelper);
@@ -679,14 +679,14 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6MedicalReserveType", lstBoxIds));
         }
 
-        private void AddBox6EntityType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper, SysSettings objSysSettings, UserLogin objUser)
+        private void AddBox6EntityType(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper, SysSettings objSysSettings)
         {
             List<Codes> lstCodeId;
 
             if (objSysSettings.UseEntityRole)
             {
-                List<Codes> lstCode = objHelper.GetEntityCategoryCodeIdFromRelatedCode(objUser, rM1099.Box6EntityCategoryA);
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCode));
+                lstCodeId = rM1099.Box6EntityCategoryA.ToList();
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Box6EntityType", lstCodeId));
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDS_X_PAYEE_ENTITY|ENTITY_TABLE_ID", false, "Payment Search->Funds Payees->Type", true, false));
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("FUNDS|FUNDSXPAYEE_PARENT1099_ENTITY|ENTITY_TABLE_ID", false, "Payment Search->Funds Payees->Payee-1099Parent Type", true, false));
             }
