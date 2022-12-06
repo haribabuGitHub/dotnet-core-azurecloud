@@ -44,7 +44,8 @@
 		<item title='Rule Engine Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineConfig' recordId='0' href='/RiskmasterUX/utilities/#/ruleengineconfig'/>
 		<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
 		<item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption'/>
-		<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup'></item>
+		<item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup'/>
+		<item title="Upload Config Setting" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="UploadConfigSetting" recordId="0" href="/RiskmasterUX/uploadConfig/#/uploadConfig"/>
 	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
