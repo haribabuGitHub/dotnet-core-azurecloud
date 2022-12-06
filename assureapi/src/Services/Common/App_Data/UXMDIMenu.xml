@@ -41,6 +41,12 @@
 		<item title='Temporary Access Links List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='temporaryaccesslinks' href='/RiskmasterUX/claims/#/temporaryaccess'/>
 		<item title='Billing System Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='BillingOptions' href='UI/Utilities/Manager/BillingOptions'/>
 		<item title='Policy Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PolicyOptions' href='UI/Utilities/Manager/PolicyOptions'/>
+	    <item title="Log Files" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="logfiles" recordId="0" href="/RiskmasterUX/logfiles/#/logfiles"/>
+        <item title='Rule Engine Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ruleenginemapping' recordId='0' href='/RiskmasterUX/utilities/#/rulenenginesetup'/>
+		<item title='Rule Engine Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineConfig' recordId='0' href='/RiskmasterUX/utilities/#/ruleengineconfig'/>
+		<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
+	    <item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption'/>
+	    <item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup'></item>
 	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
@@ -57,7 +63,9 @@
 		<item title="Grid Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridconfig' href='/RiskmasterUX/utilities/#/globalgridconfig'/>
 		<item title="Grid States" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridstates' href='/RiskmasterUX/utilities/#/globalgrid'/>		
 		<item title="Color Code Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ColorConfig' href='/RiskmasterUX/utilities/#/ndcConfig'/>
-		<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>					
+		<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>
+	    <item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True'/>
+	    <item title='Data Collection Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentConfig' recordId='0' href='/RiskmasterUX/utilities/#/incidentconfig'/>
     </item>
     <item title='Jurisdictional Options' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>
@@ -79,6 +87,8 @@
 		<item title="Gmail Sync Setup" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='GmailSyncSetup' href='/RiskmasterUX/GmailSyncSetup/#/?setupgmailsync'/>
 		<item title="TM Jobs View" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMView' href='UI/Utilities/ToolsDesigners/TaskManager/TMView'/>
 		<item title="View Scheduled Tasks" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMScheduledView' href='UI/Utilities/ToolsDesigners/TaskManager/TMScheduledView'/>
+	    <item title='Riskmaster Business Rule Engine' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineScriptEditor' recordId='0' href='/RiskmasterUX/utilities/#/scripteditor'/>
+	    <item title="Entity Clean Up Tool" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="EntityCleanUp" href="/riskmasterux/entitycleanup/#/entitycleanup" />
 	</item>
     <item title='OSHA report Administration' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href=""> 
       <item title='View all Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
