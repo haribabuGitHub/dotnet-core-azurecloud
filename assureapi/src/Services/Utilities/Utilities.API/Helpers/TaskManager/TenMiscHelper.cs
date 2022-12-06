@@ -359,7 +359,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             objExtractToolsOption = new ExtractToolsOptionset();
             objExtractToolsOption.Identifier = "1099Org";
-            objExtractToolsOption.filterCriteria.Add(this.AddPayerstoExportDataForOrg(rM1099, objHelper));
+            objExtractToolsOption.filterCriteria.Add(this.Create1099OptionsetforOrg(rM1099, objHelper));
             lts.Add(objExtractToolsOption);
             extractToolOptionSetCollection.OptionSetArray = lts;
         }
@@ -565,7 +565,7 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // Payers to Export Data For
-        private FilterCriteria AddPayerstoExportDataForOrg(RM1099 rM1099, ImportExtractHelper objHelper)
+        private FilterCriteria Create1099OptionsetforOrg(RM1099 rM1099, ImportExtractHelper objHelper)
         {
             FilterCriteria filterCriteria = new FilterCriteria();
             List<SearchInputValues> svalues = new List<SearchInputValues>();
