@@ -332,6 +332,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
             List<ExtractToolsOptionset> lts = new List<ExtractToolsOptionset>();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
 
             objExtractToolsOption.Identifier = "1099Data";
             objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
@@ -358,10 +359,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             objExtractToolsOption = new ExtractToolsOptionset();
             objExtractToolsOption.Identifier = "1099Org";
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
-
-            // add one more criteria for getting payments with out claim link
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            objExtractToolsOption.filterCriteria.Add(this.AddPayerstoExportDataForOrg(rM1099, objHelper));
             lts.Add(objExtractToolsOption);
             extractToolOptionSetCollection.OptionSetArray = lts;
         }
@@ -564,6 +562,29 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParams;
             dictParams = objHelper.SetOptionsetFieldParam("FUNDS|FUNDS|CLAIM_ID", "=", "Payment Search->Funds->Funds->Claim Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+        }
+
+        // Payers to Export Data For
+        private FilterCriteria AddPayerstoExportDataForOrg(RM1099 rM1099, ImportExtractHelper objHelper)
+        {
+            FilterCriteria filterCriteria = new FilterCriteria();
+            List<SearchInputValues> svalues = new List<SearchInputValues>();
+            foreach (var items in rM1099.PayersToExportA)
+            {
+                svalues.Add(new SearchInputValues() { Value = items.Id.ToString() });
+            }
+
+            Dictionary<string, object> dictParams;
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+            this.AddFromAndToDates(rM1099, filterCriteria, objHelper);
+            return filterCriteria;
+        }
+
+        private void AddFromAndToDates(RM1099 rM1099, FilterCriteria filterCriteria, ImportExtractHelper objHelper)
+        {
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("FromDate", rM1099.DateFrom));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ToDate", rM1099.DateTo));
         }
 
         // Use Double Quotes

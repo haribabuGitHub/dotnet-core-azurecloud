@@ -4149,18 +4149,17 @@
             }
           ],
           "displayColumnHeads": false,
-          "searchCategory": "funds",
+          "searchCategory": "entity",
           "datamanipulationruleengine": false,
           "postextractruleengine": true,
           "preextractruleengine": true,
           "JoinCharactor": ",",
-          "ApiLink": "1099Search",
           "DoNotFormatCurrencyAmount": true,
           "displayFields": [
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0295b9b8ff788aec0bf",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-SSN/Tax ID",
-              "Text": "PayerTaxID",
+              "fieldLink": "5b18733b9227b143bb712f4c5b4b6c8166aaed42dc23710f",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Tax Id",
+              "Text": "PayerEntityTaxID",
               "profile": "ReplaceHyphen",
               "IsPrimaryField": true
             },
@@ -4171,82 +4170,66 @@
               "profile": "1099DefaultValue1"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Name",
+              "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
               "Text": "PayerLastName",
-              "profile": "1099Default"
+              "profile": "1099Default",
+              "IsRequiredField": true
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029c1e1721ca4e04562b423f17df8ff3412",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Also Known As",
+              "fieldLink": "5b18733b9227b1432388ad638825796cc1fd3a713ff0f99dd0aef97876d52cfc",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Also Known As",
               "Text": "AlsoKnownAs",
               "profile": "1099Default"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "fieldLink": "5b18733b9227b143db627c58e487c2c3e127421d055cdd48",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Address 1",
               "Text": "PayerAddress1",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029f81cbfb48ea0840e",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 2",
+              "fieldLink": "5b18733b9227b143db627c58e487c2c3ccd1f810413d6c4f",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Address 2",
               "Text": "PayerAddress2",
               "profile": "IgnoreFieldInExtract"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c02935a0b911bf227eef",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Address 1",
+              "fieldLink": "5b18733b9227b143db627c58e487c2c3e127421d055cdd48",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Address 1",
               "Text": "PayerAddress",
               "profile": "1099Default"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0297fcdff23a05fdd2b",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-City",
+              "fieldLink": "5b18733b9227b1432cd8181f28f17a7b74ca9b8231992431",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->City",
               "Text": "PayerCity",
               "profile": "1099Default"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029ec371ada6c41b6f8dba2e4eac63103ca",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "fieldLink": "5b18733b9227b1430d01755b920eeaae8bf1ac0c798e651a",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->State",
               "Text": "PayerState",
               "profile": "1099ShortCodeOnly"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c029472e9ecf93f6c6fd68da6a8b75e03686",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-State",
+              "fieldLink": "5b18733b9227b143651936f80b215cae7cc0c29bf269701e",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->ZIP Code",
               "Text": "PayerZIPCode",
               "profile": "1099Default"
             },
             {
-              "fieldLink": "12daf08e382a7b3a011fb5b87290c0291e835c61f7b4c0c1",
-              "fieldDescription": "Payment Search->Organization Heirarchy->Org Hier.-Office Phone",
+              "fieldLink": "5b18733b9227b14331259971db358021eea90f5d7d4fefe01123b2462c294187",
+              "fieldDescription": "People/Entity Search->ENT_X_CONTACTINFO->Contact Info->Contact Phone",
               "Text": "PayerPhone1",
               "profile": "1099Default"
-            },
+            }
+
+          ],
+          "searchFields": [
             {
-              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f3251694590a3da0ed71b4fefc8b92c41ba7648dc8e30dbf62fc",
-              "fieldDescription": "Payment Search->Funds Payees->Type",
-              "Text": "EntityType",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "8559973c8b220ad6b37615f136a08e58573c966477152b97b5216f15223cfada",
-              "fieldDescription": "Payment Search->ENTTITY CATEGORY->Funds Payees->Category",
-              "Text": "EntityType",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d953ad79c925069f297b948bc57d3b60dd7d91ae8458eb47042",
-              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Type",
-              "text": "ParentEntityType",
-              "profile": "IgnoreFieldInExtract"
-            },
-            {
-              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f01e9cc6d709c1f49ec48cb8bd97bf6dd8a98385cd7ec02745",
-              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Category",
-              "text": "ParentEntityType",
-              "profile": "IgnoreFieldInExtract"
+              "fieldLink": "5b18733b9227b1437cf616e0432a0d4b0ab4bc1c715db686",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Entity Id"
             }
           ]
         },
@@ -4413,6 +4396,30 @@
               "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d956865a4329df4f13347b538f299f20ff1",
               "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Deleted?",
               "text": "Payee1099ParentDeleted",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f3251694590a3da0ed71b4fefc8b92c41ba7648dc8e30dbf62fc",
+              "fieldDescription": "Payment Search->Funds Payees->Type",
+              "Text": "EntityType",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "8559973c8b220ad6b37615f136a08e58573c966477152b97b5216f15223cfada",
+              "fieldDescription": "Payment Search->ENTTITY CATEGORY->Funds Payees->Category",
+              "Text": "EntityType",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f08a6228aa33580d953ad79c925069f297b948bc57d3b60dd7d91ae8458eb47042",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Type",
+              "text": "ParentEntityType",
+              "profile": "IgnoreFieldInExtract"
+            },
+            {
+              "fieldLink": "ccf2b89e7ea4a8675b76d17087d56964bb541095503799f01e9cc6d709c1f49ec48cb8bd97bf6dd8a98385cd7ec02745",
+              "fieldDescription": "Payment Search->Funds Payees->Payee-1099Parent Category",
+              "text": "ParentEntityType",
               "profile": "IgnoreFieldInExtract"
             }
           ]
