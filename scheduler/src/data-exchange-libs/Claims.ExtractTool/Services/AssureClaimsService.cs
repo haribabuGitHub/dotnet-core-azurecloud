@@ -30,7 +30,6 @@ namespace Claims.ExtractTool.Services
         public async Task<T> CallRiskmasterAPI<T>(string uri, HttpMethod method, object data = null)
         {
             var token = _headers.GetValues("Authorization").FirstOrDefault();
-            token = token.Replace("bearer ", "");
             _headers.Remove("Authorization");
             _headers.Add("Authorization", token);
             string url = Globals.AppSettings.RiskmasterBaseUrl + uri;
