@@ -500,6 +500,25 @@ namespace Utilities.API.Controllers.Taskmanager
         }
 
         /// <summary>
+        /// Create Job Claim Balancing.
+        /// </summary>
+        /// <param name="claimBalancing">the claimBalancing.</param>
+        /// <returns>model of BESSchedular.</returns>
+        [Route("claimbalancing", Name = "ClaimBalancing_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateJobClaimBalancing(ClaimBalancing claimBalancing)
+        {
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("Claim Balancing", claimBalancing, this.UserLogin), out _, false, false, claimBalancing);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(claimBalancing);
+        }
+
+        /// <summary>
         /// Update Job Reserve Balance.
         /// </summary>
         /// <param name="reserveBalance">the reservebalance.</param>
@@ -556,6 +575,26 @@ namespace Utilities.API.Controllers.Taskmanager
             }
 
             return this.Ok(financialHistoryProcessing);
+        }
+
+        /// <summary>
+        /// Update Job Claim Balancing.
+        /// </summary>
+        /// <param name="claimBalancing">the reservebalance.</param>
+        /// <returns>model of reservebalance.</returns>
+        [Route("claimbalancing", Name = "ClaimBalancing__Save")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult SaveJobClaimBalancing(ClaimBalancing claimBalancing)
+        {
+            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("Reserve Balance", claimBalancing, this.UserLogin);
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, claimBalancing);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(claimBalancing);
         }
     }
 }

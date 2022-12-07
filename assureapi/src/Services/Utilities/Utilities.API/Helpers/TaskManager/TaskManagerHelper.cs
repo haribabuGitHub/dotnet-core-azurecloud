@@ -18,6 +18,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -531,6 +532,30 @@ namespace Utilities.API.Helpers.TaskManager
                                 return financialHistoryProcessing;
                             }
 
+                        case "claimbalancing":
+                            {
+                                ClaimBalancing claimbalancing = new ()
+                                {
+                                    ClmBalanceDate = commonJobDocumentResultMessage.Document.Details.ClmBalanceDate,
+                                    ClaimType = commonJobDocumentResultMessage.Document.Details.ClaimBalancingClaimType,
+                                    PolicySystemsClaimsBalancing = commonJobDocumentResultMessage.Document.Details.PolicySystemsClaimsBalancing,
+                                    AdminLogin = commonJobDocumentResultMessage.Document.Details.AdminLogin,
+                                    AdminPassword = commonJobDocumentResultMessage.Document.Details.AdminPassword,
+                                    PolicySystemsClaimsBalancingList = new TaskManagerHelper().GetPolicySystemsForCreate(connectionStringKeys, configuration, this.userLogin),
+                                    ClaimBalancingClaimType = new TaskManagerHelper().Getcodes(Conversion.ConvertStrToInteger(commonJobDocumentResultMessage.Document.Details.ClaimBalancingClaimType), this.userLogin),
+                                    RowsPerSheet = commonJobDocumentResultMessage.Document.Details.RowsPerSheet,
+                                    ShowClosedClaimsInGrey = commonJobDocumentResultMessage.Document.Details.ShowClosedClaimsInGrey.Equals("True"),
+                                    OnlyOOBSheetNoPull = commonJobDocumentResultMessage.Document.Details.OnlyOOBSheetNoPull.Equals("True"),
+                                    ExcludeMasterCo = commonJobDocumentResultMessage.Document.Details.ExcludeMasterCo.Equals("True"),
+                                    AdditionalEmailId = commonJobDocumentResultMessage.Document.Details.AdditionalEmailId,
+                                    BatchSize = commonJobDocumentResultMessage.Document.Details.BatchSize,
+                                };
+
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, claimbalancing);
+                                claimbalancing.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return claimbalancing;
+                            }
+
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
@@ -647,6 +672,57 @@ namespace Utilities.API.Helpers.TaskManager
             };
 
             return lstOption;
+        }
+
+        /// <summary>
+        /// Get Reserve Balance Options List.
+        /// </summary>
+        /// <param name="connectionStrings">The Connection Strings.</param>
+        /// <param name="configuration">The Configrations.</param>
+        /// <param name="userLogin">The UserLogin.</param>
+        /// <returns>TaskType list.</returns>
+        public List<TaskType> GetPolicySystemsForCreate(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            bool isRecordsFound = false;
+            string sSQL;
+            sSQL = "SELECT POLICY_SYSTEM_ID,POLICY_SYSTEM_NAME FROM POLICY_X_WEB WHERE FINANCIAL_UPD_FLAG = -1 ORDER BY POLICY_SYSTEM_NAME ";
+            List<TaskType> lstBindList = new ();
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (reader.Read())
+                {
+                    isRecordsFound = true;
+                    TaskType objBindList = new () { Label = reader.GetValue(1).ToString(), Value = Claims.Common.Conversion.ConvertObjToInt(reader.GetValue(0), 0) };
+                    lstBindList.Add(objBindList);
+                }
+            }
+
+            if (!isRecordsFound)
+            {
+                throw new RMAppException(Globalization.GetString("TaskManager.GetPolicySystem.NoPolicySystemsDefined", userLogin.ClientId));
+            }
+
+            return lstBindList;
+        }
+
+        /// <summary>
+        /// getting codes.
+        /// </summary>
+        /// <param name="claimType">The Connection Strings.</param>
+        /// <param name="userLogin">The Configrations.</param>
+        /// <returns>codes.</returns>
+        public Codes Getcodes(int claimType, UserLogin userLogin)
+        {
+            Codes claimBalancing = new ();
+
+            claimBalancing.Id = claimType;
+            using LocalCache localCache = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            {
+                claimBalancing.ShortCode = localCache.GetShortCode(claimType).Trim();
+                claimBalancing.Desc = localCache.GetCodeDesc(claimType).Trim();
+            }
+
+            return claimBalancing;
         }
 
         /// <summary>

@@ -130,6 +130,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case TASK_HIST_TRACK:
                     this.EditBES(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
                     break;
+                case TASK_CLAIM_BALANCING:
+                    this.EditClaimBalancing(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
+                    this.EditClaimBal(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
+                    this.BindClaimBalDataForEdit(ref xmlDoc, ref tempXmlDoc, langCode);
+                    break;
                 case TASK_PRINT_REGULAR_EOB_BATCH:
                     this.EditPrintBatchEOB(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
                     break;

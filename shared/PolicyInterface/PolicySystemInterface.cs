@@ -8,6 +8,7 @@
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
 
@@ -74,6 +75,162 @@
             return PSMappedCodeID;
         }
 
+        public void GetPolicyDSNDetails(ref string[] sDSNDetails, int p_iPolicySystemId)
+        {
+            sDSNDetails = new string[25];
+            bool flag;
+            string empty ;
+            string p_sDatabase = string.Empty;
+            string p_sUid = string.Empty;
+            string p_sPwd = string.Empty;
+            string p_sLibraryList = string.Empty;
+            string p_sServer = string.Empty;
+            string p_sDriver = string.Empty;
+            try
+            {
+                using DbReader dbReader = DbFactory.GetDbReader(m_sConnectString, "SELECT * FROM POLICY_X_WEB WHERE POLICY_SYSTEM_ID=" + p_iPolicySystemId);
+                if (dbReader.Read())
+                {
+                    empty = RMCryptography.DecryptString(Conversion.ConvertObjToStr(dbReader.GetValue(24)));
+                    flag = GetConnectionFields(empty, ref p_sServer, ref p_sDatabase, ref p_sLibraryList, ref p_sDriver, ref p_sUid, ref p_sPwd);
+                    sDSNDetails[0] = p_sServer;
+                    sDSNDetails[1] = p_sDatabase;
+                    sDSNDetails[2] = p_sLibraryList;
+                    sDSNDetails[3] = p_sDriver;
+                    sDSNDetails[4] = p_sUid;
+                    sDSNDetails[5] = p_sPwd;
+                    sDSNDetails[6] = Conversion.ConvertObjToStr(dbReader.GetValue("POLICY_SYSTEM_NAME"));
+                    sDSNDetails[7] = empty;
+                    sDSNDetails[8] = Conversion.ConvertObjToStr(dbReader.GetValue("CLIENTFILE_FLAG"));
+                    sDSNDetails[9] = Conversion.ConvertObjToStr(dbReader.GetValue("RELEASE_VERSION"));
+                    sDSNDetails[10] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_CLMOFFICE"));
+                    sDSNDetails[11] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINER"));
+                    sDSNDetails[12] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_ADJUSTOR"));
+                    sDSNDetails[13] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINERCD"));
+                    sDSNDetails[14] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_CLMOFFICE"));
+                    sDSNDetails[15] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_ADJUSTOR"));
+                    sDSNDetails[16] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINER"));
+                    sDSNDetails[17] = Conversion.ConvertObjToStr(dbReader.GetValue("ENTRYINPMSP0000FORAL"));
+                    sDSNDetails[18] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINERCD"));
+                    sDSNDetails[19] = Conversion.ConvertObjToStr(dbReader.GetValue("EXEMPTCLAIMID"));
+                    sDSNDetails[20] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_POLICY_ENTITY_FLAG"));
+                    sDSNDetails[21] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_VOUCHER_DRFTPMSPAP00"));
+                    sDSNDetails[22] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_PAYEE2_PMSPAP00"));
+                    sDSNDetails[23] = Conversion.ConvertObjToBool(dbReader.GetValue("USE_CLIENT_API"), m_iClientId).ToString();
+                    sDSNDetails[24] = dbReader.GetString("POINT_API_URL");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.PolicySysFetchingError", m_iClientId), ex);
+            }
+        }
+        public bool GetConnectionFields(string sConnectionStr, ref string p_sServer, ref string p_sDatabase, ref string p_sLibraryList, ref string p_sDriver, ref string p_sUid, ref string p_sPwd)
+        {
+            bool result = false;
+            int num;
+            int num2;
+            int num3;
+            string text;
+            string text2 = "";
+            string text3;
+            string text4;
+            try
+            {
+                if (sConnectionStr == string.Empty)
+                {
+                    return result;
+                }
+
+                num3 = 0;
+                do
+                {
+                    num = sConnectionStr.IndexOf(";", num3);
+                    GetTextNumFromsConnectionStr(ref num, num3, sConnectionStr, ref text2);
+
+                    if (text2 != "")
+                    {
+                        num2 = text2.IndexOf("=");
+                        if (num2 > 0)
+                        {
+                            text3 = text2[..num2];
+                            text4 = text2[(num2 + 1)..];
+                            switch (text3.ToLower())
+                            {
+                                case "driver":
+                                    p_sDriver = text4[1..^1];
+                                    break;
+                                case "database":
+                                    p_sDatabase = text4;
+                                    break;
+                                case "defaultlibraries":
+                                    p_sDatabase = text4[..text4.IndexOf(",")];
+                                    p_sLibraryList = text4[(text4.IndexOf(",") + 1)..];
+                                    break;
+                                case "db":
+                                    p_sDatabase = text4;
+                                    break;
+                                case "server":
+                                    p_sServer = text4;
+                                    break;
+                                case "system":
+                                    p_sServer = text4;
+                                    break;
+                                case "srvr":
+                                    p_sServer = text4;
+                                    break;
+                                case "dbalias":
+                                    p_sServer = text4;
+                                    break;
+                                case "dbq":
+                                    text = text4;
+                                    break;
+                                case "uid":
+                                    p_sUid = text4;
+                                    break;
+                                case "userid":
+                                    p_sUid = text4;
+                                    break;
+                                case "pwd":
+                                    p_sPwd = text4;
+                                    break;
+                                case "password":
+                                    p_sPwd = text4;
+                                    break;
+                            }
+                        }
+                    }
+
+                    num3 = num;
+                }
+                while (num3 > 0);
+                result = true;
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(Globalization.GetString("PolicySystemInterface.GetPolicySystemList.PolicySysFetchingError", m_iClientId), ex);
+            }
+
+            return result;
+        }
+
+        public void GetTextNumFromsConnectionStr(ref int num, int num3, string sConnectionStr, ref string text2)
+        {
+            if (num == -1)
+            {
+                text2 = sConnectionStr.Substring(num3, sConnectionStr.Length);
+            }
+            else
+            {
+                text2 = sConnectionStr[num3..num];
+                num++;
+                if (num >= sConnectionStr.Length)
+                {
+                    num = 0;
+                }
+            }
+
+        }
         public XmlDocument GetPolicySystemList(ref int p_iDefaultPolicyId, bool bincludeinternalpolicysystem = false)
         {
             XmlDocument objXmlDocument;

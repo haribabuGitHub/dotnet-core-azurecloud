@@ -145,5 +145,88 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
             }
         }
+        //ajay
+        /// <summary>
+        /// Edits the bes.
+        /// </summary>
+        /// <param name="xmlDoc">The XML document.</param>
+        /// <param name="objTmpElement">The object temporary element.</param>
+        /// <param name="objTmp">The object temporary.</param>
+        /// <param name="tempXmlDocument">The object temporary XML document.</param>
+        /// <returns></returns>
+        private void EditClaimBalancing(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        {
+            XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='user' and @role='admin']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("AdminLogin");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                if (objXmlElement.InnerText.Contains("-au"))
+                {
+                    objXmlElement.InnerText = objXmlElement.InnerText.Remove(0, 3);
+                }
+
+                objTmpElement.AppendChild(objXmlElement);
+            }
+
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='password' and @role='admin']");
+
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("AdminPassword");
+                objXmlElement.InnerText = RMCryptography.DecryptString(objTmpArgElement.InnerText);
+                if (objXmlElement.InnerText.Contains("-ap"))
+                {
+                    objXmlElement.InnerText = objXmlElement.InnerText.Remove(0, 3);
+                }
+
+                objTmpElement.AppendChild(objXmlElement);
+            }
+        }
+        private void EditClaimBal(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        {
+            XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='additionalEmailId']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("AdditionalEmailId");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='rowsPerSheet']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("RowsPerSheet");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='showClosedClaimsInGrey']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("ShowClosedClaimsInGrey");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='onlyOOBSheetNoPull']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("OnlyOOBSheetNoPull");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='excludeMasterCo']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("ExcludeMasterCo");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='batchSize']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("BatchSize");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                objTmpElement.AppendChild(objXmlElement);
+            }
+        }
+        }
     }
-}
