@@ -4574,6 +4574,7 @@
       "searchCategory": "claim",
       "searchName": "",
       "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": true,
       "datamanipulationruleengine": true,
       "postextractruleengine": true,
       "preextractruleengine": true,
@@ -4605,7 +4606,7 @@
               "key": "CurrentDate",
               "source": "system",
               "valueFn": "currentdate",
-              "profile": "Fixed8LengthMMDDYYYY"
+              "profile": "Fixed8LengthYYYYMMDD"
             },
             {
               "key": "Filler177",
@@ -4724,13 +4725,52 @@
           "Text": "PatFirstName",
           "Operation": "<>",
           "SearchInputValue": null
-
-
         }
-
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "ConstantTrailerT0",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantTrailerT0"
+            },
+            {
+              "key": "RREID",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "RREID",
+              "valueFn": "self",
+              "profile": "Fixed9LengthRRE"
+            },
+            {
+              "key": "FileType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultFileType"
+            },
+            {
+              "fieldLink": "",
+              "key": "CurrentDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "profile": "Fixed8LengthYYYYMMDD"
+            },
+            {
+              "key": "RecordCount",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed9Pad0"
+            },
+            {
+              "key": "Filler168",
+              "fieldLink": "",
+              "profile": "FixedLength168"
+            }
+          ]
+        }
       ]
-
-
     }
   },
   "ApiLink": {
@@ -5371,6 +5411,11 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "FixedLength168": {
+        "length": 168,
+        "chartoappend": " ",
+        "position": "append"
+      },
       "CheckNumberPPY": {
         "length": 10,
         "chartoappend": "0",
@@ -5472,6 +5517,10 @@
         "length": 8,
         "dateformat": "MMddyyyy"
       },
+      "Fixed8LengthYYYYMMDD": {
+        "length": 8,
+        "dateformat": "yyyyMMdd"
+      },
       "DefaultConstantR": {
         "length": 1,
         "DefaultValue": "R"
@@ -5479,6 +5528,10 @@
       "DefaultConstantHeaderH0": {
         "length": 2,
         "DefaultValue": "H0"
+      },
+      "DefaultConstantTrailerT0": {
+        "length": 2,
+        "DefaultValue": "T0"
       },
 
       "DefaultFileType": {
