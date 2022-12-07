@@ -578,6 +578,7 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
             this.AddFromAndToDates(rM1099, filterCriteria, objHelper);
+            this.AddUseDoubleQuotes(rM1099, filterCriteria, objHelper);
             return filterCriteria;
         }
 
