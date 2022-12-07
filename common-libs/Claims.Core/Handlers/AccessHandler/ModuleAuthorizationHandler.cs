@@ -556,12 +556,17 @@ namespace Claims.Core.Handlers.AccessHandler
 
         private string GetSearchAccessLevel(ref string smsFuncName, ControllerActionDescriptor controllerActionDescriptor, SecurityHelper securityHelper, string bodyData)
         {
+            string viewId = string.Empty;
+            string viewName = string.Empty;
             if (!string.IsNullOrEmpty(bodyData))
             {
-                object currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
-                object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
-                string viewId = Convert.ToString(objRequest.GetType().GetProperty("ViewId") is object ? objRequest.GetType().GetProperty("ViewId").GetValue(objRequest) : "0");
-                string viewName = Convert.ToString(objRequest.GetType().GetProperty("ViewName") is object ? objRequest.GetType().GetProperty("ViewName").GetValue(objRequest) : string.Empty);
+                if (controllerActionDescriptor.Parameters.Count > 0)
+                {
+                    object currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
+                    object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
+                    viewId = Convert.ToString(objRequest.GetType().GetProperty("ViewId") is object ? objRequest.GetType().GetProperty("ViewId").GetValue(objRequest) : "0");
+                    viewName = Convert.ToString(objRequest.GetType().GetProperty("ViewName") is object ? objRequest.GetType().GetProperty("ViewName").GetValue(objRequest) : string.Empty);
+                }
                 if (viewId == "0" && string.IsNullOrEmpty(viewName))
                 {
                     smsFuncName = "flexiblesearch";

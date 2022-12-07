@@ -226,6 +226,10 @@ namespace Claims.Core.Helpers
                 case "events":
                 case "event":
                     return "event";
+                case "entity":
+                    return "entity";
+                case "funds":
+                    return "funds";
                 default:
                     return string.Empty;
             }
