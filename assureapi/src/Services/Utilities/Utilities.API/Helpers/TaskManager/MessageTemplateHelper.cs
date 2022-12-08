@@ -472,7 +472,7 @@ namespace Utilities.API.Helpers.TaskManager
             List<Link> lstLink = default;
             Job objJob = new Job();
             start--;
-            List<JobOption> options = objJobs.Document.TaskDocument.ArchivedTaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
+            List<JobOption> options = objJobs.Document.TaskDocument.TaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
             options.ForEach(x =>
             {
                 lstLink = new List<Link>();
