@@ -546,7 +546,7 @@ namespace ImportTools.Helpers
                     }
 
                 }
-
+                _DbLayer.ReplaceCollection(importToolDataModel, Globals);
             }
             else
             {
@@ -596,6 +596,7 @@ namespace ImportTools.Helpers
 
                 }
             }
+            _DbLayer.ReplaceCollection(importToolDataModel, Globals);
 
         }
 
