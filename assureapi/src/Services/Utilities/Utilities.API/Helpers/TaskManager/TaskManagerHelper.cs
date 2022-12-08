@@ -675,7 +675,7 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Get Reserve Balance Options List.
+        /// Get Policy Systems ClaimsBalancingList.
         /// </summary>
         /// <param name="connectionStrings">The Connection Strings.</param>
         /// <param name="configuration">The Configrations.</param>

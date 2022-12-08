@@ -131,9 +131,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     this.EditBES(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
                     break;
                 case TASK_CLAIM_BALANCING:
-                    this.EditClaimBalancing(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
-                    this.EditClaimBal(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
-                    this.BindClaimBalDataForEdit(ref xmlDoc, ref tempXmlDoc, langCode);
+                    this.BindClaimBalDataForAdminDetails(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
+                    this.BindClaimBalDataForAdditionalParameter(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
+                    this.BindClaimBalDataForClaimTypePolicySystem(ref xmlDoc, ref tempXmlDoc, langCode);
                     break;
                 case TASK_PRINT_REGULAR_EOB_BATCH:
                     this.EditPrintBatchEOB(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
@@ -200,7 +200,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             if (!xmlDoc.SelectSingleNode("//SystemModuleName").InnerText.Equals(TASK_AUTOMAILMERGE))
             {
                 this.GetPolicySystemsForEdit(ref xmlDoc);
-                this.BindClaimBalDataForEdit(ref xmlDoc, ref tempXmlDoc, langCode);
+                this.BindClaimBalDataForClaimTypePolicySystem(ref xmlDoc, ref tempXmlDoc, langCode);
             }
         }
 

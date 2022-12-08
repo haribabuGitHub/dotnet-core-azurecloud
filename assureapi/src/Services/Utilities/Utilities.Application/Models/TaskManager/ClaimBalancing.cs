@@ -9,12 +9,12 @@ namespace Utilities.Application.Models.TaskManager
     using System.Collections.Generic;
 
     /// <summary>
-    /// Reserve Balance.
+    /// Claim Balancing.
     /// </summary>
     public class ClaimBalancing : ViewModel
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="BesSchedular"/> class.
+        /// Initializes a new instance of the <see cref="ClaimBalancing"/> class.
         /// </summary>
         public ClaimBalancing()
         {
@@ -36,10 +36,10 @@ namespace Utilities.Application.Models.TaskManager
         }
 
         /// <summary>
-        /// Gets or sets the Reserve Balance OptionsList.
+        /// Gets or sets the Policy Systems ClaimsBalancingList.
         /// </summary>
         /// <value>
-        /// The Reserve Balance OptionsList.
+        /// The Policy Systems ClaimsBalancingList.
         /// </value>
         public List<TaskType> PolicySystemsClaimsBalancingList { get; set; }
 

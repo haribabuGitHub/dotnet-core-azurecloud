@@ -207,7 +207,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     scheduleDetails.Config = objXmlDoc.OuterXml;
                     break;
                 case TASK_CLAIM_BALANCING:
-                    this.BindClaimBalDataForEdit(ref xmlDocument, ref objXmlDoc, languageCode, true);
+                    this.BindClaimBalDataForClaimTypePolicySystem(ref xmlDocument, ref objXmlDoc, languageCode, true);
                     scheduleDetails.Config = objXmlDoc.OuterXml;
                     break;
                 case TASK_GMAILSYNC:

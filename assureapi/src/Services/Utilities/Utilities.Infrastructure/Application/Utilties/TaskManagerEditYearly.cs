@@ -145,16 +145,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
             }
         }
-        //ajay
         /// <summary>
-        /// Edits the bes.
+        /// Edits the EditClaimBalancing.
         /// </summary>
         /// <param name="xmlDoc">The XML document.</param>
         /// <param name="objTmpElement">The object temporary element.</param>
         /// <param name="objTmp">The object temporary.</param>
         /// <param name="tempXmlDocument">The object temporary XML document.</param>
         /// <returns></returns>
-        private void EditClaimBalancing(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        private void BindClaimBalDataForAdminDetails(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
         {
             XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='user' and @role='admin']");
             if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
@@ -183,7 +182,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objXmlElement);
             }
         }
-        private void EditClaimBal(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        private void BindClaimBalDataForAdditionalParameter(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
         {
             XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='additionalEmailId']");
             if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)

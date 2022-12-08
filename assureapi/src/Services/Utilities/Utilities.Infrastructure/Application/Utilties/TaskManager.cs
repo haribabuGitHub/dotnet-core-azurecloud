@@ -168,7 +168,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="tempXmlDoc">The object temporary XML document.</param>
         /// <param name="languageCode">The s language code.</param>
         /// <param name="isForUpdate">if set to <c>true</c> [b for update].</param>
-        public void BindClaimBalDataForEdit(ref XmlDocument xmlDocument, ref XmlDocument tempXmlDoc, string languageCode, bool isForUpdate = false)
+        public void BindClaimBalDataForClaimTypePolicySystem(ref XmlDocument xmlDocument, ref XmlDocument tempXmlDoc, string languageCode, bool isForUpdate = false)
         {
             try
             {

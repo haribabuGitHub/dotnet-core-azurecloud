@@ -57,12 +57,12 @@ namespace Claims.Scheduler.ClaimBalancing
         private int iTotalGreenRows = 0;
         private int iTotalGreyRows = 0;
         private int iTotalRows = 0;
-        private string m_sExcludeThisMasterComp = string.Empty;//rupal
-        private readonly int m_iBatchSize = 10000;//rma 36698
-        private int rowsPerSheet = 5000;//rma 36698
-        private string sTempalteFileName = "";////rma 36698
-        private string sReportFileName = "";////rma 36698
-        private string sHistoryFileName = "";//rma 36698
+        private string m_sExcludeThisMasterComp = string.Empty;
+        private readonly int m_iBatchSize = 10000;
+        private int rowsPerSheet = 5000;
+        private string sTempalteFileName = "";
+        private string sReportFileName = "";
+        private string sHistoryFileName = "";
         private string sFolderPath = string.Empty;
         internal bool bErrorOccured = false;
         private readonly Dictionary<string, string> parms;
@@ -122,7 +122,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 sPointLossDate = ConvertDateToPoint(m_sDateofClaim);
                 this.jobLogger.LogInformation("sPointLossDate" + sPointLossDate);
 
-                objCache = new LocalCache(m_sAdminDbConnstring, m_iClientId, configKeys, connectionStringKeys);//sonali               
+                objCache = new LocalCache(m_sAdminDbConnstring, m_iClientId, configKeys, connectionStringKeys);               
                 sPolicySystemId = this.parms["policySystem"];
                 m_sClaimTypeCode = this.parms["ClaimType"];
                 sPolicySystemName = GetPolicySystemName();
@@ -135,7 +135,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 #endregion
 
                 #region get point connection string and verify the same
-                if (m_sOnlyOOBSheet.ToUpper().Equals("FALSE"))//RUPAL:CLAIM BALANCING ADDITIONAL ENH
+                if (m_sOnlyOOBSheet.ToUpper().Equals("FALSE"))
                 {
                     GetPointConnStr();
                 }
@@ -145,15 +145,15 @@ namespace Claims.Scheduler.ClaimBalancing
                 CheckSMTPisConfigured();
                 #endregion
 
-                if (m_sOnlyOOBSheet.ToUpper().Equals("FALSE"))//RUPAL:CLAIM BALANCING ADDITIONAL ENH
+                if (m_sOnlyOOBSheet.ToUpper().Equals("FALSE"))
                 {
                     TruncateClmBalData();
                     bool policyCurrencyOn = false;
                     sPointSQL = CheckMultiCurrencyAtPoint(sPointLossDate, sClaimTypeShortCode);
 
-                    //rma 36698 starts
+                    
                     PrepareDataTableAndInsertToClmBalTable(sPointSQL, policyCurrencyOn);
-                    //rma 36698 ends
+                    
                     this.jobLogger.LogInformation("Data successfully pulled from policy system to RMA.");
                 }
 
@@ -162,10 +162,9 @@ namespace Claims.Scheduler.ClaimBalancing
                 sSQL_OOB = PrpareSqlForOOB(m_sExcludeThisMasterComp);
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sAdminDbConnstring, sSQL_OOB.ToString()))
                 {
-                    //rma 36698 starts
+
                     PrepareDataForExcel(objRdr, sFolderPath);
-                    //Ankit Start Added objAppHelper & sbErrMsg parameters                    
-                    //rma 36698 ends
+
                 }
                 this.jobLogger.LogInformation("Data(if any) exported to excel.");
                 #endregion
@@ -174,7 +173,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 SendEmail();
                 #endregion
                 this.jobLogger.LogInformation("Claim Balancing Completed Successfully.");
-            }//try block ends
+            }
             catch (Exception exc)
             {
                 this.jobLogger.LogError("Claim Balancing Completed With Errors");
@@ -183,7 +182,7 @@ namespace Claims.Scheduler.ClaimBalancing
             }
             finally
             {
-                FileToDatabase(sReportFileName, sFolderPath, m_iJobId);//rma 36698
+                FileToDatabase(sReportFileName, sFolderPath, m_iJobId);
 
             }
             return "success";
@@ -222,7 +221,7 @@ namespace Claims.Scheduler.ClaimBalancing
                         else
                             sEmailAddr += "," + sAdditionalEmailId;
                     }
-                    //RMA-36251: end
+                    
                     if (sEmailAddr == string.Empty || sAdminEmailAdd == string.Empty)
                         throw new RMAppException("Invalid From/To email address. Mail was not sent!");
                     Mailer objMail = new(m_iClientId, connectionStringKeys)
@@ -260,7 +259,7 @@ namespace Claims.Scheduler.ClaimBalancing
             m_objSecDbConnection = DbFactory.GetDbConnection(connectionStringKeys.RMXSecurity);
             m_objSecDbConnection.Open();
         }
-        //rma 36698 starts
+
         private void InsertBulkDataToClaimBalancingTable(System.Data.DataTable dt)
         {
             try
@@ -270,7 +269,7 @@ namespace Claims.Scheduler.ClaimBalancing
                     #region Insert bulk Data for SQL Server
                     using SqlBulkCopy sbc = new(sConStr);
                     sbc.DestinationTableName = "CLAIM_BALANCING";
-                    sbc.BatchSize = m_iBatchSize;//10000;// Number of records to be processed in one go   
+                    sbc.BatchSize = m_iBatchSize; 
                     sbc.ColumnMappings.Add("ROW_ID", "ROW_ID");
                     sbc.ColumnMappings.Add("CLAIM_NUMBER", "CLAIM_NUMBER");
                     sbc.ColumnMappings.Add("P_CLAIM_NUMBER", "P_CLAIM_NUMBER");
@@ -291,8 +290,8 @@ namespace Claims.Scheduler.ClaimBalancing
                     sbc.ColumnMappings.Add("P_MASTERCO", "P_MASTERCO");
                     sbc.ColumnMappings.Add("P_CURRENCY", "P_CURRENCY");
 
-                    sbc.NotifyAfter = dt.Rows.Count;// Number of records after which client has to be notified about its status                    
-                    sbc.WriteToServer(dt);// Finally write to server
+                    sbc.NotifyAfter = dt.Rows.Count;                    
+                    sbc.WriteToServer(dt);
                     sbc.Close();
                     #endregion
             }
@@ -427,7 +426,7 @@ namespace Claims.Scheduler.ClaimBalancing
                     iCURRENCY.Value = CURRENCY;
 
                     OracleCommand cmd = connection.CreateCommand();
-                    cmd.CommandText = "INSERT INTO BULKINSERTTEST (ROW_ID, CLAIM_NUMBER, P_CLAIM_NUMBER,P_CLMTSEQ,P_POLCOVSEQ,P_RESVNO,P_RESVTYPE,P_LOSSCODE,P_CURRESV,P_PAID_TOTAL,P_OFFICE,P_TRANS_SEQ,P_CLAIMTYPE,P_CLAIM_STATUS,P_LOSSDATE,DTTM_ADDED,P_RECSTATUS,P_MASTERCO,P_CURRENCY) VALUES (:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16, :17, :18, :19)";
+                    cmd.CommandText = "INSERT INTO CLAIM_BALANCING (ROW_ID, CLAIM_NUMBER, P_CLAIM_NUMBER,P_CLMTSEQ,P_POLCOVSEQ,P_RESVNO,P_RESVTYPE,P_LOSSCODE,P_CURRESV,P_PAID_TOTAL,P_OFFICE,P_TRANS_SEQ,P_CLAIMTYPE,P_CLAIM_STATUS,P_LOSSDATE,DTTM_ADDED,P_RECSTATUS,P_MASTERCO,P_CURRENCY) VALUES (:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16, :17, :18, :19)";
                     cmd.ArrayBindCount = ids.Length;
                     cmd.Parameters.Add(id);
                     cmd.Parameters.Add(iclaimnumber);
@@ -484,7 +483,7 @@ namespace Claims.Scheduler.ClaimBalancing
             DbReader objReader;
             string ssQLTruncate = "TRUNCATE TABLE CLAIM_BALANCING_PARMS";
             DbFactory.ExecuteNonQuery(m_sAdminDbConnstring, ssQLTruncate);
-            objSysSettings = new SysSettings(m_sAdminDbConnstring, m_iClientId, configKeys, connectionStringKeys);//sonali
+            objSysSettings = new SysSettings(m_sAdminDbConnstring, m_iClientId, configKeys, connectionStringKeys);
             int iClaimBasedDate = -1;
             if (int.Equals(objSysSettings.PolicyCvgType, 1))
             {
@@ -695,9 +694,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 dt.Rows.Add(dr);
                 #endregion
 
-                //populate data table from reader in chunks and insert the data table rows in the claim balancing table in one go. This will help us in
-                //getting out of memory erros when numbers of records to be pulled from point are very high. Also, inserting bulk data in one go through bulk copy classes
-                //will help in improving the insertion time
+                
 
                 if (iRunnigRowIDForBatch == m_iBatchSize)
                 {
@@ -726,7 +723,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 dt.Clear();
             }
         }
-        //rma 36698 ends
+        
 
         private StringBuilder PrpareSqlForOOB(string m_sExcludeThisMasterComp)
         {
@@ -758,7 +755,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
             return sbSQL_OOB;
         }
-        //agaikwad start
+        
         public void FileToDatabase(string sXMLfilePath, string sFolderPath, int m_JobId)
         {
             FileStream stream = null;
@@ -771,7 +768,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 sFldPath = sFolderPath + "\\";
                 sZipFileName = Conversion.ToDbDateTime(DateTime.Now) + ".zip";
                 using var zip = new ZipFile(sFldPath + sZipFileName);
-                //Add the Excel report file if any
+                
                 if (File.Exists(sXMLfilePath))
                 {
                     zip.AddFile(sXMLfilePath, string.Empty);
@@ -980,14 +977,14 @@ namespace Claims.Scheduler.ClaimBalancing
             const string GROUP_NAME = "CONN_STR_VALUE";
             string strMatchValue;
 
-            //Get the Match for the string
+            
             System.Text.RegularExpressions.Match regExMatch = Regex.Match(strConnectionString, strRegExpr, RegexOptions.IgnoreCase);
-            //Get the matching value for the specified group name
+            
             strMatchValue = regExMatch.Groups[GROUP_NAME].Value;
             return strMatchValue;
         }
 
-        private string GetEmailByLoginName(string p_sUserName, string p_sConn)   //Ankit Start Added objAppHelper & sbErrMsg parameters
+        private string GetEmailByLoginName(string p_sUserName, string p_sConn)   
         {
             string sEmailAddr = string.Empty;
             string sSQL;
@@ -1012,7 +1009,7 @@ namespace Claims.Scheduler.ClaimBalancing
             return sEmailAddr;
         }
 
-        //rma 36698 starts
+        
         private void PrepareDataForExcel(DbReader p_objRdr, string sFolderPath)
         {
             #region variable declaration
@@ -1033,11 +1030,10 @@ namespace Claims.Scheduler.ClaimBalancing
                 #endregion
 
                 #region Prepare Data Table from Reader and export to excel
-                //free up the memory by clearing the data table once chunk of data is exported to excel
-                // repopulate the data table with next set of rows and export them again in small chunks
+
                 if (dtSchema != null)
                 {
-                    ResultsData.Columns.Add("Comments"); //this is a manipulated column
+                    ResultsData.Columns.Add("Comments"); 
                     foreach (DataRow drow in dtSchema.Rows)
                     {
                         string columnName = Convert.ToString(drow["ColumnName"]);
@@ -1045,11 +1041,11 @@ namespace Claims.Scheduler.ClaimBalancing
                         listCols.Add(column);
                         ResultsData.Columns.Add(column);
                     }
-                    ResultsData.Columns.Add("DIFF_RES");//this is a manipulated column
-                    ResultsData.Columns.Add("DIFF_PAY");//this is a manipulated column
-                    ResultsData.Columns.Add("RowColor");//this is a manipulated column
+                    ResultsData.Columns.Add("DIFF_RES");
+                    ResultsData.Columns.Add("DIFF_PAY");
+                    ResultsData.Columns.Add("RowColor");
 
-                    //read data from reader and populate data table                   
+                
                     while (p_objRdr.Read())
                     {
                         DataRow dataRow = ResultsData.NewRow();
@@ -1070,7 +1066,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
                     ExportDataToExcelSheet(firstTime, sFolderPath, ResultsData, objcache);
                     ResultsData.Clear();
-                    // Call Close when done reading.
+                    
                     p_objRdr.Close();
                 }
                 #endregion
@@ -1099,7 +1095,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 #endregion
 
                 using SpreadsheetDocument spreadsheetDocument = SpreadsheetDocument.Open(sReportFileName, true);
-                //Prepare "OPEN XML Excel Sheet"
+                
                 WorkbookPart workbookpart = spreadsheetDocument.WorkbookPart;
                 workbookpart.Workbook ??= new Workbook();
 
@@ -1122,14 +1118,14 @@ namespace Claims.Scheduler.ClaimBalancing
                 var sheets = spreadsheetDocument.WorkbookPart.Workbook.Sheets;
                 if (sheets.Elements<Sheet>().Any())
                 {
-                    sheetId = sheets.Elements<Sheet>().Max(s => s.SheetId.Value) + 1;////Set the new sheet id
+                    sheetId = sheets.Elements<Sheet>().Max(s => s.SheetId.Value) + 1;
                 }
                 else
                 {
                     sheetId = 1;
                 }
 
-                // Append a new worksheet and associate it with the workbook.
+                
                 var sheet = new Sheet()
                 {
                     Id = spreadsheetDocument.WorkbookPart.
@@ -1156,7 +1152,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 foreach (DataRow dataRow in ResultsData.Rows)
                 {
                     var newExcelRow = new Row();
-                    DataRow row = UpdateDataRow(dataRow, objcache); //update data table row with calculated fields                  
+                    DataRow row = UpdateDataRow(dataRow, objcache);              
                     foreach (DataColumn col in ResultsData.Columns)
                     {
                         if (ExportColumnToExcel(col.ColumnName, out CellValues CellDataType))
@@ -1199,8 +1195,8 @@ namespace Claims.Scheduler.ClaimBalancing
                 #endregion
 
                 #region Save and close the worksheet
-                workbookpart.Workbook.Save();//save the workbook
-                spreadsheetDocument.Close();// Close the document.
+                workbookpart.Workbook.Save();
+                spreadsheetDocument.Close();
                 #endregion
 
                 #region copy the file to history folder
@@ -1226,7 +1222,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 {
                     DataType = CellValues.String,
                     CellValue = new CellValue(column.ColumnName),
-                    StyleIndex = 1 //bold
+                    StyleIndex = 1
                 };
                 headerRow.AppendChild(ExcelCell);
             }
@@ -1251,7 +1247,7 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             if (bfirstTime && File.Exists(sTempalteFileName))
             {
-                //check if the destination report file is already present, then delete the file and copy the template file to a new report file
+                
                 if (File.Exists(sReportFileName))
                 {
                     File.Delete(sReportFileName);
@@ -1294,21 +1290,21 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             return new Stylesheet(
                  new Fonts(
-            new Font(                                                               // Index 0 – The default font.
+            new Font(                                                               
                 new FontSize() { Val = 11 },
                 new Color() { Rgb = new HexBinaryValue() { Value = "000000" } },
                 new FontName() { Val = "Calibri" }),
-            new Font(                                                               // Index 1 – The bold font.
+            new Font(                                                              
                 new Bold(),
                 new FontSize() { Val = 11 },
                 new Color() { Rgb = new HexBinaryValue() { Value = "000000" } },
                 new FontName() { Val = "Calibri" }),
-            new Font(                                                               // Index 2 – The Italic font.
+            new Font(                                                               
                 new Italic(),
                 new FontSize() { Val = 11 },
                 new Color() { Rgb = new HexBinaryValue() { Value = "000000" } },
                 new FontName() { Val = "Calibri" }),
-            new Font(                                                               // Index 2 – The Times Roman font. with 16 size
+            new Font(                                                               
                 new FontSize() { Val = 16 },
                 new Color() { Rgb = new HexBinaryValue() { Value = "000000" } },
                 new FontName() { Val = "Times New Roman" })
@@ -1368,7 +1364,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
                 ),
                 new Borders(
-                    new Border(                                                         // Index 0 – The default border.
+                    new Border(                                                        
                         new LeftBorder(),
                         new RightBorder(),
                         new TopBorder(),
@@ -1403,15 +1399,15 @@ namespace Claims.Scheduler.ClaimBalancing
                 ),
                 new CellFormats(
                     new CellFormat() { FontId = 0, FillId = 0, BorderId = 0 },                         
-                    new CellFormat() { FontId = 1, FillId = 0, BorderId = 1, ApplyFont = true, ApplyBorder = true },       // Index 1 – Bold 
-                    new CellFormat() { FontId = 2, FillId = 0, BorderId = 0, ApplyFont = true, ApplyBorder = true },       // Index 2 – Italic
-                    new CellFormat() { FontId = 3, FillId = 0, BorderId = 0, ApplyFont = true, ApplyBorder = true },       // Index 3 – Times Roman
-                    new CellFormat() { FontId = 0, FillId = 2, BorderId = 1, ApplyFill = true, ApplyBorder = true },       // Index 4 – Yellow Fill
-                    new CellFormat() { FontId = 0, FillId = 3, BorderId = 1, ApplyFill = true, ApplyBorder = true },       // Index 5 – red Fill
-                    new CellFormat() { FontId = 0, FillId = 4, BorderId = 1, ApplyFill = true, ApplyBorder = true },       // Index 6 – green Fill
-                    new CellFormat() { FontId = 0, FillId = 5, BorderId = 1, ApplyFill = true, ApplyBorder = true },       // Index 7 – white Fill
-                    new CellFormat() { FontId = 0, FillId = 6, BorderId = 1, ApplyFill = true, ApplyBorder = true },       // Index 8 – grey Fill
-                    new CellFormat() { FontId = 0, FillId = 0, BorderId = 1, ApplyBorder = true }     // Index 9 – Border
+                    new CellFormat() { FontId = 1, FillId = 0, BorderId = 1, ApplyFont = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 2, FillId = 0, BorderId = 0, ApplyFont = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 3, FillId = 0, BorderId = 0, ApplyFont = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 0, FillId = 2, BorderId = 1, ApplyFill = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 0, FillId = 3, BorderId = 1, ApplyFill = true, ApplyBorder = true },      
+                    new CellFormat() { FontId = 0, FillId = 4, BorderId = 1, ApplyFill = true, ApplyBorder = true },      
+                    new CellFormat() { FontId = 0, FillId = 5, BorderId = 1, ApplyFill = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 0, FillId = 6, BorderId = 1, ApplyFill = true, ApplyBorder = true },       
+                    new CellFormat() { FontId = 0, FillId = 0, BorderId = 1, ApplyBorder = true }    
 
                 )
             );
@@ -1543,7 +1539,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 double dPointPaidTotal = 0; 
                 #endregion
 
-                dRMAPendPay = Conversion.ConvertObjToDouble(row["RMA_PEND_PAY"], m_iClientId);//sonali
+                dRMAPendPay = Conversion.ConvertObjToDouble(row["RMA_PEND_PAY"], m_iClientId);
                 dRMAPaidTotal = Conversion.ConvertObjToDouble(row["RMA_PAID_TOTAL"], m_iClientId);
                 dPointPaidTotal = Conversion.ConvertObjToDouble(row["P_PAID_TOTAL"], m_iClientId);
                 dDiffPay = dRMAPaidTotal - dRMAPendPay - dPointPaidTotal;
@@ -1568,7 +1564,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 if (bIsRecordNeverUploadedToPoint)
                 {
                     sRowColor = "White";
-                    iTotalWhiteRows++;//white row.comment is already defined above
+                    iTotalWhiteRows++;
                 }
                 else
                 {
@@ -1581,13 +1577,13 @@ namespace Claims.Scheduler.ClaimBalancing
 
                     if (!bRowColorDecided && (string.IsNullOrEmpty(sRMAClaimNumber) || string.IsNullOrEmpty(sPointClaimNumber)))
                     {
-                        sRowColor = "Green";//Green, record is not mapped between rma and point
+                        sRowColor = "Green";
                         iTotalGreenRows++;
                     }
                     else if (!bRowColorDecided)
                     {
                         GetRowColor(dDiffPay, dDiffRes, ref bRowColorDecided, ref sRowColor, ref iTotalRedRows, ref sCommentsText);
-                        //row color is not decided yet    
+                           
                     }
                 }
                 #endregion
@@ -1618,7 +1614,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
             if (sPointClaimNumber == string.Empty && (dRMAPendReserve != 0 || dRMAHoldReserve != 0 || dRMAPendPay != 0))
             {
-                //first check if a reserve is not uploaded to point. if point claim number is empty, we will assume that the record is not uploaded to point                                    
+                                                  
                 return true;
             }
             return false;
@@ -1636,8 +1632,8 @@ namespace Claims.Scheduler.ClaimBalancing
             double dPointPaidTotal;
             double dRMACollectionTotal = 0;
             #region calculate diff pay
-            //RMA_PAID_TOTAL is paid total if collection is 0 ,RMA_PAID_TOTAL is collection total if payment is 0, RMA_PAID_TOTAL is payment - collection total if both are not 0
-            dRMAPendPay = Conversion.ConvertObjToDouble(row["RMA_PEND_PAY"], m_iClientId);//sonali
+            
+            dRMAPendPay = Conversion.ConvertObjToDouble(row["RMA_PEND_PAY"], m_iClientId);
             dRMAPaidTotal = Conversion.ConvertObjToDouble(row["RMA_PAID_TOTAL"], m_iClientId);
             dPointPaidTotal = Conversion.ConvertObjToDouble(row["P_PAID_TOTAL"], m_iClientId);
             dDiffPay = dRMAPaidTotal - dRMAPendPay - dPointPaidTotal;
@@ -1653,16 +1649,15 @@ namespace Claims.Scheduler.ClaimBalancing
             dRMAHoldReserve = Conversion.ConvertObjToDouble(row["RMA_HOLD_RESERVE"], m_iClientId);
             if (sPointClaimNumber == string.Empty && (dRMAPendReserve != 0 || dRMAHoldReserve != 0 || dRMAPendPay != 0))
             {
-                //first check if a reserve is not uploaded to point. if point claim number is empty, we will assume that the record is not uploaded to point                    
+                                    
                 dDiffPay = 0;
                 dDiffRes = 0;
                 bIsRecordNeverUploadedToPoint = true;
             }
-            else if (dSumRes == 0)// Reserves sums up to 0 for recovery reserves
-            {// we don't process RMA_PEND_PAY to compute reserve difference of recovery reserves.
+            else if (dSumRes == 0)
+            {
                 dDiffRes = dRMACurResv - dRMAPendReserve - dRMAHoldReserve - dPointCurResv;
-                dDiffRes = Math.Round(dDiffRes, 2);
-                //CALCULATE diff reserve by including collection amount in reserve balance
+                dDiffRes = Math.Round(dDiffRes, 2); 
                 dDiffResWithCollectionInResvBal = dRMACurResv + dRMACollectionTotal - dRMAPendReserve - dRMAHoldReserve - dPointCurResv;
                 dDiffResWithCollectionInResvBal = Math.Round(dDiffResWithCollectionInResvBal, 2);
             }
@@ -1670,7 +1665,6 @@ namespace Claims.Scheduler.ClaimBalancing
             {
                 dDiffRes = dRMACurResv + dRMAPendPay - dRMAPendReserve - dRMAHoldReserve - dPointCurResv;
                 dDiffRes = Math.Round(dDiffRes, 2);
-                //CALCULATE diff reserve by including collection amount in reserve balance
                 dDiffResWithCollectionInResvBal = dRMACurResv + dRMACollectionTotal + dRMAPendPay - dRMAPendReserve - dRMAHoldReserve - dPointCurResv;
                 dDiffResWithCollectionInResvBal = Math.Round(dDiffResWithCollectionInResvBal, 2);
             }
@@ -1686,8 +1680,6 @@ namespace Claims.Scheduler.ClaimBalancing
             {
                 sCommentsText = "This reserve might be OOB because collections were not added up in reserve balance as the LOB setting \"Calculate Reserve Balance in Collections\" was not enabled in RMA.";
             }
-            //if reserves are closed and reserve balance is zero in RMA and not in POINT or if reserve balance is zero in point and not in rma, then it might be 
-            //possible that the after save scripts were not run and therefor the reserve is OOB
             else if ((sParentResType == "C" && dDiffRes != 0.0 && dPointCurResv == 0 && dRMACurResv != 0) || (sParentResType == "C" && dDiffRes != 0.0 && dPointCurResv != 0 && dRMACurResv == 0))
             {
                 sCommentsText = "This reserve is OOB because the reserve is closed and the after save scripts were not run to make the reserve amounts zero.";
@@ -1704,19 +1696,17 @@ namespace Claims.Scheduler.ClaimBalancing
             if (dDiffPay != 0.0)
             {
                 bRowColorDecided = true;
-                sRowColor = "Red";//if payment id OOB ,red color
+                sRowColor = "Red";
                 iTotalRedRows++;
             }
             else if (dDiffRes != 0.0)
             {
-                //range.Interior.ColorIndex = iColorIndexYellow; //if reserves are OOB, yellow color
                 bRowColorDecided = true;
                 sRowColor = "Yellow";
                 iTotalYellowRows++;
             }
             else
             {
-                //white row, claim record exists on both rma and point but rma has some pending transactions and the record will be balanced when it will be uploaded to point
                 sCommentsText = "RMA has pending reserves/payments.";
                 bRowColorDecided = true;
                 sRowColor = "White";
@@ -1728,7 +1718,6 @@ namespace Claims.Scheduler.ClaimBalancing
             try
             {
                 using SpreadsheetDocument spreadSheet = SpreadsheetDocument.Open(sReportFileName, true);
-                //Prepare "OPEN XML Excel Sheet"
                 WorkbookPart workbookpart = spreadSheet.WorkbookPart;
                 WorksheetPart worksheetPart = GetWorksheetPartByName(spreadSheet, "Summary");
                 string sDateOfClaim = "";
@@ -1757,26 +1746,26 @@ namespace Claims.Scheduler.ClaimBalancing
 
                     #region Update Cell Values
 
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 3, m_sDataSource);//update dsn name
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 4, m_sLoginName);//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 5, sPolicySystemName);//update dsn name               
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 6, sDateOfClaim);//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 7, sClaimType);//update dsn name
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 8, m_sExcludeThisMasterComp);//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 10, iTotalRows.ToString());//update dsn name
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 11, iTotalWhiteRows.ToString());//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalRedRows.ToString());//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 13, iTotalYellowRows.ToString());//update Report Run By User
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 14, iTotalGreenRows.ToString());//update Report Run By User
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 3, m_sDataSource);
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 4, m_sLoginName);
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 5, sPolicySystemName);            
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 6, sDateOfClaim);
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 7, sClaimType);
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 8, m_sExcludeThisMasterComp);
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 10, iTotalRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 11, iTotalWhiteRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalRedRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 13, iTotalYellowRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 14, iTotalGreenRows.ToString());
                     if (sShowClosedClaimsInGreyColor.ToUpper() == "TRUE")
                     {
-                        GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalGreyRows.ToString());//update Report Run By User
+                        GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalGreyRows.ToString());
                     }
                     #endregion
 
                     #region Save and close the worksheet
-                    workbookpart.Workbook.Save();//save the workbook
-                    spreadSheet.Close();// Close the document.
+                    workbookpart.Workbook.Save();
+                    spreadSheet.Close();
                     #endregion
                 }
             }
@@ -1826,7 +1815,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
             if (!sheets.Any())
             {
-                // The specified worksheet does not exist.
+                
                 return null;
             }
             string relationshipId = sheets.First().Id.Value;
@@ -1835,7 +1824,7 @@ namespace Claims.Scheduler.ClaimBalancing
             return worksheetPart;
 
         }
-        //rma 36698 ends
+        
 
         private string GetPolicySystemClaimTypeShortCode(LocalCache objCache)
         {
@@ -1861,7 +1850,7 @@ namespace Claims.Scheduler.ClaimBalancing
             }
             return p_sClaimTypeShortCode;
         }
-        private void GetPointConnStr()   //Ankit Start Added objAppHelper & sbErrMsg parameters
+        private void GetPointConnStr()   
         {
             PolicySystemInterface objManager;
             sbErrMsg = string.Empty;
@@ -1887,12 +1876,11 @@ namespace Claims.Scheduler.ClaimBalancing
                 sbErrMsg += e.Message;
                 WriteErrorToFile(sbErrMsg, e);
                 this.jobLogger.LogError(sbErrMsg);
-                //Ankit End
                 throw;
             }
         }
 
-        private string GetPolicySystemName()   //Ankit Start Added objAppHelper & sbErrMsg parameters
+        private string GetPolicySystemName()
         {
             string sbErrorMsg;
             try
@@ -1912,7 +1900,6 @@ namespace Claims.Scheduler.ClaimBalancing
                 sbErrorMsg += e.Message;
                 WriteErrorToFile(sbErrorMsg, e);
                 this.jobLogger.LogError(e, sbErrorMsg);
-                //Ankit End
                 throw;
             }
             return sPolicySystemName;
@@ -1972,7 +1959,6 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             string sException;
             sFolderPath = this.configKeys.GetValue<string>("BasePath") + "\\userdata\\Claim Balancing";
-            //rma 36698 starts
             sTempalteFileName = sFolderPath + "\\ClaimBalancing_Template.xlsx";
             sReportFileName = sFolderPath + "\\" + sPolicySystemName + "_ClaimBalancing.xlsx";
             sHistoryFileName = sFolderPath + "\\History\\" + sPolicySystemName + "_ClaimBalancing";
@@ -2023,7 +2009,6 @@ namespace Claims.Scheduler.ClaimBalancing
             }
             catch (Exception)
             {
-                //if point loss date is not in correct format then we will return it as it is
                 strTemp = sPointYYMMDD;
             }
             return strTemp;

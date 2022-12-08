@@ -503,7 +503,7 @@ namespace Utilities.API.Controllers.Taskmanager
         /// Create Job Claim Balancing.
         /// </summary>
         /// <param name="claimBalancing">the claimBalancing.</param>
-        /// <returns>model of BESSchedular.</returns>
+        /// <returns>model of ClaimBalancing.</returns>
         [Route("claimbalancing", Name = "ClaimBalancing_Create")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
@@ -580,14 +580,14 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <summary>
         /// Update Job Claim Balancing.
         /// </summary>
-        /// <param name="claimBalancing">the reservebalance.</param>
-        /// <returns>model of reservebalance.</returns>
+        /// <param name="claimBalancing">the Claim Balancing.</param>
+        /// <returns>model of ClaimBalancing.</returns>
         [Route("claimbalancing", Name = "ClaimBalancing__Save")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
         public IActionResult SaveJobClaimBalancing(ClaimBalancing claimBalancing)
         {
-            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("Reserve Balance", claimBalancing, this.UserLogin);
+            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("Claim Balancing", claimBalancing, this.UserLogin);
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, claimBalancing);
             if (this.Errors.Count > 0)
             {
