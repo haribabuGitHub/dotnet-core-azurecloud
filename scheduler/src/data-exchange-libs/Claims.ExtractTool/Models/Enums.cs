@@ -8,6 +8,7 @@
             CSV,
             JSON,
             EXCEL,
+            ADVANCEDJSON
         }
 
         public enum FileType

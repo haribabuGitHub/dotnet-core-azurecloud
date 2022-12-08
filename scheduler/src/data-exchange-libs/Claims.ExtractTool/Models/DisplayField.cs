@@ -16,5 +16,7 @@
         public string ValueFn { get; set; }
         public bool SendToSearchApi { get; set; } = true;
         public string FieldDescription { get; set; }
+        public string ParentProperty { get; set; }
+        public bool IsList { get; set; }
     }
 }
