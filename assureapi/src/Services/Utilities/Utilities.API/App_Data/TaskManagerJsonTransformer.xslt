@@ -140,6 +140,7 @@
 	<!-- displaycolumnctrlattributes -->
 	<xsl:template name="displaycolumnctrlattributes">
     <xsl:variable name="title" select="@title"/>
+    <xsl:variable name="infotext" select="@infotext"/>
     <xsl:variable name="ref" select="@ref"/>
     <xsl:variable name="codetable" select="@codetable"/>
     <xsl:variable name="tableid" select="@tableid"></xsl:variable>
