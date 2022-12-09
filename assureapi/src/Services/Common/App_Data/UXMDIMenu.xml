@@ -57,7 +57,7 @@
       <item title='Auto Diary Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='autodiary' href='/utilities/autodiary' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>      
       <item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditor' params='?smpage=adminreportqueue' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
       <item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
-      <item title='Task Manager' visible='True' active='True' sysName='UTILITIES' sysModuleName='taskmanager' href='/utilities/taskmanager' cssClass="d-none d-sm-block"></item>
+      <item title='Claim Scheduler' visible='True' active='True' sysName='UTILITIES' sysModuleName='taskmanager' href='/utilities/taskmanager' cssClass="d-none d-sm-block"></item>
       <item title='Manage Custom Tasks' visible='True' active='True' sysName='UTILITIES' sysModuleName='customtasks' href='/utilities/customtasks' cssClass="d-none d-sm-block"></item>
     </item>
     <item title='OSHA report Administration' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href=""> 
