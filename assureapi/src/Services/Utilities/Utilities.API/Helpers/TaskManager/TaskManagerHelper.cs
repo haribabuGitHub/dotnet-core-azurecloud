@@ -716,11 +716,8 @@ namespace Utilities.API.Helpers.TaskManager
             Codes claimBalancing = new Codes();
             claimBalancing.Id = claimType;
             using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
-            {
                 claimBalancing.ShortCode = localCache.GetShortCode(claimType).Trim();
                 claimBalancing.Desc = localCache.GetCodeDesc(claimType).Trim();
-            }
-
             return claimBalancing;
         }
 
