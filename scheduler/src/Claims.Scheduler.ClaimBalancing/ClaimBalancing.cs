@@ -224,7 +224,7 @@ namespace Claims.Scheduler.ClaimBalancing
                     
                     if (sEmailAddr == string.Empty || sAdminEmailAdd == string.Empty)
                         throw new RMAppException("Invalid From/To email address. Mail was not sent!");
-                    Mailer objMail = new(m_iClientId, connectionStringKeys)
+                    Mailer objMail = new Mailer(m_iClientId, connectionStringKeys)
                     {
                         IsBodyHtml = true,
                         To = sEmailAddr,
@@ -267,7 +267,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 string sConStr = m_sAdminDbConnstring[m_sAdminDbConnstring.IndexOf(";")..];
 
                     #region Insert bulk Data for SQL Server
-                    using SqlBulkCopy sbc = new(sConStr);
+                    using SqlBulkCopy sbc = new SqlBulkCopy(sConStr);
                     sbc.DestinationTableName = "CLAIM_BALANCING";
                     sbc.BatchSize = m_iBatchSize; 
                     sbc.ColumnMappings.Add("ROW_ID", "ROW_ID");
@@ -362,69 +362,88 @@ namespace Claims.Scheduler.ClaimBalancing
                         RECSTATUS[j] = Convert.ToString(dt.Rows[j]["P_RECSTATUS"]);
                         MASTERCO[j] = Convert.ToString(dt.Rows[j]["P_MASTERCO"]);
                         CURRENCY[j] = Convert.ToString(dt.Rows[j]["P_CURRENCY"]);
-
                     }
-
-                    OracleParameter id = new();
-                    id.OracleDbType = OracleDbType.Int32;
-                    id.Value = ids;
-                    OracleParameter iclaimnumber = new();
-                    iclaimnumber.OracleDbType = OracleDbType.Varchar2;
-                    iclaimnumber.Value = claimnumber;
-                    OracleParameter ipclaimnumber = new();
-                    ipclaimnumber.OracleDbType = OracleDbType.Varchar2;
-                    ipclaimnumber.Value = pclaimnumber;
-                    OracleParameter iCLMTSEQ = new();
-                    iCLMTSEQ.OracleDbType = OracleDbType.Int32;
-                    iCLMTSEQ.Value = CLMTSEQ;
-                    OracleParameter iPOLCOVSEQ = new();
-                    iPOLCOVSEQ.OracleDbType = OracleDbType.Int32;
-                    iPOLCOVSEQ.Value = POLCOVSEQ;
-                    OracleParameter iRESVNO = new();
-                    iRESVNO.OracleDbType = OracleDbType.Int32;
-                    iRESVNO.Value = RESVNO;
-                    OracleParameter iRESVTYPE = new();
-                    iRESVTYPE.OracleDbType = OracleDbType.Int32;
-                    iRESVTYPE.Value = RESVTYPE;
-                    OracleParameter iLOSSCODE = new();
-                    iLOSSCODE.OracleDbType = OracleDbType.Varchar2;
-                    iLOSSCODE.Value = LOSSCODE;
-                    OracleParameter iCURRRESV = new();
-                    iCURRRESV.OracleDbType = OracleDbType.BinaryDouble;
-                    iCURRRESV.Value = CURRRESV;
-                    OracleParameter iTOTPAYMENT = new();
-                    iTOTPAYMENT.OracleDbType = OracleDbType.BinaryDouble;
-                    iTOTPAYMENT.Value = TOTPAYMENT;
-                    OracleParameter iCLMOFFICE = new();
-                    iCLMOFFICE.OracleDbType = OracleDbType.Varchar2;
-                    iCLMOFFICE.Value = CLMOFFICE;
-                    OracleParameter iTRANSSEQ = new();
-                    iTRANSSEQ.OracleDbType = OracleDbType.Int32;
-                    iTRANSSEQ.Value = TRANSSEQ;
-
-                    OracleParameter iCLAIMTYPE = new();
+                OracleParameter id = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = ids
+                };
+                OracleParameter iclaimnumber = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Varchar2,
+                    Value = claimnumber
+                };
+                OracleParameter ipclaimnumber = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Varchar2,
+                    Value = pclaimnumber
+                };
+                OracleParameter iCLMTSEQ = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = CLMTSEQ
+                };
+                OracleParameter iPOLCOVSEQ = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = POLCOVSEQ
+                };
+                OracleParameter iRESVNO = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = RESVNO
+                };
+                OracleParameter iRESVTYPE = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = RESVTYPE
+                };
+                OracleParameter iLOSSCODE = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Varchar2,
+                    Value = LOSSCODE
+                };
+                OracleParameter iCURRRESV = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.BinaryDouble,
+                    Value = CURRRESV
+                };
+                OracleParameter iTOTPAYMENT = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.BinaryDouble,
+                    Value = TOTPAYMENT
+                };
+                OracleParameter iCLMOFFICE = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Varchar2,
+                    Value = CLMOFFICE
+                };
+                OracleParameter iTRANSSEQ = new OracleParameter
+                {
+                    OracleDbType = OracleDbType.Int32,
+                    Value = TRANSSEQ
+                };
+                OracleParameter iCLAIMTYPE = new OracleParameter();
                     iCLAIMTYPE.OracleDbType = OracleDbType.Varchar2;
                     iCLAIMTYPE.Value = CLAIMTYPE;
-
-                    OracleParameter iRSTATUS = new();
+                    OracleParameter iRSTATUS = new OracleParameter();
                     iRSTATUS.OracleDbType = OracleDbType.Varchar2;
                     iRSTATUS.Value = RSTATUS;
-                    OracleParameter iLOSSDTE = new();
+                    OracleParameter iLOSSDTE = new OracleParameter();
                     iLOSSDTE.OracleDbType = OracleDbType.Varchar2;
                     iLOSSDTE.Value = LOSSDTE;
-                    OracleParameter iADDED = new();
+                    OracleParameter iADDED = new OracleParameter();
                     iADDED.OracleDbType = OracleDbType.Varchar2;
                     iADDED.Value = ADDED;
-                    OracleParameter iRECSTATUS = new();
+                    OracleParameter iRECSTATUS = new OracleParameter();
                     iRECSTATUS.OracleDbType = OracleDbType.Varchar2;
                     iRECSTATUS.Value = RECSTATUS;
-                    OracleParameter iMASTERCO = new();
+                    OracleParameter iMASTERCO = new OracleParameter();
                     iMASTERCO.OracleDbType = OracleDbType.Varchar2;
                     iMASTERCO.Value = MASTERCO;
-                    OracleParameter iCURRENCY = new();
+                    OracleParameter iCURRENCY = new OracleParameter();
                     iCURRENCY.OracleDbType = OracleDbType.Varchar2;
                     iCURRENCY.Value = CURRENCY;
-
                     OracleCommand cmd = connection.CreateCommand();
                     cmd.CommandText = "INSERT INTO CLAIM_BALANCING (ROW_ID, CLAIM_NUMBER, P_CLAIM_NUMBER,P_CLMTSEQ,P_POLCOVSEQ,P_RESVNO,P_RESVTYPE,P_LOSSCODE,P_CURRESV,P_PAID_TOTAL,P_OFFICE,P_TRANS_SEQ,P_CLAIMTYPE,P_CLAIM_STATUS,P_LOSSDATE,DTTM_ADDED,P_RECSTATUS,P_MASTERCO,P_CURRENCY) VALUES (:1, :2, :3, :4, :5, :6, :7, :8, :9, :10, :11, :12, :13, :14, :15, :16, :17, :18, :19)";
                     cmd.ArrayBindCount = ids.Length;
@@ -530,7 +549,7 @@ namespace Claims.Scheduler.ClaimBalancing
             bool bPolicyCurrencyOn = false;
             DbReader objReader;
             string sberror;
-            StringBuilder p_sPointSQL = new();
+            StringBuilder p_sPointSQL = new StringBuilder();
             this.jobLogger.LogInformation("Claims.Scheduler.ClaimBalancing.PullingData", this.m_iClientId, languageCode.ToString());
 
             string sSQL = "select SWITCHVAL from BASSYS1700 where FUNCNAME = 'ALLOW MULTI CURRENCY'";
@@ -569,7 +588,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
         private StringBuilder PointSQLForCurrencyOn(string sPointLossDate, string sClaimTypeShortCode)
         {
-            StringBuilder sSQL = new();
+            StringBuilder sSQL = new StringBuilder();
             sSQL.Append("SELECT PMSPCL42.MASTERCO,TBCL006A.RESVTYPE,PMSPCL42.LOSSCAUSE, AllRecords.*,MAXTransSeqRecords.TRANSEQ MAX_TRANS_SEQ,POLICY_CURRENCY.POLICY_CURRENCY CURRENCY FROM ( ");
             sSQL.Append("SELECT PMSPCL50.CLAIM,PMSPCL50.CLMTSEQ,PMSPCL50.POLCOVSEQ,PMSPCL50.RESVNO,MAX(TRANSSEQ) TRANSEQ FROM PMSPCL50,PMSPCL20 ");
             sSQL.Append("WHERE PMSPCL50.CLAIM = PMSPCL20.CLAIM ");
@@ -602,7 +621,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
         private StringBuilder PointSQLForCurrencyOff(string sPointLossDate, string sClaimTypeShortCode)
         {
-            StringBuilder sbSQL = new();
+            StringBuilder sbSQL = new StringBuilder();
             sbSQL.Append("SELECT PMSPCL42.MASTERCO,TBCL006A.RESVTYPE,PMSPCL42.LOSSCAUSE, AllRecords.*,MAXTransSeqRecords.TRANSEQ MAX_TRANS_SEQ FROM ( ");
             sbSQL.Append("SELECT PMSPCL50.CLAIM,PMSPCL50.CLMTSEQ,PMSPCL50.POLCOVSEQ,PMSPCL50.RESVNO,MAX(TRANSSEQ) TRANSEQ FROM PMSPCL50,PMSPCL20 ");
             sbSQL.Append("WHERE PMSPCL50.CLAIM = PMSPCL20.CLAIM ");
@@ -636,7 +655,7 @@ namespace Claims.Scheduler.ClaimBalancing
             int iRowId = 0;
             int iRunnigRowIDForBatch = 0;
             #region Prepare DataTable Structure
-            DataTable dt = new();
+            DataTable dt = new DataTable();
             dt.Columns.Add("CLAIM_NUMBER");
             dt.Columns.Add("P_CLAIM_NUMBER");
             dt.Columns.Add("P_CLMTSEQ", typeof(int));
@@ -727,8 +746,8 @@ namespace Claims.Scheduler.ClaimBalancing
 
         private StringBuilder PrpareSqlForOOB(string m_sExcludeThisMasterComp)
         {
-            StringBuilder sbSQL_OOB = new();
-            StringBuilder sbMasterCompNotIn = new();
+            StringBuilder sbSQL_OOB = new StringBuilder();
+            StringBuilder sbMasterCompNotIn = new StringBuilder();
             sbSQL_OOB.Append("SELECT * FROM BALANCE_RMA_POINT_OB_V ");
             if (m_sExcludeThisMasterComp != string.Empty)
             {
@@ -1112,8 +1131,8 @@ namespace Claims.Scheduler.ClaimBalancing
 
                 #region add OOB Sheets
                 WorksheetPart worksheetPart = workbookpart.AddNewPart<WorksheetPart>();
-                SheetData sheetData = new();
-                worksheetPart.Worksheet = new(sheetData);
+                SheetData sheetData = new SheetData();
+                worksheetPart.Worksheet = new Worksheet(sheetData);
 
                 var sheets = spreadsheetDocument.WorkbookPart.Workbook.Sheets;
                 if (sheets.Elements<Sheet>().Any())
@@ -1218,7 +1237,7 @@ namespace Claims.Scheduler.ClaimBalancing
                                    select column)
             {
                 _ = new Cell();
-                Cell ExcelCell = new()
+                Cell ExcelCell = new Cell()
                 {
                     DataType = CellValues.String,
                     CellValue = new CellValue(column.ColumnName),
@@ -1269,7 +1288,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 else
                 {
                     cs = new DocumentFormat.OpenXml.Spreadsheet.Columns();
-                    DocumentFormat.OpenXml.Spreadsheet.Column c = new() { Min = Index, Max = Index, Hidden = hidden, Width = dwidth, CustomWidth = true };
+                    DocumentFormat.OpenXml.Spreadsheet.Column c = new DocumentFormat.OpenXml.Spreadsheet.Column() { Min = Index, Max = Index, Hidden = hidden, Width = dwidth, CustomWidth = true };
 #pragma warning disable S3220 // Method calls should not resolve ambiguously to overloads with "params"
                     cs.Append(c);
 #pragma warning restore S3220 // Method calls should not resolve ambiguously to overloads with "params"
@@ -1279,7 +1298,7 @@ namespace Claims.Scheduler.ClaimBalancing
             else
             {
                 cs = new DocumentFormat.OpenXml.Spreadsheet.Columns();
-                DocumentFormat.OpenXml.Spreadsheet.Column c = new() { Min = Index, Max = Index, Hidden = hidden, Width = dwidth, CustomWidth = true };
+                DocumentFormat.OpenXml.Spreadsheet.Column c = new DocumentFormat.OpenXml.Spreadsheet.Column() { Min = Index, Max = Index, Hidden = hidden, Width = dwidth, CustomWidth = true };
 #pragma warning disable S3220 // Method calls should not resolve ambiguously to overloads with "params"
                 cs.Append(c);
 #pragma warning restore S3220 // Method calls should not resolve ambiguously to overloads with "params"
@@ -1923,8 +1942,8 @@ namespace Claims.Scheduler.ClaimBalancing
                 else
                     sFileName = "\\ErrorLog_" + sPolicySystemName + "_ClaimBalancing.txt";
                 string scompletePath = sFldPath + sFileName;
-                StringBuilder lines = new();
-                StackTrace st = new(ex, true);
+                StringBuilder lines = new StringBuilder();
+                StackTrace st = new StackTrace(ex, true);
 
                 StackFrame frame = st.GetFrame(0);
                 lines.AppendLine("Error Occured On : " + System.DateTime.Now.ToShortDateString() + " " + System.DateTime.Now.ToShortTimeString());
