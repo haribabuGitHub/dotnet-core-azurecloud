@@ -229,7 +229,7 @@ namespace Claims.Core.Helpers
                 case "entity":
                     return "entity";
                 case "funds":
-                    return "funds";
+                    return "payment";
                 default:
                     return string.Empty;
             }
