@@ -534,7 +534,7 @@ namespace Utilities.API.Helpers.TaskManager
 
                         case "claimbalancing":
                             {
-                                ClaimBalancing claimbalancing = new ()
+                                ClaimBalancing claimbalancing = new ClaimBalancing
                                 {
                                     ClmBalanceDate = commonJobDocumentResultMessage.Document.Details.ClmBalanceDate,
                                     ClaimType = commonJobDocumentResultMessage.Document.Details.ClaimBalancingClaimType,
@@ -686,13 +686,13 @@ namespace Utilities.API.Helpers.TaskManager
             bool isRecordsFound = false;
             string sSQL;
             sSQL = "SELECT POLICY_SYSTEM_ID,POLICY_SYSTEM_NAME FROM POLICY_X_WEB WHERE FINANCIAL_UPD_FLAG = -1 ORDER BY POLICY_SYSTEM_NAME ";
-            List<TaskType> lstBindList = new ();
+            List<TaskType> lstBindList = new List<TaskType>();
             using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
             {
                 while (reader.Read())
                 {
                     isRecordsFound = true;
-                    TaskType objBindList = new () { Label = reader.GetValue(1).ToString(), Value = Claims.Common.Conversion.ConvertObjToInt(reader.GetValue(0), 0) };
+                    TaskType objBindList = new TaskType() { Label = reader.GetValue(1).ToString(), Value = Claims.Common.Conversion.ConvertObjToInt(reader.GetValue(0), 0) };
                     lstBindList.Add(objBindList);
                 }
             }
@@ -713,10 +713,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>codes.</returns>
         public Codes Getcodes(int claimType, UserLogin userLogin)
         {
-            Codes claimBalancing = new ();
-
+            Codes claimBalancing = new Codes();
             claimBalancing.Id = claimType;
-            using LocalCache localCache = new (userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
+            using LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
             {
                 claimBalancing.ShortCode = localCache.GetShortCode(claimType).Trim();
                 claimBalancing.Desc = localCache.GetCodeDesc(claimType).Trim();

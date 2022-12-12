@@ -248,21 +248,21 @@ namespace Utilities.API.Controllers.Taskmanager
 
                 case "claimbalancing":
                     {
-                        XmlDocument viewXmlDoc = new ();
+                        XmlDocument viewXmlDoc = new XmlDocument();
                         viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
                         XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
-                        XsltArgumentList xsltArgs = new ();
-                        JobsImplementation obj2 = new (document);
-                        StringWriter sw = new ();
+                        XsltArgumentList xsltArgs = new XsltArgumentList();
+                        JobsImplementation obj2 = new JobsImplementation(document);
+                        StringWriter sw = new StringWriter();
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                         List<TaskType> lstBindList;
                         lstBindList = new TaskManagerHelper().GetPolicySystemsForCreate(this.ConnectionStrings, this.Configuration, this.UserLogin);
-                        ClaimBalancing claimBalancing = new ()
+                        ClaimBalancing claimBalancing = new ClaimBalancing()
                         {
                             PolicySystemsClaimsBalancingList = lstBindList,
                             PolicySystemsClaimsBalancing = lstBindList[0].Value.ToString(),
                         };
-                        Scheduler<ClaimBalancing> scheduler = new (claimBalancing);
+                        Scheduler<ClaimBalancing> scheduler = new Scheduler<ClaimBalancing>(claimBalancing);
                         scheduler.Models.Options.Links = this.UpdateLinks("ClaimBalancing");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));

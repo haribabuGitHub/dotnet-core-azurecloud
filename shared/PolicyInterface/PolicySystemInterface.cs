@@ -153,19 +153,19 @@
                         num2 = text2.IndexOf("=");
                         if (num2 > 0)
                         {
-                            text3 = text2[..num2];
-                            text4 = text2[(num2 + 1)..];
+                            text3 = text2.Substring(0, num2);
+                            text4 = text2.Substring(num2 + 1);
                             switch (text3.ToLower())
                             {
                                 case "driver":
-                                    p_sDriver = text4[1..^1];
+                                    p_sDriver = text4.Substring(1, text4.Length - 2);
                                     break;
                                 case "database":
                                     p_sDatabase = text4;
                                     break;
                                 case "defaultlibraries":
-                                    p_sDatabase = text4[..text4.IndexOf(",")];
-                                    p_sLibraryList = text4[(text4.IndexOf(",") + 1)..];
+                                    p_sDatabase = text4.Substring(0, text4.IndexOf(","));
+                                    p_sLibraryList = text4.Substring(text4.IndexOf(",") + 1);
                                     break;
                                 case "db":
                                     p_sDatabase = text4;
