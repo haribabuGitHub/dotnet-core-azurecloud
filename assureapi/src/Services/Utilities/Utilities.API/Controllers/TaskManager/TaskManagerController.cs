@@ -246,6 +246,29 @@ namespace Utilities.API.Controllers.Taskmanager
                         return this.Ok(scheduler);
                     }
 
+                case "claimbalancing":
+                    {
+                        XmlDocument viewXmlDoc = new ();
+                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                        XsltArgumentList xsltArgs = new ();
+                        JobsImplementation obj2 = new (document);
+                        StringWriter sw = new ();
+                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                        List<TaskType> lstBindList;
+                        lstBindList = new TaskManagerHelper().GetPolicySystemsForCreate(this.ConnectionStrings, this.Configuration, this.UserLogin);
+                        ClaimBalancing claimBalancing = new ()
+                        {
+                            PolicySystemsClaimsBalancingList = lstBindList,
+                            PolicySystemsClaimsBalancing = lstBindList[0].Value.ToString(),
+                        };
+                        Scheduler<ClaimBalancing> scheduler = new (claimBalancing);
+                        scheduler.Models.Options.Links = this.UpdateLinks("ClaimBalancing");
+                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                        return this.Ok(scheduler);
+                    }
+
                 default:
                     {
                         if (taskManagerHelper.IsOptionSetAllowed(taskTypeText, this.UserLogin, this.Configuration, this.ConnectionStrings))

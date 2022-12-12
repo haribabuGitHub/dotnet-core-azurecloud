@@ -207,7 +207,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTmp = xmlDocument.CreateElement("dataintegratorjob");
                     int taskTypeId = Conversion.ConvertObjToInt(objDataset.Tables[0].Rows[i]["TASK_TYPE_ID"], this.clientId);
                     string systemModuleName = this.GetSystemModuleName(taskTypeId);
-                    objTmp.InnerText = (string.Compare(systemModuleName, TASK_AUTO_MAIL_MERGE, true) == 0) || (string.Compare(systemModuleName, TASK_AUTOFUNDSBATCH, true) == 0) || (string.Compare(systemModuleName, TASK_CLAIM_BALANCING, true) == 0) ? "-1" : Conversion.ConvertObjToStr(this.IsDetailedStatusDisabled(taskTypeId));
+                    objTmp.InnerText = (string.Compare(systemModuleName, TASK_AUTO_MAIL_MERGE, true) == 0) || (string.Compare(systemModuleName, TASK_AUTOFUNDSBATCH, true) == 0) || (string.Compare(systemModuleName, TASK_CLAIM_BALANCING, true) == 0) ? "True" : Conversion.ConvertObjToStr(this.IsDetailedStatusDisabled(taskTypeId));
                     objTmpElement.AppendChild(objTmp);
                     objTmp = xmlDocument.CreateElement("jobstateid");
                     objTmp.InnerText = string.Empty;
