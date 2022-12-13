@@ -69,7 +69,7 @@ namespace Claims.ExtractTool.Services
                 }
                 objrequest.InputStream = ms;
                 await client.PutObjectAsync(objrequest);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + objrequest.Key + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + objrequest.Key, (int)LogType.Information);
                 return 1;
             }
             finally

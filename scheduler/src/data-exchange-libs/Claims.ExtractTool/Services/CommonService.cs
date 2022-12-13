@@ -180,7 +180,7 @@ namespace Claims.ExtractTool.Services
             {
                 TaskManagerLogsModel TaskManagerLogsModel = new TaskManagerLogsModel
                 {
-                    FileExtension = file.Extension,
+                    FileExtension = file.Name.Split(".")[1],
                     FileContent = Convert.ToBase64String(File.ReadAllBytes(file.FullName)),
                     FileName = file.Name.Split(".")[0],
                     JobId = _globals.JobId,

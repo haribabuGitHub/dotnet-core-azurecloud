@@ -50,7 +50,7 @@ namespace Claims.ExtractTool.Services
             }
             client.UploadFile(stream, ExportDetails.ExportFileName, true);
             DirPath = DirPath + SftpPathSeparator + ExportDetails.ExportFileName;
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + " " + DirPath + ".", (int)LogType.Information);
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + " " + DirPath, (int)LogType.Information);
         }
     }
 }

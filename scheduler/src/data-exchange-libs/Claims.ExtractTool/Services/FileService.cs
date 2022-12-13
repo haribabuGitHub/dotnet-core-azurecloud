@@ -77,7 +77,7 @@ namespace Claims.ExtractTool.Services
                     }
                 }
                 DestDir = Path.Join(DestDir, _globals.OutputFileName);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestDir + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + " " + DestDir, (int)LogType.Information);
             }
             else if (_globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
             {                
