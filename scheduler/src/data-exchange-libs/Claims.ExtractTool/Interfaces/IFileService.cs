@@ -6,6 +6,6 @@ namespace Claims.ExtractTool.Interfaces
     {        
         void WriteFile(string content, ExportDetails ExportDetails);
         string GetTmpFileLocaltion(ExportDetails ExportDetails);
-        void UploadLogFiles();
+        void UploadLogFiles(ExportDetails ExportDetails);
     }
 }
