@@ -86,7 +86,7 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             #region variable declaration
             string sPointLossDate;
-            StringBuilder sPointSQL;
+            StringBuilder sPointSQL= new StringBuilder();
             UserLogin m_objUserLogin;
             LocalCache objCache;
             #endregion
@@ -149,7 +149,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 {
                     TruncateClmBalData();
                     bool policyCurrencyOn = false;
-                    sPointSQL = CheckMultiCurrencyAtPoint(sPointLossDate, sClaimTypeShortCode);
+                     CheckMultiCurrencyAtPoint( ref sPointSQL, sPointLossDate, sClaimTypeShortCode);
 
                     
                     PrepareDataTableAndInsertToClmBalTable(sPointSQL, policyCurrencyOn);
@@ -529,8 +529,6 @@ namespace Claims.Scheduler.ClaimBalancing
                     writer.Fields.Add("POLICY_SYSTEM_ID", sPolicySystemId);
                     writer.Fields.Add("CLAIM_BASED_DATE", iClaimBasedDate);
                     writer.Execute();
-                    writer = null;
-
                 }
             }
             catch (Exception ex)
@@ -544,12 +542,12 @@ namespace Claims.Scheduler.ClaimBalancing
 
         }
 
-        private StringBuilder CheckMultiCurrencyAtPoint(string p_sPointLossDate, string p_sClaimTypeShortCode)
+        private void CheckMultiCurrencyAtPoint( ref StringBuilder p_sPointSQL, string p_sPointLossDate, string p_sClaimTypeShortCode)
         {
             bool bPolicyCurrencyOn = false;
             DbReader objReader;
             string sberror;
-            StringBuilder p_sPointSQL = new StringBuilder();
+          
             this.jobLogger.LogInformation("Claims.Scheduler.ClaimBalancing.PullingData", this.m_iClientId, languageCode.ToString());
 
             string sSQL = "select SWITCHVAL from BASSYS1700 where FUNCNAME = 'ALLOW MULTI CURRENCY'";
@@ -583,7 +581,7 @@ namespace Claims.Scheduler.ClaimBalancing
                 sberror = sbErrMsg + ex.Message;
                 WriteErrorToFile(sberror, ex);
             }
-            return p_sPointSQL;
+            
         }
 
         private StringBuilder PointSQLForCurrencyOn(string sPointLossDate, string sClaimTypeShortCode)
@@ -1132,7 +1130,9 @@ namespace Claims.Scheduler.ClaimBalancing
                 #region add OOB Sheets
                 WorksheetPart worksheetPart = workbookpart.AddNewPart<WorksheetPart>();
                 SheetData sheetData = new SheetData();
+#pragma warning disable S3220 // Method calls should not resolve ambiguously to overloads with "params"
                 worksheetPart.Worksheet = new Worksheet(sheetData);
+#pragma warning restore S3220 // Method calls should not resolve ambiguously to overloads with "params"
 
                 var sheets = spreadsheetDocument.WorkbookPart.Workbook.Sheets;
                 if (sheets.Elements<Sheet>().Any())
@@ -1162,7 +1162,6 @@ namespace Claims.Scheduler.ClaimBalancing
                 #endregion
 
                 #region  Add the header row here.
-                var ExcelCell = new Cell();
                 Row headerRow = AddHeaderRow(ResultsData);
                 sheetData.AppendChild(headerRow);
                 #endregion
@@ -1176,7 +1175,7 @@ namespace Claims.Scheduler.ClaimBalancing
                     {
                         if (ExportColumnToExcel(col.ColumnName, out CellValues CellDataType))
                         {
-                            ExcelCell = new Cell
+                           var ExcelCell = new Cell
                             {
                                 DataType = CellDataType,
                                 CellValue = new CellValue((row[col].ToString()))
@@ -1765,20 +1764,20 @@ namespace Claims.Scheduler.ClaimBalancing
 
                     #region Update Cell Values
 
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 3, m_sDataSource);
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 4, m_sLoginName);
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 5, sPolicySystemName);            
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 6, sDateOfClaim);
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 7, sClaimType);
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 8, m_sExcludeThisMasterComp);
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 10, iTotalRows.ToString());
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 11, iTotalWhiteRows.ToString());
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalRedRows.ToString());
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 13, iTotalYellowRows.ToString());
-                    GetAndUpdateCell(worksheetPart.Worksheet, "B", 14, iTotalGreenRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, 3, m_sDataSource);
+                    GetAndUpdateCell(worksheetPart.Worksheet, 4, m_sLoginName);
+                    GetAndUpdateCell(worksheetPart.Worksheet, 5, sPolicySystemName);            
+                    GetAndUpdateCell(worksheetPart.Worksheet, 6, sDateOfClaim);
+                    GetAndUpdateCell(worksheetPart.Worksheet, 7, sClaimType);
+                    GetAndUpdateCell(worksheetPart.Worksheet, 8, m_sExcludeThisMasterComp);
+                    GetAndUpdateCell(worksheetPart.Worksheet, 10, iTotalRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, 11, iTotalWhiteRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, 12, iTotalRedRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, 13, iTotalYellowRows.ToString());
+                    GetAndUpdateCell(worksheetPart.Worksheet, 14, iTotalGreenRows.ToString());
                     if (sShowClosedClaimsInGreyColor.ToUpper() == "TRUE")
                     {
-                        GetAndUpdateCell(worksheetPart.Worksheet, "B", 12, iTotalGreyRows.ToString());
+                        GetAndUpdateCell(worksheetPart.Worksheet, 12, iTotalGreyRows.ToString());
                     }
                     #endregion
 
@@ -1798,31 +1797,19 @@ namespace Claims.Scheduler.ClaimBalancing
                 throw;
             }
         }
-        private void GetAndUpdateCell(Worksheet worksheet, string columnName, uint rowIndex, string sCellValue)
+        private void GetAndUpdateCell(Worksheet worksheet, uint rowIndex, string sCellValue)
         {
-            Cell cell = null;
+            
             Row row = GetRow(worksheet, rowIndex);
             if (row == null)
                 return;
-            try
-            {
-                cell = row.Elements<Cell>().First(c => string.Compare(c.CellReference.Value, columnName + rowIndex, true) == 0);
-                cell.DataType = CellValues.String;
-                cell.CellValue = new CellValue(sCellValue);
-            }
-            catch (Exception)
-            {
-                //do nothing
-            }
-            if (cell == null)
-            {
-                cell = new Cell
+              Cell cell = new Cell
                 {
                     DataType = CellValues.String,
                     CellValue = new CellValue(sCellValue)
                 };
                 row.AppendChild(cell);
-            }
+            
         }
         private static Row GetRow(Worksheet worksheet, uint rowIndex)
         {
@@ -1908,9 +1895,8 @@ namespace Claims.Scheduler.ClaimBalancing
 
                 if (sPolicySystemName == string.Empty)
                 {
-                    sbErrorMsg = "Policy system name can not be blank. Please provide valid poliy system ID.";
-                    this.jobLogger.LogError(sbErrMsg);
-                    throw new RMAppException(sbErrMsg);
+                    this.jobLogger.LogError("Policy system name can not be blank. Please provide valid poliy system ID.");
+                    throw new RMAppException("Policy system name can not be blank. Please provide valid poliy system ID.");
                 }
             }
             catch (Exception e)
@@ -1994,14 +1980,15 @@ namespace Claims.Scheduler.ClaimBalancing
             string sReturnString = string.Empty;
             try
             {
-                if (string.IsNullOrEmpty(strPointYYYYMMDD))
+
+                if (!string.IsNullOrEmpty(strPointYYYYMMDD) && Conversion.GetDate(strPointYYYYMMDD) == string.Empty && strPointYYYYMMDD != "0")
                 {
-                    if (Conversion.GetDate(strPointYYYYMMDD) == string.Empty)
-                        throw new RMAppException();
                     sYYYY = strPointYYYYMMDD[..4];
                     sCYY = ConvertYearToPoint(sYYYY);
                     sReturnString = sCYY + strPointYYYYMMDD[^4..];
                 }
+                   
+                
             }
             catch (Exception)
             {

@@ -5,7 +5,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;

@@ -92,32 +92,35 @@
                 if (dbReader.Read())
                 {
                     empty = RMCryptography.DecryptString(Conversion.ConvertObjToStr(dbReader.GetValue(24)));
-                    flag = GetConnectionFields(empty, ref p_sServer, ref p_sDatabase, ref p_sLibraryList, ref p_sDriver, ref p_sUid, ref p_sPwd);
-                    sDSNDetails[0] = p_sServer;
-                    sDSNDetails[1] = p_sDatabase;
-                    sDSNDetails[2] = p_sLibraryList;
-                    sDSNDetails[3] = p_sDriver;
-                    sDSNDetails[4] = p_sUid;
-                    sDSNDetails[5] = p_sPwd;
-                    sDSNDetails[6] = Conversion.ConvertObjToStr(dbReader.GetValue("POLICY_SYSTEM_NAME"));
-                    sDSNDetails[7] = empty;
-                    sDSNDetails[8] = Conversion.ConvertObjToStr(dbReader.GetValue("CLIENTFILE_FLAG"));
-                    sDSNDetails[9] = Conversion.ConvertObjToStr(dbReader.GetValue("RELEASE_VERSION"));
-                    sDSNDetails[10] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_CLMOFFICE"));
-                    sDSNDetails[11] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINER"));
-                    sDSNDetails[12] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_ADJUSTOR"));
-                    sDSNDetails[13] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINERCD"));
-                    sDSNDetails[14] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_CLMOFFICE"));
-                    sDSNDetails[15] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_ADJUSTOR"));
-                    sDSNDetails[16] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINER"));
-                    sDSNDetails[17] = Conversion.ConvertObjToStr(dbReader.GetValue("ENTRYINPMSP0000FORAL"));
-                    sDSNDetails[18] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINERCD"));
-                    sDSNDetails[19] = Conversion.ConvertObjToStr(dbReader.GetValue("EXEMPTCLAIMID"));
-                    sDSNDetails[20] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_POLICY_ENTITY_FLAG"));
-                    sDSNDetails[21] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_VOUCHER_DRFTPMSPAP00"));
-                    sDSNDetails[22] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_PAYEE2_PMSPAP00"));
-                    sDSNDetails[23] = Conversion.ConvertObjToBool(dbReader.GetValue("USE_CLIENT_API"), m_iClientId).ToString();
-                    sDSNDetails[24] = dbReader.GetString("POINT_API_URL");
+                   flag= GetConnectionFields(empty, ref p_sServer, ref p_sDatabase, ref p_sLibraryList, ref p_sDriver, ref p_sUid, ref p_sPwd);
+                    if (flag)
+                    {
+                        sDSNDetails[0] = p_sServer;
+                        sDSNDetails[1] = p_sDatabase;
+                        sDSNDetails[2] = p_sLibraryList;
+                        sDSNDetails[3] = p_sDriver;
+                        sDSNDetails[4] = p_sUid;
+                        sDSNDetails[5] = p_sPwd;
+                        sDSNDetails[6] = Conversion.ConvertObjToStr(dbReader.GetValue("POLICY_SYSTEM_NAME"));
+                        sDSNDetails[7] = empty;
+                        sDSNDetails[8] = Conversion.ConvertObjToStr(dbReader.GetValue("CLIENTFILE_FLAG"));
+                        sDSNDetails[9] = Conversion.ConvertObjToStr(dbReader.GetValue("RELEASE_VERSION"));
+                        sDSNDetails[10] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_CLMOFFICE"));
+                        sDSNDetails[11] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINER"));
+                        sDSNDetails[12] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_ADJUSTOR"));
+                        sDSNDetails[13] = Conversion.ConvertObjToStr(dbReader.GetValue("ADDDEFAULT_EXAMINERCD"));
+                        sDSNDetails[14] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_CLMOFFICE"));
+                        sDSNDetails[15] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_ADJUSTOR"));
+                        sDSNDetails[16] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINER"));
+                        sDSNDetails[17] = Conversion.ConvertObjToStr(dbReader.GetValue("ENTRYINPMSP0000FORAL"));
+                        sDSNDetails[18] = Conversion.ConvertObjToStr(dbReader.GetValue("DEFAULT_EXAMINERCD"));
+                        sDSNDetails[19] = Conversion.ConvertObjToStr(dbReader.GetValue("EXEMPTCLAIMID"));
+                        sDSNDetails[20] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_POLICY_ENTITY_FLAG"));
+                        sDSNDetails[21] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_VOUCHER_DRFTPMSPAP00"));
+                        sDSNDetails[22] = Conversion.ConvertObjToStr(dbReader.GetValue("UPLOAD_PAYEE2_PMSPAP00"));
+                        sDSNDetails[23] = Conversion.ConvertObjToBool(dbReader.GetValue("USE_CLIENT_API"), m_iClientId).ToString();
+                        sDSNDetails[24] = dbReader.GetString("POINT_API_URL");
+                    }
                 }
             }
             catch (Exception ex)
@@ -131,7 +134,6 @@
             int num;
             int num2;
             int num3;
-            string text;
             string text2 = "";
             string text3;
             string text4;
@@ -181,9 +183,6 @@
                                     break;
                                 case "dbalias":
                                     p_sServer = text4;
-                                    break;
-                                case "dbq":
-                                    text = text4;
                                     break;
                                 case "uid":
                                     p_sUid = text4;
