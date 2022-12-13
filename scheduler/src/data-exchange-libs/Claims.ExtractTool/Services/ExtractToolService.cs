@@ -498,7 +498,7 @@ namespace Claims.ExtractTool.Services
                 _logService.WriteValidationLog();
                 if (x.CopyJobLogs)
                 {
-                    _fileService.UploadLogFiles();
+                    _fileService.UploadLogFiles(x);
                 }
             });
         }

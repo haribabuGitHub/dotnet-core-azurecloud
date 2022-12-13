@@ -1,7 +1,17 @@
 {
   "Tools": {
     "MBR-CLAIM": {
-      "exportType": "FIXEDLENGTH",
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],      
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
@@ -490,7 +500,17 @@
       ]
     },
     "MBR-ENTITY": {
-      "exportType": "CSV",
+      "ExportDetails": [
+        {
+          "exportformat": "CSV",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "txt",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
       "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
