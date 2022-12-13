@@ -46,7 +46,6 @@ namespace Claims.Scheduler.ClaimBalancing
         private string m_sAdminDbConnstring = string.Empty;
         private string m_sDBOUserId = string.Empty;
         private int m_iJobId = 0;
-        private string sbErrMsg = string.Empty;
         private DbConnection m_objDbConnection = null;
         private string sShowClosedClaimsInGreyColor = string.Empty;
         private string sAdditionalEmailId = string.Empty;
@@ -262,6 +261,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
         private void InsertBulkDataToClaimBalancingTable(System.Data.DataTable dt)
         {
+            string sbErrMsg;
             try
             {
                 string sConStr = m_sAdminDbConnstring[m_sAdminDbConnstring.IndexOf(";")..];
@@ -307,6 +307,7 @@ namespace Claims.Scheduler.ClaimBalancing
 
         private void InsertBulkDataToClaimBalancingTableOracle(System.Data.DataTable dt)
         {
+            string sbErrMsg;
             try
             {
                     string[] sConnStrArray = m_sAdminDbConnstring.Split(';');
@@ -482,6 +483,7 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             string sSMTP;
             string sAdminEmailAdd;
+            string sbErrMsg;
             if (string.Equals(m_sSendEmail.ToUpper(), "TRUE", StringComparison.InvariantCultureIgnoreCase))
             {
                 System.Data.DataTable dtSMTPSettings = RMConfigurationSettings.GetSMTPServerSettings(m_iClientId, connectionStringKeys);
@@ -547,7 +549,7 @@ namespace Claims.Scheduler.ClaimBalancing
             bool bPolicyCurrencyOn = false;
             DbReader objReader;
             string sberror;
-          
+            string sbErrMsg;
             this.jobLogger.LogInformation("Claims.Scheduler.ClaimBalancing.PullingData", this.m_iClientId, languageCode.ToString());
 
             string sSQL = "select SWITCHVAL from BASSYS1700 where FUNCNAME = 'ALLOW MULTI CURRENCY'";
@@ -1005,6 +1007,7 @@ namespace Claims.Scheduler.ClaimBalancing
         {
             string sEmailAddr = string.Empty;
             string sSQL;
+            string sbErrMsg;
             try
             {
 
@@ -1036,6 +1039,7 @@ namespace Claims.Scheduler.ClaimBalancing
             bool firstTime = true;
             var listCols = new List<DataColumn>();
             int c = 0;
+            string sbErrMsg;
             #endregion
             try
             {
@@ -1249,6 +1253,7 @@ namespace Claims.Scheduler.ClaimBalancing
         }
         private void CopyFileHistoryFolder(string sFolderPath)
         {
+            string sbErrMsg;
             if (File.Exists(sReportFileName))
             {
                 if (!Directory.Exists(string.Concat(sFolderPath, "\\History")))
@@ -1733,6 +1738,7 @@ namespace Claims.Scheduler.ClaimBalancing
         }
         private void UpdateSummarySheet(LocalCache objcache)
         {
+            string sbErrMsg;
             try
             {
                 using SpreadsheetDocument spreadSheet = SpreadsheetDocument.Open(sReportFileName, true);
@@ -1859,7 +1865,7 @@ namespace Claims.Scheduler.ClaimBalancing
         private void GetPointConnStr()   
         {
             PolicySystemInterface objManager;
-            sbErrMsg = string.Empty;
+            string sbErrMsg;
             try
             {
                 objManager = new PolicySystemInterface(m_sAdminDbConnstring, m_iClientId, configKeys, connectionStringKeys);
