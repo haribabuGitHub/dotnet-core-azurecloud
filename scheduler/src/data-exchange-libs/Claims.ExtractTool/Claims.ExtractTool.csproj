@@ -14,6 +14,7 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 </Project>

@@ -42,17 +42,27 @@ namespace Claims.ExtractTool.Services
         public void WriteFile(string content, ExportDetails ExportDetails)
         {
             string TmpOutPutDir = CreateTmpOutPutDirectory(ExportDetails);
-            string TmpOutPutFileName =  SetOutPutFileName(ExportDetails);
-            string completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            string TmpOutPutFileName;
+            string completeFilePath;
+            if (ExportDetails.ExportFormat == Enums.ExportType.EXCEL.ToString())
+            {
+                TmpOutPutFileName = ExportDetails.ExportFileName;
+                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
+            else
+            {                
+                 TmpOutPutFileName = SetOutPutFileName(ExportDetails);
+                 completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
             if (ExportDetails.ExportFormat != Enums.ExportType.EXCEL.ToString() && !File.Exists(completeFilePath))
             {
                 File.WriteAllText(completeFilePath, content);
                 
-            }
             if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
             {
                 _globals.ExtractFileDetails.Add(new FileDetails() { FolderName= ExportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
             }
+            }            
             if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
             {                
                 _sftpService.UploadFile(completeFilePath, ExportDetails);
@@ -91,22 +101,10 @@ namespace Claims.ExtractTool.Services
             return Path.Join(CreateTmpOutPutDirectory(ExportDetails), ExportDetails.ExportFileName);                     
         }
 
-        private string AppendDateTimeToFileName(string FileNameWithExtension, ExportDetails ExportDetails)
-        {
-            if (ExportDetails.AppendDateTime)
-            {
-                return FileNameWithExtension.Split(".")[0] + "_" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "." + FileNameWithExtension.Split(".")[1];
-            }
-            else
-            {
-                return FileNameWithExtension;
-            }
-        }
         private void UploadLogFilesToSFTP(List<FileDetails> LogFiles, ExportDetails ExportDetails)
         {
             LogFiles.ForEach(logFile =>
             {
-                ExportDetails.ExportFileName = AppendDateTimeToFileName(logFile.FileName, ExportDetails);             
                 _sftpService.UploadFile(logFile.FullFilePath, ExportDetails);
             });
             
@@ -116,7 +114,6 @@ namespace Claims.ExtractTool.Services
             string DestFilePath = string.Empty;
             LogFiles.ForEach(logFile =>
             {
-                logFile.FileName = AppendDateTimeToFileName(logFile.FileName, ExportDetails);
                 if (ExportDetails.CreateJobFolder)
                 {
                 DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
@@ -134,7 +131,6 @@ namespace Claims.ExtractTool.Services
         {
             LogFiles.ForEach(logFile =>
             {
-                 ExportDetails.ExportFileName = AppendDateTimeToFileName(logFile.FileName, ExportDetails);
                 _s3Service.InitiateS3(logFile.FullFilePath, ExportDetails);
             });
         }
@@ -145,7 +141,7 @@ namespace Claims.ExtractTool.Services
             {
                 if (ExportDetails.AppendDateTime)
                 {
-                    _globals.OutputFileName = ExportDetails.ExportFileName + "_" + System.DateTime.Now.ToString("yyyyMMddHHmmss");
+                    _globals.OutputFileName = ExportDetails.ExportFileName + "_" + _globals.TimeStamp;
                 }
                 else
                 {

@@ -59,6 +59,7 @@ namespace Claims.ExtractTool.Models
         /// Sets the current export format like FIXEDLENGTH,EXCEL,CSV or JSON
         /// </summary>
         public string CurrentExportFormat { get; set; }
+        public string TimeStamp { get; set; }
     }
 
 }
