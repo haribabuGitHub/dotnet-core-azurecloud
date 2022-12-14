@@ -184,7 +184,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (childXmlElement != null && childXmlElement.InnerText != string.Empty)
                     {
                         objClmBalanceDate = xmlDocument.CreateElement("ClmBalanceDate");
-                        objClmBalanceDate.InnerText = childXmlElement.InnerText;
+                        objClmBalanceDate.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(childXmlElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
                         objRootElement.AppendChild(objClmBalanceDate);
                     }
 
