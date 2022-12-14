@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
+using Claims.Models;
 
 namespace Claims.ExtractTool.Services
 {
@@ -12,10 +13,12 @@ namespace Claims.ExtractTool.Services
     {        
         private readonly Globals _globals;
         private readonly IHttpClientFactory _httpClientFactory;
-        protected HttpService(IHttpClientFactory httpClientFactory,Globals globals)
+        private readonly LogService _logService;
+        protected HttpService(IHttpClientFactory httpClientFactory,Globals globals, LogService logService)
         {
             _httpClientFactory = httpClientFactory;
             _globals = globals;
+            _logService = logService;
         }
 
         protected async Task<T> Get<T>(string uri, ExtractToolHttpHeaders headers = null)
@@ -70,6 +73,11 @@ namespace Claims.ExtractTool.Services
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
             var response = await client.SendAsync(message);
             var result = await response.Content.ReadAsStringAsync();
+            ApiMessage apiMsg = JsonConvert.DeserializeObject<ApiMessage>(result);
+            if (apiMsg != null && !string.IsNullOrEmpty(apiMsg.Message))
+            {
+                _logService.AddProcessLog(apiMsg.Message, (int)LogType.Error);
+            }
             return JsonConvert.DeserializeObject<T>(result);
         }
 

@@ -494,8 +494,8 @@ namespace Claims.ExtractTool.Services
                     _Globals.ValidationLogFileName = x.LogFileName.Replace(".", "") + ".txt";
                 }
 
-                _logService.WriteProcessLog();
-                _logService.WriteValidationLog();
+                _logService.WriteProcessLog(x);
+                _logService.WriteValidationLog(x);
                 if (x.CopyJobLogs)
                 {
                     _fileService.UploadLogFiles(x);

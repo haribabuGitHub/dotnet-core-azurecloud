@@ -22,7 +22,7 @@
         /// Gets or Sets value for AppendDateTime. if user has provided a custom file 
         /// but rather copy the extarct file directly at the destional location, this property should be set to false
         /// </summary>
-        public bool AppendDateTime { get; set; } = true;
+        public bool AppendDateTime { get; set; } = false;
         /// Gets or Sets the ExportFolder. IF this is not provided, extract files will be created inside JobFolder. 
         /// if this is provide, a folder with given value will be created inside job folder and extract file will be nested inside Export Folder.
         /// </summary>
