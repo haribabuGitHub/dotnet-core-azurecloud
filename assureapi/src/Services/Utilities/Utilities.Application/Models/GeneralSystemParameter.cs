@@ -3503,5 +3503,52 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/USECLOUDEMAILSETTTING")]
         public bool UseCloudEmailSetting { get; set; }
+
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [use RiskStream].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use RiskStream]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseRiskStream']")]
+        public bool UseRiskStream { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [Automatically Push Claims To RiskStream].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Automatically Push Claims To RiskStream]]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimsToRiskStream']")]
+        public bool ClaimsToRiskStream { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RiskStreamAPIURL.
+        /// </summary>
+        /// <value>
+        /// The RiskStreamAPIURL.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RiskStreamAPIURL']")]
+        public string RiskStreamAPIURL { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RiskStreamTPInd.
+        /// </summary>
+        /// <value>
+        /// The RiskStreamTPInd.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RiskStreamTPInd']")]
+        public string RiskStreamTPInd { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ClaimType.
+        /// </summary>
+        /// <value>
+        /// The ClaimType.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimType']")]
+        public Codes ClaimType { get; set; }
+
     }
 }

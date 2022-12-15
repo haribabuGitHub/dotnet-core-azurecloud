@@ -1389,6 +1389,11 @@ namespace Claims.Settings
         private string m_CopartSellerCodeSold;
         private string m_CopartUrl;
 
+        private string m_sRiskStreamAPIURL;
+        private string m_sRiskStreamTPInd;
+        private string m_sClaimType;
+
+
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -7336,6 +7341,94 @@ namespace Claims.Settings
                 return m_sEventStatusCode;
             }
         }
+
+
+
+        ///<summary>
+        ///Description : Property to access RiskStream
+        ///</summary>
+        public bool UseRiskStream
+        {
+            get
+            {
+                bool m_bUseRiskStream = Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_RISKSTREAM"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bUseRiskStream;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
+
+        ///<summary>
+        ///Add a new property for RiskStreamAPI URL.
+        /// </summary>
+        public string RiskStreamAPIURL
+        {
+            get
+            {
+                try
+                {
+                    m_sRiskStreamAPIURL = (Convert.ToString(RetrieveSystemSettings("RISKSTREAM_API_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("RISKSTREAM_API_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sRiskStreamAPIURL;
+            }
+        }
+
+        public string ClaimType
+        {
+            get
+            {
+                try
+                {
+                    m_sClaimType = (Convert.ToString(RetrieveSystemSettings("CLAIM_TYPE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("CLAIM_TYPE")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sClaimType;
+            }
+        }
+
+        ///<summary>
+        ///Description : Property to Automatically Push Claims To RiskStream
+        ///</summary>
+        public bool ClaimsToRiskStream
+        {
+            get
+            {
+                bool m_bClaimsToRiskStream = Conversion.CastToType<Int32>(RetrieveSystemSettings("CLAIMS_TO_RISKSTREAM"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bClaimsToRiskStream;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
+        ///<summary>
+        ///Add a new property for RiskStreamTPInd.
+        /// </summary>
+        public string RiskStreamTPInd
+        {
+            get
+            {
+                try
+                {
+                    m_sRiskStreamTPInd = (Convert.ToString(RetrieveSystemSettings("RISKSTREAM_API_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("RISKSTREAM_API_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sRiskStreamTPInd;
+            }
+        }
+
 
         /// <summary>
         /// Property to access m_sNoteType
