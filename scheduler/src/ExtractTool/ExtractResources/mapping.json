@@ -4160,12 +4160,18 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Org",
-			   "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Org",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4261,13 +4267,18 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Payees",
-			   "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Payees",
-              "logfilename": "1099Log"
-			  
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4452,13 +4463,19 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfolder": "",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4534,12 +4551,18 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Nec",
-			   "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "searchCategory": "funds",
