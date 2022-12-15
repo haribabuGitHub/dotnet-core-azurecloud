@@ -34,13 +34,13 @@
         /// Gets or Sets value for CreateJobFolder. By default, this should be true. if for a particular extract, we dont want to create the job folder 
         /// but rather copy the extarct file directly at the destional location, this property should be set to false
         /// </summary>
-        public bool CreateJobFolder { get; set; } = true;
+        public bool CreateJobFolder { get; set; } = false;
 
         /// <summary>
         /// Gets or Sets value To Copy Job Files in the destination location. By default, this should be true. if for a particular extract, we want to copy only the extract file to 
         /// destination, then this property should be set to false.
         /// </summary>
-        public bool CopyJobLogs { get; set; } = true;
+        public bool CopyJobLogs { get; set; } = false;
 
         public string LogFileName { get; set; }
     }

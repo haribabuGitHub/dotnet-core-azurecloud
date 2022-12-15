@@ -95,7 +95,11 @@ namespace Claims.ExtractTool.Services
         {
             LogFiles.ForEach(logFile =>
             {
-                _sftpService.UploadFile(logFile.FullFilePath, ExportDetails);
+                ExportDetails logExportDetails = new ExportDetails();
+                logExportDetails.ExportFileName = logFile.FileName;
+                logExportDetails.ExportFolder = ExportDetails.ExportFolder;
+                logExportDetails.CreateJobFolder = ExportDetails.CreateJobFolder;
+                _sftpService.UploadFile(logFile.FullFilePath, logExportDetails);
             });
             
         }
@@ -113,7 +117,7 @@ namespace Claims.ExtractTool.Services
                     DestFilePath = Path.Combine(_globals.FileLocation, logFile.FileName);
                 }
                 File.Copy(logFile.FullFilePath, DestFilePath, true);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath + ".", (int)LogType.Information);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath, (int)LogType.Information);
             });
         }
 
@@ -121,6 +125,10 @@ namespace Claims.ExtractTool.Services
         {
             LogFiles.ForEach(logFile =>
             {
+                ExportDetails logExportDetails = new ExportDetails();
+                logExportDetails.ExportFileName = logFile.FileName;
+                logExportDetails.ExportFolder = ExportDetails.ExportFolder;
+                logExportDetails.CreateJobFolder = ExportDetails.CreateJobFolder;
                 _s3Service.InitiateS3(logFile.FullFilePath, ExportDetails);
             });
         }

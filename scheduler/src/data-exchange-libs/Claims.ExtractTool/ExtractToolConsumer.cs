@@ -319,7 +319,7 @@ namespace Claims.ExtractTool
 
         private void SetJobFilesDirectory()
         {
-            oGlobals.TimeStamp = System.DateTime.Now.ToString("yyyyMMddHHmm");
+            oGlobals.TimeStamp = System.DateTime.Now.ToString("yyyyMMddHHmmss");
             string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");            
             string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + oGlobals.TimeStamp;
             TempDirPath = Path.Combine(TempDirPath, SubDirJob);         

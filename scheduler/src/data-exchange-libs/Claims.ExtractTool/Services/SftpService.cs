@@ -41,7 +41,7 @@ namespace Claims.ExtractTool.Services
             }
             if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
             {
-                DirPath = DirPath + SftpPathSeparator + Globals.JobDirectory + SftpPathSeparator + ExportDetails.ExportFolder;
+                DirPath = DirPath + SftpPathSeparator + ExportDetails.ExportFolder;
                 if (!client.Exists(DirPath))
                 {
                     client.CreateDirectory(DirPath);
