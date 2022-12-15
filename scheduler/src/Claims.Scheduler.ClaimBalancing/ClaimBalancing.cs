@@ -550,7 +550,7 @@ namespace Claims.Scheduler.ClaimBalancing
             DbReader objReader;
             string sberror;
             string sbErrMsg;
-            this.jobLogger.LogInformation("Claims.Scheduler.ClaimBalancing.PullingData", this.m_iClientId, languageCode.ToString());
+            this.jobLogger.LogInformation(Globalization.GetString("Claims.Scheduler.ClaimBalancing.PullingData", this.m_iClientId, languageCode.ToString()));
 
             string sSQL = "select SWITCHVAL from BASSYS1700 where FUNCNAME = 'ALLOW MULTI CURRENCY'";
             try
