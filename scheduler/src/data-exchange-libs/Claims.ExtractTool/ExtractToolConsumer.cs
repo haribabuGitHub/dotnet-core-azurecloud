@@ -321,7 +321,6 @@ namespace Claims.ExtractTool
         {
             oGlobals.TimeStamp = System.DateTime.Now.ToString("yyyyMMddHHmm");
             string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");            
-            DateTime dtNow = System.DateTime.Now;
             string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + oGlobals.TimeStamp;
             TempDirPath = Path.Combine(TempDirPath, SubDirJob);         
             oGlobals.AppSettings.OutputLogDirectory = TempDirPath;
