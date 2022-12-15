@@ -42,26 +42,16 @@ namespace Claims.ExtractTool.Services
         public void WriteFile(string content, ExportDetails ExportDetails)
         {
             string TmpOutPutDir = CreateTmpOutPutDirectory(ExportDetails);
-            string TmpOutPutFileName;
-            string completeFilePath;
-            if (ExportDetails.ExportFormat == Enums.ExportType.EXCEL.ToString())
-            {
-                TmpOutPutFileName = ExportDetails.ExportFileName;
-                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
-            }
-            else
-            {                
-                 TmpOutPutFileName = SetOutPutFileName(ExportDetails);
-                 completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
-            }
+            string TmpOutPutFileName = string.Empty;
+            string completeFilePath = string.Empty;
+
+            SetFileNameAndFilePath(ref TmpOutPutFileName, ref completeFilePath, TmpOutPutDir, ExportDetails);
+            
             if (ExportDetails.ExportFormat != Enums.ExportType.EXCEL.ToString() && !File.Exists(completeFilePath))
             {
                 File.WriteAllText(completeFilePath, content);
                 
-            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
-            {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName= ExportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
-            }
+                AddFileToCollection(ExportDetails, completeFilePath, TmpOutPutFileName);                
             }            
             if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
             {                
@@ -254,5 +244,25 @@ namespace Claims.ExtractTool.Services
             }
         }
 
+        private void SetFileNameAndFilePath(ref string TmpOutPutFileName, ref string completeFilePath, string TmpOutPutDir, ExportDetails exportDetails)
+        {
+            if (exportDetails.ExportFormat == Enums.ExportType.EXCEL.ToString())
+            {
+                TmpOutPutFileName = exportDetails.ExportFileName;
+                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
+            else
+            {
+                TmpOutPutFileName = SetOutPutFileName(exportDetails);
+                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
+        }
+        private void AddFileToCollection(ExportDetails exportDetails, string completeFilePath, string TmpOutPutFileName)
+        {
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName = exportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
+            }
+        }
     }
 }
