@@ -10,5 +10,6 @@ namespace Claims.ExtractTool.Models
         public dynamic TrailerObject { get; set; }
         public dynamic OptionSet { get; set; }
         public Dictionary<string, List<string>> Errors { get; set; }
+        public dynamic tmpRuleEngineObject { get; set; }
     }
 }
