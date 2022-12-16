@@ -4,6 +4,7 @@
 namespace Claims.ResourceAPI.Helpers
 {
     using System;
+    using System.Collections.Generic;
     using System.Globalization;
     using Claims.Common;
     using Claims.Db;
@@ -145,10 +146,25 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="themeColor">Theme Color.</param>
         private ThemeColor GetThemeColor(string themeColor)
         {
-            ThemeColor theme = null;
+            ThemeColor theme;
             try
             {
+                var colors = new Dictionary<string, string>()
+                {
+                    { "#a970e8", "#5F249F" },
+                    { "#008ecc", "#00A3E1" },
+                    { "#788192", "#969696" },
+                    { "#009688", "#00968f" },
+                    { "#ed7117", "#ED9B33" },
+                };
                 theme = JsonConvert.DeserializeObject<ThemeColor>(themeColor);
+                string existingColor = string.Empty;
+                colors.TryGetValue(theme.Primary, out existingColor);
+
+                if (!string.IsNullOrEmpty(existingColor))
+                {
+                    theme.Primary = existingColor;
+                }
             }
             catch (Exception)
             {

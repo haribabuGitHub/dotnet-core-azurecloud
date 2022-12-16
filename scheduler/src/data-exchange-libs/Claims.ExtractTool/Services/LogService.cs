@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Logging;
@@ -23,7 +22,18 @@ namespace Claims.ExtractTool.Services
             ValidationLogCollection = new List<string>();
         }        
         
-        public void WriteProcessLog()
+        private string AppendDateTimeToFileName(string FileNameWithExtension, ExportDetails ExportDetails)
+        {
+            if (ExportDetails.AppendDateTime)
+            {
+                return FileNameWithExtension.Split(".")[0] + "_" + _globals.TimeStamp + "." + FileNameWithExtension.Split(".")[1];
+            }
+            else
+            {
+                return FileNameWithExtension;
+            }
+        }
+        public void WriteProcessLog(ExportDetails exportDetails)
         {            
             string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
             if (!Directory.Exists(OutputLogDirectory))
@@ -31,33 +41,42 @@ namespace Claims.ExtractTool.Services
                 Directory.CreateDirectory(OutputLogDirectory);
             }
                         
-            var outfile = Path.Join(OutputLogDirectory, _globals.ProcessLogFileName);
-            AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ProcessLogFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + outfile, (int)LogType.Information);       
-            File.AppendAllLines(outfile, ProcessLogCollection);
-            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(_globals.ProcessLogFileName)))
+            string FileName = _globals.ProcessLogFileName;
+            if (exportDetails != null && exportDetails.AppendDateTime)
             {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = _globals.ProcessLogFileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
+                FileName = AppendDateTimeToFileName(_globals.ProcessLogFileName, exportDetails);
+            }
+            var outfile = Path.Join(OutputLogDirectory, FileName);
+            
+            File.AppendAllLines(outfile, ProcessLogCollection);
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
             }
             ProcessLogCollection.Clear();
         }
 
-        public void WriteValidationLog()
+        public void WriteValidationLog(ExportDetails exportDetails)
         {            
             string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
             if (!Directory.Exists(OutputLogDirectory))
             {
                 Directory.CreateDirectory(OutputLogDirectory);
             }
-         
-            var outfile = Path.Join(OutputLogDirectory, _globals.ValidationLogFileName);
-            File.AppendAllLines(outfile, ValidationLogCollection);
-            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(_globals.ValidationLogFileName)))
+            string FileName = _globals.ValidationLogFileName;
+            if (exportDetails != null && exportDetails.AppendDateTime)
             {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = _globals.ValidationLogFileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
+                FileName = FileName = AppendDateTimeToFileName(_globals.ValidationLogFileName, exportDetails);
             }
-            AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ValidationLogFile", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + outfile, (int)LogType.Vaildation);
+            var outfile = Path.Join(OutputLogDirectory, FileName);
+            File.AppendAllLines(outfile, ValidationLogCollection);
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
+            }
+           
             ValidationLogCollection.Clear();
-            WriteProcessLog();            
+            WriteProcessLog(exportDetails);            
         }
 
         /// <summary>

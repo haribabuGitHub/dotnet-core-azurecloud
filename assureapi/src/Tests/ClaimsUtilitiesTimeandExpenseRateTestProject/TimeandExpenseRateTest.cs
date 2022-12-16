@@ -64,7 +64,7 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
         {
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
-            Mock<IConfigurationSection> mockSection = new();
+            Mock<IConfigurationSection> mockSection = new Mock<IConfigurationSection>();
             mockSection.Setup(x => x.Value).Returns("false");
             this.mockConfiguration = new Mock<IConfiguration>();
             this.mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "ConnectionStrings"))).Returns(mockConfSection.Object);
@@ -72,7 +72,7 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
             this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
             this.mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
-            ConnectionStrings connectionStrings = new()
+            ConnectionStrings connectionStrings = new ConnectionStrings()
             {
                 SessionDataSource = string.Empty,
                 RMXSecurity = string.Empty,
@@ -84,7 +84,7 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
             this.hostingEnv = new Mock<IWebHostEnvironment>();
             this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
-            List<ActionDescriptor> actionDescriptors = new();
+            List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "timeandexpenserate" };
             actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
             {
@@ -94,11 +94,11 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
             this.itimeandexpense = new Mock<ITimeandExpenseRate>();
-            UserLogin userLoginMock = new(0, this.mockConfiguration.Object, connectionStrings);
+            UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
-            Mock<ICommonService> commonServiceMock = new();
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
 
-            Mock<ISharedServices> mockSharedservices = new();
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
             mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
             mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
             mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
@@ -118,11 +118,11 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
                 HttpContext = context,
                 ActionDescriptor = new ControllerActionDescriptor { ControllerName = "timeandexpenserate" },
             };
-            Microsoft.AspNetCore.Routing.RouteData routeData = new();
+            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
             routeData.Values.Add("action", "GetTimeandExpense");
             routeData.Values.Add("controller", "timeandexpenserate");
             actionContext.RouteData = routeData;
-            Mock<IUrlHelper> urlHelper = new();
+            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
             urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
             urlHelper.Setup(x => x.Link("timeandexpenserate", null)).Returns("http://localhost/timeandexpenserate");
             this.controller.Url = urlHelper.Object;
@@ -145,7 +145,7 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
         [Test]
         public void Test_CreateTimeandExpense()
         {
-            TimeandExpenseRate timeandexpense = new()
+            TimeandExpenseRate timeandexpense = new TimeandExpenseRate()
             {
                 Client = new Codes(),
             };
@@ -160,7 +160,7 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
         [Test]
         public void Test_UpdateTimeandExpense()
         {
-            TimeandExpenseRate timeandexpense = new()
+            TimeandExpenseRate timeandexpense = new TimeandExpenseRate()
             {
                 Client = new Codes(),
             };
@@ -197,10 +197,10 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
         [Test]
         public void Test_CreateRateDetails()
         {
-            RateTable rates = new()
+            RateTable rates = new RateTable()
             {
-                Transaction = new(),
-                Unit = new(),
+                Transaction = new Codes(),
+                Unit = new Codes(),
             };
             OkObjectResult result = this.controller.CreateRateDetails(0, rates) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
@@ -213,10 +213,10 @@ namespace ClaimsUtilitiesTimeandExpenseRateTestProject
         [Test]
         public void Test_UpdateRateDetails()
         {
-            RateTable rates = new()
+            RateTable rates = new RateTable()
             {
-                Transaction = new(),
-                Unit = new(),
+                Transaction = new Codes(),
+                Unit = new Codes(),
             };
             OkObjectResult result = this.controller.UpdateRateDetails(0, 0, rates) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);

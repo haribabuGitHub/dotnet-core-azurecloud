@@ -106,6 +106,37 @@ namespace Utilities.Application.Models.TaskManager
         [XmlElement(ElementName = "EndDate")]
         public string EndDate { get; set; }
 
+        [XmlElement(ElementName = "ClmBalanceDate")]
+        public string ClmBalanceDate { get; set; }
+
+        [XmlElement(ElementName = "ClaimBalancingClaimType")]
+        public string ClaimBalancingClaimType { get; set; }
+
+        [XmlElement(ElementName = "PolicySystemsClaimsBalancing")]
+        public string PolicySystemsClaimsBalancing { get; set; }
+
+        [XmlElement(ElementName = "PolicySystemsClaimsBalancingList")]
+        public string PolicySystemsClaimsBalancingList { get; set; }
+
+        [XmlElement(ElementName = "RowsPerSheet")]
+        public int RowsPerSheet { get; set; }
+
+        [XmlElement(ElementName = "ShowClosedClaimsInGrey")]
+        public string ShowClosedClaimsInGrey { get; set; }
+
+        [XmlElement(ElementName = "OnlyOOBSheetNoPull")]
+        public string OnlyOOBSheetNoPull { get; set; }
+
+        [XmlElement(ElementName = "ExcludeMasterCo")]
+        public string ExcludeMasterCo { get; set; }
+
+        [XmlElement(ElementName = "AdditionalEmailId")]
+        public string AdditionalEmailId { get; set; }
+
+        [XmlElement(ElementName = "BatchSize")]
+        public int BatchSize { get; set; }
+
+
         /// <summary>
         /// Gets or sets the Diary Notification enabled.
         /// </summary>

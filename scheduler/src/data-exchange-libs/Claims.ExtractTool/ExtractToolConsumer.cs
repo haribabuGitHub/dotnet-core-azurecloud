@@ -84,8 +84,8 @@ namespace Claims.ExtractTool
                 }
                 if (logService != null)
                 {
-                    logService.WriteProcessLog();
-                    logService.WriteValidationLog();
+                    logService.WriteProcessLog(null);
+                    logService.WriteValidationLog(null);
                 }
                 throw;
             }            
@@ -319,9 +319,9 @@ namespace Claims.ExtractTool
 
         private void SetJobFilesDirectory()
         {
+            oGlobals.TimeStamp = System.DateTime.Now.ToString("yyyyMMddHHmmss");
             string TempDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources");            
-            DateTime dtNow = System.DateTime.Now;
-            string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + dtNow.ToString("yyyyMMdd") + "-" + dtNow.ToString("HHmm");
+            string SubDirJob = oGlobals.Module.ToUpper() + "-" + oGlobals.JobId + "-" + oGlobals.TimeStamp;
             TempDirPath = Path.Combine(TempDirPath, SubDirJob);         
             oGlobals.AppSettings.OutputLogDirectory = TempDirPath;
             oGlobals.JobDirectory = SubDirJob;     
@@ -333,7 +333,7 @@ namespace Claims.ExtractTool
             string filename = GetValueFromAdditionalSettings("FileName");
             filename = string.IsNullOrEmpty(filename) ? filename : filename.Split(".")[0];
             module = string.IsNullOrEmpty(filename) ? module + "_" + "Export_" : filename + "_";
-            oGlobals.OutputFileName = module + System.DateTime.Now.ToString("yyyyMMddHHmmss");            
+            oGlobals.OutputFileName = module + oGlobals.TimeStamp;
         }
 
         private string GetValueFromAdditionalSettings(string keyName)

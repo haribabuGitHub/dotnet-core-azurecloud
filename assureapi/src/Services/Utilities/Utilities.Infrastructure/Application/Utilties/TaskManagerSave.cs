@@ -207,7 +207,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     scheduleDetails.Config = objXmlDoc.OuterXml;
                     break;
                 case TASK_CLAIM_BALANCING:
-                    this.BindClaimBalDataForEdit(ref xmlDocument, ref objXmlDoc, languageCode, true);
+                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                    this.CreateClaimBalancing(xmlDocument, objXmlDoc, out objTmpElement, out objArgElement);
                     scheduleDetails.Config = objXmlDoc.OuterXml;
                     break;
                 case TASK_GMAILSYNC:
@@ -813,25 +814,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CreateClaimBalancing(XmlDocument xmlDocument, XmlDocument xmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
         {
+         
             objTmpElement = xmlDoc.CreateElement("Args");
             xmlDoc.DocumentElement.AppendChild(objTmpElement);
 
             objArgElement = xmlDoc.CreateElement("arg");
-            objArgElement.InnerText = "-ds" + this.dataSourceName;
+            objArgElement.SetAttribute("key", "datasource");
+            objArgElement.InnerText = this.dataSourceName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDoc.CreateElement("arg");
-            objArgElement.InnerText = "-ru" + this.loginName;
+            objArgElement.SetAttribute("key", "loginname");
+            objArgElement.InnerText = this.loginName;
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "password");
-            this.password = "-rp" + RMX_TM_PWD;
+            objArgElement.SetAttribute("key", "password");
+            this.password = RMX_TM_PWD;
             objArgElement.InnerText = RMCryptography.EncryptString(this.password);
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = xmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "policySystem");
+            objArgElement.SetAttribute("key", "policySystem");
             objArgElement.InnerText = xmlDocument.SelectSingleNode("//PolicySystemsClaimsBalancing").InnerText;
             objTmpElement.AppendChild(objArgElement);
 
@@ -839,6 +845,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "ClmBalanceDate");
+                objArgElement.SetAttribute("key", "ClmBalanceDate");
                 objArgElement.InnerText = "0";
                 objTmpElement.AppendChild(objArgElement);
             }
@@ -846,14 +853,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "ClmBalanceDate");
+                objArgElement.SetAttribute("key", "ClmBalanceDate");
                 objArgElement.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(xmlDocument.SelectSingleNode("//ClmBalanceDate").InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            if (string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//ClaimBalance/ClaimType").Attributes["codeid"].Value))
+            if (string.IsNullOrEmpty(xmlDocument.SelectSingleNode("//ClaimBalancingClaimType").InnerText))
             {
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "ClaimType");
+                objArgElement.SetAttribute("key", "ClaimType");
                 objArgElement.InnerText = "0";
                 objTmpElement.AppendChild(objArgElement);
             }
@@ -861,45 +870,93 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objArgElement = xmlDoc.CreateElement("arg");
                 objArgElement.SetAttribute("type", "ClaimType");
-                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ClaimBalance/ClaimType").Attributes["codeid"].Value;
+                objArgElement.SetAttribute("key", "ClaimType");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ClaimBalancingClaimType").InnerText;
                 objTmpElement.AppendChild(objArgElement);
             }
 
-            objArgElement = xmlDoc.CreateElement("arg");
-            objArgElement.SetAttribute("type", "user");
-            objArgElement.SetAttribute("role", "admin");
-            if (xmlDocument.SelectSingleNode("//AdminLogin").InnerText != string.Empty)
+            if (xmlDocument.SelectSingleNode("//AdminPassword").InnerText != "")
             {
-                objArgElement.InnerText = "-au" + xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
-            }
-            else
-            {
-                objArgElement.InnerText = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
-            }
-
-            this.adminUserName = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
-            objTmpElement.AppendChild(objArgElement);
-
-            objArgElement = xmlDoc.CreateElement("arg");
-            objArgElement.SetAttribute("type", "password");
-            objArgElement.SetAttribute("role", "admin");
-            if (xmlDocument.SelectSingleNode("//AdminPassword").InnerText != string.Empty)
-            {
-                objArgElement.InnerText = RMCryptography.EncryptString("-ap" + xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
-            }
-            else
-            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "password");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminpassword");
                 objArgElement.InnerText = RMCryptography.EncryptString(xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
+                this.adminPassword = xmlDocument.SelectSingleNode("//AdminPassword").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+            if (xmlDocument.SelectSingleNode("//AdminLogin").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "user");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminlogin");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                this.adminUserName = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+            if (xmlDocument.SelectSingleNode("//RowsPerSheet").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "rowsPerSheet");
+                objArgElement.SetAttribute("key", "rowsPerSheet");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//RowsPerSheet").InnerText;
+                this.adminUserName = xmlDocument.SelectSingleNode("//RowsPerSheet").InnerText;
+                objTmpElement.AppendChild(objArgElement);
             }
 
-            this.adminPassword = xmlDocument.SelectSingleNode("//AdminPassword").InnerText;
-            objArgElement = xmlDoc.CreateElement("arg");
-            objArgElement.SetAttribute("type", "print");
-            objArgElement.InnerText = "-j jobid";
+            if (xmlDocument.SelectSingleNode("//AdditionalEmailId").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "additionalEmailId");
+                objArgElement.SetAttribute("key", "additionalEmailId");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//AdditionalEmailId").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+
+            if (xmlDocument.SelectSingleNode("//BatchSize").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "batchSize");
+                objArgElement.SetAttribute("key", "batchSize");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//BatchSize").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+            if (xmlDocument.SelectSingleNode("//ShowClosedClaimsInGrey").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "showClosedClaimsInGrey");
+                objArgElement.SetAttribute("key", "showClosedClaimsInGrey");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ShowClosedClaimsInGrey").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+            if (xmlDocument.SelectSingleNode("//OnlyOOBSheetNoPull").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "onlyOOBSheetNoPull");
+                objArgElement.SetAttribute("key", "onlyOOBSheetNoPull");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//OnlyOOBSheetNoPull").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+            if (xmlDocument.SelectSingleNode("//ExcludeMasterCo").InnerText != "")
+            {
+                objArgElement = xmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "excludeMasterCo");
+                objArgElement.SetAttribute("key", "excludeMasterCo");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//ExcludeMasterCo").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
             objTmpElement.AppendChild(objArgElement);
             objArgElement = xmlDoc.CreateElement("arg");
             objArgElement.SetAttribute("type", "clientid");
+            objArgElement.SetAttribute("key", "clientid");
             objArgElement.InnerText = Convert.ToString(this.clientId);
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = xmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "claimbalancing");
+            objArgElement.SetAttribute("key", "claimbalancing");
+            objArgElement.InnerText = "-j jobid";
             objTmpElement.AppendChild(objArgElement);
         }
 

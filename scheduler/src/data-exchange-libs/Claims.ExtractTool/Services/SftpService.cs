@@ -28,10 +28,10 @@ namespace Claims.ExtractTool.Services
             stream.Position = 0;
             client.ChangeDirectory(Globals.SftpFolder);
             string SftpPathSeparator = "/";
-            string DirPath = string.Empty;
+            string DirPath = Globals.SftpFolder;
             if (ExportDetails.CreateJobFolder && !string.IsNullOrEmpty(Globals.JobDirectory))
             {
-                DirPath = Globals.SftpFolder + SftpPathSeparator + Globals.JobDirectory;
+                DirPath = DirPath + SftpPathSeparator + Globals.JobDirectory;
                 if (!client.Exists(DirPath))
                 {
                     client.CreateDirectory(DirPath);
@@ -41,7 +41,7 @@ namespace Claims.ExtractTool.Services
             }
             if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
             {
-                DirPath = Globals.SftpFolder + SftpPathSeparator + Globals.JobDirectory + SftpPathSeparator + ExportDetails.ExportFolder;
+                DirPath = DirPath + SftpPathSeparator + ExportDetails.ExportFolder;
                 if (!client.Exists(DirPath))
                 {
                     client.CreateDirectory(DirPath);
@@ -49,7 +49,8 @@ namespace Claims.ExtractTool.Services
                 client.ChangeDirectory(DirPath);
             }
             client.UploadFile(stream, ExportDetails.ExportFileName, true);
-            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + DirPath + "/" + ExportDetails.ExportFileName + ".", (int)LogType.Information);
+            DirPath = DirPath + SftpPathSeparator + ExportDetails.ExportFileName;
+            LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + " " + DirPath, (int)LogType.Information);
         }
     }
 }

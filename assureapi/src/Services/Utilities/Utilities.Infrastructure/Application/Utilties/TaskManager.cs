@@ -5,7 +5,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -168,7 +167,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="tempXmlDoc">The object temporary XML document.</param>
         /// <param name="languageCode">The s language code.</param>
         /// <param name="isForUpdate">if set to <c>true</c> [b for update].</param>
-        public void BindClaimBalDataForEdit(ref XmlDocument xmlDocument, ref XmlDocument tempXmlDoc, string languageCode, bool isForUpdate = false)
+        public void BindClaimBalDataForClaimTypePolicySystem(ref XmlDocument xmlDocument, ref XmlDocument tempXmlDoc, string languageCode, bool isForUpdate = false)
         {
             try
             {
@@ -185,7 +184,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (childXmlElement != null && childXmlElement.InnerText != string.Empty)
                     {
                         objClmBalanceDate = xmlDocument.CreateElement("ClmBalanceDate");
-                        objClmBalanceDate.InnerText = Conversion.ToDate(childXmlElement.InnerText, languageCode, this.clientId, this.configKeys, this.connectionStrings);
+                        objClmBalanceDate.InnerText = Conversion.GetDate(Conversion.GetDateInServerFormat(childXmlElement.InnerText, this.languageCode, this.clientId, this.configKeys, this.connectionStrings));
                         objRootElement.AppendChild(objClmBalanceDate);
                     }
 
@@ -193,29 +192,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     childXmlElement = (XmlElement)tempXmlDoc.SelectSingleNode("//arg[@type='ClaimType']");
                     if (childXmlElement != null && childXmlElement.InnerText != string.Empty)
                     {
-                        XmlElement objClaimBalance = xmlDocument.CreateElement("ClaimBalance");
-                        objRootElement.AppendChild(objClaimBalance);
-                        objClaimType = xmlDocument.CreateElement("ClaimType");
-                        objClaimType.SetAttribute("name", "ClaimBalancingClaimType");
-                        objClaimType.SetAttribute("value", childXmlElement.InnerText);
-                        using (LocalCache localCache = new LocalCache(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings))
-                        {
-                            objClaimType.InnerText = localCache.GetShortCode(Conversion.ConvertObjToInt(childXmlElement.InnerText, this.clientId)).Trim() + "  " + localCache.GetCodeDesc(Conversion.ConvertObjToInt(childXmlElement.InnerText, this.clientId)).Trim();
-                        }
-
-                        objClaimBalance.AppendChild(objClaimType);
+                        objClaimType = xmlDocument.CreateElement("ClaimBalancingClaimType");
+                        objClaimType.InnerText = childXmlElement.InnerText;
+                        objRootElement.AppendChild(objClaimType);
                     }
 
                     childXmlElement = (XmlElement)tempXmlDoc.SelectSingleNode("//arg[@type='policySystem']");
                     if (childXmlElement != null && childXmlElement.InnerText != string.Empty)
                     {
-                        var ob = (XmlElement)xmlDocument.SelectSingleNode("//PolicySystemList");
-                        if (ob != null)
-                        {
-                            objPolicySystemsClaimsBalancing = xmlDocument.CreateElement("PolicySystemsClaimsBalancing");
-                            objPolicySystemsClaimsBalancing.InnerText = childXmlElement.InnerText;
-                            ob.AppendChild(objPolicySystemsClaimsBalancing);
-                        }
+                        objPolicySystemsClaimsBalancing = xmlDocument.CreateElement("PolicySystemsClaimsBalancing");
+                        objPolicySystemsClaimsBalancing.InnerText = childXmlElement.InnerText;
+                        objRootElement.AppendChild(objPolicySystemsClaimsBalancing);
                     }
                 }
                 else

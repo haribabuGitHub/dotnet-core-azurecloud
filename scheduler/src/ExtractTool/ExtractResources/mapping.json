@@ -1,7 +1,17 @@
 {
   "Tools": {
     "MBR-CLAIM": {
-      "exportType": "FIXEDLENGTH",
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],      
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
@@ -490,7 +500,17 @@
       ]
     },
     "MBR-ENTITY": {
-      "exportType": "CSV",
+      "ExportDetails": [
+        {
+          "exportformat": "CSV",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "txt",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
       "displayColumnHeads": true,
       "searchCategory": "entity",
       "searchName": "",
@@ -4139,13 +4159,19 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Org",
-              "logfilename": "1099Log"
+              "exportfilename": "1099Org",              
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Org",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4219,8 +4245,8 @@
               "profile": "1099Default"
             },
             {
-              "fieldLink": "5b18733b9227b14331259971db358021eea90f5d7d4fefe01123b2462c294187",
-              "fieldDescription": "People/Entity Search->ENT_X_CONTACTINFO->Contact Info->Contact Phone",
+              "fieldLink": "5b18733b9227b143965910ec7aa44de2625e990822491607",
+              "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Department Office Phone",
               "Text": "PayerPhone1",
               "profile": "1099Default"
             }
@@ -4241,13 +4267,18 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Payees",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Payees",
-              "logfilename": "1099Log"
-
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4432,13 +4463,19 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfolder": "",
               "exportfilename": "1099Data",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "displayColumnHeads": false,
@@ -4515,11 +4552,17 @@
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Nec",
               "logfilename": "1099Log"
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             },
             {
               "exportformat": "FIXEDLENGTH",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
+              "createjobfolder": false,
+              "CopyJobLogs": false,
+              "AppendDateTime": true
             }
           ],
           "searchCategory": "funds",

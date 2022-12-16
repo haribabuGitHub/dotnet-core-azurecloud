@@ -472,7 +472,7 @@ namespace Utilities.API.Helpers.TaskManager
             List<Link> lstLink = default;
             Job objJob = new Job();
             start--;
-            List<JobOption> options = objJobs.Document.TaskDocument.ArchivedTaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
+            List<JobOption> options = objJobs.Document.TaskDocument.TaskInfoList.Option.FindAll(p => p.TaskState.Equals("running", System.StringComparison.InvariantCultureIgnoreCase));
             options.ForEach(x =>
             {
                 lstLink = new List<Link>();
@@ -697,8 +697,50 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     break;
+
+                case "claim balancing":
+                    {
+                        sXml = this.GetClaimBalaningXml(sXml, jobDetails);
+                    }
+
+                    break;
             }
 
+            return sXml;
+        }
+
+        private StringBuilder GetClaimBalaningXml(StringBuilder sXml, dynamic jobDetails)
+        {
+            sXml.Append("<AdminLogin>");
+            string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
+            sXml.Append(adminLogin);
+            sXml.Append("</AdminLogin><AdminPassword>");
+            string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
+            sXml.Append(adminPassword);
+            sXml.Append("</AdminPassword><PolicySystemsClaimsBalancing>");
+            string policySystemsClaimsBalancing = !string.IsNullOrEmpty(jobDetails.PolicySystemsClaimsBalancing) ? jobDetails.PolicySystemsClaimsBalancing : string.Empty;
+            sXml.Append(policySystemsClaimsBalancing);
+            sXml.Append("</PolicySystemsClaimsBalancing><ClaimBalancingClaimType>");
+            sXml.Append(jobDetails.ClaimBalancingClaimType.Id);
+            sXml.Append("</ClaimBalancingClaimType><ClmBalanceDate>");
+            string clmBalanceDate = !string.IsNullOrEmpty(jobDetails.ClmBalanceDate) ? jobDetails.ClmBalanceDate : string.Empty;
+            sXml.Append(clmBalanceDate);
+            sXml.Append("</ClmBalanceDate><RowsPerSheet>");
+            int rowsPerSheet = (jobDetails.RowsPerSheet > 0) ? jobDetails.RowsPerSheet : 0;
+            sXml.Append(rowsPerSheet);
+            sXml.Append("</RowsPerSheet><ShowClosedClaimsInGrey>");
+            sXml.Append(jobDetails.ShowClosedClaimsInGrey);
+            sXml.Append("</ShowClosedClaimsInGrey><OnlyOOBSheetNoPull>");
+            sXml.Append(jobDetails.OnlyOOBSheetNoPull);
+            sXml.Append("</OnlyOOBSheetNoPull><ExcludeMasterCo>");
+            sXml.Append(jobDetails.ExcludeMasterCo);
+            sXml.Append("</ExcludeMasterCo><AdditionalEmailId>");
+            string additionalEmailId = !string.IsNullOrEmpty(jobDetails.AdditionalEmailId) ? jobDetails.AdditionalEmailId : string.Empty;
+            sXml.Append(additionalEmailId);
+            sXml.Append("</AdditionalEmailId><BatchSize>");
+            int batchSize = (jobDetails.BatchSize > 0) ? jobDetails.BatchSize : 0;
+            sXml.Append(batchSize);
+            sXml.Append("</BatchSize>");
             return sXml;
         }
 

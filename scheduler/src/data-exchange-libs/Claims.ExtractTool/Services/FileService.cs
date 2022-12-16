@@ -22,19 +22,19 @@ namespace Claims.ExtractTool.Services
             _logService = logservice;
         }
 
-        public void UploadLogFiles()
+        public void UploadLogFiles(ExportDetails ExportDetails)
         {           
             List<FileDetails> LogFiles = _globals.ExtractFileDetails.Where(x => x.FileTypeEnum == Enums.FileType.LOG).ToList();
             switch (_globals.FileLocationType.ToLower())
             {
                 case "sftp":
-                    UploadLogFilesToSFTP(LogFiles);
+                    UploadLogFilesToSFTP(LogFiles, ExportDetails);
                     break;
                 case "sharedpath":
-                    UploadLogFilesToNetworkPath(LogFiles);
+                    UploadLogFilesToNetworkPath(LogFiles, ExportDetails);
                     break;
                 case "s3aws":
-                    UploadLogFilesToS3(LogFiles);
+                    UploadLogFilesToS3(LogFiles, ExportDetails);
                     break;
             }
         }
@@ -42,17 +42,17 @@ namespace Claims.ExtractTool.Services
         public void WriteFile(string content, ExportDetails ExportDetails)
         {
             string TmpOutPutDir = CreateTmpOutPutDirectory(ExportDetails);
-            string TmpOutPutFileName =  SetOutPutFileName(ExportDetails);
-            string completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            string TmpOutPutFileName = string.Empty;
+            string completeFilePath = string.Empty;
+
+            SetFileNameAndFilePath(ref TmpOutPutFileName, ref completeFilePath, TmpOutPutDir, ExportDetails);
+            
             if (ExportDetails.ExportFormat != Enums.ExportType.EXCEL.ToString() && !File.Exists(completeFilePath))
             {
                 File.WriteAllText(completeFilePath, content);
                 
-            }
-            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
-            {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName= ExportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
-            }
+                AddFileToCollection(ExportDetails, completeFilePath, TmpOutPutFileName);                
+            }            
             if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
             {                
                 _sftpService.UploadFile(completeFilePath, ExportDetails);
@@ -60,22 +60,32 @@ namespace Claims.ExtractTool.Services
             else if (!string.IsNullOrEmpty(_globals.FileLocation) && _globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
             {
                 string SourceDir = _globals.AppSettings.OutputLogDirectory;
+                string DestDir;
                 if (ExportDetails.CreateJobFolder)
                 {
-                string DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
+                DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
                 //copy all files from temp directory to user specified shared location
                 CopyDirectory(SourceDir, DestDir, true);
                 }
                 else
                 {
-                    string targetFilePath = Path.Combine(_globals.FileLocation, TmpOutPutFileName);
+                    DestDir = _globals.FileLocation;
+                    if(!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestDir = Path.Join(DestDir, ExportDetails.ExportFolder);
+                        if(!Directory.Exists(DestDir))
+                        {
+                            Directory.CreateDirectory(DestDir);
+                        }
+                    }
+                    string targetFilePath = Path.Combine(DestDir, TmpOutPutFileName);
                     if (!File.Exists(targetFilePath))
                     {
                         File.Copy(completeFilePath, targetFilePath);
                     }
                 }
-
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + Path.Join(_globals.FileLocation, _globals.OutputFileName) + ".", (int)LogType.Information);
+                DestDir = Path.Join(DestDir, _globals.OutputFileName);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + " " + DestDir, (int)LogType.Information);
             }
             else if (_globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
             {                
@@ -89,32 +99,58 @@ namespace Claims.ExtractTool.Services
             return Path.Join(CreateTmpOutPutDirectory(ExportDetails), ExportDetails.ExportFileName);                     
         }
 
-        private void UploadLogFilesToSFTP(List<FileDetails> LogFiles)
+        private void UploadLogFilesToSFTP(List<FileDetails> LogFiles, ExportDetails ExportDetails)
         {
-            ExportDetails ExportDetails;
             LogFiles.ForEach(logFile =>
             {
-                ExportDetails = new ExportDetails() { ExportFileName = logFile.FileName };
-                _sftpService.UploadFile(logFile.FullFilePath, ExportDetails);
+                ExportDetails logExportDetails = new ExportDetails();
+                logExportDetails.ExportFileName = logFile.FileName;
+                logExportDetails.ExportFolder = ExportDetails.ExportFolder;
+                logExportDetails.CreateJobFolder = ExportDetails.CreateJobFolder;
+                _sftpService.UploadFile(logFile.FullFilePath, logExportDetails);
             });
             
         }
-        private void UploadLogFilesToNetworkPath(List<FileDetails> LogFiles)
+        private void UploadLogFilesToNetworkPath(List<FileDetails> LogFiles, ExportDetails ExportDetails)
         {
             string DestFilePath = string.Empty;
             LogFiles.ForEach(logFile =>
             {
-                DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
+                if (ExportDetails.CreateJobFolder)
+                {
+                    if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, ExportDetails.ExportFolder, logFile.FileName);
+                    }
+                    else
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
+                    }
+                }
+                else
+                {
+                    if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, ExportDetails.ExportFolder, logFile.FileName);
+                    }
+                    else
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, logFile.FileName);
+                    }
+                }
                 File.Copy(logFile.FullFilePath, DestFilePath, true);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath, (int)LogType.Information);
             });
         }
 
-        private void UploadLogFilesToS3(List<FileDetails> LogFiles)
+        private void UploadLogFilesToS3(List<FileDetails> LogFiles, ExportDetails ExportDetails)
         {
-            ExportDetails ExportDetails;
             LogFiles.ForEach(logFile =>
             {
-                ExportDetails = new ExportDetails() { ExportFileName = logFile.FileName };
+                ExportDetails logExportDetails = new ExportDetails();
+                logExportDetails.ExportFileName = logFile.FileName;
+                logExportDetails.ExportFolder = ExportDetails.ExportFolder;
+                logExportDetails.CreateJobFolder = ExportDetails.CreateJobFolder;
                 _s3Service.InitiateS3(logFile.FullFilePath, ExportDetails);
             });
         }
@@ -123,21 +159,33 @@ namespace Claims.ExtractTool.Services
         {
             if (!string.IsNullOrEmpty(ExportDetails.ExportFileName))
             {
+                if (ExportDetails.AppendDateTime)
+                {
+                    _globals.OutputFileName = ExportDetails.ExportFileName + "_" + _globals.TimeStamp;
+                }
+                else
+                {
                 _globals.OutputFileName = ExportDetails.ExportFileName;
+                }
             }
             else
             {
                 ExportDetails.ExportFileName = _globals.OutputFileName;
             }
-            string fileExtention = GetOutputFileExtension(ExportDetails.ExportFormat);
+            string fileExtention;
+            if (string.IsNullOrEmpty(ExportDetails.ExportFileExtention))
+            {
+                fileExtention = GetOutputFileExtension(ExportDetails.ExportFormat);
+            }
+            else
+            {
+                fileExtention = "." + ExportDetails.ExportFileExtention;
+            }
             if (!_globals.OutputFileName.Contains(fileExtention))
             {
                 _globals.OutputFileName += fileExtention;
             }
-            if (!ExportDetails.ExportFileName.Contains(fileExtention))
-            {
-                ExportDetails.ExportFileName += fileExtention;
-            }
+            ExportDetails.ExportFileName = _globals.OutputFileName;
             return _globals.OutputFileName;
         }
 
@@ -226,5 +274,25 @@ namespace Claims.ExtractTool.Services
             }
         }
 
+        private void SetFileNameAndFilePath(ref string TmpOutPutFileName, ref string completeFilePath, string TmpOutPutDir, ExportDetails exportDetails)
+        {
+            if (exportDetails.ExportFormat == Enums.ExportType.EXCEL.ToString())
+            {
+                TmpOutPutFileName = exportDetails.ExportFileName;
+                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
+            else
+            {
+                TmpOutPutFileName = SetOutPutFileName(exportDetails);
+                completeFilePath = Path.Join(TmpOutPutDir, TmpOutPutFileName);
+            }
+        }
+        private void AddFileToCollection(ExportDetails exportDetails, string completeFilePath, string TmpOutPutFileName)
+        {
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(TmpOutPutFileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName = exportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
+            }
+        }
     }
 }

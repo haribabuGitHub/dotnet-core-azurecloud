@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 
 namespace Claims.ExtractTool.Services
 {
@@ -16,9 +17,10 @@ namespace Claims.ExtractTool.Services
         private const string openXMLRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         private const string openXMLMarkUp = "http://schemas.openxmlformats.org/markup-compatibility/2006";
         private const string openXMLAC = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac";
+        private readonly Globals _globals;
         public ExcelFormatterService(Mapping mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, Globals globals) : base(helper, mapping, profile, fileService, globals)
         {
-            
+            _globals = globals;
         }
 
         public override void WriteDocument(ExportDetails exportDetails)
@@ -27,6 +29,10 @@ namespace Claims.ExtractTool.Services
             using (SpreadsheetDocument package = SpreadsheetDocument.Create(filepath, SpreadsheetDocumentType.Workbook))
             {
                 CreatePartsForExcel(package);
+            }
+            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(exportDetails.ExportFileName)))
+            {
+                _globals.ExtractFileDetails.Add(new FileDetails() { FolderName = exportDetails.ExportFolder, FileName = exportDetails.ExportFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = filepath });
             }
             _fileService.WriteFile("", exportDetails);
         }

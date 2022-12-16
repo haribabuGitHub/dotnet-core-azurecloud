@@ -14,6 +14,15 @@
         public string ExportFileName { get; set; }
 
         /// <summary>
+        /// Gets or Sets the File Extention. By default extract file extention is picked based on the exporttype but if a specific extention is provided in mapping.json, we would pick it
+        /// </summary>
+        public string ExportFileExtention { get; set; }
+
+        /// <summary>
+        /// Gets or Sets value for AppendDateTime. if user has provided a custom file 
+        /// but rather copy the extarct file directly at the destional location, this property should be set to false
+        /// </summary>
+        public bool AppendDateTime { get; set; } = false;
         /// Gets or Sets the ExportFolder. IF this is not provided, extract files will be created inside JobFolder. 
         /// if this is provide, a folder with given value will be created inside job folder and extract file will be nested inside Export Folder.
         /// </summary>
@@ -25,13 +34,13 @@
         /// Gets or Sets value for CreateJobFolder. By default, this should be true. if for a particular extract, we dont want to create the job folder 
         /// but rather copy the extarct file directly at the destional location, this property should be set to false
         /// </summary>
-        public bool CreateJobFolder { get; set; } = true;
+        public bool CreateJobFolder { get; set; } = false;
 
         /// <summary>
         /// Gets or Sets value To Copy Job Files in the destination location. By default, this should be true. if for a particular extract, we want to copy only the extract file to 
         /// destination, then this property should be set to false.
         /// </summary>
-        public bool CopyJobLogs { get; set; } = true;
+        public bool CopyJobLogs { get; set; } = false;
 
         public string LogFileName { get; set; }
     }
