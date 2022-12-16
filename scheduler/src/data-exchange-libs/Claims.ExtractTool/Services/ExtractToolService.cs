@@ -24,7 +24,7 @@ namespace Claims.ExtractTool.Services
         private readonly LogService _logService;
         private readonly ICommon CommonService;
         private readonly RootNode _root;
-
+        private dynamic tmpRuleEngineObject;
         #pragma warning disable S107 // Methods should not have too many parameters
         public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mappingColl, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService, RootNode root)
         #pragma warning disable S107 // Methods should not have too many parameters
@@ -263,6 +263,10 @@ namespace Claims.ExtractTool.Services
                 if (preResponse != null && preResponse.ResultList != null)
                 {
                     list = (JArray)preResponse.ResultList;
+                    if (preResponse.tmpRuleEngineObject != null)
+                    {
+                        tmpRuleEngineObject = preResponse.tmpRuleEngineObject;
+                    }
                 }
                 if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
                 {
@@ -331,7 +335,8 @@ namespace Claims.ExtractTool.Services
                 {
                     OptionSet = _Globals.OptionSet,
                     ResultList = result.Response.List,
-                    Errors = new Dictionary<string, List<string>>()
+                    Errors = new Dictionary<string, List<string>>(),
+                    tmpRuleEngineObject = tmpRuleEngineObject
                 };
                 ruleEnginePreExtract.Errors.Add("PreExtractValidationErrors", new List<string>());
                 return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
