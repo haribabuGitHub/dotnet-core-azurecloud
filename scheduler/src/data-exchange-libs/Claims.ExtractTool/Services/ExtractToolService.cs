@@ -23,11 +23,13 @@ namespace Claims.ExtractTool.Services
         private readonly Globals _Globals;
         private readonly LogService _logService;
         private readonly ICommon CommonService;
+        private readonly RootNode _root;
 
         #pragma warning disable S107 // Methods should not have too many parameters
-        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mappingColl, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService)
+        public ExtractToolService(IHelperService helper, IAssureClaimsService claimsService, MappingCollection mappingColl, LogService logService, ICommon common, Globals globals, IOptions<ApiLink> apiLink, IOptions<ModificationProfile> profile, IFileService fileService, RootNode root)
         #pragma warning disable S107 // Methods should not have too many parameters
         {
+            _root = root;
             _helper = helper;
             _claimsService = claimsService;
             _mappingCollection = mappingColl;
@@ -449,6 +451,10 @@ namespace Claims.ExtractTool.Services
                 case "EXCEL":
                     {
                         return new ExcelFormatterService(_mapping, _helper, _profile, _fileService, _Globals);
+                    }
+                case "ADVANCEDJSON":
+                    {
+                        return new AdvancedJsonFormatterService(_mapping, _helper, _profile, _fileService, _root);
                     }
                 default:
                     {

@@ -1,7 +1,7 @@
 {
 	"MBR-CLAIM": {
 		"OptionSetArray": [
-			{				
+			{
 				"FilterCriteria": [
 					{
 						"SearchFields": [
@@ -78,7 +78,7 @@
 	"MBR-ENTITY": {
 		"OptionSetArray": [
 			{
-				"FilterCriteria":	[
+				"FilterCriteria": [
 					{
 						"SearchFields": [
 							{
@@ -421,7 +421,7 @@
 				]
 			}
 		]
-		
+
 	},
 	"PPY-COM": {
 		"OptionSetArray": [
@@ -568,7 +568,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-NT": {
 		"OptionSetArray": [
@@ -715,7 +715,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-CITI": {
 		"OptionSetArray": [
@@ -869,7 +869,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-MT": {
 		"OptionSetArray": [
@@ -1023,7 +1023,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-WAC": {
 		"OptionSetArray": [
@@ -1170,7 +1170,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-KEY": {
 		"OptionSetArray": [
@@ -1315,7 +1315,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-CORP": {
 		"OptionSetArray": [
@@ -1460,7 +1460,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-WACALT": {
 		"OptionSetArray": [
@@ -1615,7 +1615,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-WF": {
 		"OptionSetArray": [
@@ -1770,7 +1770,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-ST": {
 		"OptionSetArray": [
@@ -1915,7 +1915,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-WFHT": {
 		"OptionSetArray": [
@@ -2070,7 +2070,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-BNYCOMP": {
 		"OptionSetArray": [
@@ -2225,7 +2225,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-BNYDET": {
 		"OptionSetArray": [
@@ -2390,7 +2390,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-US": {
 		"OptionSetArray": [
@@ -2537,7 +2537,7 @@
 					}
 				]
 			}
-		]		
+		]
 	},
 	"PPY-COMBZ": {
 		"OptionSetArray": [
@@ -2574,8 +2574,8 @@
 					}
 				]
 			}
-		]		
-	},	
+		]
+	},
 	"1099-MISC-NEC": {
 		"OptionSetArray": [
 			{
@@ -3890,6 +3890,87 @@
 								"Value": 1511
 							}
 						]
+					}
+				]
+			}
+		]
+	},
+	"RS-CLAIM": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+								"fieldDescription": "Claim Search->Claim Info->Claim Id",
+								"SearchInputValue": 18069
+							},
+							{
+								"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "242"
+									}
+								],
+								"CodeTable": "LINE_OF_BUSINESS"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "2588"
+									}
+								],
+								"CodeTable": "SERVICE_CODE"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "22264"
+									}
+								],
+								"CodeTable": "CLAIM_STATUS"
+							},
+							{
+								"fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+								"fieldDescription": "Claim Search->EVENT->Event Info->Department",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "DEPARTMENT"
+							},
+							{
+								"fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+								"fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+								"CodeTable": "ADJUSTERS",
+								"Text": "Claim Adjuster",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								]
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+								"fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+								"Visible": true
+							}
+						],
+						"AdditionalSettings": []
 					}
 				]
 			}

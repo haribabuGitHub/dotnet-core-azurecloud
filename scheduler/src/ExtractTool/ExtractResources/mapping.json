@@ -3082,7 +3082,7 @@
           "Text": "CompanyName",
           "profile": "Fixed10SpaceProfile",
           //"visible": false,
-          "SendToSearchApi" : false
+          "SendToSearchApi": false
         },
         {
           "source": "OptionSet.AdditionalSettings",
@@ -3128,7 +3128,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef51887b83d4f023b23",
           "fieldDescription": "Payment Search->Funds->Funds->Void/Clear Date",
-          "Text": "VoidDate",          
+          "Text": "VoidDate",
           "profile": "IgnoreFieldInExtract"
         }
       ],
@@ -4159,7 +4159,7 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Org",
+              "exportfilename": "1099Org",              
               "logfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
@@ -4551,7 +4551,7 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log",
+              "logfilename": "1099Log"
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
@@ -4607,7 +4607,7 @@
             }
           ]
         }
-       
+
 
       ]
     },
@@ -4814,6 +4814,164 @@
           ]
         }
       ]
+    },
+    "RS-CLAIM": {
+      "exportType": "ADVANCEDJSON",
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "sortcolumns": "",
+      "displayFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "Text": "participantId",
+          "ParentProperty": "participantLossEvent.participant"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "Text": "ClaimId",
+          "ParentProperty": "participantLossEvent.lossEventDetail"
+        },
+        {
+          "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+          "Text": "dateofloss",
+          "profile": "Fixed8Length",
+          "IsRequiredField": true,
+          "ParentProperty": "participantLossEvent.lossEventDetail"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "profile": "Fixed25Length",
+          "IsRequiredField": true,
+          "IsPrimaryField": true,
+          "Text": "ClaimNumber",
+          "ParentProperty": "connection"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Data",
+          "profile": "Fixed25Length",
+          "IsRequiredField": true,
+          "IsPrimaryField": true,
+          "Text": "claimdata",
+          "ParentProperty": "connection"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
+          "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number",
+          "Text": "PolicyNum",
+          "profile": "Fixed15paceProfile",
+          "ParentProperty": "participantLossEvent.Policy"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+          "Text": "FirstName",
+          "ParentProperty": "participantLossEvent.Insured"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+          "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+          "Text": "DOB",
+          "profile": "Fixed8Length",
+          "ParentProperty": "participantLossEvent.Insured"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99296453b36dc6cc9114d43cc068cb0e61ac",
+          "fieldDescription": "Claim Search->Claimant->Claimant Address 1",
+          "Text": "address1",
+          "profile": "Fixed30Length",
+          "ParentProperty": "participantLossEvent.Insured.Address"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a992930f0c2533a20a62c312320d034ee2fb7",
+          "fieldDescription": "Claim Search->Claimant->Claimant City",
+          "Text": "city",
+          "profile": "Fixed16Length",
+          "ParentProperty": "participantLossEvent.Insured.Address"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "ClaimId"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeTable": "LINE_OF_BUSINESS",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "Text": "LOB"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+          "CodeTable": "SERVICE_CODE",
+          "Text": "Service Code",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+          "CodeTable": "CLAIM_STATUS",
+          "CodeId": "",
+          "Text": "Claim Status",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "CodeTable": "DEPARTMENT",
+          "Text": "Department",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+          "CodeTable": "ADJUSTERS",
+          "Text": "Claim Adjuster",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
+          "Text": "ClaimLastUpdated"
+        }
+      ]
     }
   },
   "ApiLink": {
@@ -4895,7 +5053,7 @@
           {
             "fieldLink": "ccf2b89e7ea4a867e5747d6449f8a6601ad4cba57448f325570bccbbd4c07e53477cd487987f4b9436ba1eff9c284117",
             "fieldDescription": "Payment Search->Funds Payees->Report Payee 1099?",
-            "Text": "Payee1099Reportable"            
+            "Text": "Payee1099Reportable"
           },
           {
             "fieldLink": "12daf08e382a7b3a011fb5b87290c0292dbbbb27cf3f61c3fe9b2a8950a004dd",
@@ -4950,7 +5108,7 @@
           {
             "fieldLink": "d9f21f1430cc51e8521789469d5c649eb86ae7b13f1fcefdee4b260251159a19ad79ae0a7868665c",
             "fieldDescription": "Payment Search->Reserve Current->Funds Detail->Reserve Type",
-            "Text": "ReserveType"            
+            "Text": "ReserveType"
           },
           {
             "FieldLink": "ccf2b89e7ea4a867181fe1d50e3520478db361c0613736348f9fd1a66ac6687f92bb1459a58ee517",
@@ -5270,7 +5428,7 @@
         "position": "append",
         "displayshortcodeonly": true
       },
-     
+
       "Fixed16Length": {
         "length": 16,
         "chartoappend": " ",
@@ -6159,6 +6317,74 @@
       "1099ShortCodeOnly": {
         "displayshortcodeonly": true,
         "WrapFormat": "'"
+      }
+    }
+  },
+  "JsonMappingConfig": {
+    "RS-CLAIM": {
+      "RootNode": {
+        "IsList": false,
+        "HasChildren": true,
+        "NodeName": "",
+        "RootChildren": [
+          {
+            "NodeName": "connection",
+            "Parent": "rootnode",
+            "IsList": false
+
+          },
+          {
+            "NodeName": "participantLossEvent",
+            "Parent": "rootnode",
+            "IsList": true,
+            "HasChildren": true,
+            "ArrayRowIdentifierProperties": [
+              { "PropertyName": "participantId" }
+            ],
+            "Children": [
+              {
+                "NodeName": "participant",
+                "Parent": "participantLossEvent",
+                "IsList": false,
+                "HasChildren": false
+              },
+              {
+                "NodeName": "lossEventDetail",
+                "Parent": "participantLossEvent",
+                "IsList": false,
+                "HasChildren": false
+              },
+              {
+                "NodeName": "Policy",
+                "Parent": "participantLossEvent",
+                "CompletePath": "participantLossEvent.Policy",
+                "IsList": false,
+                "HasChildren": false,
+                "ArrayRowIdentifierProperties": [
+                  { "PropertyName": "PolicyNum" }
+                ]
+              },
+              {
+                "NodeName": "Insured",
+                "CompletePath": "participantLossEvent.Insured",
+                "Parent": "participantLossEvent",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  { "PropertyName": "FirstName" }
+                ],
+                "HasChildren": true,
+                "Children": [
+                  {
+                    "NodeName": "Address",
+                    "Parent": "Insured",
+                    "CompletePath": "participantLossEvent.Insured.Address",
+                    "IsList": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     }
   }

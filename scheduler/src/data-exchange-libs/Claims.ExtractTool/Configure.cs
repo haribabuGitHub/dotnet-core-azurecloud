@@ -24,6 +24,9 @@ namespace Claims.ExtractTool
                 config.GetSection($"Tools:{mode.ToUpper()}").Bind(mapping);
                 mappingColl.MappingArray.Add(mapping);                
             }
+            RootNode root = new RootNode();
+            config.GetSection($"JsonMappingConfig:{mode.ToUpper()}:RootNode").Bind(root);
+            services.AddSingleton(root);
             services.AddSingleton(mappingColl);
             services.Configure<ModificationProfile>(config.GetSection(nameof(ModificationProfile)));
             services.Configure<ApiLink>(config.GetSection(nameof(ApiLink)));
