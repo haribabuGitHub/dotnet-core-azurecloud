@@ -70,7 +70,15 @@ namespace Claims.ExtractTool.Services
                 else
                 {
                     DestDir = _globals.FileLocation;
-                    string targetFilePath = Path.Combine(_globals.FileLocation, TmpOutPutFileName);
+                    if(!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestDir = Path.Join(DestDir, ExportDetails.ExportFolder);
+                        if(!Directory.Exists(DestDir))
+                        {
+                            Directory.CreateDirectory(DestDir);
+                        }
+                    }
+                    string targetFilePath = Path.Combine(DestDir, TmpOutPutFileName);
                     if (!File.Exists(targetFilePath))
                     {
                         File.Copy(completeFilePath, targetFilePath);
@@ -110,11 +118,25 @@ namespace Claims.ExtractTool.Services
             {
                 if (ExportDetails.CreateJobFolder)
                 {
-                DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
+                    if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, ExportDetails.ExportFolder, logFile.FileName);
+                    }
+                    else
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, _globals.JobDirectory, logFile.FileName);
+                    }
                 }
                 else
                 {
-                    DestFilePath = Path.Combine(_globals.FileLocation, logFile.FileName);
+                    if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, ExportDetails.ExportFolder, logFile.FileName);
+                    }
+                    else
+                    {
+                        DestFilePath = Path.Combine(_globals.FileLocation, logFile.FileName);
+                    }
                 }
                 File.Copy(logFile.FullFilePath, DestFilePath, true);
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath, (int)LogType.Information);
