@@ -4551,7 +4551,7 @@
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
               "exportfilename": "1099Nec",
-              "logfilename": "1099Log"
+              "logfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
               "AppendDateTime": true
