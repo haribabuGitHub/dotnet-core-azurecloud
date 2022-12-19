@@ -362,8 +362,8 @@ namespace Claims.ExtractTool.Services
         }
 
         private ExpandoObject GetParentExpandoObject(IDictionary<string, object> expandoDict, string GrandParent, string sparentPropertyName)
-        {            
-            dynamic tempexpando = new ExpandoObject();
+        {
+            dynamic tempexpando;
             JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
             if (parentConfig.IsList)
             {
