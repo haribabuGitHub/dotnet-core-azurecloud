@@ -50,38 +50,16 @@ namespace Claims.ExtractTool.Services
                 addValue = true;
                 Profile profile = null;
                 var value = "";
-
-                if (string.IsNullOrEmpty(x.Profile))
-                {
-                    profile = new Profile();
-                    value = _helper.GetPropertryValue(obj, x, profile);
-                    profile.Length = value.Length;
-                }
-                else if (_profile.Profiles.ContainsKey(x.Profile))
-                {
-                    profile = _profile.Profiles[x.Profile];
-                    value = _helper.GetPropertryValue(obj, x, profile);
-                }
+                                
+                profile = GetProfileAndPropertyValue(x, obj, ref value);
                 addRow = _helper.CheckForRequiredField(x, value, missingValues);
 
-                if (addRow && profile != null)
-                {
-                    addValue = !profile.IgnoreInExtract;
-                    var pvalue = _helper.ProcessProfile(profile, value);
-                    value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
-                }
-
+                addValue = ShouldAddValue(addRow, profile, ref value);
+                
                 if (addValue && addRow)
                 {
-                    string HeaderText = "";
-                    if (_mapping.ApplyHeadingProfile)
-                    {
-                        HeaderText = _helper.ProcessHeaderProfile(_headers, x.Text, profile, _mapping.ApplyHeadingProfile);
-                    }
-                    else
-                    {
-                        HeaderText = _helper.ReplaceBlankWithSpace(x.Text);
-                    }
+                    string HeaderText = GetHeaderText(x, profile);
+                    
                     if (string.IsNullOrEmpty(x.ParentProperty))
                     {
                         (RowObj).Add(HeaderText, value);
@@ -113,46 +91,12 @@ namespace Claims.ExtractTool.Services
                     if (expandoDict.ContainsKey(sparentPropertyName.Split('.')[0]))
                     {
                         bproperExists = true;
-                        JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
-                        if (parentConfig.IsList)
-                        {
-                            List<dynamic> tempList = (List<dynamic>)expandoDict[sparentPropertyName.Split('.')[0]];
-                            try
-                            {
-                                tempexpando = GetNodeFromList(expandoDict, sparentPropertyName.Split('.')[0], parentConfig);
-                                if (tempexpando == null)
-                                {
-                                    tempexpando = new ExpandoObject();
-                                    tempList.Add(tempexpando);
-                                }
-
-                            }
-                            catch (Exception)
-                            {
-                                tempexpando = tempList[0];
-                            }
-                        }
-                        else
-                        {
-                            tempexpando = expandoDict[sparentPropertyName.Split('.')[0]];
-                        }
+                        tempexpando = GetParentExpandoObject(expandoDict, GrandParent, sparentPropertyName);                        
                     }
-                    AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, sparentPropertyName.Split('.')[0]);//, IsParentList);
+                    AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, sparentPropertyName.Split('.')[0]);
                     if (!bproperExists)
                     {
-
-                        bool isParList = this.IsParentList(sparentPropertyName.Split('.')[0], GrandParent);
-
-                        if (isParList)
-                        {
-                            List<dynamic> objList = new List<dynamic>();
-                            objList.Add(tempexpando);
-                            expandoDict.Add(sparentPropertyName.Split('.')[0], objList);
-                        }
-                        else
-                        {
-                            expandoDict.Add(sparentPropertyName.Split('.')[0], tempexpando);
-                        }
+                        AddParentToExpando(tempexpando, sparentPropertyName, GrandParent, expandoDict);                        
                     }
                 }
             }
@@ -206,43 +150,11 @@ namespace Claims.ExtractTool.Services
 
                 if (expandoDict.ContainsKey(sparentPropertyName))
                 {
-                    JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
-                    dynamic tempexpando;
-                    if (parentConfig.IsList)
-                    {
-                        tempexpando = GetNodeFromList(expandoDict, sparentPropertyName.Split('.')[0], parentConfig);
-                        if (tempexpando == null)
-                        {
-                            List<dynamic> tempList = (List<dynamic>)expandoDict[sparentPropertyName.Split('.')[0]];
-                            tempexpando = new ExpandoObject();
-                            tempList.Add(tempexpando);
-                        }
-
-                        AddChildProperty(tempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
-                    }
-                    else
-                    {
-                        dynamic objtempexpando = expandoDict[sparentPropertyName];
-                        AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
-                    }
-
+                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, islist, sparentPropertyName, GrandParent);
                 }
                 else
                 {
-                    dynamic tempexpando = new ExpandoObject();
-                    var tempexpandodict = tempexpando as IDictionary<string, object>;
-                    tempexpandodict.Add(propertyName, propertyValue);
-
-                    if (IsParentList(sparentPropertyName, GrandParent))
-                    {
-                        List<dynamic> objList = new List<dynamic>();
-                        objList.Add(tempexpando);
-                        expandoDict.Add(sparentPropertyName, objList);
-                    }
-                    else
-                    {
-                        expandoDict.Add(sparentPropertyName, tempexpando);
-                    }
+                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, sparentPropertyName, GrandParent);                    
                 }
             }
             else
@@ -350,8 +262,7 @@ namespace Claims.ExtractTool.Services
         }
 
         private JsonConfigDetails GetParent(string NodeName, string ParentNode, List<JsonConfigDetails> Children)
-        {
-            JsonConfigDetails Jconfig;
+        {            
             List<JsonConfigDetails> objChildren;
             JsonConfigDetails nodefound;
 
@@ -372,19 +283,8 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                foreach (JsonConfigDetails child in objChildren)
-                {
-                    if (child.HasChildren)
-                    {
-                        Jconfig = GetParent(NodeName, child.NodeName, child.Children);
-                        if (Jconfig != null)
-                        {
-                            return Jconfig;
-                        }
-                    }
-                }
-            }
-            return null;
+                return LoopChildrenAndGetParentConfig(objChildren, NodeName);                
+            }            
         }
 
         public void WriteDocument(ExportDetails exportDetails)
@@ -417,5 +317,152 @@ namespace Claims.ExtractTool.Services
         {
             // Implementation not required
         }
+
+        private Profile GetProfileAndPropertyValue(DisplayField x, Dictionary<string, object> obj, ref string value)
+        {
+            Profile profile = new Profile();
+            if (string.IsNullOrEmpty(x.Profile))
+            {
+                profile = new Profile();
+                value = _helper.GetPropertryValue(obj, x, profile);
+                profile.Length = value.Length;
+            }
+            else if (_profile.Profiles.ContainsKey(x.Profile))
+            {
+                profile = _profile.Profiles[x.Profile];
+                value = _helper.GetPropertryValue(obj, x, profile);
+            }
+            return profile;
+        }
+
+        private string GetHeaderText(DisplayField x, Profile profile)
+        {
+            string HeaderText = string.Empty;
+            if (_mapping.ApplyHeadingProfile)
+            {
+                HeaderText = _helper.ProcessHeaderProfile(_headers, x.Text, profile, _mapping.ApplyHeadingProfile);
+            }
+            else
+            {
+                HeaderText = _helper.ReplaceBlankWithSpace(x.Text);
+            }
+            return HeaderText;
+        }
+
+        private bool ShouldAddValue(bool addRow, Profile profile, ref string value)
+        {
+            bool addValue = true;
+            if (addRow && profile != null)
+            {
+                addValue = !profile.IgnoreInExtract;
+                var pvalue = _helper.ProcessProfile(profile, value);
+                value = string.IsNullOrEmpty(pvalue) ? value : pvalue;
+            }
+            return addValue;
+        }
+
+        private ExpandoObject GetParentExpandoObject(IDictionary<string, object> expandoDict, string GrandParent, string sparentPropertyName)
+        {            
+            dynamic tempexpando = new ExpandoObject();
+            JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
+            if (parentConfig.IsList)
+            {
+                List<dynamic> tempList = (List<dynamic>)expandoDict[sparentPropertyName.Split('.')[0]];
+                try
+                {
+                    tempexpando = GetNodeFromList( expandoDict, sparentPropertyName.Split('.')[0], parentConfig);
+                    if (tempexpando == null)
+                    {
+                        tempexpando = new ExpandoObject();
+                        tempList.Add(tempexpando);
+                    }
+
+                }
+                catch (Exception)
+                {
+                    tempexpando = tempList[0];
+                }
+            }
+            else
+            {
+                tempexpando = expandoDict[sparentPropertyName.Split('.')[0]];
+            }
+            return tempexpando;
+        }
+
+        private void AddParentToExpando(ExpandoObject tempexpando, string sparentPropertyName, string GrandParent, IDictionary<string, object> expandoDict)
+        {
+            bool isParList = this.IsParentList(sparentPropertyName.Split('.')[0], GrandParent);
+
+            if (isParList)
+            {
+                List<dynamic> objList = new List<dynamic>();
+                objList.Add(tempexpando);
+                expandoDict.Add(sparentPropertyName.Split('.')[0], objList);
+            }
+            else
+            {
+                expandoDict.Add(sparentPropertyName.Split('.')[0], tempexpando);
+            }
+        }
+
+        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, bool islist, string sparentPropertyName, string GrandParent)
+        {
+            JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
+            dynamic tempexpando;
+            if (parentConfig.IsList)
+            {
+                tempexpando = GetNodeFromList(expandoDict, sparentPropertyName.Split('.')[0], parentConfig);
+                if (tempexpando == null)
+                {
+                    List<dynamic> tempList = (List<dynamic>)expandoDict[sparentPropertyName.Split('.')[0]];
+                    tempexpando = new ExpandoObject();
+                    tempList.Add(tempexpando);
+                }
+
+                AddChildProperty(tempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
+            }
+            else
+            {
+                dynamic objtempexpando = expandoDict[sparentPropertyName];
+                AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
+            }
+        }
+
+        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, string sparentPropertyName, string GrandParent)
+        {
+            dynamic tempexpando = new ExpandoObject();
+            var tempexpandodict = tempexpando as IDictionary<string, object>;
+            tempexpandodict.Add(propertyName, propertyValue);
+
+            if (IsParentList(sparentPropertyName, GrandParent))
+            {
+                List<dynamic> objList = new List<dynamic>();
+                objList.Add(tempexpando);
+                expandoDict.Add(sparentPropertyName, objList);
+            }
+            else
+            {
+                expandoDict.Add(sparentPropertyName, tempexpando);
+            }
+        }
+
+        private JsonConfigDetails LoopChildrenAndGetParentConfig(List<JsonConfigDetails> objChildren, string NodeName)
+        {
+            JsonConfigDetails Jconfig;
+            foreach (JsonConfigDetails child in objChildren)
+            {
+                if (child.HasChildren)
+                {
+                    Jconfig = GetParent(NodeName, child.NodeName, child.Children);
+                    if (Jconfig != null)
+                    {
+                        return Jconfig;
+                    }
+                }
+            }
+            return null;
+        }
+
     }
 }
