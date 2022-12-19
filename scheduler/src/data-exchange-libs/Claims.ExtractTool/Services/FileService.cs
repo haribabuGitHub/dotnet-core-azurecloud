@@ -46,51 +46,28 @@ namespace Claims.ExtractTool.Services
             string completeFilePath = string.Empty;
 
             SetFileNameAndFilePath(ref TmpOutPutFileName, ref completeFilePath, TmpOutPutDir, ExportDetails);
-            
+
             if (ExportDetails.ExportFormat != Enums.ExportType.EXCEL.ToString() && !File.Exists(completeFilePath))
             {
                 File.WriteAllText(completeFilePath, content);
-                
-                AddFileToCollection(ExportDetails, completeFilePath, TmpOutPutFileName);                
-            }            
-            if (_globals.FileLocationType.Equals("sftp", System.StringComparison.InvariantCultureIgnoreCase))
-            {                
-                _sftpService.UploadFile(completeFilePath, ExportDetails);
+
+                AddFileToCollection(ExportDetails, completeFilePath, TmpOutPutFileName);
             }
-            else if (!string.IsNullOrEmpty(_globals.FileLocation) && _globals.FileLocationType.Equals("sharedpath", System.StringComparison.InvariantCultureIgnoreCase))
+
+            switch (_globals.FileLocationType.ToLower())
             {
-                string SourceDir = _globals.AppSettings.OutputLogDirectory;
-                string DestDir;
-                if (ExportDetails.CreateJobFolder)
-                {
-                DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
-                //copy all files from temp directory to user specified shared location
-                CopyDirectory(SourceDir, DestDir, true);
-                }
-                else
-                {
-                    DestDir = _globals.FileLocation;
-                    if(!string.IsNullOrEmpty(ExportDetails.ExportFolder))
-                    {
-                        DestDir = Path.Join(DestDir, ExportDetails.ExportFolder);
-                        if(!Directory.Exists(DestDir))
-                        {
-                            Directory.CreateDirectory(DestDir);
-                        }
-                    }
-                    string targetFilePath = Path.Combine(DestDir, TmpOutPutFileName);
-                    if (!File.Exists(targetFilePath))
-                    {
-                        File.Copy(completeFilePath, targetFilePath);
-                    }
-                }
-                DestDir = Path.Join(DestDir, _globals.OutputFileName);
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + " " + DestDir, (int)LogType.Information);
+                case "sftp":
+                    _sftpService.UploadFile(completeFilePath, ExportDetails);
+                    break;
+                case "sharedpath":
+                    WriteFileToSharedPath(ExportDetails, TmpOutPutFileName, completeFilePath);
+                    break;
+                case "s3aws":
+                    _s3Service.InitiateS3(completeFilePath, ExportDetails);
+                    break;
+
             }
-            else if (_globals.FileLocationType.Equals("S3AWS", System.StringComparison.InvariantCultureIgnoreCase))
-            {                
-                _s3Service.InitiateS3(completeFilePath, ExportDetails);             
-            }
+
         }
                
         public string GetTmpFileLocaltion(ExportDetails ExportDetails)
@@ -293,6 +270,37 @@ namespace Claims.ExtractTool.Services
             {
                 _globals.ExtractFileDetails.Add(new FileDetails() { FolderName = exportDetails.ExportFolder, FileName = TmpOutPutFileName, FileTypeEnum = Enums.FileType.EXTRACT, FullFilePath = completeFilePath });
             }
+        }
+
+        public void WriteFileToSharedPath(ExportDetails ExportDetails, string TmpOutPutFileName, string completeFilePath)
+        {
+            string SourceDir = _globals.AppSettings.OutputLogDirectory;
+            string DestDir;
+            if (ExportDetails.CreateJobFolder)
+            {
+                DestDir = Path.Combine(_globals.FileLocation, _globals.JobDirectory);
+                // copy all files from temp directory to user specified shared location
+                CopyDirectory(SourceDir, DestDir, true);
+            }
+            else
+            {
+                DestDir = _globals.FileLocation;
+                if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
+                {
+                    DestDir = Path.Join(DestDir, ExportDetails.ExportFolder);
+                    if (!Directory.Exists(DestDir))
+                    {
+                        Directory.CreateDirectory(DestDir);
+                    }
+                }
+                string targetFilePath = Path.Combine(DestDir, TmpOutPutFileName);
+                if (!File.Exists(targetFilePath))
+                {
+                    File.Copy(completeFilePath, targetFilePath);
+                }
+            }
+            DestDir = Path.Join(DestDir, _globals.OutputFileName);
+            _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + " " + DestDir, (int)LogType.Information);
         }
     }
 }
