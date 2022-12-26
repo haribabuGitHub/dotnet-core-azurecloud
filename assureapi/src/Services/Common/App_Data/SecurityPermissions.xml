@@ -2332,4 +2332,8 @@
   </GmailSyncSetup>
   <signatureupload funcid="1201000">
   </signatureupload>
+  <loggedinuserlist funcid="720000">
+	<item id="view" funcid="720001" />
+	<item id="update" funcid="720002" />
+  </loggedinuserlist>
 </rm>

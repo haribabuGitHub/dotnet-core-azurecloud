@@ -251,6 +251,8 @@ namespace Claims.Common
             strSessionSQL.Append("SELECT * FROM SESSIONS s ");
             strSessionSQL.Append("INNER JOIN SESSIONS_X_BINARY sxb ON ");
             strSessionSQL.Append("s.SESSION_ROW_ID = sxb.SESSION_ROW_ID ");
+            strSessionSQL.Append("INNER JOIN JWT jwt ON ");
+            strSessionSQL.Append("jwt.CLIENT_ID = s.SID ");
             strSessionSQL.Append(string.Format("WHERE SID = {0}", "~SESSION_ID~"));
 
             Dictionary<string, string> dictParams = new Dictionary<string, string>
@@ -275,7 +277,9 @@ namespace Claims.Common
                     objUserSession.SessionID = dbReader["SID"].ToString();
                     objUserSession.LastChanged = dbReader["LASTCHANGE"].ToString();
                     objUserSession.SessionRowID = dbReader["SESSION_ROW_ID"].ToString();
-
+                    objUserSession.LoginName = dbReader["LOGIN_NAME"].ToString();
+                    objUserSession.DSNID = dbReader["DSNID"].ToString();
+                    objUserSession.ProtectedToken = dbReader["PROTECTED_TICKET"].ToString();
                     objUserBinaryItem.BinaryName = dbReader["BINARY_NAME"].ToString();
                     objUserBinaryItem.BinaryValue = dbReader.GetAllBytes("BINARY_VALUE");
                     objUserBinaryItem.SessionBinaryID = dbReader["SESSION_X_BIN_ROW_ID"].ToString();

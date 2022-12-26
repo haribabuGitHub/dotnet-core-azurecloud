@@ -6,12 +6,16 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+	using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
-	
-	/// <summary>	
-	///	This class is used to call the application layer component for LoggedInUserList class
-	/// </summary>
-	public class LoggedInUserListAdaptor:BusinessAdaptorBase
+
+    /// <summary>	
+    ///	This class is used to call the application layer component for LoggedInUserList class
+    /// </summary>
+    public class LoggedInUserListAdaptor:BusinessAdaptorBase, ILoggedInUserListAdaptor
 	{
 		#region Constructor
 		public LoggedInUserListAdaptor(){}
@@ -31,16 +35,13 @@ namespace Utilities.Infrastructure
 		*/
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
-		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+	    /// <returns>Success -True or Failure -false in execution of the function</returns>
+		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			LoggedInUserList objList=null;
-            string sSessionServer = string.Empty;
-			try
+			LoggedInUserList objList;
+            try
 			{
-
-                sSessionServer = connectionStringKeys.SessionDataSource;
-                objList = new LoggedInUserList(sSessionServer, securityConnectionString, base.ClientId);			
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId, userLogin);			
 				p_objXmlOut=objList.Get(AppConstants.SESSION_OBJ_USER, p_objXmlIn);
 				return true;
 
@@ -52,12 +53,8 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception p_objException)
 			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objList=null;
 			}
 		}
 		/// <summary>
@@ -74,17 +71,13 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool DeleteSession(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool DeleteSession(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			LoggedInUserList objList=null;
-            string sSessionServer = string.Empty;
-			try
+			LoggedInUserList objList;
+            try
 			{
 
-				sSessionServer = connectionStringKeys.SessionDataSource;
-
-				objList = new LoggedInUserList(sSessionServer, securityConnectionString, base.ClientId);			
-				
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId, userLogin);
 				objList.DeleteSession(p_objXmlIn);
 				
 				return true;
@@ -97,12 +90,8 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception p_objException)
 			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.DeleteSession.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.DeleteSession.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objList=null;
 			}
 		}
         #endregion
@@ -114,17 +103,13 @@ namespace Utilities.Infrastructure
         /// <param name="p_objXmlOut"></param>
         /// <param name="p_objErrOut"></param>
         /// <returns></returns>
-        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            LoggedInUserList objList = null;
-            string sSessionServer = string.Empty;
+            LoggedInUserList objList;
             try
             {
-
-				sSessionServer = connectionStringKeys.SessionDataSource;
-
-				objList = new LoggedInUserList(sSessionServer, securityConnectionString, base.ClientId);
-                p_objXmlOut = objList.ExternalLogOutDetails();
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId,  userLogin);
+				p_objXmlOut = objList.ExternalLogOutDetails();
                 return true;
 
             }
@@ -135,14 +120,9 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objList = null;
-            }
-
         }
     }
 }

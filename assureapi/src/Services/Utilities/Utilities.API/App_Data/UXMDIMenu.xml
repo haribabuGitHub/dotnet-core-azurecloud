@@ -67,6 +67,7 @@
 		<item title="Powerview Editor" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='PVList' href='/RiskmasterUX/powerview/#/powerview'/>
 		<item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True'/>
 		<item title='Data Collection Configuration' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentConfig' recordId='0' href='/RiskmasterUX/utilities/#/incidentconfig'/>
+	  <item title="View Logged In Users" visible="True" active="True" sysName='UTILITIES' sysModuleName="loggedinuserlist" params="" href="/utilities/viewloggedinusers"/>
     </item>
     <item title='Jurisdictional Options' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>

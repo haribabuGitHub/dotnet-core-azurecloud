@@ -53,5 +53,17 @@ namespace Claims.Common
             get;
             set;
         }
+
+        public string DSNID
+        {
+            get;
+            set;
+        }
+
+        public string ProtectedToken
+        {
+            get;
+            set;
+        }
     } // class
 }
