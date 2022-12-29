@@ -162,12 +162,10 @@ namespace Resource.API.Helpers
         private XDocument objAdminConfDoc = null;
         private XmlDocument xmlDoc;
         private bool blnAllowed = false;
-        private bool bAutoCrtWrkLossRest = false;
         private bool bIsSMSPermittedUser = false;
         private bool bIsUPSPermittedUser = false;
         private int iEnabledCount = 0;
         private bool bPolicyInterface = false;
-        private bool bDCI = false;
         private bool bIsMovePaymentEnabled;
         private bool isCloudDeployed;
         private bool bUseWorkflow = false;
@@ -193,7 +191,7 @@ namespace Resource.API.Helpers
         private bool bIsClaimLCEnabled;
         private bool bIsBillingAllowed;
         private bool bIsBatchesAllowed;
-        bool odgEnabled;
+        private bool odgEnabled;
 
         /// <summary>
         /// Removes not-permited items from base MDIMenu.
@@ -248,7 +246,6 @@ namespace Resource.API.Helpers
                 this.bIsClaimHCEnabled = oSettings.UseHCLOB;
                 this.bIsClaimLCEnabled = oSettings.UseLCLOB;
                 this.bPolicyInterface = oSettings.UsePolicyInterface;
-                this.bDCI = oSettings.UseDCIReportingFields;
                 this.bIsBillingAllowed = userLogin.IsAllowedEx(RmbPolicyBilling);
                 this.bIsBatchesAllowed = userLogin.IsAllowedEx(RmbBatches);
                 this.MDIRemoveBySysName("policyenh");
@@ -619,14 +616,12 @@ namespace Resource.API.Helpers
                         this.SetValueFunction22(userLogin);
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDcc);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDcc))
                     {
                         this.MDIRemoveBySysName("reports-listing");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbSm);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbSm))
                     {
                         this.MDIRemoveBySysName("smpagerptfields");
                         this.MDIRemoveBySysName("smpageopenreport");
@@ -723,19 +718,18 @@ namespace Resource.API.Helpers
                         this.MDIRemoveBySysName("patients");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmoDriverMain);
-                    if (!blnAllowed)
+                    this.blnAllowed = userLogin.IsAllowed(RmoDriverMain);
+                    if (!this.blnAllowed)
                     {
                         this.MDIRemoveBySysName("driver");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbLeaveAdministration);
-                    if (!blnAllowed)
+                    this.blnAllowed = userLogin.IsAllowed(RmbLeaveAdministration);
+                    if (!this.blnAllowed)
                     {
                         this.MDIRemoveBySysName("leaveplan");
                     }
 
-                    
                     if (!userLogin.IsAllowed(RmbPolicyBilling))
                     {
                         this.MDIRemoveBySysName("policybilling");
@@ -838,7 +832,7 @@ namespace Resource.API.Helpers
                     this.MDISearchRemoveBySysName("//Search/Entity", "sentity");
                     this.MDISearchRemoveBySysName("//Search/Vehicle", "svehicle");
 
-                    if (bIsEnhPolEnabled)
+                    if (this.bIsEnhPolEnabled)
                     {
                         this.MDISearchRemoveBySysName("//Search/Policy", "spolicyenh");
                     }
@@ -1013,40 +1007,140 @@ namespace Resource.API.Helpers
         public bool CheckBillingOptions(UserLogin userLogin)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
-            bool bIsEnhPolEnabled = smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            bool bIsBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            int iIsEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
-            bool bIsPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
-            bool bIsWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
-            bool bIsGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
-            bool bIsALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
-            bool bIsGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
-            bool bIsALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
-            bool bIsPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
-            bool bIsWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
-            if (!bIsALEnhPolAllowed && !bIsGLEnhPolAllowed && !bIsPCEnhPolAllowed && !bIsWCEnhPolAllowed)
+            bool isBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
+            bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
+            bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
+            bool isGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
+            bool isALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
+            bool isGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
+            bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
+            bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
+            bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
             {
                 return false;
             }
             else
             {
-                if (iIsEnhPolOrPolTrack == 0)
+                if (isEnhPolOrPolTrack == 0)
                 {
                     return false;
                 }
-                else if (!userLogin.IsAllowedEx(RmbPolicyBilling) || !bIsBillingSysEnabled)
+                else if (!userLogin.IsAllowedEx(RmbPolicyBilling) || !isBillingSysEnabled)
                 {
                     return false;
                 }
             }
 
-            if ((!bIsPCEnhPolAllowed || !bIsPCEnhPolEnabled) && (!bIsWCEnhPolAllowed || !bIsWCEnhPolEnabled) && (!bIsALEnhPolAllowed || !bIsALEnhPolEnabled) &&
-               (!bIsGLEnhPolAllowed || !bIsGLEnhPolEnabled))
+            if ((!isPCEnhPolAllowed || !isPCEnhPolEnabled) && (!isWCEnhPolAllowed || !isWCEnhPolEnabled) && (!isALEnhPolAllowed || !isALEnhPolEnabled) &&
+               (!isGLEnhPolAllowed || !isGLEnhPolEnabled))
             {
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Entity Cleanup Tool.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Entity Cleanup Tool.</returns>
+        public bool CheckEntityCleanUpTool(SysSettings oSettings)
+        {
+            return oSettings.UseEntityCleanupTool;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Rule Engine.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Rule Engine.</returns>
+        public bool CheckRuleEnginePermission(SysSettings oSettings)
+        {
+            return oSettings.UseRuleEngine;
+        }
+
+        /// <summary>
+        /// Method will Proceed Calculation option Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Permission.</returns>
+        public bool CheckProceedCalculationOptionPermission(SysSettings oSettings)
+        {
+            return oSettings.UseLCLOB;
+        }
+
+        /// <summary>
+        /// Method will FraudScore Setup Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Permission.</returns>
+        public bool CheckFraudScoreSetupPermission(SysSettings oSettings)
+        {
+            return Conversion.ConvertStrToBool(oSettings.EnableFAS.ToString());
+        }
+
+        /// <summary>
+        /// Method will used to check Incident Report Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="rmbIncidentReport">Rmb Incident Report.</param>
+        /// <returns>Rule Engine.</returns>
+        public bool CheckIncidentReportPermission(UserLogin userLogin, SysSettings oSettings, int rmbIncidentReport)
+        {
+            if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(rmbIncidentReport))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check Incident Config Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="rmbIncidentAccess">Rmb Incident Report.</param>
+        /// <returns>Rule Engine.</returns>
+        public bool CheckIncidentConfigPermission(SysSettings oSettings, UserLogin userLogin, int rmbIncidentAccess)
+        {
+            if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(rmbIncidentAccess))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to return whether log file screen permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="authToken">Auth Token.</param>
+        /// <returns>Log file screen.</returns>
+        public bool CheckLogFile(UserLogin userLogin, string authToken)
+        {
+            if (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) || RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() != "filelog")
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to return Upload Config Setting Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="authToken">Auth Token.</param>
+        /// <returns>Log file screen.</returns>
+        public bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken)
+        {
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower());
         }
 
         /// <summary>
@@ -1057,28 +1151,26 @@ namespace Resource.API.Helpers
         public bool CheckPolicyManagement(UserLogin userLogin)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
-            bool bIsEnhPolEnabled = smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            bool bIsBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-            int iIsEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
-            bool bIsPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
-            bool bIsWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
-            bool bIsGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
-            bool bIsALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
-            bool bIsGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
-            bool bIsALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
-            bool bIsPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
-            bool bIsWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
-            if (!bIsALEnhPolAllowed && !bIsGLEnhPolAllowed && !bIsPCEnhPolAllowed && !bIsWCEnhPolAllowed)
+            int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
+            bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
+            bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
+            bool isGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
+            bool isALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
+            bool isGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
+            bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
+            bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
+            bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
             {
                 return false;
             }
-            else if (iIsEnhPolOrPolTrack == 0)
+            else if (isEnhPolOrPolTrack == 0)
             {
                 return false;
             }
 
-            if ((!bIsPCEnhPolAllowed || !bIsPCEnhPolEnabled) && (!bIsWCEnhPolAllowed || !bIsWCEnhPolEnabled) && (!bIsALEnhPolAllowed || !bIsALEnhPolEnabled) &&
-                (!bIsGLEnhPolAllowed || !bIsGLEnhPolEnabled))
+            if ((!isPCEnhPolAllowed || !isPCEnhPolEnabled) && (!isWCEnhPolAllowed || !isWCEnhPolEnabled) && (!isALEnhPolAllowed || !isALEnhPolEnabled) &&
+                (!isGLEnhPolAllowed || !isGLEnhPolEnabled))
             {
                 return false;
             }
@@ -1998,7 +2090,7 @@ namespace Resource.API.Helpers
             }
 
             this.odgEnabled = oSettings.ODGRiskScoreEnable || oSettings.ODGRCENABLE || oSettings.ODGRTWEnable;
-            if (!oSettings.UseTPA && !oSettings.UseCLUEReportingFields && !oSettings.UseDCIReportingFields && !oSettings.UseXybionDocumentInterface && !oSettings.XybionMBREnable && !odgEnabled && !oSettings.UsePremonition)
+            if (!oSettings.UseTPA && !oSettings.UseCLUEReportingFields && !oSettings.UseDCIReportingFields && !oSettings.UseXybionDocumentInterface && !oSettings.XybionMBREnable && !this.odgEnabled && !oSettings.UsePremonition)
             {
                 this.MDIRemoveBySysName("TPASetup");
                 this.MDIRemoveBySysName("TPACodeMapping");

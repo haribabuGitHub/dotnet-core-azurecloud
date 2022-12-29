@@ -1,4 +1,7 @@
-﻿namespace Resource.API.Models
+﻿// <copyright file="ZoneItem.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Resource.API.Models
 {
     /// <summary>
     /// Zone Item Entity.

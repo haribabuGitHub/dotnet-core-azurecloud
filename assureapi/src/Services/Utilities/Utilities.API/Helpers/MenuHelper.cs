@@ -354,6 +354,16 @@ namespace Utilities.API.Helpers
         private const int CHARTCONFIGURATIONFUNCID = 1100900;
 
         /// <summary>
+        /// Data Collection Access.
+        /// </summary>
+        private const int DATACOLLECTIONACCESSFUNCID = 1200000;
+
+        /// <summary>
+        /// Report.
+        /// </summary>
+        private const int INCIDENTREPORTFUNCID = 1200010;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -394,8 +404,9 @@ namespace Utilities.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
         /// <returns>Menu List.</returns>
-        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authenticationToken)
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
@@ -430,7 +441,7 @@ namespace Utilities.API.Helpers
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
-                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin))
+                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin, objSettings, authenticationToken))
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
@@ -514,8 +525,10 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="systemModuleName">systemModuleName.</param>
         /// <param name="userLogin">UserLogin.</param>
+        /// <param name="objSettings"> System Settings.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
         /// <returns>Is Allowed.</returns>
-        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin)
+        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin, SysSettings objSettings, string authenticationToken)
         {
             MdiMenu mdiMenu = new MdiMenu();
             UtilitiesHelper objHelper = new UtilitiesHelper();
@@ -533,6 +546,16 @@ namespace Utilities.API.Helpers
                 "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
+                "EntityCleanUp" => mdiMenu.CheckEntityCleanUpTool(objSettings),
+                "RuleEngineScriptEditor" => mdiMenu.CheckRuleEnginePermission(objSettings),
+                "logfiles" => mdiMenu.CheckLogFile(userLogin, authenticationToken),
+                "ruleenginemapping" => mdiMenu.CheckRuleEnginePermission(objSettings),
+                "RuleEngineConfig" => mdiMenu.CheckRuleEnginePermission(objSettings),
+                "incidentReport" => mdiMenu.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
+                "proceedcalcoptions" => mdiMenu.CheckProceedCalculationOptionPermission(objSettings),
+                "FraudScoreSetup" => mdiMenu.CheckFraudScoreSetupPermission(objSettings),
+                "UploadConfigSetting" => mdiMenu.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
+                "incidentConfig" => mdiMenu.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
                 _ => true,
             };
             return isAllowed;

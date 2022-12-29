@@ -502,7 +502,7 @@ namespace Claims.ResourceAPI.Controllers
                     zoneitem.Title = "Configuration Manager";
                     zoneitem.Ref = "configuration";
                     zoneitem.IconName = "perm_data_setting";
-                    zoneitem.MenuUrl = "utilities/menu";
+                    zoneitem.MenuUrl = "menu";
                     zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
                     zoneList.Add(zoneitem);
                 }
