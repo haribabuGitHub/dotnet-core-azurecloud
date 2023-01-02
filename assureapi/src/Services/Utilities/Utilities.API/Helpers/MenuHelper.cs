@@ -364,6 +364,56 @@ namespace Utilities.API.Helpers
         private const int INCIDENTREPORTFUNCID = 1200010;
 
         /// <summary>
+        /// Medical Management Setup.
+        /// </summary>
+        private const int MEDICALMANAGEMENTSETUPFUNCID = 1200100;
+
+        /// <summary>
+        /// Error Tracer.
+        /// </summary>
+        private const int ERRORTRACERFUNCID = 1200200;
+
+        /// <summary>
+        /// Token.
+        /// </summary>
+        private const int TOKENFUNCID = 1200300;
+
+        /// <summary>
+        /// Canvas Images.
+        /// </summary>
+        private const int CANVASIMAGESFUNCID = 1200400;
+
+        /// <summary>
+        /// Config Settings.
+        /// </summary>
+        private const int CONFIGSETTINGSFUNCID = 1200500;
+
+        /// <summary>
+        /// Address Configuration.
+        /// </summary>
+        private const int ADDRESSCONFIGURATIONFUNCID = 1200600;
+
+        /// <summary>
+        /// Color Configuration.
+        /// </summary>
+        private const int COLORCONFIGFUNCID = 1200700;
+
+        /// <summary>
+        /// Power View Editior.
+        /// </summary>
+        private const int POWERVIEWFUNCID = 1200800;
+
+        /// <summary>
+        /// Gmail Sync Setup.
+        /// </summary>
+        private const int GMAILSYNCSETUP = 1200900;
+
+        /// <summary>
+        /// Upload Signature.
+        /// </summary>
+        private const int SIGNATUREFUNCID = 1201000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -536,8 +586,8 @@ namespace Utilities.API.Helpers
             {
                 "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "temporaryaccesslinks" => objHelper.GetSecuritySettings(TEMPORARYACCESSLINKFUNCID, 0, userLogin.ClientId, userLogin),
-                "PolicyOptions" => mdiMenu.CheckBillingOptions(userLogin),
-                "BillingOptions" => mdiMenu.CheckPolicyManagement(userLogin),
+                "BillingOptions" => mdiMenu.CheckBillingOptions(userLogin),
+                "PolicyOptions" => mdiMenu.CheckPolicyManagement(userLogin),
                 "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
                 "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
@@ -556,6 +606,16 @@ namespace Utilities.API.Helpers
                 "FraudScoreSetup" => mdiMenu.CheckFraudScoreSetupPermission(objSettings),
                 "UploadConfigSetting" => mdiMenu.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
                 "incidentConfig" => mdiMenu.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
+                "MedicalMgmtSetup" => mdiMenu.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
+                "errortracer" => mdiMenu.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID, authenticationToken),
+                "Tokens" => objHelper.GetSecuritySettings(TOKENFUNCID, 0, userLogin.ClientId, userLogin),
+                "CanvasImages" => objHelper.GetSecuritySettings(CANVASIMAGESFUNCID, 0, userLogin.ClientId, userLogin),
+                "configsettings" => objHelper.GetSecuritySettings(CONFIGSETTINGSFUNCID, 0, userLogin.ClientId, userLogin),
+                "AddressConfiguration" => objHelper.GetSecuritySettings(ADDRESSCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "ColorConfig" => objHelper.GetSecuritySettings(COLORCONFIGFUNCID, 0, userLogin.ClientId, userLogin),
+                "PVList" => objHelper.GetSecuritySettings(POWERVIEWFUNCID, 0, userLogin.ClientId, userLogin),
+                "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
+                "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

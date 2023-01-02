@@ -47,11 +47,13 @@
 		<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
 	    <item title='Proceed Calculation Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='proceedcalcoptions' recordId='0' href='/RiskmasterUX/lifeClaim/#/proceedcalcoption'/>
 	    <item title='Fraud Score Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FraudScoreSetup' recordId='0' href='/RiskmasterUX/utilities/#/fraudscoresetup'/>
-	<item title="Upload Config Setting" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="UploadConfigSetting" recordId="0" href="/RiskmasterUX/uploadConfig/#/uploadConfig"/>
+	    <item title="Upload Config Setting" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="UploadConfigSetting" recordId="0" href="/RiskmasterUX/uploadConfig/#/uploadConfig"/>
+		<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup'/>
 	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
 		<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
+		<item title='Error Tracer' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName="errortracer" recordId='0' href='/RiskmasterUX/ux2/#/logs'/>
 	</item>
     <item title='UI Admins' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata"/>

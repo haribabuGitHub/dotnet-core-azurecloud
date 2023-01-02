@@ -559,8 +559,8 @@ namespace Utilities.API.Helpers
                         {
                             validFlag = true;
                         }
-                        break;
 
+                        break;
                     case "casemanagement":
                         validFlag = CheckSettings(settings.CaseMgmtFlag.Equals(0));
                         break;
@@ -733,12 +733,14 @@ namespace Utilities.API.Helpers
 
             return lstItem;
         }
+
         /// <summary>
         ///  ClearSysSettings.
         /// </summary>
-        /// <param name="objUserLogin">ModuleName.</param>
+        /// <param name="clientId">ClientId.</param>
         /// <param name="configKeys">AccessLevel.</param>
         /// <param name="authToken">clientId.</param>
+        /// <param name="uri">Uri.</param>
         internal void ClearSysSettings(int clientId, IConfiguration configKeys, string authToken, string uri)
         {
             using (var httpClient = new HttpClient())

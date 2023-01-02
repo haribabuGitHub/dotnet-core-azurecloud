@@ -166,9 +166,7 @@ namespace Resource.API.Helpers
         private bool bIsUPSPermittedUser = false;
         private int iEnabledCount = 0;
         private bool bPolicyInterface = false;
-        private bool bIsMovePaymentEnabled;
         private bool isCloudDeployed;
-        private bool bUseWorkflow = false;
         private bool bUseReserveWorksheet = false;
         private bool bIsGLEnhPolAllowed;
         private bool bIsALEnhPolAllowed;
@@ -213,7 +211,6 @@ namespace Resource.API.Helpers
             DbReader objReader = null;
             LocalCache objCache = null;
             this.GetSetCachingData(sLangCode, clientId, rMConfigurator, localCache);
-            this.bIsMovePaymentEnabled = userLogin.IsAllowedEx(RmbFundsTransact, RmoMoveTransaction);
             this.isCloudDeployed = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed").ToLower());
             try
             {
@@ -279,28 +276,23 @@ namespace Resource.API.Helpers
                         this.MDIRemoveBySysName("WordMergeEmailDetails");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPolicySystemDownload);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPolicySystemDownload))
                     {
                         this.MDIRemoveBySysName("policysysdownload");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbReserveApprove);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbReserveApprove))
                     {
                         this.MDIRemoveBySysName("Reserves");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEV);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEV))
                     {
                         this.MDIRemoveBySysName("events");
                     }
 
                     string workflowSystem = "workflowSystem";
-                    bUseWorkflow = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'USE_WORKFLOW' "), userLogin.ClientId);
-                    blnAllowed = userLogin.IsAllowed(RmbMyPendingTasks + RmoView);
-                    if (!bUseWorkflow || !blnAllowed)
+                    if (!Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'USE_WORKFLOW' "), userLogin.ClientId) || !userLogin.IsAllowed(RmbMyPendingTasks + RmoView))
                     {
                         this.MDIRemoveBySysName(workflowSystem);
                     }
@@ -310,299 +302,251 @@ namespace Resource.API.Helpers
                         xElemAgent.SetAttributeValue("href", Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'WORKFLOW_URL' ")));
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbAdminTrack);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbAdminTrack))
                     {
                         this.MDIRemoveBySysName("admintrackinglist");
                         this.MDIRemoveBySysName("sysadmintrackinglist");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmoMergeSetup);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmoMergeSetup))
                     {
                         this.MDIRemoveBySysName("MergeTemplates");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbSearch))
                     {
                         this.MDIRemoveBySysName("SearchRoot");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbClaimSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbClaimSearch))
                     {
                         this.MDIRemoveBySysName("sclaim"); // claim search
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEventSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEventSearch))
                     {
                         this.MDIRemoveBySysName("sevent"); // event search
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEmployeeSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEmployeeSearch))
                     {
                         this.MDIRemoveBySysName("semployee");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbClientProgSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbClientProgSearch))
                     {
                         this.MDIRemoveBySysName("sclientprog");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbBankAccountSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbBankAccountSearch))
                     {
                         this.MDIRemoveBySysName("sbankaccount");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbCustomHierarchySearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbCustomHierarchySearch))
                     {
                         this.MDIRemoveBySysName("scustomHierarchy");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEntitySearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEntitySearch))
                     {
                         this.MDIRemoveBySysName("sentity");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbVehicleSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbVehicleSearch))
                     {
                         this.MDIRemoveBySysName("svehicle");
                     }
 
-                    if (bIsEnhPolEnabled)
+                    if (this.bIsEnhPolEnabled)
                     {
-                        blnAllowed = userLogin.IsAllowed(RmbEnhPolicySearch);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbEnhPolicySearch))
                         {
                             this.MDIRemoveBySysName("spolicyenh");
                         }
                     }
                     else
                     {
-                        blnAllowed = userLogin.IsAllowed(RmbPolicySearch);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbPolicySearch))
                         {
                             this.MDIRemoveBySysName("spolicy");
                         }
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPaymentSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPaymentSearch))
                     {
                         this.MDIRemoveBySysName("sfunds");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPatientSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPatientSearch))
                     {
                         this.MDIRemoveBySysName("spatient");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDriverSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDriverSearch))
                     {
                         this.MDIRemoveBySysName("sdriver");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPhysicianSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPhysicianSearch))
                     {
                         this.MDIRemoveBySysName("sphysician");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbLeavePlanSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbLeavePlanSearch))
                     {
                         this.MDIRemoveBySysName("dleaveplan");
                         this.MDIRemoveBySysName("sleaveplan");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbMedStaffSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbMedStaffSearch))
                     {
                         this.MDIRemoveBySysName("smedstaff");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDisabilityPlanSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDisabilityPlanSearch))
                     {
                         this.MDIRemoveBySysName("splan");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbAdminTrackingSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbAdminTrackingSearch))
                     {
                         this.MDIRemoveBySysName("sat");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPropertySearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPropertySearch))
                     {
                         this.MDIRemoveBySysName("sproperty");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDiarySearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDiarySearch))
                     {
                         this.MDIRemoveBySysName("sdiary");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbCatastropheSearch);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbCatastropheSearch))
                     {
                         this.MDIRemoveBySysName("scatastrophe");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbFunds);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbFunds))
                     {
                         this.MDIRemoveBySysName("FundsRoot");
                     }
                     else
                     {
-                        blnAllowed = userLogin.IsAllowed(RmbFundsTransact);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsTransact))
                         {
                             this.MDIRemoveBySysName("funds");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsBnkAcct);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsBnkAcct))
                         {
                             this.MDIRemoveBySysName("bankaccount");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsVoidChk);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsVoidChk))
                         {
                             this.MDIRemoveBytitle("Void Checks");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsClearChk);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsClearChk))
                         {
                             this.MDIRemoveBytitle("Mark Checks as Cleared");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsAutoChk);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsAutoChk))
                         {
                             this.MDIRemoveBySysName("autoclaimchecks");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsUnclearChecks);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsUnclearChecks))
                         {
                             this.MDIRemoveBytitle("Un-Clear Checks");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsRecreateCheckFile);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsRecreateCheckFile))
                         {
                             this.MDIRemoveBySysName("ReCreateCheck");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsResetPrintedCheck);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsResetPrintedCheck))
                         {
                             this.MDIRemoveBySysName("ReSetChecks");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsCombinedPayment);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsCombinedPayment))
                         {
                             this.MDIRemoveBySysName("CombinedPayment");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsPrintCHK);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsPrintCHK))
                         {
                             this.MDIRemoveBySysName("PrintChecks");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsAppPayCOV);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsAppPayCOV))
                         {
                             this.MDIRemoveBySysName("AddPaymentsToCoverages");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsBlkChkRel);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsBlkChkRel))
                         {
                             this.MDIRemoveBySysName("BulkCheckRelease");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsDeposit);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsDeposit))
                         {
                             this.MDIRemoveBySysName("deposit");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsSupApprovePayments);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsSupApprovePayments))
                         {
                             this.MDIRemoveBySysName("trans");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsCustomPaymentNotification);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsCustomPaymentNotification))
                         {
                             this.MDIRemoveBySysName("CustomPaymentNotification");
                         }
 
-                        blnAllowed = userLogin.IsAllowed(RmbFundsPaymentNotification);
-                        if (!blnAllowed)
+                        if (!userLogin.IsAllowed(RmbFundsPaymentNotification))
                         {
                             this.MDIRemoveBySysName("StartupPaymentNotification");
                         }
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDiary);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDiary))
                     {
                         this.MDIRemoveBySysName("DiariesRoot");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDiaryHeaderConfig);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDiaryHeaderConfig))
                     {
                         this.MDIRemoveBySysName("DiaryConfig");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDiaryCalender);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDiaryCalender))
                     {
                         this.MDIRemoveBySysName("DiaryCalendar");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbAdjTransfer);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbAdjTransfer))
                     {
                         this.MDIRemoveBySysName("adjusterTransfer");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbSupTransfer);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbSupTransfer))
                     {
                         this.MDIRemoveBySysName("supervisorTransfer");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbOrg);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbOrg))
                     {
                         this.MDIRemoveBySysName("orghierarchy");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbCustom);
-                    if (!blnAllowed || oSettings.EnableCustomHierarchy == 0)
+                    if (!userLogin.IsAllowed(RmbCustom) || oSettings.EnableCustomHierarchy == 0)
                     {
                         this.MDIRemoveBySysName("customhierarchy");
                     }
@@ -628,92 +572,77 @@ namespace Resource.API.Helpers
                         this.MDIRemoveBySysName("smpagepostreport");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbVehMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbVehMaint))
                     {
                         this.MDIRemoveBySysName("vehicle");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPropertyMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPropertyMaint))
                     {
                         this.MDIRemoveBySysName("propertyunit");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPeopMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPeopMaint))
                     {
                         this.MDIRemoveBySysName("people");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEmpMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEmpMaint))
                     {
                         this.MDIRemoveBySysName("employee");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbClientProgMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbClientProgMaint))
                     {
                         this.MDIRemoveBySysName("clientprog");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbEntities);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbEntities))
                     {
                         this.MDIRemoveBySysName("entitymaint");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbDisPlan);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbDisPlan))
                     {
                         this.MDIRemoveBySysName("plan");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbOrg);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbOrg))
                     {
                         this.MDIRemoveBySysName("OrgHierarchyMaintenance");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbStates);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbStates))
                     {
                         this.MDIRemoveBySysName("statemaintenanceentity");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbCountries);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbCountries))
                     {
                         this.MDIRemoveBySysName("countymaintenanceentity");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbCovGroup);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbCovGroup))
                     {
                         this.MDIRemoveBySysName("CoverageGroupsMaintenance");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPolMgt);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPolMgt))
                     {
                         this.MDIRemoveBySysName("policy");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbStaffMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbStaffMaint))
                     {
                         this.MDIRemoveBySysName("staff");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPhyMaint);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPhyMaint))
                     {
                         this.MDIRemoveBySysName("physician");
                     }
 
-                    blnAllowed = userLogin.IsAllowed(RmbPatientTracking);
-                    if (!blnAllowed)
+                    if (!userLogin.IsAllowed(RmbPatientTracking))
                     {
                         this.MDIRemoveBySysName("patients");
                     }
@@ -920,7 +849,7 @@ namespace Resource.API.Helpers
                     this.MDIRemoveBySysName("FileMarkMappings");
                 }
 
-                if (!bIsMovePaymentEnabled)
+                if (!userLogin.IsAllowedEx(RmbFundsTransact, RmoMoveTransaction))
                 {
                     this.MDIRemoveBySysName("movepaymentadmin");
                 }
@@ -1007,6 +936,7 @@ namespace Resource.API.Helpers
         public bool CheckBillingOptions(UserLogin userLogin)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
+            smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
             bool isBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
             int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
             bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
@@ -1110,6 +1040,23 @@ namespace Resource.API.Helpers
         {
             if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(rmbIncidentAccess))
             {
+                    return false;
+            }
+
+            return true;
+         }
+
+        /// <summary>
+        /// Method will used to check Error Tracer Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="rmoErrorTracer">RMO Error Tracer.</param>
+        /// <param name="authToken"> Auth Token.</param>
+        /// <returns>Error Tracer.</returns>
+        public bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer, string authToken)
+        {
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() == "filelog"))
+            {
                 return false;
             }
 
@@ -1151,6 +1098,8 @@ namespace Resource.API.Helpers
         public bool CheckPolicyManagement(UserLogin userLogin)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
+            smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
             int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
             bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
             bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
@@ -1171,6 +1120,23 @@ namespace Resource.API.Helpers
 
             if ((!isPCEnhPolAllowed || !isPCEnhPolEnabled) && (!isWCEnhPolAllowed || !isWCEnhPolEnabled) && (!isALEnhPolAllowed || !isALEnhPolEnabled) &&
                 (!isGLEnhPolAllowed || !isGLEnhPolEnabled))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Medical Managment Setup can be shown or not.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="rmbMedicalMgmtSetup"> Medical Managment Setup Func ID.</param>
+        /// <returns>Show Medical Managment Setup.</returns>
+        public bool CheckMedicalManagmentSetupPermission(UserLogin userLogin, SysSettings oSettings, int rmbMedicalMgmtSetup)
+        {
+            if (!userLogin.IsAllowedEx(rmbMedicalMgmtSetup) || !oSettings.UseMedicalManagement)
             {
                 return false;
             }
@@ -1247,7 +1213,7 @@ namespace Resource.API.Helpers
                     this.InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
@@ -1486,9 +1452,9 @@ namespace Resource.API.Helpers
                             element.Attribute("title").Value = sKeyValue;
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
-                        throw ex;
+                        throw;
                     }
                 }
 
@@ -1798,9 +1764,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw e;
+                throw;
             }
 
             return dbTable;
