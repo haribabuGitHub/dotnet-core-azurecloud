@@ -609,11 +609,11 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-            if (((!Convert.ToBoolean(Convert.ToInt16(objSearchRun.LookUpId))) && string.Equals(objField.Table + "." + objField.Name, sort1, StringComparison.InvariantCultureIgnoreCase))
+            if (((!Convert.ToBoolean(Convert.ToInt16(objSearchRun.LookUpId))) && string.Equals(objField.FieldId, sort1, StringComparison.InvariantCultureIgnoreCase))
                     ||
-                    string.Equals(objField.Table + "." + objField.Name, sort2, StringComparison.InvariantCultureIgnoreCase)
+                    string.Equals(objField.FieldId, sort2, StringComparison.InvariantCultureIgnoreCase)
                         ||
-                    string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
+                    string.Equals(objField.FieldId, sort3, StringComparison.InvariantCultureIgnoreCase))
             {
                 if (sortOrder == "desc")
                 {
