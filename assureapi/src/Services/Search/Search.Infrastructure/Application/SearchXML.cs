@@ -98,7 +98,6 @@ namespace Search.Infrastructure.Helpers
             int viewId = 0;
             int catId = 0;
             int count = 0;
-            string soundex = string.Empty;
             string viewName;
             string admTable;
             string defaultChkboxValue;
@@ -208,7 +207,7 @@ namespace Search.Infrastructure.Helpers
 
             outSearchJson.Soundex = "0";
             outSearchJson.Views = lstviews;
-            outSearchJson.Soundex = soundex;
+            outSearchJson.Soundex = objSearchRun.SoundEx;
         }
 
         /// <summary>
