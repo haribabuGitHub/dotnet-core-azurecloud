@@ -61,8 +61,7 @@
 	 <item title="Localization Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="localization" params="" href="/utilities/localization"/>
       <item title="Auto Assign Adjuster Customization" visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjustercustomization" params="" href="/utilities/autoassignadjustercustomization"/>
 	  <item title="Report Access Rights" visible="True" active="True" sysName='UTILITIES' sysModuleName="reportaccessrights" params="" href="/utilities/reportaccessrights"/>
-	  <item title="Configurations" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=False'/>
-		<item title="Dashboard Chart Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='chartconfiglist' href='/RiskmasterUX/utilities/#/chartconfiglist'/>		
+	    <item title="Dashboard Chart Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='chartconfiglist' href='/RiskmasterUX/utilities/#/chartconfiglist'/>		
 		<item title="Grid Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridconfig' href='/RiskmasterUX/utilities/#/globalgridconfig'/>
 		<item title="Grid States" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='gridstates' href='/RiskmasterUX/utilities/#/globalgrid'/>		
 		<item title="Color Code Configuration" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ColorConfig' href='/RiskmasterUX/utilities/#/ndcConfig'/>
