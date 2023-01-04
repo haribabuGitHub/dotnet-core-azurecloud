@@ -2300,4 +2300,28 @@
   </ExecSummConfig>
   <chartconfiglist funcid="1100900">
   </chartconfiglist>
+  <incidentReport funcid="1200010">
+  </incidentReport>
+  <incidentConfig funcid="1200000">
+  </incidentConfig>
+  <MedicalMgmtSetup funcid="1200100">
+  </MedicalMgmtSetup>
+  <errortracer funcid="1200200">
+  </errortracer>
+  <Tokens funcid="1200300">
+  </Tokens>
+  <CanvasImages funcid="1200400">
+  </CanvasImages>
+  <configsettings funcid="1200500">
+  </configsettings>
+  <AddressConfiguration funcid="1200600">
+  </AddressConfiguration>
+  <ColorConfig funcid="1200700">
+  </ColorConfig>
+  <PVList funcid="1200800">
+  </PVList>
+  <GmailSyncSetup funcid="1200900">
+  </GmailSyncSetup>
+  <signatureupload funcid="1201000">
+  </signatureupload>
 </rm>
