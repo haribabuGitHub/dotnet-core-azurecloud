@@ -9,7 +9,8 @@
     public class SmsPermissions
     {
         private const int SMS_USER_ENABLED = 1;
-        private const int UPS_ACCESS_ENABLED = -1;       
+        private const int UPS_ACCESS_ENABLED = -1;
+        public const bool IsDomainAuthenticationEnabled = false;
         public int CtrEnhPolEnabled4LOBs { get; set; }
         public bool IsGLPolEnhEnabled { get; set; }
         public bool IsHCPolEnhEnabled { get; set; }
@@ -189,11 +190,6 @@
                 }
             }
             return bRetVal;
-        }
-
-        public bool IsDomainAuthenticationEnabled()
-        {
-            return false;
         }
 
         /// Name		: IsScriptEditorEnabled

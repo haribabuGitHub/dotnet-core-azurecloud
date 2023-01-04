@@ -15,6 +15,7 @@ namespace Resource.API.Helpers
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Settings;
 
@@ -160,13 +161,10 @@ namespace Resource.API.Helpers
         private const int RmbMyPendingTasks = 1700000100;
         private XDocument mDIMenu = null;
         private XDocument objAdminConfDoc = null;
-        private XmlDocument xmlDoc;
-        private bool blnAllowed = false;
         private bool bIsSMSPermittedUser = false;
         private bool bIsUPSPermittedUser = false;
         private int iEnabledCount = 0;
         private bool bPolicyInterface = false;
-        private bool isCloudDeployed;
         private bool bUseReserveWorksheet = false;
         private bool bIsGLEnhPolAllowed;
         private bool bIsALEnhPolAllowed;
@@ -189,7 +187,6 @@ namespace Resource.API.Helpers
         private bool bIsClaimLCEnabled;
         private bool bIsBillingAllowed;
         private bool bIsBatchesAllowed;
-        private bool odgEnabled;
 
         /// <summary>
         /// Removes not-permited items from base MDIMenu.
@@ -211,18 +208,18 @@ namespace Resource.API.Helpers
             DbReader objReader = null;
             LocalCache objCache = null;
             this.GetSetCachingData(sLangCode, clientId, rMConfigurator, localCache);
-            this.isCloudDeployed = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed").ToLower());
+            bool isCloudDeployed = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed").ToLower());
             try
             {
                 this.bIsUPSPermittedUser = smsPermissions.IsSMSAndUPSPermittedUser(userLogin.UserId, out this.bIsSMSPermittedUser, userLogin.ClientId, userLogin.ConnectionStrings.RMXSecurity);
                 oSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 oColLobSettings = new ColLobSettings(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin.Configuration, userLogin.ConnectionStrings);
-                this.SetValueFunction1(userLogin, oSettings);
-                this.SetValueFunction2(userLogin, oSettings);
-                this.SetValueFunction3(userLogin, oSettings, clientId, smsPermissions, this.bIsSMSPermittedUser);
-                this.SetValueFunction4(userLogin);
-                this.SetValueFunction5(userLogin, this.isCloudDeployed, clientId);
+                this.MdiSecureMenu1(userLogin, oSettings);
+                this.MdiSecureMenu2(userLogin, oSettings);
+                this.MdiSecureMenu3(userLogin, oSettings, clientId, smsPermissions, this.bIsSMSPermittedUser);
+                this.MdiSecureMenu4(userLogin);
+                this.MdiSecureMenu5(userLogin, isCloudDeployed, clientId, oSettings);
                 this.bIsEnhPolEnabled = smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 this.bIsBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 this.iIsEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
@@ -246,618 +243,16 @@ namespace Resource.API.Helpers
                 this.bIsBillingAllowed = userLogin.IsAllowedEx(RmbPolicyBilling);
                 this.bIsBatchesAllowed = userLogin.IsAllowedEx(RmbBatches);
                 this.MDIRemoveBySysName("policyenh");
-                this.SetValueFunction6(oColLobSettings, objCache, userLogin, clientId, oSettings);
-                this.SetValueFunction7(oSettings, userLogin);
-                this.SetValueFunction8(oSettings, userLogin);
-                this.SetValueFunction9();
-                this.SetValueFunction10();
-                this.SetValueFunction11(userLogin, oSettings);
-                this.SetValueFunction12(userLogin, zoneName, clientId, objCache);
-
-                if (userLogin.objRiskmasterDatabase.Status == true)
-                {
-                    if (!userLogin.IsAllowed(RmbRiskmaster))
-                    {
-                        this.MDIRemoveBySysName("SearchRoot");
-                        this.MDIRemoveBySysName("DiariesRoot");
-                        this.MDIRemoveBySysName("MaintenanceRoot");
-                        this.MDIRemoveBySysName("UserDocumentsRoot");
-                        this.MDIRemoveBySysName("FundsRoot");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbUserDoc) && userLogin.IsAllowed(RmbUserDocView))
-                    {
-                        this.MDIRemoveBySysName("DocumentList");
-                        this.MDIRemoveBySysName("DocumentListCommon");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbWMEmailDet) && userLogin.IsAllowed(RmbWMEmailDetView))
-                    {
-                        this.MDIRemoveBySysName("WordMergeEmailDetails");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPolicySystemDownload))
-                    {
-                        this.MDIRemoveBySysName("policysysdownload");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbReserveApprove))
-                    {
-                        this.MDIRemoveBySysName("Reserves");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEV))
-                    {
-                        this.MDIRemoveBySysName("events");
-                    }
-
-                    string workflowSystem = "workflowSystem";
-                    if (!Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'USE_WORKFLOW' "), userLogin.ClientId) || !userLogin.IsAllowed(RmbMyPendingTasks + RmoView))
-                    {
-                        this.MDIRemoveBySysName(workflowSystem);
-                    }
-                    else
-                    {
-                        XElement xElemAgent = this.mDIMenu.Descendants().SingleOrDefault(node => node.Attribute("sysName") != null && workflowSystem.ToLower().Equals((string)node.Attribute("sysName").Value.ToLower()));
-                        xElemAgent.SetAttributeValue("href", Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'WORKFLOW_URL' ")));
-                    }
-
-                    if (!userLogin.IsAllowed(RmbAdminTrack))
-                    {
-                        this.MDIRemoveBySysName("admintrackinglist");
-                        this.MDIRemoveBySysName("sysadmintrackinglist");
-                    }
-
-                    if (!userLogin.IsAllowed(RmoMergeSetup))
-                    {
-                        this.MDIRemoveBySysName("MergeTemplates");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbSearch))
-                    {
-                        this.MDIRemoveBySysName("SearchRoot");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbClaimSearch))
-                    {
-                        this.MDIRemoveBySysName("sclaim"); // claim search
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEventSearch))
-                    {
-                        this.MDIRemoveBySysName("sevent"); // event search
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEmployeeSearch))
-                    {
-                        this.MDIRemoveBySysName("semployee");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbClientProgSearch))
-                    {
-                        this.MDIRemoveBySysName("sclientprog");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbBankAccountSearch))
-                    {
-                        this.MDIRemoveBySysName("sbankaccount");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCustomHierarchySearch))
-                    {
-                        this.MDIRemoveBySysName("scustomHierarchy");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEntitySearch))
-                    {
-                        this.MDIRemoveBySysName("sentity");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbVehicleSearch))
-                    {
-                        this.MDIRemoveBySysName("svehicle");
-                    }
-
-                    if (this.bIsEnhPolEnabled)
-                    {
-                        if (!userLogin.IsAllowed(RmbEnhPolicySearch))
-                        {
-                            this.MDIRemoveBySysName("spolicyenh");
-                        }
-                    }
-                    else
-                    {
-                        if (!userLogin.IsAllowed(RmbPolicySearch))
-                        {
-                            this.MDIRemoveBySysName("spolicy");
-                        }
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPaymentSearch))
-                    {
-                        this.MDIRemoveBySysName("sfunds");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPatientSearch))
-                    {
-                        this.MDIRemoveBySysName("spatient");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDriverSearch))
-                    {
-                        this.MDIRemoveBySysName("sdriver");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPhysicianSearch))
-                    {
-                        this.MDIRemoveBySysName("sphysician");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbLeavePlanSearch))
-                    {
-                        this.MDIRemoveBySysName("dleaveplan");
-                        this.MDIRemoveBySysName("sleaveplan");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbMedStaffSearch))
-                    {
-                        this.MDIRemoveBySysName("smedstaff");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDisabilityPlanSearch))
-                    {
-                        this.MDIRemoveBySysName("splan");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbAdminTrackingSearch))
-                    {
-                        this.MDIRemoveBySysName("sat");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPropertySearch))
-                    {
-                        this.MDIRemoveBySysName("sproperty");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDiarySearch))
-                    {
-                        this.MDIRemoveBySysName("sdiary");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCatastropheSearch))
-                    {
-                        this.MDIRemoveBySysName("scatastrophe");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbFunds))
-                    {
-                        this.MDIRemoveBySysName("FundsRoot");
-                    }
-                    else
-                    {
-                        if (!userLogin.IsAllowed(RmbFundsTransact))
-                        {
-                            this.MDIRemoveBySysName("funds");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsBnkAcct))
-                        {
-                            this.MDIRemoveBySysName("bankaccount");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsVoidChk))
-                        {
-                            this.MDIRemoveBytitle("Void Checks");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsClearChk))
-                        {
-                            this.MDIRemoveBytitle("Mark Checks as Cleared");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsAutoChk))
-                        {
-                            this.MDIRemoveBySysName("autoclaimchecks");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsUnclearChecks))
-                        {
-                            this.MDIRemoveBytitle("Un-Clear Checks");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsRecreateCheckFile))
-                        {
-                            this.MDIRemoveBySysName("ReCreateCheck");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsResetPrintedCheck))
-                        {
-                            this.MDIRemoveBySysName("ReSetChecks");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsCombinedPayment))
-                        {
-                            this.MDIRemoveBySysName("CombinedPayment");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsPrintCHK))
-                        {
-                            this.MDIRemoveBySysName("PrintChecks");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsAppPayCOV))
-                        {
-                            this.MDIRemoveBySysName("AddPaymentsToCoverages");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsBlkChkRel))
-                        {
-                            this.MDIRemoveBySysName("BulkCheckRelease");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsDeposit))
-                        {
-                            this.MDIRemoveBySysName("deposit");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsSupApprovePayments))
-                        {
-                            this.MDIRemoveBySysName("trans");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsCustomPaymentNotification))
-                        {
-                            this.MDIRemoveBySysName("CustomPaymentNotification");
-                        }
-
-                        if (!userLogin.IsAllowed(RmbFundsPaymentNotification))
-                        {
-                            this.MDIRemoveBySysName("StartupPaymentNotification");
-                        }
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDiary))
-                    {
-                        this.MDIRemoveBySysName("DiariesRoot");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDiaryHeaderConfig))
-                    {
-                        this.MDIRemoveBySysName("DiaryConfig");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDiaryCalender))
-                    {
-                        this.MDIRemoveBySysName("DiaryCalendar");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbAdjTransfer))
-                    {
-                        this.MDIRemoveBySysName("adjusterTransfer");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbSupTransfer))
-                    {
-                        this.MDIRemoveBySysName("supervisorTransfer");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbOrg))
-                    {
-                        this.MDIRemoveBySysName("orghierarchy");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCustom) || oSettings.EnableCustomHierarchy == 0)
-                    {
-                        this.MDIRemoveBySysName("customhierarchy");
-                    }
-
-                    if (!userLogin.IsAllowed(RmaUtilities) && !userLogin.IsAllowedEx(RmbFinancialSetup) && !userLogin.IsAllowed(RmaTaskManagerOthers) && !userLogin.IsAllowed(RmaTaskManagerViewJobs))
-                    {
-                        this.MDIRemoveBySysName("UtilitiesRoot");
-                    }
-                    else if (userLogin.IsAllowed(RmaUtilities))
-                    {
-                        this.SetValueFunction22(userLogin);
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDcc))
-                    {
-                        this.MDIRemoveBySysName("reports-listing");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbSm))
-                    {
-                        this.MDIRemoveBySysName("smpagerptfields");
-                        this.MDIRemoveBySysName("smpageopenreport");
-                        this.MDIRemoveBySysName("smpagepostreport");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbVehMaint))
-                    {
-                        this.MDIRemoveBySysName("vehicle");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPropertyMaint))
-                    {
-                        this.MDIRemoveBySysName("propertyunit");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPeopMaint))
-                    {
-                        this.MDIRemoveBySysName("people");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEmpMaint))
-                    {
-                        this.MDIRemoveBySysName("employee");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbClientProgMaint))
-                    {
-                        this.MDIRemoveBySysName("clientprog");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbEntities))
-                    {
-                        this.MDIRemoveBySysName("entitymaint");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbDisPlan))
-                    {
-                        this.MDIRemoveBySysName("plan");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbOrg))
-                    {
-                        this.MDIRemoveBySysName("OrgHierarchyMaintenance");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbStates))
-                    {
-                        this.MDIRemoveBySysName("statemaintenanceentity");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCountries))
-                    {
-                        this.MDIRemoveBySysName("countymaintenanceentity");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCovGroup))
-                    {
-                        this.MDIRemoveBySysName("CoverageGroupsMaintenance");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPolMgt))
-                    {
-                        this.MDIRemoveBySysName("policy");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbStaffMaint))
-                    {
-                        this.MDIRemoveBySysName("staff");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPhyMaint))
-                    {
-                        this.MDIRemoveBySysName("physician");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPatientTracking))
-                    {
-                        this.MDIRemoveBySysName("patients");
-                    }
-
-                    this.blnAllowed = userLogin.IsAllowed(RmoDriverMain);
-                    if (!this.blnAllowed)
-                    {
-                        this.MDIRemoveBySysName("driver");
-                    }
-
-                    this.blnAllowed = userLogin.IsAllowed(RmbLeaveAdministration);
-                    if (!this.blnAllowed)
-                    {
-                        this.MDIRemoveBySysName("leaveplan");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbPolicyBilling))
-                    {
-                        this.MDIRemoveBySysName("policybilling");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbCodes))
-                    {
-                        this.MDIRemoveBySysName("TableMaint");
-                    }
-
-                    if (!userLogin.IsAllowed(RmCatastropheMaint))
-                    {
-                        this.MDIRemoveBySysName("catastrophe");
-                    }
-
-                    if (!this.CheckIfChildNodesExist("maintenanceroot", "false"))
-                    {
-                        this.MDIRemoveBySysName("MaintenanceRoot");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbExecSummaryReports))
-                    {
-                        this.MDIRemoveBySysName("ExecSummConfig"); // Admin Executive Summary Configuration
-                        this.MDIRemoveBySysName("ExecSummaries");
-                    }
-
-                    if (!userLogin.IsAllowed(RmbExecSummaryConf))
-                    {
-                        this.MDIRemoveBySysName("claimexecsearch");
-                        this.MDIRemoveBySysName("eventexecsearch");
-                    }
-
-                    if (!userLogin.IsAllowed(RmoFroiOptions))
-                    {
-                        this.MDIRemoveBySysName("FROIOptions");
-                    }
-
-                    if (!userLogin.IsAllowed(RmoJurisFormOptions))
-                    {
-                        this.MDIRemoveBySysName("JurisOptions");
-                    }
-
-                    if (!smsPermissions.IsHistTrackEnabled(userLogin.Configuration))
-                    {
-                        this.MDIRemoveBySysName("HistorySetUp");
-                        this.MDIRemoveBySysName("PurgeHistorySetUp");
-                    }
-                    else
-                    {
-                        if (!IsValidDbServer(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.objRiskmasterDatabase.DbType))
-                        {
-                            this.MDIRemoveBySysName("HistorySetUp");
-                            this.MDIRemoveBySysName("PurgeHistorySetUp");
-                        }
-                    }
-                }
-
-                this.objAdminConfDoc = this.GetAdminConfig("customize_custom", clientId, userLogin);
-                if (this.objAdminConfDoc == null)
-                {
-                    this.MDIRemoveBySysName("CustomizeCustom");
-                }
-                else
-                {
-                    this.MDISearchRemoveBySysName("//SecuritySetting/ChangeDatabase", "status");
-                    this.MDISearchRemoveBySysName("//SecuritySetting/ChangePassword", "ChangePassword");
-                    this.MDISearchRemoveBySysName("//SpecialSettings/Show_Maintenance", "maint");
-                }
-
-                if (p_iViewId != 0)
-                {
-                    this.ApplyPowerViewPermissions(p_iViewId, userLogin.objRiskmasterDatabase.DataSourceId, clientId, userLogin);
-                }
-
-                this.objAdminConfDoc = this.GetAdminConfig("customize_settings", clientId, userLogin);
-                if (this.objAdminConfDoc == null)
-                {
-                    this.MDIRemoveBySysName("CustomizeSettings");
-                }
-                else
-                {
-                    this.MDISearchRemoveBySysName("//Buttons/Document", "DocumentRoot");
-                    this.MDISearchRemoveBySysName("//Buttons/Search", "SearchRoot");
-                    this.MDISearchRemoveBySysName("//Buttons/File", "UserDocumentsRoot");
-                    this.MDISearchRemoveBySysName("//Buttons/Diary", "DiariesRoot");
-                    this.MDISearchRemoveBySysName("//Buttons/Report", "ReportsRoot");
-                }
-
-                this.objAdminConfDoc = this.GetAdminConfig("customize_search", clientId, userLogin);
-                if (this.objAdminConfDoc == null)
-                {
-                    this.MDIRemoveBySysName("CustomizeSearch");
-                }
-                else
-                {
-                    this.MDISearchRemoveBySysName("//Search/Catastrophe", "catastrophe"); // added for MITS 36415 by aaggarwal29 to handle catastrophe search through customization Menu
-                    this.MDISearchRemoveBySysName("//Search/Claim", "sclaim");
-                    this.MDISearchRemoveBySysName("//Search/Event", "sevent");
-                    this.MDISearchRemoveBySysName("//Search/Employee", "semployees");
-                    this.MDISearchRemoveBySysName("//Search/Entity", "sentity");
-                    this.MDISearchRemoveBySysName("//Search/Vehicle", "svehicle");
-
-                    if (this.bIsEnhPolEnabled)
-                    {
-                        this.MDISearchRemoveBySysName("//Search/Policy", "spolicyenh");
-                    }
-                    else
-                    {
-                        this.MDISearchRemoveBySysName("//Search/Policy", "spolicy");
-                    }
-
-                    this.MDISearchRemoveBySysName("//Search/Fund", "sfunds");
-                    this.MDISearchRemoveBySysName("//Search/Patient", "spatients");
-                    this.MDISearchRemoveBySysName("//Search/Driver", "sdriver");
-                    this.MDISearchRemoveBySysName("//Search/Physician", "sphysicians");
-                    this.MDISearchRemoveBySysName("//Search/AdminTrack", "sat");
-                    this.MDISearchRemoveBySysName("//Search/MedStaff", "sstaffs");
-                    this.MDISearchRemoveBySysName("//Search/DisPlan", "splan");
-                    this.MDISearchRemoveBySysName("//Search/LeavePlan", "sleaveplan");
-                    this.MDISearchRemoveBySysName("//Search/LeavePlan", "dleaveplan");
-                    this.MDISearchRemoveBySysName("//Search/Property", "sproperty");
-                    this.MDISearchRemoveBySysName("//Search/Diary", "sdiary");
-                    this.MDISearchRemoveBySysName("//Search/OrgHierarchy", "sorghierarchyentity");
-                }
-
-                this.objAdminConfDoc = this.GetAdminConfig("customize_reports", clientId, userLogin);
-                if (this.objAdminConfDoc == null)
-                {
-                    this.MDIRemoveBySysName("CustomizeReports");
-                }
-                else
-                {
-                    this.MDIUpdateTitle("//ReportMenu/BILabel/@title", "//ReportMenu/BILabel/@default", "BISRedirect");
-                    this.MDIUpdateTitle("//ReportMenu/ReportLabel/@title", "//ReportMenu/ReportLabel/@default", "StdReportsQueue");
-                    this.MDIUpdateTitle("//ReportMenu/SMLabel/@title", "//ReportMenu/SMLabel/@default", "StdReportsDesigners");
-                    this.MDIUpdateTitle("//ReportMenu/ExecSummLabel/@title", "//ReportMenu/ExecSummLabel/@default", "ExecSummaries");
-                    this.MDIUpdateTitle("//ReportMenu/OtherLabel/@title", "//ReportMenu/OtherLabel/@default", "OtherReports");
-                    this.MDIUpdateTitle("//ReportMenu/OtherLabel/DCCLabel/@title", "//ReportMenu/OtherLabel/DCCLabel/@default", "reports-listing");
-                    this.MDISearchForValueRemoveBySysName("//ReportMenu/BILabel", "BISRedirect");
-                    this.MDISearchForValueRemoveBySysName("//ReportMenu/ReportLabel", "StdReportsQueue");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/AvlReports", "smreportsel");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/JobQueue", "smrepqueue");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/DeleteReport", "smreportdelete");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/ScheduleReport", "schedulereport");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/ViewSchedReport", "schedulelist");
-                    this.MDISearchForValueRemoveBySysName("//ReportMenu/SMLabel", "StdReportsDesigners");
-                    this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/Designer", "rptfields");
-                    this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/DraftReport", "openreport");
-                    this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/PostDraftRpt", "postreport");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/NewReport", "smpostreport");
-                    this.MDISearchForValueRemoveBySysName("//ReportMenu/ExecSummLabel", "ExecSummaries");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Configuration", "ExecSummConfig");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Claim", "sclaimexesumm");
-                    this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Event", "seventexesumm");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/DCCLabel", "reports-listing");
-                    this.MDISearchForValueRemoveBySysName("//ReportMenu/OtherLabel", "OtherReports");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA300", "postosha300");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA301", "postosha301");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA300A", "postosha300A");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHASharpsLog", "postoshasharps");
-                    this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/DCCLabel", "reports-listing");
-                }
-
-                this.objAdminConfDoc = this.GetAdminConfig("customize_custom", clientId, userLogin);
-                if (this.objAdminConfDoc == null)
-                {
-                    this.MDIRemoveBySysName("CustomizeCustom");
-                }
-                else
-                {
-                    this.MDISearchRemoveBySysName("//RMAdminSettings/SecuritySetting/ChangeDatabase", "ChangeDatabase");
-                    this.MDISearchRemoveBySysName("//RMAdminSettings/SecuritySetting/ChangePassword", "ChangePassword");
-                    this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_FundsTransactions", "funds");
-                    this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_AutoCheck", "autoclaimchecks");
-                    this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_Maintenance", "MaintenanceRoot");
-                }
-
-                if (!oSettings.UseImgRight)
-                {
-                    this.MDIRemoveBySysName("DocumentMapping");
-                    this.MDIRemoveBySysName("UserDataMapping");
-                }
-
-                if (!oSettings.UseImgRightWebService)
-                {
-                    this.MDIRemoveBySysName("FUPFileLayout");
-                    this.MDIRemoveBytitle("Userdata - FUP");
-                    this.MDIRemoveBySysName("FileMarkMappings");
-                }
-
-                if (!userLogin.IsAllowedEx(RmbFundsTransact, RmoMoveTransaction))
-                {
-                    this.MDIRemoveBySysName("movepaymentadmin");
-                }
-
-                if (!userLogin.IsAllowedEx(RmoMoveTransactionSetup))
-                {
-                    this.MDIRemoveBySysName("mpconfigsetting");
-                }
+                this.MdiSecureMenu6(oColLobSettings, objCache, userLogin, clientId);
+                this.MdiSecureMenu7(oSettings, userLogin);
+                this.MdiSecureMenu8(oSettings, userLogin);
+                this.MdiSecureMenu9();
+                this.MdiSecureMenu10();
+                this.MdiSecureMenu11(userLogin, oSettings);
+                this.MdiSecureMenu12(userLogin, zoneName, clientId, objCache);
+                this.MdiSecureMenu13(userLogin, oSettings, smsPermissions);
+                this.MdiSecureMenu14(userLogin, clientId, p_iViewId);
+                this.MdiSecureMenu15(userLogin, clientId, oSettings);
 
                 if (!this.CheckIfChildNodesExist("userdocumentsroot", "false", "maintenance"))
                 {
@@ -904,23 +299,15 @@ namespace Resource.API.Helpers
                 this.AddNodeTitleinMdiMenu(this.mDIMenu.XPathSelectElements("MDIMenu/item"), clientId, userLogin.objUser.NlsCode.ToString());
                 return this.mDIMenu;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
             finally
             {
                 oSettings = null;
-                if (oColLobSettings != null)
-                {
-                    oColLobSettings = null;
-                }
-
-                if (objCache != null)
-                {
-                    objCache = null;
-                }
-
+                oColLobSettings = null;
+                objCache = null;
                 if (objReader != null)
                 {
                     objReader.Close();
@@ -1213,9 +600,9 @@ namespace Resource.API.Helpers
                     this.InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
 
             return zoneName;
@@ -1308,9 +695,9 @@ namespace Resource.API.Helpers
                 tempUserId = userId;
                 return xml;
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1321,8 +708,8 @@ namespace Resource.API.Helpers
         /// <returns>XML element to be added in the DOM.</returns>
         private XmlElement GetNewElement(string nodeName)
         {
-            this.xmlDoc = new XmlDocument();
-            return this.xmlDoc.CreateElement(nodeName);
+            XmlDocument xmlDoc = new XmlDocument();
+            return xmlDoc.CreateElement(nodeName);
         }
 
         /// <summary>
@@ -1353,9 +740,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1387,9 +774,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1420,14 +807,9 @@ namespace Resource.API.Helpers
                     parentNode.AppendChild(tempNode);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
-            }
-            finally
-            {
-                tempNode = null;
-                parentNode = null;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1452,9 +834,9 @@ namespace Resource.API.Helpers
                             element.Attribute("title").Value = sKeyValue;
                         }
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
-                        throw;
+                        throw new RMAppException(ex.Message);
                     }
                 }
 
@@ -1546,9 +928,9 @@ namespace Resource.API.Helpers
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1560,11 +942,11 @@ namespace Resource.API.Helpers
         {
             try
             {
-                this.mDIMenu.Descendants().Where(node => node.Attribute("sysName") != null && sysName.ToLower().Equals((string)node.Attribute("sysName").Value.ToLower())).Remove();
+                this.mDIMenu.Descendants().Where(node => node.Attribute("sysName") != null && sysName.ToLower().Equals(node.Attribute("sysName").Value.ToLower())).Remove();
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1587,9 +969,9 @@ namespace Resource.API.Helpers
                     el.Remove();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1603,9 +985,9 @@ namespace Resource.API.Helpers
                     this.MDIRemoveBySysName(sysName);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1645,9 +1027,9 @@ namespace Resource.API.Helpers
                     this.MDIRemoveBySysName(sysName);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1698,9 +1080,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
             finally
             {
@@ -1734,9 +1116,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
 
@@ -1750,7 +1132,7 @@ namespace Resource.API.Helpers
         private DataTable GetLOBList(int iTableId, UserLogin userLogin, int clientId)
         {
             string sSQL;
-            System.Data.DataSet dbDataSet = null;
+            System.Data.DataSet dbDataSet;
             System.Data.DataTable dbTable = null;
             try
             {
@@ -1764,9 +1146,9 @@ namespace Resource.API.Helpers
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
 
             return dbTable;
@@ -1789,7 +1171,7 @@ namespace Resource.API.Helpers
             this.mDIMenu = localCache.GetMDIMenu(cacheKey, rMConfigurator.AppFilesPath);
         }
 
-        private void SetValueFunction1(UserLogin userLogin, SysSettings oSettings)
+        private void MdiSecureMenu1(UserLogin userLogin, SysSettings oSettings)
         {
             if (!oSettings.UseClientProgram)
             {
@@ -1846,7 +1228,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction2(UserLogin userLogin, SysSettings oSettings)
+        private void MdiSecureMenu2(UserLogin userLogin, SysSettings oSettings)
         {
             if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(RmbIncidentAccess))
             {
@@ -1888,7 +1270,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("themesettings");
             }
 
-            if (oSettings.UseEntityRole == true)
+            if (oSettings.UseEntityRole)
             {
                 this.MDIRemoveBySysName("people");
                 this.MDIRemoveBySysName("driver");
@@ -1919,7 +1301,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction3(UserLogin userLogin, SysSettings oSettings, int clientId, SmsPermissions smsPermissions, bool bIsSMSPermittedUser)
+        private void MdiSecureMenu3(UserLogin userLogin, SysSettings oSettings, int clientId, SmsPermissions smsPermissions, bool bIsSMSPermittedUser)
         {
             if (!oSettings.UseEntityCleanupTool)
             {
@@ -1948,18 +1330,13 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("PortalSettings");
             }
 
-            if (smsPermissions.IsDomainAuthenticationEnabled())
-            {
-                this.MDIRemoveBySysName("ChangePassword");
-            }
-
             if (!smsPermissions.IsScriptEditorEnabled(userLogin.objRiskmasterDatabase.ConnectionString, clientId))
             {
                 this.MDIRemoveBySysName("ScriptEditor");
             }
         }
 
-        private void SetValueFunction4(UserLogin userLogin)
+        private void MdiSecureMenu4(UserLogin userLogin)
         {
             if (!userLogin.IsAllowedEx(RmoSortmaster) && !userLogin.IsAllowedEx(RmoStandardReport))
             {
@@ -2007,7 +1384,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction5(UserLogin userLogin, bool isCloudDeployed, int clientId)
+        private void MdiSecureMenu5(UserLogin userLogin, bool isCloudDeployed, int clientId, SysSettings oSettings)
         {
             if (!userLogin.IsAllowedEx(RmoSortmasterReport))
             {
@@ -2026,7 +1403,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("UploadFiles");
             }
 
-            if (isCloudDeployed == false)
+            if (!isCloudDeployed)
             {
                 this.MDIRemoveBySysName("logfiles");
                 this.MDIRemoveBySysName("UploadConfigSetting");
@@ -2046,72 +1423,27 @@ namespace Resource.API.Helpers
             {
                 this.MDIRemoveBySysName("errortracer");
             }
-        }
 
-        private void SetValueFunction6(ColLobSettings oColLobSettings, LocalCache objCache, UserLogin userLogin, int clientId, SysSettings oSettings)
-        {
             if (!oSettings.UsePolicyInterface)
             {
                 this.MDIRemoveBySysName("LossCodeMapping");
             }
 
-            this.odgEnabled = oSettings.ODGRiskScoreEnable || oSettings.ODGRCENABLE || oSettings.ODGRTWEnable;
-            if (!oSettings.UseTPA && !oSettings.UseCLUEReportingFields && !oSettings.UseDCIReportingFields && !oSettings.UseXybionDocumentInterface && !oSettings.XybionMBREnable && !this.odgEnabled && !oSettings.UsePremonition)
+            bool odgEnabled = oSettings.ODGRiskScoreEnable || oSettings.ODGRCENABLE || oSettings.ODGRTWEnable;
+            if (!oSettings.UseTPA && !oSettings.UseCLUEReportingFields && !oSettings.UseDCIReportingFields && !oSettings.UseXybionDocumentInterface && !oSettings.XybionMBREnable && !odgEnabled && !oSettings.UsePremonition)
             {
                 this.MDIRemoveBySysName("TPASetup");
                 this.MDIRemoveBySysName("TPACodeMapping");
             }
+        }
 
+        private void MdiSecureMenu6(ColLobSettings oColLobSettings, LocalCache objCache, UserLogin userLogin, int clientId)
+        {
             int iTableId = objCache.GetTableId("LINE_OF_BUSINESS");
             DataTable dtLobList = this.GetLOBList(iTableId, userLogin, clientId);
             for (int i = 0; i < dtLobList.Rows.Count; i++)
             {
-                switch (dtLobList.Rows[i]["SHORT_CODE"].ToString())
-                {
-                    case "GC":
-                        if (this.bIsClaimGCEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                    case "DI":
-                        if (this.bIsClaimDIEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("DI", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                    case "PC":
-                        if (this.bIsClaimPCEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                    case "VA":
-                        if (this.bIsClaimVAEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                    case "WC":
-                        if (this.bIsClaimWCEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                    case "HC":
-                        if (this.bIsClaimHCEnabled)
-                        {
-                            this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("HC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
-                        }
-
-                        break;
-                }
-
+                this.MdiSecureMenu6SubMethod(oColLobSettings, objCache, dtLobList, i);
                 if (this.bUseReserveWorksheet)
                 {
                     break;
@@ -2119,7 +1451,56 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction7(SysSettings oSettings, UserLogin userLogin)
+        private void MdiSecureMenu6SubMethod(ColLobSettings oColLobSettings, LocalCache objCache, DataTable dtLobList, int i)
+        {
+            switch (dtLobList.Rows[i]["SHORT_CODE"].ToString())
+            {
+                case "GC":
+                    if (this.bIsClaimGCEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+                case "DI":
+                    if (this.bIsClaimDIEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("DI", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+                case "PC":
+                    if (this.bIsClaimPCEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+                case "VA":
+                    if (this.bIsClaimVAEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+                case "WC":
+                    if (this.bIsClaimWCEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+                case "HC":
+                    if (this.bIsClaimHCEnabled)
+                    {
+                        this.bUseReserveWorksheet = oColLobSettings[objCache.GetCodeId("HC", "LINE_OF_BUSINESS")].UseReserveWorkSheet;
+                    }
+
+                    break;
+            }
+        }
+
+        private void MdiSecureMenu7(SysSettings oSettings, UserLogin userLogin)
         {
             if (!this.bUseReserveWorksheet)
             {
@@ -2202,7 +1583,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction8(SysSettings oSettings, UserLogin userLogin)
+        private void MdiSecureMenu8(SysSettings oSettings, UserLogin userLogin)
         {
             if (!userLogin.IsAllowed(RmbHC))
             {
@@ -2252,7 +1633,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction9()
+        private void MdiSecureMenu9()
         {
             if (this.bIsChecked)
             {
@@ -2293,7 +1674,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction10()
+        private void MdiSecureMenu10()
         {
             if (this.iIsEnhPolOrPolTrack > 0 && this.bIsBillingSysEnabled && this.bIsBillingAllowed && !this.bIsBatchesAllowed)
             {
@@ -2341,7 +1722,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction11(UserLogin userLogin, SysSettings oSettings)
+        private void MdiSecureMenu11(UserLogin userLogin, SysSettings oSettings)
         {
             if (!oSettings.AutoCrtWrkLossRest)
             {
@@ -2401,7 +1782,7 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction12(UserLogin userLogin, string zoneName, int clientId, LocalCache objCache)
+        private void MdiSecureMenu12(UserLogin userLogin, string zoneName, int clientId, LocalCache objCache)
         {
             if (!userLogin.IsAllowedEx(RmbGC) || !this.bIsClaimGCEnabled)
             {
@@ -2439,7 +1820,652 @@ namespace Resource.API.Helpers
             }
         }
 
-        private void SetValueFunction22(UserLogin userLogin)
+        private void MdiSecureMenu13(UserLogin userLogin, SysSettings oSettings, SmsPermissions smsPermissions)
+        {
+            if (userLogin.objRiskmasterDatabase.Status)
+            {
+                if (!userLogin.IsAllowed(RmbRiskmaster))
+                {
+                    this.MDIRemoveBySysName("SearchRoot");
+                    this.MDIRemoveBySysName("DiariesRoot");
+                    this.MDIRemoveBySysName("MaintenanceRoot");
+                    this.MDIRemoveBySysName("UserDocumentsRoot");
+                    this.MDIRemoveBySysName("FundsRoot");
+                }
+
+                if (!userLogin.IsAllowed(RmbUserDoc) && userLogin.IsAllowed(RmbUserDocView))
+                {
+                    this.MDIRemoveBySysName("DocumentList");
+                    this.MDIRemoveBySysName("DocumentListCommon");
+                }
+
+                if (!userLogin.IsAllowed(RmbWMEmailDet) && userLogin.IsAllowed(RmbWMEmailDetView))
+                {
+                    this.MDIRemoveBySysName("WordMergeEmailDetails");
+                }
+
+                if (!userLogin.IsAllowed(RmbPolicySystemDownload))
+                {
+                    this.MDIRemoveBySysName("policysysdownload");
+                }
+
+                this.MdiSecureMenu13SubMethod1(userLogin);
+                this.MdiSecureMenu13SubMethod2(userLogin);
+                this.MdiSecureMenu13SubMethod3(userLogin, oSettings);
+                this.MdiSecureMenu13SubMethod4(userLogin);
+                this.MdiSecureMenu13SubMethod5(userLogin, smsPermissions);
+                this.MdiSecureMenu13SubMethod6(userLogin);
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod1(UserLogin userLogin)
+        {
+            string workflowSystem = "workflowSystem";
+            if (!Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'USE_WORKFLOW' "), userLogin.ClientId) || !userLogin.IsAllowed(RmbMyPendingTasks + RmoView))
+            {
+                this.MDIRemoveBySysName(workflowSystem);
+            }
+            else
+            {
+                XElement xElemAgent = this.mDIMenu.Descendants().SingleOrDefault(node => node.Attribute("sysName") != null && workflowSystem.ToLower().Equals(node.Attribute("sysName").Value.ToLower()));
+                if (xElemAgent != null)
+                {
+                    xElemAgent.SetAttributeValue("href", Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE where PARM_NAME = 'WORKFLOW_URL' ")));
+                }
+            }
+
+            if (!userLogin.IsAllowed(RmbAdminTrack))
+            {
+                this.MDIRemoveBySysName("admintrackinglist");
+                this.MDIRemoveBySysName("sysadmintrackinglist");
+            }
+
+            if (!userLogin.IsAllowed(RmoMergeSetup))
+            {
+                this.MDIRemoveBySysName("MergeTemplates");
+            }
+
+            if (!userLogin.IsAllowed(RmbSearch))
+            {
+                this.MDIRemoveBySysName("SearchRoot");
+            }
+
+            if (!userLogin.IsAllowed(RmbClaimSearch))
+            {
+                this.MDIRemoveBySysName("sclaim"); // claim search
+            }
+
+            if (!userLogin.IsAllowed(RmbEventSearch))
+            {
+                this.MDIRemoveBySysName("sevent"); // event search
+            }
+
+            if (!userLogin.IsAllowed(RmbEmployeeSearch))
+            {
+                this.MDIRemoveBySysName("semployee");
+            }
+
+            if (!userLogin.IsAllowed(RmbClientProgSearch))
+            {
+                this.MDIRemoveBySysName("sclientprog");
+            }
+
+            if (!userLogin.IsAllowed(RmbBankAccountSearch))
+            {
+                this.MDIRemoveBySysName("sbankaccount");
+            }
+
+            if (!userLogin.IsAllowed(RmbCustomHierarchySearch))
+            {
+                this.MDIRemoveBySysName("scustomHierarchy");
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod2(UserLogin userLogin)
+        {
+            if (this.bIsEnhPolEnabled)
+            {
+                if (!userLogin.IsAllowed(RmbEnhPolicySearch))
+                {
+                    this.MDIRemoveBySysName("spolicyenh");
+                }
+            }
+            else
+            {
+                if (!userLogin.IsAllowed(RmbPolicySearch))
+                {
+                    this.MDIRemoveBySysName("spolicy");
+                }
+            }
+
+            if (!userLogin.IsAllowed(RmbPaymentSearch))
+            {
+                this.MDIRemoveBySysName("sfunds");
+            }
+
+            if (!userLogin.IsAllowed(RmbPatientSearch))
+            {
+                this.MDIRemoveBySysName("spatient");
+            }
+
+            if (!userLogin.IsAllowed(RmbDriverSearch))
+            {
+                this.MDIRemoveBySysName("sdriver");
+            }
+
+            if (!userLogin.IsAllowed(RmbPhysicianSearch))
+            {
+                this.MDIRemoveBySysName("sphysician");
+            }
+
+            if (!userLogin.IsAllowed(RmbLeavePlanSearch))
+            {
+                this.MDIRemoveBySysName("dleaveplan");
+                this.MDIRemoveBySysName("sleaveplan");
+            }
+
+            if (!userLogin.IsAllowed(RmbMedStaffSearch))
+            {
+                this.MDIRemoveBySysName("smedstaff");
+            }
+
+            if (!userLogin.IsAllowed(RmbDisabilityPlanSearch))
+            {
+                this.MDIRemoveBySysName("splan");
+            }
+
+            if (!userLogin.IsAllowed(RmbAdminTrackingSearch))
+            {
+                this.MDIRemoveBySysName("sat");
+            }
+
+            if (!userLogin.IsAllowed(RmbPropertySearch))
+            {
+                this.MDIRemoveBySysName("sproperty");
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod3(UserLogin userLogin, SysSettings oSettings)
+        {
+            if (!userLogin.IsAllowed(RmbDiarySearch))
+            {
+                this.MDIRemoveBySysName("sdiary");
+            }
+
+            if (!userLogin.IsAllowed(RmbCatastropheSearch))
+            {
+                this.MDIRemoveBySysName("scatastrophe");
+            }
+
+            if (!userLogin.IsAllowed(RmbFunds))
+            {
+                this.MDIRemoveBySysName("FundsRoot");
+            }
+            else
+            {
+                if (!userLogin.IsAllowed(RmbFundsTransact))
+                {
+                    this.MDIRemoveBySysName("funds");
+                }
+
+                this.MdiSecureMenu13SubMethod3FundAllowed(userLogin);
+            }
+
+            if (!userLogin.IsAllowed(RmbDiary))
+            {
+                this.MDIRemoveBySysName("DiariesRoot");
+            }
+
+            if (!userLogin.IsAllowed(RmbDiaryHeaderConfig))
+            {
+                this.MDIRemoveBySysName("DiaryConfig");
+            }
+
+            if (!userLogin.IsAllowed(RmbDiaryCalender))
+            {
+                this.MDIRemoveBySysName("DiaryCalendar");
+            }
+
+            if (!userLogin.IsAllowed(RmbAdjTransfer))
+            {
+                this.MDIRemoveBySysName("adjusterTransfer");
+            }
+
+            if (!userLogin.IsAllowed(RmbSupTransfer))
+            {
+                this.MDIRemoveBySysName("supervisorTransfer");
+            }
+
+            if (!userLogin.IsAllowed(RmbOrg))
+            {
+                this.MDIRemoveBySysName("orghierarchy");
+            }
+
+            if (!userLogin.IsAllowed(RmbCustom) || oSettings.EnableCustomHierarchy == 0)
+            {
+                this.MDIRemoveBySysName("customhierarchy");
+            }
+
+            if (!userLogin.IsAllowed(RmbDcc))
+            {
+                this.MDIRemoveBySysName("reports-listing");
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod3FundAllowed(UserLogin userLogin)
+        {
+            if (!userLogin.IsAllowed(RmbFundsBnkAcct))
+            {
+                this.MDIRemoveBySysName("bankaccount");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsVoidChk))
+            {
+                this.MDIRemoveBytitle("Void Checks");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsClearChk))
+            {
+                this.MDIRemoveBytitle("Mark Checks as Cleared");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsAutoChk))
+            {
+                this.MDIRemoveBySysName("autoclaimchecks");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsUnclearChecks))
+            {
+                this.MDIRemoveBytitle("Un-Clear Checks");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsRecreateCheckFile))
+            {
+                this.MDIRemoveBySysName("ReCreateCheck");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsResetPrintedCheck))
+            {
+                this.MDIRemoveBySysName("ReSetChecks");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsCombinedPayment))
+            {
+                this.MDIRemoveBySysName("CombinedPayment");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsPrintCHK))
+            {
+                this.MDIRemoveBySysName("PrintChecks");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsAppPayCOV))
+            {
+                this.MDIRemoveBySysName("AddPaymentsToCoverages");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsBlkChkRel))
+            {
+                this.MDIRemoveBySysName("BulkCheckRelease");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsDeposit))
+            {
+                this.MDIRemoveBySysName("deposit");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsSupApprovePayments))
+            {
+                this.MDIRemoveBySysName("trans");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsCustomPaymentNotification))
+            {
+                this.MDIRemoveBySysName("CustomPaymentNotification");
+            }
+
+            if (!userLogin.IsAllowed(RmbFundsPaymentNotification))
+            {
+                this.MDIRemoveBySysName("StartupPaymentNotification");
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod4(UserLogin userLogin)
+        {
+            if (!userLogin.IsAllowed(RmbSm))
+            {
+                this.MDIRemoveBySysName("smpagerptfields");
+                this.MDIRemoveBySysName("smpageopenreport");
+                this.MDIRemoveBySysName("smpagepostreport");
+            }
+
+            if (!userLogin.IsAllowed(RmbVehMaint))
+            {
+                this.MDIRemoveBySysName("vehicle");
+            }
+
+            if (!userLogin.IsAllowed(RmaUtilities) && !userLogin.IsAllowedEx(RmbFinancialSetup) && !userLogin.IsAllowed(RmaTaskManagerOthers) && !userLogin.IsAllowed(RmaTaskManagerViewJobs))
+            {
+                this.MDIRemoveBySysName("UtilitiesRoot");
+            }
+            else if (userLogin.IsAllowed(RmaUtilities))
+            {
+                this.MdiSecureMenu16(userLogin);
+            }
+
+            if (!userLogin.IsAllowed(RmbPropertyMaint))
+            {
+                this.MDIRemoveBySysName("propertyunit");
+            }
+
+            if (!userLogin.IsAllowed(RmbPeopMaint))
+            {
+                this.MDIRemoveBySysName("people");
+            }
+
+            if (!userLogin.IsAllowed(RmbEmpMaint))
+            {
+                this.MDIRemoveBySysName("employee");
+            }
+
+            if (!userLogin.IsAllowed(RmbClientProgMaint))
+            {
+                this.MDIRemoveBySysName("clientprog");
+            }
+
+            if (!userLogin.IsAllowed(RmbEntities))
+            {
+                this.MDIRemoveBySysName("entitymaint");
+            }
+
+            if (!userLogin.IsAllowed(RmbDisPlan))
+            {
+                this.MDIRemoveBySysName("plan");
+            }
+
+            if (!userLogin.IsAllowed(RmbOrg))
+            {
+                this.MDIRemoveBySysName("OrgHierarchyMaintenance");
+            }
+
+            if (!userLogin.IsAllowed(RmbStates))
+            {
+                this.MDIRemoveBySysName("statemaintenanceentity");
+            }
+
+            if (!userLogin.IsAllowed(RmbCountries))
+            {
+                this.MDIRemoveBySysName("countymaintenanceentity");
+            }
+
+            if (!userLogin.IsAllowed(RmbCovGroup))
+            {
+                this.MDIRemoveBySysName("CoverageGroupsMaintenance");
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod5(UserLogin userLogin, SmsPermissions smsPermissions)
+        {
+            if (!userLogin.IsAllowed(RmbPatientTracking))
+            {
+                this.MDIRemoveBySysName("patients");
+            }
+
+            if (!userLogin.IsAllowed(RmoDriverMain))
+            {
+                this.MDIRemoveBySysName("driver");
+            }
+
+            if (!userLogin.IsAllowed(RmbLeaveAdministration))
+            {
+                this.MDIRemoveBySysName("leaveplan");
+            }
+
+            if (!userLogin.IsAllowed(RmbPolicyBilling))
+            {
+                this.MDIRemoveBySysName("policybilling");
+            }
+
+            if (!userLogin.IsAllowed(RmbCodes))
+            {
+                this.MDIRemoveBySysName("TableMaint");
+            }
+
+            if (!userLogin.IsAllowed(RmCatastropheMaint))
+            {
+                this.MDIRemoveBySysName("catastrophe");
+            }
+
+            if (!this.CheckIfChildNodesExist("maintenanceroot", "false"))
+            {
+                this.MDIRemoveBySysName("MaintenanceRoot");
+            }
+
+            if (!userLogin.IsAllowed(RmbExecSummaryReports))
+            {
+                this.MDIRemoveBySysName("ExecSummConfig"); // Admin Executive Summary Configuration
+                this.MDIRemoveBySysName("ExecSummaries");
+            }
+
+            if (!userLogin.IsAllowed(RmbExecSummaryConf))
+            {
+                this.MDIRemoveBySysName("claimexecsearch");
+                this.MDIRemoveBySysName("eventexecsearch");
+            }
+
+            if (!userLogin.IsAllowed(RmoFroiOptions))
+            {
+                this.MDIRemoveBySysName("FROIOptions");
+            }
+
+            if (!userLogin.IsAllowed(RmoJurisFormOptions))
+            {
+                this.MDIRemoveBySysName("JurisOptions");
+            }
+
+            if (!smsPermissions.IsHistTrackEnabled(userLogin.Configuration))
+            {
+                this.MDIRemoveBySysName("HistorySetUp");
+                this.MDIRemoveBySysName("PurgeHistorySetUp");
+            }
+            else
+            {
+                if (!IsValidDbServer(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.objRiskmasterDatabase.DbType))
+                {
+                    this.MDIRemoveBySysName("HistorySetUp");
+                    this.MDIRemoveBySysName("PurgeHistorySetUp");
+                }
+            }
+        }
+
+        private void MdiSecureMenu13SubMethod6(UserLogin userLogin)
+        {
+            if (!userLogin.IsAllowed(RmbPolMgt))
+            {
+                this.MDIRemoveBySysName("policy");
+            }
+
+            if (!userLogin.IsAllowed(RmbStaffMaint))
+            {
+                this.MDIRemoveBySysName("staff");
+            }
+
+            if (!userLogin.IsAllowed(RmbPhyMaint))
+            {
+                this.MDIRemoveBySysName("physician");
+            }
+
+            if (!userLogin.IsAllowed(RmbReserveApprove))
+            {
+                this.MDIRemoveBySysName("Reserves");
+            }
+
+            if (!userLogin.IsAllowed(RmbEV))
+            {
+                this.MDIRemoveBySysName("events");
+            }
+
+            if (!userLogin.IsAllowed(RmbEntitySearch))
+            {
+                this.MDIRemoveBySysName("sentity");
+            }
+
+            if (!userLogin.IsAllowed(RmbVehicleSearch))
+            {
+                this.MDIRemoveBySysName("svehicle");
+            }
+        }
+
+        private void MdiSecureMenu14(UserLogin userLogin, int clientId, int p_iViewId)
+        {
+            this.objAdminConfDoc = this.GetAdminConfig("customize_custom", clientId, userLogin);
+            if (this.objAdminConfDoc == null)
+            {
+                this.MDIRemoveBySysName("CustomizeCustom");
+            }
+            else
+            {
+                this.MDISearchRemoveBySysName("//SecuritySetting/ChangeDatabase", "status");
+                this.MDISearchRemoveBySysName("//SecuritySetting/ChangePassword", "ChangePassword");
+                this.MDISearchRemoveBySysName("//SpecialSettings/Show_Maintenance", "maint");
+            }
+
+            if (p_iViewId != 0)
+            {
+                this.ApplyPowerViewPermissions(p_iViewId, userLogin.objRiskmasterDatabase.DataSourceId, clientId, userLogin);
+            }
+
+            this.objAdminConfDoc = this.GetAdminConfig("customize_settings", clientId, userLogin);
+            if (this.objAdminConfDoc == null)
+            {
+                this.MDIRemoveBySysName("CustomizeSettings");
+            }
+            else
+            {
+                this.MDISearchRemoveBySysName("//Buttons/Document", "DocumentRoot");
+                this.MDISearchRemoveBySysName("//Buttons/Search", "SearchRoot");
+                this.MDISearchRemoveBySysName("//Buttons/File", "UserDocumentsRoot");
+                this.MDISearchRemoveBySysName("//Buttons/Diary", "DiariesRoot");
+                this.MDISearchRemoveBySysName("//Buttons/Report", "ReportsRoot");
+            }
+
+            this.objAdminConfDoc = this.GetAdminConfig("customize_search", clientId, userLogin);
+            if (this.objAdminConfDoc == null)
+            {
+                this.MDIRemoveBySysName("CustomizeSearch");
+            }
+            else
+            {
+                this.MDISearchRemoveBySysName("//Search/Catastrophe", "catastrophe"); // added for MITS 36415 by aaggarwal29 to handle catastrophe search through customization Menu
+                this.MDISearchRemoveBySysName("//Search/Claim", "sclaim");
+                this.MDISearchRemoveBySysName("//Search/Event", "sevent");
+                this.MDISearchRemoveBySysName("//Search/Employee", "semployees");
+                this.MDISearchRemoveBySysName("//Search/Entity", "sentity");
+                this.MDISearchRemoveBySysName("//Search/Vehicle", "svehicle");
+
+                if (this.bIsEnhPolEnabled)
+                {
+                    this.MDISearchRemoveBySysName("//Search/Policy", "spolicyenh");
+                }
+                else
+                {
+                    this.MDISearchRemoveBySysName("//Search/Policy", "spolicy");
+                }
+
+                this.MDISearchRemoveBySysName("//Search/Fund", "sfunds");
+                this.MDISearchRemoveBySysName("//Search/Patient", "spatients");
+                this.MDISearchRemoveBySysName("//Search/Driver", "sdriver");
+                this.MDISearchRemoveBySysName("//Search/Physician", "sphysicians");
+                this.MDISearchRemoveBySysName("//Search/AdminTrack", "sat");
+                this.MDISearchRemoveBySysName("//Search/MedStaff", "sstaffs");
+                this.MDISearchRemoveBySysName("//Search/DisPlan", "splan");
+                this.MDISearchRemoveBySysName("//Search/LeavePlan", "sleaveplan");
+                this.MDISearchRemoveBySysName("//Search/LeavePlan", "dleaveplan");
+                this.MDISearchRemoveBySysName("//Search/Property", "sproperty");
+                this.MDISearchRemoveBySysName("//Search/Diary", "sdiary");
+                this.MDISearchRemoveBySysName("//Search/OrgHierarchy", "sorghierarchyentity");
+            }
+        }
+
+        private void MdiSecureMenu15(UserLogin userLogin, int clientId, SysSettings oSettings)
+        {
+            this.objAdminConfDoc = this.GetAdminConfig("customize_reports", clientId, userLogin);
+            if (this.objAdminConfDoc == null)
+            {
+                this.MDIRemoveBySysName("CustomizeReports");
+            }
+            else
+            {
+                this.MDIUpdateTitle("//ReportMenu/BILabel/@title", "//ReportMenu/BILabel/@default", "BISRedirect");
+                this.MDIUpdateTitle("//ReportMenu/ReportLabel/@title", "//ReportMenu/ReportLabel/@default", "StdReportsQueue");
+                this.MDIUpdateTitle("//ReportMenu/SMLabel/@title", "//ReportMenu/SMLabel/@default", "StdReportsDesigners");
+                this.MDIUpdateTitle("//ReportMenu/ExecSummLabel/@title", "//ReportMenu/ExecSummLabel/@default", "ExecSummaries");
+                this.MDIUpdateTitle("//ReportMenu/OtherLabel/@title", "//ReportMenu/OtherLabel/@default", "OtherReports");
+                this.MDIUpdateTitle("//ReportMenu/OtherLabel/DCCLabel/@title", "//ReportMenu/OtherLabel/DCCLabel/@default", "reports-listing");
+                this.MDISearchForValueRemoveBySysName("//ReportMenu/BILabel", "BISRedirect");
+                this.MDISearchForValueRemoveBySysName("//ReportMenu/ReportLabel", "StdReportsQueue");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/AvlReports", "smreportsel");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/JobQueue", "smrepqueue");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/DeleteReport", "smreportdelete");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/ScheduleReport", "schedulereport");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/ViewSchedReport", "schedulelist");
+                this.MDISearchForValueRemoveBySysName("//ReportMenu/SMLabel", "StdReportsDesigners");
+                this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/Designer", "rptfields");
+                this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/DraftReport", "openreport");
+                this.MDISearchRemoveBySysName("//ReportMenu/SMLabel/PostDraftRpt", "postreport");
+                this.MDISearchRemoveBySysName("//ReportMenu/ReportLabel/NewReport", "smpostreport");
+                this.MDISearchForValueRemoveBySysName("//ReportMenu/ExecSummLabel", "ExecSummaries");
+                this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Configuration", "ExecSummConfig");
+                this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Claim", "sclaimexesumm");
+                this.MDISearchRemoveBySysName("//ReportMenu/ExecSummLabel/Event", "seventexesumm");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/DCCLabel", "reports-listing");
+                this.MDISearchForValueRemoveBySysName("//ReportMenu/OtherLabel", "OtherReports");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA300", "postosha300");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA301", "postosha301");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHA300A", "postosha300A");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/OSHASharpsLog", "postoshasharps");
+                this.MDISearchRemoveBySysName("//ReportMenu/OtherLabel/DCCLabel", "reports-listing");
+            }
+
+            this.objAdminConfDoc = this.GetAdminConfig("customize_custom", clientId, userLogin);
+            if (this.objAdminConfDoc == null)
+            {
+                this.MDIRemoveBySysName("CustomizeCustom");
+            }
+            else
+            {
+                this.MDISearchRemoveBySysName("//RMAdminSettings/SecuritySetting/ChangeDatabase", "ChangeDatabase");
+                this.MDISearchRemoveBySysName("//RMAdminSettings/SecuritySetting/ChangePassword", "ChangePassword");
+                this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_FundsTransactions", "funds");
+                this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_AutoCheck", "autoclaimchecks");
+                this.MDISearchRemoveBySysName("//RMAdminSettings/SpecialSettings/Show_Maintenance", "MaintenanceRoot");
+            }
+
+            if (!oSettings.UseImgRight)
+            {
+                this.MDIRemoveBySysName("DocumentMapping");
+                this.MDIRemoveBySysName("UserDataMapping");
+            }
+
+            if (!oSettings.UseImgRightWebService)
+            {
+                this.MDIRemoveBySysName("FUPFileLayout");
+                this.MDIRemoveBytitle("Userdata - FUP");
+                this.MDIRemoveBySysName("FileMarkMappings");
+            }
+
+            if (!userLogin.IsAllowedEx(RmbFundsTransact, RmoMoveTransaction))
+            {
+                this.MDIRemoveBySysName("movepaymentadmin");
+            }
+
+            if (!userLogin.IsAllowedEx(RmoMoveTransactionSetup))
+            {
+                this.MDIRemoveBySysName("mpconfigsetting");
+            }
+        }
+
+        private void MdiSecureMenu16(UserLogin userLogin)
         {
             if (userLogin.IsAllowedEx(RmbFinancialSetup))
             {

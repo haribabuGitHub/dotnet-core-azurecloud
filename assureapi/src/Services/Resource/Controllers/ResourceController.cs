@@ -20,7 +20,6 @@ namespace Claims.ResourceAPI.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Caching.Memory;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Resource.API.Helpers;
@@ -563,7 +562,6 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                string appendQuery = string.Empty;
                 XElement xEObjParent, xEObjChild;
 
                 IEnumerable<XElement> query = from c in this.mDIMenu.Descendants()
@@ -590,9 +588,9 @@ namespace Claims.ResourceAPI.Controllers
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                throw;
+                throw new RMAppException(ex.Message);
             }
         }
     }
