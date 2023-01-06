@@ -419,6 +419,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {"LightningService", "LIGHT_SRVCE"},
                 {"LightningHistoryService", "LIGHT_HIST_SRVCE"},
                 {"VeriskMicroserviceUrl", "VMICROSERVICE_URL"},
+
+                { "UseRiskStream", "USE_RISKSTREAM" },
+                { "RiskStreamAPIURL", "RISKSTREAM_API_URL" },
+                { "ClaimsToRiskStream", "CLAIMS_TO_RISKSTREAM" },
+                { "RiskStreamTPInd", "RISKSTREAM_TPI" },
+                { "ClaimType", "CLAIM_TYPE" },
             };
         }
         public void GetTextData(string Data, XmlElement objElm)
