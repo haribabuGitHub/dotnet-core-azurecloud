@@ -1393,6 +1393,10 @@ namespace Claims.Settings
         private string m_sRiskStreamTPInd;
         private string m_sClaimType;
 
+        private string m_sFrancoEndPointUrl;
+        private string m_sFrancoUser;
+        private string m_sFrancoPwd;
+
 
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
@@ -7428,6 +7432,82 @@ namespace Claims.Settings
                 return m_sRiskStreamTPInd;
             }
         }
+
+
+        ///<summary>
+        ///Description : Property to access UseFrancoSignor
+        ///</summary>
+        public bool UseFrancoSignor
+        {
+            get
+            {
+                bool m_bUseFrancoSignor = Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_FRANCO_SIGNOR"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bUseFrancoSignor;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
+
+        ///<summary>
+        ///Add a new property for Franco End Point URL.
+        /// </summary>
+        public string FrancoEndPointUrl
+        {
+            get
+            {
+                try
+                {
+                    m_sFrancoEndPointUrl = (Convert.ToString(RetrieveSystemSettings("FRANCO_ENDPOINT_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("FRANCO_ENDPOINT_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sFrancoEndPointUrl;
+            }
+        }
+
+
+        ///<summary>
+        ///Add a new property for Franco UserName.
+        /// </summary>
+        public string FrancoUser
+        {
+            get
+            {
+                try
+                {
+                    m_sFrancoUser = (Convert.ToString(RetrieveSystemSettings("FRANCO_USER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("FRANCO_USER")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sFrancoUser;
+            }
+        }
+
+        ///<summary>
+        ///Add a new property for Franco Password.
+        /// </summary>
+        public string FrancoPwd
+        {
+            get
+            {
+                try
+                {
+                    m_sFrancoPwd = (Convert.ToString(RetrieveSystemSettings("FRANCO_PWD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("FRANCO_PWD")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sFrancoPwd;
+            }
+        }
+
 
 
         /// <summary>

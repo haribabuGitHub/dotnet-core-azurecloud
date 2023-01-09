@@ -3550,5 +3550,46 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimType']")]
         public Codes ClaimType { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Activation code to enable Franco Signor .
+        /// </summary>
+        public string UseFrancoSignorActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [use FrancoSignor].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use UseFrancoSignor]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseFrancoSignor']")]
+        public bool UseFrancoSignor { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FrancoEndPointUrl.
+        /// </summary>
+        /// <value>
+        ///  The FrancoEndPointUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FrancoEndPointUrl']")]
+        public string FrancoEndPointUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FrancoUser.
+        /// </summary>
+        /// <value>
+        /// The FrancoUser.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FrancoUser']")]
+        public string FrancoUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FrancoPwd.
+        /// </summary>
+        /// <value>
+        /// The MSPNavigatorPassword.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FrancoPwd']")]
+        public string FrancoPwd { get; set; }
+
     }
 }
