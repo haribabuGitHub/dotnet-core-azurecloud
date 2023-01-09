@@ -425,6 +425,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "ClaimsToRiskStream", "CLAIMS_TO_RISKSTREAM" },
                 { "RiskStreamTPInd", "RISKSTREAM_TPI" },
                 { "ClaimType", "CLAIM_TYPE" },
+
+                { "UseFrancoSignor", "USE_FRANCO_SIGNOR" },
+                {"FrancoEndPointUrl", "FRANCO_ENDPOINT_URL" },
+                {"FrancoUser", "FRANCO_USER" },
+                { "FrancoPwd", "FRANCO_PWD" },
             };
         }
         public void GetTextData(string Data, XmlElement objElm)
@@ -5049,6 +5054,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseWorkflow.Err", m_iClientId), p_objEx);
+            }
+        }
+
+        /// Use UseFrancoSignor Using Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseFrancoSignor(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSFS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "FrancoSignor license";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseFrancoSignor.Err", m_iClientId), p_objEx);
             }
         }
     }

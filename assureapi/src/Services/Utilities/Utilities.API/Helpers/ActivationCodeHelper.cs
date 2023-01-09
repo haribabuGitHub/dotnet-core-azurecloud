@@ -111,6 +111,15 @@ namespace Utilities.API.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            if (objGeneralSystemParameter.UseFrancoSignor && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_FRANCO_SIGNOR")) != objGeneralSystemParameter.UseFrancoSignor && this.CheckActivationCode("USEFRANCOSIGNOR", objGeneralSystemParameter.UseFrancoSignorActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEFRANCOSIGNOR";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseFrancoSignorActivationCode;
+                objGeneralSystemParameter.UseFrancoSignorActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             return lstLicenseModule;
         }
 
@@ -244,6 +253,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "USEWORKFLOW":
                     methodName = "SystemParameterAdaptor.UseWorkflow";
+                    break;
+                case "USEFRANCOSIGNOR":
+                    methodName = "SystemParameterAdaptor.UseFrancoSignor";
                     break;
                 default:
                     break;
