@@ -14,7 +14,6 @@ namespace Utilities.API.Helpers
     using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
-    using Resource.API.Helpers;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -580,14 +579,13 @@ namespace Utilities.API.Helpers
         /// <returns>Is Allowed.</returns>
         private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin, SysSettings objSettings, string authenticationToken)
         {
-            MdiMenu mdiMenu = new MdiMenu();
             UtilitiesHelper objHelper = new UtilitiesHelper();
             bool isAllowed = systemModuleName switch
             {
                 "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "temporaryaccesslinks" => objHelper.GetSecuritySettings(TEMPORARYACCESSLINKFUNCID, 0, userLogin.ClientId, userLogin),
-                "BillingOptions" => mdiMenu.CheckBillingOptions(userLogin),
-                "PolicyOptions" => mdiMenu.CheckPolicyManagement(userLogin),
+                "BillingOptions" => objHelper.CheckBillingOptions(userLogin),
+                "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin),
                 "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
                 "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
@@ -596,18 +594,18 @@ namespace Utilities.API.Helpers
                 "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
-                "EntityCleanUp" => mdiMenu.CheckEntityCleanUpTool(objSettings),
-                "RuleEngineScriptEditor" => mdiMenu.CheckRuleEnginePermission(objSettings),
-                "logfiles" => mdiMenu.CheckLogFile(userLogin, authenticationToken),
-                "ruleenginemapping" => mdiMenu.CheckRuleEnginePermission(objSettings),
-                "RuleEngineConfig" => mdiMenu.CheckRuleEnginePermission(objSettings),
-                "incidentReport" => mdiMenu.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
-                "proceedcalcoptions" => mdiMenu.CheckProceedCalculationOptionPermission(objSettings),
-                "FraudScoreSetup" => mdiMenu.CheckFraudScoreSetupPermission(objSettings),
-                "UploadConfigSetting" => mdiMenu.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
-                "incidentConfig" => mdiMenu.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
-                "MedicalMgmtSetup" => mdiMenu.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
-                "errortracer" => mdiMenu.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID, authenticationToken),
+                "EntityCleanUp" => objHelper.CheckEntityCleanUpTool(objSettings),
+                "RuleEngineScriptEditor" => objHelper.CheckRuleEnginePermission(objSettings),
+                "logfiles" => objHelper.CheckLogFile(userLogin, authenticationToken),
+                "ruleenginemapping" => objHelper.CheckRuleEnginePermission(objSettings),
+                "RuleEngineConfig" => objHelper.CheckRuleEnginePermission(objSettings),
+                "incidentReport" => objHelper.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
+                "proceedcalcoptions" => objHelper.CheckProceedCalculationOptionPermission(objSettings),
+                "FraudScoreSetup" => objHelper.CheckFraudScoreSetupPermission(objSettings),
+                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
+                "incidentConfig" => objHelper.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
+                "MedicalMgmtSetup" => objHelper.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
+                "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID, authenticationToken),
                 "Tokens" => objHelper.GetSecuritySettings(TOKENFUNCID, 0, userLogin.ClientId, userLogin),
                 "CanvasImages" => objHelper.GetSecuritySettings(CANVASIMAGESFUNCID, 0, userLogin.ClientId, userLogin),
                 "configsettings" => objHelper.GetSecuritySettings(CONFIGSETTINGSFUNCID, 0, userLogin.ClientId, userLogin),
