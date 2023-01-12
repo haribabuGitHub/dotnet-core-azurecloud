@@ -19,6 +19,7 @@ namespace Search.Application.Models
         /// <value>
         /// The end time.
         /// </value>
+        [JsonIgnore]
         public string FieldId { get; set; }
 
         /// <summary>

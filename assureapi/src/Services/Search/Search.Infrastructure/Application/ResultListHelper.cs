@@ -14,6 +14,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
@@ -572,6 +573,48 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Construct Sort fields from Feildlink.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <returns>sFinalSort.</returns>
+        internal string[] ConstructSortFields(SearchRun objSearchRun)
+        {
+            StringBuilder sortDecryptString = new StringBuilder();
+            if (!string.IsNullOrEmpty(objSearchRun.SortFields))
+            {
+                string[] sortEncryptString = objSearchRun.SortFields.Split(',');
+
+                for (int i = 0; i < sortEncryptString.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(sortDecryptString.ToString()))
+                    {
+                        sortDecryptString.Append(RMCryptography.DecryptString(sortEncryptString[i]));
+                    }
+                    else
+                    {
+                        sortDecryptString.Append("," + RMCryptography.DecryptString(sortEncryptString[i]));
+                    }
+                }
+            }
+
+            string[] sFieldLinks = sortDecryptString.ToString().Split(",");
+
+            string[] sFinalSort = new string[sFieldLinks.Length];
+
+            if (sFieldLinks.Length > 0)
+            {
+                for (int i = 0; i < sFieldLinks.Length; i++)
+                {
+                    string[] sSplitFieldLink = sFieldLinks[i].Split("|");
+                    string sSortFild = sSplitFieldLink[1] + "." + sSplitFieldLink[2];
+                    sFinalSort[i] = sSortFild;
+                }
+            }
+
+            return sFinalSort;
+        }
+
+        /// <summary>
         /// SetOrderByList.
         /// </summary>
         /// <param name="objField">objField.</param>
@@ -588,7 +631,8 @@ namespace Search.Infrastructure.Helpers
             Tuple<string, string> orderby;
             if (!string.IsNullOrEmpty(objSearchRun.SortFields))
             {
-                string[] sort = objSearchRun.SortFields.Split(',');
+                string[] sort = this.ConstructSortFields(objSearchRun);
+
                 if (sort != null)
                 {
                     switch (sort.Length)
@@ -609,11 +653,11 @@ namespace Search.Infrastructure.Helpers
                 }
             }
 
-            if (((!Convert.ToBoolean(Convert.ToInt16(objSearchRun.LookUpId))) && string.Equals(objField.FieldId, sort1, StringComparison.InvariantCultureIgnoreCase))
+            if (((!Convert.ToBoolean(Convert.ToInt16(objSearchRun.LookUpId))) && string.Equals(objField.Table + "." + objField.Name, sort1, StringComparison.InvariantCultureIgnoreCase))
+                ||
+                string.Equals(objField.Table + "." + objField.Name, sort2, StringComparison.InvariantCultureIgnoreCase)
                     ||
-                    string.Equals(objField.FieldId, sort2, StringComparison.InvariantCultureIgnoreCase)
-                        ||
-                    string.Equals(objField.FieldId, sort3, StringComparison.InvariantCultureIgnoreCase))
+                string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
             {
                 if (sortOrder == "desc")
                 {
@@ -1229,14 +1273,14 @@ namespace Search.Infrastructure.Helpers
             switch (objField.Name.ToUpper())
             {
                 case "INVOICE_AMOUNT":
-                   string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
-                   string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
-                   searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                   searchJustFieldNames += invoiceCurrencyCodeField;
-                   objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
-                   break;
+                    string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
+                    string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += invoiceCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
+                    break;
                 default:
-                   return searchJustFieldNames;
+                    return searchJustFieldNames;
             }
 
             return searchJustFieldNames;
