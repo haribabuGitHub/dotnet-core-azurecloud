@@ -11,11 +11,10 @@
           "createjobfolder": false,
           "copyjoblogs": false
         }
-      ],      
+      ],
       "displayColumnHeads": false,
       "searchCategory": "claim",
-      "searchName": "",
-      "datamanipulationruleengine": true,
+      "searchName": "",      
       "postextractruleengine": false,
       "preextractruleengine": true,
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
@@ -498,7 +497,7 @@
           "Text": "ClaimLastUpdated"
         }
       ]
-    },
+    },    
     "MBR-ENTITY": {
       "ExportDetails": [
         {
@@ -513,9 +512,9 @@
       ],
       "displayColumnHeads": true,
       "searchCategory": "entity",
-      "searchName": "",
-      "datamanipulationruleengine": true,
+      "searchName": "",      
       "postextractruleengine": true,
+      "preextractruleengine": true,
       "JoinCharactor": ",",
       "displayFields": [
         {
@@ -615,7 +614,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": true,
@@ -784,7 +783,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
@@ -902,7 +901,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "DisplayTrailerRecord": false,
       "groupBy": "AccountNumber",
@@ -1051,7 +1050,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
@@ -1235,7 +1234,7 @@
       "displayHeaders": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
@@ -1394,7 +1393,7 @@
       "displayHeaders": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
@@ -1526,7 +1525,7 @@
       "DisplayTrailerRecord": false,
       "DisplayHeaderRecord": true,
       "DoNotFormatCurrencyAmount": true,
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "headerRecords": [
         {
@@ -1680,7 +1679,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": false,
@@ -1824,7 +1823,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
@@ -1973,7 +1972,7 @@
       "DoNotFormatCurrencyAmount": true,
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "groupBy": "AccountNumber",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -2162,7 +2161,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -2345,7 +2344,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": false,
@@ -2482,7 +2481,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -2656,7 +2655,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -2955,7 +2954,7 @@
       "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "headerRecords": [
         {
           "headerFields": [
@@ -3242,7 +3241,7 @@
       "displayColumnHeads": false,
       "searchCategory": "funds",
       "searchName": "",
-      "datamanipulationruleengine": true,
+      "preextractruleengine": true,
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": false,
@@ -4159,7 +4158,7 @@
             {
               "exportformat": "EXCEL",
               "exportfolder": "TextPortAPFiles",
-              "exportfilename": "1099Org",              
+              "exportfilename": "1099Org",
               "logfilename": "1099Log",
               "createjobfolder": false,
               "CopyJobLogs": false,
@@ -4618,9 +4617,8 @@
       "searchName": "",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
-      "datamanipulationruleengine": true,
-      "postextractruleengine": true,
       "preextractruleengine": true,
+      "postextractruleengine": true,      
       "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
       "headerRecords": [
         {
