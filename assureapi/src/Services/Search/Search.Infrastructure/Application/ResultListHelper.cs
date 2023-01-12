@@ -579,35 +579,19 @@ namespace Search.Infrastructure.Helpers
         /// <returns>sFinalSort.</returns>
         internal string[] ConstructSortFields(SearchRun objSearchRun)
         {
-            StringBuilder sortDecryptString = new StringBuilder();
+            string[] sFinalSort = null;
             if (!string.IsNullOrEmpty(objSearchRun.SortFields))
             {
                 string[] sortEncryptString = objSearchRun.SortFields.Split(',');
+                sFinalSort = new string[sortEncryptString.Length];
 
+                List<string> sortDecryptString = new List<string>();
                 for (int i = 0; i < sortEncryptString.Length; i++)
                 {
-                    if (string.IsNullOrEmpty(sortDecryptString.ToString()))
-                    {
-                        sortDecryptString.Append(RMCryptography.DecryptString(sortEncryptString[i]));
-                    }
-                    else
-                    {
-                        sortDecryptString.Append("," + RMCryptography.DecryptString(sortEncryptString[i]));
-                    }
-                }
-            }
-
-            string[] sFieldLinks = sortDecryptString.ToString().Split(",");
-
-            string[] sFinalSort = new string[sFieldLinks.Length];
-
-            if (sFieldLinks.Length > 0)
-            {
-                for (int i = 0; i < sFieldLinks.Length; i++)
-                {
-                    string[] sSplitFieldLink = sFieldLinks[i].Split("|");
-                    string sSortFild = sSplitFieldLink[1] + "." + sSplitFieldLink[2];
-                    sFinalSort[i] = sSortFild;
+                        sortDecryptString.Add(RMCryptography.DecryptString(sortEncryptString[i]));
+                        string[] sSplitFieldLink = sortDecryptString[i].Split("|");
+                        string sSortField = sSplitFieldLink[1] + "." + sSplitFieldLink[2];
+                        sFinalSort[i] = sSortField;
                 }
             }
 
