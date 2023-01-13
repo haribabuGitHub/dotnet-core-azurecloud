@@ -14,6 +14,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
@@ -572,6 +573,32 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Construct Sort fields from Feildlink.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <returns>sFinalSort.</returns>
+        internal string[] ConstructSortFields(SearchRun objSearchRun)
+        {
+            string[] sFinalSort = null;
+            if (!string.IsNullOrEmpty(objSearchRun.SortFields))
+            {
+                string[] sortEncryptString = objSearchRun.SortFields.Split(',');
+                sFinalSort = new string[sortEncryptString.Length];
+
+                List<string> sortDecryptString = new List<string>();
+                for (int i = 0; i < sortEncryptString.Length; i++)
+                {
+                        sortDecryptString.Add(RMCryptography.DecryptString(sortEncryptString[i]));
+                        string[] sSplitFieldLink = sortDecryptString[i].Split("|");
+                        string sSortField = sSplitFieldLink[1] + "." + sSplitFieldLink[2];
+                        sFinalSort[i] = sSortField;
+                }
+            }
+
+            return sFinalSort;
+        }
+
+        /// <summary>
         /// SetOrderByList.
         /// </summary>
         /// <param name="objField">objField.</param>
@@ -588,7 +615,8 @@ namespace Search.Infrastructure.Helpers
             Tuple<string, string> orderby;
             if (!string.IsNullOrEmpty(objSearchRun.SortFields))
             {
-                string[] sort = objSearchRun.SortFields.Split(',');
+                string[] sort = this.ConstructSortFields(objSearchRun);
+
                 if (sort != null)
                 {
                     switch (sort.Length)
@@ -610,10 +638,10 @@ namespace Search.Infrastructure.Helpers
             }
 
             if (((!Convert.ToBoolean(Convert.ToInt16(objSearchRun.LookUpId))) && string.Equals(objField.Table + "." + objField.Name, sort1, StringComparison.InvariantCultureIgnoreCase))
+                ||
+                string.Equals(objField.Table + "." + objField.Name, sort2, StringComparison.InvariantCultureIgnoreCase)
                     ||
-                    string.Equals(objField.Table + "." + objField.Name, sort2, StringComparison.InvariantCultureIgnoreCase)
-                        ||
-                    string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
+                string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
             {
                 if (sortOrder == "desc")
                 {
@@ -1229,14 +1257,14 @@ namespace Search.Infrastructure.Helpers
             switch (objField.Name.ToUpper())
             {
                 case "INVOICE_AMOUNT":
-                   string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
-                   string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
-                   searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
-                   searchJustFieldNames += invoiceCurrencyCodeField;
-                   objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
-                   break;
+                    string invoiceCurrencyCodeAlias = "FLD" + cnt + "_INVOICE_CURRENCY_CODE";
+                    string invoiceCurrencyCodeField = objField.Table + ".INVOICE_CURRENCY_CODE " + invoiceCurrencyCodeAlias;
+                    searchJustFieldNames = string.IsNullOrEmpty(searchJustFieldNames) ? searchJustFieldNames : searchJustFieldNames + ",";
+                    searchJustFieldNames += invoiceCurrencyCodeField;
+                    objSearchRun.MultiCurrencyCodeFields.Add(invoiceCurrencyCodeAlias);
+                    break;
                 default:
-                   return searchJustFieldNames;
+                    return searchJustFieldNames;
             }
 
             return searchJustFieldNames;
