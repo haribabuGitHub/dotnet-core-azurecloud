@@ -66,28 +66,13 @@
 
         }
 
-        //----------------------MITS 8974-Start-------------------------
-        /// Name		: IsEnhPolEnabled
-        /// Author		: Divya
-        /// Date Created	: 03/21/2007		
-        /// ************************************************************
-        /// Amendment History
-        /// ************************************************************
-        /// Date Amended   *   Amendment   *    Author
-        /// 11/23/2009     *   MITS#18227  *    Mridul
-        ///                *               *
-        /// ************************************************************
-        /// <summary>
-        /// Function will check whether the Billing System is enabled or not.
-        /// </summary>
-        /// <returns></returns>
         public bool IsEnhPolEnabled(string p_sConnectionString, int p_iClientId)
         {
             bool bRetVal = false;
-            DbConnection objConn = null;
+            DbConnection objConn;
             DbReader objReader = null;
-            string sQuery = string.Empty;
-            bool blnSuccess = false;
+            string sQuery;
+            bool blnSuccess;
             try
             {                
                 sQuery = "SELECT COUNT(USE_ENH_POL_FLAG) FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE <> 844 AND USE_ENH_POL_FLAG = -1";
@@ -140,36 +125,26 @@
             return bRetVal;
         }
 
-        /// Name		: IsBillingSysEnabled
-		/// Author		: Shruti Choudhary
-		/// Date Created	: 03/20/2007		
-		/// ************************************************************
-		/// Amendment History
-		/// ************************************************************
-		/// Date Amended   *   Amendment   *    Author
-		///                *               *
-		///                *               *
-		/// ************************************************************
-		/// <summary>
-		/// Function will check whether the Billing System is enabled or not.
-		/// </summary>
-		/// <returns></returns>
-		public bool IsBillingSysEnabled(string p_sConnectionString, int p_iClientId)
+        public bool IsBillingSysEnabled(string p_sConnectionString, int p_iClientId)
         {
             bool bRetVal = false;
-            DbConnection objConn = null;
-            DbReader objReader = null;
+            DbConnection objConn;
+            DbReader objReader;
             string sQuery;
             try
             {
                 sQuery = "SELECT USE_BILLING_FLAG FROM SYS_PARMS";
 
-                objConn = DbFactory.GetDbConnection(p_sConnectionString);
-                objConn.Open();
-                objReader = objConn.ExecuteReader(sQuery);
-                if (objReader.Read())
+                using (objConn = DbFactory.GetDbConnection(p_sConnectionString))
                 {
-                    bRetVal = Conversion.ConvertObjToBool(objReader.GetValue(0), p_iClientId);
+                    objConn.Open();
+                    using (objReader = objConn.ExecuteReader(sQuery))
+                    {
+                        if (objReader.Read())
+                        {
+                            bRetVal = Conversion.ConvertObjToBool(objReader.GetValue(0), p_iClientId);
+                        }
+                    }
                 }
 
             }
@@ -177,53 +152,31 @@
             {
                 throw new DataModelException(Globalization.GetString("RMWinSecurity.IsBillingSysEnabled.IsBillingSysEnabledError", p_iClientId), p_objException);
             }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-                if (objConn != null)
-                {                    
-                    objConn.Dispose();                    
-                }
-            }
             return bRetVal;
         }
 
-        /// Name		: IsScriptEditorEnabled
-        /// Author		: Nitesh Deedwania
-        /// Date Created	: 06 Oct 2006		
-        /// ************************************************************
-        /// Amendment History
-        /// ************************************************************
-        /// Date Amended   *   Amendment   *    Author
-        ///                *               *
-        ///                *               *
-        /// ************************************************************
-        /// <summary>
-        /// Function will check whether the Script Editor is enabled or not.
-        /// </summary>
-        /// <returns></returns>
         public bool IsScriptEditorEnabled(string p_sConnectionString, int p_iClientId)
         {
             bool bRetVal = false;
-            DbConnection objConn = null;
-            DbReader objReader = null;
+            DbConnection objConn;
+            DbReader objReader;
             string sQuery;
             try
             {
                 sQuery = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SCRPT_EDI_FLAG'";
 
-                objConn = DbFactory.GetDbConnection(p_sConnectionString);
-                objConn.Open();
-                objReader = objConn.ExecuteReader(sQuery);
-                if (objReader.Read())
+                using (objConn = DbFactory.GetDbConnection(p_sConnectionString))
                 {
-                    string sValue = objReader.GetString(0);
-                    bRetVal = Conversion.ConvertStrToBool(sValue);
+                    objConn.Open();
+                    using (objReader = objConn.ExecuteReader(sQuery))
+                    {
+                        if (objReader.Read())
+                        {
+                            string sValue = objReader.GetString(0);
+                            bRetVal = Conversion.ConvertStrToBool(sValue);
 
+                        }
+                    }
                 }
 
             }
@@ -231,31 +184,12 @@
             {
                 throw new DataModelException(Globalization.GetString("RMWinSecurity.IsScriptEditorEnabled.IsScriptEditorEnabledError", p_iClientId), p_objException);
             }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-                if (objConn != null)
-                {                   
-                    objConn.Dispose();                  
-                }
-            }
             return bRetVal;
         }
 
         private bool CheckWhetherValueNotValid(string value, string compareValue)
         {
-            if (value != null && value.Equals(compareValue))
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            return value != null && value.Equals(compareValue);
         }
     }
 }

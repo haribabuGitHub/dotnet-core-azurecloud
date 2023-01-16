@@ -562,26 +562,19 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                XElement xEObjParent, xEObjChild;
+                XElement parent, child;
 
                 IEnumerable<XElement> query = from c in this.mDIMenu.Descendants()
                                               where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
                                               select c;
-                xEObjParent = query.FirstOrDefault();
-                if (xEObjParent != null)
+                parent = query.FirstOrDefault();
+                if (parent != null)
                 {
-                    query = from d in xEObjParent.Descendants()
+                    query = from d in parent.Descendants()
                             where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
                             select d;
-                    xEObjChild = query.FirstOrDefault();
-                    if (xEObjChild != null)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
+                    child = query.FirstOrDefault();
+                    return child != null;
                 }
                 else
                 {
