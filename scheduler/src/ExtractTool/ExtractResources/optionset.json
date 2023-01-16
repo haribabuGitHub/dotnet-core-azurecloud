@@ -3879,6 +3879,22 @@
 								"SearchInputValue": null
 
 
+							},
+							{
+								"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+								"text": "Line of Business",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "241"
+									},
+									{
+										"ShortCode": "",
+										"CodeId": "243"
+									}
+								],
+								"CodeTable": "LINE_OF_BUSINESS"
 							}
 						],
 						"DisplayFields": [

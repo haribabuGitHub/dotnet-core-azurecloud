@@ -60,6 +60,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 objTMModel.ImportToolsOptionset = this.MMSEAImportOptionSet(mmsea);
             }
+            else if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
+            {
+                objTMModel.ExtractToolOptionSetCollection = this.MMSEAExtractOptionSet(mmsea, userLogin);
+            }
 
             importExtract.ProcessRequest(objTMModel, mmsea.TaskManager.CronExpression, mmsea.TaskManager.CronType, configKeys);
             return false;
@@ -191,6 +195,52 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.MainTab.OptionsetName = mmsea.OptionSetName;
             optionSet.MainTab.RREId = mmsea.RREId;
             return optionSet;
+        }
+
+        private ExtractToolOptionSetCollection MMSEAExtractOptionSet(Mmsea mmsea, UserLogin objUser)
+        {
+            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            this.GetEntityIdFromRREID(mmsea, objUser.objRiskmasterDatabase.ConnectionString, extractToolOptionSetCollection, objUser);
+
+            return extractToolOptionSetCollection;
+        }
+
+        private void GetEntityIdFromRREID(Mmsea mmsea, string connectionString, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        {
+            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            FilterCriteria filterCriteria = new FilterCriteria();
+            Dictionary<string, object> dictParams;
+
+           
+            int entity_id = 0;
+            int first_LOB = 0;
+            int second_LOB = 0;
+            List<Codes> lobCodes = new List<Codes>();
+            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY.ENTITY_TABLE_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE FROM ENTITY FULL OUTER JOIN ENTITY_X_MMSEA ON ENTITY.ENTITY_ID = ENTITY_X_MMSEA.ENTITY_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + mmsea.RREId;
+
+            using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    entity_id = objReader.GetInt("ENTITY_ID");
+                    first_LOB = objReader.GetInt("LINE_OF_BUS_CODE");
+                    second_LOB = objReader.GetInt("SECOND_LOB_CODE");
+                }
+            }
+
+            if (entity_id == -2)
+            {
+              
+                lobCodes.Add(new Codes() { Id = first_LOB });
+                lobCodes.Add(new Codes() { Id = second_LOB });
+            }
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
+
+            optionSet.filterCriteria.Add(filterCriteria);
+            extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
         }
     }
 }
