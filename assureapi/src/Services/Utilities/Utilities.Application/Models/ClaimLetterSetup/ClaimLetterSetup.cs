@@ -13,7 +13,7 @@ namespace Utilities.Application.Models.ClaimLetterSetup
         /// <summary>
         /// Gets or sets IncAdjustersList.
         /// </summary>
-        public List<Option> IncAdjustersList { get; set; }
+        public List<SearchControlItem> IncAdjustersList { get; set; }
 
         /// <summary>
         /// Gets or sets ExcludedClaimTypesList.

@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using System.Xml;
@@ -34,7 +35,7 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder();
             sXml.Append("<Adjuster>");
             sXml.Append("<control name='IncAdjusters'>");
-            sXml.Append(string.Join(' ', claimLetterSetupSave.IncAdjustersList.Select(c => c.Value)));
+            sXml.Append(string.Join(' ', claimLetterSetupSave.IncAdjustersList.Select(c => c.Id)));
             sXml.Append("</control>");
             sXml.Append("<control type='codelist' name='XClaimTypes' codeid='" + string.Join(' ', claimLetterSetupSave.ExcludedClaimTypesList.Select(c => c.Id)) + @"'/>");
             sXml.AppendFormat("<control type='codelist' name='ClaimStatus' codeid='" + string.Join(' ', claimLetterSetupSave.ClaimStatusList.Select(c => c.Id)) + @"' />");
@@ -66,38 +67,19 @@ namespace Utilities.API.Helpers
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 Adjuster adjusters = xmlDocumentOut.OuterXml.DeserializeXML<Adjuster>();
-                if (adjusters.Control != null && adjusters.Control.Count > 0)
-                {
-                    foreach (var item in adjusters.Control)
-                    {
-                        switch (item.Name)
-                        {
-                            case "IncAdjusters":
-                                claimLetterMapping.IncAdjustersList = adjusters.Control.FirstOrDefault(p => p.Name.Equals("IncAdjusters")).Option.Select(p => new Option() { Text = p.Text, Value = p.Value }).ToList();
-                                break;
+                XmlDocument xmlServiceDoc = new XmlDocument();
+                xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
+                XmlNode incAdjusters = xmlServiceDoc.SelectSingleNode("//control[@name='IncAdjusters']");
+                XmlNode xClaimTypes = xmlServiceDoc.SelectSingleNode("//control[@name='XClaimTypes']");
+                XmlNode claimStatus = xmlServiceDoc.SelectSingleNode("//control[@name='ClaimStatus']");
+                XmlNode aCKTemplates = xmlServiceDoc.SelectSingleNode("//control[@name='ACKTemplates']");
+                XmlNode cLTemplates = xmlServiceDoc.SelectSingleNode("//control[@name='CLTemplates']");
 
-                            case "XClaimTypes":
-                                claimLetterMapping.ExcludedClaimTypesList = adjusters.Control.FirstOrDefault(p => p.Name.Equals("XClaimTypes")).Option.Select(p => new Codes() { Desc = p.Text, Id = Conversion.ConvertStrToInteger(p.Value) }).ToList();
-                                break;
-
-                            case "ClaimStatus":
-                                claimLetterMapping.ClaimStatusList = adjusters.Control.FirstOrDefault(p => p.Name.Equals("ClaimStatus")).Option.Select(p => new Codes() { Desc = p.Text, Id = Conversion.ConvertStrToInteger(p.Value) }).ToList();
-                                break;
-
-                            case "ACKTemplates":
-                                claimLetterMapping.AckClaimLetter = adjusters.Control.FirstOrDefault(p => p.Name.Equals("ACKTemplates")).Option.Select(p => new ComboItems() { Label = p.Text, Value = p.Value }).ToList();
-                                claimLetterMapping.AckClaimLetter.RemoveAll(item => item.Value == string.Empty);
-                                claimLetterMapping.AckClaimLetterValue = adjusters.Control.FirstOrDefault(p => p.Name.Equals("ACKTemplates")).Value;
-                                break;
-
-                            case "CLTemplates":
-                                claimLetterMapping.ClosedClaimLetter = adjusters.Control.FirstOrDefault(p => p.Name.Equals("CLTemplates")).Option.Select(p => new ComboItems() { Label = p.Text, Value = p.Value }).ToList();
-                                claimLetterMapping.ClosedClaimLetter.RemoveAll(item => item.Value == string.Empty);
-                                claimLetterMapping.ClosedClaimLetterValue = adjusters.Control.FirstOrDefault(p => p.Name.Equals("CLTemplates")).Value;
-                                break;
-                        }
-                    }
-                }
+                claimLetterMapping.IncAdjustersList = PopulateIncAdjustersList(incAdjusters);
+                claimLetterMapping.ExcludedClaimTypesList = PopulateExcludedClaimTypesList(xClaimTypes);
+                claimLetterMapping.ClaimStatusList = PopulateClaimStatusList(claimStatus);
+                claimLetterMapping.AckClaimLetter = PopulateAckClaimLetterList(aCKTemplates);
+                claimLetterMapping.ClosedClaimLetter = PopulateCloseClaimLetterList(cLTemplates);
             }
 
             if (businessAdaptorErrors.Count > 0)
@@ -106,6 +88,131 @@ namespace Utilities.API.Helpers
             }
 
             return claimLetterMapping;
+        }
+
+        /// <summary>
+        /// Populate the drop down list.
+        /// </summary>
+        /// <param name="objList">The XML List.</param>
+        /// <returns>Populated Drop Down List.</returns>
+        internal static List<SearchControlItem> PopulateIncAdjustersList(XmlNode objList)
+        {
+            SearchControlItem incAdjusterListOptions;
+            List<SearchControlItem> fillList = new List<SearchControlItem>();
+            foreach (XmlElement objElement in objList)
+            {
+                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
+                {
+                    incAdjusterListOptions = new SearchControlItem()
+                    {
+                        Desc = objElement.InnerText,
+                        Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")),
+                    };
+                    fillList.Add(incAdjusterListOptions);
+                }
+            }
+
+            return fillList;
+        }
+
+        /// <summary>
+        /// Populate the drop down list.
+        /// </summary>
+        /// <param name="objList">The XML List.</param>
+        /// <returns>Populated Drop Down List.</returns>
+        internal static List<Codes> PopulateExcludedClaimTypesList(XmlNode objList)
+        {
+            Codes excludedClaimTypesOptions;
+            List<Codes> fillList = new List<Codes>();
+            foreach (XmlElement objElement in objList)
+            {
+                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
+                {
+                    excludedClaimTypesOptions = new Codes()
+                    {
+                        Desc = objElement.InnerText,
+                        Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")),
+                    };
+                    fillList.Add(excludedClaimTypesOptions);
+                }
+            }
+
+            return fillList;
+        }
+
+        /// <summary>
+        /// Populate the drop down list.
+        /// </summary>
+        /// <param name="objList">The XML List.</param>
+        /// <returns>Populated Drop Down List.</returns>
+        internal static List<Codes> PopulateClaimStatusList(XmlNode objList)
+        {
+            Codes claimStatusOptions;
+            List<Codes> fillList = new List<Codes>();
+            foreach (XmlElement objElement in objList)
+            {
+                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
+                {
+                    claimStatusOptions = new Codes()
+                    {
+                        Desc = objElement.InnerText,
+                        Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")),
+                    };
+                    fillList.Add(claimStatusOptions);
+                }
+            }
+
+            return fillList;
+        }
+
+        /// <summary>
+        /// Populate the drop down list.
+        /// </summary>
+        /// <param name="objList">The XML List.</param>
+        /// <returns>Populated Drop Down List.</returns>
+        internal static List<ComboItems> PopulateAckClaimLetterList(XmlNode objList)
+        {
+            ComboItems ackClaimLetterOptions;
+            List<ComboItems> fillList = new List<ComboItems>();
+            foreach (XmlElement objElement in objList)
+            {
+                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
+                {
+                    ackClaimLetterOptions = new ComboItems()
+                    {
+                        Value = objElement.GetAttribute("value"),
+                        Label = objElement.InnerText,
+                    };
+                    fillList.Add(ackClaimLetterOptions);
+                }
+            }
+
+            return fillList;
+        }
+
+        /// <summary>
+        /// Populate the drop down list.
+        /// </summary>
+        /// <param name="objList">The XML List.</param>
+        /// <returns>Populated Drop Down List.</returns>
+        internal static List<ComboItems> PopulateCloseClaimLetterList(XmlNode objList)
+        {
+            ComboItems closeClaimLetterOptions;
+            List<ComboItems> fillList = new List<ComboItems>();
+            foreach (XmlElement objElement in objList)
+            {
+                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
+                {
+                    closeClaimLetterOptions = new ComboItems()
+                    {
+                        Value = objElement.GetAttribute("value"),
+                        Label = objElement.InnerText,
+                    };
+                    fillList.Add(closeClaimLetterOptions);
+                }
+            }
+
+            return fillList;
         }
 
         /// <summary>
