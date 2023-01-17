@@ -567,30 +567,33 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 string tablealias;
+                string[] sortDetails = orderby.Item1.Split(" ");
+                string sortCol = sortDetails[0];
+                string sortOrder = sortDetails[1];
                 switch (orderby.Item2)
                 {
                     case "codelookuptext":
-                        tablealias = ("CD_" + orderby.Item1).Replace(".", "_");
+                        tablealias = ("CD_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".SHORT_CODE ");
-                        this.CreateOuterJoin(tablealias + ".CODE_ID", orderby.Item1, " CODES " + tablealias);
+                        searchOrderBy.Append(" ").Append(tablealias).Append(".SHORT_CODE " + sortOrder + " ");
+                        this.CreateOuterJoin(tablealias + ".CODE_ID", sortCol, " CODES " + tablealias);
                         break;
                     case "state":
-                        tablealias = ("ST_" + orderby.Item1).Replace(".", "_");
+                        tablealias = ("ST_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".STATE_ID ");
-                        this.CreateOuterJoin(tablealias + ".STATE_ROW_ID", orderby.Item1, " STATES " + tablealias);
+                        searchOrderBy.Append(" ").Append(tablealias).Append(".STATE_ID " + sortOrder + " ");
+                        this.CreateOuterJoin(tablealias + ".STATE_ROW_ID", sortCol, " STATES " + tablealias);
                         break;
                     case "orghlookuptext":
-                        tablealias = ("ORG_" + orderby.Item1).Replace(".", "_");
+                        tablealias = ("ORG_" + sortCol).Replace(".", "_");
                         tablealias = tablealias.Length > 30 ? tablealias.Substring(0, 30) : tablealias;
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".ABBREVIATION ");
-                        this.CreateOuterJoin(tablealias + ".ENTITY_ID", orderby.Item1, " ENTITY " + tablealias);
+                        searchOrderBy.Append(" ").Append(tablealias).Append(".ABBREVIATION " + sortOrder + " ");
+                        this.CreateOuterJoin(tablealias + ".ENTITY_ID", sortCol, " ENTITY " + tablealias);
                         break;
                     case "Tablelist":
-                        tablealias = ("TBL_" + orderby.Item1).Replace(".", "_").Substring(0, 30);
-                        searchOrderBy.Append(" ").Append(tablealias).Append(".TABLE_NAME ");
-                        this.CreateOuterJoin(tablealias + ".TABLE_ID", orderby.Item1, " GLOSSARY_TEXT " + tablealias);
+                        tablealias = ("TBL_" + sortCol).Replace(".", "_").Substring(0, 30);
+                        searchOrderBy.Append(" ").Append(tablealias).Append(".TABLE_NAME " + sortOrder + " ");
+                        this.CreateOuterJoin(tablealias + ".TABLE_ID", sortCol, " GLOSSARY_TEXT " + tablealias);
                         break;
                     default:
                         searchOrderBy.Append(" ").Append(orderby.Item1).Append(" ");
