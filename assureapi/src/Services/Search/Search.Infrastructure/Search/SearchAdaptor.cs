@@ -4,13 +4,20 @@
 
 namespace Search.Infrastructure.Adaptors
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
     using Search.Infrastructure.Helpers;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// The Adaptor Class.
@@ -71,6 +78,82 @@ namespace Search.Infrastructure.Adaptors
             outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
             outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch, httpContextAccessor, pageSize, sortOrder);
             return outResult;
+        }
+
+        /// <summary>
+        /// Prints the search.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="outSearchRun">The out search run.</param>
+        /// <param name="listData">The list data.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="state">The Grid state.</param>
+        /// <returns>Print Results.</returns>
+        public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
+        {
+            ResultList outResultList;
+            Results objSearchResultList = null;
+            string sortColumn = string.Empty;
+            string order = string.Empty;
+            try
+            {
+                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
+                outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
+                MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
+                var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
+                return printResultBase64;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Exports the search.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="outSearchRun">The out search run.</param>
+        /// <param name="listData">The list data.</param>
+        /// <param name="sortData">The sort data.</param>
+        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="state">The Claims grid state.</param>
+        /// <returns>Export Results.</returns>
+        public string ExportSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string sortData, IHttpContextAccessor httpContextAccessor, string authToken, ClaimsGridState state)
+        {
+            int pageSize = 0;
+            string langId = string.Empty;
+            ResultList outResultList = null;
+            bool returnValue = false;
+            string pdfDocPath = string.Empty;
+            Results objSearchResultList = null;
+
+            try
+            {
+                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
+                outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
+                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, pageSize, sortData, httpContextAccessor, state, ref pdfDocPath);
+
+                if (returnValue)
+                {
+                    objSearchResultList.AdditionalParams.ExportToExcel = pdfDocPath;
+                }
+
+                var printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
+                return printResultBase64;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objException)
+            {
+                throw;
+
+                // errOut.Add(p_objException, CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchAdaptor.SearchRun.Error", clientId), this.userLogin.Configuration), BusinessAdaptorErrorType.Error);
+                // return false;
+            }
         }
 
         private void SetTableRestrict(string parentSysFormName, SearchRun outSearchRun)

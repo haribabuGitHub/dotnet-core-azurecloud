@@ -7,6 +7,8 @@ namespace Search.Infrastructure.Helpers
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Data;
+    using System.IO;
     using System.Linq;
     using System.Text;
     using System.Text.RegularExpressions;
@@ -16,12 +18,20 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Claims.Settings;
+    using DocumentFormat.OpenXml;
+    using DocumentFormat.OpenXml.Packaging;
+    using DocumentFormat.OpenXml.Spreadsheet;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
+    using Utilities.Application.Models;
+    using Utilities.Infrastructure.Application.Utilties;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
+    using Field = Search.Application.Models.Field;
 
     /// <summary>
     /// Class for creating result list of search.
@@ -32,6 +42,7 @@ namespace Search.Infrastructure.Helpers
         private readonly ConnectionStrings connectionStrings;
         private readonly UserLogin objUserLogin = null;
         private readonly long pageCount = 0;
+        private readonly Hashtable messageSettings = null;
 
         private string attachedRecord = string.Empty;
         private string databaseType = string.Empty;
@@ -43,11 +54,13 @@ namespace Search.Infrastructure.Helpers
         /// <param name="userLogin">The user login.</param>
         /// <param name="configuration">The client ids.</param>
         /// <param name="connectionStrings">The connection strings.</param>
-        public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
+        /// <param name="authToken">The authentication token.</param>
+        public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken = "")
         {
             this.objUserLogin = userLogin;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.messageSettings = RMConfigurationSettings.GetRMMessages(userLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, authToken);
         }
 
         /// <summary>
@@ -120,6 +133,549 @@ namespace Search.Infrastructure.Helpers
             }
 
             return returnValue;
+        }
+
+        /// <summary>
+        /// Creates the search report.
+        /// </summary>
+        /// <param name="listData">The PDF document path.</param>
+        /// <param name="objSearchResultList">The object search result list.</param>
+        /// <param name="outSearchRun">The object search run result.</param>
+        /// <param name="claimsGridState">The grid state.</param>
+        /// <returns>Search Report.</returns>
+        /// <exception cref="RMAppException">An error has occurred generating Report.</exception>
+        public MemoryStream PrintSearchList(dynamic listData, Results objSearchResultList, SearchRun outSearchRun, ClaimsGridState claimsGridState)
+        {
+            MemoryStream objMemoryStream = new MemoryStream();
+            Dictionary<string, float> headerList = new Dictionary<string, float>();
+            Dictionary<string, float> footerList = new Dictionary<string, float>();
+            List<List<PrinterEntity>> bodyList = new List<List<PrinterEntity>>();
+            List<PrinterEntity> rowList = null;
+            List<string> columnName = new List<string>();
+            string searchData = string.Empty;
+
+            try
+            {
+                SysParms objSysSetting = new SysParms(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, this.connectionStrings);
+                string sCompanyName = objSysSetting.SysSettings.ClientName;
+                PrinterUtility printUtility = new PrinterUtility("FiscalYearSetup", sCompanyName, this.objUserLogin.objUser.NlsCode, this.objUserLogin.Configuration, this.messageSettings, this.objUserLogin.ClientId, "Arial");
+                RMConfigurator objRMConfig = new RMConfigurator(this.objUserLogin.Configuration);
+                string sPath = RMConfigurator.CombineFilePath(objRMConfig.TempPath, "FiscalYearList");
+                int headerPosition = 5;
+                PrintWrapper objPrintWrapper = new PrintWrapper(this.objUserLogin.ClientId, objRMConfig.UserDataPath);
+
+                foreach (var column in claimsGridState.Columns)
+                {
+                    headerList.Add(column.HeaderName, headerPosition);
+                    columnName.Add(column.Field);
+                    headerPosition += 5;
+                }
+
+                foreach (var row in listData)
+                {
+                    rowList = new List<PrinterEntity>();
+                    IDictionary<string, object> keyValuePairs = row as IDictionary<string, object>;
+                    foreach (var column in columnName)
+                    {
+                        rowList.Add(new PrinterEntity(7, Conversion.ConvertObjToStr(keyValuePairs[column])));
+                    }
+
+                    bodyList.Add(rowList);
+                }
+
+                footerList.Add(this.messageSettings["DEF_NOTE"].ToString(), 7.5f);
+                footerList.Add(this.messageSettings["DEF_RMPROPRIETARY"].ToString(), 7.5f);
+                footerList.Add(this.messageSettings["DEF_NAME"].ToString(), 7.5f);
+                footerList.Add(this.messageSettings["DEF_RMCOPYRIGHT"].ToString(), 7.5f);
+                footerList.Add(this.messageSettings["DEF_RMRIGHTSRESERVED"].ToString(), 7.5f);
+
+                Tuple<string, string, bool, bool, float, float, bool> tuple = new Tuple<string, string, bool, bool, float, float, bool>(sPath, objRMConfig.UserDataPath, true, true, 10, 20, false);
+                objMemoryStream = printUtility.CreatePDFList(tuple, headerList, bodyList, footerList);
+                return objMemoryStream;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("FiscalYearsList.PrintFiscalYearList.Error", this.objUserLogin.ClientId), p_objExp);
+            }
+        }
+
+        /// <summary>
+        /// Creates the search excel report.
+        /// </summary>
+        /// <param name="listData">The object for listdata.</param>
+        /// <param name="objSearchResultList">The object search result list.</param>
+        /// <param name="pdfDocPath">The PDF document path.</param>
+        /// <param name="strSearchFor">The string search for.</param>
+        /// <param name="claimsGridState">The claims grid state.</param>
+        /// <returns>search excel report.</returns>
+        public MemoryStream CreateSearchExcelReport(dynamic listData, ref Results objSearchResultList, ref string pdfDocPath, string strSearchFor, ClaimsGridState claimsGridState)
+        {
+            DataTable dataSearch = new DataTable();
+            MemoryStream objMemoryStream = new MemoryStream();
+            List<ClaimsGridColumns> lstcolnames = claimsGridState.Columns;
+            var objRows2 = objSearchResultList.List;
+            int i = 0;
+            string columnName = string.Empty;
+            string searchData = string.Empty;
+            string[] arrCol = null;
+            string[] arrColName = null;
+            string[] arrDataSeparator = { "~" };
+            arrCol = new string[lstcolnames.Count];
+            arrColName = new string[lstcolnames.Count];
+            string reportFilePath = string.Empty;
+            string reportTitle = "Search Report";
+            ArrayList dataTypes = null;
+
+            foreach (ClaimsGridColumns lstColumnHeader in lstcolnames)
+            {
+                if (lstColumnHeader.Visible == true)
+                {
+                    arrCol[i] = lstColumnHeader.HeaderName;
+                    arrColName[i] = lstColumnHeader.Field;
+                    dataSearch.Columns.Add(lstColumnHeader.HeaderName);
+                    i++;
+                }
+            }
+
+            foreach (var objRow in objRows2)
+            {
+                DataRow row = dataSearch.NewRow();
+                var objRows = (IDictionary<string, object>)objRow;
+                foreach (var keyValue in objRows)
+                {
+                    foreach (string arr in arrCol)
+                    {
+                        if (arr != null && ConstGlobals.ReplaceSpecialCharacterToWords(arr) == keyValue.Key)
+                        {
+                            row[arr] = keyValue.Value;
+                        }
+                    }
+                }
+
+                dataSearch.Rows.Add(row);
+            }
+
+            if (dataSearch.Rows.Count > 0)
+            {
+                RMConfigurator objRMConfigurator = new RMConfigurator(this.objUserLogin.Configuration);
+                reportFilePath = RMConfigurator.CombineFilePath(objRMConfigurator.BasePath, "temp\\SearchResultReport\\SearchResultReport" + "_" + Conversion.GetOverRideDate(this.objUserLogin.ClientId, this.configuration, this.objUserLogin.ConnectionStrings).ToString("yyyyMMddHHmmss") + "_temp" + ".xlsx");
+                if (File.Exists(reportFilePath))
+                {
+                    File.Delete(reportFilePath);
+                }
+
+                File.Copy(RMConfigurator.CombineFilePath(objRMConfigurator.BasePath, "temp\\SearchResultReport\\SearchResultReportTemplate.xlsx"), reportFilePath, true);
+                this.OpenExcelDocument(dataSearch, reportFilePath, reportTitle, dataTypes);
+                pdfDocPath = reportFilePath;
+            }
+
+            using (FileStream objFileStream = new FileStream(reportFilePath, FileMode.Open))
+            {
+                objMemoryStream.SetLength(objFileStream.Length);
+                objFileStream.Read(objMemoryStream.GetBuffer(), 0, (int)objFileStream.Length);
+            }
+
+            return objMemoryStream;
+        }
+
+        /// <summary>
+        /// Exports the search.
+        /// </summary>
+        /// <param name="listData">The user identifier.</param>
+        /// <param name="objSearchResultList">The object search result list.</param>
+        /// <param name="objSearchRun">The object search run.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="sortOrder">Sorting order.</param>
+        /// <param name="httpContextAccessor">http Context Accessor.</param>
+        /// <param name="claimsGridState">The claims grid state.</param>
+        /// <param name="pdfDocPath">The PDF document path.</param>
+        /// <returns>Export Search Results.</returns>
+        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, int pageSize, string sortOrder, IHttpContextAccessor httpContextAccessor, ClaimsGridState claimsGridState, ref string pdfDocPath)
+        {
+            bool ret = false;
+            MemoryStream objMemoryStream = new MemoryStream();
+            DbConnection objConn = null;
+            string strFormName = string.Empty;
+            string strTmp = string.Empty;
+            bool isPayAdvanceSearch = false;
+            try
+            {
+                if (objSearchRun.FormName != string.Empty)
+                {
+                    strTmp = objSearchRun.FormName;
+                    strTmp = strTmp.Substring(0, 1).ToUpper() + strTmp.Substring(1);
+                    strFormName = strTmp + " Search";
+                }
+
+                if (pageSize < 1)
+                {
+                    pageSize = this.GetRecordsPerPage();
+                }
+
+                // this.printSearchResults = true;
+                // objSearchRun.SendAllResults = true;
+                ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
+                objMemoryStream = this.CreateSearchExcelReport(listData, ref objSearchResultList, ref pdfDocPath, strFormName, claimsGridState);
+                return objMemoryStream;
+            }
+            catch (XmlOperationException p_objException)
+            {
+                throw p_objException;
+            }
+            catch (FileInputOutputException p_objException)
+            {
+                throw p_objException;
+            }
+            catch (StringException p_objException)
+            {
+                throw p_objException;
+            }
+            catch (CollectionException p_objException)
+            {
+                throw p_objException;
+            }
+            catch (RMAppException p_objException)
+            {
+                throw p_objException;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(Globalization.GetString("ResultList.SearchRun.Search", this.objUserLogin.ClientId), p_objException);
+            }
+            finally
+            {
+                if (objConn != null)
+                {
+                    objConn.Close();
+                    objConn.Dispose();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Opens the excel document.
+        /// </summary>
+        /// <param name="dt">The data table.</param>
+        /// <param name="xlsxFilePath">The XLSX file path.</param>
+        /// <param name="xlsxReportTitle">The XLSX report title.</param>
+        /// <param name="dataTypes">The data types.</param>
+        private void OpenExcelDocument(DataTable dt, string xlsxFilePath, string xlsxReportTitle, ArrayList dataTypes)
+        {
+            UInt32Value currencyStyleId;
+            using (SpreadsheetDocument myWorkbook = SpreadsheetDocument.Open(xlsxFilePath, true))
+            {
+                WorkbookPart workbookPart = myWorkbook.WorkbookPart;
+                Stylesheet styleSheet = workbookPart.WorkbookStylesPart.Stylesheet;
+                currencyStyleId = this.CreateCellFormat(styleSheet, null, null, UInt32Value.FromUInt32(7));
+                this.InsertValuesInSheets("SearchResultReport", workbookPart, dt, xlsxReportTitle, currencyStyleId, dataTypes);
+                workbookPart.Workbook.Save();
+            }
+        }
+
+        /// <summary>
+        /// Inserts the values in sheets.
+        /// </summary>
+        /// <param name="sheetName">Name of the sheet.</param>
+        /// <param name="workbookPart">The workbook part.</param>
+        /// <param name="dt">The data table.</param>
+        /// <param name="xlsxReportTitle">The XLSX report title.</param>
+        /// <param name="currencyStyleId">The currency style identifier.</param>
+        /// <param name="dataTypes">The data types.</param>
+        private void InsertValuesInSheets(string sheetName, WorkbookPart workbookPart, DataTable dt, string xlsxReportTitle, UInt32Value currencyStyleId, ArrayList dataTypes)
+        {
+            WorksheetPart worksheetPart = null;
+            UInt32Value headerStyleId;
+
+            if (!string.IsNullOrEmpty(sheetName))
+            {
+                Sheet ss = workbookPart.Workbook.Descendants<Sheet>().Where(s => s.Name == sheetName).SingleOrDefault<Sheet>();
+                worksheetPart = (WorksheetPart)workbookPart.GetPartById(ss.Id);
+            }
+            else
+            {
+                worksheetPart = workbookPart.WorksheetParts.FirstOrDefault();
+            }
+
+            if (worksheetPart != null)
+            {
+                SheetData sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
+                Row header = new Row();
+                header.RowIndex = 1U;
+                Stylesheet styleSheet = workbookPart.WorkbookStylesPart.Stylesheet;
+                DocumentFormat.OpenXml.Spreadsheet.Font font = new DocumentFormat.OpenXml.Spreadsheet.Font();
+                double? fontSize = 12;
+                FontSize size = new FontSize()
+                {
+                    Val = fontSize.Value,
+                };
+                font.Append(size);
+                Bold bold = new Bold();
+                font.Append(bold);
+                styleSheet.Fonts.Append(font);
+                UInt32Value resultFonts = styleSheet.Fonts.Count;
+                styleSheet.Fonts.Count++;
+
+                System.Drawing.Color fillColor = System.Drawing.Color.LightBlue;
+                Fill fill = new Fill(
+                    new PatternFill(
+                         new ForegroundColor()
+                         {
+                             Rgb = new HexBinaryValue()
+                             {
+                                 Value =
+                                 System.Drawing.ColorTranslator.ToHtml(
+                                     System.Drawing.Color.FromArgb(
+                                         fillColor.A,
+                                         fillColor.R,
+                                         fillColor.G,
+                                         fillColor.B)).Replace("#", string.Empty),
+                             },
+                         })
+                    {
+                        PatternType = PatternValues.Solid,
+                    });
+
+                styleSheet.Fills.Append(fill);
+                UInt32Value resultFill = styleSheet.Fills.Count;
+                styleSheet.Fills.Count++;
+
+                headerStyleId = this.CreateCellFormat(styleSheet, resultFonts, resultFill, UInt32Value.FromUInt32(7));
+
+                foreach (DataColumn column in dt.Columns)
+                {
+                    Cell headerCell = this.CreateHeaderTextCell(string.Empty, column.ColumnName, dt.Columns.IndexOf(column) + 1, headerStyleId);
+                    header.AppendChild(headerCell);
+                }
+
+                sheetData.AppendChild(header);
+
+                var excelRows = sheetData.Descendants<Row>().ToList();
+                int excelRowIndex = 2;
+                for (int rowIndexInTable = 0; rowIndexInTable < dt.Rows.Count; rowIndexInTable++)
+                {
+                    if (excelRowIndex >= excelRows.Count)
+                    {
+                        Row contentRow = this.CreateContentRow(excelRowIndex, dt.Rows[rowIndexInTable], dt.Columns.Count, currencyStyleId, dataTypes);
+                        sheetData.AppendChild(contentRow);
+                    }
+                    else
+                    {
+                        var cells = excelRows[excelRowIndex].Descendants<Cell>().ToList();
+                        for (int colIndexInTable = 0; colIndexInTable < dt.Columns.Count; colIndexInTable++)
+                        {
+                            Cell cell;
+                            if (colIndexInTable >= cells.Count)
+                            {
+                                cell = new Cell();
+                                excelRows[excelRowIndex].AppendChild(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()));
+                            }
+                            else
+                            {
+                                if (cells.Count == 1)
+                                {
+                                    cell = new Cell();
+                                    excelRows[excelRowIndex].InsertAt(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()), 0);
+                                }
+                                else
+                                {
+                                    cell = cells[colIndexInTable];
+                                    this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString());
+                                }
+                            }
+                        }
+                    }
+
+                    excelRowIndex++;
+                }
+
+                worksheetPart.Worksheet.Save();
+            }
+        }
+
+        /// <summary>
+        /// Creates the content row.
+        /// </summary>
+        /// <param name="index">The index.</param>
+        /// <param name="dr">The data row.</param>
+        /// <param name="headerColumnsCount">The header columns count.</param>
+        /// <param name="currencyFormatId">The currency format identifier.</param>
+        /// <param name="dataTypes">The data types.</param>
+        /// <returns>Row Cell.</returns>
+        private Row CreateContentRow(int index, DataRow dr, int headerColumnsCount, UInt32Value currencyFormatId, ArrayList dataTypes)
+        {
+            Row r = new Row();
+            r.RowIndex = (uint)index;
+            for (int i = 0; i < headerColumnsCount; i++)
+            {
+                Cell c;
+                if (dataTypes == null)
+                {
+                    c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                }
+                else
+                {
+                    switch (dataTypes[i].ToString())
+                    {
+                        case "string":
+                            c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                            break;
+                        case "Number":
+                            c = this.CreateNumberCell(string.Empty, dr[i].ToString(), index);
+                            break;
+                        case "Currency":
+                            c = this.CreateValueCell(dr[i], currencyFormatId);
+                            break;
+                        default:
+                            c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                            break;
+                    }
+                }
+
+                r.AppendChild(c);
+            }
+
+            return r;
+        }
+
+        /// <summary>
+        /// Creates the value cell.
+        /// </summary>
+        /// <param name="cellValue">The cell value.</param>
+        /// <param name="styleIndex">Index of the style.</param>
+        /// <returns>Value Cell.</returns>
+        private Cell CreateValueCell(object cellValue, uint? styleIndex)
+        {
+            Cell cell = new Cell();
+            CellValue value = new CellValue();
+            value.Text = cellValue.ToString();
+            if (styleIndex.HasValue)
+            {
+                cell.StyleIndex = styleIndex.Value;
+            }
+
+            cell.AppendChild(value);
+
+            return cell;
+        }
+
+        /// <summary>
+        /// Creates the number cell.
+        /// </summary>
+        /// <param name="header">The header.</param>
+        /// <param name="text">The text.</param>
+        /// <param name="index">The index.</param>
+        /// <returns>Number Cell.</returns>
+        private Cell CreateNumberCell(string header, string text, int index)
+        {
+            Cell c = new Cell();
+            c.DataType = CellValues.Number;
+            c.CellValue = new CellValue(text);
+            return c;
+        }
+
+        /// <summary>
+        /// Creates the text cell.
+        /// </summary>
+        /// <param name="header">The header.</param>
+        /// <param name="text">The text.</param>
+        /// <param name="index">The index.</param>
+        /// <returns>Text Cell.</returns>
+        private Cell CreateTextCell(string header, string text, int index)
+        {
+            Cell c = new Cell();
+            c.DataType = CellValues.InlineString;
+            InlineString inlineString = new InlineString();
+            Text t = new Text();
+            t.Text = text;
+            inlineString.AppendChild(t);
+            c.AppendChild(inlineString);
+
+            return c;
+        }
+
+        /// <summary>
+        /// Creates the header text cell.
+        /// </summary>
+        /// <param name="header">The header.</param>
+        /// <param name="text">The text.</param>
+        /// <param name="index">The index.</param>
+        /// <param name="styleIndex">Index of the style.</param>
+        /// <returns>Header Text Cell.</returns>
+        private Cell CreateHeaderTextCell(string header, string text, int index, uint? styleIndex)
+        {
+            Cell c = new Cell();
+            c.DataType = CellValues.InlineString;
+            if (styleIndex.HasValue)
+            {
+                c.StyleIndex = styleIndex.Value;
+            }
+
+            InlineString inlineString = new InlineString();
+            Text t = new Text();
+
+            t.Text = text;
+            inlineString.AppendChild(t);
+            c.AppendChild(inlineString);
+
+            return c;
+        }
+
+        /// <summary>
+        /// Adds the value to cell.
+        /// </summary>
+        /// <param name="cell">The cell.</param>
+        /// <param name="text">The text.</param>
+        /// <returns>Value Cell.</returns>
+        private Cell AddValueToCell(Cell cell, string text)
+        {
+            cell.DataType = CellValues.InlineString;
+            cell.RemoveAllChildren();
+            InlineString inlineString = new InlineString();
+            Text t = new Text();
+            t.Text = text;
+            inlineString.AppendChild(t);
+            cell.AppendChild(inlineString);
+
+            return cell;
+        }
+
+        /// <summary>
+        /// Creates the cell format.
+        /// </summary>
+        /// <param name="styleSheet">The style sheet.</param>
+        /// <param name="fontIndex">Index of the font.</param>
+        /// <param name="fillIndex">Index of the fill.</param>
+        /// <param name="numberFormatId">The number format identifier.</param>
+        /// <returns>Cell Format.</returns>
+        private UInt32Value CreateCellFormat(Stylesheet styleSheet, UInt32Value fontIndex, UInt32Value fillIndex, UInt32Value numberFormatId)
+        {
+            CellFormat cellFormat = new CellFormat();
+            if (fontIndex != null)
+            {
+                cellFormat.FontId = fontIndex;
+            }
+
+            if (fillIndex != null)
+            {
+                cellFormat.FillId = fillIndex;
+            }
+
+            if (numberFormatId != null)
+            {
+                cellFormat.NumberFormatId = numberFormatId;
+                cellFormat.ApplyNumberFormat = BooleanValue.FromBoolean(true);
+            }
+
+            styleSheet.CellFormats.Append(cellFormat);
+
+            UInt32Value result = styleSheet.CellFormats.Count;
+            styleSheet.CellFormats.Count++;
+
+            return result;
         }
 
         /// <summary>
@@ -1565,25 +2121,25 @@ namespace Search.Infrastructure.Helpers
             {
                 string searchValue = (objField.SearchInputValue != null) ? objField.SearchInputValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
 
-            if (searchValue != string.Empty && searchValue != searchOperator)
-            {
-                if (criteria != string.Empty)
+                if (searchValue != string.Empty && searchValue != searchOperator)
                 {
-                    criteria += " AND ";
-                }
+                    if (criteria != string.Empty)
+                    {
+                        criteria += " AND ";
+                    }
 
-                searchValue = string.Format("{0:G}", searchValue);
-                ////for oracle case sense.
-                if (this.caseSen == 1)
-                {
-                    this.DictParamsQuery.Add(searchName, searchValue.ToUpper());
-                    criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " " + "~" + searchName + "~";
-                }
-                else
-                {
-                    this.DictParamsQuery.Add(searchName, searchValue);
-                    criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
-                }
+                    searchValue = string.Format("{0:G}", searchValue);
+                    ////for oracle case sense.
+                    if (this.caseSen == 1)
+                    {
+                        this.DictParamsQuery.Add(searchName, searchValue.ToUpper());
+                        criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " " + "~" + searchName + "~";
+                    }
+                    else
+                    {
+                        this.DictParamsQuery.Add(searchName, searchValue);
+                        criteria = criteria + objField.Table + "." + objField.Name + " " + searchOperator + " " + "~" + searchName + "~";
+                    }
 
                     objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 }

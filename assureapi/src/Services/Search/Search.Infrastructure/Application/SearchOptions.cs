@@ -6,10 +6,13 @@ namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Linq;
     using System.Text;
+    using System.Xml;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -115,6 +118,15 @@ namespace Search.Infrastructure.Helpers
             objsearchRunTemplate.LookUpId = "0";
             objsearchRunTemplate.ViewId = viewId;
             objsearchRunTemplate.CatId = searchCategoryId;
+            XmlDocument userPrefXml = this.GetUserPrefNode(this.userLogin.UserId);
+            XmlNodeList userPrefXmlRemovedSearchField = null;
+            string formNameWithViewId = formname + "_" + viewId;
+            if (userPrefXml != null && userPrefXml.SelectSingleNode("//UserPrefSearchField") != null && userPrefXml.SelectSingleNode("//UserPrefSearchField/" + formNameWithViewId) != null)
+            {
+                userPrefXmlRemovedSearchField = userPrefXml.SelectNodes("//" + formNameWithViewId + "/SearchField");
+            }
+
+            objsearchRunTemplate.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, this.configuration, this.connectionStrings);
             bool isDynamicSearch = this.IsDynamicSearchView(objsearchRunTemplate.ViewId);
             objsearchRunTemplate.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
             objsearchRunTemplate.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
@@ -137,6 +149,7 @@ namespace Search.Infrastructure.Helpers
                 objsearchRunTemplate.DisplayFields = fields;
             }
 
+            objsearchRunTemplate.SearchFields = this.FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRunTemplate.SearchFields);
             objsearchRunTemplate.Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration);
             return objsearchRunTemplate;
         }
@@ -377,6 +390,14 @@ namespace Search.Infrastructure.Helpers
         {
             SearchRun objsearchRun = new SearchRun();
             List<DisplayField> fields = new List<DisplayField>();
+            XmlDocument userPrefXml = this.GetUserPrefNode(this.userLogin.UserId);
+            XmlNodeList userPrefXmlRemovedSearchField = null;
+            string formNameWithViewId = formname + "_" + viewId;
+            if (userPrefXml != null && userPrefXml.SelectSingleNode("//UserPrefSearchField") != null && userPrefXml.SelectSingleNode("//UserPrefSearchField/" + formNameWithViewId) != null)
+            {
+                userPrefXmlRemovedSearchField = userPrefXml.SelectNodes("//" + formNameWithViewId + "/SearchField");
+            }
+
             DisplayField fieldObj = null;
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
@@ -401,6 +422,7 @@ namespace Search.Infrastructure.Helpers
                 objsearchRun.DisplayFields = fields;
             }
 
+            objsearchRun.SearchFields = this.FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRun.SearchFields);
             var response = new { _embedded = objsearchRun };
             return response;
         }
@@ -424,13 +446,26 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="iCatId">searchCategoryId.</param>
         /// <param name="formname">formname.</param>
+        /// <param name="needDefaultEntitySearch">Need Default Entity Search.</param>
         /// <returns>search categories.</returns>
-        public ApiResponse<ViewList> GetSearchFormViews(int iCatId, string formname)
+        public ApiResponse<ViewList> GetSearchFormViews(int iCatId, string formname, bool needDefaultEntitySearch = true)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             List<HrefLink> itemHrefs = new List<HrefLink>();
             List<SearchView> lstViews = new List<SearchView>();
             StringBuilder query = new StringBuilder();
+            XmlDocument objPrefXml;
+            int viewId = 1;
+            objPrefXml = this.GetUserPrefNode(this.userLogin.UserId);
+            if (objPrefXml != null && needDefaultEntitySearch)
+            {
+                XmlElement objElem = (XmlElement)objPrefXml.SelectSingleNode("//SearchDefault");
+                if (objElem != null && !string.IsNullOrEmpty(objElem.GetAttribute("Cat_" + iCatId.ToString())))
+                {
+                    viewId = Convert.ToInt32(objElem.GetAttribute("Cat_" + iCatId.ToString()));
+                }
+            }
+
             query.Append("SELECT DISTINCT SEARCH_VIEW.VIEW_ID, SEARCH_VIEW.VIEW_NAME,SEARCH_VIEW.VIEW_DESC,SEARCH_VIEW.CAT_ID,SEARCH_VIEW.DYNAMIC_SEARCH FROM SEARCH_VIEW,SEARCH_VIEW_PERM ");
             query.Append(" WHERE SEARCH_VIEW.CAT_ID = ~CatID~ ");
             query.Append(" AND SEARCH_VIEW.VIEW_ID > -100 ");
@@ -451,6 +486,7 @@ namespace Search.Infrastructure.Helpers
                         ViewDesc = objRdr.GetString("VIEW_DESC").ToString(),
                         SearchViewName = objRdr.GetString("VIEW_NAME").ToString(),
                         IsDynamicSearch = objRdr.GetBoolean("DYNAMIC_SEARCH"),
+                        IsDefaultView = objRdr.GetInt32("VIEW_ID") == viewId,
                     };
                     view.Options = new Options { Links = this.SearchFormViewLinks(formname, view.ViewId, ref itemHrefs) };
                     lstViews.Add(view);
@@ -466,6 +502,161 @@ namespace Search.Infrastructure.Helpers
             };
 
             return viewResponse;
+        }
+
+        /// <summary>
+        /// Gets the user preference node.
+        /// </summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>User ID.</returns>
+        public XmlDocument GetUserPrefNode(int userId)
+        {
+            StringBuilder sql;
+            XmlDocument objPrefXml = null;
+            string xml;
+            Dictionary<string, object> dictParams;
+            dictParams = new Dictionary<string, object>();
+            sql = new StringBuilder();
+            sql.AppendFormat("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = {0}", "~UserId~");
+            dictParams.Add("UserId", userId.ToString());
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            {
+                if (objReader.Read() && ((Convert.ToString(objReader.GetValue("PREF_XML")) != null) || (Convert.ToString(objReader.GetValue("PREF_XML")) != string.Empty) || objReader.GetValue("PREF_XML") != System.DBNull.Value))
+                {
+                    objPrefXml = new XmlDocument();
+                    xml = Convert.ToString(objReader.GetValue("PREF_XML"));
+                    objReader.Close();
+                    objPrefXml.LoadXml(xml);
+                }
+            }
+
+            return objPrefXml;
+        }
+
+        /// <summary>
+        /// Create User Pref Xml.
+        /// </summary>
+        /// <param name="p_objUserPrefXML"> User Pref Xml.</param>
+        public void CreateUserPrefXML(XmlDocument p_objUserPrefXML)
+        {
+            XmlElement objTempNode;
+            XmlElement objParentNode;
+            try
+            {
+                objTempNode = (XmlElement)p_objUserPrefXML.SelectSingleNode("/setting");
+                if (objTempNode == null)
+                {
+                    objTempNode = p_objUserPrefXML.CreateElement("setting");
+                    p_objUserPrefXML.AppendChild(objTempNode);
+                }
+
+                objTempNode = (XmlElement)p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField");
+                if (objTempNode == null)
+                {
+                    objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode("//setting");
+                    objTempNode = p_objUserPrefXML.CreateElement("UserPrefSearchField");
+                    objParentNode.AppendChild(objTempNode);
+                }
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(p_objException.Message);
+            }
+        }
+
+        /// <summary>
+        /// Insert node in User Pref Xml.
+        /// </summary>
+        /// <param name="p_objUserPrefXML"> User Pref Xml.</param>
+        /// <param name="field"> Field.</param>
+        /// <param name="formName"> FormName.</param>
+        /// <param name="viewId">View Id.</param>
+        public void InsertNodeInUserPrefXML(XmlDocument p_objUserPrefXML, Field field, string formName, int viewId)
+        {
+            XmlElement objTempNode;
+            XmlElement objParentNode;
+            string formNameWithViewId = formName + "_" + viewId.ToString();
+            string formNameWithViewIdNode = "//UserPrefSearchField/" + formNameWithViewId;
+            try
+            {
+                objTempNode = p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField").HasChildNodes ? (XmlElement)p_objUserPrefXML.SelectSingleNode(formNameWithViewIdNode) : null;
+                if (objTempNode == null)
+                {
+                    objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField");
+                    objTempNode = p_objUserPrefXML.CreateElement(formNameWithViewId);
+                    objParentNode.AppendChild(objTempNode);
+                }
+
+                if (p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField").SelectSingleNode(formNameWithViewId).HasChildNodes)
+                {
+                    objTempNode = (XmlElement)p_objUserPrefXML.SelectNodes(formNameWithViewIdNode + "/SearchField").Cast<XmlNode>().Where(n =>
+                    n.Attributes["Name"].InnerText.Equals(field.Name) && n.Attributes["Table"].InnerText.Equals(field.Table)).FirstOrDefault();
+                    if (objTempNode == null)
+                    {
+                        objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode(formNameWithViewIdNode);
+                        objTempNode = p_objUserPrefXML.CreateElement("SearchField");
+                        objTempNode.SetAttribute("Table", field.Table);
+                        objTempNode.SetAttribute("Name", field.Name);
+                        objParentNode.AppendChild(objTempNode);
+                    }
+                }
+                else
+                {
+                    objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode(formNameWithViewIdNode);
+                    objTempNode = p_objUserPrefXML.CreateElement("SearchField");
+                    objTempNode.SetAttribute("Table", field.Table);
+                    objTempNode.SetAttribute("Name", field.Name);
+                    objParentNode.AppendChild(objTempNode);
+                }
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(p_objException.Message);
+            }
+        }
+
+        /// <summary>
+        /// Method to update user pref xml.
+        /// </summary>
+        /// <param name="connstring">Connection string.</param>
+        /// <param name="userID">User id.</param>
+        /// <param name="xml">xml string.</param>
+        /// <param name="isNewRecord">Is New Record.</param>
+        public void SaveUserPrefXML(string connstring, long userID, string xml, bool isNewRecord)
+        {
+            string updateSql;
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                {
+                    objConn.Open();
+                    using (DbCommand objCommand = objConn.CreateCommand())
+                    {
+                        if (isNewRecord)
+                        {
+                            updateSql = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
+                        }
+                        else
+                        {
+                            updateSql = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+                        }
+
+                        objCommand.Parameters.Clear();
+                        DbParameter objParam = objCommand.CreateParameter();
+                        objParam.Direction = ParameterDirection.Input;
+                        objParam.Value = xml;
+                        objParam.ParameterName = "PXML";
+                        objParam.SourceColumn = "PREF_XML";
+                        objCommand.Parameters.Add(objParam);
+                        objCommand.CommandText = updateSql;
+                        objCommand.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
         }
 
         /// <summary>
@@ -648,9 +839,9 @@ namespace Search.Infrastructure.Helpers
                     Table = objRdr.GetString("FIELD_TABLE").ToString(),
                     IsSupp = false,
                     Text = objRdr.GetString("FIELD_DESC").ToString(),
-                    CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
+                    CodeTable = objRdr.GetString("FIELD_NAME").ToString() == "STATE_ID" ? "STATES" : objRdr.GetString("CODE_TABLE").ToString(),
                     Operation = "=",
-                    FieldLink = CommonFunctions.GetEncryptedSearchFieldLink(formname, objRdr.GetString("FIELD_TABLE").ToString(), objRdr.GetString("FIELD_NAME").ToString()),
+                    FieldLink = RMCryptography.EncryptString(formname.ToUpper() + "|" + objRdr.GetString("FIELD_TABLE").ToString().ToUpper() + "|" + objRdr.GetString("FIELD_NAME").ToString().ToUpper()),
                     FieldDescription = p_Description,
                     CodeValues = new List<CodeValue>(),
                     CodeIDValues = new List<CodeIdValues>(),
@@ -658,7 +849,7 @@ namespace Search.Infrastructure.Helpers
                 };
                 field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                 field.CodeIDValues.Add(new CodeIdValues { CodeId = string.Empty });
-
+                field.Type = this.GetFiedTypeString(field);
                 searchFields.Add(field);
             }
             else
@@ -696,10 +887,79 @@ namespace Search.Infrastructure.Helpers
                             SearchInputArray = new List<SearchInputValues>(),
                         };
                         field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
+                        field.Type = this.GetFiedTypeString(field);
                         searchFields.Add(field);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// GetFiedTypeString.
+        /// </summary>
+        /// <param name="field">Field.</param>
+        /// <returns>Type.</returns>
+        private string GetFiedTypeString(Field field)
+        {
+            switch (Convert.ToInt32(field.FieldType))
+            {
+                case 1: ////Text
+                    if (field.Name == "TAX_ID")
+                    {
+                        return "ssn";
+                    }
+                    else
+                    {
+                        return "text";
+                    }
+
+                case 2: ////Currency
+                    return "currency";
+
+                case 3: ////Code
+                    return "codelookuptext";
+
+                case 4: ////Org. Hierarchy
+                    return "orghlookuptext";
+
+                case 5: ////Flag
+                    return "checkbox";
+
+                case 6: ////State
+                    return "codelookuptext";
+
+                case 7: ////Date
+                    return "date";
+
+                case 9: ////Glossary
+                    return "tablelist";
+
+                case 10: ////Free Text (memo)
+                    return "textml";
+
+                case 11: ////Number
+                    return "numeric";
+
+                case 14:
+                    return "codelookupmultitext";
+
+                case 15: ////multistate
+                    return "codelookupmultitext";
+
+                case 18: ////Float
+                    return "double";
+
+                case 21: ////attached record
+                    return "attachedrecord";
+
+                case 35: ////time
+                    return "time";
+
+                case 31: ////check Box
+                    return "checkbox";
+            }
+
+            return string.Empty;
         }
 
         /// <summary>
@@ -856,6 +1116,27 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchViewName;
+        }
+
+        /// <summary>
+        /// Check whether the Field exist in the User Pref Xml which means it has been removed.
+        /// </summary>
+        /// <param name="userPrefXmlRemovedSearchFields">User Pref Xml Removed Search Field.</param>
+        /// <param name="searchFields"> searchFieldList.</param>
+        /// <returns>Filtered Field from User.</returns>
+        private List<Field> FilterTheSearchFieldListUsingUserPrefXml(XmlNodeList userPrefXmlRemovedSearchFields, List<Field> searchFields)
+        {
+            if (userPrefXmlRemovedSearchFields != null && userPrefXmlRemovedSearchFields.Count > 0)
+            {
+                List<Field> filteredSearchField = searchFields
+                       .Where(x => !userPrefXmlRemovedSearchFields.Cast<XmlNode>().Any(n =>
+                     n.Attributes["Name"].InnerText.Equals(x.Name) && n.Attributes["Table"].InnerText.Equals(x.Table))).ToList();
+                return filteredSearchField;
+            }
+            else
+            {
+                return searchFields;
+            }
         }
     }
 }

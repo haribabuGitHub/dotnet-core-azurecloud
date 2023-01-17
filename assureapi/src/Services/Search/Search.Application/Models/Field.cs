@@ -117,7 +117,6 @@ namespace Search.Application.Models
         /// <value>
         /// The table.
         /// </value>
-        [JsonIgnore]
         public string Table { get; set; }
 
         /// <summary>
@@ -126,7 +125,6 @@ namespace Search.Application.Models
         /// <value>
         /// The name.
         /// </value>
-        [JsonIgnore]
         public string Name { get; set; }
 
         /// <summary>
@@ -135,7 +133,6 @@ namespace Search.Application.Models
         /// <value>
         /// The type.
         /// </value>
-        [JsonIgnore]
         public string Type { get; set; }
 
         /// <summary>
@@ -169,7 +166,6 @@ namespace Search.Application.Models
         /// <value>
         /// The code identifier.
         /// </value>
-        [JsonIgnore]
         public string CodeId { get; set; }
 
         /// <summary>
@@ -285,7 +281,6 @@ namespace Search.Application.Models
         /// <value>
         /// The  Required.
         /// </value>
-        [JsonIgnore]
         public bool Required { get; set; }
 
         /// <summary>

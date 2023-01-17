@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI.Helpers
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
@@ -20,6 +21,53 @@ namespace Claims.ResourceAPI.Helpers
     public static class SqlHelper
     {
         /// <summary>
+        /// Set Grid State.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="gridState">The grid State.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="clientId">The clientId.</param>
+        public static void SaveGridState(string gridId, string gridState, UserLogin userLogin, ConnectionStrings connectionStringKeys, int clientId)
+        {
+            DbWriter objWriter = null;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder strSQL = new StringBuilder();
+            dictParams.Add("USERID", userLogin.UserId);
+            dictParams.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
+            dictParams.Add("GRIDID", gridId);
+            dictParams.Add("LANG_ID", userLogin.objUser.NlsCode);
+
+            strSQL.AppendFormat("SELECT Count(ROW_ID) from USER_GRID_STATE Where USERID = {0} AND DSNID={1} AND GRIDID = {2} AND LANG_ID = {3}", "~USERID~", "~DSNID~", "~GRIDID~", "~LANG_ID~");
+            int iCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, strSQL.ToString(), dictParams), clientId);
+
+            if (iCount > 0)
+            {
+                objWriter = DbFactory.GetDbWriter(connectionStringKeys.ViewDataSource);
+                objWriter.Tables.Add("USER_GRID_STATE");
+                objWriter.Fields.Add("GRID_STATE", gridState);
+                objWriter.Where.Add(string.Format("USERID={0} AND DSNID={1} AND GRIDID='{2}' AND LANG_ID = {3}", userLogin.UserId, userLogin.objRiskmasterDatabase.DataSourceId, gridId, userLogin.objUser.NlsCode));
+                objWriter.Execute();
+            }
+            else
+            {
+                objWriter = DbFactory.GetDbWriter(connectionStringKeys.ViewDataSource);
+                objWriter.Tables.Add("USER_GRID_STATE");
+                if (DbFactory.GetDatabaseType(connectionStringKeys.ViewDataSource) == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    objWriter.Fields.Add("ROW_ID", DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT SEQ_GRID_ROWID.NEXTVAL FROM DUAL"));
+                }
+
+                objWriter.Fields.Add("USERID", userLogin.UserId);
+                objWriter.Fields.Add("GRIDID", gridId);
+                objWriter.Fields.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
+                objWriter.Fields.Add("GRID_STATE", gridState);
+                objWriter.Fields.Add("LANG_ID", userLogin.objUser.NlsCode);
+                objWriter.Execute();
+            }
+        }
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>
@@ -28,7 +76,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="defaultState">if set to <c>true</c> [default state].</param>
         /// <returns>string value.</returns>
-        internal static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, bool defaultState = false)
+        public static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, bool defaultState = false)
         {
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
