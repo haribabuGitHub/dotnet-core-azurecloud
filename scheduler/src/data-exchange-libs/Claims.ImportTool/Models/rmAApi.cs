@@ -18,19 +18,8 @@ namespace ImportTools.Models
                 
                 case "FUNDS":
                     return "claim" + inputobject.sysExData.claimlob + "/" + inputobject.claimId + "/transaction";
-
-                //sbose34 added for ppy
-                case "CLEARCHECK":
-                    return APIUrl(inputobject, Globals);
-                //sbose34 added for BEAKON
-                case "CLAIMSGC":
-                    return APIUrl(inputobject, Globals);
-                //sbose34 added for MMSEA
-                case "CLAIMANTMMSEA":
-                    return APIUrl(inputobject, Globals);
-
                 default:
-                    return string.Empty;
+                    return APIUrl(inputobject, Globals); // sbose34 changes for RMA-99900
             }
         }
         //sbose34 added for API URL Manipulation
@@ -120,10 +109,6 @@ namespace ImportTools.Models
 
                 case "FUNDS":
                     return "ctlNumber";
-
-                //sbose34 added for BEAKON
-                case "CLAIMSGC":
-                    return Globals.Metadata.Keyname;
                 default:
                     return string.Empty;
             }
@@ -140,10 +125,6 @@ namespace ImportTools.Models
             {
                 case "FUNDS":
                     return "ctlNumber";  //vini new
-
-                //sbose34 added for BEAKON
-                case "CLAIMSGC":
-                    return Globals.Metadata.Keyname;
                 default:
                     return string.Empty;
             }
@@ -197,21 +178,12 @@ namespace ImportTools.Models
                         optionset.oMatchClmntBySuffix = false;
                     }
                     break;
-                //sbose34 added for PPY
-                case "CLEARCHECK":
-
-                    break;
-                //sbose34 added for BEAKON
-                case "CLAIMSGC":
-
-                    break;
-                //sbose34 added for MMSEA
                 case "CLAIMANTMMSEA":
                     optionset.RREID = Globals.ImportToolsOptionset.MainTab.RREID;
                     break;
 
                 default:
-                    return string.Empty;
+                    break; //sbose34 changes for RMA-99900
             }
             return optionset;
         }
