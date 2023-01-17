@@ -23,6 +23,14 @@ namespace Utilities.Application.Models
         public string EditLevel { get; set; }
 
         /// <summary>
+        /// Gets or sets claim letter setup.
+        /// </summary>
+        /// <value>
+        /// The claim letter setup.
+        /// </value>
+        public ClaimLetterSetup.ClaimLetterSetup ClaimLetterSetup { get; set; }
+
+        /// <summary>
         /// Gets or sets the hierarchy level values.
         /// </summary>
         /// <value>
