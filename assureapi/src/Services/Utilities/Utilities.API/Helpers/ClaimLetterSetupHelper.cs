@@ -66,7 +66,6 @@ namespace Utilities.API.Helpers
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
-                Adjuster adjusters = xmlDocumentOut.OuterXml.DeserializeXML<Adjuster>();
                 XmlDocument xmlServiceDoc = new XmlDocument();
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 XmlNode incAdjusters = xmlServiceDoc.SelectSingleNode("//control[@name='IncAdjusters']");
@@ -74,12 +73,16 @@ namespace Utilities.API.Helpers
                 XmlNode claimStatus = xmlServiceDoc.SelectSingleNode("//control[@name='ClaimStatus']");
                 XmlNode aCKTemplates = xmlServiceDoc.SelectSingleNode("//control[@name='ACKTemplates']");
                 XmlNode cLTemplates = xmlServiceDoc.SelectSingleNode("//control[@name='CLTemplates']");
+                XmlNode ackLetterValue = xmlServiceDoc.SelectSingleNode("//control[@name='ACKTemplates']/@value");
+                XmlNode closeLetterValue = xmlServiceDoc.SelectSingleNode("//control[@name='CLTemplates']/@value");
 
                 claimLetterMapping.IncAdjustersList = PopulateIncAdjustersList(incAdjusters);
                 claimLetterMapping.ExcludedClaimTypesList = PopulateExcludedClaimTypesList(xClaimTypes);
                 claimLetterMapping.ClaimStatusList = PopulateClaimStatusList(claimStatus);
                 claimLetterMapping.AckClaimLetter = PopulateAckClaimLetterList(aCKTemplates);
                 claimLetterMapping.ClosedClaimLetter = PopulateCloseClaimLetterList(cLTemplates);
+                claimLetterMapping.AckClaimLetterValue = ackLetterValue.InnerText;
+                claimLetterMapping.ClosedClaimLetterValue = closeLetterValue.InnerText;
             }
 
             if (businessAdaptorErrors.Count > 0)
