@@ -14,10 +14,10 @@
       ],
       "displayColumnHeads": false,
       "searchCategory": "claim",
-      "searchName": "",      
+      "searchName": "",
       "postextractruleengine": false,
       "preextractruleengine": true,
-      "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "sortcolumns": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de,d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326,665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
       "displayFields": [
         {
           "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
@@ -787,7 +787,7 @@
       "postextractruleengine": false,
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "displayFields": [
         {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
@@ -906,7 +906,7 @@
       "DisplayTrailerRecord": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "displayFields": [
         {
           "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
@@ -1055,7 +1055,7 @@
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
       "DisplayHeaderRecord": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "headerRecords": [
         {
           "headerFields": [
@@ -1238,7 +1238,7 @@
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+      "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayTrailerRecord": true,
       "displayFields": [
         {
@@ -1397,7 +1397,7 @@
       "postextractruleengine": false,
       "groupBy": "AccountNumber",
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "displayFields": [
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
@@ -1526,7 +1526,7 @@
       "DisplayHeaderRecord": true,
       "DoNotFormatCurrencyAmount": true,
       "preextractruleengine": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "headerRecords": [
         {
           "headerFields": [
@@ -1685,7 +1685,7 @@
       "DisplayTrailerRecord": false,
       "DisplayHeaderRecord": false,
       "groupBy": "AccountNumber",
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "displayFields": [
         {
           "fieldLink": "",
@@ -1828,7 +1828,7 @@
       "donotformatcurrencyamount": true,
       "DisplayTrailerRecord": true,
       "DisplayHeaderRecord": false,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "displayFields": [
         {
           "fieldLink": "ccf2b89e7ea4a867f713d7931221802c0cd3b33426aebb5a64bf791cc0c0cc3ca5b7b5aa5a4ca23f",
@@ -1970,7 +1970,7 @@
       "DisplayTrailerRecord": false,
       "DisplayHeaderRecord": true,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "preextractruleengine": true,
       "headerRecords": [
@@ -2158,7 +2158,7 @@
       "searchName": "",
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
       "preextractruleengine": true,
@@ -2478,7 +2478,7 @@
       "searchName": "",
       "DisplayTrailerRecord": true,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "AccountNumber",
       "DisplayHeaderRecord": true,
       "preextractruleengine": true,
@@ -2652,7 +2652,7 @@
       "searchCategory": "funds",
       "searchName": "",
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
       "preextractruleengine": true,
@@ -2951,7 +2951,7 @@
       "searchCategory": "funds",
       "searchName": "",
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "DisplayHeaderRecord": true,
       "DisplayTrailerRecord": true,
       "preextractruleengine": true,
@@ -3246,7 +3246,7 @@
       "groupBy": "AccountNumber",
       "DisplayTrailerRecord": false,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "JoinCharactor": ",",
       "displayFields": [
         {
@@ -3374,7 +3374,7 @@
       "searchName": "",
       "DisplayTrailerRecord": true,
       "DoNotFormatCurrencyAmount": true,
-      "sortcolumns": "FUNDS.TRANS_NUMBER, FUNDS.TRANS_ID",
+     "sortcolumns": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6, ccf2b89e7ea4a867fc834a63fccd7d37fa812948bcc077c0",
       "groupBy": "PayeeEid",
       "DisplayHeaderRecord": true,
       "datamanipulationruleengine": false,
@@ -4619,7 +4619,7 @@
       "DisplayTrailerRecord": true,
       "preextractruleengine": true,
       "postextractruleengine": true,      
-      "sortcolumns": "CLAIM.CLAIM_ID,CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "sortcolumns": "",
       "headerRecords": [
         {
           "headerFields": [
