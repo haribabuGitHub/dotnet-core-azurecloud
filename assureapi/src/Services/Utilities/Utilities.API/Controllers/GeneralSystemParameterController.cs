@@ -58,7 +58,7 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
-            generalSystemParameter.ClaimLetterSetup = ClaimLetterSetupHelper.GetClaimLetterSetup(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimletter);
+            generalSystemParameter.ClaimLetterSetup = ClaimLetterSetupHelper.GetClaimLetterSetup(this.UserLogin, this.claimletter);
             SystemParameterHelper objHelper = new SystemParameterHelper();
             string loadAction = this.Request.Query.TryGetValue("hdAction", out StringValues actionValue) ? actionValue.ToString() : string.Empty;
             if (loadAction == "SubBankAcct")
@@ -96,7 +96,7 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-            bool claimlettersuccess = ClaimLetterSetupHelper.SaveClaimLetterSetup(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimletter, generalSystemParameter.ClaimLetterSetup);
+            bool claimlettersuccess = ClaimLetterSetupHelper.SaveClaimLetterSetup(this.UserLogin, this.claimletter, generalSystemParameter.ClaimLetterSetup);
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
             List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.Configuration, this.ConnectionStrings);
 

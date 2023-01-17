@@ -54,16 +54,14 @@ namespace Utilities.API.Helpers
         /// Get the Claim Letter Setup List.
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
-        /// <param name="configKeys">The Configuration Keys.</param>
-        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="claimLetterSetup">The claimLetterSetup.</param>
         /// <returns>The Claim Letter Setup List.</returns>
-        internal static ClaimLetterSetup GetClaimLetterSetup(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IClaimLetterSetup claimLetterSetup)
+        internal static ClaimLetterSetup GetClaimLetterSetup(UserLogin objUserLogin, IClaimLetterSetup claimLetterSetup)
         {
             XmlDocument xmlDocumentOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             ClaimLetterSetup claimLetterMapping = new ClaimLetterSetup();
-            claimLetterSetup.Get(ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            claimLetterSetup.Get(ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -114,18 +112,16 @@ namespace Utilities.API.Helpers
         /// Save the Auto Assign Adjuster Customization.
         /// </summary>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="configKeys">The configKeys.</param>
-        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
         /// <param name="claimLetterSetupAdaptor">The claimLetterSetupAdaptor.</param>
         /// <param name="claimLetterSetupSave">The claimLetterSetupSave.</param>
         /// <returns>Saves the Auto Assign Adjuster Customization.</returns>
-        internal static bool SaveClaimLetterSetup(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IClaimLetterSetup claimLetterSetupAdaptor, ClaimLetterSetup claimLetterSetupSave)
+        internal static bool SaveClaimLetterSetup(UserLogin objUserLogin, IClaimLetterSetup claimLetterSetupAdaptor, ClaimLetterSetup claimLetterSetupSave)
         {
             XmlDocument p_objXmlOut = new XmlDocument();
             bool output;
             XmlDocument xmlTemplate = GetMessageTemplateForSave(claimLetterSetupSave);
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            output = claimLetterSetupAdaptor.Save(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            output = claimLetterSetupAdaptor.Save(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
 
             if (businessAdaptorErrors.Count > 0)
             {

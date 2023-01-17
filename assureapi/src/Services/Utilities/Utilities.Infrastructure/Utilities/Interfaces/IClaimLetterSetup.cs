@@ -25,7 +25,7 @@ namespace Utilities.Infrastructure
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         /// 
-        public bool Get(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+        public bool Get(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
 
         /// <summary>
         ///	This method is a wrapper to Riskmaster.Application.RMUtilities.ClaimLetter.Save() method.		
@@ -36,6 +36,6 @@ namespace Utilities.Infrastructure
         ///	The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.ClaimLetter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings connectionStringKeys);
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
     }
 }

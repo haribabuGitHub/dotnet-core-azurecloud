@@ -31,12 +31,12 @@
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
 
-        public bool Get(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool Get(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            ClaimLetter objSys = null;
+            ClaimLetter objSys;
             try
             {
-                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
+                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 p_objXmlOut = objSys.GetClaimLetter();
                 return true;
             }
@@ -47,12 +47,8 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Get.Error", clientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 
@@ -66,13 +62,13 @@
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
 
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            ClaimLetter objSys = null;
+            ClaimLetter objSys;
             try
             {
 
-                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, connectionStringKeys);
+                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 p_objXmlOut = objSys.Save(p_objXmlIn);
                 return true;
             }
@@ -83,12 +79,8 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Save.Error", clientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 
