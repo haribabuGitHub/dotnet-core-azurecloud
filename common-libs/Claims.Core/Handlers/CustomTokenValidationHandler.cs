@@ -73,7 +73,7 @@ namespace Claims.Core.Handlers
         /// <param name="connectionStrings">connectionstrings.</param>
         private static void LoadAudienceDetails(string key, ConnectionStrings connectionStrings)
         {
-            if (validAudiences is object && validAudiences.ContainsKey(key))
+            if (validAudiences !=null && validAudiences.ContainsKey(key))
             {
                 return;
             }
