@@ -15,8 +15,29 @@
 	  <PackageReference Include="SSH.NET" Version="2020.0.1" />
 	  <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
 	  <PackageReference Include="System.Data.OleDb" Version="4.6.0" />
-	  <ProjectReference Include="..\..\..\..\common-libs\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
+  
+<ItemGroup>
+		<Content Include="ImportResources\**">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	
+	
+
+	
+	<ItemGroup>
+	  <Folder Include="ImportResources\" />
+	</ItemGroup>
+
+	
+	
+
+	
+	<ItemGroup>
+	  <ProjectReference Include="..\..\common-libs\Claims.Common\Claims.Common.csproj" />
+	  <ProjectReference Include="..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+	</ItemGroup>
 
 </Project>

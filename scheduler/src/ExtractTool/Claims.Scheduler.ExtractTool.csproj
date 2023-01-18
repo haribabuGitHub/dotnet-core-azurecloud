@@ -6,12 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\common-libs\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\data-exchange-libs\Claims.ExtractTool\Claims.ExtractTool.csproj" />
+    <ProjectReference Include="..\..\..\data-exchange-libs\Claims.ExtractTool\Claims.ExtractTool.csproj" />
   </ItemGroup>
-	<ItemGroup>
-		<Content Include="ExtractResources\**">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
-	</ItemGroup>
 
 </Project>
