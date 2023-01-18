@@ -5087,7 +5087,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "FrancoSignor license";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "MSP Navigator license";
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
