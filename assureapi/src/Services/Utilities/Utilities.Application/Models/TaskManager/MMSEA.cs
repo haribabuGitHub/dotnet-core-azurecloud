@@ -12,6 +12,8 @@ namespace Utilities.Application.Models.TaskManager
         public Mmsea()
         {
             this.TaskManager = new TaskManagers();
+            this.DiaryNotification = false;
+            this.DiaryNotificationToAdj = false;
         }
 
         [XmlIgnore]
@@ -67,5 +69,17 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         public Codes ModeTypeA { get; set; } = new Codes();
+
+        /// <summary>
+        /// Gets or sets DiaryNotificationToAdj.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool DiaryNotificationToAdj { get; set; }
+
+        /// <summary>
+        /// Gets or sets DiaryNotification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool DiaryNotification { get; set; }
     }
 }

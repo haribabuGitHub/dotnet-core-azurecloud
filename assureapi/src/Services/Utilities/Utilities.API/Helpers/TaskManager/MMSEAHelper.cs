@@ -194,6 +194,8 @@ namespace Utilities.API.Helpers.TaskManager
             optionSet.MainTab.Mode = mmsea.ModeTypeA.ShortCode;
             optionSet.MainTab.OptionsetName = mmsea.OptionSetName;
             optionSet.MainTab.RREId = mmsea.RREId;
+            optionSet.GlobalTab.DiaryNotificationToAdj = mmsea.DiaryNotificationToAdj;
+            optionSet.GlobalTab.DiaryNotification = mmsea.DiaryNotification;
             return optionSet;
         }
 
