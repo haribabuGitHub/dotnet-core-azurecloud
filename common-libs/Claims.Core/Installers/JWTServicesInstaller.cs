@@ -6,6 +6,7 @@
     using System.Linq;
     using System.Security.Cryptography;
     using System.Threading.Tasks;
+    using Claims.Core.Handlers;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.JwtAuthenticator;
@@ -82,14 +83,11 @@
                                     ValidateAudience = true,
                                     ValidateLifetime = false,
                                     ClockSkew = TimeSpan.Zero,
-                                    ValidIssuer = "http://www.riskmaster.com",
-                                    ValidAudiences = new List<string>
-                                    {
-                                        "rmAUX",
-                                        "rmAUXTools"
-                                    },
+                                    ValidIssuer = "http://www.riskmaster.com",                                    
                                     IssuerSigningKey = new RsaSecurityKey(ReadPublicKey()),
                                 };
+                                options.SecurityTokenValidators.Clear();
+                                options.SecurityTokenValidators.Add(new CustomTokenValidationHandler(services));
                             });
         }
 
