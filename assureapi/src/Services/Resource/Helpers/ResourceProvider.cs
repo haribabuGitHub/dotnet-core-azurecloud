@@ -93,6 +93,19 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
+        /// save the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="gridState"> Grid State.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <returns> Updated Successfully or not.</returns>
+        public bool SaveGridState(string gridId, string gridState, UserLogin userLogin)
+        {
+            SqlHelper.SaveGridState(gridId, gridState, userLogin);
+            return true;
+        }
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>

@@ -39,6 +39,15 @@ namespace Claims.ResourceAPI.Resources
         public string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
 
         /// <summary>
+        /// save the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="gridState"> Grid State.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <returns> Updated Successfully.</returns>
+        public bool SaveGridState(string gridId, string gridState, UserLogin userLogin);
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>

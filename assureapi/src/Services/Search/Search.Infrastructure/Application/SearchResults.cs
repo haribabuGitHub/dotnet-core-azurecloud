@@ -11,6 +11,8 @@ namespace Search.Infrastructure.Helpers
     using System.Dynamic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Runtime.Serialization.Json;
     using System.Text;
     using Claims.Cache;
@@ -18,9 +20,8 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.ResourceAPI.Helpers;
-    using Claims.ResourceAPI.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Security.RMApp;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
@@ -164,11 +165,9 @@ namespace Search.Infrastructure.Helpers
             string[] arrClaimWholeDataSeparator = { "|^|" };
             string[] arrClaimSpecificDataSeparator = { "~*~" };
             LocalCache objCache;
-            List<ClaimsGridColumns> lstColDef = null;
-            int currField = 0;
+            List<ClaimsGridColumns> lstColDef;
             bool first = false;
-            string strColumnField = string.Empty;
-            string constWidth = string.Empty;
+            string constWidth;
             string state = string.Empty;
             string gridID;
             SearchAdditionalParameters objAdditionalParamters;
@@ -216,11 +215,6 @@ namespace Search.Infrastructure.Helpers
             lstColDef = new List<ClaimsGridColumns>();
             gridID = "search_" + searchViewId.ToString();
             constWidth = "*";
-            state = SqlHelper.GetGridState(gridID, this.userLogin, this.userLogin.Configuration, this.userLogin.ConnectionStrings, false);
-            if (state != string.Empty)
-            {
-                state = this.ModifyGridState(state, arrlstColumnHeaders, gridID, constWidth);
-            }
 
             for (claimCount = 0; claimCount < maxLoop; claimCount++)
             {
@@ -244,35 +238,8 @@ namespace Search.Infrastructure.Helpers
                 objParm.DoNotFormatCurrencyAmount = objSearchRun.DoNotFormatCurrencyAmount;
                 objParm.UserDateFormat = objSearchRun.UserDateFormat;
                 this.BindResponseJsonColumnHeader(objParm, arrlstFieldTypes, ref arrClaimSpecificData, ref fieldCount, objResponseJson);
-
-                for (currField = 1; currField < fieldCount; ++currField)
-                {
-                    if (currField > arrlstFieldTypes.Count)
-                    {
-                        break;
-                    }
-
-                    ////Save column info - if on first pass
-                    if (state == string.Empty && first)
-                    {
-                        var lst = lstColDef.FindAll(x => x.HeaderName == arrlstColumnHeaders[currField - 1].ToString());
-                        if (lst.Count == 0)
-                        {
-                            strColumnField = ConstGlobals.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
-                            Sort objsort = new Sort();
-
-                            if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.TEXTML || arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.FREECODE)
-                            {
-                                lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
-                            }
-                            else
-                            {
-                                lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
-                            }
-                        }
-                    }
-                }
-
+                Tuple<int, bool, string, string> paramTuple = new Tuple<int, bool, string, string>(fieldCount, first, state, constWidth);
+                this.GetJsonResultSubMethod3(arrlstFieldTypes, lstColDef, arrlstColumnHeaders, paramTuple);
                 first = false;
                 lstResponse.Add(objResponseJson);
             }
@@ -299,18 +266,7 @@ namespace Search.Infrastructure.Helpers
             objAdditionalParamters.GridID = gridID;
             objSearchResultList.AdditionalParams = objAdditionalParamters;
 
-            if (objSearchResultList.List.Count > 0 && state == string.Empty && lstColDef.FirstOrDefault() != null)
-            {
-                if (lstColDef.FirstOrDefault().EnableHiding == true)
-                {
-                    lstColDef.FirstOrDefault().EnableHiding = null;
-                }
-
-                lstColDef.FirstOrDefault().EnableHiding = false;
-                lstColDef.FirstOrDefault().Width = "*";
-                lstColDef.FirstOrDefault().CellEditor = "simplecellClickRenderer";
-                lstColDef.FirstOrDefault().CellRenderer = "simpleCellRenderer";
-            }
+            this.JsonResultSubMethod2(objSearchResultList, state, lstColDef);
 
             objSearchResultList.State = new ClaimsGridState();
             if (state == string.Empty)
@@ -320,8 +276,7 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 ClaimsGridState model = JsonConvert.DeserializeObject<ClaimsGridState>(state);
-                model.Columns.FirstOrDefault(x => ConstGlobals.ReplaceWordsToSpecialCharacter(x.Field) == arrlstColumnHeaders[0].ToString()).CellRenderer = "simpleCellRenderer";
-                model.Columns.FirstOrDefault(x => ConstGlobals.ReplaceWordsToSpecialCharacter(x.Field) == arrlstColumnHeaders[0].ToString()).CellEditor = "simplecellClickRenderer";
+                this.GetJsonResultSubMethod1(model, arrlstColumnHeaders);
                 objSearchResultList.State = model;
             }
 
@@ -626,6 +581,71 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
+        private void JsonResultSubMethod2(Results objSearchResultList, string state, List<ClaimsGridColumns> lstColDef)
+        {
+            if (objSearchResultList.List.Count > 0 && state == string.Empty && lstColDef.FirstOrDefault() != null)
+            {
+                var firstColumn = lstColDef.FirstOrDefault();
+                if (firstColumn != null)
+                {
+                    if (firstColumn.EnableHiding == true)
+                    {
+                        firstColumn.EnableHiding = null;
+                    }
+
+                    firstColumn.EnableHiding = false;
+                    firstColumn.Width = "*";
+                    firstColumn.CellEditor = "simplecellClickRenderer";
+                    firstColumn.CellRenderer = "simpleCellRenderer";
+                }
+            }
+        }
+
+        private void GetJsonResultSubMethod3(ArrayList arrlstFieldTypes, List<ClaimsGridColumns> lstColDef, ArrayList arrlstColumnHeaders, Tuple<int, bool, string, string> paramTuple)
+        {
+            int fieldCount = paramTuple.Item1;
+            bool first = paramTuple.Item2;
+            string state = paramTuple.Item3;
+            string constWidth = paramTuple.Item4;
+            for (int currField = 1; currField < fieldCount; ++currField)
+            {
+                if (currField > arrlstFieldTypes.Count)
+                {
+                    break;
+                }
+
+                ////Save column info - if on first pass
+                if (state == string.Empty && first)
+                {
+                    var lst = lstColDef.FindAll(x => x.HeaderName == arrlstColumnHeaders[currField - 1].ToString());
+                    if (lst.Count == 0)
+                    {
+                        string strColumnField = ConstGlobals.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
+                        Sort objsort = new Sort();
+
+                        if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.TEXTML || arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.FREECODE)
+                        {
+                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
+                        }
+                        else
+                        {
+                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
+                        }
+                    }
+                }
+            }
+        }
+
+        private void GetJsonResultSubMethod1(ClaimsGridState model, ArrayList arrlstColumnHeaders)
+        {
+            var firstColumn = model.Columns.FirstOrDefault(x => ConstGlobals.ReplaceWordsToSpecialCharacter(x.Field) == arrlstColumnHeaders[0].ToString());
+            if (firstColumn != null)
+            {
+                firstColumn.CellRenderer = "simpleCellRenderer";
+                firstColumn.CellEditor = "simplecellClickRenderer";
+            }
+        }
+
         private string FormatOrderBy(List<Tuple<string, string>> orderByList)
         {
             StringBuilder searchOrderBy = new StringBuilder();
@@ -744,67 +764,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             return orderBy;
-        }
-
-        /// <summary>
-        /// Gets the object.
-        /// </summary>
-        /// <param name="json">The string.</param>
-        /// <returns>Class Object.</returns>
-        private object GetObjectFromJSON(string json)
-        {
-            ClaimsGridState obj1 = Activator.CreateInstance<ClaimsGridState>();
-            MemoryStream ms = new MemoryStream(Encoding.Unicode.GetBytes(json));
-            DataContractJsonSerializer serializer = new DataContractJsonSerializer(obj1.GetType());
-            if (json.Length > 0 && json.Substring(0, 1) == "{")
-            {
-                obj1 = (ClaimsGridState)serializer.ReadObject(ms);
-            }
-
-            ms.Close();
-
-            return obj1;
-        }
-
-        private string ModifyGridState(string userGridStateJson, ArrayList newColumnHeaders, string gridId, string constWidth)
-        {
-            ClaimsGridState userGridState = null;
-            userGridState = (ClaimsGridState)this.GetObjectFromJSON(userGridStateJson);
-            List<string> results = newColumnHeaders.Cast<string>().ToList();
-            List<string> existingColumnsNames = new List<string>();
-
-            userGridState.Columns.ForEach(x => { existingColumnsNames.Add(x.HeaderName); });
-
-            // Columns present in  display view and not present in user grid state
-            List<string> missingColumns = results.FindAll(x => !existingColumnsNames.Contains(x));
-
-            List<ClaimsGridColumns> updatedColumnName = userGridState.Columns.FindAll(x => !results.Contains(x.HeaderName));
-            List<int> columnIndexes = new List<int>();
-            updatedColumnName.ForEach(x =>
-            {
-                columnIndexes.Add(userGridState.Columns.IndexOf(x));
-            });
-
-            int index = 0;
-
-            // Columns present in  display view and removed from grid state.
-            List<string> obsleteColumns = existingColumnsNames.FindAll(x => !results.Select(y => y).Contains(x));
-
-            // Remove columns from user grid which have been removed from display view.
-            userGridState.Columns.RemoveAll(x => obsleteColumns.Contains(x.HeaderName));
-
-            // Add new columns to user grid which are already not present.
-            missingColumns.ForEach(x =>
-            {
-                Sort objsort = new Sort();
-
-                userGridState.Columns.Insert(columnIndexes[index], new ClaimsGridColumns { DisplayName = ConstGlobals.ReplaceSpecialCharacterToWords(x), HeaderName = updatedColumnName[index].HeaderName, Visible = true, Width = constWidth, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
-                index++;
-            });
-            userGridStateJson = JsonConvert.SerializeObject(userGridState);
-            SqlHelper.SaveGridState(gridId, userGridStateJson, this.userLogin);
-
-            return userGridStateJson;
         }
     }
 }

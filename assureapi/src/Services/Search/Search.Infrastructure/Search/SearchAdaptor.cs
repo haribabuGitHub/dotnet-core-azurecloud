@@ -9,7 +9,6 @@ namespace Search.Infrastructure.Adaptors
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;

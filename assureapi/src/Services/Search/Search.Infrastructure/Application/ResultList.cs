@@ -18,7 +18,6 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Claims.Settings;
     using DocumentFormat.OpenXml;

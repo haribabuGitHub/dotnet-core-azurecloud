@@ -4,8 +4,6 @@
 
 namespace Search.Application.Models
 {
-    using Claims.ResourceAPI.Models;
-
     /// <summary>
     /// Model to fetch the results of a particular search.
     /// </summary>
