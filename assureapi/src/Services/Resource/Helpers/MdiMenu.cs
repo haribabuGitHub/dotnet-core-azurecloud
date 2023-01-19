@@ -305,9 +305,6 @@ namespace Resource.API.Helpers
             }
             finally
             {
-                oSettings = null;
-                oColLobSettings = null;
-                objCache = null;
                 if (objReader != null)
                 {
                     objReader.Close();
@@ -329,14 +326,12 @@ namespace Resource.API.Helpers
             XmlDocument prefXml;
             XmlElement xmlNewElem;
             DbConnection dbConn;
-            DbCommand dbCommand;
             int tempUserId;
             try
             {
                 prefXml = new XmlDocument();
                 dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
                 dbConn.Open();
-                dbCommand = dbConn.CreateCommand();
                 xml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out tempUserId);
                 if (string.Compare(xml, string.Empty, true) != 0)
                 {
@@ -867,10 +862,6 @@ namespace Resource.API.Helpers
             catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
-            }
-            finally
-            {
-                sLabel = null;
             }
         }
 
