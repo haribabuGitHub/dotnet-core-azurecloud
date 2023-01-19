@@ -17,7 +17,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Private variable to store GcPdfDocument object instance.
 		/// </summary>
-		static GcPdfDocument m_objPrintDoc = null;
+		static GcPdfDocument m_objPrintDoc = new GcPdfDocument();
 
 		/// <summary>
 		/// Private variable to store CurrentX
@@ -101,7 +101,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>		
 		public PrintWrapper(int p_iClientId, string fontPath)
 		{
-			m_objPrintDoc = new GcPdfDocument();
 			m_objFont.Font = GDT.Font.FromFile(fontPath + "\\GrapeCityPdfResources\\Fonts\\arial.ttf");
 			fontFromFile = fontPath;
 			MarginLeft = 0;
@@ -122,8 +121,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				m_objPrintDoc.Landscape = p_bIsLandscape;
 				var page = m_objPrintDoc.NewPage();
-				//this.m_dblPageHeight = 11 * 1440;
-				//this.m_dblPageWidth = 8 * 1440;
 				this.m_dblPageHeight = page.Size.Height;
 				this.m_dblPageWidth = page.Size.Width;
 				if (p_bIsLandscape)
@@ -135,14 +132,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					this.m_dblPageHeight += 350;
 				}
 				page.Size = new SizeF(this.m_dblPageWidth, this.m_dblPageHeight);
-				//m_dblPageHeight = page.Size.Height;
-				//m_dblPageWidth = page.Size.Width;
 			}
 			catch (RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("PrintWrapper.StartDoc.Error", m_iClientId), p_objEx);
 			}
@@ -173,6 +164,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		public float PageLimit
 		{
+			get
+			{
+				return (m_dblPageLimit);
+			}
 			set
 			{
 				m_dblPageLimit = value;
@@ -276,7 +271,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				var page = CurrPage;
 				GDT.TextLayout tl = null;
 				tl = page.Graphics.CreateTextLayout();
-				//tl.MaxWidth = page.Size.Width - MarginRight - _ip.X;
 				tl.MaxWidth = this.m_dblPageWidth - MarginRight - _ip.X;
 				tl.DefaultFormat.Font = m_objFont.Font;
 				tl.DefaultFormat.FontBold = m_objFont.Bold;
@@ -345,7 +339,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				tl.DefaultFormat.FontSize = m_objFont.FontSize;
 				tl.DefaultFormat.GlyphAdvanceFactor = m_objFont.GlyphAdvanceFactor;
 				tl.DefaultFormat.ForeColor = m_objFont.ForeColor;
-				//tl.MaxWidth = page.Size.Width - MarginRight - _ip.X;
 				tl.MaxWidth = this.m_dblPageWidth - MarginRight - _ip.X;
 				tl.Append(textToAdd);
 				tl.PerformLayout(true);
@@ -383,7 +376,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			try
 			{
-				this.SetY((float)this.CurrentY, textHeight + 10);
+				this.SetY(this.CurrentY, textHeight + 10);
 			}
 			catch (Exception p_objEx)
 			{
@@ -435,30 +428,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			catch (RMAppException p_objEx)
 			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
 				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextEndAt.Error", m_iClientId), p_objEx);
-			}
-		}
-
-		/// <summary>
-		/// Set Font 
-		/// </summary>
-		/// <param name="p_sFontName">Font Name</param>
-		/// <param name="p_dblFontSize">Font Size</param>
-		public void SetFont(string p_sFontName, float p_dblFontSize)
-		{
-			try
-			{
-				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
-				m_objFont.FontSize = p_dblFontSize;
-				m_objFont.FontName = p_sFontName;
-			}
-			catch (Exception p_objEx)
-			{
-				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -495,25 +465,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		}
 
 		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="defaultFont"></param>
-		/// <param name="fontSize"></param>
-		public void SetDefaultFont(GDT.Font defaultFont, float fontSize)
-		{
-			try
-			{
-				m_objFont.Font = defaultFont;
-				m_objFont.FontSize = (float)fontSize;
-				m_objFont.FontName = defaultFont.ToString();
-			}
-			catch (Exception)
-			{
-				throw;
-			}
-		}
-
-		/// <summary>
 		/// Set Font 
 		/// </summary>
 		/// <param name="p_sFontName">Font Name</param>
@@ -525,6 +476,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
 			}
 			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
+			}
+		}
+
+		/// <summary>
+		/// Set Font 
+		/// </summary>
+		/// <param name="p_sFontName">Font Name</param>
+		/// <param name="p_dblFontSize">Font Size</param>
+		public void SetFont(string p_sFontName, float p_dblFontSize)
+		{
+			try
+			{
+				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
+				m_objFont.FontSize = p_dblFontSize;
+				m_objFont.FontName = p_sFontName;
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
+			}
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="defaultFont"></param>
+		/// <param name="fontSize"></param>
+		public void SetDefaultFont(GDT.Font defaultFont, float fontSize)
+		{
+			try
+			{
+				m_objFont.Font = defaultFont;
+				m_objFont.FontSize = fontSize;
+				m_objFont.FontName = defaultFont.ToString();
+			}
+			catch (RMAppException p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
 			}

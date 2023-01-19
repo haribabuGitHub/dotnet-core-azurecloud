@@ -5,7 +5,6 @@
 namespace Search.Infrastructure.Adaptors
 {
     using System;
-    using System.Collections.Generic;
     using System.IO;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -17,7 +16,6 @@ namespace Search.Infrastructure.Adaptors
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
     using Search.Infrastructure.Helpers;
-    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// The Adaptor Class.
@@ -88,25 +86,17 @@ namespace Search.Infrastructure.Adaptors
         /// <param name="listData">The list data.</param>
         /// <param name="authToken">The Authentication Token.</param>
         /// <param name="state">The Grid state.</param>
+        /// <param name="httpContextAccessor">The Http Context Accessor.</param>
         /// <returns>Print Results.</returns>
         public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
         {
             ResultList outResultList;
             Results objSearchResultList = null;
-            string sortColumn = string.Empty;
-            string order = string.Empty;
-            try
-            {
-                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
-                outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
-                MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
-                var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
-                return printResultBase64;
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
+            outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
+            MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
+            var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
+            return printResultBase64;
         }
 
         /// <summary>
@@ -123,17 +113,18 @@ namespace Search.Infrastructure.Adaptors
         public string ExportSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string sortData, IHttpContextAccessor httpContextAccessor, string authToken, ClaimsGridState state)
         {
             int pageSize = 0;
-            string langId = string.Empty;
-            ResultList outResultList = null;
+            ResultList outResultList;
             bool returnValue = false;
             string pdfDocPath = string.Empty;
             Results objSearchResultList = null;
 
             try
             {
-                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
-                outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
-                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, pageSize, sortData, httpContextAccessor, state, ref pdfDocPath);
+                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
+                {
+                    IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
+                };
+                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, pageSize, sortData, state, ref pdfDocPath);
 
                 if (returnValue)
                 {
@@ -143,16 +134,9 @@ namespace Search.Infrastructure.Adaptors
                 var printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
                 return printResultBase64;
             }
-            catch (RMAppException)
+            catch (RMAppException p_objException)
             {
-                throw;
-            }
-            catch (Exception p_objException)
-            {
-                throw;
-
-                // errOut.Add(p_objException, CommonFunctions.FilterBusinessMessage(Globalization.GetString("SearchAdaptor.SearchRun.Error", clientId), this.userLogin.Configuration), BusinessAdaptorErrorType.Error);
-                // return false;
+                throw new RMAppException(Globalization.GetString("ResultList.SearchRun.Search", userLogin.ClientId), p_objException);
             }
         }
 

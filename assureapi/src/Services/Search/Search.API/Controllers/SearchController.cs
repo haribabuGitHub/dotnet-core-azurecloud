@@ -274,7 +274,6 @@ namespace Search.API.Controllers
                 objSearchRun.SendAllResults = true;
                 objSearchAdaptor = new SearchAdaptor(this.UserLogin, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
                 errOut = new BusinessAdaptorErrors(this.UserLogin, this.ClientId);
-                Dictionary<string, string> queryStringPair = CommonFunctions.GetQueryStrings(this.Request);
                 pageNo = CommonFunctions.GetQueryString(this.Request, "start");
                 string formname = this.Request.RouteValues["formname"].ToString();
                 var authTokenData = this.AuthenticationToken.Replace("bearer", string.Empty);
@@ -308,24 +307,18 @@ namespace Search.API.Controllers
             SearchAdaptor objSearchAdaptor = null;
             BusinessAdaptorErrors errOut = null;
             string pageNo = string.Empty;
-            ApiMessage objAPIMessage = new ApiMessage();
             string sortData = string.Empty;
             try
             {
                 objSearchRun.SendAllResults = true;
                 objSearchAdaptor = new SearchAdaptor(this.UserLogin, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
                 errOut = new BusinessAdaptorErrors(this.UserLogin, this.ClientId);
-                Dictionary<string, string> queryStringPair = CommonFunctions.GetQueryStrings(this.Request);
                 pageNo = CommonFunctions.GetQueryString(this.Request, "start");
                 string formname = this.Request.RouteValues["formname"].ToString();
                 var authTokenData = this.AuthenticationToken.Replace("bearer", string.Empty);
                 var data = this.searchHelper.GetSearchResults(objSearchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
                 string printDataBase64 = objSearchAdaptor.ExportSearch(this.UserLogin, objSearchRun, data.Embedded.List, sortData, this.httpContextAccessor, authTokenData, data.Embedded.State);
                 return await Task.Run(() => this.Ok(printDataBase64));
-            }
-            catch (Exception)
-            {
-                throw;
             }
             finally
             {
@@ -345,17 +338,8 @@ namespace Search.API.Controllers
         [HttpPost]
         public async Task<IActionResult> SaveFieldsForUser([FromBody] Field field, [FromRoute] int viewId, [FromRoute] string formName)
         {
-            BusinessAdaptorErrors errOut = null;
-            try
-            {
-                errOut = new BusinessAdaptorErrors(this.UserLogin, this.ClientId);
-                var data = this.searchHelper.UpdateUserPrefXmlForSearchField(formName, viewId, field, this.UserLogin);
-                return await Task.Run(() => this.Ok());
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            this.searchHelper.UpdateUserPrefXmlForSearchField(formName, viewId, field, this.UserLogin);
+            return await Task.Run(() => this.Ok());
         }
     }
 }

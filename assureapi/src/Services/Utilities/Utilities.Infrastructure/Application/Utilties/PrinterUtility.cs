@@ -20,7 +20,6 @@ namespace Utilities.Infrastructure.Application.Utilties
         #region variable region
         private PrintWrapper objPrintWrapper;
         private readonly string sCompanyName;
-        private readonly string utilityName;
         private readonly string createHeaderErrorString;
         private readonly string createBodyErrorString;
         private readonly string createFooterErrorString;
@@ -36,7 +35,6 @@ namespace Utilities.Infrastructure.Application.Utilties
         private bool showFooterNotes;
         private bool printLineAfterRow;
         private string fontPath;
-        private string sPath;
         private int maxColumnCount = 8;
         #endregion
 
@@ -44,10 +42,9 @@ namespace Utilities.Infrastructure.Application.Utilties
         public PrinterUtility(string utilityName, string sCompanyName, int iLangCode, IConfiguration localConfig, Hashtable m_MessageSettings, int m_iClientId, string font = null)
         {
             this.sCompanyName = sCompanyName;
-            this.utilityName = utilityName;
-            createHeaderErrorString = this.utilityName + ".CreateHeader.Error";
-            createFooterErrorString = this.utilityName + ".CreateFooter.Error";
-            createBodyErrorString = this.utilityName + ".PrintFiscalYearList.Error";
+            createHeaderErrorString = utilityName + ".CreateHeader.Error";
+            createFooterErrorString = utilityName + ".CreateFooter.Error";
+            createBodyErrorString = utilityName + ".PrintFiscalYearList.Error";
             this.iLangCode = iLangCode;
             this.localConfig = localConfig;
             this.m_MessageSettings = m_MessageSettings;
@@ -63,7 +60,8 @@ namespace Utilities.Infrastructure.Application.Utilties
         #region Public Methods
         public MemoryStream CreatePDFList(Tuple<string, string, bool, bool, float, float, bool> printParameters, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null)
         {
-            this.sPath = printParameters.Item1;
+            string sPath;
+            sPath = printParameters.Item1;
             this.fontPath = printParameters.Item2;
             this.showHeader = printParameters.Item3;
             this.showFooterNotes = printParameters.Item4;
@@ -73,7 +71,7 @@ namespace Utilities.Infrastructure.Application.Utilties
             {
                 Directory.CreateDirectory(printParameters.Item1);
             }
-            this.sPath = this.sPath + @"\" + Path.GetFileName(string.Format("{0}.pdf", Path.GetRandomFileName().Substring(0, 8)));
+            sPath = sPath + @"\" + Path.GetFileName(string.Format("{0}.pdf", Path.GetRandomFileName().Substring(0, 8)));
 
             CreateBody(sPath, columnHeaders, columns, footerNotes);
             using (FileStream objFileStream = new FileStream(sPath, FileMode.Open))
@@ -95,52 +93,41 @@ namespace Utilities.Infrastructure.Application.Utilties
             int currentColumnCount;
             try
             {
-                using (FileStream objFileStream = new FileStream(sPath, FileMode.Create))
+                using FileStream objFileStream = new FileStream(sPath, FileMode.Create);
+                objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
+                objPrintWrapper.StartDoc(true);
+                CreateHeader();
+                CreateColumnHeader(columnHeaders);
+                if (columns != null && columns.Count > 0)
                 {
-                    objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
-                    objPrintWrapper.StartDoc(true);
-                    CreateHeader();
-                    CreateColumnHeader(columnHeaders);
-                    if (columns != null && columns.Count > 0)
+                    objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                    foreach (var item in columns)
                     {
-                        objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                        foreach (var item in columns)
+                        counter = 0;
+                        currentColumnCount = 0;
+                        if (objPrintWrapper.CurrentY > objPrintWrapper.PageHeight - 80)
                         {
-                            counter = 0;
-                            currentColumnCount = 0;
-                            if (objPrintWrapper.CurrentY > objPrintWrapper.PageHeight - 80)
-                            {
-                                objPrintWrapper.NewPage();
-                                CreateHeader();
-                                CreateColumnHeader(columnHeaders);
-                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                            }
+                            objPrintWrapper.NewPage();
+                            CreateHeader();
+                            CreateColumnHeader(columnHeaders);
                             objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                            foreach (PrinterEntity row in item)
-                            {
-                                if (currentColumnCount < this.maxColumnCount && !string.IsNullOrEmpty(row.ColumnValue))
-                                {
-                                    objPrintWrapper.SetFont(row.FontSize);
-                                    objPrintWrapper.SetFontBold(row.IsBold);
-                                    objPrintWrapper.CurrentX = (columnsPosition.Count > counter) ? (float)columnsPosition[counter++] : row.Size;
-                                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine);
-
-
-                                    currentColumnCount++;
-                                }
-                            }
-                            if (this.printLineAfterRow)
-                            {
-                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                                objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, objPrintWrapper.PageWidth - 2 * dMarginWidth, objPrintWrapper.CurrentY);
-                            }
                         }
-                        CreateFooter(15, objPrintWrapper.GetTextHeight(), footerNotes);
-
+                        objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                        foreach (PrinterEntity row in item)
+                        {
+                            CurrentColumnCountForBody(ref currentColumnCount, row, ref counter);
+                        }
+                        if (this.printLineAfterRow)
+                        {
+                            objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                            objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, objPrintWrapper.PageWidth - 2 * dMarginWidth, objPrintWrapper.CurrentY);
+                        }
                     }
-                    objPrintWrapper.EndDoc();
-                    objPrintWrapper.Save(objFileStream);
+                    CreateFooter(15, objPrintWrapper.GetTextHeight(), footerNotes);
+
                 }
+                objPrintWrapper.EndDoc();
+                objPrintWrapper.Save(objFileStream);
             }
             catch (RMAppException)
             {
@@ -150,6 +137,21 @@ namespace Utilities.Infrastructure.Application.Utilties
             {
                 throw new RMAppException(Globalization.GetString(createBodyErrorString, m_iClientId), p_objEx);
             }
+        }
+
+        public void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter)
+        {
+
+            objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
+            if (currentColumnCount < this.maxColumnCount && !string.IsNullOrEmpty(row.ColumnValue))
+            {
+                objPrintWrapper.SetFont(row.FontSize);
+                objPrintWrapper.SetFontBold(row.IsBold);
+                objPrintWrapper.CurrentX = (columnsPosition.Count > counter) ? (float)columnsPosition[counter++] : row.Size;
+                objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine);
+                currentColumnCount++;
+            }
+
         }
 
         private void CreateHeader()
@@ -256,17 +258,16 @@ namespace Utilities.Infrastructure.Application.Utilties
                     }
                 }
             }
-            catch (Exception p_objEx)
+            catch (RMAppException p_objEx)
             {
                 throw new RMAppException(Globalization.GetString(createFooterErrorString, m_iClientId), p_objEx);
-                //throw;
             }
         }
 
         private void CreateColumnHeader(Dictionary<string, float> columnHeaders = null)
         {
             float remainingWidth = this.dClientWidth;
-            float textWidth;
+            float textWidth = 0;
             float previousValue = 10;
             int columnCount = 0;
             try
@@ -282,40 +283,47 @@ namespace Utilities.Infrastructure.Application.Utilties
                     objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
                     foreach (KeyValuePair<string, float> header in columnHeaders)
                     {
-                        if (columnCount < this.maxColumnCount)
-                        {
-                            textWidth = ((this.dClientWidth - 2) * ((header.Value / 1000) * 2));
-                            if (remainingWidth > textWidth)
-                            {
-                                columnsPosition.Add(objPrintWrapper.CurrentX);
-                                objPrintWrapper.PrintTextNew(header.Key, true);
-
-                                if (objPrintWrapper.CurrentX < textWidth + previousValue)
-                                {
-                                    objPrintWrapper.CurrentX = textWidth + previousValue;
-                                    previousValue += textWidth;
-                                }
-                                else
-                                {
-                                    objPrintWrapper.CurrentX += 20;
-                                    previousValue = objPrintWrapper.CurrentX;
-                                }
-                                remainingWidth = this.dClientWidth - previousValue;
-                            }
-                            else
-                            {
-                                throw new RMAppException("Column width greater than the page width");
-                            }
-                            columnCount++;
-                        }
+                        this.SetColumnWidth(columnCount, ref textWidth, header, ref remainingWidth, ref previousValue);
+                        columnCount++;
                     }
+
                 }
             }
             catch (Exception p_objEx)
             {
-                //throw new RMAppException(Globalization.GetString(createFooterErrorString, m_iClientId), p_objEx);
-                throw;
+                throw new RMAppException(Globalization.GetString(createFooterErrorString, m_iClientId), p_objEx);
             }
+        }
+
+        private void SetColumnWidth(int columnCount, ref float textWidth, KeyValuePair<string, float> header, ref float remainingWidth, ref float previousValue)
+        {
+            if (columnCount < this.maxColumnCount)
+            {
+                textWidth = ((this.dClientWidth - 2) * ((header.Value / 1000) * 2));
+                if (remainingWidth > textWidth)
+                {
+                    columnsPosition.Add(objPrintWrapper.CurrentX);
+                    objPrintWrapper.PrintTextNew(header.Key, true);
+
+                    if (objPrintWrapper.CurrentX < textWidth + previousValue)
+                    {
+                        objPrintWrapper.CurrentX = textWidth + previousValue;
+                        previousValue += textWidth;
+                    }
+                    else
+                    {
+                        objPrintWrapper.CurrentX += 20;
+                        previousValue = objPrintWrapper.CurrentX;
+                    }
+                    remainingWidth = this.dClientWidth - previousValue;
+                }
+                else
+                {
+                    throw new RMAppException("Column width greater than the page width");
+                }
+
+            }
+
         }
         #endregion
     }

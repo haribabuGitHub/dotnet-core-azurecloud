@@ -43,6 +43,7 @@ namespace Search.Infrastructure.Helpers
         private readonly UserLogin objUserLogin = null;
         private readonly long pageCount = 0;
         private readonly Hashtable messageSettings = null;
+        private readonly IHttpContextAccessor httpContextAccessor;
 
         private string attachedRecord = string.Empty;
         private string databaseType = string.Empty;
@@ -54,12 +55,14 @@ namespace Search.Infrastructure.Helpers
         /// <param name="userLogin">The user login.</param>
         /// <param name="configuration">The client ids.</param>
         /// <param name="connectionStrings">The connection strings.</param>
+        /// <param name="httpContextAccessor">http Context Accessor.</param>
         /// <param name="authToken">The authentication token.</param>
         public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken = "")
         {
             this.objUserLogin = userLogin;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.httpContextAccessor = httpContextAccessor;
             this.messageSettings = RMConfigurationSettings.GetRMMessages(userLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, authToken);
         }
 
@@ -152,8 +155,6 @@ namespace Search.Infrastructure.Helpers
             List<List<PrinterEntity>> bodyList = new List<List<PrinterEntity>>();
             List<PrinterEntity> rowList = null;
             List<string> columnName = new List<string>();
-            string searchData = string.Empty;
-
             try
             {
                 SysParms objSysSetting = new SysParms(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, this.connectionStrings);
@@ -193,13 +194,9 @@ namespace Search.Infrastructure.Helpers
                 objMemoryStream = printUtility.CreatePDFList(tuple, headerList, bodyList, footerList);
                 return objMemoryStream;
             }
-            catch (RMAppException)
+            catch (RMAppException p_objExp)
             {
-                throw;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("FiscalYearsList.PrintFiscalYearList.Error", this.objUserLogin.ClientId), p_objExp);
+                throw new RMAppException(Globalization.GetString("ResultList.SearchRun.Search", this.objUserLogin.ClientId), p_objExp);
             }
         }
 
@@ -219,20 +216,16 @@ namespace Search.Infrastructure.Helpers
             List<ClaimsGridColumns> lstcolnames = claimsGridState.Columns;
             var objRows2 = objSearchResultList.List;
             int i = 0;
-            string columnName = string.Empty;
-            string searchData = string.Empty;
-            string[] arrCol = null;
-            string[] arrColName = null;
-            string[] arrDataSeparator = { "~" };
+            string[] arrCol;
+            string[] arrColName;
             arrCol = new string[lstcolnames.Count];
             arrColName = new string[lstcolnames.Count];
             string reportFilePath = string.Empty;
-            string reportTitle = "Search Report";
             ArrayList dataTypes = null;
 
             foreach (ClaimsGridColumns lstColumnHeader in lstcolnames)
             {
-                if (lstColumnHeader.Visible == true)
+                if (lstColumnHeader.Visible)
                 {
                     arrCol[i] = lstColumnHeader.HeaderName;
                     arrColName[i] = lstColumnHeader.Field;
@@ -243,20 +236,7 @@ namespace Search.Infrastructure.Helpers
 
             foreach (var objRow in objRows2)
             {
-                DataRow row = dataSearch.NewRow();
-                var objRows = (IDictionary<string, object>)objRow;
-                foreach (var keyValue in objRows)
-                {
-                    foreach (string arr in arrCol)
-                    {
-                        if (arr != null && ConstGlobals.ReplaceSpecialCharacterToWords(arr) == keyValue.Key)
-                        {
-                            row[arr] = keyValue.Value;
-                        }
-                    }
-                }
-
-                dataSearch.Rows.Add(row);
+                this.ObjectRowsForExcelReport(dataSearch, objRow, arrCol);
             }
 
             if (dataSearch.Rows.Count > 0)
@@ -269,7 +249,7 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 File.Copy(RMConfigurator.CombineFilePath(objRMConfigurator.BasePath, "temp\\SearchResultReport\\SearchResultReportTemplate.xlsx"), reportFilePath, true);
-                this.OpenExcelDocument(dataSearch, reportFilePath, reportTitle, dataTypes);
+                this.OpenExcelDocument(dataSearch, reportFilePath, dataTypes);
                 pdfDocPath = reportFilePath;
             }
 
@@ -283,6 +263,30 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Creates the search excel report.
+        /// </summary>
+        /// <param name="dataSearch">The object for listdata.</param>
+        /// <param name="objRow">The object search result list.</param>
+        /// <param name="arrCol">The PDF document path.</param>
+        public void ObjectRowsForExcelReport(DataTable dataSearch, dynamic objRow, string[] arrCol)
+        {
+            DataRow row = dataSearch.NewRow();
+            var objRows = (IDictionary<string, object>)objRow;
+            foreach (var keyValue in objRows)
+            {
+                foreach (string arr in arrCol)
+                {
+                    if (arr != null && ConstGlobals.ReplaceSpecialCharacterToWords(arr) == keyValue.Key)
+                    {
+                        row[arr] = keyValue.Value;
+                    }
+                }
+            }
+
+            dataSearch.Rows.Add(row);
+        }
+
+        /// <summary>
         /// Exports the search.
         /// </summary>
         /// <param name="listData">The user identifier.</param>
@@ -290,13 +294,11 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="pageSize">Size of the page.</param>
         /// <param name="sortOrder">Sorting order.</param>
-        /// <param name="httpContextAccessor">http Context Accessor.</param>
         /// <param name="claimsGridState">The claims grid state.</param>
         /// <param name="pdfDocPath">The PDF document path.</param>
         /// <returns>Export Search Results.</returns>
-        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, int pageSize, string sortOrder, IHttpContextAccessor httpContextAccessor, ClaimsGridState claimsGridState, ref string pdfDocPath)
+        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, int pageSize, string sortOrder, ClaimsGridState claimsGridState, ref string pdfDocPath)
         {
-            bool ret = false;
             MemoryStream objMemoryStream = new MemoryStream();
             DbConnection objConn = null;
             string strFormName = string.Empty;
@@ -313,36 +315,14 @@ namespace Search.Infrastructure.Helpers
 
                 if (pageSize < 1)
                 {
-                    pageSize = this.GetRecordsPerPage();
+                    this.GetRecordsPerPage();
                 }
 
-                // this.printSearchResults = true;
-                // objSearchRun.SendAllResults = true;
-                ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
+                this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, this.httpContextAccessor, sortOrder);
                 objMemoryStream = this.CreateSearchExcelReport(listData, ref objSearchResultList, ref pdfDocPath, strFormName, claimsGridState);
                 return objMemoryStream;
             }
-            catch (XmlOperationException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (FileInputOutputException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (StringException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (CollectionException p_objException)
-            {
-                throw p_objException;
-            }
             catch (RMAppException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (Exception p_objException)
             {
                 throw new RMAppException(Globalization.GetString("ResultList.SearchRun.Search", this.objUserLogin.ClientId), p_objException);
             }
@@ -361,9 +341,8 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="dt">The data table.</param>
         /// <param name="xlsxFilePath">The XLSX file path.</param>
-        /// <param name="xlsxReportTitle">The XLSX report title.</param>
         /// <param name="dataTypes">The data types.</param>
-        private void OpenExcelDocument(DataTable dt, string xlsxFilePath, string xlsxReportTitle, ArrayList dataTypes)
+        private void OpenExcelDocument(DataTable dt, string xlsxFilePath, ArrayList dataTypes)
         {
             UInt32Value currencyStyleId;
             using (SpreadsheetDocument myWorkbook = SpreadsheetDocument.Open(xlsxFilePath, true))
@@ -371,7 +350,7 @@ namespace Search.Infrastructure.Helpers
                 WorkbookPart workbookPart = myWorkbook.WorkbookPart;
                 Stylesheet styleSheet = workbookPart.WorkbookStylesPart.Stylesheet;
                 currencyStyleId = this.CreateCellFormat(styleSheet, null, null, UInt32Value.FromUInt32(7));
-                this.InsertValuesInSheets("SearchResultReport", workbookPart, dt, xlsxReportTitle, currencyStyleId, dataTypes);
+                this.InsertValuesInSheets("SearchResultReport", workbookPart, dt, currencyStyleId, dataTypes);
                 workbookPart.Workbook.Save();
             }
         }
@@ -382,23 +361,15 @@ namespace Search.Infrastructure.Helpers
         /// <param name="sheetName">Name of the sheet.</param>
         /// <param name="workbookPart">The workbook part.</param>
         /// <param name="dt">The data table.</param>
-        /// <param name="xlsxReportTitle">The XLSX report title.</param>
         /// <param name="currencyStyleId">The currency style identifier.</param>
         /// <param name="dataTypes">The data types.</param>
-        private void InsertValuesInSheets(string sheetName, WorkbookPart workbookPart, DataTable dt, string xlsxReportTitle, UInt32Value currencyStyleId, ArrayList dataTypes)
+        private void InsertValuesInSheets(string sheetName, WorkbookPart workbookPart, DataTable dt, UInt32Value currencyStyleId, ArrayList dataTypes)
         {
             WorksheetPart worksheetPart = null;
             UInt32Value headerStyleId;
 
-            if (!string.IsNullOrEmpty(sheetName))
-            {
-                Sheet ss = workbookPart.Workbook.Descendants<Sheet>().Where(s => s.Name == sheetName).SingleOrDefault<Sheet>();
-                worksheetPart = (WorksheetPart)workbookPart.GetPartById(ss.Id);
-            }
-            else
-            {
-                worksheetPart = workbookPart.WorksheetParts.FirstOrDefault();
-            }
+            Sheet ss = workbookPart.Workbook.Descendants<Sheet>().SingleOrDefault(s => s.Name == sheetName);
+            worksheetPart = !string.IsNullOrEmpty(sheetName) ? (WorksheetPart)workbookPart.GetPartById(ss.Id) : workbookPart.WorksheetParts.FirstOrDefault();
 
             if (worksheetPart != null)
             {
@@ -447,7 +418,7 @@ namespace Search.Infrastructure.Helpers
 
                 foreach (DataColumn column in dt.Columns)
                 {
-                    Cell headerCell = this.CreateHeaderTextCell(string.Empty, column.ColumnName, dt.Columns.IndexOf(column) + 1, headerStyleId);
+                    Cell headerCell = this.CreateHeaderTextCell(column.ColumnName, headerStyleId);
                     header.AppendChild(headerCell);
                 }
 
@@ -514,23 +485,23 @@ namespace Search.Infrastructure.Helpers
                 Cell c;
                 if (dataTypes == null)
                 {
-                    c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                    c = this.CreateTextCell(dr[i].ToString());
                 }
                 else
                 {
                     switch (dataTypes[i].ToString())
                     {
                         case "string":
-                            c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                            c = this.CreateTextCell(dr[i].ToString());
                             break;
                         case "Number":
-                            c = this.CreateNumberCell(string.Empty, dr[i].ToString(), index);
+                            c = this.CreateNumberCell(dr[i].ToString());
                             break;
                         case "Currency":
                             c = this.CreateValueCell(dr[i], currencyFormatId);
                             break;
                         default:
-                            c = this.CreateTextCell(string.Empty, dr[i].ToString(), index);
+                            c = this.CreateTextCell(dr[i].ToString());
                             break;
                     }
                 }
@@ -565,11 +536,9 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// Creates the number cell.
         /// </summary>
-        /// <param name="header">The header.</param>
         /// <param name="text">The text.</param>
-        /// <param name="index">The index.</param>
         /// <returns>Number Cell.</returns>
-        private Cell CreateNumberCell(string header, string text, int index)
+        private Cell CreateNumberCell(string text)
         {
             Cell c = new Cell();
             c.DataType = CellValues.Number;
@@ -580,11 +549,9 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// Creates the text cell.
         /// </summary>
-        /// <param name="header">The header.</param>
         /// <param name="text">The text.</param>
-        /// <param name="index">The index.</param>
         /// <returns>Text Cell.</returns>
-        private Cell CreateTextCell(string header, string text, int index)
+        private Cell CreateTextCell(string text)
         {
             Cell c = new Cell();
             c.DataType = CellValues.InlineString;
@@ -600,12 +567,10 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// Creates the header text cell.
         /// </summary>
-        /// <param name="header">The header.</param>
         /// <param name="text">The text.</param>
-        /// <param name="index">The index.</param>
         /// <param name="styleIndex">Index of the style.</param>
         /// <returns>Header Text Cell.</returns>
-        private Cell CreateHeaderTextCell(string header, string text, int index, uint? styleIndex)
+        private Cell CreateHeaderTextCell(string text, uint? styleIndex)
         {
             Cell c = new Cell();
             c.DataType = CellValues.InlineString;

@@ -589,8 +589,8 @@ namespace Search.Infrastructure.Helpers
 
                 if (p_objUserPrefXML.SelectSingleNode("//UserPrefSearchField").SelectSingleNode(formNameWithViewId).HasChildNodes)
                 {
-                    objTempNode = (XmlElement)p_objUserPrefXML.SelectNodes(formNameWithViewIdNode + "/SearchField").Cast<XmlNode>().Where(n =>
-                    n.Attributes["Name"].InnerText.Equals(field.Name) && n.Attributes["Table"].InnerText.Equals(field.Table)).FirstOrDefault();
+                    objTempNode = (XmlElement)p_objUserPrefXML.SelectNodes(formNameWithViewIdNode + "/SearchField").Cast<XmlNode>().FirstOrDefault(n =>
+                    n.Attributes["Name"].InnerText.Equals(field.Name) && n.Attributes["Table"].InnerText.Equals(field.Table));
                     if (objTempNode == null)
                     {
                         objParentNode = (XmlElement)p_objUserPrefXML.SelectSingleNode(formNameWithViewIdNode);
@@ -627,31 +627,27 @@ namespace Search.Infrastructure.Helpers
             string updateSql;
             try
             {
-                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                using DbConnection objConn = DbFactory.GetDbConnection(connstring);
+                objConn.Open();
+                using DbCommand objCommand = objConn.CreateCommand();
+                if (isNewRecord)
                 {
-                    objConn.Open();
-                    using (DbCommand objCommand = objConn.CreateCommand())
-                    {
-                        if (isNewRecord)
-                        {
-                            updateSql = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
-                        }
-                        else
-                        {
-                            updateSql = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
-                        }
-
-                        objCommand.Parameters.Clear();
-                        DbParameter objParam = objCommand.CreateParameter();
-                        objParam.Direction = ParameterDirection.Input;
-                        objParam.Value = xml;
-                        objParam.ParameterName = "PXML";
-                        objParam.SourceColumn = "PREF_XML";
-                        objCommand.Parameters.Add(objParam);
-                        objCommand.CommandText = updateSql;
-                        objCommand.ExecuteNonQuery();
-                    }
+                    updateSql = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
                 }
+                else
+                {
+                    updateSql = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+                }
+
+                objCommand.Parameters.Clear();
+                DbParameter objParam = objCommand.CreateParameter();
+                objParam.Direction = ParameterDirection.Input;
+                objParam.Value = xml;
+                objParam.ParameterName = "PXML";
+                objParam.SourceColumn = "PREF_XML";
+                objCommand.Parameters.Add(objParam);
+                objCommand.CommandText = updateSql;
+                objCommand.ExecuteNonQuery();
             }
             catch
             {

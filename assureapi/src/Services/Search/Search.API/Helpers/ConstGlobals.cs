@@ -158,13 +158,6 @@ namespace Search.API.Helpers
         /// </summary>
         public const string POLICYTEMPTABLE = "[CLAIM_POL_TEMP]";
 
-        ///// <summary>
-        ///// Initializes a new instance of the <see cref="ConstGlobals"/> class.
-        ///// </summary>
-        // public ConstGlobals()
-        // {
-        // }
-
         /// <summary>
         /// Replaces the special character to words.
         /// </summary>

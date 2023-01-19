@@ -138,40 +138,6 @@ namespace Search.Infrastructure.Helpers
         internal List<string> Tablelsadded { get; set; }
 
         /// <summary>
-        /// The  client identifier.
-        /// </summary>
-        private int clientId = 0;
-
-        /// <summary>
-        /// Represents the User Id.
-        /// </summary>
-        private long userId = 0;
-
-        /// <summary>
-        /// Call from Mobile Adjuster.
-        /// </summary>
-        private bool fromMobileAdj = false;
-
-        /// <summary>
-        /// Gets or sets the user identifier.
-        /// </summary>
-        /// <value>
-        /// The user identifier.
-        /// </value>
-        public long UserId
-        {
-            get
-            {
-                return this.userId;
-            }
-
-            set
-            {
-                this.userId = value;
-            }
-        }
-
-        /// <summary>
         /// Generate the search results.
         /// </summary>
         /// <param name="outputPath">outputPath.</param>
@@ -201,8 +167,6 @@ namespace Search.Infrastructure.Helpers
             List<ClaimsGridColumns> lstColDef = null;
             int currField = 0;
             bool first = false;
-            string columnHeader = string.Empty;
-            string tmp = string.Empty;
             string strColumnField = string.Empty;
             string constWidth = string.Empty;
             string state = string.Empty;
@@ -255,7 +219,7 @@ namespace Search.Infrastructure.Helpers
             state = SqlHelper.GetGridState(gridID, this.userLogin, this.userLogin.Configuration, this.userLogin.ConnectionStrings, false);
             if (state != string.Empty)
             {
-                state = this.ModifyGridState(state, arrlstColumnHeaders, this.userLogin.UserId, this.clientId, this.userLogin.DatabaseId, gridID, constWidth);
+                state = this.ModifyGridState(state, arrlstColumnHeaders, gridID, constWidth);
             }
 
             for (claimCount = 0; claimCount < maxLoop; claimCount++)
@@ -289,26 +253,21 @@ namespace Search.Infrastructure.Helpers
                     }
 
                     ////Save column info - if on first pass
-                    if (state == string.Empty)
+                    if (state == string.Empty && first)
                     {
-                        if (first)
+                        var lst = lstColDef.FindAll(x => x.HeaderName == arrlstColumnHeaders[currField - 1].ToString());
+                        if (lst.Count == 0)
                         {
-                            var lst = lstColDef.FindAll(x => x.HeaderName == arrlstColumnHeaders[currField - 1].ToString());
-                            if (lst.Count == 0)
-                            {
-                                strColumnField = ConstGlobals.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
-                                Sort objsort = new Sort();
+                            strColumnField = ConstGlobals.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
+                            Sort objsort = new Sort();
 
-                                // objsort.direction = "";
-                                //  objsort.priority = "";
-                                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.TEXTML || arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.FREECODE)
-                                {
-                                    lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
-                                }
-                                else
-                                {
-                                    lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
-                                }
+                            if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.TEXTML || arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.FREECODE)
+                            {
+                                lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
+                            }
+                            else
+                            {
+                                lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
                             }
                         }
                     }
@@ -340,26 +299,19 @@ namespace Search.Infrastructure.Helpers
             objAdditionalParamters.GridID = gridID;
             objSearchResultList.AdditionalParams = objAdditionalParamters;
 
-            if (objSearchResultList.List.Count > 0)
+            if (objSearchResultList.List.Count > 0 && state == string.Empty && lstColDef.FirstOrDefault() != null)
             {
-                if (state == string.Empty)
+                if (lstColDef.FirstOrDefault().EnableHiding == true)
                 {
-                    if (lstColDef.FirstOrDefault() != null)
-                    {
-                        if (lstColDef.FirstOrDefault().EnableHiding == true)
-                        {
-                            lstColDef.FirstOrDefault().EnableHiding = null;
-                        }
-
-                        lstColDef.FirstOrDefault().EnableHiding = false;
-                        lstColDef.FirstOrDefault().Width = "*";
-                        lstColDef.FirstOrDefault().CellEditor = "simplecellClickRenderer";
-                        lstColDef.FirstOrDefault().CellRenderer = "simpleCellRenderer";
-                    }
+                    lstColDef.FirstOrDefault().EnableHiding = null;
                 }
+
+                lstColDef.FirstOrDefault().EnableHiding = false;
+                lstColDef.FirstOrDefault().Width = "*";
+                lstColDef.FirstOrDefault().CellEditor = "simplecellClickRenderer";
+                lstColDef.FirstOrDefault().CellRenderer = "simpleCellRenderer";
             }
 
-            ClaimsGridState objGridState = new ClaimsGridState();
             objSearchResultList.State = new ClaimsGridState();
             if (state == string.Empty)
             {
@@ -814,7 +766,7 @@ namespace Search.Infrastructure.Helpers
             return obj1;
         }
 
-        private string ModifyGridState(string userGridStateJson, ArrayList newColumnHeaders, int userId, int clientId, int dsnId, string gridId, string constWidth)
+        private string ModifyGridState(string userGridStateJson, ArrayList newColumnHeaders, string gridId, string constWidth)
         {
             ClaimsGridState userGridState = null;
             userGridState = (ClaimsGridState)this.GetObjectFromJSON(userGridStateJson);
@@ -846,32 +798,12 @@ namespace Search.Infrastructure.Helpers
             {
                 Sort objsort = new Sort();
 
-                // objsort.direction = string.Empty;
-                // objsort.priority = string.Empty;
                 userGridState.Columns.Insert(columnIndexes[index], new ClaimsGridColumns { DisplayName = ConstGlobals.ReplaceSpecialCharacterToWords(x), HeaderName = updatedColumnName[index].HeaderName, Visible = true, Width = constWidth, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
                 index++;
             });
             userGridStateJson = JsonConvert.SerializeObject(userGridState);
+            SqlHelper.SaveGridState(gridId, userGridStateJson, this.userLogin);
 
-            // bool automationTesting = Conversion.ConvertStrToBool(System.Configuration.ConfigurationManager.AppSettings["AutomationTesting"]);
-            // bool automationTesting = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting("AutomationTesting", this.userLogin.objRiskmasterDatabase.ConnectionString, this.clientId));
-
-            // if (automationTesting)
-            // {
-            //    GridState model = JsonConvert.DeserializeObject<GridState>(userGridStateJson);
-
-            // for (int i = 0; i < model.Columns.Count; i++)
-            //    {
-            //        dynamic objPlaceHolder = new ExpandoObject();
-            //        objPlaceHolder.placeholder = model.Columns[i].DisplayName.ToString();
-            //        model.Columns[i].Filter = objPlaceHolder;
-            //    }
-
-            // userGridStateJson = JsonConvert.SerializeObject(model);
-            // }
-            SqlHelper.SaveGridState(gridId, userGridStateJson, this.userLogin, this.connectionStrings, this.userLogin.ClientId);
-
-            // SqlHelper.SaveGridState(userGridStateJson, userId, clientId, dsnId, gridId);
             return userGridStateJson;
         }
     }
