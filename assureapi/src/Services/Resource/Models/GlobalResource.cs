@@ -1,4 +1,4 @@
-﻿// <copyright file="GlobalResourceData.cs" company="PlaceholderCompany">
+﻿// <copyright file="GlobalResource.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.ResourceAPI.Models

@@ -44,7 +44,7 @@ namespace Utilities.API.Controllers
             MenuList menuList = null;
             try
             {
-                menuList = objHelper.GetMenu(this.HostEnvironment, this.UserLogin, this.Configuration, this.ConnectionStrings);
+                menuList = objHelper.GetMenu(this.HostEnvironment, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
                 menuList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, menuList.Embedded.MenuList.Count, this.HttpContextAccessor, menuList.Embedded.MenuList.Count, this.Configuration);
             }
             catch (Exception ex)

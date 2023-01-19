@@ -15,6 +15,7 @@ namespace Utilities.API.Helpers
     using System.Text;
     using System.Xml.Linq;
     using Claims.Cache;
+    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
@@ -134,6 +135,12 @@ namespace Utilities.API.Helpers
     /// </summary>
     internal class UtilitiesHelper
     {
+        private const int RmbPolMgtGLEnh = 23000;
+        private const int RmbPolMgtALEnh = 26000;
+        private const int RmbPolMgtWCEnh = 25000;
+        private const int RmbPolMgtPCEnh = 42000;
+        private const int RmbPolicyBilling = 1200500180;
+
         /// <summary>
         /// Dictionary To Object.
         /// </summary>
@@ -559,8 +566,8 @@ namespace Utilities.API.Helpers
                         {
                             validFlag = true;
                         }
-                        break;
 
+                        break;
                     case "casemanagement":
                         validFlag = CheckSettings(settings.CaseMgmtFlag.Equals(0));
                         break;
@@ -605,16 +612,6 @@ namespace Utilities.API.Helpers
             }
 
             return validFlag;
-        }
-
-        private static bool CheckSettings(bool settingEnabled)
-        {
-            if (!settingEnabled)
-            {
-                return true;
-            }
-
-            return false;
         }
 
         /// <summary>
@@ -733,12 +730,14 @@ namespace Utilities.API.Helpers
 
             return lstItem;
         }
+
         /// <summary>
         ///  ClearSysSettings.
         /// </summary>
-        /// <param name="objUserLogin">ModuleName.</param>
+        /// <param name="clientId">ClientId.</param>
         /// <param name="configKeys">AccessLevel.</param>
         /// <param name="authToken">clientId.</param>
+        /// <param name="uri">Uri.</param>
         internal void ClearSysSettings(int clientId, IConfiguration configKeys, string authToken, string uri)
         {
             using (var httpClient = new HttpClient())
@@ -750,6 +749,232 @@ namespace Utilities.API.Helpers
                 httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
                 var response = httpClient.DeleteAsync(uri).Result;
             }
+        }
+
+        /// <summary>
+        /// Method will used to check whether Billing Options can be shown or not.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <returns>Show Billing Options screen.</returns>
+        internal bool CheckBillingOptions(UserLogin userLogin)
+        {
+            SmsPermissions smsPermissions = new SmsPermissions();
+            smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            bool isBillingSysEnabled = smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
+            bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
+            bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
+            bool isGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
+            bool isALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
+            bool isGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
+            bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
+            bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
+            bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
+            {
+                return false;
+            }
+            else
+            {
+                if (isEnhPolOrPolTrack == 0)
+                {
+                    return false;
+                }
+                else if (!userLogin.IsAllowedEx(RmbPolicyBilling) || !isBillingSysEnabled)
+                {
+                    return false;
+                }
+            }
+
+            if ((!isPCEnhPolAllowed || !isPCEnhPolEnabled) && (!isWCEnhPolAllowed || !isWCEnhPolEnabled) && (!isALEnhPolAllowed || !isALEnhPolEnabled) &&
+               (!isGLEnhPolAllowed || !isGLEnhPolEnabled))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Entity Cleanup Tool.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Entity Cleanup Tool.</returns>
+        internal bool CheckEntityCleanUpTool(SysSettings oSettings)
+        {
+            return oSettings.UseEntityCleanupTool;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Rule Engine.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Rule Engine.</returns>
+        internal bool CheckRuleEnginePermission(SysSettings oSettings)
+        {
+            return oSettings.UseRuleEngine;
+        }
+
+        /// <summary>
+        /// Method will Proceed Calculation option Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Permission.</returns>
+        internal bool CheckProceedCalculationOptionPermission(SysSettings oSettings)
+        {
+            return oSettings.UseLCLOB;
+        }
+
+        /// <summary>
+        /// Method will FraudScore Setup Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <returns>Permission.</returns>
+        internal bool CheckFraudScoreSetupPermission(SysSettings oSettings)
+        {
+            return Conversion.ConvertStrToBool(oSettings.EnableFAS.ToString());
+        }
+
+        /// <summary>
+        /// Method will used to check Incident Report Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="rmbIncidentReport">Rmb Incident Report.</param>
+        /// <returns>Rule Engine.</returns>
+        internal bool CheckIncidentReportPermission(UserLogin userLogin, SysSettings oSettings, int rmbIncidentReport)
+        {
+            if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(rmbIncidentReport))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check Incident Config Permission.
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="rmbIncidentAccess">Rmb Incident Report.</param>
+        /// <returns>Rule Engine.</returns>
+        internal bool CheckIncidentConfigPermission(SysSettings oSettings, UserLogin userLogin, int rmbIncidentAccess)
+        {
+            if (oSettings.UseIncidentCollection == 0 || !userLogin.IsAllowedEx(rmbIncidentAccess))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check Error Tracer Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="rmoErrorTracer">RMO Error Tracer.</param>
+        /// <param name="authToken"> Auth Token.</param>
+        /// <returns>Error Tracer.</returns>
+        internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer, string authToken)
+        {
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() == "filelog"))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to return whether log file screen permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="authToken">Auth Token.</param>
+        /// <returns>Log file screen.</returns>
+        internal bool CheckLogFile(UserLogin userLogin, string authToken)
+        {
+            if (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) || RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() != "filelog")
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to return Upload Config Setting Permission.
+        /// </summary>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="authToken">Auth Token.</param>
+        /// <returns>Log file screen.</returns>
+        internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken)
+        {
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower());
+        }
+
+        /// <summary>
+        /// Method will used to check whether Policy Management can be shown or not.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <returns>Show Policy Management screen.</returns>
+        internal bool CheckPolicyManagement(UserLogin userLogin)
+        {
+            SmsPermissions smsPermissions = new SmsPermissions();
+            smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            smsPermissions.IsBillingSysEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+            int isEnhPolOrPolTrack = smsPermissions.CtrEnhPolEnabled4LOBs;
+            bool isPCEnhPolEnabled = smsPermissions.IsPCPolEnhEnabled;
+            bool isWCEnhPolEnabled = smsPermissions.IsWCPolEnhEnabled;
+            bool isGLEnhPolEnabled = smsPermissions.IsGLPolEnhEnabled;
+            bool isALEnhPolEnabled = smsPermissions.IsALPolEnhEnabled;
+            bool isGLEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtGLEnh);
+            bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
+            bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
+            bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
+            {
+                return false;
+            }
+            else if (isEnhPolOrPolTrack == 0)
+            {
+                return false;
+            }
+
+            if ((!isPCEnhPolAllowed || !isPCEnhPolEnabled) && (!isWCEnhPolAllowed || !isWCEnhPolEnabled) && (!isALEnhPolAllowed || !isALEnhPolEnabled) &&
+                (!isGLEnhPolAllowed || !isGLEnhPolEnabled))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Medical Managment Setup can be shown or not.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="rmbMedicalMgmtSetup"> Medical Managment Setup Func ID.</param>
+        /// <returns>Show Medical Managment Setup.</returns>
+        internal bool CheckMedicalManagmentSetupPermission(UserLogin userLogin, SysSettings oSettings, int rmbMedicalMgmtSetup)
+        {
+            if (!userLogin.IsAllowedEx(rmbMedicalMgmtSetup) || !oSettings.UseMedicalManagement)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool CheckSettings(bool settingEnabled)
+        {
+            if (!settingEnabled)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private string ClaimantCode(int formId, UserLogin userLogin)

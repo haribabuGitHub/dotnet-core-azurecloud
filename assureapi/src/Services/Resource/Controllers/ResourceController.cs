@@ -5,9 +5,12 @@ namespace Claims.ResourceAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net.Http;
+    using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Models;
@@ -19,6 +22,8 @@ namespace Claims.ResourceAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Resource.API.Helpers;
+    using Resource.API.Models;
 
     /// <summary>
     /// ResourceController class.
@@ -29,14 +34,39 @@ namespace Claims.ResourceAPI.Controllers
     public class ResourceController : ControllerBase
     {
         /// <summary>
+        /// the httpContextAccessor.
+        /// </summary>
+        private readonly IHttpContextAccessor httpContextAccessor;
+
+        /// <summary>
         /// The configuration keys.
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// The connection string keys.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
+        private readonly ConnectionStrings connectionStringKeys;
+
+        /// <summary>
+        /// The page size.
+        /// </summary>
+        private readonly int pageSize = 10;
+
+        /// <summary>
+        /// The resources.
+        /// </summary>
+        private readonly IResources resource;
+
+        /// <summary>
+        /// Gets or sets Request Scheme.
+        /// </summary>
+        private readonly bool isHttps = false;
+
+        /// <summary>
+        /// The mDIMenu.
+        /// </summary>
+        private XDocument mDIMenu = null;
 
         /// <summary>
         /// The user login.
@@ -49,11 +79,6 @@ namespace Claims.ResourceAPI.Controllers
         private int? clientId;
 
         /// <summary>
-        /// The page size.
-        /// </summary>
-        private int pageSize = 10;
-
-        /// <summary>
         /// The user name.
         /// </summary>
         private string userName = string.Empty;
@@ -62,16 +87,6 @@ namespace Claims.ResourceAPI.Controllers
         /// The DSN name.
         /// </summary>
         private string dsnName = string.Empty;
-
-        /// <summary>
-        /// the httpContextAccessor.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
-        /// Gets or sets Request Scheme;
-        /// </summary>
-        private readonly bool isHttps = false;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ResourceController"/> class.
@@ -90,9 +105,23 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// The resources.
+        /// Gets the user login.
         /// </summary>
-        private IResources resource;
+        /// <value>
+        /// The user login.
+        /// </value>
+        public UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+
+                return this.userLogin;
+            }
+        }
 
         /// <summary>
         /// Gets the client identifier.
@@ -162,25 +191,6 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// Gets the user login.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        public UserLogin UserLogin
-        {
-            get
-            {
-                if (object.ReferenceEquals(this.userLogin, null))
-                {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
-                }
-
-                return this.userLogin;
-            }
-        }
-
-        /// <summary>
         /// Gets the language code.
         /// </summary>
         /// <value>
@@ -237,8 +247,7 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetOptionsResourceByPageName(string pagename)
         {
             PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = CommonFunctions.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
@@ -263,6 +272,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// Gets the option global resources.
         /// </summary>
+        /// <returns>Resources.</returns>
         [HttpOptions]
         [Route("resources")]
         public IActionResult GetOptionGlobalResources()
@@ -278,7 +288,7 @@ namespace Claims.ResourceAPI.Controllers
             start = start == 0 ? 0 : start / pageSize;
             if (requestParams.Count > 0)
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize); ;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize);
             }
             else
             {
@@ -297,7 +307,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <returns>the dictionary value.</returns>
         [HttpGet]
         [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
-        public IActionResult GetResourceByPageId([FromRoute]int pageid)
+        public IActionResult GetResourceByPageId([FromRoute] int pageid)
         {
             string format;
             int pageSize, start;
@@ -330,7 +340,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <returns>the dictionary value.</returns>
         [HttpGet]
         [Route("pages/{pagename}/resources", Name = "PageResourcesByPageName")]
-        public IActionResult GetResourceByPageName([FromRoute]string pagename)
+        public IActionResult GetResourceByPageName([FromRoute] string pagename)
         {
             string format;
             int pageSize, start;
@@ -363,7 +373,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <returns>the dictionary value.</returns>
         [HttpGet]
         [Route("grids/{gridid}/state", Name = "GridState")]
-        public IActionResult GetGridState([FromRoute]string gridid)
+        public IActionResult GetGridState([FromRoute] string gridid)
         {
             return new OkObjectResult(this.resource.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
@@ -423,6 +433,88 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the Zones List.
+        /// </summary>
+        /// <param name="userName"> User Name.</param>
+        /// <param name="viewId"> View Id.</param>
+        /// <returns>Zones List.</returns>
+        [HttpGet]
+        [Route("zones/{viewId?}")]
+        public IActionResult Zones(string userName, int viewId = 0)
+        {
+            MdiMenu mdiMenu;
+            List<ZoneItem> zoneList;
+            ZoneItem zoneitem;
+            try
+            {
+                zoneList = new List<ZoneItem>();
+                mdiMenu = new MdiMenu();
+                this.mDIMenu = mdiMenu.MDISecureMenu("all", viewId, this.UserLogin, this.ClientId);
+                string zoneName = mdiMenu.GetUserPreferenceZone(this.UserLogin);
+                if (true)
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Dashboard";
+                    zoneitem.Ref = "dashboard";
+                    zoneitem.IconName = "dashboard";
+                    zoneitem.MenuUrl = "/riskmasterux/#/dashboard";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (!this.CheckZone("document", "false"))
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Claims";
+                    zoneitem.Ref = "claims";
+                    zoneitem.IconName = "description";
+                    zoneitem.MenuUrl = "/riskmasterux/document/#/document";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (!this.CheckZone("maintenance", "false"))
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Maintenance";
+                    zoneitem.Ref = "maintenance";
+                    zoneitem.IconName = "build";
+                    zoneitem.MenuUrl = "/riskmasterux/document/#/maintenance";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (!this.CheckZone("security", "false"))
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Security";
+                    zoneitem.Ref = "security";
+                    zoneitem.IconName = "security";
+                    zoneitem.MenuUrl = "/riskmasterux/document/#/security";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                if (this.userLogin.IsAllowedEx(400000))
+                {
+                    zoneitem = new ZoneItem();
+                    zoneitem.Title = "Configuration Manager";
+                    zoneitem.Ref = "configuration";
+                    zoneitem.IconName = "perm_data_setting";
+                    zoneitem.MenuUrl = "menu";
+                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
+                    zoneList.Add(zoneitem);
+                }
+
+                return this.Ok(zoneList);
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
+
+        /// <summary>
         /// Test route for platform.
         /// </summary>
         /// <returns>this is a test route.</returns>
@@ -439,7 +531,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-            pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : this.pageSize;
+            pageSize = requestParams.ContainsKey("_num") ? Convert.ToInt32(requestParams["_num"]) : this.pageSize;
             start = 0;
             string startNumber = CommonFunctions.GetQueryString(this.Request, "_start");
             if (startNumber == string.Empty)
@@ -457,6 +549,41 @@ namespace Claims.ResourceAPI.Controllers
                 {
                     start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Method will be used to check particular zone is present in MDIMenu xml or not.
+        /// </summary>
+        /// <param name="zoneName">The zone name.</param>
+        /// <param name="attributeValue">The Attribute Value.</param>
+        /// <returns>true or false.</returns>
+        private bool CheckZone(string zoneName, string attributeValue)
+        {
+            try
+            {
+                XElement parent, child;
+
+                IEnumerable<XElement> query = from c in this.mDIMenu.Descendants()
+                                              where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
+                                              select c;
+                parent = query.FirstOrDefault();
+                if (parent != null)
+                {
+                    query = from d in parent.Descendants()
+                            where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
+                            select d;
+                    child = query.FirstOrDefault();
+                    return child != null;
+                }
+                else
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
             }
         }
     }

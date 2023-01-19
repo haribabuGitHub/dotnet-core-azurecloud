@@ -303,6 +303,116 @@ namespace Utilities.API.Helpers
         private const int POLICYINTERFACESETTINGFUNCID = 9400000;
 
         /// <summary>
+        /// View Taskmanager Jobs.
+        /// </summary>
+        private const int VIEWTASKMANAGERJOBSFUNCID = 1100000;
+
+        /// <summary>
+        /// View Schedules Tasks.
+        /// </summary>
+        private const int VIEWSCHEDULEDSTASKSFUNCID = 1100100;
+
+        /// <summary>
+        /// View Grid State.
+        /// </summary>
+        private const int VIEWGRIDSTATEFUNCID = 1100200;
+
+        /// <summary>
+        /// View Grid CONFIGURATION.
+        /// </summary>
+        private const int VIEWGRIDCONFIGURATIONFUNCID = 1100300;
+
+        /// <summary>
+        /// View Grid CONFIGURATION.
+        /// </summary>
+        private const int MOVETRANSACTIONSETUPFUNCID = 1100400;
+
+        /// <summary>
+        /// View Adjuster Transfer.
+        /// </summary>
+        private const int ADJUSTERTRANSFERFUNCID = 1100500;
+
+        /// <summary>
+        /// View Supervisor Transfer.
+        /// </summary>
+        private const int SUPERVISORTRANSFERFUNCID = 1100600;
+
+        /// <summary>
+        /// Temporary Access Link.
+        /// </summary>
+        private const int TEMPORARYACCESSLINKFUNCID = 1100700;
+
+        /// <summary>
+        /// Executive Summary.
+        /// </summary>
+        private const int EXECUTIVESUMMARYFUNCID = 1100800;
+
+        /// <summary>
+        /// Chart Configuration.
+        /// </summary>
+        private const int CHARTCONFIGURATIONFUNCID = 1100900;
+
+        /// <summary>
+        /// Data Collection Access.
+        /// </summary>
+        private const int DATACOLLECTIONACCESSFUNCID = 1200000;
+
+        /// <summary>
+        /// Report.
+        /// </summary>
+        private const int INCIDENTREPORTFUNCID = 1200010;
+
+        /// <summary>
+        /// Medical Management Setup.
+        /// </summary>
+        private const int MEDICALMANAGEMENTSETUPFUNCID = 1200100;
+
+        /// <summary>
+        /// Error Tracer.
+        /// </summary>
+        private const int ERRORTRACERFUNCID = 1200200;
+
+        /// <summary>
+        /// Token.
+        /// </summary>
+        private const int TOKENFUNCID = 1200300;
+
+        /// <summary>
+        /// Canvas Images.
+        /// </summary>
+        private const int CANVASIMAGESFUNCID = 1200400;
+
+        /// <summary>
+        /// Config Settings.
+        /// </summary>
+        private const int CONFIGSETTINGSFUNCID = 1200500;
+
+        /// <summary>
+        /// Address Configuration.
+        /// </summary>
+        private const int ADDRESSCONFIGURATIONFUNCID = 1200600;
+
+        /// <summary>
+        /// Color Configuration.
+        /// </summary>
+        private const int COLORCONFIGFUNCID = 1200700;
+
+        /// <summary>
+        /// Power View Editior.
+        /// </summary>
+        private const int POWERVIEWFUNCID = 1200800;
+
+        /// <summary>
+        /// Gmail Sync Setup.
+        /// </summary>
+        private const int GMAILSYNCSETUP = 1200900;
+
+        /// <summary>
+        /// Upload Signature.
+        /// </summary>
+        private const int SIGNATUREFUNCID = 1201000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -343,8 +453,9 @@ namespace Utilities.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
         /// <returns>Menu List.</returns>
-        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authenticationToken)
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
@@ -375,7 +486,11 @@ namespace Utilities.API.Helpers
                         lastMenuItem = item;
                         menuItems.Add(item);
                     }
-                    else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                    else if (item.SystemName.ToLower().Equals("utilities", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                    {
+                        lastMenuItem.SubMenu.Add(item);
+                    }
+                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin, objSettings, authenticationToken))
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
@@ -394,14 +509,14 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="systemModuleName">systemModuleName.</param>
         /// <param name="objSettings">objSettings.</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <returns>Is Allowed.</returns>
         private bool IsAllowed(string systemModuleName, SysSettings objSettings, UserLogin userLogin)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             bool isAllowed = systemModuleName switch
             {
-                "claimgc" => objSettings.UseGCLOB
-                                       && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimgc" => objSettings.UseGCLOB && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimhc" => objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimlc" => objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimdi" => objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFUNCID, 1, userLogin.ClientId, userLogin),
@@ -449,6 +564,56 @@ namespace Utilities.API.Helpers
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
+             _ => true,
+            };
+            return isAllowed;
+        }
+
+        /// <summary>
+        /// Is Allowed Permission Riskmaster UX.
+        /// </summary>
+        /// <param name="systemModuleName">systemModuleName.</param>
+        /// <param name="userLogin">UserLogin.</param>
+        /// <param name="objSettings"> System Settings.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
+        /// <returns>Is Allowed.</returns>
+        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin, SysSettings objSettings, string authenticationToken)
+        {
+            UtilitiesHelper objHelper = new UtilitiesHelper();
+            bool isAllowed = systemModuleName switch
+            {
+                "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
+                "temporaryaccesslinks" => objHelper.GetSecuritySettings(TEMPORARYACCESSLINKFUNCID, 0, userLogin.ClientId, userLogin),
+                "BillingOptions" => objHelper.CheckBillingOptions(userLogin),
+                "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin),
+                "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
+                "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "gridstates" => objHelper.GetSecuritySettings(VIEWGRIDSTATEFUNCID, 0, userLogin.ClientId, userLogin),
+                "adjusterTransfer" => objHelper.GetSecuritySettings(ADJUSTERTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
+                "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
+                "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
+                "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
+                "EntityCleanUp" => objHelper.CheckEntityCleanUpTool(objSettings),
+                "RuleEngineScriptEditor" => objHelper.CheckRuleEnginePermission(objSettings),
+                "logfiles" => objHelper.CheckLogFile(userLogin, authenticationToken),
+                "ruleenginemapping" => objHelper.CheckRuleEnginePermission(objSettings),
+                "RuleEngineConfig" => objHelper.CheckRuleEnginePermission(objSettings),
+                "incidentReport" => objHelper.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
+                "proceedcalcoptions" => objHelper.CheckProceedCalculationOptionPermission(objSettings),
+                "FraudScoreSetup" => objHelper.CheckFraudScoreSetupPermission(objSettings),
+                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
+                "incidentConfig" => objHelper.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
+                "MedicalMgmtSetup" => objHelper.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
+                "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID, authenticationToken),
+                "Tokens" => objHelper.GetSecuritySettings(TOKENFUNCID, 0, userLogin.ClientId, userLogin),
+                "CanvasImages" => objHelper.GetSecuritySettings(CANVASIMAGESFUNCID, 0, userLogin.ClientId, userLogin),
+                "configsettings" => objHelper.GetSecuritySettings(CONFIGSETTINGSFUNCID, 0, userLogin.ClientId, userLogin),
+                "AddressConfiguration" => objHelper.GetSecuritySettings(ADDRESSCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "ColorConfig" => objHelper.GetSecuritySettings(COLORCONFIGFUNCID, 0, userLogin.ClientId, userLogin),
+                "PVList" => objHelper.GetSecuritySettings(POWERVIEWFUNCID, 0, userLogin.ClientId, userLogin),
+                "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
+                "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
