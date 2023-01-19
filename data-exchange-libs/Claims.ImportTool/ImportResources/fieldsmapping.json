@@ -2470,7 +2470,7 @@
               "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
               "HTTPMethods": "{HTTPMethod}",
               "SecondURL": "admintracking/admintracking-{tableid}",
-              "SecondHTTPMethods": "POST",
+              "SecondHTTPMethods": "{SecondHTTPMethod}",
               "RuleEngineAPIUpdation": "true",
               "PostRuleEngineMethod": "true",
               "Keyname": "recordId",
@@ -4867,6 +4867,11 @@
           //sbose34 added for MMSEA of Query Response
           {
 
+            "FieldName": "recordId",
+            "propertyname": "recordId"
+          },
+          {
+
             "FieldName": "medicareId",
             "propertyname": "medicareId"
           },
@@ -6403,6 +6408,10 @@
           {
             "FieldName": "HTTPMethod",
             "propertyname": "HTTPMethod"
+          },
+          {
+            "FieldName": "SecondHTTPMethod",
+            "propertyname": "SecondHTTPMethod"
           },
           {
 

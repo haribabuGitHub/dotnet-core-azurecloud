@@ -47,7 +47,11 @@ namespace ImportTools.Models
                 string HTTPMethod = Globals.Metadata.HTTPMethods.Replace("{HTTPMethod}", inputobject.httpMethod);
                 Globals.Metadata.HTTPMethods = HTTPMethod;
             }
-
+            if (((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod"))
+            {
+                string SecondHTTPMethods = Globals.Metadata.SecondHTTPMethods.Replace("{SecondHTTPMethod}", inputobject.secondHTTPMethod);
+                Globals.Metadata.SecondHTTPMethods = SecondHTTPMethods;
+            }
             return Globals.Metadata.HTTPMethods;
         }
         //sbose34 added for PPY
