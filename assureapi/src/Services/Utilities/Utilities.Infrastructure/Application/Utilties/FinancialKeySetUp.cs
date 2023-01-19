@@ -114,6 +114,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         breadOnlyCheck = true;
                         GetBoolValueForFinancialKeys(objFinancialData.PolicySystemFinancialKey.ClaimantEid, objFinancialData.PolicySystemFinancialKey.ReserveTypeCode, objFinancialData.PolicySystemFinancialKey.ReserveSubTypeCode, objFinancialData.PolicySystemFinancialKey.PolicyCvgRowId, objFinancialData.PolicySystemFinancialKey.LossCode, p_XmlIn);
                         break;
+                    case "STAGING":
+                        GetStagingRowId(ref iRowId, iPolicySystemId);
+
+                        break;
                     default:
                         breadOnlyCheck = HasUpLoadedTransaction(iPolicySystemId);
                         sSQLTemp = "SELECT ROW_ID,POLICY_SYSTEM_ID FROM FINANCIAL_KEY WHERE POLICY_SYSTEM_ID IN (" + iPolicySystemId + ",-1) ORDER BY POLICY_SYSTEM_ID DESC";
@@ -145,6 +149,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             p_XmlIn.SelectSingleNode("//DefaultKeyDefined").InnerText = this.IsDefaultKeyDefined(selectedLobCodeId).ToString();
+        }
+
+        private void GetStagingRowId(ref int iRowId, int iPolicySystemId)
+        {
+            string sSQLTemp = "SELECT ROW_ID,POLICY_SYSTEM_ID FROM FINANCIAL_KEY WHERE POLICY_SYSTEM_ID = " + iPolicySystemId + " ORDER BY POLICY_SYSTEM_ID DESC";
+            using DbReader objRdr1 = DbFactory.GetDbReader(m_sConnStr, sSQLTemp);
+            while (objRdr1.Read())
+            {
+                iRowId = Conversion.ConvertObjToInt(objRdr1.GetValue(0), m_iClientID);
+                if (Conversion.ConvertObjToInt(objRdr1.GetValue(1), m_iClientID) > 0)
+                {
+                    break;
+                }
+            }
         }
 
         private int GetSelectedLOB(ref XmlDocument p_XmlIn, int iPolicySystemId, int selectedLobCodeId, DbReader objRdr)
@@ -340,6 +358,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private int GetRowIdAndPolicySystemID(int iPolicySystemId, int iRowId)
         {
+            string sSQLPolicyType = "SELECT C.SHORT_CODE FROM POLICY_X_WEB PSC INNER JOIN CODES C ON PSC.POLICY_SYSTEM_CODE = C.CODE_ID WHERE PSC.POLICY_SYSTEM_ID =" + iPolicySystemId;
+            string spolicyTypeCode = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(m_sConnStr, sSQLPolicyType));
+
+            switch (spolicyTypeCode)
+            {
+                case "STAGING":
+                    string sSQL = "SELECT ROW_ID,POLICY_SYSTEM_ID FROM FINANCIAL_KEY WHERE POLICY_SYSTEM_ID = " + iPolicySystemId + " ORDER BY POLICY_SYSTEM_ID DESC";
+                    using (DbReader objRdr1 = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                    {
+                        while (objRdr1.Read())
+                        {
+                            iRowId = Conversion.ConvertObjToInt(objRdr1.GetValue(0), m_iClientID);
+                            if (Conversion.ConvertObjToInt(objRdr1.GetValue(1), m_iClientID) > 0)
+                            {
+                                break;
+                            }
+                        }
+                    }
+
+                    break;
+
+                default:
             string sSQLTemp = "SELECT ROW_ID,POLICY_SYSTEM_ID FROM FINANCIAL_KEY WHERE POLICY_SYSTEM_ID IN (" + iPolicySystemId + ",-1) ORDER BY POLICY_SYSTEM_ID DESC";
 
             using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQLTemp))
@@ -351,7 +391,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         break;
                     }
+
                 }
+                    }
+                    break;
             }
 
             return iRowId;
