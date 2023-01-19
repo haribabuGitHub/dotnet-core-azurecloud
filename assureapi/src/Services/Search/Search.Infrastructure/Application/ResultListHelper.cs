@@ -16,7 +16,6 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
@@ -29,7 +28,6 @@ namespace Search.Infrastructure.Helpers
         private readonly UserLogin userlogin = null;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
-        private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ResultListHelper"/> class.

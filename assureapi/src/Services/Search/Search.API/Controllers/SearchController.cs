@@ -55,11 +55,13 @@ namespace Search.API.Controllers
         /// <param name="searchHelper">searchHelper.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="httpContextAccessor">Http Conext Accessor.</param>
+        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.searchHelper = searchHelper;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>

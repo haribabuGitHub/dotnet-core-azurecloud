@@ -86,7 +86,6 @@ namespace Search.Infrastructure.Adaptors
         /// <param name="listData">The list data.</param>
         /// <param name="authToken">The Authentication Token.</param>
         /// <param name="state">The Grid state.</param>
-        /// <param name="httpContextAccessor">The Http Context Accessor.</param>
         /// <returns>Print Results.</returns>
         public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
         {
@@ -117,14 +116,14 @@ namespace Search.Infrastructure.Adaptors
             bool returnValue = false;
             string pdfDocPath = string.Empty;
             Results objSearchResultList = null;
-
+            Tuple<int, string> paramTuple = new Tuple<int, string>(pageSize, sortData);
             try
             {
                 outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
                 {
                     IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
                 };
-                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, pageSize, sortData, state, ref pdfDocPath);
+                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, state, ref pdfDocPath, httpContextAccessor, paramTuple);
 
                 if (returnValue)
                 {

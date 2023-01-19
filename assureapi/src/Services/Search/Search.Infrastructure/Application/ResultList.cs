@@ -30,7 +30,6 @@ namespace Search.Infrastructure.Helpers
     using Search.Application.Models;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Application.Utilties;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
     using Field = Search.Application.Models.Field;
 
     /// <summary>
@@ -43,8 +42,6 @@ namespace Search.Infrastructure.Helpers
         private readonly UserLogin objUserLogin = null;
         private readonly long pageCount = 0;
         private readonly Hashtable messageSettings = null;
-        private readonly IHttpContextAccessor httpContextAccessor;
-
         private string attachedRecord = string.Empty;
         private string databaseType = string.Empty;
         private int caseSen = 0;
@@ -55,14 +52,12 @@ namespace Search.Infrastructure.Helpers
         /// <param name="userLogin">The user login.</param>
         /// <param name="configuration">The client ids.</param>
         /// <param name="connectionStrings">The connection strings.</param>
-        /// <param name="httpContextAccessor">http Context Accessor.</param>
         /// <param name="authToken">The authentication token.</param>
         public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken = "")
         {
             this.objUserLogin = userLogin;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
-            this.httpContextAccessor = httpContextAccessor;
             this.messageSettings = RMConfigurationSettings.GetRMMessages(userLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, authToken);
         }
 
@@ -163,7 +158,6 @@ namespace Search.Infrastructure.Helpers
                 RMConfigurator objRMConfig = new RMConfigurator(this.objUserLogin.Configuration);
                 string sPath = RMConfigurator.CombineFilePath(objRMConfig.TempPath, "FiscalYearList");
                 int headerPosition = 5;
-                PrintWrapper objPrintWrapper = new PrintWrapper(this.objUserLogin.ClientId, objRMConfig.UserDataPath);
 
                 foreach (var column in claimsGridState.Columns)
                 {
@@ -292,18 +286,20 @@ namespace Search.Infrastructure.Helpers
         /// <param name="listData">The user identifier.</param>
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="objSearchRun">The object search run.</param>
-        /// <param name="pageSize">Size of the page.</param>
-        /// <param name="sortOrder">Sorting order.</param>
         /// <param name="claimsGridState">The claims grid state.</param>
         /// <param name="pdfDocPath">The PDF document path.</param>
+        /// <param name="httpContextAccessor"> Http Context Accessor.</param>
+        /// <param name="paramTuple"> Param Tuple.</param>
         /// <returns>Export Search Results.</returns>
-        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, int pageSize, string sortOrder, ClaimsGridState claimsGridState, ref string pdfDocPath)
+        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, ClaimsGridState claimsGridState, ref string pdfDocPath, IHttpContextAccessor httpContextAccessor, Tuple<int, string> paramTuple)
         {
-            MemoryStream objMemoryStream = new MemoryStream();
+            MemoryStream objMemoryStream;
             DbConnection objConn = null;
             string strFormName = string.Empty;
-            string strTmp = string.Empty;
+            string strTmp;
             bool isPayAdvanceSearch = false;
+            int pageSize = paramTuple.Item1;
+            string sortOrder = paramTuple.Item2;
             try
             {
                 if (objSearchRun.FormName != string.Empty)
@@ -318,7 +314,7 @@ namespace Search.Infrastructure.Helpers
                     this.GetRecordsPerPage();
                 }
 
-                this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, this.httpContextAccessor, sortOrder);
+                this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
                 objMemoryStream = this.CreateSearchExcelReport(listData, ref objSearchResultList, ref pdfDocPath, strFormName, claimsGridState);
                 return objMemoryStream;
             }
@@ -369,7 +365,10 @@ namespace Search.Infrastructure.Helpers
             UInt32Value headerStyleId;
 
             Sheet ss = workbookPart.Workbook.Descendants<Sheet>().SingleOrDefault(s => s.Name == sheetName);
-            worksheetPart = !string.IsNullOrEmpty(sheetName) ? (WorksheetPart)workbookPart.GetPartById(ss.Id) : workbookPart.WorksheetParts.FirstOrDefault();
+            if (ss != null)
+            {
+                worksheetPart = !string.IsNullOrEmpty(sheetName) ? (WorksheetPart)workbookPart.GetPartById(ss.Id) : workbookPart.WorksheetParts.FirstOrDefault();
+            }
 
             if (worksheetPart != null)
             {
@@ -435,35 +434,40 @@ namespace Search.Infrastructure.Helpers
                     }
                     else
                     {
-                        var cells = excelRows[excelRowIndex].Descendants<Cell>().ToList();
-                        for (int colIndexInTable = 0; colIndexInTable < dt.Columns.Count; colIndexInTable++)
-                        {
-                            Cell cell;
-                            if (colIndexInTable >= cells.Count)
-                            {
-                                cell = new Cell();
-                                excelRows[excelRowIndex].AppendChild(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()));
-                            }
-                            else
-                            {
-                                if (cells.Count == 1)
-                                {
-                                    cell = new Cell();
-                                    excelRows[excelRowIndex].InsertAt(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()), 0);
-                                }
-                                else
-                                {
-                                    cell = cells[colIndexInTable];
-                                    this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString());
-                                }
-                            }
-                        }
+                        this.InsertValuesInSheetSubMethod(excelRows, excelRowIndex, dt, rowIndexInTable);
                     }
 
                     excelRowIndex++;
                 }
 
                 worksheetPart.Worksheet.Save();
+            }
+        }
+
+        private void InsertValuesInSheetSubMethod(List<Row> excelRows, int excelRowIndex, DataTable dt, int rowIndexInTable)
+        {
+            var cells = excelRows[excelRowIndex].Descendants<Cell>().ToList();
+            for (int colIndexInTable = 0; colIndexInTable < dt.Columns.Count; colIndexInTable++)
+            {
+                Cell cell;
+                if (colIndexInTable >= cells.Count)
+                {
+                    cell = new Cell();
+                    excelRows[excelRowIndex].AppendChild(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()));
+                }
+                else
+                {
+                    if (cells.Count == 1)
+                    {
+                        cell = new Cell();
+                        excelRows[excelRowIndex].InsertAt(this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString()), 0);
+                    }
+                    else
+                    {
+                        cell = cells[colIndexInTable];
+                        this.AddValueToCell(cell, dt.Rows[rowIndexInTable][colIndexInTable].ToString());
+                    }
+                }
             }
         }
 

@@ -45,7 +45,7 @@ namespace SearchTestProject
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
 
             context.Items.Add("UserLogin", userLoginMock);
-            controller = new SearchController(searchHelper.Object, mockConfiguration.Object, mockConnectionStringsProvider.Object)
+            controller = new SearchController(searchHelper.Object, mockConfiguration.Object, mockConnectionStringsProvider.Object, mockIHttpContextAccessor.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
