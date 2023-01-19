@@ -153,9 +153,9 @@ namespace Search.Infrastructure.Helpers
             {
                 SysParms objSysSetting = new SysParms(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, this.connectionStrings);
                 string sCompanyName = objSysSetting.SysSettings.ClientName;
-                PrinterUtility printUtility = new PrinterUtility("FiscalYearSetup", sCompanyName, this.objUserLogin.objUser.NlsCode, this.objUserLogin.Configuration, this.messageSettings, this.objUserLogin.ClientId, "Arial");
+                PrinterUtility printUtility = new PrinterUtility("Search", sCompanyName, this.objUserLogin.objUser.NlsCode, this.objUserLogin.Configuration, this.messageSettings, this.objUserLogin.ClientId, "Arial");
                 RMConfigurator objRMConfig = new RMConfigurator(this.objUserLogin.Configuration);
-                string sPath = RMConfigurator.CombineFilePath(objRMConfig.TempPath, "FiscalYearList");
+                string sPath = RMConfigurator.CombineFilePath(objRMConfig.TempPath, "Search");
                 int headerPosition = 5;
 
                 foreach (var column in claimsGridState.Columns)
