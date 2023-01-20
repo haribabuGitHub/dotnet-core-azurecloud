@@ -878,7 +878,7 @@ namespace Utilities.API.Helpers
         /// <returns>Error Tracer.</returns>
         internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer, string authToken)
         {
-            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog"))
             {
                 return false;
             }
@@ -894,12 +894,7 @@ namespace Utilities.API.Helpers
         /// <returns>Log file screen.</returns>
         internal bool CheckLogFile(UserLogin userLogin, string authToken)
         {
-            if (!Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower()) || RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower() != "filelog")
-            {
-                return false;
-            }
-
-            return true;
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog";
         }
 
         /// <summary>
@@ -910,7 +905,7 @@ namespace Utilities.API.Helpers
         /// <returns>Log file screen.</returns>
         internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken).ToLower());
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower());
         }
 
         /// <summary>
