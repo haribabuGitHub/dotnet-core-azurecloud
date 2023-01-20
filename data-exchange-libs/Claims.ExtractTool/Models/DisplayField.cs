@@ -18,5 +18,6 @@
         public string FieldDescription { get; set; }
         public string ParentProperty { get; set; }
         public bool IsList { get; set; }
+        public string JsonPropertyName { get; set; }
     }
 }
