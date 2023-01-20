@@ -13,7 +13,6 @@ namespace Utilities.API.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.ClaimLetterSetup;
     using Utilities.Application.Models.Common;
     using Utilities.Infrastructure;
@@ -77,10 +76,10 @@ namespace Utilities.API.Helpers
                 XmlNode closeLetterValue = xmlServiceDoc.SelectSingleNode("//control[@name='CLTemplates']/@value");
 
                 claimLetterMapping.IncAdjustersList = PopulateIncAdjustersList(incAdjusters);
-                claimLetterMapping.ExcludedClaimTypesList = PopulateExcludedClaimTypesList(xClaimTypes);
-                claimLetterMapping.ClaimStatusList = PopulateClaimStatusList(claimStatus);
-                claimLetterMapping.AckClaimLetter = PopulateAckClaimLetterList(aCKTemplates);
-                claimLetterMapping.ClosedClaimLetter = PopulateCloseClaimLetterList(cLTemplates);
+                claimLetterMapping.ExcludedClaimTypesList = PopulateCodesList(xClaimTypes);
+                claimLetterMapping.ClaimStatusList = PopulateCodesList(claimStatus);
+                claimLetterMapping.AckClaimLetter = PopulateList(aCKTemplates);
+                claimLetterMapping.ClosedClaimLetter = PopulateList(cLTemplates);
                 claimLetterMapping.AckClaimLetterValue = ackLetterValue.InnerText;
                 claimLetterMapping.ClosedClaimLetterValue = closeLetterValue.InnerText;
             }
@@ -123,73 +122,10 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objList">The XML List.</param>
         /// <returns>Populated Drop Down List.</returns>
-        internal static List<Codes> PopulateExcludedClaimTypesList(XmlNode objList)
+        internal static List<ComboItems> PopulateList(XmlNode objList)
         {
-            Codes excludedClaimTypesOptions;
-            List<Codes> fillList = new List<Codes>();
-            foreach (XmlElement objElement in objList)
-            {
-                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
-                {
-                    excludedClaimTypesOptions = new Codes()
-                    {
-                        Desc = objElement.InnerText,
-                        Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")),
-                    };
-                    fillList.Add(excludedClaimTypesOptions);
-                }
-            }
-
-            return fillList;
-        }
-
-        /// <summary>
-        /// Populate the drop down list.
-        /// </summary>
-        /// <param name="objList">The XML List.</param>
-        /// <returns>Populated Drop Down List.</returns>
-        internal static List<Codes> PopulateClaimStatusList(XmlNode objList)
-        {
-            Codes claimStatusOptions;
-            List<Codes> fillList = new List<Codes>();
-            foreach (XmlElement objElement in objList)
-            {
-                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
-                {
-                    claimStatusOptions = new Codes()
-                    {
-                        Desc = objElement.InnerText,
-                        Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")),
-                    };
-                    fillList.Add(claimStatusOptions);
-                }
-            }
-
-            return fillList;
-        }
-
-        /// <summary>
-        /// Populate the drop down list.
-        /// </summary>
-        /// <param name="objList">The XML List.</param>
-        /// <returns>Populated Drop Down List.</returns>
-        internal static List<ComboItems> PopulateAckClaimLetterList(XmlNode objList)
-        {
-            ComboItems ackClaimLetterOptions;
             List<ComboItems> fillList = new List<ComboItems>();
-            foreach (XmlElement objElement in objList)
-            {
-                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
-                {
-                    ackClaimLetterOptions = new ComboItems()
-                    {
-                        Value = objElement.GetAttribute("value"),
-                        Label = objElement.InnerText,
-                    };
-                    fillList.Add(ackClaimLetterOptions);
-                }
-            }
-
+            objList.Cast<XmlElement>().Where(t => !string.IsNullOrEmpty(t.GetAttribute("value"))).ToList().ForEach(t => fillList.Add(new ComboItems() { Value = t.GetAttribute("value"), Label = t.InnerText }));
             return fillList;
         }
 
@@ -198,23 +134,10 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objList">The XML List.</param>
         /// <returns>Populated Drop Down List.</returns>
-        internal static List<ComboItems> PopulateCloseClaimLetterList(XmlNode objList)
+        internal static List<Codes> PopulateCodesList(XmlNode objList)
         {
-            ComboItems closeClaimLetterOptions;
-            List<ComboItems> fillList = new List<ComboItems>();
-            foreach (XmlElement objElement in objList)
-            {
-                if (!string.IsNullOrEmpty(objElement.GetAttribute("value")))
-                {
-                    closeClaimLetterOptions = new ComboItems()
-                    {
-                        Value = objElement.GetAttribute("value"),
-                        Label = objElement.InnerText,
-                    };
-                    fillList.Add(closeClaimLetterOptions);
-                }
-            }
-
+            List<Codes> fillList = new List<Codes>();
+            objList.Cast<XmlElement>().Where(t => !string.IsNullOrEmpty(t.GetAttribute("value"))).ToList().ForEach(t => fillList.Add(new Codes() { Id = Conversion.ConvertStrToInteger(t.GetAttribute("value")), Desc = t.InnerText }));
             return fillList;
         }
 
