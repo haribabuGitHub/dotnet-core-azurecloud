@@ -21,6 +21,7 @@ namespace Claims.ExtractTool.Services
         private readonly RootNode _root;
         Dictionary<string, object> currentSearchResultRow;
         readonly IDictionary<string, dynamic> JData;
+        DisplayField  currentDisplayField;
         public AdvancedJsonFormatterService(Mapping mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, RootNode root)
         {
             JData = new ExpandoObject();
@@ -47,6 +48,7 @@ namespace Claims.ExtractTool.Services
             bool isValidRecord = true;
             _mapping.DisplayFields.ForEach(x =>
             {
+                currentDisplayField = x;
                 addValue = true;
                 Profile profile = null;
                 var value = "";
@@ -66,7 +68,7 @@ namespace Claims.ExtractTool.Services
                     }
                     else
                     {
-                        this.AddChildProperty(RowObj as ExpandoObject, HeaderText, x.ParentProperty, value, x.IsList, string.Empty);
+                        this.AddChildProperty(RowObj as ExpandoObject, x.JsonPropertyName, x.ParentProperty, value, x.IsList, -1);
                     }
 
                     _headers.Add(HeaderText);
@@ -78,10 +80,11 @@ namespace Claims.ExtractTool.Services
             return addRow;
         }
 
-        private void GetChildProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, string GrandParent)//, bool isParentList)
+        private void GetChildProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, int NodeDepth)//, bool isParentList)
         {
             if (sparentPropertyName.Contains('.'))
             {
+                NodeDepth++;
                 if (sparentPropertyName.Split('.').Length > 1)
                 {
                     string stempPropertyName = sparentPropertyName.Substring(sparentPropertyName.IndexOf('.') + 1);
@@ -91,31 +94,32 @@ namespace Claims.ExtractTool.Services
                     if (expandoDict.ContainsKey(sparentPropertyName.Split('.')[0]))
                     {
                         bproperExists = true;
-                        tempexpando = GetParentExpandoObject(expandoDict, GrandParent, sparentPropertyName);                        
+                        tempexpando = GetParentExpandoObject(expandoDict, NodeDepth, sparentPropertyName);                        
                     }
-                    AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, sparentPropertyName.Split('.')[0]);
+                    AddChildProperty(tempexpando, propertyName, stempPropertyName, propertyValue, islist, NodeDepth);
                     if (!bproperExists)
                     {
-                        AddParentToExpando(tempexpando, sparentPropertyName, GrandParent, expandoDict);                        
+                        AddParentToExpando(tempexpando, sparentPropertyName, NodeDepth, expandoDict);                        
                     }
                 }
             }
             else
             {
-                AddToExpandolist(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, GrandParent);
+                NodeDepth++;
+                AddToExpandolist(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, NodeDepth);
             }
         }
 
         /// <summary>
         /// Add Child property to object 
         /// </summary>        
-        private void AddChildProperty(ExpandoObject expando, string propertyName, string sparentPropertyName, object propertyValue, bool islist, string GrandParent)//, bool isParentList)
+        private void AddChildProperty(ExpandoObject expando, string propertyName, string sparentPropertyName, object propertyValue, bool islist, int NodeDepth)//, bool isParentList)
         {
             var expandoDict = expando as IDictionary<string, object>;
-            GetChildProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, GrandParent);
+            GetChildProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, NodeDepth);
         }
 
-        private void AddToExpandolist(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, string GrandParent)//, bool isParentList)
+        private void AddToExpandolist(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, int NodeDepth)//, bool isParentList)
         {
             if (Convert.ToBoolean(islist))
             {
@@ -123,7 +127,7 @@ namespace Claims.ExtractTool.Services
                 if (expandoDict.ContainsKey(sparentPropertyName))
                 {
                     List<dynamic> objlistDic = expandoDict[sparentPropertyName] as List<dynamic>;
-                    objlistDic.Add(propertyName);
+                    objlistDic.Add(propertyValue);
                 }
                 else
                 {
@@ -139,22 +143,22 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                CheckForParentProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, GrandParent);
+                CheckForParentProperty(expandoDict, propertyName, sparentPropertyName, propertyValue, islist, NodeDepth);
             }
         }
 
-        private void CheckForParentProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, string GrandParent)//, bool isParentList)
+        private void CheckForParentProperty(IDictionary<string, object> expandoDict, string propertyName, string sparentPropertyName, object propertyValue, bool islist, int NodeDepth)//, bool isParentList)
         {
             if (!string.IsNullOrEmpty(sparentPropertyName))
             {
 
                 if (expandoDict.ContainsKey(sparentPropertyName))
                 {
-                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, islist, sparentPropertyName, GrandParent);
+                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, islist, sparentPropertyName, NodeDepth);
                 }
                 else
                 {
-                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, sparentPropertyName, GrandParent);                    
+                    CheckParentAndAddToFinalExpando(expandoDict, propertyName, propertyValue, sparentPropertyName, NodeDepth);                    
                 }
             }
             else
@@ -173,38 +177,25 @@ namespace Claims.ExtractTool.Services
             if (expandoDict.ContainsKey(nodeName))
             {
                 List<dynamic> list = (List<dynamic>)expandoDict[nodeName];
-                string uniqueRowIdentifier = parentConfig.ArrayRowIdentifierProperties[0].PropertyName;
 
-                var uniqueRowIdentifierPathQuery = _mapping.DisplayFields.FirstOrDefault(x => x.Text == uniqueRowIdentifier);
-                string uniqueRowIdentifierPath = string.Empty;
-                if (uniqueRowIdentifierPathQuery != null)
+                string uniqueRowIdentifierSearchProp = parentConfig.ArrayRowIdentifierProperties[0].SearchPropertyName;
+                
+                string uniqueRowIdentifierJsonProp = parentConfig.ArrayRowIdentifierProperties[0].JsonPropertyName;
+                if (string.IsNullOrEmpty(uniqueRowIdentifierJsonProp))
                 {
-                    uniqueRowIdentifierPath = uniqueRowIdentifierPathQuery.ParentProperty.ToString();
-                }
-
-                // remove node name from path                                
-                uniqueRowIdentifierPath = uniqueRowIdentifierPath.Substring(uniqueRowIdentifierPath.IndexOf(nodeName) + nodeName.Length);
-                if (uniqueRowIdentifierPath.EndsWith("."))
-                {
-                    uniqueRowIdentifierPath = uniqueRowIdentifierPath.Remove(uniqueRowIdentifierPath.Length - 1);
-                }
-                if (uniqueRowIdentifierPath.StartsWith("."))
-                {
-                    uniqueRowIdentifierPath = uniqueRowIdentifierPath.Remove(0, 1);
-                }
-                if (!string.IsNullOrEmpty(uniqueRowIdentifierPath))
-                {
-                    uniqueRowIdentifierPath = uniqueRowIdentifierPath + "." + uniqueRowIdentifier;
+                    uniqueRowIdentifierJsonProp = uniqueRowIdentifierSearchProp;
                 }
                 else
                 {
-                    uniqueRowIdentifierPath = uniqueRowIdentifier;
+                    uniqueRowIdentifierJsonProp = parentConfig.ArrayRowIdentifierProperties[0].JsonPropertyName;
                 }
 
                 foreach (dynamic obj in list)
                 {
-                    string value = GetValueFromList(obj as ExpandoObject, uniqueRowIdentifierPath);
-                    if (value == currentSearchResultRow[uniqueRowIdentifier].ToString())
+                    string valueFromExpando = GetValueFromList(obj as ExpandoObject, uniqueRowIdentifierJsonProp); //get value from Expando
+                    string valueFromSearchRow = currentSearchResultRow.ContainsKey(uniqueRowIdentifierSearchProp) ? currentSearchResultRow[uniqueRowIdentifierSearchProp].ToString() : string.Empty;
+                    
+                    if (valueFromExpando == valueFromSearchRow)
                     {
                         tmpexpando = obj;
                         break;
@@ -252,39 +243,60 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private bool IsParentList(string NodeName, string ParentNode)
+        //        private bool IsParentList(string NodeName, string ParentNode)
+        private bool IsParentList(string NodeName, int NodeDepth)
         {
-            JsonConfigDetails parentNode = GetParent(NodeName, ParentNode, null);
+            JsonConfigDetails parentNode = GetParentConfig(NodeName, NodeDepth);
             if (parentNode != null)
                 return parentNode.IsList;
             else
                 return false;
+            
+        }        
+
+        public JsonConfigDetails GetParentConfig(string NodeName, int NodeDepth)
+        {
+            List<JsonConfigDetails> Children = _root.RootChildren;
+            List<JsonConfigDetails> objChildren = Children.Where(x => x.Parent == "rootnode").ToList();
+            return GetParent(NodeName, NodeDepth, "rootnode", 0, objChildren);
         }
+        public JsonConfigDetails GetParent(string NodeName, int NodeDepth, string ParentNode, int currentNodeDepth, List<JsonConfigDetails> Children)
+        {
+            List<JsonConfigDetails> objChildren = new List<JsonConfigDetails>();
+            JsonConfigDetails nodefound = null;
+            string stemParentNode = string.Empty;
 
-        private JsonConfigDetails GetParent(string NodeName, string ParentNode, List<JsonConfigDetails> Children)
-        {            
-            List<JsonConfigDetails> objChildren;
-            JsonConfigDetails nodefound;
-
-            if (Children == null)
-            {
-                Children = _root.RootChildren;
-                objChildren = Children.Where(x => x.Parent == "rootnode").ToList();
-                nodefound = objChildren.FirstOrDefault(x => x.Parent == "rootnode" && x.NodeName == NodeName);
-            }
-            else
-            {
-                objChildren = Children.Where(x => x.Parent == ParentNode).ToList();
-                nodefound = objChildren.FirstOrDefault(x => x.Parent == ParentNode && x.NodeName == NodeName);
-            }
-            if (nodefound != null)
-            {
+            //double check for not getting into infinite recurssion
+            if (currentNodeDepth > currentDisplayField.ParentProperty.Split(".").Length)
+            {                
                 return nodefound;
             }
+
+            if (NodeDepth == currentNodeDepth)
+            {
+                nodefound = Children.FirstOrDefault(x => x.NodeName.ToLower() == NodeName.ToLower());
+            }
             else
             {
-                return LoopChildrenAndGetParentConfig(objChildren, NodeName);                
-            }            
+                if (ParentNode == "rootnode")
+                {
+                    ParentNode = currentDisplayField.ParentProperty;
+                }
+                if (ParentNode.Contains(".") && ParentNode.Split(".").Length > 1)
+                {
+                    stemParentNode = ParentNode.Substring(ParentNode.IndexOf('.') + 1);
+                    ParentNode = ParentNode.Split(".")[0];
+                    var childObjs = Children.FirstOrDefault(x => x.NodeName.ToLower() == ParentNode.ToLower());
+                    if (childObjs != null)
+                    {
+                        objChildren = childObjs.Children;
+                    }
+                    currentNodeDepth++;
+                    nodefound = GetParent(NodeName, NodeDepth, stemParentNode, currentNodeDepth, objChildren);
+                }
+                
+            }
+            return nodefound;
         }
 
         public void WriteDocument(ExportDetails exportDetails)
@@ -361,10 +373,10 @@ namespace Claims.ExtractTool.Services
             return addValue;
         }
 
-        private ExpandoObject GetParentExpandoObject(IDictionary<string, object> expandoDict, string GrandParent, string sparentPropertyName)
+        private ExpandoObject GetParentExpandoObject(IDictionary<string, object> expandoDict, int NodeDepth, string sparentPropertyName)
         {
             dynamic tempexpando;
-            JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
+            JsonConfigDetails parentConfig = GetParentConfig(sparentPropertyName.Split('.')[0], NodeDepth);
             if (parentConfig.IsList)
             {
                 List<dynamic> tempList = (List<dynamic>)expandoDict[sparentPropertyName.Split('.')[0]];
@@ -390,9 +402,9 @@ namespace Claims.ExtractTool.Services
             return tempexpando;
         }
 
-        private void AddParentToExpando(ExpandoObject tempexpando, string sparentPropertyName, string GrandParent, IDictionary<string, object> expandoDict)
+        private void AddParentToExpando(ExpandoObject tempexpando, string sparentPropertyName, int NodeDepth, IDictionary<string, object> expandoDict)
         {
-            bool isParList = this.IsParentList(sparentPropertyName.Split('.')[0], GrandParent);
+            bool isParList = this.IsParentList(sparentPropertyName.Split('.')[0], NodeDepth);
 
             if (isParList)
             {
@@ -406,9 +418,9 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, bool islist, string sparentPropertyName, string GrandParent)
+        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, bool islist, string sparentPropertyName, int NodeDepth)
         {
-            JsonConfigDetails parentConfig = GetParent(sparentPropertyName.Split('.')[0], GrandParent, null);
+            JsonConfigDetails parentConfig = GetParentConfig(sparentPropertyName.Split('.')[0], NodeDepth);
             dynamic tempexpando;
             if (parentConfig.IsList)
             {
@@ -420,22 +432,23 @@ namespace Claims.ExtractTool.Services
                     tempList.Add(tempexpando);
                 }
 
-                AddChildProperty(tempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
+                AddChildProperty(tempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, NodeDepth);
             }
             else
             {
                 dynamic objtempexpando = expandoDict[sparentPropertyName];
-                AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, GrandParent);
+                AddChildProperty(objtempexpando as ExpandoObject, propertyName, string.Empty, propertyValue, islist, NodeDepth);
             }
         }
 
-        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, string sparentPropertyName, string GrandParent)
+        private void CheckParentAndAddToFinalExpando(IDictionary<string, object> expandoDict, string propertyName, object propertyValue, string sparentPropertyName, int NodeDepth)
         {
             dynamic tempexpando = new ExpandoObject();
             var tempexpandodict = tempexpando as IDictionary<string, object>;
             tempexpandodict.Add(propertyName, propertyValue);
 
-            if (IsParentList(sparentPropertyName, GrandParent))
+            //if (IsParentList(sparentPropertyName, GrandParent))
+            if (IsParentList(sparentPropertyName, NodeDepth))
             {
                 List<dynamic> objList = new List<dynamic>();
                 objList.Add(tempexpando);
@@ -445,24 +458,6 @@ namespace Claims.ExtractTool.Services
             {
                 expandoDict.Add(sparentPropertyName, tempexpando);
             }
-        }
-
-        private JsonConfigDetails LoopChildrenAndGetParentConfig(List<JsonConfigDetails> objChildren, string NodeName)
-        {
-            JsonConfigDetails Jconfig;
-            foreach (JsonConfigDetails child in objChildren)
-            {
-                if (child.HasChildren)
-                {
-                    Jconfig = GetParent(NodeName, child.NodeName, child.Children);
-                    if (Jconfig != null)
-                    {
-                        return Jconfig;
-                    }
-                }
-            }
-            return null;
-        }
-
+        }        
     }
 }

@@ -2,6 +2,7 @@
 {
     public class ArrayRowIdentifierProperty
     {
-        public string PropertyName { get; set; }
+        public string SearchPropertyName { get; set; }
+        public string JsonPropertyName { get; set; }
     }
 }
