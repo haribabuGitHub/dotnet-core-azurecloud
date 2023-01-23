@@ -68,6 +68,7 @@ namespace Claims.Settings
         private const string CHAR = "CHAR";
         private const string STRING = "STRING";
         private const string FLOAT = "FLOAT";
+        private const string GUID = "GUID";
 
         private bool blnSuccess = false;
         private static readonly object lockObject = new object();
@@ -818,7 +819,7 @@ namespace Claims.Settings
                     if (!blnSuccess)
                         throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
                     break;
-
+                case GUID:
                 case STRING:
                     try
                     {
