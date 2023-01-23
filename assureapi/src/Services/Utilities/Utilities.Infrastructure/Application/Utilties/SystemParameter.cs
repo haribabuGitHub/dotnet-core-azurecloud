@@ -576,7 +576,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'");
                     this.SetTokenIncidentData(p_objXmlDocument, objCon, "//systemcontrol[@name='UseIncidentCollection']", strSQLStmt.ToString());
                     strSQLStmt.Remove(0, strSQLStmt.Length);
-                    //this.SetProgNoteValue(p_objXmlDocument, objCon);
+                    this.SetProgNoteValue(p_objXmlDocument, objCon);
 
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_NOTE_LMT_EXCEED'");
                     caseType = 1;
