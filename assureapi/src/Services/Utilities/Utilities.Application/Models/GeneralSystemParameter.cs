@@ -3546,22 +3546,22 @@ namespace Utilities.Application.Models
         public string RiskStreamTPInd { get; set; }
 
         /// <summary>
-        /// Gets or sets the ClaimType.
+        /// Gets or sets the RSClaimType.
         /// </summary>
         /// <value>
         /// The ClaimType.
         /// </value>
-        public List<Codes> ClaimType { get; set; }
+        public List<Codes> RSClaimType { get; set; }
 
         /// <summary>
-        /// Gets or sets the ClaimType List.
+        /// Gets or sets the RSClaimType List.
         /// </summary>
         /// <value>
-        /// The ClaimType List.
+        /// The RSClaimType List.
         /// </value>
         [JsonIgnore]
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeIdList']/ClaimType", RowNodeName = "ClaimId")]
-        public List<int> ClaimTypeIdList { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSClaimTypeIdList']/RSClaimType", RowNodeName = "RSClaimId")]
+        public List<int> RSClaimTypeIdList { get; set; }
 
         public List<UserGroup> RSDiaryUsersList { get; set; }
 
@@ -3590,17 +3590,17 @@ namespace Utilities.Application.Models
         /// <value>
         /// The Auto Create FNOL.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoCreateFNOL']")]
-        public bool AutoCreateFNOL { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSAutoCreateFNOL']")]
+        public bool RSAutoCreateFNOL { get; set; }
 
         /// <summary>
-        /// Gets or sets the FNOLStatusCode.
+        /// Gets or sets the RSFnolStatusCode.
         /// </summary>
         /// <value>
-        /// The FNOLStatusCode.
+        /// The RSFnolStatusCode.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FNOLStatusCode']")]
-        public Codes FNOLStatusCode { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSFnolStatusCode']")]
+        public Codes RSFnolStatusCode { get; set; }
 
         /// <summary>
         /// Gets or sets the Activation code to enable Franco Signor .

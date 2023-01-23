@@ -7433,32 +7433,32 @@ namespace Claims.Settings
                 return m_sRSDepartment;
             }
         }
-        public bool AutoCreateFNOL
+        public bool RSAutoCreateFNOL
         {
             get
             {
-                bool m_bAutoCreateFNOL = Conversion.CastToType<Int32>(RetrieveSystemSettings("AUTO_CREATE_FNOL"), out blnSuccess) != 0;
+                bool m_bRSAutoCreateFNOL = Conversion.CastToType<Int32>(RetrieveSystemSettings("RS_AUTO_CREATE_FNOL"), out blnSuccess) != 0;
                 if (blnSuccess)
-                    return m_bAutoCreateFNOL;
+                    return m_bRSAutoCreateFNOL;
                 RaiseCastFaliure();
                 return default;
             }
         }
 
-        private string m_sFNOLStatusCode;
-        public string FNOLStatusCode
+        private string m_sRSFnolStatusCode;
+        public string RSFnolStatusCode
         {
             get
             {
                 try
                 {
-                    m_sFNOLStatusCode = (Convert.ToString(RetrieveSystemSettings("FNOL_STATUS_CODE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("FNOL_STATUS_CODE")) : string.Empty;
+                    m_sRSFnolStatusCode = (Convert.ToString(RetrieveSystemSettings("RS_FNOL_STATUS_CODE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("RS_FNOL_STATUS_CODE")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return m_sFNOLStatusCode;
+                return m_sRSFnolStatusCode;
             }
         }
 

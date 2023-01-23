@@ -425,8 +425,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "ClaimsToRiskStream", "CLAIMS_TO_RISKSTREAM" },
                 { "RiskStreamTPInd", "RISKSTREAM_TPI" },
                 { "RSDepartment", "RS_DEPART" },
-                { "AutoCreateFNOL", "AUTO_CREATE_FNOL" },
-                { "FNOLStatusCode", "FNOL_STATUS_CODE" },
+                { "RSAutoCreateFNOL", "RS_AUTO_CREATE_FNOL" },
+                { "RSFnolStatusCode", "RS_FNOL_STATUS_CODE" },
 
                 { "UseFrancoSignor", "USE_FRANCO_SIGNOR" },
                 {"FrancoEndPointUrl", "FRANCO_ENDPOINT_URL" },
@@ -725,7 +725,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTaskMgr.GetTasksForTaskMgrDiary(null, out bool blnIsTaskExist);
                     this.SetLssValue(p_objXmlDocument);
                     this.GetPSOEventType(ref p_objXmlDocument);
-                    this.GetClaimType(ref p_objXmlDocument);
+                    this.GetRSClaimType(ref p_objXmlDocument);
                     this.SetDocDiaryUserLimitValue(p_objXmlDocument, objCon);
                     this.SetAdjtrnsferPayHistoryUserLimit(p_objXmlDocument, objCon);
                     this.SetRecentEventNotesLimit(p_objXmlDocument, objCon);
@@ -1491,9 +1491,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// Assignes ClaimType
+        /// Assignes RSClaimType
         /// </summary>
-        private void GetClaimType(ref XmlDocument p_objXmlDocument)
+        private void GetRSClaimType(ref XmlDocument p_objXmlDocument)
         {
             XmlElement objElm;
             XmlDocument objDOM = new XmlDocument();
@@ -1503,7 +1503,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbReader objReader;
             try
             {
-                objElemParent = objDOM.CreateElement("ClaimType");
+                objElemParent = objDOM.CreateElement("RSClaimType");
                 objDOM.AppendChild(objElemParent);
                 string sSQL = "Select RS_CLAIM_TYPE.CLAIM_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM RS_CLAIM_TYPE, CODES_TEXT, CODES Where RS_CLAIM_TYPE.CLAIM_TYPE_CODE = CODES.CODE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODES_TEXT.CODE_DESC";
 
@@ -1511,13 +1511,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objReader.Read())
                     {
-                        objElemTemp = objDOM.CreateElement("ClaimId");
+                        objElemTemp = objDOM.CreateElement("RSClaimId");
                         objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("CLAIM_TYPE_CODE")));
                         objDOM.FirstChild.AppendChild(objElemTemp);
                     }
                 }
 
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ClaimTypeIdList']");
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSClaimTypeIdList']");
                 if (objElm != null)
                 {
                     objElm.RemoveChild(objElm.FirstChild);
@@ -1531,7 +1531,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("SystemParameter.GetRSClaimType.Error", m_iClientId), p_objEx);
             }
         }
 
@@ -2067,11 +2067,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlElement objElm;
 
-            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ClaimTypeIdList']/ClaimType");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType");
             objCon.ExecuteNonQuery("DELETE from RS_CLAIM_TYPE");
-            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='ClaimTypeIdList']/ClaimType/ClaimId").Count != 0)
+            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType/RSClaimId").Count != 0)
             {
-                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='ClaimTypeIdList']/ClaimType/ClaimId");
+                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType/RSClaimId");
                 string strClaimType;
                 foreach (XmlNode node in nodes)
                 {

@@ -40,10 +40,10 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.PSOEventIdList.Add(code.Id);
             }
 
-            objGeneralSystemParameter.ClaimTypeIdList = new List<int>();
-            foreach (Codes code in objGeneralSystemParameter.ClaimType)
+            objGeneralSystemParameter.RSClaimTypeIdList = new List<int>();
+            foreach (Codes code in objGeneralSystemParameter.RSClaimType)
             {
-                objGeneralSystemParameter.ClaimTypeIdList.Add(code.Id);
+                objGeneralSystemParameter.RSClaimTypeIdList.Add(code.Id);
             }
 
             objGeneralSystemParameter.TMUserIdList = new List<string>();
