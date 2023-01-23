@@ -56,7 +56,7 @@ namespace Claims.CommonAPI
         /// <param name="env">The web host environment.</param>
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
-            if (Configuration.GetValue<bool>("CloudDeployed") && !(Configuration.GetValue<string>("loggerName") is null) && Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase))
+            if (Configuration.GetValue<bool>("CloudDeployed") && !(Configuration.GetValue<string>("loggerName") is null) && Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(Configuration.GetValue<string>("Region")) && !string.IsNullOrEmpty(Configuration.GetValue<string>("AWSAccessKey")) && !string.IsNullOrEmpty(Configuration.GetValue<string>("AWSSecretKey")))
             {
                 IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
                 CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
