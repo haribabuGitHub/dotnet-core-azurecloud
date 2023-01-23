@@ -40,6 +40,12 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.PSOEventIdList.Add(code.Id);
             }
 
+            objGeneralSystemParameter.ClaimTypeIdList = new List<int>();
+            foreach (Codes code in objGeneralSystemParameter.ClaimType)
+            {
+                objGeneralSystemParameter.ClaimTypeIdList.Add(code.Id);
+            }
+
             objGeneralSystemParameter.TMUserIdList = new List<string>();
             foreach (UserGroup userGroup in objGeneralSystemParameter.TMEmailUsersList)
             {
@@ -50,6 +56,12 @@ namespace Utilities.API.Helpers
             foreach (UserGroup userGroup in objGeneralSystemParameter.TMDiaryUsersList)
             {
                 objGeneralSystemParameter.TMDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
+            }
+
+            objGeneralSystemParameter.RSDiaryUserIdList = new List<string>();
+            foreach (UserGroup userGroup in objGeneralSystemParameter.RSDiaryUsersList)
+            {
+                objGeneralSystemParameter.RSDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
             }
 
             objGeneralSystemParameter.StratawareUserID = 0;
@@ -117,6 +129,15 @@ namespace Utilities.API.Helpers
                 objActivationCodeParams.ModuleName = "USEFRANCOSIGNOR";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseFrancoSignorActivationCode;
                 objGeneralSystemParameter.UseFrancoSignorActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseRiskStream && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_RISKSTREAM")) != objGeneralSystemParameter.UseRiskStream && this.CheckActivationCode("USERISKSTREAM", objGeneralSystemParameter.UseRiskStreamActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USERISKSTREAM";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseRiskStreamActivationCode;
+                objGeneralSystemParameter.UseRiskStreamActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -256,6 +277,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "USEFRANCOSIGNOR":
                     methodName = "SystemParameterAdaptor.UseFrancoSignor";
+                    break;
+                case "USERISKSTREAM":
+                    methodName = "SystemParameterAdaptor.UseRiskStream";
                     break;
                 default:
                     break;

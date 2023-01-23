@@ -1392,7 +1392,6 @@ namespace Claims.Settings
 
         private string m_sRiskStreamAPIURL;
         private string m_sRiskStreamTPInd;
-        private string m_sClaimType;
 
         private string m_sFrancoEndPointUrl;
         private string m_sFrancoUser;
@@ -7384,22 +7383,6 @@ namespace Claims.Settings
             }
         }
 
-        public string ClaimType
-        {
-            get
-            {
-                try
-                {
-                    m_sClaimType = (Convert.ToString(RetrieveSystemSettings("CLAIM_TYPE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("CLAIM_TYPE")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    RaiseCastFaliure(ee);
-                }
-                return m_sClaimType;
-            }
-        }
-
         ///<summary>
         ///Description : Property to Automatically Push Claims To RiskStream
         ///</summary>
@@ -7431,6 +7414,51 @@ namespace Claims.Settings
                     RaiseCastFaliure(ee);
                 }
                 return m_sRiskStreamTPInd;
+            }
+        }
+
+        private string m_sRSDepartment;
+        public string DefaultDepart
+        {
+            get
+            {
+                try
+                {
+                    m_sRSDepartment = (Convert.ToString(RetrieveSystemSettings("RS_DEPART"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("RS_DEPART")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sRSDepartment;
+            }
+        }
+        public bool AutoCreateFNOL
+        {
+            get
+            {
+                bool m_bAutoCreateFNOL = Conversion.CastToType<Int32>(RetrieveSystemSettings("AUTO_CREATE_FNOL"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bAutoCreateFNOL;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
+        private string m_sFNOLStatusCode;
+        public string FNOLStatusCode
+        {
+            get
+            {
+                try
+                {
+                    m_sFNOLStatusCode = (Convert.ToString(RetrieveSystemSettings("FNOL_STATUS_CODE"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("FNOL_STATUS_CODE")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+                return m_sFNOLStatusCode;
             }
         }
 

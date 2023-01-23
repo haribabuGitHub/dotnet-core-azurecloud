@@ -1007,5 +1007,31 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
+
+        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseRiskStream() method.	
+        /// </summary>
+        /// <param name="p_objXmlIn"></param>
+        /// <param name="p_objXmlOut"></param>
+        /// <param name="p_objErrOut"></param>
+        public bool UseRiskStream(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseRiskStream(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseRiskStream.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
     }
 }
