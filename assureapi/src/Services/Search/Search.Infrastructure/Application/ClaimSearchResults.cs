@@ -171,11 +171,11 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
             if (bAddClaimantInSearch)
             {
-                objSearchResults.Tablelist.Add("CLAIMANT_EMPLOYEE");
+                objSearchResults.Tablelist.Add("CLAIMANT_PIEMPLOYEE");
                 objSearchResults.Tablelist.Add("ORG_EMPLOYEE_ENTITY");
-                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_EMPLOYEE.EMPLOYEE_EID", "EMPLOYEE CLAIMANT_EMPLOYEE");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_PIEMPLOYEE.PI_EID", "PERSON_INVOLVED CLAIMANT_PIEMPLOYEE");
                 objSearchResults.Tablelist.Add("ORG_EMPLOYEE_ENTITY");
-                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_EMPLOYEE.DEPT_ASSIGNED_EID", "ORG_EMPLOYEE_ENTITY.ENTITY_ID", "ENTITY ORG_EMPLOYEE_ENTITY");
+                objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_PIEMPLOYEE.DEPT_ASSIGNED_EID", "ORG_EMPLOYEE_ENTITY.ENTITY_ID", "ENTITY ORG_EMPLOYEE_ENTITY");
             }
 
             objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY");
