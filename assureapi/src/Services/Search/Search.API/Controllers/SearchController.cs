@@ -15,6 +15,7 @@ namespace Search.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json;
     using Search.Application.Models;
     using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Interface;
@@ -185,7 +186,7 @@ namespace Search.API.Controllers
             string formname = this.Request.RouteValues["formname"].ToString();
             ApiResponse<Results> objSearchResponse;
             objSearchResponse = this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
-            return new OkObjectResult(objSearchResponse.Embedded.State);
+            return new OkObjectResult(JsonConvert.SerializeObject(objSearchResponse.Embedded.State));
         }
 
         /// <summary>
