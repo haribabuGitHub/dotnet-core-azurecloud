@@ -173,6 +173,22 @@ namespace Search.API.Controllers
         }
 
         /// <summary>
+        /// Returns the search grid results.
+        /// </summary>
+        /// <param name="searchRun">searchRun.</param>
+        /// <returns>Search Results.</returns>
+        [Route("grid/{formname}", Name = "searchformgridstate")]
+        [HttpPost]
+        [ModuleAuthorize(tableName: "")]
+        public IActionResult GetSearchGridState([FromBody] SearchRun searchRun)
+        {
+            string formname = this.Request.RouteValues["formname"].ToString();
+            ApiResponse<Results> objSearchResponse;
+            objSearchResponse = this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
+            return new OkObjectResult(objSearchResponse.Embedded.State);
+        }
+
+        /// <summary>
         /// Returns the form options.
         /// </summary>
         /// <param name="searchRun">searchRun.</param>
