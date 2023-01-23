@@ -5,6 +5,8 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -97,18 +99,47 @@ namespace Utilities.API.Helpers.TaskManager
         public void BindImportData(CustomImport objRequest, UserLogin userlogin, int optionsetId)
         {
             List<string> tasktypeSCodes = new List<string>();
-            List<string> fileFormatSCodes = new List<string>();
-            List<string> importTypeSCodes = new List<string>();
             tasktypeSCodes.Add("CUSTOM IMPORT");
-            fileFormatSCodes.Add("XML");
-            importTypeSCodes.Add("CLAIMSGC");
+
+            // sbose34 changes for RMA-99904-start
+            ConfigurationBuilder oConfigurationBuilder;
+            IConfiguration m_oConfig;
+            List<SubTaskType> fileFormatSCodes = new List<SubTaskType>();
+            List<SubTaskType> importTypeSCode = new List<SubTaskType>();
+            oConfigurationBuilder = new ConfigurationBuilder();
+            oConfigurationBuilder.AddJsonFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json"), false, true);
+            m_oConfig = oConfigurationBuilder.Build();
+            var fileformat_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection("CUSTOM IMPORT").GetChildren();
+            foreach (var item in fileformat_section.Select(data => data.Key))
+            {
+                SubTaskType objItem = new SubTaskType
+                {
+                    Value = item,
+                    Label = item,
+                };
+                fileFormatSCodes.Add(objItem);
+            }
+
+            foreach (var data in fileFormatSCodes)
+            {
+                var importtype_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection("CUSTOM IMPORT").GetSection(data.Value).GetChildren();
+                foreach (var item in importtype_section.Select(data => data.Key))
+                {
+                    SubTaskType objItem = new SubTaskType
+                    {
+                        Value = item,
+                        Label = item,
+                    };
+                    importTypeSCode.Add(objItem);
+                }
+            }
 
             ImportExtractHelper objHelper = new ImportExtractHelper(userlogin);
             LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
 
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
-            objRequest.FileFormatList = objHelper.GetCodeListData("IMPORT_TOOL_FILE_FORMAT", userlogin.objRiskmasterDatabase.ConnectionString, fileFormatSCodes);
-            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+            objRequest.FileFormatList = fileFormatSCodes;
+            objRequest.ImportTypeList = importTypeSCode;
 
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
