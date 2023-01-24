@@ -424,7 +424,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "RiskStreamAPIURL", "RISKSTREAM_API_URL" },
                 { "ClaimsToRiskStream", "CLAIMS_TO_RISKSTREAM" },
                 { "RiskStreamTPInd", "RISKSTREAM_TPI" },
-                { "ClaimType", "CLAIM_TYPE" },
+                { "RSDepartment", "RS_DEPART" },
+                { "RSAutoCreateFNOL", "RS_AUTO_CREATE_FNOL" },
+                { "RSFnolStatusCode", "RS_FNOL_STATUS_CODE" },
 
                 { "UseFrancoSignor", "USE_FRANCO_SIGNOR" },
                 {"FrancoEndPointUrl", "FRANCO_ENDPOINT_URL" },
@@ -656,6 +658,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     this.GetTMDiaryUserNameList(ref p_objXmlDocument);
                     this.SetTaskManagerEmailDetails(p_objXmlDocument, objCon);
+                    this.GetRSDiaryUserNameList(ref p_objXmlDocument);
                     caseType = 2;
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_JOBFILES'");
                     this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='TaskMgrJobFiles']", objCon, caseType);
@@ -722,6 +725,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTaskMgr.GetTasksForTaskMgrDiary(null, out bool blnIsTaskExist);
                     this.SetLssValue(p_objXmlDocument);
                     this.GetPSOEventType(ref p_objXmlDocument);
+                    this.GetRSClaimType(ref p_objXmlDocument);
                     this.SetDocDiaryUserLimitValue(p_objXmlDocument, objCon);
                     this.SetAdjtrnsferPayHistoryUserLimit(p_objXmlDocument, objCon);
                     this.SetRecentEventNotesLimit(p_objXmlDocument, objCon);
@@ -1486,6 +1490,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        /// <summary>
+        /// Assignes RSClaimType
+        /// </summary>
+        private void GetRSClaimType(ref XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElm;
+            XmlDocument objDOM = new XmlDocument();
+            XmlElement objElemTemp;
+            XmlElement objElemParent;
+            XmlNode objNode;
+            DbReader objReader;
+            try
+            {
+                objElemParent = objDOM.CreateElement("RSClaimType");
+                objDOM.AppendChild(objElemParent);
+                string sSQL = "Select RS_CLAIM_TYPE.CLAIM_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM RS_CLAIM_TYPE, CODES_TEXT, CODES Where RS_CLAIM_TYPE.CLAIM_TYPE_CODE = CODES.CODE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODES_TEXT.CODE_DESC";
+
+                using (objReader = DbFactory.GetDbReader(ConnectString, sSQL))
+                {
+                    while (objReader.Read())
+                    {
+                        objElemTemp = objDOM.CreateElement("RSClaimId");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("CLAIM_TYPE_CODE")));
+                        objDOM.FirstChild.AppendChild(objElemTemp);
+                    }
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSClaimTypeIdList']");
+                if (objElm != null)
+                {
+                    objElm.RemoveChild(objElm.FirstChild);
+                    objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
+                    objElm.AppendChild(objNode);
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.GetRSClaimType.Error", m_iClientId), p_objEx);
+            }
+        }
 
         /// <summary>
         /// Takes the xml with data as input and saves back to Database
@@ -1761,6 +1809,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 this.UpdateTMDiaryNotification(p_objXmlDocument, dictParams, objCmd);
                 dictParams.Clear();
                 this.UpdateTMDiaryUserListValue(p_objXmlDocument, objCon);
+                dictParams.Clear();
+                this.UpdateRSDiaryUserListValue(p_objXmlDocument, objCon);
                 strSQL.Clear();
                 this.UpdateTaskMgrJobFilesValue(p_objXmlDocument, dictParams, objCmd);
                 this.UpdateFinHisValue(p_objXmlDocument, dictParams, objCmd);
@@ -1780,6 +1830,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 this.UpdateQualityMgtValue(p_objXmlDocument, objCon);
                 this.UpdateTransTypesValue(p_objXmlDocument, objCon);
                 this.UpdateBRS2FeeTblValue(p_objXmlDocument, objCon);
+                this.InsertRSClaimType(p_objXmlDocument, objCon);
                 this.InsertPSOEventType(p_objXmlDocument, objCon);
                 this.UpdatePolicyInterfaceValue(p_objXmlDocument, objCon);
                 this.UpdateAutoPopulateDptValue(p_objXmlDocument, objCon);
@@ -2006,6 +2057,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             objCon.ExecuteNonQuery("INSERT INTO SYS_EVENT_TYPE_PSO(EVENT_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
                                 + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
+                        }
+                    }
+                }
+            }
+        }
+
+        private void InsertRSClaimType(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm;
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType");
+            objCon.ExecuteNonQuery("DELETE from RS_CLAIM_TYPE");
+            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType/RSClaimId").Count != 0)
+            {
+                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSClaimTypeIdList']/RSClaimType/RSClaimId");
+                string strClaimType;
+                foreach (XmlNode node in nodes)
+                {
+                    if (node != null && ((XmlElement)node).HasAttributes)
+                    {
+                        strClaimType = ((XmlElement)node).Attributes["value"].Value;
+                        if (!string.IsNullOrEmpty(strClaimType))
+                        {
+                            objCon.ExecuteNonQuery("INSERT INTO RS_CLAIM_TYPE(CLAIM_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
+                                + strClaimType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
                         }
                     }
                 }
@@ -2439,7 +2515,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
         }
+        private void UpdateRSDiaryUserListValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm;
 
+            objCon.ExecuteNonQuery("DELETE FROM RS_DIARY_NOTIFICATION_USERLIST");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSDiaryUserIdList']/UserGroup");
+            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSDiaryUserIdList']/UserGroup/RSUserGroup").Count != 0)
+            {
+                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='RSDiaryUserIdList']/UserGroup/RSUserGroup");
+
+                foreach (XmlNode node in nodes)
+                {
+                    SaveRSDiaryUserList(node);
+                }
+            }
+
+        }
         private void SaveTMUserList(XmlNode node)
         {
             string strUser;
@@ -2478,6 +2570,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objWriter = DbFactory.GetDbWriter(ConnectString);
                     objWriter.Tables.Add("TM_DIARY_NOTIFICATION_USERLIST");
+                    iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
+                    objWriter.Fields.Add("USER_ID", iUserId);
+                    if (strUser.ToUpper().StartsWith("G"))
+                        objWriter.Fields.Add("IS_GROUP", -1);
+                    else
+                        objWriter.Fields.Add("IS_GROUP", 0);
+                    objWriter.Execute();
+                }
+            }
+        }
+
+        private void SaveRSDiaryUserList(XmlNode node)
+        {
+            string strUser;
+            DbWriter objWriter;
+            int iUserId;
+
+            if (node != null && ((XmlElement)node).HasAttributes)
+            {
+                strUser = ((XmlElement)node).Attributes["value"].Value;
+                if (!string.IsNullOrEmpty(strUser))
+                {
+                    objWriter = DbFactory.GetDbWriter(ConnectString);
+                    objWriter.Tables.Add("RS_DIARY_NOTIFICATION_USERLIST");
                     iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
                     objWriter.Fields.Add("USER_ID", iUserId);
                     if (strUser.ToUpper().StartsWith("G"))
@@ -4122,6 +4238,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+
+        private void GetRSDiaryUserNameList(ref XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElm;
+            int userId;
+            int isGroup;
+            XmlDocument objDOM = new XmlDocument();
+            XmlElement objElemTemp;
+            XmlElement objElemParent;
+            XmlNode objNode;
+
+            using (DbConnection objCon = DbFactory.GetDbConnection(ConnectString))
+            {
+                objCon.Open();
+                string sSql = "SELECT * FROM RS_DIARY_NOTIFICATION_USERLIST";
+                objElemParent = objDOM.CreateElement("UserGroup");
+                objDOM.AppendChild(objElemParent);
+                using DbReader objReader = Claims.Db.DbFactory.ExecuteReader(ConnectString, sSql);
+                while (objReader.Read())
+                {
+                    objElemTemp = objDOM.CreateElement("RSUserGroup");
+                    userId = objReader.GetInt("USER_ID");
+                    isGroup = objReader.GetInt32("IS_GROUP");
+                    if (isGroup == -1)
+                    {
+                        objElemTemp.SetAttribute("value", "Group_" + userId.ToString());
+                    }
+                    else
+                    {
+                        objElemTemp.SetAttribute("value", "User_" + userId.ToString());
+                    }
+
+                    objDOM.FirstChild.AppendChild(objElemTemp);
+                }
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='RSDiaryUserIdList']");
+            if (objElm != null)
+            {
+                objElm.RemoveChild(objElm.FirstChild);
+                objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
+                objElm.AppendChild(objNode);
+            }
+        }
+
         /// <summary>
         /// Checks for the Use Single Sign On password
         /// </summary>
@@ -5096,6 +5256,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseFrancoSignor.Err", m_iClientId), p_objEx);
+            }
+        }
+
+        /// Use UseRisk Stream Using Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseRiskStream(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSRS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Risk Stream license";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseRiskStream.Err", m_iClientId), p_objEx);
             }
         }
     }

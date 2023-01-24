@@ -3504,6 +3504,10 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/USECLOUDEMAILSETTTING")]
         public bool UseCloudEmailSetting { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Activation code to enable RiskStream .
+        /// </summary>
+        public string UseRiskStreamActivationCode { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use RiskStream].
@@ -3542,13 +3546,61 @@ namespace Utilities.Application.Models
         public string RiskStreamTPInd { get; set; }
 
         /// <summary>
-        /// Gets or sets the ClaimType.
+        /// Gets or sets the RSClaimType.
         /// </summary>
         /// <value>
         /// The ClaimType.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimType']")]
-        public Codes ClaimType { get; set; }
+        public List<Codes> RSClaimType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RSClaimType List.
+        /// </summary>
+        /// <value>
+        /// The RSClaimType List.
+        /// </value>
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSClaimTypeIdList']/RSClaimType", RowNodeName = "RSClaimId")]
+        public List<int> RSClaimTypeIdList { get; set; }
+
+        public List<UserGroup> RSDiaryUsersList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RSUserIdStr.
+        /// </summary>
+        /// <value>
+        /// The RSUserIdStr.
+        /// </value>
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSDiaryUserIdList']/UserGroup", RowNodeName = "RSUserGroup")]
+        public List<string> RSDiaryUserIdList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Default Department.
+        /// </summary>
+        /// <value>
+        /// The Default Department.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSDepartment']")]
+        public Codes RSDepartment { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Auto Create FNOL.
+        /// </summary>
+        /// <value>
+        /// The Auto Create FNOL.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSAutoCreateFNOL']")]
+        public bool RSAutoCreateFNOL { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RSFnolStatusCode.
+        /// </summary>
+        /// <value>
+        /// The RSFnolStatusCode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RSFnolStatusCode']")]
+        public Codes RSFnolStatusCode { get; set; }
 
         /// <summary>
         /// Gets or sets the Activation code to enable Franco Signor .
