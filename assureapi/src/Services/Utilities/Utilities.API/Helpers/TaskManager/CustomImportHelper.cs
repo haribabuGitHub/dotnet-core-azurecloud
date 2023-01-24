@@ -103,15 +103,15 @@ namespace Utilities.API.Helpers.TaskManager
             tasktypeSCodes.Add("CUSTOM IMPORT");
 
             // sbose34 changes for RMA-99904-start
-            List<SubTaskType> fileFormatSCodes = new ();
-            List<SubTaskType> importTypeSCode = new ();
+            List<SubTaskType> fileFormatSCodes = new List<SubTaskType>();
+            List<SubTaskType> importTypeSCode = new List<SubTaskType>();
             JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
             var fileformat_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").Children();
 
             foreach (var item in fileformat_section)
             {
                 string value = ((JProperty)item).Name;
-                SubTaskType objItem = new ()
+                SubTaskType objItem = new SubTaskType()
                 {
                    Value = value,
                    Label = value,
@@ -125,7 +125,7 @@ namespace Utilities.API.Helpers.TaskManager
                 foreach (var data in importType_section)
                 {
                     string value = ((JProperty)data).Name;
-                    SubTaskType objItem = new ()
+                    SubTaskType objItem = new SubTaskType()
                     {
                         Value = value,
                         Label = value,
