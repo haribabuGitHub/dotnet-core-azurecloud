@@ -5,6 +5,8 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -12,6 +14,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
 
@@ -97,19 +100,48 @@ namespace Utilities.API.Helpers.TaskManager
         public void BindImportData(CustomImport objRequest, UserLogin userlogin, int optionsetId)
         {
             List<string> tasktypeSCodes = new List<string>();
-            List<string> fileFormatSCodes = new List<string>();
-            List<string> importTypeSCodes = new List<string>();
             tasktypeSCodes.Add("CUSTOM IMPORT");
-            fileFormatSCodes.Add("XML");
-            importTypeSCodes.Add("CLAIMSGC");
+
+            // sbose34 changes for RMA-99904-start
+            List<SubTaskType> fileFormatSCodes = new List<SubTaskType>();
+            List<SubTaskType> importTypeSCode = new List<SubTaskType>();
+            JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
+            var fileformat_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").Children();
+
+            foreach (var item in fileformat_section)
+            {
+                string value = ((JProperty)item).Name;
+                SubTaskType objItem = new SubTaskType()
+                {
+                   Value = value,
+                   Label = value,
+                };
+                fileFormatSCodes.Add(objItem);
+            }
+
+            foreach (var item in fileFormatSCodes.Select(x => x.Value))
+            {
+                var importType_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").SelectToken(item).Children();
+                foreach (var data in importType_section)
+                {
+                    string value = ((JProperty)data).Name;
+                    SubTaskType objItem = new SubTaskType()
+                    {
+                        Value = value,
+                        Label = value,
+                    };
+                    importTypeSCode.Add(objItem);
+                }
+            }
 
             ImportExtractHelper objHelper = new ImportExtractHelper(userlogin);
             LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
 
             objRequest.ImportTaskTypeList = objHelper.GetCodeListData("IMPORT_TASK_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, tasktypeSCodes);
-            objRequest.FileFormatList = objHelper.GetCodeListData("IMPORT_TOOL_FILE_FORMAT", userlogin.objRiskmasterDatabase.ConnectionString, fileFormatSCodes);
-            objRequest.ImportTypeList = objHelper.GetCodeListData("IMPORT_TYPE", userlogin.objRiskmasterDatabase.ConnectionString, importTypeSCodes);
+            objRequest.FileFormatList = fileFormatSCodes;
+            objRequest.ImportTypeList = importTypeSCode;
 
+            // sbose34 changes for RMA-99904-end
             if (objRequest.ImportTaskTypeList.Count == 1)
             {
                 objRequest.ImportTaskType = objRequest.ImportTaskTypeList[0].Label;
