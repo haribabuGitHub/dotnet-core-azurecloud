@@ -40,12 +40,6 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.PSOEventIdList.Add(code.Id);
             }
 
-            objGeneralSystemParameter.RSClaimTypeIdList = new List<int>();
-            foreach (Codes code in objGeneralSystemParameter.RSClaimType)
-            {
-                objGeneralSystemParameter.RSClaimTypeIdList.Add(code.Id);
-            }
-
             objGeneralSystemParameter.TMUserIdList = new List<string>();
             foreach (UserGroup userGroup in objGeneralSystemParameter.TMEmailUsersList)
             {
@@ -56,12 +50,6 @@ namespace Utilities.API.Helpers
             foreach (UserGroup userGroup in objGeneralSystemParameter.TMDiaryUsersList)
             {
                 objGeneralSystemParameter.TMDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
-            }
-
-            objGeneralSystemParameter.RSDiaryUserIdList = new List<string>();
-            foreach (UserGroup userGroup in objGeneralSystemParameter.RSDiaryUsersList)
-            {
-                objGeneralSystemParameter.RSDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
             }
 
             objGeneralSystemParameter.StratawareUserID = 0;
@@ -86,7 +74,8 @@ namespace Utilities.API.Helpers
             this.FundsModules(objGeneralSystemParameter, objSettings, userLogin, ref lstLicenseModule);
             this.ScriptAndToolsModules(objGeneralSystemParameter, objSettings, userLogin, ref lstLicenseModule);
             this.OtherModules(objGeneralSystemParameter, objSettings, userLogin, ref lstLicenseModule);
-            
+            this.PreSaveValidationForRS(objGeneralSystemParameter, objSettings, userLogin, ref lstLicenseModule);
+
             if (objGeneralSystemParameter.UseProgressNotesUsingOutlook && this.GetEncryptedSetting("USE_PROGNOTE_OUTLK", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseProgressNotesUsingOutlook && this.CheckActivationCode("USEPROGRESSNOTESUSINGOUTLOOK", objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -129,15 +118,6 @@ namespace Utilities.API.Helpers
                 objActivationCodeParams.ModuleName = "USEFRANCOSIGNOR";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseFrancoSignorActivationCode;
                 objGeneralSystemParameter.UseFrancoSignorActivationCode = string.Empty;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
-            if (objGeneralSystemParameter.UseRiskStream && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_RISKSTREAM")) != objGeneralSystemParameter.UseRiskStream && this.CheckActivationCode("USERISKSTREAM", objGeneralSystemParameter.UseRiskStreamActivationCode, userLogin))
-            {
-                objActivationCodeParams = new ActivationCodeParams();
-                objActivationCodeParams.ModuleName = "USERISKSTREAM";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseRiskStreamActivationCode;
-                objGeneralSystemParameter.UseRiskStreamActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -650,7 +630,31 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.ExtendEvaluationModeActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
+        }
 
+        private void PreSaveValidationForRS(GeneralSystemParameter objGeneralSystemParameter, SysSettings objSettings, UserLogin userLogin, ref List<ActivationCodeParams> lstLicenseModule)
+        {
+            ActivationCodeParams objActivationCodeParams;
+            objGeneralSystemParameter.RSClaimTypeIdList = new List<int>();
+            foreach (Codes code in objGeneralSystemParameter.RSClaimType)
+            {
+                objGeneralSystemParameter.RSClaimTypeIdList.Add(code.Id);
+            }
+
+            objGeneralSystemParameter.RSDiaryUserIdList = new List<string>();
+            foreach (UserGroup userGroup in objGeneralSystemParameter.RSDiaryUsersList)
+            {
+                objGeneralSystemParameter.RSDiaryUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
+            }
+
+            if (objGeneralSystemParameter.UseRiskStream && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_RISKSTREAM")) != objGeneralSystemParameter.UseRiskStream && this.CheckActivationCode("USERISKSTREAM", objGeneralSystemParameter.UseRiskStreamActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USERISKSTREAM";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseRiskStreamActivationCode;
+                objGeneralSystemParameter.UseRiskStreamActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
         }
     }
 }
