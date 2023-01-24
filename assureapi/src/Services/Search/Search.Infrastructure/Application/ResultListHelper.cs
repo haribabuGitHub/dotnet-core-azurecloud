@@ -588,7 +588,7 @@ namespace Search.Infrastructure.Helpers
                 List<string> sortDecryptString = new List<string>();
                 for (int i = 0; i < sortEncryptString.Length; i++)
                 {
-                        sortDecryptString.Add(RMCryptography.DecryptString(sortEncryptString[i]));
+                        sortDecryptString.Add(RMCryptography.DecryptString(sortEncryptString[i].Trim()));
                         string[] sSplitFieldLink = sortDecryptString[i].Split("|");
                         string sSortField = sSplitFieldLink[1] + "." + sSplitFieldLink[2];
                         sFinalSort[i] = sSortField;
