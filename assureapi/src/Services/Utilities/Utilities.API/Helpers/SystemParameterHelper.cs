@@ -48,6 +48,7 @@ namespace Utilities.API.Helpers
             generalSystemParameter.IsOracleDataBase = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE) ? true : false;
             objHelper.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
             objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
+            objHelper.SetOrghInfo(generalSystemParameter.RSDepartment, objCache);
 
             objHelper.SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveType, objCache);
@@ -59,10 +60,13 @@ namespace Utilities.API.Helpers
             objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.NoteTypeForMail, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.RSFnolStatusCode, objCache);
 
             generalSystemParameter.TMDiaryUsersList = objHelper.SetUserGroupList(generalSystemParameter.TMDiaryUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
             generalSystemParameter.TMEmailUsersList = objHelper.SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
+            generalSystemParameter.RSDiaryUsersList = objHelper.SetUserGroupList(generalSystemParameter.RSDiaryUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
             generalSystemParameter.PSOEventTypes = objHelper.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
+            generalSystemParameter.RSClaimType = objHelper.SetCodeListInfo(generalSystemParameter.RSClaimTypeIdList, objCache);
 
             objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             objHelper.SetDocAttachmentDeafultUserInfo(generalSystemParameter, generalSystemParameter.DocAttachNotficationDefaultUser, userLogin, connectionStringKeys.RMXSecurity, objCache);
