@@ -58,6 +58,7 @@
     <ProjectReference Include="..\..\..\common-libs\Claims.Security\Claims.Security.csproj" />
     <ProjectReference Include="..\BESScheduler\Claims.Scheduler.BESScheduler.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.ClaimBalancing\Claims.Scheduler.ClaimBalancing.csproj" />
+    <ProjectReference Include="..\Claims.Scheduler.HistoryTracking\Claims.Scheduler.HistoryTrackingScheduler.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.ReserveBalance\Claims.Scheduler.ReserveBalance.csproj" />
     <ProjectReference Include="..\Claims.Scheduler.FinancialHistoryProcessing\Claims.Scheduler.FinancialHistoryProcessing.csproj" />
     <ProjectReference Include="..\ClaimsScheduler.LossCodeMapping\Claims.Scheduler.LossCodesImportReplicate.csproj" />

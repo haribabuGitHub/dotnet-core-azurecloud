@@ -21,7 +21,7 @@
         {
             mtConnectionStrings = new Dictionary<int, ConnectionStrings>();
             string mtConnctionString = configuration.GetValue<string>("rmATenantSecurity");
-            using DbReader dBReader = DbFactory.ExecuteReader(mtConnctionString, "SELECT CD.Client_id, CD.RMXSecurity, CD.SessionDataSource, CD.ViewDataSource, CD.TaskManagerDataSource FROM CLIENT_DETAIL CD JOIN CLIENT C ON CD.CLIENT_ID = C.CLIENT_ID");
+            using DbReader dBReader = DbFactory.ExecuteReader(mtConnctionString, "SELECT CD.Client_id, CD.RMXSecurity, CD.SessionDataSource, CD.ViewDataSource, CD.TaskManagerDataSource, CD.HistoryDataSource FROM CLIENT_DETAIL CD JOIN CLIENT C ON CD.CLIENT_ID = C.CLIENT_ID");
             while (dBReader.Read())
             {
                 ConnectionStrings connection = new ConnectionStrings
@@ -29,7 +29,8 @@
                     RMXSecurity = dBReader.GetString("RMXSecurity"),
                     SessionDataSource = dBReader.GetString("SessionDataSource"),
                     ViewDataSource = dBReader.GetString("ViewDataSource"),
-                    TaskManagerDataSource = dBReader.GetString("TaskManagerDataSource")
+                    TaskManagerDataSource = dBReader.GetString("TaskManagerDataSource"),
+                    HistoryDataSource = dBReader.GetString("HistoryDataSource"),
                 };
                 mtConnectionStrings.Add(dBReader.GetInt("Client_id"), connection);
             }

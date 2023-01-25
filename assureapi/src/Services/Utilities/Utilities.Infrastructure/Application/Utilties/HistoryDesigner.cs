@@ -98,6 +98,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objXMLAtt.Value = objDBReaderForTables.GetInt16("ENABLED_FLAG").ToString();
                         objXmlNode.Attributes.Append(objXMLAtt);
 
+                        objXMLAtt = objXmlResponse.CreateAttribute("Checked");
+                        objXMLAtt.Value = objDBReaderForTables.GetInt16("ENABLED_FLAG").ToString();
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Selected");
+                        objXMLAtt.Value = "0";
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
                         //If Table is required for reports,set it as true
                         objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
                         if (objReportReqFields != null)
@@ -109,6 +117,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objXMLAtt.Value = "False";
                         }                      
                         objXmlNode.Attributes.Append(objXMLAtt);
+
+                        XmlElement elem = objXmlResponse.CreateElement("State");
+                        objXMLAtt = objXmlResponse.CreateAttribute("Opened");
+                        objXMLAtt.Value = "false";
+                        elem.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Disabled");
+                        objXMLAtt.Value = "false";
+                        elem.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Selected");
+                        objXMLAtt.Value = "0";
+                        elem.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Checked");
+                        objXMLAtt.Value = "false";
+                        elem.Attributes.Append(objXMLAtt);
+
+                        objXmlNode.AppendChild(elem);
 
                         objRootNode.AppendChild(objXmlNode);
                     }
@@ -157,12 +184,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objReportReqFields = new Dictionary<string, string>();
                     XmlNodeList objNodeList = objDoc.SelectNodes("//Table");
-                    foreach (XmlNode objTable in objNodeList)
-                    {                        
-                        foreach (XmlNode objColumn in objTable)
-                        {                          
-                            objReportReqFields.Add("COLUMN_" + iCount++, string.Format("{0}.{1}", objTable.Attributes["name"].Value, objColumn.Attributes["name"].Value));
-                        }
+                    foreach (var (objTable, objColumn) in from XmlNode objTable in objNodeList
+                                                          from XmlNode objColumn in objTable
+                                                          select (objTable, objColumn))
+                    {
+                        objReportReqFields.Add("COLUMN_" + iCount++, string.Format("{0}.{1}", objTable.Attributes["name"].Value, objColumn.Attributes["name"].Value));
                     }
                 }
 
@@ -174,7 +200,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//SelectedTableId");
                 GetHistoryTrackingColumns(objXmlResponse, ref objXmlNode, objRootNode, objReportReqFields);
                 objXmlResponse.FirstChild.AppendChild(objRootNode);
-                //During PostBack:Value of DataChanged was getting lost
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//DataChanged");
                 if(objXmlNode != null)
                 {
@@ -233,10 +258,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
                     objXmlNode.Attributes.Append(objXMLAtt);
 
+                    objXMLAtt = objXmlResponse.CreateAttribute("Checked");
+                    objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
+                    objXmlNode.Attributes.Append(objXMLAtt);
+
                     //If Field is required for reports,set it as true
                     objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
                     objXMLAtt.Value = (objReportReqFields != null) ? objReportReqFields.ContainsValue(string.Format("{0}.{1}", objDBReader.GetString("TABLE_NAME"), objDBReader.GetString("COLUMN_NAME"))).ToString() : "False";
                     objXmlNode.Attributes.Append(objXMLAtt);
+
+                    XmlElement elem = objXmlResponse.CreateElement("State");
+                    objXMLAtt = objXmlResponse.CreateAttribute("Opened");
+                    objXMLAtt.Value = "false";
+                    elem.Attributes.Append(objXMLAtt);
+
+                    objXMLAtt = objXmlResponse.CreateAttribute("Disabled");
+                    objXMLAtt.Value = "false";
+                    elem.Attributes.Append(objXMLAtt);
+
+                    objXMLAtt = objXmlResponse.CreateAttribute("Selected");
+                    objXMLAtt.Value = "0";
+                    elem.Attributes.Append(objXMLAtt);
+
+                    objXMLAtt = objXmlResponse.CreateAttribute("Checked");
+                    objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED") == 0 ? "false" : "true";
+                    elem.Attributes.Append(objXMLAtt);
+
+                    objXmlNode.AppendChild(elem);
 
                     objRootNode.AppendChild(objXmlNode);
 
@@ -411,9 +459,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 foreach (string sColumn in p_sArrColumns)
                 {
-                    string sSQL = string.Format(@"INSERT INTO HIST_TRACK_COLUMNS(COLUMN_ID,ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(
+                    if (Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sConnectionString, $"SELECT COUNT(COLUMN_ID) FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID={sColumn}"), m_iClientId) == 0)
+                    {
+                        string sSQL = string.Format(@"INSERT INTO HIST_TRACK_COLUMNS(COLUMN_ID,ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(
                                                    {0},'{1}','{2}')", sColumn, m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                    oConnection.ExecuteNonQuery(sSQL);
+                        oConnection.ExecuteNonQuery(sSQL);
+                    }
                 }
                 oConnection.Close();
             }

@@ -1,9 +1,6 @@
 ﻿namespace Utilities.Infrastructure
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -15,8 +12,8 @@
         # region public methods
         public bool UpdateHistoryFlags(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            HistorySetUp objHS = null;
-            bool bReturnValue= false ;
+            HistorySetUp objHS;
+            bool bReturnValue;
             try
             {
                 objHS = new HistorySetUp(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);//psharma206
@@ -32,16 +29,12 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("HistorySetUpAdaptor.UpdateHistoryFlags.Error", base.ClientId), BusinessAdaptorErrorType.Error);     //psharma206 jira   102                            
                 return false;
-            }
-            finally
-            {
-                objHS = null;
-            }            
+            }       
         }
         public bool GetHistoryFlag(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            HistorySetUp objHS = null;
-            bool bReturnValue = false;
+            HistorySetUp objHS;
+            bool bReturnValue;
             try
             {
                 objHS = new HistorySetUp(connectionString, base.ClientId, configKeys, connectionStringKeys);//psharma206	jira 102
@@ -57,10 +50,6 @@
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("HistorySetUpAdaptor.GetHistoryFlag.Error", base.ClientId), BusinessAdaptorErrorType.Error); //psharma206 jira   102                
                 return false;
-            }
-            finally
-            {
-                objHS = null;
             }
 
         }

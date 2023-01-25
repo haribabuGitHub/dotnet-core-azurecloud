@@ -137,6 +137,63 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
         }
 
+        private void EditHistTrack(XmlDocument xmlDocument, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
+        {
+            objTmpElement = objXmlDoc.CreateElement("Args");
+            objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("key", "datasource");
+            objArgElement.InnerText = this.dataSourceName;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("key", "loginname");
+            objArgElement.InnerText = this.loginName;
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "password");
+            objArgElement.SetAttribute("key", "password");
+            this.password = RMX_TM_PWD;
+            objArgElement.InnerText = RMCryptography.EncryptString(this.password);
+            objTmpElement.AppendChild(objArgElement);
+
+            if (xmlDocument.SelectSingleNode("//AdminLogin").InnerText != "")
+            {
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "user");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminlogin");
+                objArgElement.InnerText = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                this.adminUserName = xmlDocument.SelectSingleNode("//AdminLogin").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+            }
+
+            if (xmlDocument.SelectSingleNode("//AdminPassword").InnerText != "")
+            {
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "password");
+                objArgElement.SetAttribute("role", "admin");
+                objArgElement.SetAttribute("key", "adminpassword");
+                objArgElement.InnerText = RMCryptography.EncryptString(xmlDocument.SelectSingleNode("//AdminPassword").InnerText);
+                this.adminPassword = xmlDocument.SelectSingleNode("//AdminPassword").InnerText;
+            }
+
+            objTmpElement.AppendChild(objArgElement);
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "clientid");
+            objArgElement.SetAttribute("key", "clientid");
+            objArgElement.InnerText = Convert.ToString(this.clientId);
+            objTmpElement.AppendChild(objArgElement);
+
+            objArgElement = objXmlDoc.CreateElement("arg");
+            objArgElement.SetAttribute("type", "subtasktype");
+            objArgElement.SetAttribute("key", "subtasktype");
+            objArgElement.InnerText = xmlDocument.SelectSingleNode("//SubTaskValue").InnerText;
+            objTmpElement.AppendChild(objArgElement);
+        }
+
         private void EditBES(XmlDocument xmlDocument, XmlDocument objXmlDoc, out XmlElement objTmpElement, out XmlElement objArgElement)
         {
             objTmpElement = objXmlDoc.CreateElement("Args");

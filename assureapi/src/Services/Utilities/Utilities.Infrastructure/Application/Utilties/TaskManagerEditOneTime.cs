@@ -1019,8 +1019,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case TASK_BATCH_PRINT:
                     this.EditPrintBatchEOB(xmlDocument, xmlDoc, out objTmpElement, out objArgElement);
                     break;
-                case TASK_BES:
                 case TASK_HIST_TRACK:
+                    this.EditHistTrack(xmlDocument, xmlDoc, out objTmpElement, out objArgElement);
+                    break;
+                case TASK_BES:
                     this.EditBES(xmlDocument, xmlDoc, out objTmpElement, out objArgElement);
                     break;
                 case TASK_FAS:

@@ -704,6 +704,18 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     break;
+                case "history tracking":
+                    {
+                        sXml.Append("<AdminLogin>");
+                        string adminLogin = !string.IsNullOrEmpty(jobDetails.AdminLogin) ? jobDetails.AdminLogin : string.Empty;
+                        sXml.Append(adminLogin);
+                        sXml.Append("</AdminLogin><AdminPassword>");
+                        string adminPassword = !string.IsNullOrEmpty(jobDetails.AdminPassword) ? jobDetails.AdminPassword : string.Empty;
+                        sXml.Append(adminPassword);
+                        sXml.Append("</AdminPassword>");
+                    }
+
+                    break;
             }
 
             return sXml;

@@ -244,6 +244,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }           
             p_objXmlOut = p_objXmlIn;
             return true;
-        }       
+        }
     }
 }

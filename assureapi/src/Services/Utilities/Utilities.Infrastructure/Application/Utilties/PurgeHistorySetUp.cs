@@ -13,8 +13,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class PurgeHistorySetUp
     {
-        private readonly string m_sConnectionString = "";
-        private readonly string m_sUserName = "";
+        private readonly string m_sConnectionString;
+        private readonly string m_sUserName;
         private readonly int m_iClientId = 0;
         readonly UserLogin m_oUserLogin = null;
 
@@ -28,7 +28,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
-        public PurgeHistorySetUp(string p_sConnectionstring, string p_sLoginName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
+        public PurgeHistorySetUp(string p_sConnectionstring, string p_sLoginName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_sConnectionString = p_sConnectionstring;
             m_sUserName = p_sLoginName;
@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             connectionStrings = ConnectionStringKeys;
         }
 
-        public PurgeHistorySetUp(UserLogin p_oUserLogin, string p_sConnectionstring, string p_sLoginName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
+        public PurgeHistorySetUp(UserLogin p_oUserLogin, string p_sConnectionstring, string p_sLoginName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_oUserLogin = p_oUserLogin;
             m_sConnectionString = p_sConnectionstring;
@@ -56,32 +56,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool GetPurgeEntries(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut)
         {
 
-            XmlNode objXmlNode = null;
-            XmlNode objXmlNodeChild = null;
-            XmlAttribute objXmlAttr = null;
+            XmlNode objXmlNode;
+            XmlNode objXmlNodeChild;
+            string sSQL;
+            int iTableId;
 
-            string sSQL = string.Empty;
-            int iRecordCount = 0;
-            int iTableId = 0;            
-            
             try
             {
                 p_objXmlOut = p_objXmlIn;
                 objXmlNode = p_objXmlOut.CreateElement("PurgeHistoryGrid");
-                p_objXmlOut.SelectSingleNode("/Document/Form").AppendChild(objXmlNode);
-
-                objXmlNode = p_objXmlOut.CreateElement("listhead");
-                objXmlNodeChild = p_objXmlOut.CreateElement("TableName");
-                objXmlNodeChild.InnerText = "Table Name";
-                objXmlNode.AppendChild(objXmlNodeChild);
-                objXmlNodeChild = p_objXmlOut.CreateElement("FromDate");
-                objXmlNodeChild.InnerText = "From Date";
-                objXmlNode.AppendChild(objXmlNodeChild);
-                objXmlNodeChild = p_objXmlOut.CreateElement("ToDate");
-                objXmlNodeChild.InnerText = "To Date";
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                p_objXmlOut.SelectSingleNode("/Document/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
+                p_objXmlOut.SelectSingleNode("/Form").AppendChild(objXmlNode);
 
                 sSQL = @"SELECT HP.RECORD_ID,HP.TABLE_ID,HT.USER_PROMPT,HP.FROM_DATE,HP.TO_DATE FROM HIST_TRACK_PURGE HP 
                         LEFT OUTER JOIN HIST_TRACK_TABLES HT ON HP.TABLE_ID=HT.TABLE_ID WHERE HP.DELETED_FLAG <> -1 ORDER 
@@ -90,18 +74,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objDBReader.Read())
                     {
-                        iRecordCount++;
-                        objXmlNode = p_objXmlOut.CreateElement("option");
-                        objXmlAttr = p_objXmlOut.CreateAttribute("ref");
-                        objXmlAttr.InnerText = "/Document/Form/PurgeHistoryGrid/option[" + iRecordCount + "]";
-                        objXmlNode.Attributes.Append(objXmlAttr);
-
+                        objXmlNode = p_objXmlOut.CreateElement("Table");
                         objXmlNodeChild = p_objXmlOut.CreateElement("TableId");
                         iTableId = objDBReader.GetInt("TABLE_ID");
                         objXmlNodeChild.InnerText = iTableId.ToString();
                         objXmlNode.AppendChild(objXmlNodeChild);
-
                         objXmlNodeChild = p_objXmlOut.CreateElement("TableName");
+
                         if (iTableId == -1)
                         {
                             objXmlNodeChild.InnerText = "<ALL>";
@@ -110,49 +89,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             objXmlNodeChild.InnerText = objDBReader.GetString("USER_PROMPT");
                         }
+
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("FromDate");
-                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("FROM_DATE"), m_oUserLogin.objUser.NlsCode.ToString(),m_iClientId, configKeys, connectionStrings);
+                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("FROM_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("ToDate");
-                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("TO_DATE"), m_oUserLogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("TO_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("RecordId");
                         objXmlNodeChild.InnerText = objDBReader.GetInt("RECORD_ID").ToString();
                         objXmlNode.AppendChild(objXmlNodeChild);
 
-                        p_objXmlOut.SelectSingleNode("/Document/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
+                        p_objXmlOut.SelectSingleNode("/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
                     }
-                }               
+                }
 
-                iRecordCount++;
-                objXmlNode = p_objXmlOut.CreateElement("option");
-                objXmlAttr = p_objXmlOut.CreateAttribute("ref");
-                objXmlAttr.InnerText = "/Document/Form/PurgeHistoryGrid/option[" + iRecordCount + "]";
-                objXmlNode.Attributes.Append(objXmlAttr);
-                objXmlAttr = p_objXmlOut.CreateAttribute("type");
-                objXmlAttr.InnerText = "new";
-                objXmlNode.Attributes.Append(objXmlAttr);
-
-                objXmlNodeChild = p_objXmlOut.CreateElement("TableName");
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                objXmlNodeChild = p_objXmlOut.CreateElement("FromDate");
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                objXmlNodeChild = p_objXmlOut.CreateElement("ToDate");
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                objXmlNodeChild = p_objXmlOut.CreateElement("TableId");
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                objXmlNodeChild = p_objXmlOut.CreateElement("RecordId");
-                objXmlNode.AppendChild(objXmlNodeChild);
-
-                p_objXmlOut.SelectSingleNode("/Document/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
+                GetTableList(ref p_objXmlOut);
             }
             catch (RMAppException)
             {
@@ -162,6 +118,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.GetPurgeEntries.Error", m_iClientId), p_objEx);
             }
+
             return true;
         }
 
@@ -172,34 +129,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlOut"></param>
         public bool GetTableList(ref XmlDocument p_objXmlOut)
         {
-            XmlNode objRootNode = null;
-            XmlNode objNode = null;
-            XmlAttribute objAtr = null;
-            string sSql = string.Empty;
-            LocalCache objLocalCache = null;           
-            string sTableName = string.Empty;
+            XmlNode objRootNode;
+            XmlNode objNode;
+            XmlAttribute objAtr;
+            string sSql;
+            string sTableName;
 
             try
             {
-                objLocalCache = new LocalCache(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
-              
-                objRootNode = p_objXmlOut.CreateElement("TableList");
+                using LocalCache objLocalCache = new LocalCache(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
 
+                objRootNode = p_objXmlOut.CreateElement("PurgeTableList");
                 objNode = p_objXmlOut.CreateElement("Table");
-
                 objAtr = p_objXmlOut.CreateAttribute("Id");
                 objAtr.InnerText = "0";
                 objNode.Attributes.Append(objAtr);
-
                 objAtr = p_objXmlOut.CreateAttribute("Name");
                 objAtr.InnerText = "";
                 objNode.Attributes.Append(objAtr);
-
                 objRootNode.AppendChild(objNode);
 
-
                 objNode = p_objXmlOut.CreateElement("Table");
-
                 objAtr = p_objXmlOut.CreateAttribute("Id");
                 objAtr.InnerText = "-1";
                 objNode.Attributes.Append(objAtr);
@@ -210,41 +160,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objRootNode.AppendChild(objNode);
                 sSql = "SELECT TABLE_ID,TABLE_NAME,USER_PROMPT FROM HIST_TRACK_TABLES WHERE CREATED_TABLE_FLAG = -1 ORDER BY USER_PROMPT";
-                using (DbReader objDR = DbFactory.ExecuteReader(m_sConnectionString, sSql))
+                using DbReader objDR = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+
+                while (objDR.Read())
                 {
-                    while (objDR.Read())
-                    {
-                        sTableName = objDR.GetString("TABLE_NAME");                        
-
-                        objNode = p_objXmlOut.CreateElement("Table");
-
-                        objAtr = p_objXmlOut.CreateAttribute("Id");
-                        objAtr.InnerText = objDR.GetInt("TABLE_ID").ToString();
-                        objNode.Attributes.Append(objAtr);
-
-                        objAtr = p_objXmlOut.CreateAttribute("Name");
-                        objAtr.InnerText = objDR.GetString("USER_PROMPT");
-                        objNode.Attributes.Append(objAtr);
-
-                        objRootNode.AppendChild(objNode);
-                    }
+                    sTableName = objDR.GetString("TABLE_NAME");
+                    objNode = p_objXmlOut.CreateElement("Table");
+                    objAtr = p_objXmlOut.CreateAttribute("Id");
+                    objAtr.InnerText = objDR.GetInt("TABLE_ID").ToString();
+                    objNode.Attributes.Append(objAtr);
+                    objAtr = p_objXmlOut.CreateAttribute("Name");
+                    objAtr.InnerText = objDR.GetString("USER_PROMPT");
+                    objNode.Attributes.Append(objAtr);
+                    objRootNode.AppendChild(objNode);
                 }
-                p_objXmlOut.AppendChild(objRootNode);
 
+                if (p_objXmlOut.SelectSingleNode("//Form") == null)
+                {
+                    p_objXmlOut.AppendChild(objRootNode);
+                }
+                else
+                {
+                    p_objXmlOut.SelectSingleNode("//Form").AppendChild(objRootNode);
+                }
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.GetTableList.Error", m_iClientId), p_objEx);
             }
-            finally
-            {              
-                if (objLocalCache != null)
-                {
-                    objLocalCache.Dispose();
-                    objLocalCache = null;
-                }
 
-            }
             return true;
         }
 
@@ -255,73 +199,70 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
         /// <returns></returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut)
+        public bool Save(XmlDocument p_objXmlIn)
         {
-            string sSql = string.Empty;
-            XmlNode objNode = null;
-            int iTableId=0;
-            string sFromDate=string.Empty ;
-            string sToDate=string.Empty ;
+            string sSql;
+            XmlNode objNode;
+            int iTableId = 0;
+            string sFromDate = string.Empty;
+            string sToDate = string.Empty;
 
             try
             {
                 objNode = p_objXmlIn.SelectSingleNode("//TableId");
-                if (objNode != null )
+                if (objNode != null)
                 {
-                    iTableId= Convert.ToInt32(objNode.InnerText);
+                    iTableId = Convert.ToInt32(objNode.InnerText);
                 }
                 objNode = p_objXmlIn.SelectSingleNode("//FromDate");
-                if (objNode != null )
+                if (objNode != null)
                 {
                     sFromDate = Conversion.GetDate(objNode.InnerText);
                 }
                 objNode = p_objXmlIn.SelectSingleNode("//ToDate");
-                if (objNode != null )
+                if (objNode != null)
                 {
-                    sToDate = Conversion.GetDate(objNode.InnerText);                    
+                    sToDate = Conversion.GetDate(objNode.InnerText);
                 }
 
                 objNode = p_objXmlIn.SelectSingleNode("//RecordId");
-                if (objNode != null )
+                if (objNode != null)
                 {
-                    using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
-                    {
+                    using DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString);
 
-                    if (objNode.InnerText != "")
-                    {
-                        //update
-                        sSql =string.Format(@"UPDATE HIST_TRACK_PURGE SET TABLE_ID ={0}, FROM_DATE='{1}', TO_DATE='{2}', 
-                                              UPDATED_BY_USER='{3}', DTTM_RCD_LAST_UPD='{4}' WHERE RECORD_ID ={5}",
-                                              iTableId,sFromDate,sToDate,m_sUserName,System.DateTime.Now.ToString("yyyyMMddHHmmss"),
-                                              objNode.InnerText);
-                    }
-                    else
-                    {
-                        //insert
-                        if (oConnection.DatabaseType == eDatabaseType.DBMS_IS_SQLSRVR)
+                        if (objNode.InnerText != "")
                         {
-                            sSql = string.Format(@"INSERT INTO HIST_TRACK_PURGE(TABLE_ID,FROM_DATE,TO_DATE,DELETED_FLAG,ADDED_BY_USER,
-                                                 DTTM_RCD_ADDED) VALUES({0},'{1}','{2}',0,'{3}','{4}')", iTableId, sFromDate, sToDate,
-                                                 m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                            //update
+                            sSql = string.Format(@"UPDATE HIST_TRACK_PURGE SET TABLE_ID ={0}, FROM_DATE='{1}', TO_DATE='{2}', 
+                                              UPDATED_BY_USER='{3}', DTTM_RCD_LAST_UPD='{4}' WHERE RECORD_ID ={5}",
+                                                  iTableId, sFromDate, sToDate, m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"),
+                                                  objNode.InnerText);
                         }
                         else
-                        {//We have sequence in Oracle,so need to update the value of record it by using nextval
-                            sSql = string.Format(@"INSERT INTO HIST_TRACK_PURGE(RECORD_ID,TABLE_ID,FROM_DATE,TO_DATE,DELETED_FLAG,
-                                                 ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(HIST_TRACK_PURGE_SEQ.NEXTVAL,{0},'{1}','{2}',0,'{3}','{4}')",                                                                                                                    
-                                                 iTableId, sFromDate, sToDate, m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                        {
+                            //insert
+                            if (oConnection.DatabaseType == eDatabaseType.DBMS_IS_SQLSRVR)
+                            {
+                                sSql = string.Format(@"INSERT INTO HIST_TRACK_PURGE(TABLE_ID,FROM_DATE,TO_DATE,DELETED_FLAG,ADDED_BY_USER,
+                                                 DTTM_RCD_ADDED) VALUES({0},'{1}','{2}',0,'{3}','{4}')", iTableId, sFromDate, sToDate,
+                                                     m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                            }
+                            else
+                            {//We have sequence in Oracle,so need to update the value of record it by using nextval
+                                sSql = string.Format(@"INSERT INTO HIST_TRACK_PURGE(RECORD_ID,TABLE_ID,FROM_DATE,TO_DATE,DELETED_FLAG,
+                                                 ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(HIST_TRACK_PURGE_SEQ.NEXTVAL,{0},'{1}','{2}',0,'{3}','{4}')",
+                                                     iTableId, sFromDate, sToDate, m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                            }
                         }
 
-
-                        }
-                        oConnection.ExecuteNonQuery(sSql);
-                    }
+                        DbFactory.ExecuteNonQuery(m_sConnectionString, sSql);
                 }
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.Save.Error", m_iClientId), p_objEx);
             }
-           
+
             return true;
         }
 
@@ -331,31 +272,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
         /// <returns></returns>
-        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut)
+        public bool Delete(XmlDocument p_objXmlIn)
         {
-            string sSql = string.Empty;
-            XmlNode objNode = null;
+            string sSql;
+            XmlNode objNode;
 
             try
             {
                 objNode = p_objXmlIn.SelectSingleNode("//RecordId");
-                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText) )
+                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
                 {
-                    sSql =string.Format(@"UPDATE HIST_TRACK_PURGE SET DELETED_FLAG=-1,UPDATED_BY_USER='{0}',DTTM_RCD_LAST_UPD='{1}'
-                                        WHERE RECORD_ID={2}", m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"), 
-                                        objNode.InnerText);
-                    using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
-                    {
-                        oConnection.Open();
-                        oConnection.ExecuteNonQuery(sSql);
-                        oConnection.Close();
-                    }
+                    sSql = $"UPDATE HIST_TRACK_PURGE SET DELETED_FLAG=-1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD='{System.DateTime.Now:yyyyMMddHHmmss}' WHERE RECORD_ID={objNode.InnerText}";
+                    DbFactory.ExecuteNonQuery(sSql, m_sConnectionString);
                 }
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.Delete.Error", m_iClientId), p_objEx);
             }
+
             return true;
         }
     }

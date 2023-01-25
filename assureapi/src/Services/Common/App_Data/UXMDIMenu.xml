@@ -91,6 +91,7 @@
 		<item title="View Scheduled Tasks" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMScheduledView' href='UI/Utilities/ToolsDesigners/TaskManager/TMScheduledView'/>
 	    <item title='Riskmaster Business Rule Engine' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RuleEngineScriptEditor' recordId='0' href='/RiskmasterUX/utilities/#/scripteditor'/>
 	    <item title="Entity Clean Up Tool" visible="True" active="True" sysName='RISKMASTERUX' sysModuleName="EntityCleanUp" href="/riskmasterux/entitycleanup/#/entitycleanup" />
+      <item title='History Tracking' visible='True' active='True' sysName='UTILITIES' sysModuleName='historytracking' href='/utilities/historytracking'></item>
 	</item>
     <item title='OSHA report Administration' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href=""> 
       <item title='View all Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
