@@ -1,16 +1,16 @@
-﻿using System;
-using Microsoft.Extensions.Configuration;
-using System.Xml;
-using Claims.ExceptionTypes;
-using Claims.Db;
-using Claims.Common;
-using Claims.Security;
-using Claims.Models;
-using Claims.Cache;
-using Conversion = Claims.Common.Conversion;
-
+﻿
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using System;
+    using Microsoft.Extensions.Configuration;
+    using System.Xml;
+    using Claims.ExceptionTypes;
+    using Claims.Db;
+    using Claims.Common;
+    using Claims.Security;
+    using Claims.Models;
+    using Conversion = Claims.Common.Conversion;
+
     public class PurgeHistorySetUp
     {
         private readonly string m_sConnectionString;
