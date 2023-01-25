@@ -137,8 +137,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             try
             {
-                using LocalCache objLocalCache = new LocalCache(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
-
                 objRootNode = p_objXmlOut.CreateElement("PurgeTableList");
                 objNode = p_objXmlOut.CreateElement("Table");
                 objAtr = p_objXmlOut.CreateAttribute("Id");
