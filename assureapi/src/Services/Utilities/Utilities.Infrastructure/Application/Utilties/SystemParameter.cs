@@ -5289,7 +5289,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Risk Stream license";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "RiskStream license";
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
