@@ -4,7 +4,6 @@
 namespace Utilities.API.Controllers
 {
     using System.Collections.Generic;
-    using System.Net.Http;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;

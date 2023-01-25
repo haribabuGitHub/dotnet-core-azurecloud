@@ -3,7 +3,6 @@
 // </copyright>
 namespace Utilities.Application.Models
 {
-	using System.Collections.Generic;
     using System.Xml.Serialization;
 
     [XmlRoot(ElementName = "Column")]

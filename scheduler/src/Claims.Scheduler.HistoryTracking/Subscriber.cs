@@ -71,7 +71,6 @@
                         bCreatedTable = objDbReader.GetBoolean("CREATED_TABLE_FLAG");
                         objTable = new Table(sTableName, iTableId, bCDCEnabled, bCreatedTable, this.global);
                         lstTableList.Add(objTable);
-                        objTable = null;
                     }
                 }
             }

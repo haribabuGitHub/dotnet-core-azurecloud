@@ -274,7 +274,6 @@
         internal void PopulateAuditTables()
         {
             List<Table> lstTableList;
-            Audit objAudit;
             Subscriber objSubscriber;
             string sSql;
             int iMaxNumRecordToRead;
@@ -289,7 +288,6 @@
                 if (m_bHistTrackStatus)
                 {
                     global.Log("Claims.Scheduler.HistoryTracking.CDCManagerPopulateDataInit", Mode.Status);
-                    objAudit = new Audit(this.global);
                     //Maximum number of records retrieved in one read
                     iMaxNumRecordToRead = Conversion.CastToType<int>(Common.GetValueFromConfigFile("MaxNumRecordToRead", this.global), out bool m_blnSuccess);
                     //Maximum number of record to be inserted in one trasaction
@@ -646,9 +644,6 @@
                     sourceDataTable.Dispose();
                     histDataTable.Dispose();
                     dcol.Dispose();
-
-                    sourceDataTable = null;
-                    histDataTable = null;
                 }//finally
                  //using
 
