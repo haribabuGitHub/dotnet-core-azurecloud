@@ -2532,8 +2532,8 @@
               {
                 "SourceFieldName": "DISPOSITION_CODE",
                 "Fieldlink": "dispositionCd",
-                "Type": "int",
-                "Required": "false",
+                "Type": "string",
+                "Required": "true",
                 "Length": "101"
               },
               {
