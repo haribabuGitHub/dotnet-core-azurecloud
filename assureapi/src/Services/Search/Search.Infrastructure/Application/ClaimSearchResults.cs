@@ -577,7 +577,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("POLICY_X_UNIT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, tempTableName + ".POLICY_ID", "POLICY_X_UNIT.POLICY_ID", "POLICY_X_UNIT");
             objSearchResults.Tablelist.Add("VEHICLE");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_UNIT.UNIT_ID", "VEHICLE.UNIT_ID", "VEHICLE");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_UNIT.UNIT_ID", "VEHICLE.UNIT_ID", "VEHICLE", "POLICY_X_UNIT.UNIT_TYPE='V'");
         }
 
         private void AddLiabilityLossinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
