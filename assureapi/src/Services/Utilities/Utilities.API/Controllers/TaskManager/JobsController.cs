@@ -596,5 +596,44 @@ namespace Utilities.API.Controllers.Taskmanager
 
             return this.Ok(claimBalancing);
         }
+
+        /// <summary>
+        /// Create Job History Tracking.
+        /// </summary>
+        /// <param name="historyTracking">the history tracking.</param>
+        /// <returns>model of history tracking.</returns>
+        [Route("historytrackingtask", Name = "HistoryTrackingTask_Create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult CreateJobHistoryTracking(HistoryTrackingOptions historyTracking)
+        {
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("history tracking", historyTracking, this.UserLogin), out _, false, false, historyTracking);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(historyTracking);
+        }
+
+        /// <summary>
+        /// Update Job History Tracking.
+        /// </summary>
+        /// <param name="historyTracking">the history tracking.</param>
+        /// <returns>model of history tracking.</returns>
+        [Route("historytrackingtask", Name = "HistoryTrackingTask_Save")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "taskmanager")]
+        public IActionResult SaveJobHistoryTracking(HistoryTrackingOptions historyTracking)
+        {
+            XElement element = new MessageTemplateHelper().MessageTemplateByTaskName("history tracking", historyTracking, this.UserLogin);
+            this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", element, out _, false, false, historyTracking);
+            if (this.Errors.Count > 0)
+            {
+                return this.Ok(new ApiMessage() { Message = this.Errors[0].ErrorDescription, Type = MessageType.ERROR });
+            }
+
+            return this.Ok(historyTracking);
+        }
     }
 }

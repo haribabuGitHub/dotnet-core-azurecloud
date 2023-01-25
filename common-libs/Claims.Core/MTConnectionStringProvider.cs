@@ -48,6 +48,7 @@
                         SessionDataSource = dBReader.GetString("SessionDataSource"),
                         ViewDataSource = dBReader.GetString("ViewDataSource"),
                         TaskManagerDataSource = dBReader.GetString("TaskManagerDataSource"),
+                        HistoryDataSource = dBReader.GetString("HistoryDataSource"),
                     };
                     mtConnectionStrings.Add(dBReader.GetInt("Client_id"), connection);
                 }

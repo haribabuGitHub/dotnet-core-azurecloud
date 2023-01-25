@@ -2280,6 +2280,8 @@
     <item id="view" funcid="9400001" />
     <item id="update" funcid="9400002" />
   </policyconfiguration>
+  <historytracking funcid="94000050">
+  </historytracking>
   <TMView funcid="1100000">   
   </TMView>
   <TMScheduledView funcid="1100100">
