@@ -520,6 +520,8 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("POLICY_X_INSURED");
             objSearchResults.Tablelist.Add("INSURED_ENTITY");
             objSearchResults.Tablelist.Add("POLICY_X_CVG_TYPE");
+            objSearchResults.Tablelist.Add("POLICY_X_UNIT");
+            objSearchResults.Tablelist.Add("VEHICLE");
             bool addpolicysearch = objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PRIMARY_POLICY_ID", tempTableName + ".POLICY_ID", tempTableName);
             if (addpolicysearch)
             {
@@ -571,6 +573,11 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_INSURED.POLICY_ID", tempTableName + ".POLICY_ID", "POLICY_X_INSURED");
             objSearchResults.Tablelist.Add("INSURED_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "INSURED_ENTITY.ENTITY_ID", "POLICY_X_INSURED.INSURED_EID", "ENTITY INSURED_ENTITY");
+
+            objSearchResults.Tablelist.Add("POLICY_X_UNIT");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, tempTableName + ".POLICY_ID", "POLICY_X_UNIT.POLICY_ID", "POLICY_X_UNIT");
+            objSearchResults.Tablelist.Add("VEHICLE");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_UNIT.UNIT_ID", "VEHICLE.UNIT_ID", "VEHICLE", "POLICY_X_UNIT.UNIT_TYPE='V'");
         }
 
         private void AddLiabilityLossinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
