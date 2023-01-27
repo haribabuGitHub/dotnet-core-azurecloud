@@ -877,7 +877,7 @@ namespace Resource.API.Helpers
 
             try
             {
-                string sViewDbConnection = RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ViewDataSource");
+                string sViewDbConnection = userLogin.ConnectionStrings.ViewDataSource;
                 string sSQL = string.Format("SELECT NET_VIEW_FORMS.FORM_NAME FROM NET_VIEW_FORMS WHERE DATA_SOURCE_ID={0} AND VIEW_ID={1}", p_iDsnId, p_iViewId);
                 using (DataSet objDs = DbFactory.GetDataSet(sViewDbConnection, sSQL, clientId))
                 {
