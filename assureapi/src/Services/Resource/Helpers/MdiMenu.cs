@@ -877,7 +877,7 @@ namespace Resource.API.Helpers
 
             try
             {
-                string sViewDbConnection = RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ViewDataSource");
+                string sViewDbConnection = userLogin.ConnectionStrings.ViewDataSource;
                 string sSQL = string.Format("SELECT NET_VIEW_FORMS.FORM_NAME FROM NET_VIEW_FORMS WHERE DATA_SOURCE_ID={0} AND VIEW_ID={1}", p_iDsnId, p_iViewId);
                 using (DataSet objDs = DbFactory.GetDataSet(sViewDbConnection, sSQL, clientId))
                 {
@@ -1183,7 +1183,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("logfiles");
                 this.MDIRemoveBySysName("UploadConfigSetting");
             }
-            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() != "filelog")
+            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName").ToLower() != "filelog")
             {
                 this.MDIRemoveBySysName("logfiles");
             }
@@ -1194,7 +1194,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("stoppaychecks");
             }
 
-            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName").ToLower() == "filelog"))
             {
                 this.MDIRemoveBySysName("errortracer");
             }
