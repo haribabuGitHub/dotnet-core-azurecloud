@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Controllers
 {
+    using System;
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Cache;
@@ -18,6 +19,7 @@ namespace Utilities.API.Controllers
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// GeneralSystemParameter Controller.
@@ -28,13 +30,20 @@ namespace Utilities.API.Controllers
     public class GeneralSystemParameterController : NonFdmBaseController
     {
         /// <summary>
+        /// The claimLetterSetup interface.
+        /// </summary>
+        private readonly IClaimLetterSetup claimletter;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="GeneralSystemParameterController"/> class.
         /// </summary>
+        /// <param name="claimLetterSetup">The claimLetterSetup.</param>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        public GeneralSystemParameterController(ISharedServices sharedServices, ICommonService commonService)
+        public GeneralSystemParameterController(IClaimLetterSetup claimLetterSetup, ISharedServices sharedServices, ICommonService commonService)
             : base(sharedServices, commonService)
         {
+            this.claimletter = claimLetterSetup ?? throw new ArgumentNullException(nameof(claimLetterSetup));
         }
 
         /// <summary>
@@ -49,6 +58,7 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
+            generalSystemParameter.ClaimLetterSetup = ClaimLetterSetupHelper.GetClaimLetterSetup(this.UserLogin, this.claimletter);
             SystemParameterHelper objHelper = new SystemParameterHelper();
             string loadAction = this.Request.Query.TryGetValue("hdAction", out StringValues actionValue) ? actionValue.ToString() : string.Empty;
             if (loadAction == "SubBankAcct")
@@ -84,8 +94,9 @@ namespace Utilities.API.Controllers
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
+            string sreturnValue;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+            ClaimLetterSetupHelper.SaveClaimLetterSetup(this.UserLogin, this.claimletter, generalSystemParameter.ClaimLetterSetup);
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
             List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.Configuration, this.ConnectionStrings);
 
@@ -253,9 +264,9 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Note : test route for platform
+        /// Note : test route for platform.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>test route.</returns>
         [HttpGet]
         [Route("testgeneralsystem")]
         [AllowAnonymous]

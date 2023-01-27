@@ -6,8 +6,9 @@
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
 
-    public class ClaimLetterAdaptor : BusinessAdaptorBase
+    public class ClaimLetterAdaptor : BusinessAdaptorBase, IClaimLetterSetup
     {
         #region Constructor
         /// <summary>
@@ -27,13 +28,13 @@
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.ClaimLetter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        /// 
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
+        public bool Get(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            ClaimLetter objSys = null; 			
+            ClaimLetter objSys;
             try
             {
-                objSys = new ClaimLetter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 p_objXmlOut = objSys.GetClaimLetter();
                 return true;
             }
@@ -44,12 +45,8 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 
@@ -62,13 +59,14 @@
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.ClaimLetter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            ClaimLetter objSys = null; 		
+            ClaimLetter objSys;
             try
             {
 
-                objSys = new ClaimLetter(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objSys = new ClaimLetter(p_sConnString: userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
                 p_objXmlOut = objSys.Save(p_objXmlIn);
                 return true;
             }
@@ -79,12 +77,8 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimLetterAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 
