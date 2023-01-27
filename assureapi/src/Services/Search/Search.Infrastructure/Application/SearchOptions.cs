@@ -625,34 +625,27 @@ namespace Search.Infrastructure.Helpers
         public void SaveUserPrefXML(string connstring, long userID, string xml, bool isNewRecord)
         {
             string updateSql;
-            try
+            using DbConnection objConn = DbFactory.GetDbConnection(connstring);
+            objConn.Open();
+            using DbCommand objCommand = objConn.CreateCommand();
+            if (isNewRecord)
             {
-                using DbConnection objConn = DbFactory.GetDbConnection(connstring);
-                objConn.Open();
-                using DbCommand objCommand = objConn.CreateCommand();
-                if (isNewRecord)
-                {
-                    updateSql = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
-                }
-                else
-                {
-                    updateSql = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
-                }
+                updateSql = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
+            }
+            else
+            {
+                updateSql = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+            }
 
-                objCommand.Parameters.Clear();
-                DbParameter objParam = objCommand.CreateParameter();
-                objParam.Direction = ParameterDirection.Input;
-                objParam.Value = xml;
-                objParam.ParameterName = "PXML";
-                objParam.SourceColumn = "PREF_XML";
-                objCommand.Parameters.Add(objParam);
-                objCommand.CommandText = updateSql;
-                objCommand.ExecuteNonQuery();
-            }
-            catch
-            {
-                throw;
-            }
+            objCommand.Parameters.Clear();
+            DbParameter objParam = objCommand.CreateParameter();
+            objParam.Direction = ParameterDirection.Input;
+            objParam.Value = xml;
+            objParam.ParameterName = "PXML";
+            objParam.SourceColumn = "PREF_XML";
+            objCommand.Parameters.Add(objParam);
+            objCommand.CommandText = updateSql;
+            objCommand.ExecuteNonQuery();
         }
 
         /// <summary>

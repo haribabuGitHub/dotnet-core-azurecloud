@@ -11,17 +11,12 @@ namespace Search.Infrastructure.Helpers
     using System.Dynamic;
     using System.IO;
     using System.Linq;
-    using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Runtime.Serialization.Json;
     using System.Text;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
     using Claims.Security.RMApp;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
