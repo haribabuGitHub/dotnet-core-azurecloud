@@ -7,8 +7,6 @@
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    using Claims.Models;
 
     public class ClaimLetterAdaptor : BusinessAdaptorBase, IClaimLetterSetup
     {

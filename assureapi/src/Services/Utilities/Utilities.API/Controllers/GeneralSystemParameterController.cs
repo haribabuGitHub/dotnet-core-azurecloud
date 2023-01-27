@@ -94,9 +94,9 @@ namespace Utilities.API.Controllers
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
+            string sreturnValue;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-            bool claimlettersuccess = ClaimLetterSetupHelper.SaveClaimLetterSetup(this.UserLogin, this.claimletter, generalSystemParameter.ClaimLetterSetup);
+            ClaimLetterSetupHelper.SaveClaimLetterSetup(this.UserLogin, this.claimletter, generalSystemParameter.ClaimLetterSetup);
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
             List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.Configuration, this.ConnectionStrings);
 
@@ -264,9 +264,9 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Note : test route for platform
+        /// Note : test route for platform.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>test route.</returns>
         [HttpGet]
         [Route("testgeneralsystem")]
         [AllowAnonymous]

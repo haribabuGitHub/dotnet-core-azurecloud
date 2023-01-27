@@ -1,4 +1,8 @@
-﻿namespace Utilities.Application.Models.Common
+﻿// <copyright file="SearchControlItem.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.Application.Models.Common
 {
     /// <summary>
     /// Search Control Item.
