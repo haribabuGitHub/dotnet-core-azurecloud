@@ -151,10 +151,17 @@ namespace Utilities.API.Helpers
         internal static bool SaveClaimLetterSetup(UserLogin objUserLogin, IClaimLetterSetup claimLetterSetupAdaptor, ClaimLetterSetup claimLetterSetupSave)
         {
             XmlDocument p_objXmlOut = new XmlDocument();
-            bool output;
-            XmlDocument xmlTemplate = GetMessageTemplateForSave(claimLetterSetupSave);
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            output = claimLetterSetupAdaptor.Save(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
+            bool output;
+            if (claimLetterSetupSave != null)
+            {
+                XmlDocument xmlTemplate = GetMessageTemplateForSave(claimLetterSetupSave);
+                output = claimLetterSetupAdaptor.Save(xmlTemplate, ref p_objXmlOut, ref businessAdaptorErrors, objUserLogin);
+            }
+            else
+            {
+                output = true;
+            }
 
             if (businessAdaptorErrors.Count > 0)
             {
