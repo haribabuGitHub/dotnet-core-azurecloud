@@ -1183,7 +1183,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("logfiles");
                 this.MDIRemoveBySysName("UploadConfigSetting");
             }
-            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName").ToLower() != "filelog")
+            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() != "filelog")
             {
                 this.MDIRemoveBySysName("logfiles");
             }
@@ -1194,7 +1194,7 @@ namespace Resource.API.Helpers
                 this.MDIRemoveBySysName("stoppaychecks");
             }
 
-            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName").ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() == "filelog"))
             {
                 this.MDIRemoveBySysName("errortracer");
             }
