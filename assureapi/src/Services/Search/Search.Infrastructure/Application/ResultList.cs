@@ -381,16 +381,18 @@ namespace Search.Infrastructure.Helpers
                 {
                     Val = fontSize.Value,
                 };
-                font.Append(size);
+                font.Append(new List<OpenXmlElement>() { size });
                 Bold bold = new Bold();
-                font.Append(bold);
-                styleSheet.Fonts.Append(font);
+                font.Append(new List<OpenXmlElement>() { bold });
+                styleSheet.Fonts.Append(new List<OpenXmlElement>() { font });
                 UInt32Value resultFonts = styleSheet.Fonts.Count;
                 styleSheet.Fonts.Count++;
 
                 System.Drawing.Color fillColor = System.Drawing.Color.LightBlue;
-                Fill fill = new Fill(
-                    new PatternFill(
+                Fill fill = new Fill(new List<OpenXmlElement>()
+                {
+                    new PatternFill(new List<OpenXmlElement>()
+                    {
                          new ForegroundColor()
                          {
                              Rgb = new HexBinaryValue()
@@ -403,12 +405,14 @@ namespace Search.Infrastructure.Helpers
                                          fillColor.G,
                                          fillColor.B)).Replace("#", string.Empty),
                              },
-                         })
+                         },
+                    })
                     {
                         PatternType = PatternValues.Solid,
-                    });
+                    },
+                });
 
-                styleSheet.Fills.Append(fill);
+                styleSheet.Fills.Append(new List<OpenXmlElement>() { fill });
                 UInt32Value resultFill = styleSheet.Fills.Count;
                 styleSheet.Fills.Count++;
 
@@ -638,7 +642,7 @@ namespace Search.Infrastructure.Helpers
                 cellFormat.ApplyNumberFormat = BooleanValue.FromBoolean(true);
             }
 
-            styleSheet.CellFormats.Append(cellFormat);
+            styleSheet.CellFormats.Append(new List<OpenXmlElement>() { cellFormat });
 
             UInt32Value result = styleSheet.CellFormats.Count;
             styleSheet.CellFormats.Count++;
