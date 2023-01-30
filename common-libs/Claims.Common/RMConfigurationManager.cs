@@ -10,6 +10,7 @@ namespace Claims.Common
     using System.Collections.Generic;
     using System.Configuration;
     using Microsoft.Extensions.Configuration;
+    using Claims.Db;
     using Claims.Models;
     using System.Net.Http;
     using System.Net.Http.Headers;
@@ -163,7 +164,7 @@ namespace Claims.Common
                         Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("SharedFilesAPI.Get", localClientId, localLangCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
                         Type = MessageType.ERROR,
                     };
-         
+
                     throw new RMAppException(objApiMessage.Message);
                 }
             }
@@ -207,7 +208,7 @@ namespace Claims.Common
                     nvCollSettings.Add(h.Key.ToString(), h.Value.ToString());
                 }
             }
-            
+
             return nvCollSettings;
         }
 
@@ -282,12 +283,43 @@ namespace Claims.Common
             {
                 foreach (DictionaryEntry h in hstNameValues)
                 {
-                    nvCollSettings.Add(h.Key.ToString(),h.Value.ToString());
+                    nvCollSettings.Add(h.Key.ToString(), h.Value.ToString());
                 }
             }
-            
+
             return nvCollSettings;
         }
+
+        /// <summary>
+        /// GetAppkeys
+        /// </summary>
+        /// <param name="keyname"></param>
+        /// <param name="UserLogin"></param>
+        /// <param name="ClientId"></param>
+        /// <param name="configKeys"></param>
+        /// <returns></returns>
+        public static string GetAppkeys(string keyname, string connectionString, int ClientId, IConfiguration configKeys)
+        {
+            string keyvalue;
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+            {
+                { "KEYNAME", keyname }
+            };
+
+            string sSQL = "SELECT VALUE FROM CONFIG_KEYS WHERE NAME=~KEYNAME~";
+            object objRdr = DbFactory.ExecuteScalar(connectionString, sSQL, sqlParameters);
+            if (objRdr != null)
+            {
+                keyvalue = objRdr.ToString();
+            }
+            else
+            {
+                keyvalue = configKeys.GetValue<string>(keyname);
+            }
+
+            return keyvalue;
+        }
+
         #endregion Public Methods
     }
 }

@@ -289,10 +289,9 @@
                 {
                     global.Log("Claims.Scheduler.HistoryTracking.CDCManagerPopulateDataInit", Mode.Status);
                     //Maximum number of records retrieved in one read
-                    iMaxNumRecordToRead = Conversion.CastToType<int>(Common.GetValueFromConfigFile("MaxNumRecordToRead", this.global), out bool m_blnSuccess);
+                    iMaxNumRecordToRead = Conversion.CastToType<int>(RMConfigurationManager.GetAppkeys("MaxNumRecordToRead", global.ClaimsDBConnstring, global.ClientId, this.global.ConfigJson), out bool m_blnSuccess);
                     //Maximum number of record to be inserted in one trasaction
-                    iMaxNumRecordToWrite = Conversion.CastToType<int>(Common.GetValueFromConfigFile("MaxNumRecordToWrite", this.global), out m_blnSuccess);
-
+                    iMaxNumRecordToWrite = Conversion.CastToType<int>(RMConfigurationManager.GetAppkeys("MaxNumRecordToWrite", global.ClaimsDBConnstring, global.ClientId, this.global.ConfigJson), out m_blnSuccess);
                     //get list of table for which we have to poulate data 
                     //from change table to permanent audit table
                     lstTableList = objSubscriber.GetListofTables(false);
