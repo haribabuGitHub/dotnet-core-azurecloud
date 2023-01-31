@@ -32,7 +32,7 @@
             }
         }
 
-        public bool Save(XmlDocument p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             PurgeHistorySetUp objPHS;
             bool bReturnValue;
@@ -76,7 +76,7 @@
             }
         }
 
-        public bool GetTableList(ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetTableList(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             PurgeHistorySetUp objPHS;
             bool bReturnValue;
