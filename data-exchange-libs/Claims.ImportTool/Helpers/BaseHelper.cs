@@ -389,11 +389,27 @@ namespace ImportTools.Helpers
                 oConfigurationBuilder = new ConfigurationBuilder();
                 oConfigurationBuilder.AddJsonFile(Globals.FieldMappingfile, false, true);
                 m_oConfig = oConfigurationBuilder.Build();
-                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
-                Globals.Metadata = metadata_section.Get<MappingConfigMetadataContent>();
+                // sbose34 changes for RMA-99901 -start
+                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode);
+                var section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode);
 
-                var section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Fields");
+
+                if (Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode == "CUSTOM IMPORT")
+                {
+                    
+                    metadata_section = metadata_section.GetSection(Globals.ImportType).GetSection("Metadata");
+                    section = section.GetSection(Globals.ImportType).GetSection("Fields");
+                }
+                else
+                {
+                   metadata_section = metadata_section.GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
+                  section = section.GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Fields");
+                }
+
+                Globals.Metadata = metadata_section.Get<MappingConfigMetadataContent>();
                 Globals.RawConfig = section.Get<List<MappingConfigField>>();
+
+                // sbose34 changes for RMA-99901 -end
                 var fieldmappingsection = m_oConfig.GetSection("Mapping").GetSection("FieldMapping").GetSection(Globals.ImportType).GetSection("Fields");
                 List<FieldMapping> lstFieldMapping = fieldmappingsection.Get<List<FieldMapping>>();
 

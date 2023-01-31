@@ -106,34 +106,37 @@ namespace Utilities.API.Helpers.TaskManager
             List<SubTaskType> fileFormatSCodes = new List<SubTaskType>();
             List<SubTaskType> importTypeSCode = new List<SubTaskType>();
             JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources", "fieldsmapping.json")));
-            var fileformat_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").Children();
+
+            // sbose34 changes for RMA-99901 -start
+            var fileformat_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").SelectToken("['Supported File Formats']").Children();
 
             foreach (var item in fileformat_section)
             {
-                string value = ((JProperty)item).Name;
+                var value = ((JValue)item).Value;
                 SubTaskType objItem = new SubTaskType()
                 {
-                   Value = value,
-                   Label = value,
+                    Value = Convert.ToString(value),
+                    Label = Convert.ToString(value),
                 };
                 fileFormatSCodes.Add(objItem);
             }
 
-            foreach (var item in fileFormatSCodes.Select(x => x.Value))
+            var importType_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").Children();
+            foreach (var data in importType_section)
             {
-                var importType_section = json.SelectToken("Mapping").SelectToken("Tools").SelectToken("['CUSTOM IMPORT']").SelectToken(item).Children();
-                foreach (var data in importType_section)
+                if (((JProperty)data).Name != "Supported File Formats")
                 {
-                    string value = ((JProperty)data).Name;
+                    var value = ((JProperty)data).Name;
                     SubTaskType objItem = new SubTaskType()
                     {
-                        Value = value,
-                        Label = value,
+                        Value = Convert.ToString(value),
+                        Label = Convert.ToString(value),
                     };
                     importTypeSCode.Add(objItem);
                 }
             }
 
+            // sbose34 changes for RMA-99901 -end
             ImportExtractHelper objHelper = new ImportExtractHelper(userlogin);
             LocalCache objCache = new LocalCache(userlogin.objRiskmasterDatabase.ConnectionString, userlogin.ClientId, userlogin.Configuration, userlogin.ConnectionStrings);
 

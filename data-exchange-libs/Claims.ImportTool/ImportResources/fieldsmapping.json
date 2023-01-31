@@ -2156,312 +2156,311 @@
       },
       //sbose34 added for BEAKON
       "CUSTOM IMPORT": {
-        "XML": {
-          "CLAIMSGC": {
-            "Metadata": {
-              "sURL": "events/0/claimgc",
-              "HTTPMethods": "POST",
-              "Keyname": "claimNumber",
-              "SourceErrorField": "FormID",
-              "SourceErrorValue": "formID",
-              "XPath": "/incidents/incident",
-              "Bodykey": ""
+        "Supported File Formats": [
+          "XML"
+        ],
+        "GeneralClaims": {
+          "Metadata": {
+            "sURL": "events/0/claimgc",
+            "HTTPMethods": "POST",
+            "Keyname": "claimNumber",
+            "SourceErrorField": "FormID",
+            "SourceErrorValue": "formID",
+            "XPath": "/incidents/incident",
+            "Bodykey": ""
+          },
+          "Fields": [
+            {
+              "SourceFieldName": "EventNumber",
+              "Fieldlink": "eventNumber",
+              "Type": "string",
+              "Required": "false"
+
             },
-            "Fields": [
-              {
-                "SourceFieldName": "EventNumber",
-                "Fieldlink": "eventNumber",
-                "Type": "string",
-                "Required": "false"
-                
-              },
-              {
-                "SourceFieldName": "ClaimNumber",
-                "Fieldlink": "claimNumber",
-                "Type": "string",
-                "Required": "false"
-                
-              },
-              {
-                "SourceFieldName": "Department_Abbreviation",
-                "Fieldlink": "deptEid",
-                "Type": "codes",
-                "Required": "True",
-                "CodesTable": "DEPARTMENT"
-              },
-              {
-                "SourceFieldName": "Department_LastName",
-                "Fieldlink": "Department_LastName",
-                "Type": "string",
-                "Required": "True"
-              },
-              {
-                "SourceFieldName": "LineOfBusCode",
-                "Fieldlink": "lineOfBusCode",
-                "Type": "codes",
-                "Required": "True",
-                "CodesTable": "LINE_OF_BUSINESS"
-              },
-              {
-                "SourceFieldName": "DateOfEvent",
-                "Fieldlink": "DateOfEvent",
-                "Type": "Date",
-                "Format": "yyyyMMdd",
-                "Required": "true"
-              },
-              {
-                "SourceFieldName": "TimeOfEvent",
-                "Fieldlink": "TimeOfEvent",
-                "Type": "string",
-                "Required": "true"
-              },
-              {
-                "SourceFieldName": "DateOfClaim",
-                "Fieldlink": "dateOfClaim",
-                "Type": "Date",
-                "Format": "yyyyMMdd",
-                "Required": "true"
-              },
-              {
-                "SourceFieldName": "TimeOfClaim",
-                "Fieldlink": "timeOfClaim",
-                "Type": "string",
-                "Required": "true"
-              },
-              {
-                "SourceFieldName": "ClaimTypeCode",
-                "Fieldlink": "ClaimTypeCode",
-                "Type": "codes",
-                "Required": "true",
-                "CodesTable": "CLAIM_TYPE"
-              },
-              {
-                "SourceFieldName": "ClaimStatusCode",
-                "Fieldlink": "ClaimStatusCode",
-                "Type": "codes",
-                "Required": "true",
-                "CodesTable": "CLAIM_STATUS"
-              },
-              {
-                "SourceFieldName": "currencyType",
-                "Fieldlink": "CURRENCYTYPE",
-                "Type": "codes",
-                "Required": "true",
-                "CodesTable": "CURRENCY_TYPE"
-              },
-              {
-                "SourceFieldName": "FormID",
-                "Fieldlink": "formID",
-                "Type": "string",
-                "Required": "true"
-              },
-              {
-                "SourceFieldName": "CLAIM_NARR",
-                "Fieldlink": "CLAIM_NARR",
-                "IsList": "true",
-                "Type": "supptypetext",
-                "Caption": "EDI Narrative For Claim (DN0431)"
-              },
-              {
-                "SourceFieldName": "SUSPN_CODE_PART",
-                "Fieldlink": "SUSPN_CODE_PART",
-                "IsList": "true",
-                "Type": "supptypecode",
-                "Caption": "EDI Suspension Reason Code Part(DN0419)"
-              },
-              {
-                "SourceFieldName": "CANCEL_NARR",
-                "Fieldlink": "CANCEL_NARR",
-                "IsList": "true",
-                "Type": "supptypetext",
-                "Caption": "EDI Cancel Reason Narrative (DN0402)"
-              },
-              {
-                "SourceFieldName": "TC_REPORTED_NAME",
-                "Fieldlink": "TC_REPORTED_NAME",
-                "IsList": "true",
-                "Type": "supptypetext",
-                "Caption": "TC Reported Name"
-              },
-              {
-                "SourceFieldName": "EMPLOYER_UI_NUM",
-                "Fieldlink": "EMPLOYER_UI_NUM",
-                "IsList": "true",
-                "Type": "supptypetext",
-                "Caption": "EDI Employer Unemployment Insurance No. (DN0329)"
-              },
-              {
-                "SourceFieldName": "DENIAL_REAS3",
-                "Fieldlink": "DENIAL_REAS3",
-                "IsList": "true",
-                "Type": "supptypecode",
-                "Caption": "EDI Denial Reason 3"
-              },
-              {
-                "SourceFieldName": "CALC_WKLY_AMT",
-                "Fieldlink": "CALC_WKLY_AMT",
-                "IsList": "true",
-                "Type": "supptypecurrency",
-                "Caption": "EDI Cal. Weekly Compensation Amt. (DN0134)"
-              },
-              {
-                "SourceFieldName": "RE_AMOUNT",
-                "Fieldlink": "RE_AMOUNT",
-                "IsList": "true",
-                "Type": "supptypecurrency",
-                "Caption": "EDI Reduced Earnings Amount (DN0096)"
-              },
-              {
-                "SourceFieldName": "IN_DISABILITY_DATE",
-                "Fieldlink": "IN_DISABILITY_DATE",
-                "IsList": "true",
-                "Type": "supptypedate",
-                "Format": "yyyyMMdd",
-                "Caption": "EDI Current Date Disability Began(DN0144)"
-              },
-              {
-                "SourceFieldName": "SUSPND_DT",
-                "Fieldlink": "SUSPND_DT",
-                "IsList": "true",
-                "Type": "supptypedate",
-                "Format": "yyyyMMdd",
-                "Caption": "EDI Suspension Effect. Date (DN0193)"
-              },
-              {
-                "SourceFieldName": "IMPAIR_PCNT",
-                "Fieldlink": "IMPAIR_PCNT",
-                "IsList": "true",
-                "Type": "supptypenumber",
-                "Caption": "EDI Permanent Impairment Percentage (DN0084)"
-              },
-              {
-                "SourceFieldName": "CCTV_AVAIL_FLAG",
-                "Fieldlink": "CCTV_AVAIL_FLAG",
-                "IsList": "true",
-                "Type": "supptypecheckbox",
-                "Caption": "CCTV Available?"
-              },
-              {
-                "SourceFieldName": "INVOICE_REC_FLAG",
-                "Fieldlink": "INVOICE_REC_FLAG",
-                "IsList": "true",
-                "Type": "supptypecheckbox",
-                "Caption": "Invoice Received?"
-              },
-              {
-                "SourceFieldName": "WITNESS_EMA_EMAIL",
-                "Fieldlink": "WITNESS_EMA_EMAIL",
-                "IsList": "true",
-                "Type": "supptypeemail",
-                "Caption": "Witness Email"
-              },
-              {
-                "SourceFieldName": "CLAIM_COMME_MEMO",
-                "Fieldlink": "CLAIM_COMME_MEMO",
-                "IsList": "true",
-                "Type": "supptypefreetext",
-                "Caption": "Claim Comment"
-              },
-              {
-                "SourceFieldName": "DEF_SOL_EID",
-                "Fieldlink": "DEF_SOL_EID",
-                "IsList": "true",
-                "Type": "supptypeentity",
-                "Caption": "Defendant's Solicitor"
-              },
-              {
-                "SourceFieldName": "HTML_TEXT_S_HTML",
-                "Fieldlink": "HTML_TEXT_S_HTML",
-                "IsList": "true",
-                "Type": "supptypehtml",
-                "Caption": "HTML Text SB"
-              },
-              {
-                "SourceFieldName": "STATE_SB_STATE",
-                "Fieldlink": "STATE_SB_STATE",
-                "IsList": "true",
-                "Type": "supptypestate",
-                "Caption": "State SB"
-              },
-              {
-                "SourceFieldName": "TIME_SB_TIME",
-                "Fieldlink": "TIME_SB_TIME",
-                "IsList": "true",
-                "Type": "supptypetime",
-                "Caption": "Time SB"
-              },
-              {
-                "SourceFieldName": "CLAIM_SB_TEXT",
-                "Fieldlink": "CLAIM_SB_TEXT",
-                "IsList": "true",
-                "Type": "supptypeclaimlookup",
-                "Caption": "Claim SB"
-              },
-              {
-                "SourceFieldName": "EVENT_SB_TEXT",
-                "Fieldlink": "EVENT_SB_TEXT",
-                "IsList": "true",
-                "Type": "supptypeeventlookup",
-                "Caption": "Event SB"
-              },
-              {
-                "SourceFieldName": "VEHICLE_SB_TEXT",
-                "Fieldlink": "VEHICLE_SB_TEXT",
-                "IsList": "true",
-                "Type": "supptypevehiclelookup",
-                "Caption": "Vehicle SB"
-              },
-              {
-                "SourceFieldName": "USER_SB_USRGRP",
-                "Fieldlink": "USER_SB_USRGRP",
-                "IsList": "true",
-                "Type": "supptypeuserlookup",
-                "Caption": "User SB"
-              },
-              {
-                "SourceFieldName": "USER_GROUP__USRGRP",
-                "Fieldlink": "USER_GROUP__USRGRP",
-                "IsList": "true",
-                "Type": "supptypeuserlookup",
-                "Caption": "User Group SB"
-              },
-              {
-                "SourceFieldName": "MULTI_TEXT__TXCD",
-                "Fieldlink": "MULTI_TEXT__TXCD",
-                "IsList": "true",
-                "Type": "supptypememo",
-                "Caption": "Multi Text/Codes SB"
-              },
-              {
-                "SourceFieldName": "MULTI_ENTIT",
-                "Fieldlink": "MULTI_ENTIT",
-                "IsList": "true",
-                "Type": "supptypemultientity",
-                "Caption": "Multi Entity SB",
-                "Delimeter": "|"
-              },
-              {
-                "SourceFieldName": "MULTI_STATE",
-                "Fieldlink": "MULTI_STATE",
-                "IsList": "true",
-                "Type": "supptypemultistate",
-                "Caption": "Multi State SB",
-                "CodesTable": "STATES",
-                "Delimeter": "|"
-              },
-              {
-                "SourceFieldName": "MULTI_CODEN",
-                "Fieldlink": "MULTI_CODEN",
-                "IsList": "true",
-                "Type": "supptypemulticode",
-                "Caption": "MULTI CODE NEW SB",
-                "Delimeter": "|"
-              }
-            ]
-          }
+            {
+              "SourceFieldName": "ClaimNumber",
+              "Fieldlink": "claimNumber",
+              "Type": "string",
+              "Required": "false"
+
+            },
+            {
+              "SourceFieldName": "Department_Abbreviation",
+              "Fieldlink": "deptEid",
+              "Type": "codes",
+              "Required": "True",
+              "CodesTable": "DEPARTMENT"
+            },
+            {
+              "SourceFieldName": "Department_LastName",
+              "Fieldlink": "Department_LastName",
+              "Type": "string",
+              "Required": "True"
+            },
+            {
+              "SourceFieldName": "LineOfBusCode",
+              "Fieldlink": "lineOfBusCode",
+              "Type": "codes",
+              "Required": "True",
+              "CodesTable": "LINE_OF_BUSINESS"
+            },
+            {
+              "SourceFieldName": "DateOfEvent",
+              "Fieldlink": "DateOfEvent",
+              "Type": "Date",
+              "Format": "yyyyMMdd",
+              "Required": "true"
+            },
+            {
+              "SourceFieldName": "TimeOfEvent",
+              "Fieldlink": "TimeOfEvent",
+              "Type": "string",
+              "Required": "true"
+            },
+            {
+              "SourceFieldName": "DateOfClaim",
+              "Fieldlink": "dateOfClaim",
+              "Type": "Date",
+              "Format": "yyyyMMdd",
+              "Required": "true"
+            },
+            {
+              "SourceFieldName": "TimeOfClaim",
+              "Fieldlink": "timeOfClaim",
+              "Type": "string",
+              "Required": "true"
+            },
+            {
+              "SourceFieldName": "ClaimTypeCode",
+              "Fieldlink": "ClaimTypeCode",
+              "Type": "codes",
+              "Required": "true",
+              "CodesTable": "CLAIM_TYPE"
+            },
+            {
+              "SourceFieldName": "ClaimStatusCode",
+              "Fieldlink": "ClaimStatusCode",
+              "Type": "codes",
+              "Required": "true",
+              "CodesTable": "CLAIM_STATUS"
+            },
+            {
+              "SourceFieldName": "currencyType",
+              "Fieldlink": "CURRENCYTYPE",
+              "Type": "codes",
+              "Required": "true",
+              "CodesTable": "CURRENCY_TYPE"
+            },
+            {
+              "SourceFieldName": "FormID",
+              "Fieldlink": "formID",
+              "Type": "string",
+              "Required": "true"
+            },
+            {
+              "SourceFieldName": "CLAIM_NARR",
+              "Fieldlink": "CLAIM_NARR",
+              "IsList": "true",
+              "Type": "supptypetext",
+              "Caption": "EDI Narrative For Claim (DN0431)"
+            },
+            {
+              "SourceFieldName": "SUSPN_CODE_PART",
+              "Fieldlink": "SUSPN_CODE_PART",
+              "IsList": "true",
+              "Type": "supptypecode",
+              "Caption": "EDI Suspension Reason Code Part(DN0419)"
+            },
+            {
+              "SourceFieldName": "CANCEL_NARR",
+              "Fieldlink": "CANCEL_NARR",
+              "IsList": "true",
+              "Type": "supptypetext",
+              "Caption": "EDI Cancel Reason Narrative (DN0402)"
+            },
+            {
+              "SourceFieldName": "TC_REPORTED_NAME",
+              "Fieldlink": "TC_REPORTED_NAME",
+              "IsList": "true",
+              "Type": "supptypetext",
+              "Caption": "TC Reported Name"
+            },
+            {
+              "SourceFieldName": "EMPLOYER_UI_NUM",
+              "Fieldlink": "EMPLOYER_UI_NUM",
+              "IsList": "true",
+              "Type": "supptypetext",
+              "Caption": "EDI Employer Unemployment Insurance No. (DN0329)"
+            },
+            {
+              "SourceFieldName": "DENIAL_REAS3",
+              "Fieldlink": "DENIAL_REAS3",
+              "IsList": "true",
+              "Type": "supptypecode",
+              "Caption": "EDI Denial Reason 3"
+            },
+            {
+              "SourceFieldName": "CALC_WKLY_AMT",
+              "Fieldlink": "CALC_WKLY_AMT",
+              "IsList": "true",
+              "Type": "supptypecurrency",
+              "Caption": "EDI Cal. Weekly Compensation Amt. (DN0134)"
+            },
+            {
+              "SourceFieldName": "RE_AMOUNT",
+              "Fieldlink": "RE_AMOUNT",
+              "IsList": "true",
+              "Type": "supptypecurrency",
+              "Caption": "EDI Reduced Earnings Amount (DN0096)"
+            },
+            {
+              "SourceFieldName": "IN_DISABILITY_DATE",
+              "Fieldlink": "IN_DISABILITY_DATE",
+              "IsList": "true",
+              "Type": "supptypedate",
+              "Format": "yyyyMMdd",
+              "Caption": "EDI Current Date Disability Began(DN0144)"
+            },
+            {
+              "SourceFieldName": "SUSPND_DT",
+              "Fieldlink": "SUSPND_DT",
+              "IsList": "true",
+              "Type": "supptypedate",
+              "Format": "yyyyMMdd",
+              "Caption": "EDI Suspension Effect. Date (DN0193)"
+            },
+            {
+              "SourceFieldName": "IMPAIR_PCNT",
+              "Fieldlink": "IMPAIR_PCNT",
+              "IsList": "true",
+              "Type": "supptypenumber",
+              "Caption": "EDI Permanent Impairment Percentage (DN0084)"
+            },
+            {
+              "SourceFieldName": "CCTV_AVAIL_FLAG",
+              "Fieldlink": "CCTV_AVAIL_FLAG",
+              "IsList": "true",
+              "Type": "supptypecheckbox",
+              "Caption": "CCTV Available?"
+            },
+            {
+              "SourceFieldName": "INVOICE_REC_FLAG",
+              "Fieldlink": "INVOICE_REC_FLAG",
+              "IsList": "true",
+              "Type": "supptypecheckbox",
+              "Caption": "Invoice Received?"
+            },
+            {
+              "SourceFieldName": "WITNESS_EMA_EMAIL",
+              "Fieldlink": "WITNESS_EMA_EMAIL",
+              "IsList": "true",
+              "Type": "supptypeemail",
+              "Caption": "Witness Email"
+            },
+            {
+              "SourceFieldName": "CLAIM_COMME_MEMO",
+              "Fieldlink": "CLAIM_COMME_MEMO",
+              "IsList": "true",
+              "Type": "supptypefreetext",
+              "Caption": "Claim Comment"
+            },
+            {
+              "SourceFieldName": "DEF_SOL_EID",
+              "Fieldlink": "DEF_SOL_EID",
+              "IsList": "true",
+              "Type": "supptypeentity",
+              "Caption": "Defendant's Solicitor"
+            },
+            {
+              "SourceFieldName": "HTML_TEXT_S_HTML",
+              "Fieldlink": "HTML_TEXT_S_HTML",
+              "IsList": "true",
+              "Type": "supptypehtml",
+              "Caption": "HTML Text SB"
+            },
+            {
+              "SourceFieldName": "STATE_SB_STATE",
+              "Fieldlink": "STATE_SB_STATE",
+              "IsList": "true",
+              "Type": "supptypestate",
+              "Caption": "State SB"
+            },
+            {
+              "SourceFieldName": "TIME_SB_TIME",
+              "Fieldlink": "TIME_SB_TIME",
+              "IsList": "true",
+              "Type": "supptypetime",
+              "Caption": "Time SB"
+            },
+            {
+              "SourceFieldName": "CLAIM_SB_TEXT",
+              "Fieldlink": "CLAIM_SB_TEXT",
+              "IsList": "true",
+              "Type": "supptypeclaimlookup",
+              "Caption": "Claim SB"
+            },
+            {
+              "SourceFieldName": "EVENT_SB_TEXT",
+              "Fieldlink": "EVENT_SB_TEXT",
+              "IsList": "true",
+              "Type": "supptypeeventlookup",
+              "Caption": "Event SB"
+            },
+            {
+              "SourceFieldName": "VEHICLE_SB_TEXT",
+              "Fieldlink": "VEHICLE_SB_TEXT",
+              "IsList": "true",
+              "Type": "supptypevehiclelookup",
+              "Caption": "Vehicle SB"
+            },
+            {
+              "SourceFieldName": "USER_SB_USRGRP",
+              "Fieldlink": "USER_SB_USRGRP",
+              "IsList": "true",
+              "Type": "supptypeuserlookup",
+              "Caption": "User SB"
+            },
+            {
+              "SourceFieldName": "USER_GROUP__USRGRP",
+              "Fieldlink": "USER_GROUP__USRGRP",
+              "IsList": "true",
+              "Type": "supptypeuserlookup",
+              "Caption": "User Group SB"
+            },
+            {
+              "SourceFieldName": "MULTI_TEXT__TXCD",
+              "Fieldlink": "MULTI_TEXT__TXCD",
+              "IsList": "true",
+              "Type": "supptypememo",
+              "Caption": "Multi Text/Codes SB"
+            },
+            {
+              "SourceFieldName": "MULTI_ENTIT",
+              "Fieldlink": "MULTI_ENTIT",
+              "IsList": "true",
+              "Type": "supptypemultientity",
+              "Caption": "Multi Entity SB",
+              "Delimeter": "|"
+            },
+            {
+              "SourceFieldName": "MULTI_STATE",
+              "Fieldlink": "MULTI_STATE",
+              "IsList": "true",
+              "Type": "supptypemultistate",
+              "Caption": "Multi State SB",
+              "CodesTable": "STATES",
+              "Delimeter": "|"
+            },
+            {
+              "SourceFieldName": "MULTI_CODEN",
+              "Fieldlink": "MULTI_CODEN",
+              "IsList": "true",
+              "Type": "supptypemulticode",
+              "Caption": "MULTI CODE NEW SB",
+              "Delimeter": "|"
+            }
+          ]
         }
-
-
       },
       "MMSEA": {
         "QUERY": {
@@ -7414,7 +7413,7 @@
         ]
 
       },
-      "CLAIMSGC": {
+      "GeneralClaims": {
         "Fields": [
           //sbose34 added for BEAKON
           {
