@@ -254,7 +254,10 @@ namespace Utilities.API.Helpers.TaskManager
             else
             {
                 lobCodes.Add(new Codes() { Id = firstLOB });
-                lobCodes.Add(new Codes() { Id = secondLOB });
+                if (secondLOB != 0)
+                {
+                    lobCodes.Add(new Codes() { Id = secondLOB });
+                }
             }
 
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
