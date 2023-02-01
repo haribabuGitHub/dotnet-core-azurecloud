@@ -544,6 +544,18 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PerClaimerCoveragePayLimitsExceeded']")]
         public bool PerClaimPerCoveragePayLimitsExceeded { get; set; }
 
+        //rma-99950 starts
+        /// <summary>
+        /// Gets or sets a value indicating whether [Per financial key Pay Limits Exceeded].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Per financial key Pay ]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='PerReserveMaximumPayLimitsExceeded']")]
+        public bool PerReserveMaximumPayLimitsExceeded { get; set; }
+
+        //rma-99950 ends
+
         /// <summary>
         /// Gets or sets a value indicating whether [QueuePayment].
         /// </summary>

@@ -140,6 +140,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"PrintAdjusterOnStub", "PRINT_ADJ_ON_STUB"},
             {"ClearEftPymt", "CLEAR_EFT_PYMT"},
             {"EftPrintDate", "CHK_EFT_PYMT_DATE"},
+            {"PerReserveMaximumPayLimitsExceeded","PER_RES_MAX_PAY_LMT_EXCD" }//RMA-99950
+
         };
 
         /// <summary>
