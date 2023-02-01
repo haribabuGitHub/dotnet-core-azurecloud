@@ -42,16 +42,26 @@ namespace ImportTools.Models
         //sbose34 added for HTTP Method Identification
         public string HTTPMethods(dynamic inputobject, Globals Globals)
         {
-            if (((IDictionary<string, object>)inputobject).ContainsKey("httpMethod"))
+            //sbose34 changes for RMA-100680-start
+
+            if ((((IDictionary<string, object>)inputobject).ContainsKey("httpMethod")) && (Globals.Metadata.HTTPMethods == "{HTTPMethod}"))
             {
-                string HTTPMethod = Globals.Metadata.HTTPMethods.Replace("{HTTPMethod}", inputobject.httpMethod);
-                Globals.Metadata.HTTPMethods = HTTPMethod;
+                Globals.Metadata.HTTPMethods = Globals.Metadata.HTTPMethods.Replace("{HTTPMethod}", inputobject.httpMethod);
             }
-            if (((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod"))
+            else if (((IDictionary<string, object>)inputobject).ContainsKey("httpMethod"))
             {
-                string SecondHTTPMethods = Globals.Metadata.SecondHTTPMethods.Replace("{SecondHTTPMethod}", inputobject.secondHTTPMethod);
-                Globals.Metadata.SecondHTTPMethods = SecondHTTPMethods;
+                Globals.Metadata.HTTPMethods = inputobject.httpMethod;
             }
+            if ((((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod")) && (Globals.Metadata.SecondHTTPMethods == "{SecondHTTPMethod}"))
+            {
+                Globals.Metadata.SecondHTTPMethods = Globals.Metadata.SecondHTTPMethods.Replace("{SecondHTTPMethod}", inputobject.secondHTTPMethod);
+            }
+            else if (((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod"))
+            {
+                Globals.Metadata.SecondHTTPMethods = inputobject.secondHTTPMethod;
+            }
+            //sbose34 changes for RMA-100680 -end
+
             return Globals.Metadata.HTTPMethods;
         }
         //sbose34 added for PPY
