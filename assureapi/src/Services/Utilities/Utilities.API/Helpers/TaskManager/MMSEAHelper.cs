@@ -110,6 +110,10 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 this.BindImportData(mmsea, userLogin);
             }
+            else
+            {
+                this.BindExtractData(mmsea, userLogin);
+            }
 
             return mmsea;
         }
@@ -146,6 +150,16 @@ namespace Utilities.API.Helpers.TaskManager
                 objRequest.ModeTypeA.Desc = codeDesc;
             }
 
+            objRequest.RREIdList = this.AppendRREIdList(userLogin.objRiskmasterDatabase.ConnectionString);
+            bool isRREPresent = objRequest.RREIdList.Exists(x => x.Value == objRequest.RREId);
+            if (objRequest.RREIdList.Count == 0 || (!isRREPresent))
+            {
+                objRequest.RREId = string.Empty;
+            }
+        }
+
+        private void BindExtractData(Mmsea objRequest, UserLogin userLogin)
+        {
             objRequest.RREIdList = this.AppendRREIdList(userLogin.objRiskmasterDatabase.ConnectionString);
             bool isRREPresent = objRequest.RREIdList.Exists(x => x.Value == objRequest.RREId);
             if (objRequest.RREIdList.Count == 0 || (!isRREPresent))
@@ -202,44 +216,61 @@ namespace Utilities.API.Helpers.TaskManager
         private ExtractToolOptionSetCollection MMSEAExtractOptionSet(Mmsea mmsea, UserLogin objUser)
         {
             ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
-            this.GetEntityIdFromRREID(mmsea, objUser.objRiskmasterDatabase.ConnectionString, extractToolOptionSetCollection, objUser);
-
+            this.SetOptionsetForMMSEAExtract(mmsea, objUser.objRiskmasterDatabase.ConnectionString, extractToolOptionSetCollection, objUser);
             return extractToolOptionSetCollection;
         }
 
-        private void GetEntityIdFromRREID(Mmsea mmsea, string connectionString, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionsetForMMSEAExtract(Mmsea mmsea, string connectionString, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
             ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
-
-           
-            int entity_id = 0;
-            int first_LOB = 0;
-            int second_LOB = 0;
+            int entityId = 0;
+            int firstLOB = 0;
+            int secondLOB = 0;
+            int entityTableId = 0;
             List<Codes> lobCodes = new List<Codes>();
-            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY.ENTITY_TABLE_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE FROM ENTITY FULL OUTER JOIN ENTITY_X_MMSEA ON ENTITY.ENTITY_ID = ENTITY_X_MMSEA.ENTITY_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + mmsea.RREId;
+            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY.ENTITY_TABLE_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE FROM ENTITY FULL OUTER JOIN ENTITY_X_MMSEA ON ENTITY.ENTITY_ID = ENTITY_X_MMSEA.ENTITY_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
                 while (objReader.Read())
                 {
-                    entity_id = objReader.GetInt("ENTITY_ID");
-                    first_LOB = objReader.GetInt("LINE_OF_BUS_CODE");
-                    second_LOB = objReader.GetInt("SECOND_LOB_CODE");
+                    entityId = objReader.GetInt("ENTITY_ID");
+                    entityTableId = objReader.GetInt("ENTITY_TABLE_ID");
+                    firstLOB = objReader.GetInt("LINE_OF_BUS_CODE");
+                    secondLOB = objReader.GetInt("SECOND_LOB_CODE");
                 }
             }
 
-            if (entity_id == -2)
+            if (firstLOB == -3)
             {
-              
-                lobCodes.Add(new Codes() { Id = first_LOB });
-                lobCodes.Add(new Codes() { Id = second_LOB });
+                lobCodes.Add(new Codes() { Id = 243 });
+                lobCodes.Add(new Codes() { Id = 241 });
+                lobCodes.Add(new Codes() { Id = 242 });
+                lobCodes.Add(new Codes() { Id = 847 });
+            }
+            else
+            {
+                lobCodes.Add(new Codes() { Id = firstLOB });
+                lobCodes.Add(new Codes() { Id = secondLOB });
             }
 
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_TYPE_CODE", "=", "Claim Search->Claim->Claim Info->Claim Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_TYPE", mmsea.ClaimType));
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT|PRIMARY_CLMNT_FLAG", "=", "Claim Search->Claimant->Claimant->Primary Claimant?", TMConstants.BooleanFieldType, mmsea.ExportOnlyPrimaryClaimant.ToString(), string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ENTITY_TABLE_ID", entityTableId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
 
             optionSet.filterCriteria.Add(filterCriteria);
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
