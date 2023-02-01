@@ -5,7 +5,6 @@
 namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
@@ -16,7 +15,6 @@ namespace Utilities.API.Helpers
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
-    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// LoggedInUserListHelper.

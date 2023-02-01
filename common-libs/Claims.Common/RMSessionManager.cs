@@ -278,7 +278,7 @@ namespace Claims.Common
                     objUserSession.LastChanged = dbReader["LASTCHANGE"].ToString();
                     objUserSession.SessionRowID = dbReader["SESSION_ROW_ID"].ToString();
                     objUserSession.LoginName = dbReader["LOGIN_NAME"].ToString();
-                    objUserSession.DSNID = dbReader["DSNID"].ToString();
+                    objUserSession.DsnId = dbReader["DSNID"].ToString();
                     objUserSession.ProtectedToken = dbReader["PROTECTED_TICKET"].ToString();
                     objUserBinaryItem.BinaryName = dbReader["BINARY_NAME"].ToString();
                     objUserBinaryItem.BinaryValue = dbReader.GetAllBytes("BINARY_VALUE");

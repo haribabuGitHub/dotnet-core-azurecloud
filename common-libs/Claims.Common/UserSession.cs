@@ -54,7 +54,7 @@ namespace Claims.Common
             set;
         }
 
-        public string DSNID
+        public string DsnId
         {
             get;
             set;

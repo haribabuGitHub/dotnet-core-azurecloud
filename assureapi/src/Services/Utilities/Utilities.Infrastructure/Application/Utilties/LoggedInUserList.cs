@@ -60,12 +60,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Constructor
         /// </summary>
         /// <param name="p_sDSN">Connection string</param>
-        /// <param name="p_sSecureDSN">Security Connection string</param>
         /// <param name="p_iClientId">Client ID</param>
-        /// <param name="configuration">Configration</param>
-        /// <param name="connectionStrings">Connection String</param>
         /// <param name="userLogin"> UserLogin</param>
-        public LoggedInUserList(string p_sDSN, string p_sSecureDSN, int p_iClientId, UserLogin userLogin)
+        public LoggedInUserList(string p_sDSN, int p_iClientId, UserLogin userLogin)
         {
             m_sDSN = p_sDSN;
             m_iClientId = p_iClientId;
@@ -108,9 +105,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Function Gets data to populate Screen
         /// </summary>
-        /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
+        /// <param name="p_objXmlIn">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(string p_sSessionObjUser, XmlDocument p_objXmlIn)
+        public XmlDocument Get(XmlDocument p_objXmlIn)
         {
             try
             {
@@ -138,7 +135,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
                     sqlParameters.Add("strUserName", objSession.LoginName);
-                    sqlParameters.Add("strDsnID", objSession.DSNID);
+                    sqlParameters.Add("strDsnID", objSession.DsnId);
                     GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser) ;
                 }
 
@@ -155,7 +152,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
-        /// 
+        /// External Logout Details
         /// </summary>
         /// <returns></returns>
         public XmlDocument ExternalLogOutDetails()

@@ -41,8 +41,8 @@ namespace Utilities.Infrastructure
 			LoggedInUserList objList;
             try
 			{
-				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId, userLogin);			
-				p_objXmlOut=objList.Get(AppConstants.SESSION_OBJ_USER, p_objXmlIn);
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);			
+				p_objXmlOut=objList.Get(p_objXmlIn);
 				return true;
 
 			}
@@ -77,7 +77,7 @@ namespace Utilities.Infrastructure
             try
 			{
 
-				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId, userLogin);
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);
 				objList.DeleteSession(p_objXmlIn);
 				
 				return true;
@@ -94,8 +94,7 @@ namespace Utilities.Infrastructure
 				return false;
 			}
 		}
-        #endregion
-
+        
         /// <summary>
         /// 
         /// </summary>
@@ -108,7 +107,7 @@ namespace Utilities.Infrastructure
             LoggedInUserList objList;
             try
             {
-				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ConnectionStrings.RMXSecurity, userLogin.ClientId,  userLogin);
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId,  userLogin);
 				p_objXmlOut = objList.ExternalLogOutDetails();
                 return true;
 
@@ -124,5 +123,6 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
-    }
+		#endregion
+	}
 }
