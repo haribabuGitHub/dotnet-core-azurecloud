@@ -281,11 +281,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				tl.PerformLayout(true);
 				float contentWidth = tl.ContentWidth;
 				textHeight = tl.ContentHeight;
-
-				var line = tl.Lines[tl.Lines.Count - 1];
-				var run = line.GlyphRuns[0];
-				var baselineOffset = run.BaselineOffset;
-
+				float baselineOffset = default;
+				if (tl.Lines.Count > 0)
+				{
+					var line = tl.Lines[tl.Lines.Count - 1];
+					var run = line.GlyphRuns[0];
+					baselineOffset = run.BaselineOffset;
+				}
 				var p = _lastBaselineOffset.HasValue ?
 					new PointF(_ip.X, _ip.Y + _lastBaselineOffset.Value - baselineOffset) : _ip;
 				page.Graphics.DrawTextLayout(tl, p);

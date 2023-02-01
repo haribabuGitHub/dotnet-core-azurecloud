@@ -112,24 +112,29 @@ namespace Search.Infrastructure.Adaptors
         {
             int pageSize = 0;
             ResultList outResultList;
+            string printResultBase64 = string.Empty;
             bool returnValue = false;
             string pdfDocPath = string.Empty;
             Results objSearchResultList = null;
             Tuple<int, string> paramTuple = new Tuple<int, string>(pageSize, sortData);
             try
             {
-                outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
+                if (listData.Count > 0)
                 {
-                    IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
-                };
-                MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, state, ref pdfDocPath, httpContextAccessor, paramTuple);
+                    outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
+                    {
+                        IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
+                    };
+                    MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, state, ref pdfDocPath, httpContextAccessor, paramTuple);
 
-                if (returnValue)
-                {
-                    objSearchResultList.AdditionalParams.ExportToExcel = pdfDocPath;
+                    if (returnValue)
+                    {
+                        objSearchResultList.AdditionalParams.ExportToExcel = pdfDocPath;
+                    }
+
+                    printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
                 }
 
-                var printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
                 return printResultBase64;
             }
             catch (RMAppException p_objException)

@@ -179,6 +179,14 @@ namespace Search.Application.Models
         /// <value>
         /// The search fields.
         /// </value>
+        public List<Field> ViewSearchFields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the search fields.
+        /// </summary>
+        /// <value>
+        /// The search fields.
+        /// </value>
         public List<DisplayField> DisplayFields { get; set; }
 
         /// <summary>

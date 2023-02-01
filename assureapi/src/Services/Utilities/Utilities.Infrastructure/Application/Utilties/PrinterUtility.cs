@@ -115,7 +115,7 @@ namespace Utilities.Infrastructure.Application.Utilties
                         objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
                         foreach (PrinterEntity row in item)
                         {
-                            CurrentColumnCountForBody(ref currentColumnCount, row, ref counter);
+                            CurrentColumnCountForBody(ref currentColumnCount, row, ref counter, objPrintWrapper);
                         }
                         if (this.printLineAfterRow)
                         {
@@ -139,10 +139,8 @@ namespace Utilities.Infrastructure.Application.Utilties
             }
         }
 
-        public void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter)
+        public void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter, PrintWrapper objPrintWrapper)
         {
-
-            objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
             if (currentColumnCount < this.maxColumnCount && !string.IsNullOrEmpty(row.ColumnValue))
             {
                 objPrintWrapper.SetFont(row.FontSize);

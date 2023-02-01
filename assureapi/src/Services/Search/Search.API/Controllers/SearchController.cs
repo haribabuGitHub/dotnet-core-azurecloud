@@ -352,12 +352,14 @@ namespace Search.API.Controllers
         /// <param name="field"> Field.</param>
         /// <param name="viewId">ViewId.</param>
         /// <param name="formName">Form Name.</param>
+        /// <param name="type">Action Type.</param>
         /// <returns>Excel Data.</returns>
-        [Route("updateSearchForUser/{viewId}/{formname}")]
+        [Route("updateSearchForUser/{viewId}/{formname}/{type}")]
         [HttpPost]
-        public async Task<IActionResult> SaveFieldsForUser([FromBody] Field field, [FromRoute] int viewId, [FromRoute] string formName)
+        public async Task<IActionResult> SaveFieldsForUser([FromBody] Field field, [FromRoute] int viewId, [FromRoute] string formName, [FromRoute] int type)
         {
-            this.searchHelper.UpdateUserPrefXmlForSearchField(formName, viewId, field, this.UserLogin);
+            int actionType = type;
+            this.searchHelper.UpdateUserPrefXmlForSearchField(formName, viewId, field, this.UserLogin, type);
             return await Task.Run(() => this.Ok());
         }
     }
