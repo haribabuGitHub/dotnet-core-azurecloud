@@ -463,6 +463,26 @@ namespace Utilities.API.Helpers
         private const int UPLOADCONFIGSETTINGFUNCID = 1202000;
 
         /// <summary>
+        /// Transaction Type Change.
+        /// </summary>
+        private const int TRANSACTIONTYPECHANGEFUNCID = 1201100;
+
+        /// <summary>
+        /// Auto Mail Merge Setup.
+        /// </summary>
+        private const int AUTOMAILMERGESETUPFUNCID = 1201200;
+
+        /// <summary>
+        /// Juris Option.
+        /// </summary>
+        private const int JURISOPTIONFUNCID = 1201300;
+
+        /// <summary>
+        /// Froi Option.
+        /// </summary>
+        private const int FROIOPTIONFUNCID = 1201300;
+
+        /// <summary>
         /// History tracking.
         /// </summary>
         private const int HISTORYTRACKINGFUNCID = 94000050;
@@ -682,6 +702,10 @@ namespace Utilities.API.Helpers
                 "PVList" => objHelper.GetSecuritySettings(POWERVIEWFUNCID, 0, userLogin.ClientId, userLogin),
                 "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
                 "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
+                "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
+                "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
+                "JurisOptions" => objHelper.GetSecuritySettings(JURISOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
