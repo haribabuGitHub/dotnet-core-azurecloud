@@ -143,7 +143,7 @@ namespace Search.Infrastructure.Helpers
         /// <exception cref="RMAppException">An error has occurred generating Report.</exception>
         public MemoryStream PrintSearchList(dynamic listData, Results objSearchResultList, SearchRun outSearchRun, ClaimsGridState claimsGridState)
         {
-            MemoryStream objMemoryStream = new MemoryStream();
+            MemoryStream objMemoryStream;
             Dictionary<string, float> headerList = new Dictionary<string, float>();
             Dictionary<string, float> footerList = new Dictionary<string, float>();
             List<List<PrinterEntity>> bodyList = new List<List<PrinterEntity>>();
