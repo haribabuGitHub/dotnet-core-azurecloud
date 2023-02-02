@@ -2254,6 +2254,10 @@
 		<item id="view" funcid="8200001" />
 		<item id="update" funcid="8200002" />
 	</claimtypevsacordform>
+	<lssinterfacelog funcid="79650">
+		<item id="view" funcid="79651" />
+		<item id="update" funcid="79652" />
+	</lssinterfacelog>
  <oshareportqueue funcid="9200000">
     <item id="view" funcid="9200001" />
     <item id="update" funcid="9200002" />

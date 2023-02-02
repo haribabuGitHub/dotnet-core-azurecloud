@@ -439,7 +439,7 @@ namespace Claims.Common
                 {
                     sDateFormat = GetDateFormatForLanguageCode(p_LangCode, p_iClientId, configJson, ConnectionStringKeys);
                 }
-                string svalueExpected = dtvalue.ToString(sDateFormat);
+                string svalueExpected = dtvalue.ToString(sDateFormat, CultureInfo.InvariantCulture);
                 if (String.Compare(sValue, svalueExpected) != 0)
                 {
                     sUIDate = svalueExpected;

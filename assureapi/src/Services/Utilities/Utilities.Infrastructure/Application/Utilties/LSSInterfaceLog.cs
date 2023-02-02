@@ -10,6 +10,7 @@ using System.Xml;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -32,12 +33,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
-        public LssInterfaceLog(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LssInterfaceLog(UserLogin userLogin)
 		{
-			m_sConnectionString = p_sConnectionString;
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
+			m_sConnectionString = userLogin.objRiskmasterDatabase.ConnectionString;
+            m_iClientId = userLogin.ClientId;
+            configKeys = userLogin.Configuration;
+            connectionStrings = userLogin.ConnectionStrings;
         }
        
         public int LanguageCode 
@@ -258,7 +259,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (Conversion.ConvertObjToStr(dr["DTTM_RCD_ADDED"]).Length == 14)
             {
-                string tmpDate = Conversion.GetUIDate(Conversion.ConvertObjToStr(dr["DTTM_RCD_ADDED"]), LanguageCode.ToString(), m_iClientId, configKeys, connectionStrings); // rgulati9
+                string tmpDate = Conversion.GetUIDate(Conversion.GetDBDateFormat(Conversion.ConvertObjToStr(dr["DTTM_RCD_ADDED"]), "d"), LanguageCode.ToString(), m_iClientId, configKeys, connectionStrings); // rgulati9
                 string tmpTime = Conversion.GetUITime(Conversion.ConvertObjToStr(dr["DTTM_RCD_ADDED"]).Substring(8, 6), LanguageCode.ToString(), m_iClientId, configKeys, connectionStrings); // rgulati9                                                           
                 objTmpElement.SetAttribute("Date", tmpDate);
                 objTmpElement.SetAttribute("Time", tmpTime);
@@ -274,24 +275,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.SetAttribute("ResponsePacket", Conversion.ConvertObjToStr(dr["RESULT_XML"]).Trim().Replace("'", "#?#%?%#?#"));
 
             sTmp = string.Empty;
-            objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT EVENT_STATUS FROM DX_EVENTHISTORY WHERE EVENT_ID = " + Conversion.ConvertObjToStr(dr["EVENT_ID"]) + " ORDER BY HISTORY_ID");
-            while (objReader.Read())
+
+            using (objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT EVENT_STATUS FROM DX_EVENTHISTORY WHERE EVENT_ID = " + Conversion.ConvertObjToStr(dr["EVENT_ID"]) + " ORDER BY HISTORY_ID"))
             {
-                objCache.GetCodeInfo(Conversion.ConvertObjToInt(objReader.GetValue(0), m_iClientId), ref sCode, ref sCodeDesc, this.LanguageCode);
-                if (string.IsNullOrEmpty(sTmp))
-                    sTmp = sCodeDesc;
-                else
-                    sTmp = string.Join(sCodeDesc, "\\n", sTmp);             
+                while (objReader.Read())
+                {
+                    objCache.GetCodeInfo(Conversion.ConvertObjToInt(objReader.GetValue(0), m_iClientId), ref sCode, ref sCodeDesc, this.LanguageCode);
+                    if (string.IsNullOrEmpty(sTmp))
+                        sTmp = sCodeDesc;
+                    else
+                        sTmp = string.Join(",", sTmp, "\\n", sCodeDesc).Replace(",", "");
+                }
             }
-            objReader.Close();
+
             objTmpElement.SetAttribute("Events", sTmp.Trim().Replace("'", "&apos;"));
             sTmp = string.Empty;
-            objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT EXCEPTION_MSG FROM DX_EVENTEXCEPTIONS WHERE EVENT_ID = " + Conversion.ConvertObjToStr(dr["EVENT_ID"]));
-            if (objReader.Read())
-            {
-                sTmp = Conversion.ConvertObjToStr(objReader.GetValue(0));
+
+            using (objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT EXCEPTION_MSG FROM DX_EVENTEXCEPTIONS WHERE EVENT_ID = " + Conversion.ConvertObjToStr(dr["EVENT_ID"]))) { 
+                if (objReader.Read())
+                {
+                    sTmp = Conversion.ConvertObjToStr(objReader.GetValue(0));
+                }
             }
-            objReader.Close();
+
         }
 
         /// <summary>
