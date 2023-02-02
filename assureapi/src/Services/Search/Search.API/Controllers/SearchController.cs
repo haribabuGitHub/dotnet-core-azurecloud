@@ -4,9 +4,7 @@
 namespace Search.API.Controllers
 {
     using System;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Claims.Common;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
@@ -19,7 +17,6 @@ namespace Search.API.Controllers
     using Search.Application.Models;
     using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Interface;
-    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// SearchController.
