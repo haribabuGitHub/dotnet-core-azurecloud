@@ -589,7 +589,7 @@ namespace Utilities.API.Helpers
             bool isAllowed = systemModuleName switch
             {
                 "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
-                "temporaryaccesslinks" => objHelper.GetSecuritySettings(TEMPORARYACCESSLINKFUNCID, 0, userLogin.ClientId, userLogin),
+                "temporaryaccesslinks" => objHelper.CheckTemporaryAccessLinksList(objSettings, userLogin, TEMPORARYACCESSLINKFUNCID),
                 "BillingOptions" => objHelper.CheckBillingOptions(userLogin),
                 "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin),
                 "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),

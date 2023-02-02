@@ -796,6 +796,18 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Method will used to check whether access for the temporary Access Links List .
+        /// </summary>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="rmbTempAccess">RMB Temp Access.</param>
+        /// <returns>Temporary.</returns>
+        internal bool CheckTemporaryAccessLinksList(SysSettings oSettings, UserLogin userLogin, int rmbTempAccess)
+        {
+            return oSettings.UseTempAccess != 0 && userLogin.IsAllowedEx(rmbTempAccess);
+        }
+
+        /// <summary>
         /// Method will used to check whether Entity Cleanup Tool.
         /// </summary>
         /// <param name="oSettings">Sys Settings.</param>
