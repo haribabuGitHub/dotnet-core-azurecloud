@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI.Helpers
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
@@ -20,6 +21,51 @@ namespace Claims.ResourceAPI.Helpers
     public static class SqlHelper
     {
         /// <summary>
+        /// Set Grid State.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="gridState">The grid State.</param>
+        /// <param name="userLogin">The user login.</param>
+        public static void SaveGridState(string gridId, string gridState, UserLogin userLogin)
+        {
+            DbWriter objWriter;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            StringBuilder strSQL = new StringBuilder();
+            dictParams.Add("USERID", userLogin.UserId);
+            dictParams.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
+            dictParams.Add("GRIDID", gridId);
+            dictParams.Add("LANG_ID", userLogin.objUser.NlsCode);
+
+            strSQL.AppendFormat("SELECT Count(ROW_ID) from USER_GRID_STATE Where USERID = {0} AND DSNID={1} AND GRIDID = {2} AND LANG_ID = {3}", "~USERID~", "~DSNID~", "~GRIDID~", "~LANG_ID~");
+            int iCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.ConnectionStrings.ViewDataSource, strSQL.ToString(), dictParams), userLogin.ClientId);
+
+            if (iCount > 0)
+            {
+                objWriter = DbFactory.GetDbWriter(userLogin.ConnectionStrings.ViewDataSource);
+                objWriter.Tables.Add("USER_GRID_STATE");
+                objWriter.Fields.Add("GRID_STATE", gridState);
+                objWriter.Where.Add(string.Format("USERID={0} AND DSNID={1} AND GRIDID='{2}' AND LANG_ID = {3}", userLogin.UserId, userLogin.objRiskmasterDatabase.DataSourceId, gridId, userLogin.objUser.NlsCode));
+                objWriter.Execute();
+            }
+            else
+            {
+                objWriter = DbFactory.GetDbWriter(userLogin.ConnectionStrings.ViewDataSource);
+                objWriter.Tables.Add("USER_GRID_STATE");
+                if (DbFactory.GetDatabaseType(userLogin.ConnectionStrings.ViewDataSource) == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    objWriter.Fields.Add("ROW_ID", DbFactory.ExecuteScalar(userLogin.ConnectionStrings.ViewDataSource, "SELECT SEQ_GRID_ROWID.NEXTVAL FROM DUAL"));
+                }
+
+                objWriter.Fields.Add("USERID", userLogin.UserId);
+                objWriter.Fields.Add("GRIDID", gridId);
+                objWriter.Fields.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
+                objWriter.Fields.Add("GRID_STATE", gridState);
+                objWriter.Fields.Add("LANG_ID", userLogin.objUser.NlsCode);
+                objWriter.Execute();
+            }
+        }
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>
@@ -28,7 +74,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="defaultState">if set to <c>true</c> [default state].</param>
         /// <returns>string value.</returns>
-        internal static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, bool defaultState = false)
+        public static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, bool defaultState = false)
         {
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -48,39 +94,39 @@ namespace Claims.ResourceAPI.Helpers
                                 .Append(" AND (GROUPID = ~GROUPID~ OR GROUPID = -1 OR GROUPID = 0 OR GROUPID IS NULL)")
                                 .Append(" AND (DSNID = ~DSNID~ OR DSNID = 0 )");
             using (DbReader oDBReader = DbFactory.ExecuteReader(connectionStringKeys.ViewDataSource, query.ToString(), dictParams))
+            {
+                while (oDBReader.Read())
                 {
-                    while (oDBReader.Read())
-                    {
-                        gridState = new Tuple<int, int, int, string>(oDBReader.GetInt("USERID"), oDBReader.GetInt("GROUPID"), oDBReader.GetInt("LANG_ID"), oDBReader.GetString("GRID_STATE"));
-                        gridStates.Add(gridState);
-                    }
+                    gridState = new Tuple<int, int, int, string>(oDBReader.GetInt("USERID"), oDBReader.GetInt("GROUPID"), oDBReader.GetInt("LANG_ID"), oDBReader.GetString("GRID_STATE"));
+                    gridStates.Add(gridState);
                 }
+            }
 
             gridState = gridStates.FirstOrDefault(x => x.Item1 == 0 && x.Item2 == 0);
             if (!object.ReferenceEquals(gridState, null))
-                 {
-                    defaultGridState = gridState.Item4;
-                }
+            {
+                defaultGridState = gridState.Item4;
+            }
 
             if (defaultState)
-                {
-                    return defaultGridState;
-                }
+            {
+                return defaultGridState;
+            }
 
             gridState = gridStates.FirstOrDefault(x => x.Item1 == userLogin.UserId && x.Item3.Equals(userLogin.objUser.NlsCode));
             sGridState = SetGridState(sGridState, gridState, userLogin, gridStates);
 
             if (string.IsNullOrEmpty(sGridState))
+            {
+                sGridState = defaultGridState;
+            }
+            else
+            {
+                if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) || gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)) && (!sGridState.Contains("displayName") && sGridState.Contains("headerName")))
                 {
-                    sGridState = defaultGridState;
+                    sGridState = AddMissingColumns<ClaimsGridState>(sGridState, defaultGridState);
                 }
-                else
-                {
-                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) || gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)) && (!sGridState.Contains("displayName") && sGridState.Contains("headerName")))
-                    {
-                          sGridState = AddMissingColumns<ClaimsGridState>(sGridState, defaultGridState);
-                    }
-                }
+            }
 
             return sGridState;
         }

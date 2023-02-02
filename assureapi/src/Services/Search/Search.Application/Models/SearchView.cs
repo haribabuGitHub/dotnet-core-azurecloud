@@ -37,6 +37,11 @@ namespace Search.Application.Models
         public bool IsDynamicSearch { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether gets or set default view or not.
+        /// </summary>
+        public bool IsDefaultView { get; set; }
+
+        /// <summary>
         /// Gets or sets search view options.
         /// </summary>
         public Options Options { get; set; }

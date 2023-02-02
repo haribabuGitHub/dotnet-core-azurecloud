@@ -112,5 +112,10 @@ namespace Search.Application.Models
         /// The export to excel.
         /// </value>
         public string ExportToExcel { get; set; }
+
+        /// <summary>
+        /// Gets or sets search dispalay column.
+        /// </summary>
+        public string DisplayColumn { get; set; }
     }
 }

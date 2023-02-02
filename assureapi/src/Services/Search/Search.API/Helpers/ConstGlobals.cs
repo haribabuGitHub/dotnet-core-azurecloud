@@ -157,5 +157,35 @@ namespace Search.API.Helpers
         /// The temp tabl ename for policy.
         /// </summary>
         public const string POLICYTEMPTABLE = "[CLAIM_POL_TEMP]";
+
+        /// <summary>
+        /// Replaces the special character to words.
+        /// </summary>
+        /// <param name="strReplace">The string replace.</param>
+        /// <returns>special character.</returns>
+        public static string ReplaceSpecialCharacterToWords(string strReplace)
+        {
+            string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
+                    .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
+                    .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
+                    .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
+                    .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
+            return strRepalceString;
+        }
+
+        /// <summary>
+        /// Replaces the special character to words.
+        /// </summary>
+        /// <param name="strReplace">The string replace.</param>
+        /// <returns>special character.</returns>
+        public static string ReplaceWordsToSpecialCharacter(string strReplace)
+        {
+            string strRepalceString = strReplace.Replace("SBLANK", " ").Replace("SBSLASH", "/")
+                    .Replace("STILED", "~").Replace("SXCLAIMATION", "!").Replace("SATADD", "@")
+                    .Replace("SHASH", "#").Replace("SDOLLAR", "$").Replace("SPERCENT", "%").Replace("SCAP", "^")
+                    .Replace("SAMPERSAND", "&").Replace("SSTAR", "*").Replace("SUBRACE", "(").Replace("SLBRACE", ")")
+                    .Replace("SDASH", "-").Replace("SFSLASH", "\"").Replace("SQUES", "?").Replace("SDOTS", ".");
+            return strRepalceString;
+        }
     }
 }

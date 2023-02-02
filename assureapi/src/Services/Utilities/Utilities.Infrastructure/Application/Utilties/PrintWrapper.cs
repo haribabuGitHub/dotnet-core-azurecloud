@@ -1,6 +1,6 @@
 using System;
 using Claims.ExceptionTypes;
-using Claims.Common ;
+using Claims.Common;
 using System.IO;
 using GrapeCity.Documents.Pdf;
 using GDT = GrapeCity.Documents.Text;
@@ -10,24 +10,24 @@ using GrapeCity.Documents.Text;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-	
+
 	public class PrintWrapper
 	{
 		#region Variable Declarations
 		/// <summary>
 		/// Private variable to store GcPdfDocument object instance.
 		/// </summary>
-		static GcPdfDocument m_objPrintDoc = null ;
+		static GcPdfDocument m_objPrintDoc = new GcPdfDocument();
 
 		/// <summary>
 		/// Private variable to store CurrentX
 		/// </summary>
-		private float m_dblCurrentX = 0 ;
+		private readonly float m_dblCurrentX = 0;
 
 		/// <summary>
 		/// Private variable to store CurrentX
 		/// </summary>
-		private float m_dblPageLimit = 0 ;
+		private float m_dblPageLimit = 0;
 
 		/// <summary>
 		/// Structure for TextStyle
@@ -51,7 +51,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			FontName = "Aria",
 			Bold = false,
-			FontSize = 10,
+			FontSize = 6,
 			ForeColor = Color.Black,
 			GlyphAdvanceFactor = 1.0f,
 			Italic = false,
@@ -76,32 +76,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Private variable to store PageWidth
 		/// </summary>
-		private float m_dblPageWidth = 0 ;
+		private float m_dblPageWidth = 0;
 
 		/// <summary>
 		/// Private variable to store PageHeight
 		/// </summary>
-		private float m_dblPageHeight = 0 ;		
+		private float m_dblPageHeight = 0;
 
 		private int m_iPageNumber = 1;
 		private readonly float MarginLeft;
 		private readonly float MarginRight;
-		private  float? _lastBaselineOffset = null;
-		
-		private  PointF _ip;
+		private float? _lastBaselineOffset = null;
+
+		private PointF _ip;
 		private float textHeight = 11;
 		private readonly float textWidthSingleChar = 5;
 		private readonly int m_iClientId = 0;
-		private readonly string fontFromFile ;
+		private readonly string fontFromFile;
 		#endregion
 
 		#region Constructor
 		/// <summary>
 		/// Constructor, initializes the variables to the default value
 		/// </summary>		
-		internal PrintWrapper(int p_iClientId, string fontPath)
+		public PrintWrapper(int p_iClientId, string fontPath)
 		{
-			m_objPrintDoc = new GcPdfDocument();
 			m_objFont.Font = GDT.Font.FromFile(fontPath + "\\GrapeCityPdfResources\\Fonts\\arial.ttf");
 			fontFromFile = fontPath;
 			MarginLeft = 0;
@@ -110,33 +109,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			_ip = new PointF(MarginLeft, MarginTop);
 			m_iClientId = p_iClientId;
 		}
-		#endregion 
+		#endregion
 
 		/// <summary>
 		/// Initialize the document
 		/// </summary>
 		/// <param name="p_bIsLandscape">IsLandscape</param>
-		internal void StartDoc( bool p_bIsLandscape )
-		{ 
-            try
-            {
-				var page = m_objPrintDoc.NewPage();
+		public void StartDoc(bool p_bIsLandscape)
+		{
+			try
+			{
 				m_objPrintDoc.Landscape = p_bIsLandscape;
-				m_dblPageHeight = page.Size.Height;
-				m_dblPageWidth = page.Size.Width;
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("PrintWrapper.StartDoc.Error", m_iClientId), p_objEx);
-            }
-            
+				var page = m_objPrintDoc.NewPage();
+				this.m_dblPageHeight = page.Size.Height;
+				this.m_dblPageWidth = page.Size.Width;
+				if (p_bIsLandscape)
+				{
+					this.m_dblPageWidth += 350;
+				}
+				else
+				{
+					this.m_dblPageHeight += 350;
+				}
+				page.Size = new SizeF(this.m_dblPageWidth, this.m_dblPageHeight);
+			}
+			catch (RMAppException p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("PrintWrapper.StartDoc.Error", m_iClientId), p_objEx);
+			}
+
 		}
 
-		internal void SetY(float? abs, float? offset)
+		public void SetY(float? abs, float? offset)
 		{
 			if (abs.HasValue)
 				_ip.Y = abs.Value;
@@ -148,49 +152,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Read property for PageHeight.
 		/// </summary>
-		internal float PageHeight 
+		public float PageHeight
 		{
 			get
 			{
-				return( m_dblPageHeight );
-			}			
+				return (m_dblPageHeight);
+			}
 		}
 		/// <summary>
 		/// Read property for PageHeight.
 		/// </summary>
-		internal float PageLimit 
+		public float PageLimit
 		{
+			get
+			{
+				return (m_dblPageLimit);
+			}
 			set
 			{
 				m_dblPageLimit = value;
-			}			
+			}
 		}
 
 		/// <summary>
 		/// Read property for PageNumber.
 		/// </summary>
-		internal int PageNumber
+		public int PageNumber
 		{
 			get
 			{
-				return(m_iPageNumber);
-			}			
+				return (m_iPageNumber);
+			}
 		}
 
 		/// <summary>
 		/// Read property for PageWidth.
 		/// </summary>
-		internal float PageWidth 
+		public float PageWidth
 		{
 			get
 			{
-				return( m_dblPageWidth ) ;
-			}			
+				return (m_dblPageWidth);
+			}
 		}
 		/// <summary>
 		/// Read/Write property for CurrentX.
 		/// </summary>
-		internal float CurrentX 
+		public float CurrentX
 		{
 			get
 			{
@@ -209,44 +217,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Read/Write property for CurrentY.
 		/// </summary>
-		internal float CurrentY 
+		public float CurrentY
 		{
 			get
 			{
-				return (_ip.Y) ;
+				return (_ip.Y);
 			}
 			set
 			{
-				_ip.Y = value ;
-			}
-		}		
-
-		/// <summary>
-		/// Read property for FontSize.
-		/// </summary>
-		internal float FontSize 
-		{
-			get
-			{
-				return( m_objFont.FontSize);
+				_ip.Y = value;
 			}
 		}
 
 		/// <summary>
 		/// Read property for FontSize.
 		/// </summary>
-		internal string FontName 
+		public float FontSize
 		{
 			get
 			{
-				return(m_objFont.FontName);
+				return (m_objFont.FontSize);
+			}
+		}
+
+		/// <summary>
+		/// Read property for FontSize.
+		/// </summary>
+		public string FontName
+		{
+			get
+			{
+				return (m_objFont.FontName);
 			}
 		}
 		/// <summary>
 		/// Render Text on the document.
 		/// </summary>
 		/// <param name="p_sPrintText">String text to print</param>
-		internal RectangleF PrintTextNew( string p_sPrintText , bool p_bIsContinue)
+		public RectangleF PrintTextNew(string p_sPrintText, bool p_bIsContinue)
 		{
 			try
 			{
@@ -263,8 +271,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				var page = CurrPage;
 				GDT.TextLayout tl = null;
 				tl = page.Graphics.CreateTextLayout();
-				tl.MaxWidth = page.Size.Width - MarginRight - _ip.X;
-
+				tl.MaxWidth = this.m_dblPageWidth - MarginRight - _ip.X;
 				tl.DefaultFormat.Font = m_objFont.Font;
 				tl.DefaultFormat.FontBold = m_objFont.Bold;
 				tl.DefaultFormat.FontSize = m_objFont.FontSize;
@@ -274,11 +281,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				tl.PerformLayout(true);
 				float contentWidth = tl.ContentWidth;
 				textHeight = tl.ContentHeight;
-
-				var line = tl.Lines[tl.Lines.Count - 1];
-				var run = line.GlyphRuns[0];
-				var baselineOffset = run.BaselineOffset;
-
+				float baselineOffset = default;
+				if (tl.Lines.Count > 0)
+				{
+					var line = tl.Lines[tl.Lines.Count - 1];
+					var run = line.GlyphRuns[0];
+					baselineOffset = run.BaselineOffset;
+				}
 				var p = _lastBaselineOffset.HasValue ?
 					new PointF(_ip.X, _ip.Y + _lastBaselineOffset.Value - baselineOffset) : _ip;
 				page.Graphics.DrawTextLayout(tl, p);
@@ -292,16 +301,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				return textArea;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNew.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNew.Error", m_iClientId), p_objEx);
 			}
 		}
 		/// <summary>
 		/// Render Text on the document.
 		/// </summary>
 		/// <param name="p_sPrintText">String text to print</param>
-		internal RectangleF PrintText( string p_sPrintText , bool p_bIsContinue, TextAlignment p_alignmanet = default)
+		public RectangleF PrintText(string p_sPrintText, bool p_bIsContinue, TextAlignment p_alignmanet = default)
 		{
 			try
 			{
@@ -332,7 +341,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				tl.DefaultFormat.FontSize = m_objFont.FontSize;
 				tl.DefaultFormat.GlyphAdvanceFactor = m_objFont.GlyphAdvanceFactor;
 				tl.DefaultFormat.ForeColor = m_objFont.ForeColor;
-				tl.MaxWidth = page.Size.Width - MarginRight - _ip.X;
+				tl.MaxWidth = this.m_dblPageWidth - MarginRight - _ip.X;
 				tl.Append(textToAdd);
 				tl.PerformLayout(true);
 
@@ -355,25 +364,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				return textArea;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintText.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintText.Error", m_iClientId), p_objEx);
 			}
 		}
-		
+
 		/// <summary>
 		/// Render Text on the document with no "\r" on the end.
 		/// </summary>
 		/// <param name="p_sPrintText">String text to print</param>
-		internal void PrintNextLine()
+		public void PrintNextLine()
 		{
 			try
 			{
-				this.SetY((float)this.CurrentY, textHeight+10);
+				this.SetY(this.CurrentY, textHeight + 10);
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNoCr.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNoCr.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -384,7 +393,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_dblFromY"></param>
 		/// <param name="p_dblToX"></param>
 		/// <param name="p_dblToY"></param>
-		internal void DrawRectangle(double p_dblFromX, double p_dblFromY, double p_dblToX, double p_dblToY)
+		public void DrawRectangle(double p_dblFromX, double p_dblFromY, double p_dblToX, double p_dblToY)
 		{
 			var g = CurrGraphics;
 			g.DrawRectangle(new RectangleF((float)p_dblFromX, (float)p_dblFromY, (float)p_dblToX, (float)p_dblToY), new GrapeCity.Documents.Drawing.Pen(Color.Black, 1));
@@ -394,7 +403,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Render Text on the document with no "\r" on the end.
 		/// </summary>
 		/// <param name="p_sPrintText">String text to print</param>
-		internal void FillRect(double p_dX1, double p_dY1, double p_dX2, double p_dY2)
+		public void FillRect(double p_dX1, double p_dY1, double p_dX2, double p_dY2)
 		{
 			try
 			{
@@ -402,9 +411,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				var rect = new RectangleF((float)p_dX1, (float)p_dY1, (float)p_dX2, (float)p_dY2);
 				g.FillRectangle(rect, Color.LightGray);
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNoCr.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextNoCr.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -412,39 +421,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Print text such that it ends at given X Co-ordinate.
 		/// </summary>
 		/// <param name="p_sPrintText">String text to print</param>
-		internal void PrintTextEndAt( string p_sPrintText )
+		public void PrintTextEndAt(string p_sPrintText)
 		{
 			try
 			{
-				this.CurrentX = m_dblCurrentX - this.GetTextWidth( p_sPrintText ) ;
-				this.PrintText( p_sPrintText,false);
+				this.CurrentX = m_dblCurrentX - this.GetTextWidth(p_sPrintText);
+				this.PrintText(p_sPrintText, false);
 			}
-			catch( RMAppException p_objEx )
+			catch (RMAppException p_objEx)
 			{
-				throw p_objEx ;
-			}
-			catch( Exception p_objEx )
-			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextEndAt.Error", m_iClientId), p_objEx);				
-			}
-		}
-
-		/// <summary>
-		/// Set Font 
-		/// </summary>
-		/// <param name="p_sFontName">Font Name</param>
-		/// <param name="p_dblFontSize">Font Size</param>
-		internal void SetFont( string p_sFontName , float p_dblFontSize )
-		{
-			try
-			{
-				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
-				m_objFont.FontSize = p_dblFontSize;
-				m_objFont.FontName = p_sFontName;
-			}
-			catch( Exception p_objEx )
-			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintTextEndAt.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -452,7 +438,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Set Font GlyphAdvanceFactor
 		/// </summary>
 		/// <param name="p_dblFontSize">Font Size</param>
-		internal void SetFontGlyphFactor(float p_dblFontSize)
+		public void SetFontGlyphFactor(float p_dblFontSize)
 		{
 			try
 			{
@@ -468,15 +454,51 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Set Font Size
 		/// </summary>
 		/// <param name="p_dblFontSize">Font Size</param>
-		internal void SetFont(float p_dblFontSize)
+		public void SetFont(float p_dblFontSize)
 		{
 			try
 			{
 				m_objFont.FontSize = p_dblFontSize;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
+			}
+		}
+
+		/// <summary>
+		/// Set Font 
+		/// </summary>
+		/// <param name="p_sFontName">Font Name</param>
+		public void SetFont(string p_sFontName)
+		{
+			try
+			{
+				m_objFont.FontName = p_sFontName;
+				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
+			}
+		}
+
+		/// <summary>
+		/// Set Font 
+		/// </summary>
+		/// <param name="p_sFontName">Font Name</param>
+		/// <param name="p_dblFontSize">Font Size</param>
+		public void SetFont(string p_sFontName, float p_dblFontSize)
+		{
+			try
+			{
+				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
+				m_objFont.FontSize = p_dblFontSize;
+				m_objFont.FontName = p_sFontName;
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -485,34 +507,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="defaultFont"></param>
 		/// <param name="fontSize"></param>
-		internal void SetDefaultFont(GDT.Font defaultFont, float fontSize)
+		public void SetDefaultFont(GDT.Font defaultFont, float fontSize)
 		{
 			try
 			{
 				m_objFont.Font = defaultFont;
-				m_objFont.FontSize = (float)fontSize;
+				m_objFont.FontSize = fontSize;
 				m_objFont.FontName = defaultFont.ToString();
 			}
-			catch (Exception)
+			catch (RMAppException p_objEx)
 			{
-				throw;
-			}
-		}
-
-		/// <summary>
-		/// Set Font 
-		/// </summary>
-		/// <param name="p_sFontName">Font Name</param>
-		internal void SetFont( string p_sFontName)
-		{
-			try
-			{
-				m_objFont.FontName = p_sFontName;
-				m_objFont.Font = GDT.Font.FromFile(fontFromFile + "\\GrapeCityPdfResources\\Fonts\\" + p_sFontName + ".ttf");
-			}
-			catch( Exception p_objEx )
-			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFont.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -520,46 +525,46 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Set Font Bold
 		/// </summary>
 		/// <param name="p_bBold">Bool flag</param>
-		internal void SetFontBold( bool p_bBold )
-		{		
+		public void SetFontBold(bool p_bBold)
+		{
 			try
 			{
 				m_objFont.Bold = p_bBold;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontBold.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontBold.Error", m_iClientId), p_objEx);
 			}
- 
+
 		}
 		/// <summary>
 		/// Set Font Italic
 		/// </summary>
 		/// <param name="p_bItalic">Bool flag</param>
-		internal void SetFontUnderline( bool p_bUnderline )
-		{		
+		public void SetFontUnderline(bool p_bUnderline)
+		{
 			try
 			{
 				m_objFont.Underline = p_bUnderline;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontItalic.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontItalic.Error", m_iClientId), p_objEx);
 			}
 		}
 		/// <summary>
 		/// Set Font Italic
 		/// </summary>
 		/// <param name="p_bItalic">Bool flag</param>
-		internal void SetFontItalic( bool p_bItalic )
-		{		
+		public void SetFontItalic(bool p_bItalic)
+		{
 			try
 			{
 				m_objFont.Italic = p_bItalic;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontItalic.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.SetFontItalic.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -568,31 +573,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_sText">String Text</param>
 		/// <returns>Width</returns>
-		internal float GetTextWidth( string p_sText )
+		public float GetTextWidth(string p_sText)
 		{
 			try
 			{
 				return textWidthSingleChar * p_sText.Length;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.GetTextWidth.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.GetTextWidth.Error", m_iClientId), p_objEx);
 			}
 		}
-		
+
 		/// <summary>
 		/// Get Text Height
 		/// </summary>
 		/// <returns>Height</returns>
-		internal float GetTextHeight()
+		public float GetTextHeight()
 		{
 			try
 			{
 				return textHeight;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.GetTextHeight.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.GetTextHeight.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -600,15 +605,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Save the stream in PDF format.
 		/// </summary>
 		/// <param name="p_sPath">Path</param>
-		internal void Save(Stream fileStream)
+		public void Save(Stream fileStream)
 		{
 			try
 			{
 				m_objPrintDoc.Save(fileStream);
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.Save.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.Save.Error", m_iClientId), p_objEx);
 			}
 		}
 
@@ -616,30 +621,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Save the C1PrintDocument in PDF format.
 		/// </summary>
 		/// <param name="p_sPath">Path</param>
-		internal void GetPDFStream( MemoryStream p_objMemoryStream )
+		public void GetPDFStream(MemoryStream p_objMemoryStream)
 		{
 			try
 			{
-				m_objPrintDoc.Save( p_objMemoryStream);
+				m_objPrintDoc.Save(p_objMemoryStream);
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.Save.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.Save.Error", m_iClientId), p_objEx);
 			}
 		}
 
 		/// <summary>
 		/// Call the end event.
 		/// </summary>
-		internal void EndDoc()
+		public void EndDoc()
 		{
 			try
 			{
 				m_objPrintDoc.EndDoc();
 			}
-			catch(Exception)
+			catch (Exception)
 			{
-                //No need to throw any exception, PDF will is generated even if there is error during EndDoc
+				//No need to throw any exception, PDF will is generated even if there is error during EndDoc
 			}
 		}
 
@@ -650,7 +655,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_dblFromY">From Y</param>
 		/// <param name="p_dblToX">To X</param>
 		/// <param name="p_dblToY">To Y</param>
-		internal void PrintLine( double p_dblFromX , double p_dblFromY , double p_dblToX , double p_dblToY )
+		public void PrintLine(double p_dblFromX, double p_dblFromY, double p_dblToX, double p_dblToY)
 		{
 			try
 			{
@@ -658,24 +663,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				GrapeCity.Documents.Drawing.Pen p = new GrapeCity.Documents.Drawing.Pen(Color.Black, 0.5f);
 				g.DrawLine(new PointF((float)p_dblFromX, (float)p_dblFromY), new PointF((float)p_dblToX, (float)p_dblToY), p);
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.PrintLine.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.PrintLine.Error", m_iClientId), p_objEx);
 			}
 		}
 
 		/// <summary>
 		/// Start a new page.
 		/// </summary>
-		internal void NewPage()
+		public void NewPage()
 		{
 			try
 			{
-				m_objPrintDoc.NewPage();
+				var page = m_objPrintDoc.NewPage();
+				page.Size = new SizeF(this.m_dblPageWidth, this.m_dblPageHeight);
+				this.m_iPageNumber++;
 			}
-			catch( Exception p_objEx )
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("PrintWrapper.NewPage.Error", m_iClientId), p_objEx);				
+				throw new RMAppException(Globalization.GetString("PrintWrapper.NewPage.Error", m_iClientId), p_objEx);
 			}
 		}
 	}

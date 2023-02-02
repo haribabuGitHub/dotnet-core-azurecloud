@@ -379,6 +379,19 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
+        /// Saves the state of the grid.
+        /// </summary>
+        /// <param name="gridid">The grid identifier.</param>
+        /// <param name="gridState">Grid State.</param>
+        /// <returns>the dictionary value.</returns>
+        [HttpPost]
+        [Route("grids/{gridid}/state", Name = "GridState")]
+        public IActionResult SaveGridState([FromRoute] string gridid, [FromBody] string gridState)
+        {
+            return new OkObjectResult(this.resource.SaveGridState(gridid, gridState, this.UserLogin));
+        }
+
+        /// <summary>
         /// Gets the view of the grid.
         /// </summary>
         /// <param name="gridid">The grid identifier.</param>

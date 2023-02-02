@@ -81,5 +81,16 @@ namespace Search.Infrastructure.Interface
         /// <param name="formname">formname.</param>
         /// <returns>dynamic.</returns>
         public dynamic FlexibleSearchOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+
+        /// <summary>
+        /// Update UserPrefXml for Search Field.
+        /// </summary>
+        /// <param name="formName">formName.</param>
+        /// <param name="viewId">View Id.</param>
+        /// <param name="removedField">Remove Field.</param>
+        /// <param name="userLogin"> User Login.</param>
+        /// <param name="actionType"> Add/Edit.</param>
+        /// <returns>search view definition.</returns>
+        public bool UpdateUserPrefXmlForSearchField(string formName, int viewId, Field removedField, UserLogin userLogin, int actionType);
     }
 }

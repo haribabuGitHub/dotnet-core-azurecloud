@@ -18,6 +18,14 @@ namespace Search.Application.Models
         public dynamic List { get; set; }
 
         /// <summary>
+        /// Gets or sets the gridstate.
+        /// </summary>
+        /// <value>
+        /// The state.
+        /// </value>
+        public ClaimsGridState State { get; set; }
+
+        /// <summary>
         /// Gets or sets the additional parameters.
         /// </summary>
         /// <value>

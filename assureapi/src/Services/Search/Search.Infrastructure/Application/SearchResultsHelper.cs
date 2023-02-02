@@ -29,6 +29,7 @@ namespace Search.Infrastructure.Helpers
     {
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SearchResultsHelper"/> class.
@@ -40,6 +41,7 @@ namespace Search.Infrastructure.Helpers
         {
             this.configuration = configuration;
             this.userLogin = userLogin;
+            this.connectionStrings = connectionStrings;
             this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
             this.DbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
             this.SetDatabasetype(this.DbConnection);
@@ -726,7 +728,15 @@ namespace Search.Infrastructure.Helpers
                         result = this.SetSSNMask(objParm, moduleSpecificData);
                         break;
                     case GlobalConstants.DATE:
-                        result = moduleSpecificData;
+                        if (string.IsNullOrEmpty(objParm.UserDateFormat))
+                        {
+                            result = moduleSpecificData;
+                        }
+                        else
+                        {
+                            result = Conversion.GetUIDate(moduleSpecificData, langCode, this.userLogin.ClientId, this.configuration, this.connectionStrings);
+                        }
+
                         break;
                     case GlobalConstants.TIME:
                         result = Conversion.GetDBTimeFormat(moduleSpecificData, "t");

@@ -67,15 +67,6 @@ namespace Search.Application.Models
         public string MaxResults { get; set; }
 
         /// <summary>
-        /// Gets or sets the sort column.
-        /// </summary>
-        /// <value>
-        /// The sort column.
-        /// </value>
-        [JsonIgnore]
-        public string SortColumn { get; set; }
-
-        /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
         /// <value>
@@ -108,6 +99,14 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string FormName { get; set; }
+
+        /// <summary>
+        /// Gets or sets get user date format.
+        /// </summary>
+        /// <value>
+        /// The user date format.
+        /// </value>
+        public string UserDateFormat { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the field.
@@ -163,7 +162,6 @@ namespace Search.Application.Models
         /// <value>
         /// The display fields.
         /// </value>
-        [JsonIgnore]
         public string SortFields { get; set; }
 
         /// <summary>
@@ -174,6 +172,14 @@ namespace Search.Application.Models
         /// </value>
         [JsonProperty(Required = Required.Always)]
         public List<Field> SearchFields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the search fields.
+        /// </summary>
+        /// <value>
+        /// The search fields.
+        /// </value>
+        public List<Field> ViewSearchFields { get; set; }
 
         /// <summary>
         /// Gets or sets the search fields.

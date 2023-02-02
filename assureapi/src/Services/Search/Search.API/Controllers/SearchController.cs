@@ -4,30 +4,44 @@
 namespace Search.API.Controllers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Claims.Common;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json;
     using Search.Application.Models;
+    using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Interface;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// SearchController.
     /// </summary>
+    [Route("[controller]")]
     [ApiController]
     public class SearchController : ControllerBase
     {
         private readonly ISearchHelper searchHelper;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly IConfiguration configKeys;
+        private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
         /// User Name.
         /// </summary>
         private string userName = string.Empty;
+
+        /// <summary>
+        /// Authentication Token.
+        /// </summary>
+        private string authToken = string.Empty;
 
         /// <summary>
         /// Data source Name.
@@ -42,11 +56,30 @@ namespace Search.API.Controllers
         /// <param name="searchHelper">searchHelper.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="httpContextAccessor">Http Conext Accessor.</param>
+        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.searchHelper = searchHelper;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.httpContextAccessor = httpContextAccessor;
+        }
+
+        /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
+            }
         }
 
         /// <summary>
@@ -141,6 +174,22 @@ namespace Search.API.Controllers
         }
 
         /// <summary>
+        /// Returns the search grid results.
+        /// </summary>
+        /// <param name="searchRun">searchRun.</param>
+        /// <returns>Search Results.</returns>
+        [Route("grid/{formname}", Name = "searchformgridstate")]
+        [HttpPost]
+        [ModuleAuthorize(tableName: "")]
+        public IActionResult GetSearchGridState([FromBody] SearchRun searchRun)
+        {
+            string formname = this.Request.RouteValues["formname"].ToString();
+            ApiResponse<Results> objSearchResponse;
+            objSearchResponse = this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
+            return new OkObjectResult(JsonConvert.SerializeObject(objSearchResponse.Embedded.State));
+        }
+
+        /// <summary>
         /// Returns the form options.
         /// </summary>
         /// <param name="searchRun">searchRun.</param>
@@ -222,6 +271,96 @@ namespace Search.API.Controllers
         {
             string formname = this.Request.RouteValues["formname"].ToString();
             return new OkObjectResult(this.searchHelper.FlexibleSearchOptions(this.UserLogin, this.configKeys, this.connectionStringKeys, formname));
+        }
+
+        /// <summary>
+        /// Prints the search results.
+        /// </summary>
+        /// <param name="objSearchRun">The object search run.</param>
+        /// <returns>Search Result Pdf.</returns>
+        [Route("print/{formname}")]
+        [HttpPost]
+        public async Task<IActionResult> PrintSearchResultsAsync([FromBody] SearchRun objSearchRun)
+        {
+            SearchAdaptor objSearchAdaptor = null;
+            BusinessAdaptorErrors errOut = null;
+
+            string pageNo = string.Empty;
+            ApiMessage objAPIMessage = null;
+            try
+            {
+                objAPIMessage = new ApiMessage();
+                objSearchRun.SendAllResults = true;
+                objSearchAdaptor = new SearchAdaptor(this.UserLogin, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
+                errOut = new BusinessAdaptorErrors(this.UserLogin, this.ClientId);
+                pageNo = CommonFunctions.GetQueryString(this.Request, "start");
+                string formname = this.Request.RouteValues["formname"].ToString();
+                var authTokenData = this.AuthenticationToken.Replace("bearer", string.Empty);
+                var data = this.searchHelper.GetSearchResults(objSearchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
+                string printDataBase64 = objSearchAdaptor.PrintSearch(this.UserLogin, objSearchRun, data.Embedded.List, authTokenData, data.Embedded.State);
+                return await Task.Run(() => this.Ok(printDataBase64));
+            }
+            catch (Exception ex)
+            {
+                objAPIMessage = new ApiMessage();
+                objAPIMessage.Message = ex.Message;
+                objAPIMessage.Type = MessageType.ERROR;
+                return this.Ok(objAPIMessage);
+            }
+            finally
+            {
+                objSearchAdaptor = null;
+                errOut = null;
+            }
+        }
+
+        /// <summary>
+        /// Exports the search results.
+        /// </summary>
+        /// <param name="objSearchRun">The object search run.</param>
+        /// <returns>Excel Data.</returns>
+        [Route("export/{formname}")]
+        [HttpPost]
+        public async Task<IActionResult> ExportSearchResults([FromBody] SearchRun objSearchRun)
+        {
+            SearchAdaptor objSearchAdaptor = null;
+            BusinessAdaptorErrors errOut = null;
+            string pageNo = string.Empty;
+            string sortData = string.Empty;
+            try
+            {
+                objSearchRun.SendAllResults = true;
+                objSearchAdaptor = new SearchAdaptor(this.UserLogin, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
+                errOut = new BusinessAdaptorErrors(this.UserLogin, this.ClientId);
+                pageNo = CommonFunctions.GetQueryString(this.Request, "start");
+                string formname = this.Request.RouteValues["formname"].ToString();
+                var authTokenData = this.AuthenticationToken.Replace("bearer", string.Empty);
+                var data = this.searchHelper.GetSearchResults(objSearchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname);
+                string printDataBase64 = objSearchAdaptor.ExportSearch(this.UserLogin, objSearchRun, data.Embedded.List, sortData, this.httpContextAccessor, authTokenData, data.Embedded.State);
+                return await Task.Run(() => this.Ok(printDataBase64));
+            }
+            finally
+            {
+                objSearchAdaptor = null;
+                errOut = null;
+            }
+        }
+
+        /// <summary>
+        /// SaveSearchField For User .
+        /// </summary>
+        /// <param name="field"> Field.</param>
+        /// <param name="viewId">ViewId.</param>
+        /// <param name="formName">Form Name.</param>
+        /// <param name="type">Action Type.</param>
+        /// <returns>Excel Data.</returns>
+        [Route("updateSearchForUser/{viewId}/{formname}/{type}")]
+        [HttpPost]
+        public async Task<IActionResult> SaveFieldsForUser([FromBody] Field field, [FromRoute] int viewId, [FromRoute] string formName, [FromRoute] int type)
+        {
+            int actionType = type;
+            this.searchHelper.UpdateUserPrefXmlForSearchField(formName, viewId, field, this.UserLogin, type);
+            return await Task.Run(() => this.Ok());
         }
     }
 }

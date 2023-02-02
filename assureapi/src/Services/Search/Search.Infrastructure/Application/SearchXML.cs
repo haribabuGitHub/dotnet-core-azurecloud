@@ -115,6 +115,7 @@ namespace Search.Infrastructure.Helpers
             outSearchJson.DsnId = this.DsnId.ToString();
             outSearchJson.SearchName = this.GetSearchName(objSearchRun.FormName);
 
+            outSearchJson.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userlogin.objUser.NlsCode.ToString(), this.userlogin.ClientId, this.configuration, this.connectionStrings);
             restrictTables = this.GetRestrictTableData(objSearchRun.TableRestrict, ref arrRestrictTables);
             viewId = this.GetSearchViewID(objSearchRun.FormName, Convert.ToInt32(outSearchJson.ViewID), isPayAdvanceSearch, ref bestSearchDone);
 

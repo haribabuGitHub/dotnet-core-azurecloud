@@ -111,7 +111,7 @@ namespace Utilities.API.Tests
                 ActionDescriptor = new ControllerActionDescriptor { ControllerName = "customtasks" },
             };
             Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
-            routeData.Values.Add("action", "");
+            routeData.Values.Add("action", string.Empty);
             routeData.Values.Add("controller", "customtasks");
             actionContext.RouteData = routeData;
             Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();

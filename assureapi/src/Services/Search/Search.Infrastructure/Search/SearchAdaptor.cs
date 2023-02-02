@@ -4,6 +4,10 @@
 
 namespace Search.Infrastructure.Adaptors
 {
+    using System;
+    using System.IO;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -71,6 +75,72 @@ namespace Search.Infrastructure.Adaptors
             outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
             outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch, httpContextAccessor, pageSize, sortOrder);
             return outResult;
+        }
+
+        /// <summary>
+        /// Prints the search.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="outSearchRun">The out search run.</param>
+        /// <param name="listData">The list data.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="state">The Grid state.</param>
+        /// <returns>Print Results.</returns>
+        public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
+        {
+            ResultList outResultList;
+            Results objSearchResultList = null;
+            outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
+            outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
+            MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
+            var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
+            return printResultBase64;
+        }
+
+        /// <summary>
+        /// Exports the search.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="outSearchRun">The out search run.</param>
+        /// <param name="listData">The list data.</param>
+        /// <param name="sortData">The sort data.</param>
+        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="state">The Claims grid state.</param>
+        /// <returns>Export Results.</returns>
+        public string ExportSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string sortData, IHttpContextAccessor httpContextAccessor, string authToken, ClaimsGridState state)
+        {
+            int pageSize = 0;
+            ResultList outResultList;
+            string printResultBase64 = string.Empty;
+            bool returnValue = false;
+            string pdfDocPath = string.Empty;
+            Results objSearchResultList = null;
+            Tuple<int, string> paramTuple = new Tuple<int, string>(pageSize, sortData);
+            try
+            {
+                if (listData.Count > 0)
+                {
+                    outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
+                    {
+                        IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
+                    };
+                    MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, state, ref pdfDocPath, httpContextAccessor, paramTuple);
+
+                    if (returnValue)
+                    {
+                        objSearchResultList.AdditionalParams.ExportToExcel = pdfDocPath;
+                    }
+
+                    printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
+                }
+
+                return printResultBase64;
+            }
+            catch (RMAppException p_objException)
+            {
+                throw new RMAppException(Globalization.GetString("ResultList.SearchRun.Search", userLogin.ClientId), p_objException);
+            }
         }
 
         private void SetTableRestrict(string parentSysFormName, SearchRun outSearchRun)

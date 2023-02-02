@@ -5,6 +5,7 @@ namespace Search.API.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Xml;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -183,6 +184,35 @@ namespace Search.API.Helpers
             return objSearchOptions.GetSearchRunObject(catId, viewId, formname);
         }
 
+        /// <summary>
+        /// Update UserPrefXml for Search Field.
+        /// </summary>
+        /// <param name="formName">formName.</param>
+        /// <param name="viewId">View Id.</param>
+        /// <param name="removedField">Remove Field.</param>
+        /// <param name="userLogin"> User Login.</param>
+        /// <param name="actionType"> Add/Edit.</param>
+        /// <returns>search view definition.</returns>
+        public bool UpdateUserPrefXmlForSearchField(string formName, int viewId, Field removedField, UserLogin userLogin, int actionType)
+        {
+            SearchOptions objSearchOptions = new SearchOptions(userLogin.Configuration, userLogin.ConnectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
+            XmlDocument userPrefXml = objSearchOptions.GetUserPrefNode(userLogin.UserId);
+            bool isNewRecord = true;
+            if (userPrefXml != null)
+            {
+                isNewRecord = false;
+            }
+            else
+            {
+                userPrefXml = new XmlDocument();
+            }
+
+            objSearchOptions.CreateUserPrefXML(userPrefXml);
+            objSearchOptions.InsertNodeInUserPrefXML(userPrefXml, removedField, formName, viewId, actionType);
+            objSearchOptions.SaveUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, userPrefXml.InnerXml, isNewRecord);
+            return true;
+        }
+
         private void CalculateStart(ref int start, int pageSize, HttpRequest httpRequest)
         {
             if (pageSize == 1)
@@ -239,9 +269,9 @@ namespace Search.API.Helpers
             if (objSearchRun.DisplayFields != null)
             {
                 objSearchRun.DisplayFields.ForEach(displayproperty =>
-            {
-                displayproperty.FieldLink = RMCryptography.DecryptString(displayproperty.FieldLink);
-            });
+                {
+                    displayproperty.FieldLink = RMCryptography.DecryptString(displayproperty.FieldLink);
+                });
             }
         }
     }
