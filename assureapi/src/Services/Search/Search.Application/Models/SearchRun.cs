@@ -154,7 +154,7 @@ namespace Search.Application.Models
         /// <value>
         /// The sound ex.
         /// </value>
-        public string SoundEx { get; set; }
+        public string IsSoundexEnabled { get; set; }
 
         /// <summary>
         /// Gets or sets the display fields.

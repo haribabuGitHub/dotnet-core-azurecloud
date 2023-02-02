@@ -104,7 +104,7 @@ namespace Search.Application.Models
         /// <value>
         /// The sound like words.
         /// </value>
-        public string Soundex { get; set; }
+        public string IsSoundexEnabled { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the form.
