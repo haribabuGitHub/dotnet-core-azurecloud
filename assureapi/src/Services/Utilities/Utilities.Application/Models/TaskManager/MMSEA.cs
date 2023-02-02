@@ -81,5 +81,29 @@ namespace Utilities.Application.Models.TaskManager
         /// </summary>
         [OptionsetPropertyAttribute]
         public bool DiaryNotification { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Test Export.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool TestExport { get; set; }
+
+        /// <summary>
+        /// Gets or Sets Do Not Include TPOC Under Threshold.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool DoNotIncludeTPOCUnderThreshold { get; set; }
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public bool ExportOnlyPrimaryClaimant { get; set; }
+
+        /// <summary>
+        /// Gets or sets Claim Type.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        public List<Codes> ClaimType { get; set; } = new List<Codes>();
     }
 }
