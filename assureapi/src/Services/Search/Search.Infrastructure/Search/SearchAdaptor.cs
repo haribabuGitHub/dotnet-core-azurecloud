@@ -113,7 +113,6 @@ namespace Search.Infrastructure.Adaptors
             int pageSize = 0;
             ResultList outResultList;
             string printResultBase64 = string.Empty;
-            bool returnValue = false;
             string pdfDocPath = string.Empty;
             Results objSearchResultList = null;
             Tuple<int, string> paramTuple = new Tuple<int, string>(pageSize, sortData);
@@ -126,12 +125,6 @@ namespace Search.Infrastructure.Adaptors
                         IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
                     };
                     MemoryStream exportResult = outResultList.ExportSearch(listData, ref objSearchResultList, outSearchRun, state, ref pdfDocPath, httpContextAccessor, paramTuple);
-
-                    if (returnValue)
-                    {
-                        objSearchResultList.AdditionalParams.ExportToExcel = pdfDocPath;
-                    }
-
                     printResultBase64 = Convert.ToBase64String(exportResult.ToArray());
                 }
 

@@ -686,9 +686,9 @@ namespace Search.Infrastructure.Helpers
                 objCommand.CommandText = updateSql;
                 objCommand.ExecuteNonQuery();
             }
-            catch
+            catch (Exception p_objException)
             {
-                throw;
+                throw new RMAppException(p_objException.Message);
             }
         }
 
