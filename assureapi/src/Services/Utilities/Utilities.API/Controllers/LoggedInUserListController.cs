@@ -5,6 +5,7 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,11 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class LoggedInUserListController : NonFdmBaseController
     {
+        /// <summary>
+        /// The page size.
+        /// </summary>
+        private const int RecordPerPage = 10;
+
         private readonly ILoggedInUserListAdaptor loggedInUserListAdaptor;
 
         /// <summary>Initializes a new instance of the <see cref="LoggedInUserListController"/> class.</summary>
@@ -57,8 +63,12 @@ namespace Utilities.API.Controllers
         public IActionResult GetLoggedInUsersList()
         {
             LoggedInUser searchUser = new LoggedInUser();
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.loggedInUserListAdaptor, searchUser, this.AuthenticationToken);
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchUser, this.AuthenticationToken, pageSize, start);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
+            int recordsPerPage = Conversion.ConvertStrToInteger(loggedInUserResponseList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(loggedInUserResponseList.PageSize);
+            start--;
+            loggedInUserResponseList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, recordsPerPage, this.HttpContextAccessor, Conversion.ConvertStrToLong(loggedInUserResponseList.TotalRecords), this.UserLogin.Configuration, format);
             return this.Ok(loggedInUserResponseList);
         }
 
@@ -72,7 +82,8 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult SearchLoggedInUsersList([FromBody] LoggedInUser searchedParameters)
         {
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.loggedInUserListAdaptor, searchedParameters, this.AuthenticationToken);
+            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchedParameters, this.AuthenticationToken, pageSize, start);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
             return this.Ok(loggedInUserResponseList);
         }
@@ -87,7 +98,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteSession([FromRoute] string sessionID)
         {
-            bool success = LoggedInUserListHelper.DeleteSession(this.UserLogin, this.Configuration, this.ConnectionStrings, this.loggedInUserListAdaptor, sessionID);
+            bool success = LoggedInUserListHelper.DeleteSession(this.UserLogin, this.loggedInUserListAdaptor, sessionID);
             return this.Ok(success);
         }
 
@@ -100,7 +111,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult ExternalLogoutList()
         {
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.ExternalLogoutDetails(this.UserLogin, this.Configuration, this.ConnectionStrings, this.loggedInUserListAdaptor);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.ExternalLogoutDetails(this.UserLogin, this.loggedInUserListAdaptor);
             return this.Ok(loggedInUserResponseList);
         }
     }

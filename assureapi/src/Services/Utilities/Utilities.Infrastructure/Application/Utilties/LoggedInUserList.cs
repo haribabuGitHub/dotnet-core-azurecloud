@@ -8,6 +8,7 @@ using Claims.Security;
 using System.Text;
 using Claims.Db;
 using Utilities.Application.Models;
+using System.Linq;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -107,12 +108,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXmlIn">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(XmlDocument p_objXmlIn)
+        public XmlDocument Get(XmlDocument p_objXmlIn, int pageSize, int start)
         {
             try
             {
                 XmlDocument objDOM = new XmlDocument();
                 List<UserSession> arrUserSessions = RMSessionManager.GetAllSessions(m_sDSN);
+                List<UserSession> filteredArrUserSessions;
+                int totalRecords = arrUserSessions.Count;
+
+                if (start == 0)
+                {
+                    start = 1;
+                }
+
+                int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
+
+                int iRowStart = (start - 1) * pageSize;
+                int iRowEnd = iRowStart + pageSize;
+                if (iRowEnd > (totalRecords - 1))
+                {
+                    iRowEnd = totalRecords;
+                }
+
+                filteredArrUserSessions = arrUserSessions.Skip(iRowStart).Take(iRowEnd).ToList();
 
                 bool bSearch = false;
                 LoggedInUser searchLoggedInUser = new LoggedInUser();
@@ -131,7 +150,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemParent = objDOM.CreateElement("Sessions");
                 objDOM.AppendChild(objElemParent);
 
-                foreach (UserSession objSession in arrUserSessions)
+                XmlElement objElem = objDOM.CreateElement("PageInfo");
+                objElem.SetAttribute("rowstart", iRowStart.ToString());
+                objElem.SetAttribute("rowend", iRowEnd.ToString());
+                objElem.SetAttribute("totalrecords", totalRecords.ToString());
+                objElem.SetAttribute("pagesize", pageSize.ToString());
+                objElem.SetAttribute("pagenumber", start.ToString());
+                objElem.SetAttribute("totalpages", iTotalPages.ToString());
+                objElemParent.AppendChild(objElem);
+
+                foreach (UserSession objSession in filteredArrUserSessions)
                 {
                     Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
                     sqlParameters.Add("strUserName", objSession.LoginName);
@@ -225,7 +253,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 using (DbReader objReader = DbFactory.ExecuteReader(this.UserLogin.ConnectionStrings.RMXSecurity, strSQL.ToString(), sqlParameters))
-                {
+                {                   
                     while (objReader.Read())
                     {
                         if (bSearch)

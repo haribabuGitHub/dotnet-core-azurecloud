@@ -8,10 +8,7 @@ namespace Utilities.Infrastructure
     using Claims.ExceptionTypes;
 	using Utilities.Infrastructure.Interfaces;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    using Claims.Models;
-
-
+    
     /// <summary>	
     ///	This class is used to call the application layer component for LoggedInUserList class
     /// </summary>
@@ -36,15 +33,14 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 	    /// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int pageSize, int start)
 		{
 			LoggedInUserList objList;
             try
 			{
 				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);			
-				p_objXmlOut=objList.Get(p_objXmlIn);
+				p_objXmlOut=objList.Get(p_objXmlIn, pageSize, start);
 				return true;
-
 			}
 			catch( RMAppException p_objException )
 			{
@@ -71,17 +67,14 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool DeleteSession(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public bool DeleteSession(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
 		{
 			LoggedInUserList objList;
             try
 			{
-
 				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);
-				objList.DeleteSession(p_objXmlIn);
-				
+				objList.DeleteSession(p_objXmlIn);				
 				return true;
-
 			}
 			catch( RMAppException p_objException )
 			{
@@ -102,7 +95,7 @@ namespace Utilities.Infrastructure
         /// <param name="p_objXmlOut"></param>
         /// <param name="p_objErrOut"></param>
         /// <returns></returns>
-        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             LoggedInUserList objList;
             try
@@ -110,7 +103,6 @@ namespace Utilities.Infrastructure
 				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId,  userLogin);
 				p_objXmlOut = objList.ExternalLogOutDetails();
                 return true;
-
             }
             catch (RMAppException p_objException)
             {

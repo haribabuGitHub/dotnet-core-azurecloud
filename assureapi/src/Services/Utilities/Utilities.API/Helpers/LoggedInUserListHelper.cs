@@ -25,13 +25,13 @@ namespace Utilities.API.Helpers
         /// Get the Logged In Users List.
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
-        /// <param name="configKeys">The Configuration Keys.</param>
-        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
         /// <param name="searchUser">The Search Logged user.</param>
         /// <param name="authToken">Authorization Token.</param>
+        /// <param name="pageSize">Page Size.</param>
+        /// <param name="start">Start.</param>
         /// <returns>The Logged In Users List.</returns>
-        internal static LoggedInUserResponseList GetLoggedInUsersList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILoggedInUserListAdaptor loggedInUserListAdaptor, LoggedInUser searchUser, string authToken)
+        internal static LoggedInUserResponseList GetLoggedInUsersList(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, LoggedInUser searchUser, string authToken, int pageSize, int start)
         {
             LoggedInUserResponseList loggedInUserResponseList = new LoggedInUserResponseList();
             loggedInUserResponseList.Embedded = new LoggedInUserList();
@@ -46,7 +46,7 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplate(searchUser);
-            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, configKeys, connectionStringKeys);
+            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, pageSize, start);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 XmlNodeList xmlSessionList = xmlDocumentOut.SelectNodes("//option");
@@ -66,6 +66,10 @@ namespace Utilities.API.Helpers
                         };
                         loggedInUserResponseList.Embedded.LoggedInUsersList.Add(loggedUser);
                     }
+
+                    XmlNode pageInfo = xmlDocumentOut.SelectSingleNode("//PageInfo");
+                    loggedInUserResponseList.TotalRecords = pageInfo.Attributes["totalrecords"].Value.ToString();
+                    loggedInUserResponseList.PageSize = pageInfo.Attributes["pagesize"].Value.ToString();
                 }
             }
 
@@ -81,17 +85,15 @@ namespace Utilities.API.Helpers
         /// Delete the Logged In User.
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
-        /// <param name="configKeys">The Configuration Keys.</param>
-        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
         /// <param name="sessionID">Session ID.</param>
         /// <returns>Delete Logged In User.</returns>
-        internal static bool DeleteSession(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILoggedInUserListAdaptor loggedInUserListAdaptor, string sessionID)
+        internal static bool DeleteSession(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, string sessionID)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplateForDelete(sessionID);
-            bool success = loggedInUserListAdaptor.DeleteSession(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, configKeys, connectionStringKeys);
+            bool success = loggedInUserListAdaptor.DeleteSession(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
 
             if (businessAdaptorErrors.Count > 0)
             {
@@ -105,11 +107,9 @@ namespace Utilities.API.Helpers
         /// Get External Log out details.
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
-        /// <param name="configKeys">The Configuration Keys.</param>
-        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
         /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
         /// <returns>External Logout detauls.</returns>
-        internal static LoggedInUserResponseList ExternalLogoutDetails(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILoggedInUserListAdaptor loggedInUserListAdaptor)
+        internal static LoggedInUserResponseList ExternalLogoutDetails(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             LoggedInUserResponseList loggedInUserResponseList = new LoggedInUserResponseList();
@@ -118,7 +118,7 @@ namespace Utilities.API.Helpers
             ExternalLogout externalLogout;
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplateForDelete(string.Empty);
-            loggedInUserListAdaptor.ExternalLogOutDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, configKeys, connectionStringKeys);
+            loggedInUserListAdaptor.ExternalLogOutDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 XmlNodeList xmlSessionList = xmlDocumentOut.SelectNodes("//option");
@@ -168,7 +168,7 @@ namespace Utilities.API.Helpers
             sXml.Append(searchUser.LastAccess);
             sXml.Append("</txtLastAccess><txtPhoneNumber>");
             sXml.Append(searchUser.PhoneNumber);
-            sXml.Append("</txtPhoneNumber></LoggedInUserList><Sessions/></Document></Message>");
+            sXml.Append("</txtPhoneNumber></LoggedInUserList><PageInfo></PageInfo><Sessions/></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
