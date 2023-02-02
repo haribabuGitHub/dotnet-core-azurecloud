@@ -1826,7 +1826,7 @@ namespace Search.Infrastructure.Helpers
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
-            if (!objField.IsSupp && Convert.ToBoolean(Convert.ToInt16(objSearchRun.SoundEx)) && (objField.Name == "LAST_NAME" || objField.Name == "LAST_NAME_CI") && objField.Table != "FUNDS")
+            if (!objField.IsSupp && Convert.ToBoolean(objSearchRun.IsSoundexEnabled) && (objField.Name == "LAST_NAME" || objField.Name == "LAST_NAME_CI") && objField.Table != "FUNDS")
             {
                 ////Process last name soundex lookup
                 bool wildCard = false;

@@ -376,9 +376,9 @@ namespace Search.Infrastructure.Helpers
 
             if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
             {
-                if (objSearchRun.SoundEx == null)
+                if (objSearchRun.IsSoundexEnabled == null)
                 {
-                    objSearchRun.SoundEx = "0";
+                    objSearchRun.IsSoundexEnabled = "false";
                 }
 
                 if ((objSearchRun.ViewId == 0) && !string.IsNullOrEmpty(objSearchRun.ViewName))
@@ -394,7 +394,7 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                objSearchRun.SoundEx = "0";
+                objSearchRun.IsSoundexEnabled = "false";
                 viewId = Convert.ToInt32(objSearchRun.LookUpId);
             }
 

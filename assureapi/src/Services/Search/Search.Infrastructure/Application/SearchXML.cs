@@ -206,9 +206,9 @@ namespace Search.Infrastructure.Helpers
             this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, objExp, lstSearchDisplayFields, caseSen);
             this.GetSearchDisplayFieldsData(objExp, outSearchJson, objSearchRun, lstSearchDisplayFields);
 
-            outSearchJson.Soundex = "0";
+            outSearchJson.IsSoundexEnabled = "false";
             outSearchJson.Views = lstviews;
-            outSearchJson.Soundex = objSearchRun.SoundEx;
+            outSearchJson.IsSoundexEnabled = objSearchRun.IsSoundexEnabled;
         }
 
         /// <summary>
