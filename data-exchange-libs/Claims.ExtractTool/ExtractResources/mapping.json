@@ -4657,8 +4657,6 @@
           ]
         }
       ],
-
-
       "displayFields": [
 
         {
@@ -4685,31 +4683,29 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
           "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
           "Text": "DOB",
-          "profile": "Fixed8Length",
+          "profile": "Fixed8LengthYYYYMMDD",
           "IsRequiredField": true
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
           "fieldDescription": "Claim Search->Claimant->Claimant Gender",
-          "Text": "Sex",
-          "profile": "Fixed1Length",
+          "Text": "Gender",
+          "profile": "Fixed1LengthMMSEA",
           "IsRequiredField": true
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
           "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
           "Text": "PatientSSN",
-          "profile": "Fixed9LengthTaxId",
-          "IsRequiredField": true
+          "profile": "Fixed9LengthTaxIdMMSEA"
         },
         {
           "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
           "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
-          "Text": "Claimant Row Id",
+          "Text": "ClaimantRowId",
           "profile": "Fixed30LengthRRE",
           "IsPrimaryField": true
         },
-
         {
           "fieldLink": "",
           "Text": "RRE DCN 2",
@@ -4724,7 +4720,25 @@
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
           "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
           "text": "DateMedicareConfirmedasBeneficiary",
-          "profile": "Fixed8LengthMMDDYYYY"
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454dfdcf2bc443e8e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Date Closed",
+          "Text": "DateClosed",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
+          "Text": "IsClaimantMedicareBeneficiary",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4016b2737f96b64ab3fade996fb04bddc3",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical",
+          "Text": "IsNonMedicalPayments",
+          "profile": "IgnoreFieldInExtract"
         }
       ],
       "SearchFields": [
@@ -4733,7 +4747,11 @@
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
           "CodeValues": [
             {
-              "ShortCode": "PROP",
+              "ShortCode": "PROD",
+              "CodeId": ""
+            },
+            {
+              "ShortCode": "VL",
               "CodeId": ""
             }
           ],
@@ -4744,28 +4762,7 @@
           "fieldDescription": "Claim Search->Claimant->Claimant->Primary Claimant?",
           "Text": "Primary Claimant?",
           "Operation": "=",
-          "SearchInputValue": "true"
-        },
-
-        {
-          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
-          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
-          "Operation": "<>",
-          "CodeValues": [
-            {
-              "ShortCode": "Y",
-              "CodeId": "1803"
-            }
-
-          ],
-          "CodeTable": "CLAIMANT_MMSEA"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
-          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
-          "Text": "PatFirstName",
-          "Operation": "<>",
-          "SearchInputValue": null
+          "SearchInputValue": "false"
         },
         {
           "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
@@ -4775,10 +4772,6 @@
             {
               "ShortCode": "",
               "CodeId": "241"
-            },
-            {
-              "ShortCode": "",
-              "CodeId": "243"
             }
           ],
           "CodeTable": "LINE_OF_BUSINESS"
@@ -7178,7 +7171,13 @@
       "Fixed12Length": {
         "length": 12,
         "chartoappend": " ",
-        "position": "append"
+        "position": "prepend",
+        "Replace": [
+          {
+            "replacewhat": "No Data",
+            "replacewith": ""
+          }
+        ]
       },
       "Fixed6Length": {
         "length": 6,
@@ -7186,9 +7185,7 @@
         "position": "append"
       },
       "Fixed1LengthFN": {
-        "length": 1,
-        "chartoappend": " ",
-        "position": "append"
+        "length": 1
       },
       "Fixed9LengthTaxId": {
         "length": 9,
@@ -8205,6 +8202,14 @@
         "length": 10,
         "DefaultValue": "CARRIER",
         "WrapFormat": "\""
+      },
+      "Fixed9LengthTaxIdMMSEA": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed1LengthMMSEA": {
+        "length": 1
       }
     }
   },
