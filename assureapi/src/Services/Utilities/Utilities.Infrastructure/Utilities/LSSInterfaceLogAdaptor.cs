@@ -1,46 +1,43 @@
 namespace Claims.BusinessAdaptor
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.Interfaces;
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
 
-	/// <summary>
-	/// Summary description for LSSInterfaceLogAdaptor.
-	/// </summary>
-	public class LSSInterfaceLogAdaptor:BusinessAdaptorBase
-	{
-		public LSSInterfaceLogAdaptor(){}
-		public bool Search(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
-		{
-			LssInterfaceLog objLSSInterfaceLog = null;
-			try
-			{
-                objLSSInterfaceLog = new LssInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objLSSInterfaceLog.LanguageCode = base.userLogin.objUser.NlsCode;
-				p_objXmlOut = objLSSInterfaceLog.Search(p_objXmlIn);
-				return true;
+    /// <summary>
+    /// Summary description for LssInterfaceLogAdaptor.
+    /// </summary>
+    public class LssInterfaceLogAdaptor : BusinessAdaptorBase, ILssInterfaceLogAdaptor
+    {
+        public bool Search(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+        {
+            LssInterfaceLog objLSSInterfaceLog;
+            try
+            {
+                objLSSInterfaceLog = new LssInterfaceLog(userLogin)
+                {
+                    LanguageCode = userLogin.objUser.NlsCode
+                };
+                p_objXmlOut = objLSSInterfaceLog.Search(p_objXmlIn);
+                return true;
 
-			}
-			catch(RMAppException p_objException)
-			{
-				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			catch(Exception p_objException)
-			{			
-				p_objErrOut.Add(p_objException, Globalization.GetString("LSSInterfaceLog.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
-			{
-				objLSSInterfaceLog = null;
-			}
-		}
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("LSSInterfaceLog.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
 
         /// <summary>
         /// Resends failed request
@@ -49,13 +46,15 @@ namespace Claims.BusinessAdaptor
         /// <param name="p_objXmlOut"></param>
         /// <param name="p_objErrOut"></param>
         /// <returns></returns>
-        public bool Resend(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Resend(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            LssInterfaceLog objLSSInterfaceLog = null;
+            LssInterfaceLog objLSSInterfaceLog;
             try
             {
-                objLSSInterfaceLog = new LssInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objLSSInterfaceLog.LanguageCode = base.userLogin.objUser.NlsCode; 
+                objLSSInterfaceLog = new LssInterfaceLog(userLogin)
+                {
+                    LanguageCode = userLogin.objUser.NlsCode
+                };
                 p_objXmlOut = objLSSInterfaceLog.Resend(p_objXmlIn);
                 return true;
 
@@ -67,13 +66,9 @@ namespace Claims.BusinessAdaptor
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("LSSInterfaceLog.Resend.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("LSSInterfaceLog.Resend.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objLSSInterfaceLog = null;
-            }
         }
-	}
+    }
 }

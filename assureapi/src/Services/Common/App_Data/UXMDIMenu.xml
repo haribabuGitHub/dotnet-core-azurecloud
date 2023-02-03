@@ -32,6 +32,7 @@
 		<item title='Check Stub Text Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='checkstubtext' href='/utilities/checkstubtext'/>
 		<item title='Claim Type Versus ACORD Form Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimtypevsacordform' href='/utilities/claimtypevsacordform'/>
 		<item title='NCCI Class Code and State Relationship' visible='True' active='True' sysName='UTILITIES' sysModuleName='nccistatemappings' href='/utilities/nccistatemappings'/>
+		<item title='LSS Interface Log' visible='True' active='True' sysName='UTILITIES' sysModuleName='lssinterfacelog' href='/utilities/lssinterfacelog'/>
 		<item title='IAIABC Funds Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='iaiabcfunds' href='/utilities/iaiabcfunds'/>
         <item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyconfiguration' href='/utilities/policyinterface'/>
 		<item title='Canvas Images' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='CanvasImages' href='/RiskmasterUX/utilities/#/CanvasImages'/>

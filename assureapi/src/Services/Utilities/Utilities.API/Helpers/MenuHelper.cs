@@ -418,6 +418,11 @@ namespace Utilities.API.Helpers
         private const int HISTORYTRACKINGFUNCID = 94000050;
 
         /// <summary>
+        /// Lssinterface Log Func Id.
+        /// </summary>
+        private const int LSSINTERFACELOGFUNCID = 79650;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -567,6 +572,7 @@ namespace Utilities.API.Helpers
                 "taskmanager" => objHelper.GetSecuritySettings(TASKMANGERFUNCID, 1, userLogin.ClientId, userLogin),
                 "customtasks" => objHelper.GetSecuritySettings(CUSTOMTASKSFUNCID, 1, userLogin.ClientId, userLogin),
                 "hippaactivitylog" => objHelper.GetSecuritySettings(HIPPAACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
+                "lssinterfacelog" => objHelper.GetSecuritySettings(LSSINTERFACELOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "historytracking" => objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 0, userLogin.ClientId, userLogin),
