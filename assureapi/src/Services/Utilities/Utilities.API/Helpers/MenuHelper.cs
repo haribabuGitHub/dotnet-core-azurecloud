@@ -413,6 +413,56 @@ namespace Utilities.API.Helpers
         private const int SIGNATUREFUNCID = 1201000;
 
         /// <summary>
+        /// Billing SYSTEM.
+        /// </summary>
+        private const int BILLINGSYSTEMSETUPFUNCID = 1201100;
+
+        /// <summary>
+        /// Policy Management Setup.
+        /// </summary>
+        private const int POLICYMANAGEMENTSETUPFUNCID = 1201200;
+
+        /// <summary>
+        /// ENTITY CLEANUP.
+        /// </summary>
+        private const int ENTITYCLEANUPFUNCID = 1201300;
+
+        /// <summary>
+        /// RULE ENGINE SCRIPT EDITOR.
+        /// </summary>
+        private const int RULEENGINESCRIPTEDITORFUNCID = 1201400;
+
+        /// <summary>
+        /// RULE ENGINE MAPPING.
+        /// </summary>
+        private const int RULEENGINEMMAPPINGFUNCID = 1201500;
+
+        /// <summary>
+        /// RULE ENGINE CONFIG.
+        /// </summary>
+        private const int RULEENGINECONFIGFUNCID = 1201600;
+
+        /// <summary>
+        /// LOG FILES.
+        /// </summary>
+        private const int LOGFILEFUNCID = 1201700;
+
+        /// <summary>
+        /// PROCEED CALCULATION OPTION.
+        /// </summary>
+        private const int PROCEEDCALCULATIONOPTIONFUNCID = 1201800;
+
+        /// <summary>
+        /// FRAUD SCORE SETUP.
+        /// </summary>
+        private const int FRAUDSCORESETUPFUNCID = 1201900;
+
+        /// <summary>
+        /// UPLOAD CONFIG SETTING.
+        /// </summary>
+        private const int UPLOADCONFIGSETTINGFUNCID = 1202000;
+
+        /// <summary>
         /// History tracking.
         /// </summary>
         private const int HISTORYTRACKINGFUNCID = 94000050;
@@ -596,8 +646,8 @@ namespace Utilities.API.Helpers
             {
                 "mpconfigsetting" =>objHelper.GetSecuritySettings(MOVETRANSACTIONSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "temporaryaccesslinks" => objHelper.CheckTemporaryAccessLinksList(objSettings, userLogin, TEMPORARYACCESSLINKFUNCID),
-                "BillingOptions" => objHelper.CheckBillingOptions(userLogin),
-                "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin),
+                "BillingOptions" => objHelper.CheckBillingOptions(userLogin, BILLINGSYSTEMSETUPFUNCID),
+                "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin, POLICYMANAGEMENTSETUPFUNCID),
                 "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
                 "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
@@ -606,15 +656,15 @@ namespace Utilities.API.Helpers
                 "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
-                "EntityCleanUp" => objHelper.CheckEntityCleanUpTool(objSettings),
-                "RuleEngineScriptEditor" => objHelper.CheckRuleEnginePermission(objSettings),
-                "logfiles" => objHelper.CheckLogFile(userLogin, authenticationToken),
-                "ruleenginemapping" => objHelper.CheckRuleEnginePermission(objSettings),
-                "RuleEngineConfig" => objHelper.CheckRuleEnginePermission(objSettings),
+                "EntityCleanUp" => objHelper.CheckEntityCleanUpTool(objSettings, ENTITYCLEANUPFUNCID, userLogin),
+                "RuleEngineScriptEditor" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINESCRIPTEDITORFUNCID),
+                "logfiles" => objHelper.CheckLogFile(userLogin, authenticationToken, LOGFILEFUNCID),
+                "ruleenginemapping" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINEMMAPPINGFUNCID),
+                "RuleEngineConfig" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINECONFIGFUNCID),
                 "incidentReport" => objHelper.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
-                "proceedcalcoptions" => objHelper.CheckProceedCalculationOptionPermission(objSettings),
-                "FraudScoreSetup" => objHelper.CheckFraudScoreSetupPermission(objSettings),
-                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken),
+                "proceedcalcoptions" => objHelper.CheckProceedCalculationOptionPermission(objSettings, userLogin, PROCEEDCALCULATIONOPTIONFUNCID),
+                "FraudScoreSetup" => objHelper.CheckFraudScoreSetupPermission(objSettings, userLogin, FRAUDSCORESETUPFUNCID),
+                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken, UPLOADCONFIGSETTINGFUNCID),
                 "incidentConfig" => objHelper.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
                 "MedicalMgmtSetup" => objHelper.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
                 "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID, authenticationToken),
