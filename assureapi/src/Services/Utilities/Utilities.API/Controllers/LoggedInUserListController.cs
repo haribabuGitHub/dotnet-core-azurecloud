@@ -64,11 +64,9 @@ namespace Utilities.API.Controllers
         {
             LoggedInUser searchUser = new LoggedInUser();
             RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchUser, this.AuthenticationToken, pageSize, start);
+            LoggedInUserListHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), searchUser);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchUser, this.AuthenticationToken);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
-            int recordsPerPage = Conversion.ConvertStrToInteger(loggedInUserResponseList.PageSize).Equals(default) ? pageSize : Conversion.ConvertStrToInteger(loggedInUserResponseList.PageSize);
-            start--;
-            loggedInUserResponseList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, recordsPerPage, this.HttpContextAccessor, Conversion.ConvertStrToLong(loggedInUserResponseList.TotalRecords), this.UserLogin.Configuration, format);
             return this.Ok(loggedInUserResponseList);
         }
 
@@ -83,7 +81,7 @@ namespace Utilities.API.Controllers
         public IActionResult SearchLoggedInUsersList([FromBody] LoggedInUser searchedParameters)
         {
             RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchedParameters, this.AuthenticationToken, pageSize, start);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchedParameters, this.AuthenticationToken);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
             return this.Ok(loggedInUserResponseList);
         }
@@ -103,15 +101,29 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
+        /// Delete Session manager Log before the days selected .
+        /// </summary>
+        /// <param name="days">number of days.</param>
+        /// <returns>true if deleted.</returns>
+        [Route("managerlog/{days}", Name = "loggedinuserlist_update1")]
+        [HttpDelete]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult DeleteSessionManagersLogs([FromRoute] string days)
+        {
+            bool success = LoggedInUserListHelper.DeleteSessionManagerLogs(this.UserLogin, this.loggedInUserListAdaptor, days);
+            return this.Ok(success);
+        }
+
+        /// <summary>
         /// Get External Log out details.
         /// </summary>
         /// <returns>true if deleted.</returns>
-        [Route("externalLogOut", Name = "loggedinuserlist_view2")]
+        [Route("externalLogOut/{days}", Name = "loggedinuserlist_view2")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult ExternalLogoutList()
+        public IActionResult ExternalLogoutList([FromRoute] string days)
         {
-            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.ExternalLogoutDetails(this.UserLogin, this.loggedInUserListAdaptor);
+            LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.ExternalLogoutDetails(this.UserLogin, this.loggedInUserListAdaptor, days);
             return this.Ok(loggedInUserResponseList);
         }
     }

@@ -102,37 +102,51 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return bReturn;
         }
 
+        /// <summary>
+        /// Deletes Session information
+        /// </summary>
+        /// <param name="p_objDOC">Xml containing sessionid to be deleted</param>
+        /// <returns>True/False</returns>
+        public bool DeleteSessionManagerLogs(XmlDocument p_objDOC)
+        {
+            bool bReturn = false;
+            try
+            {
+                XmlNode objNode = p_objDOC.SelectSingleNode("//SessionsManagersDay");
+                if (objNode?.InnerText != null)
+                {
+                    string days = objNode.InnerText;
+                    DateTime deleteLogsBeforedate = DateTime.UtcNow.AddDays(-Conversion.ConvertStrToInteger(days));
+                    string dateStringFormat = deleteLogsBeforedate.ToString("yyyyMMdd");
+                    RMSessionManager.RemoveSessionManager(m_sDSN, dateStringFormat);
+                    bReturn = true;
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LoggedInUserList.DeleteSession.Error", m_iClientId), p_objEx);
+            }
+            return bReturn;
+        }
+
 
         /// <summary>
         /// Function Gets data to populate Screen
         /// </summary>
         /// <param name="p_objXmlIn">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(XmlDocument p_objXmlIn, int pageSize, int start)
+        public XmlDocument Get(XmlDocument p_objXmlIn, string authToken)
         {
             try
             {
                 XmlDocument objDOM = new XmlDocument();
                 List<UserSession> arrUserSessions = RMSessionManager.GetAllSessions(m_sDSN);
-                List<UserSession> filteredArrUserSessions;
-                int totalRecords = arrUserSessions.Count;
-
-                if (start == 0)
-                {
-                    start = 1;
-                }
-
-                int iTotalPages = ((totalRecords - 1) / pageSize) + 1;
-
-                int iRowStart = (start - 1) * pageSize;
-                int iRowEnd = iRowStart + pageSize;
-                if (iRowEnd > (totalRecords - 1))
-                {
-                    iRowEnd = totalRecords;
-                }
-
-                filteredArrUserSessions = arrUserSessions.Skip(iRowStart).Take(iRowEnd).ToList();
-
+                
+                
                 bool bSearch = false;
                 LoggedInUser searchLoggedInUser = new LoggedInUser();
                 XmlNodeList xnl2 = p_objXmlIn.SelectNodes("//LoggedInUserList");
@@ -150,21 +164,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemParent = objDOM.CreateElement("Sessions");
                 objDOM.AppendChild(objElemParent);
 
-                XmlElement objElem = objDOM.CreateElement("PageInfo");
-                objElem.SetAttribute("rowstart", iRowStart.ToString());
-                objElem.SetAttribute("rowend", iRowEnd.ToString());
-                objElem.SetAttribute("totalrecords", totalRecords.ToString());
-                objElem.SetAttribute("pagesize", pageSize.ToString());
-                objElem.SetAttribute("pagenumber", start.ToString());
-                objElem.SetAttribute("totalpages", iTotalPages.ToString());
-                objElemParent.AppendChild(objElem);
-
-                foreach (UserSession objSession in filteredArrUserSessions)
+                foreach (UserSession objSession in arrUserSessions)
                 {
-                    Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
-                    sqlParameters.Add("strUserName", objSession.LoginName);
-                    sqlParameters.Add("strDsnID", objSession.DsnId);
-                    GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser) ;
+                    if (objSession.ProtectedToken != authToken)
+                    {
+                        Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
+                        sqlParameters.Add("strUserName", objSession.LoginName);
+                        sqlParameters.Add("strDsnID", objSession.DsnId);
+                        GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser);
+                    }
                 }
 
                 return objDOM;
@@ -183,24 +191,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// External Logout Details
         /// </summary>
         /// <returns></returns>
-        public XmlDocument ExternalLogOutDetails()
+        public XmlDocument ExternalLogOutDetails(XmlDocument p_objXmlIn)
         {
             try
             {
                 XmlDocument objDOM = new XmlDocument();
                 XmlElement objElemParent = objDOM.CreateElement("Sessions");
                 objDOM.AppendChild(objElemParent);
-                DataTable dtResult = RMSessionManager.ExternalLogOutDetails(m_sDSN);
-                foreach (DataRow dataRow in dtResult.Rows)
+                XmlNode objNode = p_objXmlIn.SelectSingleNode("//SessionsManagersDay");
+                if (objNode?.InnerText != null)
                 {
-                    XmlElement objElemTemp = objDOM.CreateElement("option");
-                    objElemTemp.SetAttribute("DateExecuted", dataRow["DATE_EXECUTED"].ToString());
-                    objElemTemp.SetAttribute("DateExecutedFormated", Conversion.GetDBDateFormat(dataRow["DATE_EXECUTED"].ToString(), "d"));
-                    objElemTemp.SetAttribute("FirstExecuted", dataRow["FIRST_EXECUTED"].ToString());
-                    objElemTemp.SetAttribute("FirstExecutedFormated", Conversion.GetTimeAMPM(dataRow["FIRST_EXECUTED"].ToString()));
-                    objElemTemp.SetAttribute("LastExecuted", dataRow["LAST_EXECUTED"].ToString());
-                    objElemTemp.SetAttribute("LastExecutedFormated", Conversion.GetTimeAMPM(dataRow["LAST_EXECUTED"].ToString()));
-                    objElemParent.AppendChild(objElemTemp);
+                    string days = objNode.InnerText;
+                    DateTime deleteLogsBeforedate = DateTime.UtcNow.AddDays(-Conversion.ConvertStrToInteger(days));
+                    string dateStringFormat = deleteLogsBeforedate.ToString("yyyyMMdd");
+                    DataTable dtResult = RMSessionManager.ExternalLogOutDetails(m_sDSN, dateStringFormat);
+                    foreach (DataRow dataRow in dtResult.Rows)
+                    {
+                        XmlElement objElemTemp = objDOM.CreateElement("option");
+                        objElemTemp.SetAttribute("DateExecuted", dataRow["DATE_EXECUTED"].ToString());
+                        objElemTemp.SetAttribute("DateExecutedFormated", Conversion.GetDBDateFormat(dataRow["DATE_EXECUTED"].ToString(), "d"));
+                        objElemTemp.SetAttribute("FirstExecuted", dataRow["FIRST_EXECUTED"].ToString());
+                        objElemTemp.SetAttribute("FirstExecutedFormated", Conversion.GetTimeAMPM(dataRow["FIRST_EXECUTED"].ToString()));
+                        objElemTemp.SetAttribute("LastExecuted", dataRow["LAST_EXECUTED"].ToString());
+                        objElemTemp.SetAttribute("LastExecutedFormated", Conversion.GetTimeAMPM(dataRow["LAST_EXECUTED"].ToString()));
+                        objElemParent.AppendChild(objElemTemp);
+                    }
                 }
                 return objDOM;
             }
@@ -297,8 +312,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("LoggedInUserList.Get.Error", m_iClientId), p_objEx);
             }
-        }
+        } 
 
-        #endregion
+       #endregion
     }
 }

@@ -5,13 +5,12 @@
 namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
@@ -28,10 +27,8 @@ namespace Utilities.API.Helpers
         /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
         /// <param name="searchUser">The Search Logged user.</param>
         /// <param name="authToken">Authorization Token.</param>
-        /// <param name="pageSize">Page Size.</param>
-        /// <param name="start">Start.</param>
         /// <returns>The Logged In Users List.</returns>
-        internal static LoggedInUserResponseList GetLoggedInUsersList(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, LoggedInUser searchUser, string authToken, int pageSize, int start)
+        internal static LoggedInUserResponseList GetLoggedInUsersList(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, LoggedInUser searchUser, string authToken)
         {
             LoggedInUserResponseList loggedInUserResponseList = new LoggedInUserResponseList();
             loggedInUserResponseList.Embedded = new LoggedInUserList();
@@ -46,7 +43,7 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplate(searchUser);
-            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, pageSize, start);
+            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, authToken);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 XmlNodeList xmlSessionList = xmlDocumentOut.SelectNodes("//option");
@@ -61,15 +58,10 @@ namespace Utilities.API.Helpers
                             PhoneNumber = objElement.Attributes["phone"].Value,
                             Database = objElement.Attributes["database"].Value,
                             Email = objElement.Attributes["email"].Value,
-                            CurrentUser = authToken != null && authToken.Equals(objElement.Attributes["protectedToken"].Value),
                             SessionID = objElement.InnerText,
                         };
                         loggedInUserResponseList.Embedded.LoggedInUsersList.Add(loggedUser);
                     }
-
-                    XmlNode pageInfo = xmlDocumentOut.SelectSingleNode("//PageInfo");
-                    loggedInUserResponseList.TotalRecords = pageInfo.Attributes["totalrecords"].Value.ToString();
-                    loggedInUserResponseList.PageSize = pageInfo.Attributes["pagesize"].Value.ToString();
                 }
             }
 
@@ -92,8 +84,30 @@ namespace Utilities.API.Helpers
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = GetMessageTemplateForDelete(sessionID);
+            XmlDocument xmlTemplate = GetMessageTemplateForDelete(sessionID, "deleteSession");
             bool success = loggedInUserListAdaptor.DeleteSession(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return success;
+        }
+
+        /// <summary>
+        /// Delete Session Manager Logs.
+        /// </summary>
+        /// <param name="objUserLogin">The Userlogin.</param>
+        /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
+        /// <param name="days">Days.</param>
+        /// <returns>Delete Session manager log.</returns>
+        internal static bool DeleteSessionManagerLogs(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, string days)
+        {
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlTemplate = GetMessageTemplateForDelete(days, "deleteManagerLog");
+            bool success = loggedInUserListAdaptor.DeleteSessionManagerLogs(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
 
             if (businessAdaptorErrors.Count > 0)
             {
@@ -108,8 +122,9 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
         /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
+        /// <param name="days">Days.</param>
         /// <returns>External Logout detauls.</returns>
-        internal static LoggedInUserResponseList ExternalLogoutDetails(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor)
+        internal static LoggedInUserResponseList ExternalLogoutDetails(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, string days)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             LoggedInUserResponseList loggedInUserResponseList = new LoggedInUserResponseList();
@@ -117,7 +132,7 @@ namespace Utilities.API.Helpers
             loggedInUserResponseList.Embedded.ExternalLogoutList = new List<ExternalLogout>();
             ExternalLogout externalLogout;
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = GetMessageTemplateForDelete(string.Empty);
+            XmlDocument xmlTemplate = GetMessageTemplateForDelete(days, "managerLog");
             loggedInUserListAdaptor.ExternalLogOutDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -146,6 +161,22 @@ namespace Utilities.API.Helpers
             }
 
             return loggedInUserResponseList;
+        }
+
+        /// <summary>
+        /// Get Lookup Filter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="loggedInUserRequest">LoggedInUserRequest.</param>
+        internal static void GetLookupFilter(Dictionary<string, string> requestParams, LoggedInUser loggedInUserRequest)
+        {
+            string filterString = "username,email,database,lastaccess,phonenumber";
+            List<string> filterColumns;
+            filterColumns = filterString.Split(",").ToList();
+            foreach (var filterPair in filterColumns)
+            {
+                ProcessFilter(requestParams, filterPair, loggedInUserRequest);
+            }
         }
 
         /// <summary>
@@ -181,19 +212,34 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Delete the session data.
         /// </summary>
-        /// <param name="sessionID">Session ID.</param>
+        /// <param name="value">value.</param>
+        /// <param name="method">method name.</param>
         /// <returns>Delete session Data.</returns>
-        private static XmlDocument GetMessageTemplateForDelete(string sessionID)
+        private static XmlDocument GetMessageTemplateForDelete(string value, string method)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder();
-            sXml.Append("<Sessions>");
-            if (!string.IsNullOrEmpty(sessionID))
+            if (method.Equals("deleteSession"))
             {
-                sXml.Append(sessionID);
+                sXml.Append("<Sessions>");
+                if (!string.IsNullOrEmpty(value))
+                {
+                    sXml.Append(value);
+                }
+
+                sXml.Append("</Sessions>");
+            }
+            else
+            {
+                sXml.Append("<SessionsManagersDay>");
+                if (!string.IsNullOrEmpty(value))
+                {
+                    sXml.Append(value);
+                }
+
+                sXml.Append("</SessionsManagersDay>");
             }
 
-            sXml.Append("</Sessions>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
             {
@@ -201,6 +247,43 @@ namespace Utilities.API.Helpers
             }
 
             return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// ProcessFilter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="filterPair">filterPair.</param>
+        /// <param name="loggedInUserRequest">LOggedInUserRequest.</param>
+        private static void ProcessFilter(Dictionary<string, string> requestParams, string filterPair, LoggedInUser loggedInUserRequest)
+        {
+            if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+            {
+                string key = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Key;
+                string value = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Value;
+
+                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                {
+                    switch (key.ToLower())
+                    {
+                        case "username":
+                            loggedInUserRequest.UserName = value;
+                            break;
+                        case "email":
+                            loggedInUserRequest.Email = value;
+                            break;
+                        case "database":
+                            loggedInUserRequest.Database = value;
+                            break;
+                        case "lastaccess":
+                            loggedInUserRequest.LastAccess = value;
+                            break;
+                        case "phonenumber":
+                            loggedInUserRequest.PhoneNumber = value;
+                            break;
+                    }
+                }
+            }
         }
     }
 }

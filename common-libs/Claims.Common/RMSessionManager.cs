@@ -9,7 +9,7 @@ using System.Data;
 
 namespace Claims.Common
 {
-    public  static class RMSessionManager
+    public static class RMSessionManager
     {
         const string USER_OBJECT = "OBJ_USER";
         const string USER_LIMITS_OBJECT = "OBJ_RMUSERLIMITS";
@@ -202,7 +202,7 @@ namespace Claims.Common
         /// <param name="strSessionID">string containing the current session ID</param>
         /// <param name="strUserName">string containing the user's login name</param>
         public static void RemoveSession(string strConnString, string strSessionID)
-        {            
+        {
             DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM SESSIONS_X_BINARY WHERE SESSION_ROW_ID =(SELECT SESSION_ROW_ID FROM SESSIONS WHERE SID='{0}')", strSessionID));
             DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM SESSIONS WHERE SID='{0}'", strSessionID));
             DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM SM_USER_DATA WHERE SID='{0}'", strSessionID));
@@ -218,9 +218,8 @@ namespace Claims.Common
         public static List<UserSession> GetAllSessions(string strConnString)
         {
 
-            List<UserSession> arrUserSessions = new List<UserSession>();            
-            string sSQL = string.Empty;
-            sSQL = "SELECT DISTINCT(S.SID) FROM SESSIONS S , SESSIONS_X_BINARY SXB WHERE S.SESSION_ROW_ID = SXB.SESSION_ROW_ID";
+            List<UserSession> arrUserSessions = new List<UserSession>();
+            string sSQL = "SELECT DISTINCT(S.SID) FROM SESSIONS S , SESSIONS_X_BINARY SXB WHERE S.SESSION_ROW_ID = SXB.SESSION_ROW_ID";
             using (DbReader objReader = DbFactory.ExecuteReader(strConnString, sSQL))   // added by csingh7  MITS 18646 : End
             {
                 while (objReader.Read())
@@ -254,6 +253,7 @@ namespace Claims.Common
             strSessionSQL.Append("INNER JOIN JWT jwt ON ");
             strSessionSQL.Append("jwt.CLIENT_ID = s.SID ");
             strSessionSQL.Append(string.Format("WHERE SID = {0}", "~SESSION_ID~"));
+            strSessionSQL.Append(" AND jwt.AUDIENCE =  'rmAUX'");
 
             Dictionary<string, string> dictParams = new Dictionary<string, string>
             {
@@ -262,7 +262,6 @@ namespace Claims.Common
 
             UserSession objUserSession = null;
             Dictionary<string, UserSessionBinaryItem> dictSessionBinaryItems = new Dictionary<string, UserSessionBinaryItem>();
-
             using (DbReader dbReader = DbFactory.ExecuteReader(strConnString, strSessionSQL.ToString(), dictParams))
             {
                 while (dbReader.Read())
@@ -273,7 +272,6 @@ namespace Claims.Common
                     }
 
                     UserSessionBinaryItem objUserBinaryItem = new UserSessionBinaryItem();
-
                     objUserSession.SessionID = dbReader["SID"].ToString();
                     objUserSession.LastChanged = dbReader["LASTCHANGE"].ToString();
                     objUserSession.SessionRowID = dbReader["SESSION_ROW_ID"].ToString();
@@ -284,17 +282,15 @@ namespace Claims.Common
                     objUserBinaryItem.BinaryValue = dbReader.GetAllBytes("BINARY_VALUE");
                     objUserBinaryItem.SessionBinaryID = dbReader["SESSION_X_BIN_ROW_ID"].ToString();
                     objUserBinaryItem.SessionRowID = dbReader["SESSION_ROW_ID"].ToString();
-
                     AddBinaryItemsToDictionary(ref dictSessionBinaryItems, objUserBinaryItem.BinaryName, objUserBinaryItem);
-
                 }
             }
             if (objUserSession != null)
             {
                 objUserSession.BinaryItems = dictSessionBinaryItems;
-            }
+            } 
 
-            return objUserSession;
+           return objUserSession;
         }
 
         /// <summary>
@@ -330,5 +326,38 @@ namespace Claims.Common
             }
             return dataTable;
         }
+
+        /// <summary>
+        /// Gets Session Manager Logs
+        /// </summary>
+        /// <param name="strConnString">Connection String</param>
+        /// <param name="date">Logs after date</param>
+        /// <returns></returns>
+        public static DataTable ExternalLogOutDetails(string strConnString, string date)
+        {
+            string sSQL = string.Empty;
+            if (DbFactory.GetDatabaseType(strConnString) == eDatabaseType.DBMS_IS_SQLSRVR)
+                sSQL = String.Format("SELECT * FROM SESSION_MANAGER_LOGS WHERE DATE_EXECUTED >= {0} ORDER BY DATE_EXECUTED DESC", date);
+            DataTable dataTable = new DataTable();
+            if (DbFactory.GetDatabaseType(strConnString) == eDatabaseType.DBMS_IS_ORACLE)
+                sSQL = String.Format("SELECT DATE_EXECUTED, FIRST_EXECUTED, LAST_EXECUTED FROM SESSION_MANAGER_LOGS ORDER BY DATE_EXECUTED DESC WHERE DATE_EXECUTED >= {0} ", date);
+
+            using (DbReader objReader = DbFactory.ExecuteReader(strConnString, sSQL))
+            {
+                dataTable.Load(objReader);
+            }
+            return dataTable;
+        }
+
+        /// <summary>
+        /// Removes the user's session Manager's information from the database
+        /// </summary>
+        /// <param name="strConnString">string containing the session database connection string</param>
+        /// <param name="dateExecuted">Date Executed.</param>
+        public static void RemoveSessionManager(string strConnString, string dateExecuted)
+        {
+            DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM SESSION_MANAGER_LOGS WHERE DATE_EXECUTED < '{0}'", dateExecuted));
+        }
+
     }
 }

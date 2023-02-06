@@ -19,15 +19,5 @@ namespace Utilities.Application.Models
         /// </summary>
         [JsonProperty("_links")]
         public NavigationLinks Links { get; set; }
-
-        /// <summary>
-        /// TotalRecords.
-        /// </summary>
-        public string TotalRecords { get; set; }
-
-        /// <summary>
-        /// PageSize.
-        /// </summary>
-        public string PageSize { get; set; }
     }
 }
