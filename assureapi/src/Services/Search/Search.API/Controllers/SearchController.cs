@@ -167,7 +167,7 @@ namespace Search.API.Controllers
         public IActionResult GetSearchResults([FromBody] SearchRun searchRun)
         {
             string formname = this.Request.RouteValues["formname"].ToString();
-            return new OkObjectResult(this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname.ToUpper()));
+            return new OkObjectResult(this.searchHelper.GetSearchResults(searchRun, this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, formname));
         }
 
         /// <summary>
