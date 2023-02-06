@@ -755,8 +755,9 @@ namespace Utilities.API.Helpers
         /// Method will used to check whether Billing Options can be shown or not.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
+        /// <param name="billingSystemSetup">Billing System Setup Func Id.</param>
         /// <returns>Show Billing Options screen.</returns>
-        internal bool CheckBillingOptions(UserLogin userLogin)
+        internal bool CheckBillingOptions(UserLogin userLogin, int billingSystemSetup)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
             smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
@@ -770,6 +771,11 @@ namespace Utilities.API.Helpers
             bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
             bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
             bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!userLogin.IsAllowedEx(billingSystemSetup))
+            {
+                return false;
+            }
+
             if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
             {
                 return false;
@@ -811,40 +817,48 @@ namespace Utilities.API.Helpers
         /// Method will used to check whether Entity Cleanup Tool.
         /// </summary>
         /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="entityCleanUp">Entity Clean Up funcId.</param>
+        /// <param name="userLogin">UserLogin.</param>
         /// <returns>Entity Cleanup Tool.</returns>
-        internal bool CheckEntityCleanUpTool(SysSettings oSettings)
+        internal bool CheckEntityCleanUpTool(SysSettings oSettings, int entityCleanUp, UserLogin userLogin)
         {
-            return oSettings.UseEntityCleanupTool;
+            return oSettings.UseEntityCleanupTool && userLogin.IsAllowedEx(entityCleanUp);
         }
 
         /// <summary>
         /// Method will used to check whether Rule Engine.
         /// </summary>
         /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="funcId">Function Id.</param>
         /// <returns>Rule Engine.</returns>
-        internal bool CheckRuleEnginePermission(SysSettings oSettings)
+        internal bool CheckRuleEnginePermission(SysSettings oSettings, UserLogin userLogin, int funcId)
         {
-            return oSettings.UseRuleEngine;
+            return oSettings.UseRuleEngine && userLogin.IsAllowedEx(funcId);
         }
 
         /// <summary>
         /// Method will Proceed Calculation option Permission.
         /// </summary>
         /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">UserLogin.</param>
+        /// <param name="proceedCalculationOption">Proceed Calculation Option.</param>
         /// <returns>Permission.</returns>
-        internal bool CheckProceedCalculationOptionPermission(SysSettings oSettings)
+        internal bool CheckProceedCalculationOptionPermission(SysSettings oSettings, UserLogin userLogin, int proceedCalculationOption)
         {
-            return oSettings.UseLCLOB;
+            return oSettings.UseLCLOB && userLogin.IsAllowedEx(proceedCalculationOption);
         }
 
         /// <summary>
         /// Method will FraudScore Setup Permission.
         /// </summary>
         /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="userLogin">UserLogin.</param>
+        /// <param name="fraudScoreSetupFuncId">Fraud Score Setup.</param>
         /// <returns>Permission.</returns>
-        internal bool CheckFraudScoreSetupPermission(SysSettings oSettings)
+        internal bool CheckFraudScoreSetupPermission(SysSettings oSettings, UserLogin userLogin, int fraudScoreSetupFuncId)
         {
-            return Conversion.ConvertStrToBool(oSettings.EnableFAS.ToString());
+            return Conversion.ConvertStrToBool(oSettings.EnableFAS.ToString()) && userLogin.IsAllowedEx(fraudScoreSetupFuncId);
         }
 
         /// <summary>
@@ -903,10 +917,11 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="userLogin">User Login.</param>
         /// <param name="authToken">Auth Token.</param>
+        /// <param name="functionId">Function ID.</param>
         /// <returns>Log file screen.</returns>
-        internal bool CheckLogFile(UserLogin userLogin, string authToken)
+        internal bool CheckLogFile(UserLogin userLogin, string authToken, int functionId)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog";
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog" && userLogin.IsAllowedEx(functionId);
         }
 
         /// <summary>
@@ -914,18 +929,20 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="userLogin">User Login.</param>
         /// <param name="authToken">Auth Token.</param>
+        /// <param name="uploadConfigFuncId">Upload Config Func Id.</param>
         /// <returns>Log file screen.</returns>
-        internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken)
+        internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken, int uploadConfigFuncId)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower());
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && userLogin.IsAllowedEx(uploadConfigFuncId);
         }
 
         /// <summary>
         /// Method will used to check whether Policy Management can be shown or not.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
+        /// <param name="policyManagementSetup"> Policy Management Setup Func Id.</param>
         /// <returns>Show Policy Management screen.</returns>
-        internal bool CheckPolicyManagement(UserLogin userLogin)
+        internal bool CheckPolicyManagement(UserLogin userLogin, int policyManagementSetup)
         {
             SmsPermissions smsPermissions = new SmsPermissions();
             smsPermissions.IsEnhPolEnabled(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
@@ -939,6 +956,11 @@ namespace Utilities.API.Helpers
             bool isALEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtALEnh);
             bool isPCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtPCEnh);
             bool isWCEnhPolAllowed = userLogin.IsAllowedEx(RmbPolMgtWCEnh);
+            if (!userLogin.IsAllowedEx(policyManagementSetup))
+            {
+                return false;
+            }
+
             if (!isALEnhPolAllowed && !isGLEnhPolAllowed && !isPCEnhPolAllowed && !isWCEnhPolAllowed)
             {
                 return false;
