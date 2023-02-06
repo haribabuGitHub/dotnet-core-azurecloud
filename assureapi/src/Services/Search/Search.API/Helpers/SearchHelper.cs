@@ -244,6 +244,10 @@ namespace Search.API.Helpers
                     catID = ConstGlobals.PAYMENTSEARCH;
                     formname = "FUNDS";
                     break;
+                case "ADJUSTERS":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "ADJUSTERS";
+                    break;
                 default:
                     catID = ConstGlobals.ENTITYSEARCH;
                     break;
