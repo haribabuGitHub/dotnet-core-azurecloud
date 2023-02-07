@@ -4610,7 +4610,7 @@
 
       ]
     },
-    "MMSEA-QUERYINPUT": {
+    "MMSEA-QUERY": {
       "exportType": "FIXEDLENGTH",
       "displayColumnHeads": false,
       "searchCategory": "claim",

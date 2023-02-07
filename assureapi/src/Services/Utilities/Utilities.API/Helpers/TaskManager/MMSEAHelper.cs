@@ -62,6 +62,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
+                objTMModel.SubModule = mmsea.FileFormat.ShortCode.ToUpper();
                 objTMModel.ExtractToolOptionSetCollection = this.MMSEAExtractOptionSet(mmsea, userLogin);
             }
 
