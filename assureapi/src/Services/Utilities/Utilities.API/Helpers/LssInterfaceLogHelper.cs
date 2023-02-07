@@ -230,8 +230,11 @@ namespace Utilities.API.Helpers
             }
 
             var xmlData = new XmlDocument();
-            xmlData.LoadXml(rowList.RequestPacket);
-            rowList.RequestPacketXml = FormatXmlWithIdentation(rowList.RequestPacket);
+            if (!string.IsNullOrEmpty(rowList.RequestPacket))
+            {
+                xmlData.LoadXml(rowList.RequestPacket);
+                rowList.RequestPacketXml = FormatXmlWithIdentation(rowList.RequestPacket);
+            }
         }
 
         private static string FormatXmlWithIdentation(string unformattedXmlString)
