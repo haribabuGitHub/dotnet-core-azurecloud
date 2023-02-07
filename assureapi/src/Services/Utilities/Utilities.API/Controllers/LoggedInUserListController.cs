@@ -117,6 +117,7 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Get External Log out details.
         /// </summary>
+        /// <param name="days"> Days.</param>
         /// <returns>true if deleted.</returns>
         [Route("externalLogOut/{days}", Name = "loggedinuserlist_view2")]
         [HttpGet]

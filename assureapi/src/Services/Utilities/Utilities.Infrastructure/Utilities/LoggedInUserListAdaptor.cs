@@ -33,13 +33,13 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 	    /// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, string authToken)
+		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
 		{
 			LoggedInUserList objList;
             try
 			{
 				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);			
-				p_objXmlOut=objList.Get(p_objXmlIn, authToken);
+				p_objXmlOut=objList.Get(p_objXmlIn);
 				return true;
 			}
 			catch( RMAppException p_objException )

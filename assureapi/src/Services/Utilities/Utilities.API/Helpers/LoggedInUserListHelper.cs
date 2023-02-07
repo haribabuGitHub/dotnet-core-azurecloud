@@ -43,7 +43,7 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = GetMessageTemplate(searchUser);
-            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, authToken);
+            loggedInUserListAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 XmlNodeList xmlSessionList = xmlDocumentOut.SelectNodes("//option");
@@ -53,13 +53,22 @@ namespace Utilities.API.Helpers
                     {
                         loggedUser = new LoggedInUser()
                         {
-                            UserName = objElement.Attributes["name"].Value,
                             LastAccess = objElement.Attributes["datetime"].Value,
                             PhoneNumber = objElement.Attributes["phone"].Value,
                             Database = objElement.Attributes["database"].Value,
                             Email = objElement.Attributes["email"].Value,
                             SessionID = objElement.InnerText,
                         };
+
+                        if (authToken != null && authToken.Equals(objElement.Attributes["protectedToken"].Value))
+                        {
+                            loggedUser.UserName = objElement.Attributes["name"].Value + " [Current User]";
+                        }
+                        else
+                        {
+                            loggedUser.UserName = objElement.Attributes["name"].Value;
+                        }
+
                         loggedInUserResponseList.Embedded.LoggedInUsersList.Add(loggedUser);
                     }
                 }

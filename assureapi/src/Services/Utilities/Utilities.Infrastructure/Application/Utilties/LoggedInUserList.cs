@@ -139,14 +139,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXmlIn">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(XmlDocument p_objXmlIn, string authToken)
+        public XmlDocument Get(XmlDocument p_objXmlIn)
         {
             try
             {
                 XmlDocument objDOM = new XmlDocument();
                 List<UserSession> arrUserSessions = RMSessionManager.GetAllSessions(m_sDSN);
-                
-                
+
+
                 bool bSearch = false;
                 LoggedInUser searchLoggedInUser = new LoggedInUser();
                 XmlNodeList xnl2 = p_objXmlIn.SelectNodes("//LoggedInUserList");
@@ -166,13 +166,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 foreach (UserSession objSession in arrUserSessions)
                 {
-                    if (objSession.ProtectedToken != authToken)
-                    {
-                        Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
-                        sqlParameters.Add("strUserName", objSession.LoginName);
-                        sqlParameters.Add("strDsnID", objSession.DsnId);
-                        GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser);
-                    }
+                    Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
+                    sqlParameters.Add("strUserName", objSession.LoginName);
+                    sqlParameters.Add("strDsnID", objSession.DsnId);
+                    GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser);
                 }
 
                 return objDOM;
@@ -268,7 +265,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 using (DbReader objReader = DbFactory.ExecuteReader(this.UserLogin.ConnectionStrings.RMXSecurity, strSQL.ToString(), sqlParameters))
-                {                   
+                {
                     while (objReader.Read())
                     {
                         if (bSearch)
@@ -312,8 +309,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("LoggedInUserList.Get.Error", m_iClientId), p_objEx);
             }
-        } 
+        }
 
-       #endregion
+        #endregion
     }
 }
