@@ -21,7 +21,6 @@ namespace Search.API.Controllers
     /// <summary>
     /// SearchController.
     /// </summary>
-    [Route("[controller]")]
     [ApiController]
     public class SearchController : ControllerBase
     {
