@@ -163,7 +163,40 @@ namespace ClaimsUtilitiesViewLoggedInUsers
         [Test]
         public void Test_GetExternalLogoutDetails()
         {
-            OkObjectResult result = this.controller.ExternalLogoutList() as OkObjectResult;
+            OkObjectResult result = this.controller.ExternalLogoutList("0") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        /// <summary>
+        /// Delete External logout details.
+        /// </summary>
+        [Test]
+        public void Test_DeleteExternalLogoutDetails()
+        {
+            OkObjectResult result = this.controller.DeleteSessionManagersLogs("0") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        /// <summary>
+        /// Get External logout details Actual.
+        /// </summary>
+        [Test]
+        public void Test_GetExternalLogoutDetailsActual()
+        {
+            OkObjectResult result = this.controller.ExternalLogoutList("30") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        /// <summary>
+        /// Delete External logout details.
+        /// </summary>
+        [Test]
+        public void Test_DeleteExternalLogoutDetailsActual()
+        {
+            OkObjectResult result = this.controller.DeleteSessionManagersLogs("30") as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
