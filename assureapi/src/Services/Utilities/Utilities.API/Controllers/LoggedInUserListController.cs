@@ -20,11 +20,6 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class LoggedInUserListController : NonFdmBaseController
     {
-        /// <summary>
-        /// The page size.
-        /// </summary>
-        private const int RecordPerPage = 10;
-
         private readonly ILoggedInUserListAdaptor loggedInUserListAdaptor;
 
         /// <summary>Initializes a new instance of the <see cref="LoggedInUserListController"/> class.</summary>
@@ -63,8 +58,6 @@ namespace Utilities.API.Controllers
         public IActionResult GetLoggedInUsersList()
         {
             LoggedInUser searchUser = new LoggedInUser();
-            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
-            LoggedInUserListHelper.GetLookupFilter(CommonFunctions.GetQueryStrings(this.Request), searchUser);
             LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchUser, this.AuthenticationToken);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
             return this.Ok(loggedInUserResponseList);
@@ -80,7 +73,6 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult SearchLoggedInUsersList([FromBody] LoggedInUser searchedParameters)
         {
-            RequestParmaHelper.ProcessQueryData(this.Request, RecordPerPage, out string format, out int pageSize, out int start);
             LoggedInUserResponseList loggedInUserResponseList = LoggedInUserListHelper.GetLoggedInUsersList(this.UserLogin, this.loggedInUserListAdaptor, searchedParameters, this.AuthenticationToken);
             loggedInUserResponseList.Options = this.CreateAccessLinks("LoggedInUserList");
             return this.Ok(loggedInUserResponseList);

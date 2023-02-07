@@ -173,22 +173,6 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Get Lookup Filter.
-        /// </summary>
-        /// <param name="requestParams">requestParams.</param>
-        /// <param name="loggedInUserRequest">LoggedInUserRequest.</param>
-        internal static void GetLookupFilter(Dictionary<string, string> requestParams, LoggedInUser loggedInUserRequest)
-        {
-            string filterString = "username,email,database,lastaccess,phonenumber";
-            List<string> filterColumns;
-            filterColumns = filterString.Split(",").ToList();
-            foreach (var filterPair in filterColumns)
-            {
-                ProcessFilter(requestParams, filterPair, loggedInUserRequest);
-            }
-        }
-
-        /// <summary>
         /// Create the xml for Fetching the datas.
         /// </summary>
         /// <param name="searchUser">Search Logged In Users.</param>
@@ -256,43 +240,6 @@ namespace Utilities.API.Helpers
             }
 
             return xmlNodeDoc;
-        }
-
-        /// <summary>
-        /// ProcessFilter.
-        /// </summary>
-        /// <param name="requestParams">requestParams.</param>
-        /// <param name="filterPair">filterPair.</param>
-        /// <param name="loggedInUserRequest">LOggedInUserRequest.</param>
-        private static void ProcessFilter(Dictionary<string, string> requestParams, string filterPair, LoggedInUser loggedInUserRequest)
-        {
-            if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
-            {
-                string key = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Key;
-                string value = requestParams.FirstOrDefault(x => x.Key.ToLower() == filterPair.ToLower()).Value;
-
-                if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
-                {
-                    switch (key.ToLower())
-                    {
-                        case "username":
-                            loggedInUserRequest.UserName = value;
-                            break;
-                        case "email":
-                            loggedInUserRequest.Email = value;
-                            break;
-                        case "database":
-                            loggedInUserRequest.Database = value;
-                            break;
-                        case "lastaccess":
-                            loggedInUserRequest.LastAccess = value;
-                            break;
-                        case "phonenumber":
-                            loggedInUserRequest.PhoneNumber = value;
-                            break;
-                    }
-                }
-            }
         }
     }
 }
