@@ -41,7 +41,7 @@ namespace Utilities.API.Controllers
         /// <returns>Enable status.</returns>
         [Route("enable", Name = "historytracking_enable")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "EnableHistoryTracking", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult EnableHistoryTracking()
         {
             XElement xmlTemplate;
@@ -56,7 +56,7 @@ namespace Utilities.API.Controllers
         /// <returns>Meeting object.</returns>
         [Route("disable", Name = "historytracking_disable")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "DisableHistoryTracking", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult DisableHistoryTracking()
         {
             XElement xmlTemplate;
@@ -71,7 +71,7 @@ namespace Utilities.API.Controllers
         /// <returns>Status.</returns>
         [Route("status", Name = "historytracking_getstatus")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "StatusCheck", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult StatusHistoryTracking()
         {
             XElement xmlTemplate;
@@ -89,7 +89,7 @@ namespace Utilities.API.Controllers
         /// <returns>Meeting object.</returns>
         [Route("purge/tables/{rowid:int}", Name = "historytracking_purge")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "PurgeHistory", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult PurgeHistoryTracking(int rowid)
         {
             XElement xmlTemplate;
@@ -106,7 +106,7 @@ namespace Utilities.API.Controllers
         /// <returns>Meeting object.</returns>
         [Route("purge/tables", Name = "historytracking_purgetables")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "PurgeHistoryTables", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult PurgeTables()
         {
             XElement xmlTemplate;
@@ -128,7 +128,7 @@ namespace Utilities.API.Controllers
         /// <returns>Meeting object.</returns>
         [Route("purge/tables/list", Name = "historytracking_purgetablelist")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "PurgeHistoryTableList", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult PurgeTableList()
         {
             XElement xmlTemplate;
@@ -147,17 +147,18 @@ namespace Utilities.API.Controllers
         /// History tracking tables.
         /// </summary>
         /// <returns>Result status.</returns>
-        [Route("tablecatalogue", Name = "historytracking_tablecatalogue")]
+        [Route("tablecatalogue", Name = "historytracking_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "HistoryTableCatalogue", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult TablesCatalolgue()
         {
             XElement xmlTemplate;
             HistoryTrackingModel historyTracking = new HistoryTrackingModel();
             xmlTemplate = HistoryTrackingHelper.GetTableCatalogueTemplate();
             this.CallCWS("HistoryDesignerAdaptor.GetTables", xmlTemplate, out string data, false, false, historyTracking, "historytracking");
-            HistoryTrackingTreeModel obj = HistoryTrackingHelper.ReturnXmlDocument(data).SelectSingleNode("//Root")?.OuterXml?.DeserializeXML<HistoryTrackingTreeModel>();
+            HistoryTrackingTreeModel obj = HistoryTrackingHelper.ReturnXmlDocument(data).SelectSingleNode("//Root")?.OuterXml?.DeserializeXML<HistoryTrackingTreeModel>() ?? new HistoryTrackingTreeModel();
             this.GetTableColumns(obj);
+            obj.Options = this.CreateAccessLinks("historytracking");
             return this.Ok(obj);
         }
 
@@ -166,9 +167,9 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="treeView">Tree model.</param>
         /// <returns>Returns the save status.</returns>
-        [Route("save", Name = "historytracking_save")]
+        [Route("save", Name = "historytracking_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "HistoryTrackingSave", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult SaveHistoryTracking(HistoryTrackingTreeModel treeView)
         {
             XElement xmlTemplate;
@@ -184,13 +185,24 @@ namespace Utilities.API.Controllers
         /// <returns>Returns status.</returns>
         [Route("purge/tables", Name = "historytracking_purgesave")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "HistoryTrackingPurgeSave", smsFunctionName: "historytracking", tableName: "")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
         public IActionResult SaveHistoryTrackingPurgeTable(PurgeTable table)
         {
-            XElement xmlTemplate;
-            HistoryTrackingModel historyTracking = new HistoryTrackingModel();
-            xmlTemplate = HistoryTrackingHelper.GetMsgTemplateForPurgeSave(table);
-            _ = this.CallCWS("PurgeHistorySetUpAdaptor.Save", xmlTemplate, out _, false, false, historyTracking, "historytracking");
+            this.SaveUpdate(table);
+            return new OkResult();
+        }
+
+        /// <summary>
+        /// Save purge configuration.
+        /// </summary>
+        /// <param name="table">Table to be purged.</param>
+        /// <returns>Returns status.</returns>
+        [Route("purge/tables/{recordId}", Name = "historytracking_purgeupdate")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "historytracking", tableName: "")]
+        public IActionResult UpdateHistoryTrackingPurgeTable([FromBody]PurgeTable table)
+        {
+            this.SaveUpdate(table);
             return new OkResult();
         }
 
@@ -209,6 +221,18 @@ namespace Utilities.API.Controllers
                 table.Children = HistoryTrackingHelper.ReturnXmlDocument(data).SelectSingleNode("//Root")?.OuterXml?.DeserializeXML<DataModelColumnRoot>().Children;
                 table.Children.ForEach(column => { column.Id = $"{column.Id}.{table.Id}"; });
             }
+        }
+
+        /// <summary>
+        /// Save and update purge data.
+        /// </summary>
+        /// <param name="table">Purge table.</param>
+        private void SaveUpdate(PurgeTable table)
+        {
+            XElement xmlTemplate;
+            HistoryTrackingModel historyTracking = new HistoryTrackingModel();
+            xmlTemplate = HistoryTrackingHelper.GetMsgTemplateForPurgeSave(table);
+            _ = this.CallCWS("PurgeHistorySetUpAdaptor.Save", xmlTemplate, out _, false, false, historyTracking, "historytracking");
         }
     }
 }

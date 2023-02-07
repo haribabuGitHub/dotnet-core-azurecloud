@@ -213,6 +213,14 @@
         /// </summary>
         /// <param name="p_objTable">table object</param>
 
-        internal void PurgeHistTrackClmns(Table p_objTable) => DbFactory.ExecuteNonQuery(global.ClaimsDBConnstring, $"DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID IN ({Common.ConcatenateColumnsId(p_objTable)})");
+        internal void PurgeHistTrackClmns(Table p_objTable)
+        {
+            string columns = Common.ConcatenateColumnsId(p_objTable);
+
+            if (!string.IsNullOrEmpty(columns))
+            {
+                DbFactory.ExecuteNonQuery(global.ClaimsDBConnstring, $"DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID IN ({columns})");
+            }
+        }
     }
 }

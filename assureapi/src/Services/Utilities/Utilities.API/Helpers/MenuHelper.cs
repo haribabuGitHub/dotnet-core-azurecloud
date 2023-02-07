@@ -625,7 +625,7 @@ namespace Utilities.API.Helpers
                 "lssinterfacelog" => objHelper.GetSecuritySettings(LSSINTERFACELOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
-                "historytracking" => objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 0, userLogin.ClientId, userLogin),
+                "historytracking" => objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

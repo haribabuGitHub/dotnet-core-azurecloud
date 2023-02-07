@@ -2285,6 +2285,8 @@
     <item id="update" funcid="9400002" />
   </policyconfiguration>
   <historytracking funcid="94000050">
+    <item id="view" funcid="94000051" />
+    <item id="update" funcid="94000052" />
   </historytracking>
   <TMView funcid="1100000">   
   </TMView>

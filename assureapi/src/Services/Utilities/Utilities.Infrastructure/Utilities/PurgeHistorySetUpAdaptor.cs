@@ -54,7 +54,7 @@
             }
         }
 
-        public bool Delete(XmlDocument p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             PurgeHistorySetUp objPHS;
             bool bReturnValue;
