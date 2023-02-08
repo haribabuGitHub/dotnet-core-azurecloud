@@ -184,7 +184,7 @@ namespace Utilities.API.Helpers
         {
             foreach (var objColNode in objTableNode.Children)
             {
-                DataModelColumn col = treeView.selectedColumns.Find(x => x.Id == objColNode.Id);
+                DataModelColumn col = treeView.SelectedColumns.Find(x => x.Id == objColNode.Id);
 
                 if (col != null && objColNode.Track_FLAG == "0")
                 {
