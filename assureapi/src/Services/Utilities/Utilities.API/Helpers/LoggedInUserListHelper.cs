@@ -262,7 +262,6 @@ namespace Utilities.API.Helpers
         /// <param name="loggedInUser"> Logged In User.</param>
         private static void GetCurrentUserText(LoggedInUserResponseList loggedInUserResponseList, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LoggedInUser loggedInUser)
         {
-            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             JObject jobject = null;
             using (var httpClient = new HttpClient())
             {

@@ -37,7 +37,7 @@ namespace Utilities.Application.Models
         public string SessionID { get; set; }
 
         /// <summary>
-        /// The CurrentUser.
+        /// The CurrentUserText.
         /// </summary>
         public string CurrentUserText { get; set; }
     }

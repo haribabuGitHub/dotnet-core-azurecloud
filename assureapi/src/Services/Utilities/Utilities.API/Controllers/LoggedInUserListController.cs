@@ -5,7 +5,6 @@
 namespace Utilities.API.Controllers
 {
     using System;
-    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;

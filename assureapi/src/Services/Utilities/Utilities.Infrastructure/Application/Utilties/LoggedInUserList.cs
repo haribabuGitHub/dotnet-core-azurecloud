@@ -8,7 +8,6 @@ using Claims.Security;
 using System.Text;
 using Claims.Db;
 using Utilities.Application.Models;
-using System.Linq;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
