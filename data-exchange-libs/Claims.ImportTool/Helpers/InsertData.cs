@@ -421,20 +421,20 @@ namespace ImportTools.Helpers
 
                 if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL) && !String.IsNullOrEmpty(response) && !String.IsNullOrEmpty(sresponse))
                 {
-                    AddLog(finaloutputobject, response, Globals);
+                    AddLog(finaloutputobject, sresponse, response, Globals);
                 }
                 else if (!String.IsNullOrEmpty(sresponse))
                 {
-                    AddLog(finaloutputobject, sresponse, Globals);
+                    AddLog(finaloutputobject, sresponse, "", Globals);
                 }
 
-                if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
+                if (finaloutputobject.Errors.ContainsKey(Globals.ImportErrors) && (finaloutputobject.Errors[Globals.ImportErrors].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.InputObject, Globals);
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals);
                 }
-                if (importToolDataModel.Errors.ContainsKey(Globals.ImportWarnings) && (importToolDataModel.Errors[Globals.ImportWarnings].Count > 0))
+                if (finaloutputobject.Errors.ContainsKey(Globals.ImportWarnings) && (finaloutputobject.Errors[Globals.ImportWarnings].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals);
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals);
                 }
 
             }
@@ -503,49 +503,30 @@ namespace ImportTools.Helpers
             }
             return outputobject;
         }
-        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)
+
+        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, string response, Globals Globals)
         {
             dynamic objDynamic;
             //sbose34 created common and RmAApi class object
-            CommonService Common = null;
-            Common = new CommonService();
+
             objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
             dynamic type = objDynamic.GetType().ToString();
+
             if ((type == "Newtonsoft.Json.Linq.JObject") && (objDynamic.ContainsKey("viewModel")))
             {
-                if (objDynamic.viewModel == null)
+                //sbose34 added for importerror logging for single logging
+                UpdateDataModel(objDynamic, Globals, importToolDataModel);
+                //sbose34 added for importerror logging for multiple logging -start
+                if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL))
                 {
-                    importToolDataModel.ImportError = true;
-                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
-                }
-                else
-                {
-                    List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
-
-                    if ((errormessages != null) && (errormessages.Count > 0))
+                    dynamic dynamic = JsonConvert.DeserializeObject<dynamic>(response);
+                    dynamic dynamictype = dynamic.GetType().ToString();
+                    if (((dynamictype == "Newtonsoft.Json.Linq.JObject") && (dynamic.ContainsKey("viewModel"))))
                     {
-
-                        importToolDataModel.ImportError = true;
-                        importToolDataModel.RecordImported = false;
-
-                        foreach (ApiMessage list in errormessages)
-                        {
-                            Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
-
-                        }
-                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
+                        UpdateDataModel(dynamic, Globals, importToolDataModel);
                     }
-
-                    else
-                    {
-
-                        importToolDataModel.RecordImported = true;
-                        importToolDataModel.ImportWarning = false;
-                        importToolDataModel.ImportError = false;
-                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
-                    }
-
                 }
+                //sbose34 added for importerror logging for multiple logging -end
                 _DbLayer.ReplaceCollection(importToolDataModel, Globals);
             }
             else
@@ -553,6 +534,48 @@ namespace ImportTools.Helpers
                 Log(importToolDataModel, objDynamic, type, Globals);
             }
 
+
+
+        }
+
+        //sbose34 added for update the importtool data model for single/multiple API
+        public void UpdateDataModel(dynamic objDynamic, Globals Globals, ImportToolDataModel importToolDataModel)
+        {
+            CommonService Common = null;
+            Common = new CommonService();
+            if (objDynamic.viewModel == null)
+            {
+                importToolDataModel.ImportError = true;
+                Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
+            }
+            else
+            {
+                List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
+
+                if ((errormessages != null) && (errormessages.Count > 0))
+                {
+
+                    importToolDataModel.ImportError = true;
+                    importToolDataModel.RecordImported = false;
+
+                    foreach (ApiMessage list in errormessages)
+                    {
+                        Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
+
+                    }
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
+                }
+
+                else
+                {
+
+                    importToolDataModel.RecordImported = true;
+                    importToolDataModel.ImportWarning = false;
+                    importToolDataModel.ImportError = false;
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
+                }
+
+            }
         }
 
         public void Log(ImportToolDataModel importToolDataModel, dynamic objDynamic, dynamic type, Globals Globals)
