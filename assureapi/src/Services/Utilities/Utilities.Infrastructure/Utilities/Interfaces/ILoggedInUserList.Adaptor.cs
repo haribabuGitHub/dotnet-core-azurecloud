@@ -4,10 +4,8 @@
 
 namespace Utilities.Infrastructure.Interfaces
 {
-    using Claims.Models;
     using Claims.Security;
-    using Utilities.Infrastructure.Common;
-    using Microsoft.Extensions.Configuration;
+    using Utilities.Infrastructure.Common;    
     using System.Xml;
 
     public interface ILoggedInUserListAdaptor
