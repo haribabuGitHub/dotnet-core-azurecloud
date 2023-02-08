@@ -3,7 +3,6 @@
 // </copyright>
 namespace Utilities.Application.Models
 {
-    using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Xml.Serialization;
@@ -22,7 +21,7 @@ namespace Utilities.Application.Models
         [XmlElement(ElementName = "Table")]
         public List<DataModelTable> Client { get; set; }
 
-        public List<DataModelColumn> selectedColumns { get; set; }
+        public List<DataModelColumn> SelectedColumns { get; set; }
 
         /// <summary>Gets or sets the options.</summary>
         /// <value>The options.</value>
