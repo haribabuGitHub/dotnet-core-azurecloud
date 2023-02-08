@@ -15,5 +15,10 @@
 		public string ToDate { get; set; }
 		[XmlElement(ElementName = "RecordId")]
 		public string RecordId { get; set; }
+
+		[XmlElement(ElementName = "FromDateUi")]
+		public string FromDateUi { get; set; }
+		[XmlElement(ElementName = "ToDateUi")]
+		public string ToDateUi { get; set; }
 	}
 }

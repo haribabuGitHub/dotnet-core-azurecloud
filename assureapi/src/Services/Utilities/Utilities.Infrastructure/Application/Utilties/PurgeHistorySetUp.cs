@@ -93,15 +93,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("FromDate");
-                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("FROM_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
+                        objXmlNodeChild.InnerText = objDBReader.GetString("FROM_DATE");
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("ToDate");
-                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("TO_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
+                        objXmlNodeChild.InnerText = objDBReader.GetString("TO_DATE");
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         objXmlNodeChild = p_objXmlOut.CreateElement("RecordId");
                         objXmlNodeChild.InnerText = objDBReader.GetInt("RECORD_ID").ToString();
+                        objXmlNode.AppendChild(objXmlNodeChild);
+
+                        objXmlNodeChild = p_objXmlOut.CreateElement("FromDateUi");
+                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("FROM_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
+                        objXmlNode.AppendChild(objXmlNodeChild);
+
+                        objXmlNodeChild = p_objXmlOut.CreateElement("ToDateUi");
+                        objXmlNodeChild.InnerText = Conversion.GetUIDate(objDBReader.GetString("TO_DATE"), this.m_oUserLogin.objUser.NlsCode.ToString(), this.m_iClientId, this.configKeys, this.connectionStrings);
                         objXmlNode.AppendChild(objXmlNodeChild);
 
                         p_objXmlOut.SelectSingleNode("/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
@@ -281,7 +289,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
                 {
                     sSql = $"UPDATE HIST_TRACK_PURGE SET DELETED_FLAG=-1,UPDATED_BY_USER='{m_sUserName}',DTTM_RCD_LAST_UPD='{System.DateTime.Now:yyyyMMddHHmmss}' WHERE RECORD_ID={objNode.InnerText}";
-                    DbFactory.ExecuteNonQuery(sSql, m_sConnectionString);
+                    DbFactory.ExecuteNonQuery(m_sConnectionString, sSql);
                 }
             }
             catch (Exception p_objEx)
