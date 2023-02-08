@@ -4,13 +4,22 @@
 
 namespace Utilities.API.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
+    using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
+    using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
@@ -62,7 +71,8 @@ namespace Utilities.API.Helpers
 
                         if (authToken != null && authToken.Equals(objElement.Attributes["protectedToken"].Value))
                         {
-                            loggedUser.UserName = objElement.Attributes["name"].Value + " [Current User]";
+                            GetCurrentUserText(loggedInUserResponseList, objUserLogin, objUserLogin.Configuration, authToken, loggedUser);
+                            loggedUser.UserName = string.Format("{0} [{1}]", objElement.Attributes["name"].Value, loggedUser.CurrentUserText);
                         }
                         else
                         {
@@ -240,6 +250,73 @@ namespace Utilities.API.Helpers
             }
 
             return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// Load dropdown List.
+        /// </summary>
+        /// <param name="loggedInUserResponseList">Logged In User Response List.</param>
+        /// <param name="objUserLogin">The Userlogin Object.</param>
+        /// <param name="configKeys">he Configuration Keys.</param>
+        /// <param name="authToken">The Authentication Token.</param>
+        /// <param name="loggedInUser"> Logged In User.</param>
+        private static void GetCurrentUserText(LoggedInUserResponseList loggedInUserResponseList, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LoggedInUser loggedInUser)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            JObject jobject = null;
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                if (configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
+                }
+
+                var response = httpClient.GetAsync("pages/699/resources?format=all");
+                GetResponseObject(loggedInUserResponseList, objUserLogin, ref jobject, response);
+            }
+
+            var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+
+            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("CurrentUser")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
+            {
+                switch (item.Key)
+                {
+                    case "lblCurrentUser":
+                        loggedInUser.CurrentUserText = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get Response Object.
+        /// </summary>
+        /// <param name="loggedInUserResponseList">logged In User List.</param>
+        /// <param name="objUserLogin">The Userlogin Object.</param>
+        /// <param name="jobject">The Json Object.</param>
+        /// <param name="response">The respons of object.</param>
+        private static void GetResponseObject(LoggedInUserResponseList loggedInUserResponseList, UserLogin objUserLogin, ref JObject jobject, System.Threading.Tasks.Task<HttpResponseMessage> response)
+        {
+            if (response.Result.IsSuccessStatusCode)
+            {
+                jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+            }
+            else
+            {
+                ApiMessage objApiMessage = new ApiMessage
+                {
+                    Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
+                    Type = MessageType.ERROR,
+                };
+                loggedInUserResponseList.Errors.Add(objApiMessage);
+            }
         }
     }
 }

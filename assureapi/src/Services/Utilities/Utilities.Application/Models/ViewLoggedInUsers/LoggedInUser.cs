@@ -39,6 +39,6 @@ namespace Utilities.Application.Models
         /// <summary>
         /// The CurrentUser.
         /// </summary>
-        public bool CurrentUser { get; set; }
+        public string CurrentUserText { get; set; }
     }
 }
