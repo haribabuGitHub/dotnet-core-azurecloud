@@ -173,8 +173,23 @@ namespace Claims.ExtractTool.Services
                 _allData.Insert(0, Environment.NewLine);//prepand                                                        
                 _allData.Insert(0, sbHeadings.ToString());
             }
-
+if (Globals.IsAPIExport)
+            {
+                if (Globals.APIResponse.ContainsKey(Globals.Module))
+                {
+                    Globals.APIResponse[Globals.Module].Response = _allData;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.Response = _allData;
+                    Globals.APIResponse.Add(Globals.Module, modelresponse);
+                }
+            }
+			else
+			{
             _fileService.WriteFile(_allData.ToString(), exportDetails);
+			}
         }
 
         private void AddFinalResultRow(bool addRow, List<string> values, List<string> missingValues)

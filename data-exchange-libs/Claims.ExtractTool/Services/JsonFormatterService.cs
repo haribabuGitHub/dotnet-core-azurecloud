@@ -142,9 +142,25 @@ namespace Claims.ExtractTool.Services
         }
 
         public virtual void WriteDocument(ExportDetails exportDetails)
-        {
-            string content = JsonConvert.SerializeObject(jFinalList);
-            _fileService.WriteFile(content, exportDetails);
+        {            
+            if (_globals.IsAPIExport)
+            {
+                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                {
+                    _globals.APIResponse[_globals.Module].Response = jFinalList;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.Response = jFinalList;
+                    _globals.APIResponse.Add(_globals.Module, modelresponse);
+                }
+            }
+            else
+            {
+                string content = JsonConvert.SerializeObject(jFinalList);
+                _fileService.WriteFile(content, exportDetails);
+            }
         }
 
         public void DeepCopyJObjects(Dictionary<string, object> srcObj, JObject destObj)

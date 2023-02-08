@@ -51,7 +51,10 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                Directory.Delete(_Globals.AppSettings.OutputLogDirectory, true);
+                if (Directory.Exists(_Globals.AppSettings.OutputLogDirectory))
+                {
+                    Directory.Delete(_Globals.AppSettings.OutputLogDirectory, true);
+                }
             }
         }
         private void CallSearchAPI()
@@ -224,7 +227,11 @@ namespace Claims.ExtractTool.Services
             _mapping.DisplayFields.ForEach(mappingDisplayField =>
             {
                 bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
-                DisplayField opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                DisplayField opDisplayField = null;
+                if (criteria.DisplayFields != null)
+                {
+                    opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                }
                 if(opDisplayField != null)
                 {
                     SendToSearchApi = opDisplayField.SendToSearchApi;
@@ -459,7 +466,7 @@ namespace Claims.ExtractTool.Services
                     }
                 case "ADVANCEDJSON":
                     {
-                        return new AdvancedJsonFormatterService(_mapping, _helper, _profile, _fileService, _root);
+                        return new AdvancedJsonFormatterService(_mapping, _helper, _profile, _fileService, _root, _Globals);
                     }
                 default:
                     {
@@ -507,7 +514,7 @@ namespace Claims.ExtractTool.Services
 
                 _logService.WriteProcessLog(x);
                 _logService.WriteValidationLog(x);
-                if (x.CopyJobLogs)
+                if (x.CopyJobLogs && !_Globals.IsAPIExport)
                 {
                     _fileService.UploadLogFiles(x);
                 }

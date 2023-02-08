@@ -22,7 +22,8 @@ namespace Claims.ExtractTool.Services
         Dictionary<string, object> currentSearchResultRow;
         readonly IDictionary<string, dynamic> JData;
         DisplayField  currentDisplayField;
-        public AdvancedJsonFormatterService(Mapping mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, RootNode root)
+        private readonly Globals _globals;
+        public AdvancedJsonFormatterService(Mapping mapping, IHelperService helper, IOptions<ModificationProfile> profile, IFileService fileService, RootNode root, Globals globals)
         {
             JData = new ExpandoObject();
             _mapping = mapping;
@@ -31,6 +32,7 @@ namespace Claims.ExtractTool.Services
             _fileService = fileService;
             _headers = new List<string>();
             _root = root;
+            _globals = globals;
         }
 
         public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
@@ -302,7 +304,23 @@ namespace Claims.ExtractTool.Services
         public void WriteDocument(ExportDetails exportDetails)
         {
             string content = JsonConvert.SerializeObject(JData);
-            _fileService.WriteFile(content, exportDetails);
+            if (_globals.IsAPIExport)
+            {
+                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                {
+                    _globals.APIResponse[_globals.Module].Response = content;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.Response = content;
+                    _globals.APIResponse.Add(_globals.Module, modelresponse);
+                }
+            }
+            else
+            {
+                _fileService.WriteFile(content, exportDetails);
+            }
         }
 
         public void FormatTrailer(JArray List, bool IsGroupTrailor)
