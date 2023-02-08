@@ -79,9 +79,12 @@ namespace Utilities.API.Controllers
             xmlTemplate = HistoryTrackingHelper.GetOrUpdateTrackStatusTemplate(false);
             this.CallCWS("HistorySetUpAdaptor.GetHistoryFlag", xmlTemplate, out string data, false, false, historyTracking, "historytracking");
             XmlDocument xmlDocument = HistoryTrackingHelper.ReturnXmlDocument(data);
-            HistoryTrackingStatus historyTrackingStatus = new HistoryTrackingStatus();
-            historyTrackingStatus.HistoryEnableFlag = Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//HistoryEnableFlag")?.InnerText);
-            historyTrackingStatus.Options = this.CreateAccessLinks("historytracking");
+            HistoryTrackingStatus historyTrackingStatus = new HistoryTrackingStatus
+            {
+                HistoryEnableFlag = Conversion.ConvertStrToBool(xmlDocument.SelectSingleNode("//HistoryEnableFlag")?.InnerText),
+                Options = this.CreateAccessLinks("historytracking"),
+            };
+
             return this.Ok(historyTrackingStatus);
         }
 
