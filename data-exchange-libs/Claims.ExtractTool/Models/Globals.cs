@@ -60,6 +60,14 @@ namespace Claims.ExtractTool.Models
         /// </summary>
         public string CurrentExportFormat { get; set; }
         public string TimeStamp { get; set; }
+        /// <summary>
+        /// Sets true if request came through API
+        /// </summary>
+        public bool IsAPIExport { get; set; }
+        /// <summary>
+        /// holds the response, processlogs and validationlogs data
+        /// </summary>
+        public Dictionary<string, ExtractToolResponse> APIResponse;
     }
 
 }

@@ -34,7 +34,21 @@ namespace Claims.ExtractTool.Services
             }
         }
         public void WriteProcessLog(ExportDetails exportDetails)
-        {            
+        {
+		    if (_globals.IsAPIExport)
+            {
+                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                {
+                    _globals.APIResponse[_globals.Module].ProcessLogs = ProcessLogCollection;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.ProcessLogs = ProcessLogCollection;
+                    _globals.APIResponse.Add(_globals.Module, modelresponse);
+                }
+            }
+			else {        
             string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
             if (!Directory.Exists(OutputLogDirectory))
             {
@@ -54,29 +68,46 @@ namespace Claims.ExtractTool.Services
                 _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
             }
             ProcessLogCollection.Clear();
+			}
         }
 
         public void WriteValidationLog(ExportDetails exportDetails)
-        {            
-            string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
-            if (!Directory.Exists(OutputLogDirectory))
+        {
+            if (_globals.IsAPIExport)
             {
-                Directory.CreateDirectory(OutputLogDirectory);
+                if (_globals.APIResponse.ContainsKey(_globals.Module))
+                {
+                    _globals.APIResponse[_globals.Module].ValidationLogs = ValidationLogCollection;
+                }
+                else
+                {
+                    ExtractToolResponse modelresponse = new ExtractToolResponse();
+                    modelresponse.ValidationLogs = ValidationLogCollection;
+                    _globals.APIResponse.Add(_globals.Module, modelresponse);
+                }
             }
-            string FileName = _globals.ValidationLogFileName;
-            if (exportDetails != null && exportDetails.AppendDateTime)
+            else
             {
-                FileName = FileName = AppendDateTimeToFileName(_globals.ValidationLogFileName, exportDetails);
+                string OutputLogDirectory = _globals.AppSettings.OutputLogDirectory;
+                if (!Directory.Exists(OutputLogDirectory))
+                {
+                    Directory.CreateDirectory(OutputLogDirectory);
+                }
+                string FileName = _globals.ValidationLogFileName;
+                if (exportDetails != null && exportDetails.AppendDateTime)
+                {
+                    FileName = FileName = AppendDateTimeToFileName(_globals.ValidationLogFileName, exportDetails);
+                }
+                var outfile = Path.Join(OutputLogDirectory, FileName);
+                File.AppendAllLines(outfile, ValidationLogCollection);
+                if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
+                {
+                    _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
+                }
+
+                ValidationLogCollection.Clear();
+                WriteProcessLog(exportDetails);
             }
-            var outfile = Path.Join(OutputLogDirectory, FileName);
-            File.AppendAllLines(outfile, ValidationLogCollection);
-            if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
-            {
-                _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
-            }
-           
-            ValidationLogCollection.Clear();
-            WriteProcessLog(exportDetails);            
         }
 
         /// <summary>
