@@ -67,7 +67,7 @@ namespace Claims.ExtractTool.Models
         /// <summary>
         /// holds the response, processlogs and validationlogs data
         /// </summary>
-        public Dictionary<string, ExtractToolResponse> APIResponse;
+        public Dictionary<string, ExtractToolResponse> APIResponse { get; set; }
     }
 
 }
