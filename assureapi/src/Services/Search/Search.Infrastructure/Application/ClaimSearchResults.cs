@@ -206,7 +206,7 @@ namespace Search.Infrastructure.Helpers
 
             this.AddUnitXclaimQuotationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, unitxclaimadded, criteria, localCache, objSearchResults);
             objSearchResults.Tablelist.Add("POLICYHOLDER_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.POLICYHOLDER_ENTITY", "POLICYHOLDER_ENTITY.ENTITY_ID", "ENTITY POLICYHOLDER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.POLICYHOLDER", "POLICYHOLDER_ENTITY.ENTITY_ID", "ENTITY POLICYHOLDER_ENTITY");
             objSearchResults.Tablelist.Add("COMPANY_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.COMPANY", "COMPANY_ENTITY.ENTITY_ID", "ENTITY COMPANY_ENTITY");
             objSearchResults.Tablelist.Add("VEHICLE");
@@ -215,6 +215,10 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.UNIT_ROW_ID", "UNIT_X_CLAIM_SUPP.UNIT_ROW_ID", "UNIT_X_CLAIM_SUPP");
             objSearchResults.Tablelist.Add("VEHICLE_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "VEHICLE.DRIVER_EID", "VEHICLE_ENTITY.ENTITY_ID", "ENTITY VEHICLE_ENTITY");
+            objSearchResults.Tablelist.Add("UNITXCLAIM_ENT_ID_TYPE");
+            objSearchResults.Tablelist.Add("COMPANY_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "COMPANY_ENTITY.ENTITY_ID", "UNITXCLAIM_ENT_ID_TYPE.ENTITY_ID", "ENT_ID_TYPE UNITXCLAIM_ENT_ID_TYPE");
+
             this.AddUnitSalvageinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
         }
 
