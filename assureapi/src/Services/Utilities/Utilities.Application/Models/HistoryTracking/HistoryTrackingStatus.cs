@@ -11,7 +11,7 @@
         /// <summary>
         /// History enable flag.
         /// </summary>
-        [JsonProperty("HistoryEnableFlag")]
+        [JsonProperty("historyEnableFlag")]
         public bool HistoryEnableFlag { get; set; }
 
         /// <summary>Gets or sets the options.</summary>
