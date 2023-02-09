@@ -226,20 +226,10 @@ namespace Claims.ExtractTool.Services
         {
             _mapping.DisplayFields.ForEach(mappingDisplayField =>
             {
-                bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
-                DisplayField opDisplayField = null;
-                if (criteria.DisplayFields != null)
-                {
-                    opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
-                }
-                if(opDisplayField != null)
-                {
-                    SendToSearchApi = opDisplayField.SendToSearchApi;
-                }
-                if (opDisplayField != null && !opDisplayField.Visible)
-                {
-                    mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;                    
-                }
+                DisplayField opDisplayField = GetOptionSetDisplayField(criteria, mappingDisplayField);
+                bool SendToSearchApi = ShouldSendToSearchAPI(opDisplayField, mappingDisplayField);
+                SetProfileForDisplayFielld(opDisplayField, mappingDisplayField);
+
                 if (ShouldAddDisplayField(mappingDisplayField.FieldLink, SendToSearchApi))
                 {
                     Field field = new Field();
@@ -260,6 +250,40 @@ namespace Claims.ExtractTool.Services
                 });
             }
         }
+
+        private DisplayField GetOptionSetDisplayField(FilterCriteria criteria, DisplayField mappingDisplayField)
+        {
+            DisplayField opDisplayField = null;
+            if (criteria.DisplayFields != null)
+            {
+                opDisplayField = criteria.DisplayFields.FirstOrDefault(x => x.FieldLink == mappingDisplayField.FieldLink);
+                return opDisplayField;
+            }
+            else
+            {
+                return null;
+            }
+            
+        }
+
+        private void SetProfileForDisplayFielld(DisplayField opDisplayField, DisplayField mappingDisplayField)
+        {
+            if (opDisplayField != null && !opDisplayField.Visible)
+            {
+                mappingDisplayField.Profile = Globals.IgnoreFieldInExtract;
+            }
+        }
+
+        private bool ShouldSendToSearchAPI(DisplayField opDisplayField, DisplayField mappingDisplayField)
+        {
+            bool SendToSearchApi = mappingDisplayField.SendToSearchApi;
+            if (opDisplayField != null)
+            {
+                SendToSearchApi = opDisplayField.SendToSearchApi;
+            }
+            return SendToSearchApi;
+        }
+
         private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {            
             _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);

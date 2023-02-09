@@ -212,6 +212,15 @@ namespace Claims.ExtractTool
             }
 
             dictGlobals.Add("Module", oGlobals.Module);
+            SetFileLocationType();
+
+            this.SetSilentMode();
+            this.ReadMappingOptionSetParams(DicParms);
+            this.WriteParametersLog(DicParms);
+        }
+
+        private void SetFileLocationType()
+        {
             switch (oGlobals.FileLocationType)
             {
                 case "SHAREDPATH":
@@ -221,7 +230,7 @@ namespace Claims.ExtractTool
                 case "SFTP":
                     if (oGlobals.FileLocationDetails.Split("--").Length != 4)
                     {
-                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForSFTP", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode) ;
+                        string error = Globalization.GetString("Claims.Scheduler.ExtractTool.InvalidConfigForSFTP", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode);
                         WriteInJobLogger(error);
                         Exception exception1 = new Exception(error);
                         throw exception1;
@@ -255,10 +264,6 @@ namespace Claims.ExtractTool
 
                     break;
             }
-
-            this.SetSilentMode();
-            this.ReadMappingOptionSetParams(DicParms);
-            this.WriteParametersLog(DicParms);
         }
 
         private void WriteParametersLog(Dictionary<string, string> DicParms)
