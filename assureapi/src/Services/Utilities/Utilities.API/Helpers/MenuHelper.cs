@@ -473,6 +473,11 @@ namespace Utilities.API.Helpers
         private const int LSSINTERFACELOGFUNCID = 79650;
 
         /// <summary>
+        /// View Logged In Users.
+        /// </summary>
+        private const int LOGGEDINUSERS = 720000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -626,6 +631,7 @@ namespace Utilities.API.Helpers
                 "wctransactionmappings" => objHelper.GetSecuritySettings(WORKERSCOMPTRANSACTIONMAPPINGSFUNCID, 1, userLogin.ClientId, userLogin),
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "historytracking" => UtilitiesHelper.GetHistoryTrackingEnabledConfigSetting(userLogin) && objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
