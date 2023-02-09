@@ -142,6 +142,28 @@ namespace Utilities.API.Helpers
         private const int RmbPolicyBilling = 1200500180;
 
         /// <summary>
+        /// Get config setting for history tracking.
+        /// </summary>
+        /// <param name="userLogin">User login instance.</param>
+        /// <returns>History tracking status.</returns>
+        public static bool GetHistoryTrackingEnabledConfigSetting(UserLogin userLogin)
+        {
+            if (!new SmsPermissions().IsHistTrackEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                return false;
+            }
+            else
+            {
+                if (!CommonFunctions.IsValidDbServer(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.objRiskmasterDatabase.DbType))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Dictionary To Object.
         /// </summary>
         /// <typeparam name="T">Generic Type.</typeparam>

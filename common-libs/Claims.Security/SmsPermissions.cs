@@ -46,9 +46,10 @@
 
         }
 
-        public bool IsHistTrackEnabled(IConfiguration configuration)
+        public bool IsHistTrackEnabled(IConfiguration configuration, int clientId, string connectionString)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "IsHistTrackInstalled"));
+            
+           return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("IsHistTrackInstalled", connectionString, clientId, configuration));
         }
 
         public bool IsPwdPolEnabled(IConfiguration configuration)
