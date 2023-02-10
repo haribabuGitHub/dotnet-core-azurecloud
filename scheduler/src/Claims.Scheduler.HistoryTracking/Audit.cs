@@ -33,33 +33,27 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             {
                 Length = 0
             };
-            try
-            {
-                FetchSqlForIndices(table, sbSql);
 
-                //generating collection of indexexs in hash table as key-valye pair. 
-                //Index name would be 'key'  and columns(seperated by comma) included in this index would be 'value'
-                using DbReader objDbReader = DbFactory.GetDbReader(global.ClaimsDBConnstring, sbSql.ToString());
-                objIndexColumns = new Hashtable();
-                while (objDbReader.Read())
+            FetchSqlForIndices(table, sbSql);
+
+            //generating collection of indexexs in hash table as key-valye pair. 
+            //Index name would be 'key'  and columns(seperated by comma) included in this index would be 'value'
+            using DbReader objDbReader = DbFactory.GetDbReader(global.ClaimsDBConnstring, sbSql.ToString());
+            objIndexColumns = new Hashtable();
+            while (objDbReader.Read())
+            {
+
+                sIndexName = objDbReader.GetString("INDEX_NAME");
+                sIndexColumns = objDbReader.GetString("COLUMN_NAME");
+
+                if (objIndexColumns.ContainsKey(sIndexName))
                 {
-
-                    sIndexName = objDbReader.GetString("INDEX_NAME");
-                    sIndexColumns = objDbReader.GetString("COLUMN_NAME");
-
-                    if (objIndexColumns.ContainsKey(sIndexName))
-                    {
-                        objIndexColumns[sIndexName] = $"{objIndexColumns[sIndexName]},{sIndexColumns}";
-                    }
-                    else
-                    {
-                        objIndexColumns.Add(sIndexName, sIndexColumns);
-                    }
+                    objIndexColumns[sIndexName] = $"{objIndexColumns[sIndexName]},{sIndexColumns}";
                 }
-            }
-            catch
-            {
-                throw;
+                else
+                {
+                    objIndexColumns.Add(sIndexName, sIndexColumns);
+                }
             }
 
             return objIndexColumns;
@@ -69,8 +63,8 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
         {
             List<string> columns = new List<string>();
             using DbReader dbReader = DbFactory.GetDbReader(global.ClaimsDBConnstring, $"SELECT HTD.COLUMN_NAME FROM HIST_TRACK_COLUMNS HTC INNER JOIN HIST_TRACK_DICTIONARY HTD  ON HTC.COLUMN_ID = HTD.COLUMN_ID WHERE HTD.TABLE_ID = {table.TableId}");
-            
-            while(dbReader.Read())
+
+            while (dbReader.Read())
             {
                 columns.Add($"'{dbReader.GetString("COLUMN_NAME")}'");
             }
@@ -195,19 +189,12 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             }
 
             //Open connection of Audit database
-            try
-            {
-                using DbConnection objDbConnection = DbFactory.GetDbConnection(this.global.ConnectionStrings.HistoryDataSource);
-                objDbConnection.Open();
-                DbCommand objCmd = objDbConnection.CreateCommand();
-                objCmd.CommandText = sbSql.ToString();
-                objCmd.ExecuteNonQuery();
-                //End : Create Audit table
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            using DbConnection objDbConnection = DbFactory.GetDbConnection(this.global.ConnectionStrings.HistoryDataSource);
+            objDbConnection.Open();
+            DbCommand objCmd = objDbConnection.CreateCommand();
+            objCmd.CommandText = sbSql.ToString();
+            objCmd.ExecuteNonQuery();
+            //End : Create Audit table
 
             //Start : Create Indexes 
             //Get all the Indexes in Table of Riskmaster database
@@ -440,43 +427,34 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             int iNumberOfRecord;
             StringBuilder sbSql = new StringBuilder();
 
-            try
+            Common.GetConnStrElements(out string sUserId, out string sPassword, out string sServer, this.global.ClaimsDBConnstring);
+            sUserId = RMCryptography.EncryptString(sUserId);
+            sPassword = RMCryptography.EncryptString(sPassword);
+
+            sbSql.Append("SELECT COUNT(*) FROM HIST_TRACK_DATASOURCE ");
+            sbSql.AppendFormat("WHERE DATABASE_ID ={0}", this.global.RMDatabaseId);
+            iNumberOfRecord = Conversion.CastToType<int>(DbFactory.ExecuteScalar(this.global.ConnectionStrings.HistoryDataSource, sbSql.ToString()).ToString(), out _);
+
+            DbWriter writer = DbFactory.GetDbWriter(this.global.ConnectionStrings.HistoryDataSource);
+            writer.Tables.Add("HIST_TRACK_DATASOURCE");
+            writer.Fields.Add("DATABASE_NAME", global.RMDatabaseName);
+            writer.Fields.Add("DSN", global.DSN);
+            writer.Fields.Add("DATABASE_TYPE", Convert.ToInt32(global.DatabaseType));
+            writer.Fields.Add("DELETED_FLAG", 0);
+            writer.Fields.Add("RM_USERID", sUserId);
+            writer.Fields.Add("RM_PASSWORD", sPassword);
+            writer.Fields.Add("SERVER_NAME", sServer);
+
+            if (iNumberOfRecord > 0)
             {
-                Common.GetConnStrElements(out string sUserId, out string sPassword, out string sServer, this.global.ClaimsDBConnstring);
-                sUserId = RMCryptography.EncryptString(sUserId);
-                sPassword = RMCryptography.EncryptString(sPassword);
-
-
-                sbSql.Append("SELECT COUNT(*) FROM HIST_TRACK_DATASOURCE ");
-                sbSql.AppendFormat("WHERE DATABASE_ID ={0}", this.global.RMDatabaseId);
-                iNumberOfRecord = Conversion.CastToType<int>(DbFactory.ExecuteScalar(this.global.ConnectionStrings.HistoryDataSource, sbSql.ToString()).ToString(), out _);
-
-                DbWriter writer = DbFactory.GetDbWriter(this.global.ConnectionStrings.HistoryDataSource);
-                writer.Tables.Add("HIST_TRACK_DATASOURCE");
-                writer.Fields.Add("DATABASE_NAME", global.RMDatabaseName);
-                writer.Fields.Add("DSN", global.DSN);
-                writer.Fields.Add("DATABASE_TYPE", Convert.ToInt32(global.DatabaseType));
-                writer.Fields.Add("DELETED_FLAG", 0);
-                writer.Fields.Add("RM_USERID", sUserId);
-                writer.Fields.Add("RM_PASSWORD", sPassword);
-                writer.Fields.Add("SERVER_NAME", sServer);
-
-                if (iNumberOfRecord > 0)
-                {
-                    writer.Where.Add($"DATABASE_ID ={global.RMDatabaseId}");
-                }
-                else
-                {
-                    writer.Fields.Add("DATABASE_ID", global.RMDatabaseId);
-                }
-
-                writer.Execute();
+                writer.Where.Add($"DATABASE_ID ={global.RMDatabaseId}");
             }
-            catch (Exception ex)
+            else
             {
-                throw;
+                writer.Fields.Add("DATABASE_ID", global.RMDatabaseId);
             }
 
+            writer.Execute();
         }
     }
 }
