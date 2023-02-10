@@ -423,7 +423,6 @@
             }
             catch(Exception ex)
             {
-                global.Log($"ClaimsAdminConnstring = {global.ClaimsAdminConnstring} query={sSql} {ex.Message}", Mode.Error);
                 throw;
             }
         }
