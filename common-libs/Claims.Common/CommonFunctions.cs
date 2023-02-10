@@ -16,6 +16,7 @@ using Claims.Models;
 using System.Xml;
 using System.Collections;
 using Claims.Security.Encryption;
+using System.Text.RegularExpressions;
 
 namespace Claims.Common
 {
@@ -3639,5 +3640,66 @@ namespace Claims.Common
             return result;
         }
 
+
+        /// <summary>
+        /// Determines whether or not the specified SQL Server platform
+        /// is  SQL Server 2008 or onwars Enterprise,Devloper or Evaluation.
+        /// </summary>
+        /// <param name="strConnString">string containing the database connection string.</param>
+        /// <param name="dbType"> DB Type.</param>
+        /// <returns>boolean indicating whether or not the database is a version
+        /// SQL Server 2008 or onwards with Enterprise,Devloper or Evaluation.  </returns>
+        public static bool IsValidDbServer(string strConnString, eDatabaseType dbType)
+        {
+            double dblDbVersion = 0.0;
+            bool blnIsValidDbServer = false;
+            bool blnParsed = false;
+            bool bValidEdition = false;
+            double sQL_DB_VERSION;
+            string sSqlEdition;
+            string strSQL;
+            string sRegEx = @"((^(?<VERSION>\d*\.\d*)\.?\d*\.?\d*)|( +(?<VERSION>\d*\.\d*)\.?\d*\.?\d*))";
+            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                sQL_DB_VERSION = 10.2;
+
+                strSQL = "SELECT BANNER AS DBVERSION FROM V$VERSION WHERE UPPER(BANNER) LIKE 'ORACLE%'";
+            }
+            else
+            {
+                sQL_DB_VERSION = 10.0;
+                strSQL = "SELECT SERVERPROPERTY('productversion')AS DBVERSION, SERVERPROPERTY ('edition') AS EDITION";
+            }
+
+            using (DbReader dbRdr = DbFactory.GetDbReader(strConnString, strSQL))
+            {
+                if (dbRdr.Read())
+                {
+                    string sVersion = dbRdr.GetValue("DBVERSION").ToString();
+                    Match match = Regex.Match(sVersion, sRegEx);
+                    if (match.Success)
+                    {
+                        blnParsed = double.TryParse(match.Groups["VERSION"].Value, out dblDbVersion);
+                    }
+
+                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        bValidEdition = true;
+                    }
+                    else
+                    {
+                        sSqlEdition = dbRdr.GetString("EDITION").ToLower();
+                        bValidEdition = sSqlEdition.Contains("enterprise") || sSqlEdition.Contains("developer") || sSqlEdition.Contains("evaluation");
+                    }
+
+                    if (blnParsed && (dblDbVersion >= sQL_DB_VERSION) && bValidEdition)
+                    {
+                        blnIsValidDbServer = true;
+                    }
+                }
+            }
+
+            return blnIsValidDbServer;
+        }
     }
 }
