@@ -464,23 +464,29 @@ namespace Utilities.API.Helpers
 
         /// <summary>
         /// Transaction Type Change.
+        /// Auto Assign Adjuster.
         /// </summary>
-        private const int TRANSACTIONTYPECHANGEFUNCID = 1201100;
+        private const int AUTOASSIGNADJUSTERFNCID = 1202100;
 
         /// <summary>
-        /// Auto Mail Merge Setup.
+        /// BRS Setting.
         /// </summary>
-        private const int AUTOMAILMERGESETUPFUNCID = 1201200;
+        private const int BRSSETTINGFNCID = 1202200;
 
         /// <summary>
-        /// Juris Option.
+        /// BRS Fee Schedule.
         /// </summary>
-        private const int JURISOPTIONFUNCID = 1201300;
+        private const int BRSFEESCHEDULEFNCID = 1202300;
 
         /// <summary>
-        /// Froi Option.
+        /// BRS Import Fee Schedule.
         /// </summary>
-        private const int FROIOPTIONFUNCID = 1201300;
+        private const int BRSIMPORTFEESCHEDULEFNCID = 1202400;
+
+        /// <summary>
+        /// Control Request.
+        /// </summary>
+        private const int CONTROLREQUESTFUNCID = 1202500;
 
         /// <summary>
         /// History tracking.
@@ -496,6 +502,86 @@ namespace Utilities.API.Helpers
         /// View Logged In Users.
         /// </summary>
         private const int LOGGEDINUSERS = 720000;
+
+        /// <summary>
+        /// Fiscal Year Setup.
+        /// </summary>
+        private const int FISCALYEARSETUPFUNCID = 1202600;
+
+        /// <summary>
+        /// Vss Interface Log.
+        /// </summary>
+        private const int VSSINTERFACELOGFUNCID = 1202700;
+
+        /// <summary>
+        /// Document Mapping Func Id.
+        /// </summary>
+        private const int DOCUMENTMAPPINGFUNCID = 1202800;
+
+        /// <summary>
+        /// User Data Mapping Func Id.
+        /// </summary>
+        private const int USERDATAMAPPINGFUNCID = 1202900;
+
+        /// <summary>
+        /// File Mark Mapping Func Id.
+        /// </summary>
+        private const int FILEMARKMAPPINGFUNCID = 1203000;
+
+        /// <summary>
+        /// Policy Search Data Mapping Func Id.
+        /// </summary>
+        private const int POLICYSEARCHDATAMAPPINGFUNCID = 1203100;
+
+        /// <summary>
+        /// FUP File Layout Func Id.
+        /// </summary>
+        private const int FUPFILELAYOUTFUNCID = 1203200;
+
+        /// <summary>
+        /// Tax and Offset Mapping Func Id.
+        /// </summary>
+        private const int TAXOFFSETMAPPINGFUNCID = 1203300;
+
+        /// <summary>
+        /// Rebuild Soundex Values func Id.
+        /// </summary>
+        private const int REBUILDSOUNDEXVALUESFUNCID = 1203400;
+
+        /// <summary>
+        /// Customize RMX Portal Func Id.
+        /// </summary>
+        private const int CUSTOMIZERMXPORTALFUNCID = 1203500;
+
+        /// <summary>
+        /// Reserve Worksheet Func Id.
+        /// </summary>
+        private const int RESERVEWORKSHEETFUNCID = 1203600;
+
+        /// <summary>
+        /// Web Link Setup Func Id.
+        /// </summary>
+        private const int WEBLINKSETUPFUNCID = 1203700;
+
+        /// <summary>
+        /// Froi Option.
+        /// </summary>
+        private const int FROIOPTIONFUNCID = 1203800;
+
+        /// <summary>
+        /// Juris Options.
+        /// </summary>
+        private const int JURISOPTIONFUNCID = 1203900;
+
+        /// <summary>
+        /// Transaction Type Change.
+        /// </summary>
+        private const int TRANSACTIONTYPECHANGEFUNCID = 1204000;
+
+        /// <summary>
+        /// Auto Mail Merge Setup.
+        /// </summary>
+        private const int AUTOMAILMERGESETUPFUNCID = 1204100;
 
         /// <summary>
         /// Lock Object.
@@ -702,6 +788,23 @@ namespace Utilities.API.Helpers
                 "PVList" => objHelper.GetSecuritySettings(POWERVIEWFUNCID, 0, userLogin.ClientId, userLogin),
                 "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
                 "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
+                "AdjusterScreens" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 0, userLogin.ClientId, userLogin),
+                "BRSSettings" => objHelper.BRSPermission(userLogin, objSettings, BRSSETTINGFNCID),
+                "BRSFeeTable" => objHelper.BRSPermission(userLogin, objSettings, BRSFEESCHEDULEFNCID),
+                "BRSImportSchedule1" => objHelper.BRSPermission(userLogin, objSettings,  BRSIMPORTFEESCHEDULEFNCID),
+                "ControlRequest" => objHelper.GetSecuritySettings(CONTROLREQUESTFUNCID, 0, userLogin.ClientId, userLogin),
+                "FiscalYearSetup" => objHelper.GetSecuritySettings(FISCALYEARSETUPFUNCID, 0, userLogin.ClientId, userLogin),
+                "VSSInterfaceLog" => objHelper.VssInterfaceLogPermission(userLogin, objSettings, VSSINTERFACELOGFUNCID),
+                "DocumentMapping" => objHelper.DocumentAndUserDataMappingPermission(userLogin, objSettings, DOCUMENTMAPPINGFUNCID),
+                "UserDataMapping" => objHelper.DocumentAndUserDataMappingPermission(userLogin, objSettings, USERDATAMAPPINGFUNCID),
+                "FileMarkMappings" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FILEMARKMAPPINGFUNCID),
+                "PolicySearchDataMapping" => objHelper.PolicySearchDataMappingPermission(userLogin, objSettings, POLICYSEARCHDATAMAPPINGFUNCID),
+                "FUPFileLayout" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FUPFILELAYOUTFUNCID),
+                "TaxAndOffsetMapping" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 0, userLogin.ClientId, userLogin),
+                "FixSoundexValues" => objHelper.GetSecuritySettings(REBUILDSOUNDEXVALUESFUNCID, 0, userLogin.ClientId, userLogin),
+                "CustomizeRMXPortal" => objHelper.GetSecuritySettings(CUSTOMIZERMXPORTALFUNCID, 0, userLogin.ClientId, userLogin),
+                "RSWCustomization" => objHelper.GetSecuritySettings(RESERVEWORKSHEETFUNCID, 0, userLogin.ClientId, userLogin),
+                "WebLinksSetup" => objHelper.GetSecuritySettings(WEBLINKSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
                 "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "JurisOptions" => objHelper.GetSecuritySettings(JURISOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
