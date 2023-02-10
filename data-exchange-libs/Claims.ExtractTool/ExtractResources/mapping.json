@@ -4859,28 +4859,33 @@
           "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
           "ParentProperty": "lossEventDetail",
           "Text": "dateOfLoss",
-          "JsonPropertyName": "dateOfLoss"
+          "JsonPropertyName": "dateOfLoss",
+          "profile": "Fixed10LengthYYYYMMDD"
         },
         {
           "fieldLink": "",
           "fieldDescription": "",
           "ParentProperty": "lossEventDetail",
           "Text": "numberOfImpactsFelt",
-          "JsonPropertyName": "numberOfImpactsFelt"
+          "JsonPropertyName": "numberOfImpactsFelt",
+          "profile": "IgnoreFieldInExtract"
+
         },
         {
           "fieldLink": "f565d419006c2a54b73bc301254f0bbb780b8c821ac917d4eb254e5e3a71e429",
           "fieldDescription": "Claim Search->EVENT->Event->No of Injury",
           "ParentProperty": "lossEventDetail",
           "Text": "numberOfVehiclesInvolved",
-          "JsonPropertyName": "numberOfVehiclesInvolved"
+          "JsonPropertyName": "numberOfVehiclesInvolved",
+          "profile": "IgnoreFieldInExtract"
         },
         {
-          "fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
-          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: County of Injury",
+          //"fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
+          //"fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: County of Injury",
           "ParentProperty": "lossEventDetail",
           "Text": "injuryInvolved",
-          "JsonPropertyName": "injuryInvolved"
+          "JsonPropertyName": "injuryInvolved",
+          "profile": "DefaultUnkonw"
         },
         {
           "fieldLink": "f565d419006c2a54560715e7f2b3282bb02b5ef3a1ba7c4910e7306a19763475",
@@ -4890,18 +4895,20 @@
           "JsonPropertyName": "description"
         },
         {
-          "fieldLink": "f565d419006c2a54b73bc301254f0bbbeb2c74a2ba4161733e3123776d685ae8",
-          "fieldDescription": "Claim Search->EVENT->Event->No of Fatalities",
+          //"fieldLink": "f565d419006c2a54b73bc301254f0bbbeb2c74a2ba4161733e3123776d685ae8",
+          //"fieldDescription": "Claim Search->EVENT->Event->No of Fatalities",
           "ParentProperty": "lossEventDetail",
           "Text": "fatality",
-          "JsonPropertyName": "fatality"
+          "JsonPropertyName": "fatality",
+          "profile": "DefaultUnkonw"
         },
         {
-          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d8808de8a4f3de3760d",
-          "fieldDescription": "Claim Search->Claimant->Claimant EId",
+          "fieldLink": "",
+          "fieldDescription": "",
           "ParentProperty": "lossEventDetail",
           "Text": "natureOfIncident",
           "JsonPropertyName": "natureOfIncident"
+
         },
         {
           "fieldLink": "f565d419006c2a545732a42586478aae503c72ad719eb601",
@@ -4929,7 +4936,8 @@
           "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
           "ParentProperty": "lossEventDetail.location",
           "Text": "EventstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "f565d419006c2a54c75700a26d58677a40d7760a4d6b192f",
@@ -4943,11 +4951,12 @@
           "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Country",
           "ParentProperty": "lossEventDetail.location",
           "Text": "EventcountryCode",
-          "JsonPropertyName": "countryCode"
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "f565d419006c2a54e20c90a1da4bfab88bd4bb0140d8e9294664e800a1458ce9",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Description",
           "ParentProperty": "lossEventDetail.location",
           "Text": "Eventdescription",
           "JsonPropertyName": "description"
@@ -4955,21 +4964,20 @@
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "ParentProperty": "participant",
           "Text": "participantType",
           "profile": "DefaultParticipantType",
           "JsonPropertyName": "participantType"
         },
         {
-          "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e3fda59e36423c616709ba4f98ff50d92f108d0f9a9d22405",
-          "fieldDescription": "Claim Search->Policy Insurer->INSURER Id Type",
+          "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e3fda59e36423c616eba744709f410cfd214e99d3509c4437",
+          "fieldDescription": "Claim Search->Policy Insurer->INSURER Id Num",
           "ParentProperty": "participant",
           "Text": "participantid",
           "JsonPropertyName": "id"
         },
         {
-          "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e3fda59e36423c616eba744709f410cfd214e99d3509c4437",
-          "fieldDescription": "Claim Search->Policy Insurer->INSURER Id Num",
+          "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e3fda59e36423c616bc5df3a1b26e2b9b77efa1e49a0565deff19519f80517206",
+          "fieldDescription": "Claim Search->Policy Insurer->INSURER ENTITY ID Name",
           "ParentProperty": "participant",
           "Text": "participantname",
           "JsonPropertyName": "name"
@@ -4986,21 +4994,22 @@
           "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Effective Date",
           "ParentProperty": "policy",
           "Text": "policyeffectiveDate",
-          "JsonPropertyName": "effectiveDate"
+          "JsonPropertyName": "effectiveDate",
+          "profile": "Fixed10LengthYYYYMMDD"
         },
         {
           "fieldLink": "fa28b2b575784beda14f39f342408bc818ceb09442ea7415328546ede40fa75c",
           "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Expiration Date",
           "ParentProperty": "policy",
           "Text": "policyexpirationDate",
-          "JsonPropertyName": "expirationDate"
+          "JsonPropertyName": "expirationDate",
+          "profile": "Fixed10LengthYYYYMMDD"
         },
         {
-          "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
           "ParentProperty": "policy",
           "Text": "policytype",
-          "JsonPropertyName": "type"
+          "JsonPropertyName": "type",
+          "profile": "DefaultPolicyType"
         },
         {
           "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
@@ -5021,7 +5030,8 @@
           "fieldDescription": "Claim Search->POLICY->Policy Info->Primary Policy?",
           "ParentProperty": "policy",
           "Text": "policyprimaryInsurance",
-          "JsonPropertyName": "primaryInsurance"
+          "JsonPropertyName": "primaryInsurance",
+          "profile": "FixedLength3ReplaceYesNoWithUPPER"
         },
         {
           "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e7c0e84a91553d41c7e458a217ddd2dfb",
@@ -5035,7 +5045,8 @@
           "fieldDescription": "Claim Search->POLICY_X_INSURED->Policy Info->Insured (Org. Hier.)",
           "ParentProperty": "insured",
           "Text": "policyXinsuredEid",
-          "JsonPropertyName": "insuredid"
+          "JsonPropertyName": "insuredid",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfbe30434332551ee089ab29da3e37bab35",
@@ -5049,7 +5060,8 @@
           "fieldDescription": "Claim Search->Policy Insured->Insured Birth Date",
           "ParentProperty": "insured",
           "Text": "insureddob",
-          "JsonPropertyName": "dob"
+          "JsonPropertyName": "dob",
+          "profile": "Fixed10LengthYYYYMMDD"
         },
         {
           "fieldLink": "",
@@ -5141,7 +5153,8 @@
           "fieldDescription": "Claim Search->Policy Insured->Insured State",
           "ParentProperty": "insured.address",
           "Text": "insuredstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb71ebda1259f9e5aeed19d56dafcd3e1d",
@@ -5155,11 +5168,12 @@
           "fieldDescription": "Claim Search->Policy Insured->Insured Country Code",
           "ParentProperty": "insured.address",
           "Text": "insuredcountryCode",
-          "JsonPropertyName": "countryCode"
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
-          "fieldLink": "6d341ccefbd8657ab4e160225e812bfbd3d2a72c16303fe377d66d8ec87b1e12",
-          "fieldDescription": "Claim Search->Policy Insured->Insured Office Phone",
+          "fieldLink": "6d341ccefbd8657ab4e160225e812bfb0a767d328cfcc7519126a35f3fb46c02",
+          "fieldDescription": "Claim Search->Policy Insured->Insured Phone number",
           "ParentProperty": "insured.phone",
           "Text": "insuredphnumber",
           "JsonPropertyName": "number"
@@ -5176,14 +5190,16 @@
           "fieldDescription": "Claim Search->Policy Insured->Insured Phone Type",
           "ParentProperty": "insured.phone",
           "Text": "insuredphtype",
-          "JsonPropertyName": "type"
+          "JsonPropertyName": "type",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "",
           "fieldDescription": "",
           "ParentProperty": "insured.phone",
           "Text": "insuredcountryCode",
-          "JsonPropertyName": "countryCode"
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb14a10b431465ec877d9191fe3d988a6fb2c82e2210afd648",
@@ -5191,164 +5207,10 @@
           "ParentProperty": "insured.email",
           "Text": "insuredemail",
           "JsonPropertyName": "email",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsuredid",
-          "JsonPropertyName": "id"
+          "IsList": true,
+          "profile": "IgnoreFieldInExtract"
         },
 
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsureddob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsuredrelationToInsured",
-          "JsonPropertyName": "relationToInsured"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.driversLicense",
-          "Text": "adiInsuredDlnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.driversLicense",
-          "Text": "adiInsuredissuingState",
-          "JsonPropertyName": "issuingState"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.driversLicense",
-          "Text": "adiInsuredcountry",
-          "JsonPropertyName": "country"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsurednamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsuredfirstName",
-          "JsonPropertyName": "firstName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsuredmiddleName",
-          "JsonPropertyName": "middleName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsuredlastName",
-          "JsonPropertyName": "lastName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured",
-          "Text": "adiInsurednameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredaddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredaddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredcity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.address",
-          "Text": "adiInsuredcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.phone",
-          "Text": "adiInsuredPhnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.phone",
-          "Text": "adiInsuredPhextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.phone",
-          "Text": "adiInsuredPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.phone",
-          "Text": "adiInsuredPhcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "additionalInsured.email",
-          "Text": "adiInsuredemail",
-          "JsonPropertyName": "email",
-          "IsList": true
-        },
         {
           "fieldLink": "dc30cd53eeff893872d5c7761300fd197b1a0d5b0cb5e15a",
           "fieldDescription": "Claim Search->VEHICLE->PolicyXUnit/Vehicle Info->PolicyXUnit Vehicle ID",
@@ -5451,23 +5313,25 @@
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "ParentProperty": "vehicle",
+          "ParentProperty": "vehicle.currentLocation",
           "Text": "vehiclestateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "ParentProperty": "vehicle",
+          "ParentProperty": "vehicle.currentLocation",
           "Text": "vehiclepostalCode",
           "JsonPropertyName": "postalCode"
         },
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "ParentProperty": "vehicle",
+          "ParentProperty": "vehicle.currentLocation",
           "Text": "vehiclecountryCode",
-          "JsonPropertyName": "countryCode"
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "",
@@ -5475,860 +5339,6 @@
           "ParentProperty": "vehicle.currentLocation",
           "Text": "vehicledescription",
           "JsonPropertyName": "description"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle",
-          "Text": "vehicledriverStatus",
-          "JsonPropertyName": "driverStatus"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicyid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicyeffectiveDate",
-          "JsonPropertyName": "effectiveDate"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicyexpirationDate",
-          "JsonPropertyName": "expirationDate"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicytype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicynumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicycarrierName",
-          "JsonPropertyName": "carrierName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicyprimaryInsurance",
-          "JsonPropertyName": "primaryInsurance"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driverPolicy",
-          "Text": "driverPolicyproducerName",
-          "JsonPropertyName": "producerName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverdob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverrelationToInsured",
-          "JsonPropertyName": "relationToInsured"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.driversLicense",
-
-          "Text": "drivernumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.driversLicense",
-          "Text": "driverissuingState",
-          "JsonPropertyName": "issuingState"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.driversLicense",
-          "Text": "drivercountry",
-          "JsonPropertyName": "country"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "drivernamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverfirstName",
-          "JsonPropertyName": "firstName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "drivermiddleName",
-          "JsonPropertyName": "middleName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverlastName",
-          "JsonPropertyName": "lastName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "drivernameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "driveraddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "driveraddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "drivercity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "driverstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "driverpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.address",
-          "GrandParentProperty": "vehicle",
-          "Text": "drivercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.phone",
-          "Text": "driverPhonenumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.phone",
-          "Text": "driverextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.phone",
-          "Text": "driverPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.phone",
-          "Text": "driverPhcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.email",
-          "Text": "driveremail",
-          "JsonPropertyName": "email",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injuryambulanceUsed",
-          "JsonPropertyName": "ambulanceUsed"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury.details",
-          "Text": "injurydetails",
-          "JsonPropertyName": "details",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injuryisMedicareBeneficiary",
-          "JsonPropertyName": "isMedicareBeneficiary"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injurymedicalVendor",
-          "JsonPropertyName": "medicalVendor"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injuryisExtractedFromVehicle",
-          "JsonPropertyName": "isExtractedFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injuryisThrownFromVehicle",
-          "JsonPropertyName": "isThrownFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver.injury",
-          "Text": "injuryfatality",
-          "JsonPropertyName": "fatality"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.driver",
-          "Text": "driverisOwner",
-          "JsonPropertyName": "isOwner"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsambulanceUsed",
-          "JsonPropertyName": "ambulanceUsed"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury.details",
-          "Text": "passengerinjurydetails",
-          "JsonPropertyName": "details",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsisMedicareBeneficiary",
-          "JsonPropertyName": "isMedicareBeneficiary"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsmedicalVendor",
-          "JsonPropertyName": "medicalVendor"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsisExtractedFromVehicle",
-          "JsonPropertyName": "isExtractedFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsisThrownFromVehicle",
-          "JsonPropertyName": "isThrownFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.injury",
-          "Text": "passengerdetailsfatality",
-          "JsonPropertyName": "fatality"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdetailsnamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdetailsfirstName",
-          "JsonPropertyName": "firstName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdetailsmiddleName",
-          "JsonPropertyName": "middleName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdetailslastName",
-          "JsonPropertyName": "lastName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger",
-          "Text": "passengerdetailsnameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengerdetailsaddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengerdetailsaddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengerdetailscity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengerdetailsstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengerpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.address",
-          "Text": "passengercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.phone",
-          "Text": "passengerPhnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.phone",
-          "Text": "passengerPhextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.phone",
-          "Text": "passengerPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.phone",
-          "Text": "passengercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "vehicle.passenger.email",
-          "Text": "passengeremail",
-          "JsonPropertyName": "email",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessdob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessnamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessfirstName",
-          "JsonPropertyName": "firstName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessmiddleName",
-          "JsonPropertyName": "middleName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnesslastName",
-          "JsonPropertyName": "lastName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness",
-          "Text": "witnessnameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnessaddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnessaddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnesscity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnessstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnesspostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.address",
-          "Text": "witnesscountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.phone",
-          "Text": "witnessPhnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.phone",
-          "Text": "witnessPhextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.phone",
-          "Text": "witnessPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.phone",
-          "Text": "witnessPhcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "witness.email",
-          "Text": "witnessemail",
-          "JsonPropertyName": "email",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider",
-          "Text": "serviceProviderid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider",
-          "Text": "serviceProvidertype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider",
-          "Text": "serviceProvidername",
-          "JsonPropertyName": "name"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProvideraddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProvideraddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProvidercity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProviderstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProviderpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.address",
-          "Text": "serviceProvidercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.phone",
-          "Text": "serviceProvidernumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.phone",
-          "Text": "serviceProviderextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.phone",
-          "Text": "serviceProvidertype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "serviceProvider.phone",
-          "Text": "serviceProvidercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjuredid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjureddob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredambulanceUsed",
-          "JsonPropertyName": "ambulanceUsed"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury.details",
-          "Text": "othInjureddetails",
-          "JsonPropertyName": "details",
-          "IsList": true
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredisMedicareBeneficiary",
-          "JsonPropertyName": "isMedicareBeneficiary"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredmedicalVendor",
-          "JsonPropertyName": "medicalVendor"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredisExtractedFromVehicle",
-          "JsonPropertyName": "isExtractedFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredisThrownFromVehicle",
-          "JsonPropertyName": "isThrownFromVehicle"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.injury",
-          "Text": "othInjuredfatality",
-          "JsonPropertyName": "fatality"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjuredname",
-          "JsonPropertyName": "name"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjuredlastname",
-          "JsonPropertyName": "lastname"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjuredmiddlename",
-          "JsonPropertyName": "middlename"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjurednameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty",
-          "Text": "othInjurednamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredaddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredaddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredcity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.address",
-          "Text": "othInjuredcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.phone",
-          "Text": "othInjuredPhnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.phone",
-          "Text": "othInjuredPhextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.phone",
-          "Text": "othInjuredPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.phone",
-          "Text": "othInjuredcountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "otherInjuredParty.email",
-          "Text": "othInjuredemail",
-          "JsonPropertyName": "email",
-          "IsList": true
         },
         {
           "fieldLink": "",
@@ -6394,15 +5404,16 @@
           "JsonPropertyName": "id"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d0b2925a45b3949c2b72d9035f1b7637e",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Birth Date",
           "ParentProperty": "claim.adjuster",
           "Text": "adjusterdob",
-          "JsonPropertyName": "dob"
+          "JsonPropertyName": "dob",
+          "profile": "Fixed10LengthYYYYMMDD"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dc808ba9c7bd90a33c6104aa4c3f64e45",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Prefix",
           "ParentProperty": "claim.adjuster",
           "Text": "adjusternamePrefix",
           "JsonPropertyName": "namePrefix"
@@ -6415,8 +5426,8 @@
           "JsonPropertyName": "firstName"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dc5c115075a4d0228b926bf916dbd9c786c6d851526e32231",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Middle Name",
           "ParentProperty": "claim.adjuster",
           "Text": "adjustermiddleName",
           "JsonPropertyName": "middleName"
@@ -6429,8 +5440,8 @@
           "JsonPropertyName": "lastName"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dfe12c7f843ba27284db02eea37748dc30f6f6ae1bae67a0f",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Suffix Legal",
           "ParentProperty": "claim.adjuster",
           "Text": "adjusternameSuffix",
           "JsonPropertyName": "nameSuffix"
@@ -6461,7 +5472,8 @@
           "fieldDescription": "Claim Search->Adjuster->Adjuster State",
           "ParentProperty": "claim.adjuster.address",
           "Text": "adjusterstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbaf02c03190f05d56892f900264fc926",
@@ -6471,11 +5483,12 @@
           "JsonPropertyName": "postalCode"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d88939011e23cb37e57f512cf9eb064c562a5bd6700b27674",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Country Code",
           "ParentProperty": "claim.adjuster.address",
           "Text": "adjustercountryCode",
-          "JsonPropertyName": "countryCode"
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
@@ -6496,14 +5509,16 @@
           "fieldDescription": "Claim Search->Adjuster->Adjuster Phone Type",
           "ParentProperty": "claim.adjuster.phone",
           "Text": "adjusterPhtype",
-          "JsonPropertyName": "type"
+          "JsonPropertyName": "type",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "",
           "fieldDescription": "",
           "ParentProperty": "claim.adjuster.phone",
-          "Text": "adjustercountryCode",
-          "JsonPropertyName": "countryCode"
+          "Text": "adjusterPhonecountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d48d8367c2493aa89d80cff12108cb29a056a5dfb5c9cf46d",
@@ -6511,268 +5526,8 @@
           "ParentProperty": "claim.adjuster.email",
           "Text": "adjusteremail",
           "JsonPropertyName": "email",
-          "IsList": true
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371575a69051e1dd91535a9b21a4c58ca173",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Property ID",
-          "ParentProperty": "damagedProperty",
-          "Text": "damagedPropertyid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371568f0b2c7228890272fd9614172bde78e0befb0572903a73b",
-          "fieldDescription": "Claim Search->Claim Property Loss->Property Information->Property Type",
-          "ParentProperty": "damagedProperty",
-          "Text": "damagedPropertytype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037151addea8d9049159d121b27e0114a22b49fd74f1f950acd73b5c39be3d4832457101ba8246a275068",
-          "fieldDescription": "Claim Search->Property Information->Property Description",
-          "ParentProperty": "damagedProperty",
-          "Text": "damagedPropertydescription",
-          "JsonPropertyName": "description"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371568f0b2c72288902787ecc635d355ee637fa0a281d429f515",
-          "fieldDescription": "Claim Search->Claim Property Loss->Property Information->Estimated Damage",
-          "ParentProperty": "damagedProperty.damages",
-          "Text": "damagedPropertydamages",
-          "JsonPropertyName": "damages",
-          "IsList": true
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715654115c0bc5f13581377a1c8b335308c",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Address1",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertyaddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715654115c0bc5f135835271f47721201e2",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Address2",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertyaddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037153b291354fc6ac57f70771564cb316b3f",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->City",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertycity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371595efa4a44a519a180df5b14df0a88e58",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->State",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertystateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715017109d045dcb62665fea53b63e9e3f4",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->ZIP/Postal Code",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertypostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037153b291354fc6ac57f1d28a3046e7923f18825999cf745a0e3",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Country",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertycountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037151addea8d9049159d121b27e0114a22b49fd74f1f950acd73b5c39be3d4832457101ba8246a275068",
-          "fieldDescription": "Claim Search->Property Information->Property Description",
-          "ParentProperty": "damagedProperty.location",
-          "Text": "damagedPropertydescription",
-          "JsonPropertyName": "description"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPoleffectiveDate",
-          "JsonPropertyName": "effectiveDate"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolexpirationDate",
-          "JsonPropertyName": "expirationDate"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPoltype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371568f0b2c722889027f375dd01dcdb2045fdbd13476c6cda68",
-          "fieldDescription": "Claim Search->Claim Property Loss->Property Information->Property Policy No",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolcarrierName",
-          "JsonPropertyName": "carrierName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolprimaryInsurance",
-          "JsonPropertyName": "primaryInsurance"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.policy",
-          "Text": "damagedPropertyPolproducerName",
-          "JsonPropertyName": "producerName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownerid",
-          "JsonPropertyName": "id"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownerdob",
-          "JsonPropertyName": "dob"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownernamePrefix",
-          "JsonPropertyName": "namePrefix"
-        },
-        {
-          "fieldLink": "0448f7c9b16891eb7643a39a209e23e240b7e2f4f61d63ff059d644ee990ec2e2f287896c5ea9f3c",
-          "fieldDescription": "Claim Search->Property Information->Property Owner First Name",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownerfirstName",
-          "JsonPropertyName": "firstName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownermiddleName",
-          "JsonPropertyName": "middleName"
-        },
-        {
-          "fieldLink": "0448f7c9b16891eb7643a39a209e23e240b7e2f4f61d63ffda732a4d368464bbef1b70da730d5a93",
-          "fieldDescription": "Claim Search->Property Information->Property Owner Last Name",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownerlastName",
-          "JsonPropertyName": "lastName"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner",
-          "Text": "ownernameSuffix",
-          "JsonPropertyName": "nameSuffix"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715654115c0bc5f13581377a1c8b335308c",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Address1",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "owneraddress1",
-          "JsonPropertyName": "address1"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715654115c0bc5f135835271f47721201e2",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Address2",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "owneraddress2",
-          "JsonPropertyName": "address2"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037153b291354fc6ac57f70771564cb316b3f",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->City",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "ownercity",
-          "JsonPropertyName": "city"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b0371595efa4a44a519a180df5b14df0a88e58",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->State",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "ownerstateOrProvince",
-          "JsonPropertyName": "stateOrProvince"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b03715017109d045dcb62665fea53b63e9e3f4",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->ZIP/Postal Code",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "ownerpostalCode",
-          "JsonPropertyName": "postalCode"
-        },
-        {
-          "fieldLink": "d10d87e2add259a28d6a3a2d72b037153b291354fc6ac57f1d28a3046e7923f18825999cf745a0e3",
-          "fieldDescription": "Claim Search->CLAIM_X_PROPERTY->Property Info->Country",
-          "ParentProperty": "damagedProperty.owner.address",
-          "Text": "ownercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner.phone",
-          "Text": "ownerPhnumber",
-          "JsonPropertyName": "number"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner.phone",
-          "Text": "ownerPhextension",
-          "JsonPropertyName": "extension"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner.phone",
-          "Text": "ownerPhtype",
-          "JsonPropertyName": "type"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner.phone",
-          "Text": "ownercountryCode",
-          "JsonPropertyName": "countryCode"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "ParentProperty": "damagedProperty.owner.email",
-          "Text": "owneremail",
-          "JsonPropertyName": "email",
-          "IsList": true
+          "IsList": true,
+          "profile": "IgnoreFieldInExtract"
         }
 
       ],
@@ -6782,7 +5537,845 @@
           "fieldDescription": "Claim Search->Claim Info->Claim Id",
           "Text": "ClaimId",
           "Operation": "=",
-          "SearchInputValue": ""
+          "SearchInputValue": "245"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": "241"
+            }
+          ],
+          "CodeTable": "LINE_OF_BUSINESS"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": "0"
+            }
+          ],
+          "CodeTable": "SERVICE_CODE"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "CodeTable": "CLAIM_STATUS"
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "CodeTable": "DEPARTMENT"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+          "CodeTable": "ADJUSTERS",
+          "Text": "Claim Adjuster",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "fa28b2b575784bed41fba9d62cd9f3eab6f8dc799f950650209dc8e2c3410f34",
+          "fieldDescription": "Claim Search->Policy and Unit Relationship->PolicyXUnit/Vehicle Info->PolicyX Unit Type",
+          "Text": "PolicyX Unit Type",
+          "Operation": "=",
+          "SearchInputValue": "V"
+        }
+      ]
+    },
+    "RSCLAIM-SP": {
+      "exportType": "ADVANCEDJSON",
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "datamanipulationruleengine": false,
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "sortcolumns": "CLAIMANT.PRIMARY_CLMNT_FLAG,ADJUSTER_ENTITY.CURRENT_ADJ_FLAG",
+      "displayFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "ClaimId",
+          "JsonPropertyName": "ClaimId"
+
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "ParentProperty": "connection",
+          "Text": "claimNumber",
+          "JsonPropertyName": "claimNumber"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "ParentProperty": "connection",
+          "Text": "claimData",
+          "JsonPropertyName": "claimData"
+        },
+        ///Second Party START
+        {
+          "fieldLink": "f565d419006c2a54c36e54d73f8168c61a0f62e34d34b8c951732df0e143de5f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Event Date",
+          "ParentProperty": "lossEventDetail",
+          "Text": "dateOfLoss",
+          "JsonPropertyName": "dateOfLoss",
+          "profile": "Fixed10LengthYYYYMMDD"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "lossEventDetail",
+          "Text": "numberOfImpactsFelt",
+          "JsonPropertyName": "numberOfImpactsFelt",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "f565d419006c2a54b73bc301254f0bbb780b8c821ac917d4eb254e5e3a71e429",
+          "fieldDescription": "Claim Search->EVENT->Event->No of Injury",
+          "ParentProperty": "lossEventDetail",
+          "Text": "numberOfVehiclesInvolved",
+          "JsonPropertyName": "numberOfVehiclesInvolved",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          //"fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
+          // "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: County of Injury",
+          "ParentProperty": "lossEventDetail",
+          "Text": "injuryInvolved",
+          "JsonPropertyName": "injuryInvolved",
+          "profile": "DefaultUnkonw"
+        },
+        {
+          "fieldLink": "f565d419006c2a54560715e7f2b3282bb02b5ef3a1ba7c4910e7306a19763475",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Event Description",
+          "ParentProperty": "lossEventDetail",
+          "Text": "description",
+          "JsonPropertyName": "description"
+        },
+        {
+          //"fieldLink": "f565d419006c2a54b73bc301254f0bbbeb2c74a2ba4161733e3123776d685ae8",
+          //"fieldDescription": "Claim Search->EVENT->Event->No of Fatalities",
+          "ParentProperty": "lossEventDetail",
+          "Text": "fatality",
+          "JsonPropertyName": "fatality",
+          "profile": "DefaultUnkonw"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "lossEventDetail",
+          "Text": "natureOfIncident",
+          "JsonPropertyName": "natureOfIncident"
+
+        },
+        {
+          "fieldLink": "f565d419006c2a545732a42586478aae503c72ad719eb601",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Address 1",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "Eventaddress1",
+          "JsonPropertyName": "address1"
+        },
+        {
+          "fieldLink": "f565d419006c2a545732a42586478aae59d68513c4b92e58",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Address 2",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "Eventaddress2",
+          "JsonPropertyName": "address2"
+        },
+        {
+          "fieldLink": "f565d419006c2a54d09d86bf0c15cd7d",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: City",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "Eventcity",
+          "JsonPropertyName": "city"
+        },
+        {
+          "fieldLink": "f565d419006c2a54a473460592484345c8e7bb0620c421b3",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: State",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "EventstateOrProvince",
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "f565d419006c2a54c75700a26d58677a40d7760a4d6b192f",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: ZIP/Postal Code",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "EventpostalCode",
+          "JsonPropertyName": "postalCode"
+        },
+        {
+          "fieldLink": "f565d419006c2a5448bb5d42bfcfaf283699e85c191c2eea",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Country",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "EventcountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "f565d419006c2a54e20c90a1da4bfab88bd4bb0140d8e9294664e800a1458ce9",
+          "fieldDescription": "Claim Search->EVENT->Event: Location Info->Loc.: Description",
+          "ParentProperty": "lossEventDetail.location",
+          "Text": "Eventdescription",
+          "JsonPropertyName": "description"
+        },
+        //Ent_ID_Type
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+
+          "Text": "participantType",
+          "profile": "DefaultParticipantType",
+          "JsonPropertyName": "participantType"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb69f163fe4a83208a00e5746a9086280f58196668393b9ba69039980422f345260e",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Company INSURER Id Num",
+          "ParentProperty": "participant",
+          "Text": "participantid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb69f163fe4a83208a00e5746a9086280f5862191480d1d89ebfab0bdfafc62a6b9e854ae223d60fbaf3",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Company INSURER Entity Id Name",
+          "ParentProperty": "participant",
+          "Text": "participantname",
+          "JsonPropertyName": "name"
+        },
+        //Ent_ID_Type
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "policy",
+          "Text": "policyid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "policy",
+          "Text": "policyeffectiveDate",
+          "JsonPropertyName": "effectiveDate"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "policy",
+          "Text": "policyexpirationDate",
+          "JsonPropertyName": "expirationDate"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "policy",
+          "Text": "policytype",
+          "JsonPropertyName": "type",
+          "profile": "DefaultPolicyType"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e501e28ee518398317122e4f3cf39d098",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Policy Number",
+          "ParentProperty": "policy",
+          "Text": "policynumber",
+          "JsonPropertyName": "number"
+        },
+        {
+          "fieldLink": "bd2f3fe76eabf2da8e6a4476d108bb425214ebf1bbadaa70f48353909cd62878",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Insurance Company Last Name",
+          "ParentProperty": "policy",
+          "Text": "policycarrierName",
+          "JsonPropertyName": "carrierName"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedff637aa73bffdfe55200734de2094f7940542479789973f6",
+          "fieldDescription": "Claim Search->POLICY->Policy Info->Primary Policy?",
+          "ParentProperty": "policy",
+          "Text": "policyprimaryInsurance",
+          "JsonPropertyName": "primaryInsurance",
+          "profile": "FixedLength3ReplaceYesNoWithUPPER"
+        },
+        {
+          "fieldLink": "bd2f3fe76eabf2da8e6a4476d108bb425214ebf1bbadaa70f48353909cd62878",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Insurance Company Last Name",
+          "ParentProperty": "policy",
+          "Text": "policyproducerName",
+          "JsonPropertyName": "producerName"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c827c1132b1a74bc0efba6898031aabe86",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Insured ID",
+          "ParentProperty": "insured",
+          "Text": "insuredid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8881d48df5129ed8dcf8e54f84ec71de2",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Birth Date",
+          "ParentProperty": "insured",
+          "Text": "insureddob",
+          "JsonPropertyName": "dob",
+          "profile": "Fixed10LengthYYYYMMDD"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured",
+          "Text": "insuredrelationToInsured",
+          "JsonPropertyName": "relationToInsured"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured.driversLicense",
+          "Text": "insureddrlicensenumber",
+          "JsonPropertyName": "number"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured.driversLicense",
+          "Text": "insuredissuingState",
+          "JsonPropertyName": "issuingState"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured.driversLicense",
+          "Text": "insuredcountry",
+          "JsonPropertyName": "country"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c84d47339cb4b74c1a",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Prefix",
+          "ParentProperty": "insured",
+          "Text": "insurednamePrefix",
+          "JsonPropertyName": "namePrefix"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8640efbfeb4538d8e1e7305bbe331f0d0",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Policy Holder First Name",
+          "ParentProperty": "insured",
+          "Text": "insuredfirstName",
+          "JsonPropertyName": "firstName"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c85841734f571f587e27eb328b5eeb5216",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Middle Name",
+          "ParentProperty": "insured",
+          "Text": "insuredmiddleName",
+          "JsonPropertyName": "middleName"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8b92c7df4630b5761000aa17f481f88d2",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->Policy Holder Last Name",
+          "ParentProperty": "insured",
+          "Text": "insuredlastName",
+          "JsonPropertyName": "lastName"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c899283a04f6b43111b557b9a50ca9dc83",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Suffix Legal",
+          "ParentProperty": "insured",
+          "Text": "insurednameSuffix",
+          "JsonPropertyName": "nameSuffix"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c82cd41826475149d4",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Address1",
+          "ParentProperty": "insured.address",
+          "Text": "insuredaddress1",
+          "JsonPropertyName": "address1"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8d3c59ba8cc6537e3",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Address2",
+          "ParentProperty": "insured.address",
+          "Text": "insuredaddress2",
+          "JsonPropertyName": "address2"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8aeabb6ab22d6c103",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER City",
+          "ParentProperty": "insured.address",
+          "Text": "insuredcity",
+          "JsonPropertyName": "city"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8b30de954272270262329359ed50d568c",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER State",
+          "ParentProperty": "insured.address",
+          "Text": "insuredstateOrProvince",
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8ae16d6c9ee25cd46ff7a2cec64f47c8d",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER ZIP/Postal Code",
+          "ParentProperty": "insured.address",
+          "Text": "insuredpostalCode",
+          "JsonPropertyName": "postalCode"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c83973492bf8a694e640316079af2f6fc6",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Country",
+          "ParentProperty": "insured.address",
+          "Text": "insuredcountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8f4b998b2e95a6ec0474901250f33330e",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Phone Number",
+          "ParentProperty": "insured.phone",
+          "Text": "insuredphnumber",
+          "JsonPropertyName": "number"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured.phone",
+          "Text": "insuredphextension",
+          "JsonPropertyName": "extension"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8f4b998b2e95a6ec0e813b9e72e3fd82f203bda316ea2c670",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Phone Type",
+          "ParentProperty": "insured.phone",
+          "Text": "insuredphtype",
+          "JsonPropertyName": "type",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "insured.phone",
+          "Text": "insuredcountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c810858950f7c2e8f2a8c89fcbcccd00be",
+          "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Email",
+          "ParentProperty": "insured.email",
+          "Text": "insuredemail",
+          "JsonPropertyName": "email",
+          "IsList": true,
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e7cf2d3947825f2fa358b2b05d5b43870",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Unit Vehicle Id",
+          "ParentProperty": "vehicle",
+          "Text": "vehicleid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "dc30cd53eeff89385ec39091b7e38a7967f77e82a6ce64a1",
+          "fieldDescription": "Claim Search->VEHICLE->Unit/Vehicle Info->Vehicle ID",
+          "ParentProperty": "vehicle",
+          "Text": "vehiclevin",
+          "JsonPropertyName": "vin"
+        },
+        {
+          "fieldLink": "dc30cd53eeff89387fce76038c24add7b0f4fe42ea95eefce9cc31597219ccaf",
+          "fieldDescription": "Claim Search->VEHICLE->Unit/Vehicle Info->Vehicle Year",
+          "ParentProperty": "vehicle",
+          "Text": "vehicleyear",
+          "JsonPropertyName": "year"
+        },
+        {
+          "fieldLink": "dc30cd53eeff89387fce76038c24add7f0dd397672ec203dddbc2b5898f43340",
+          "fieldDescription": "Claim Search->VEHICLE->Unit/Vehicle Info->Vehicle Make",
+          "ParentProperty": "vehicle",
+          "Text": "vehiclemake",
+          "JsonPropertyName": "make"
+        },
+        {
+          "fieldLink": "dc30cd53eeff89387fce76038c24add7c8613dd1684808625391b7e93993450b",
+          "fieldDescription": "Claim Search->VEHICLE->Unit/Vehicle Info->Vehicle Model",
+          "ParentProperty": "vehicle",
+          "Text": "vehiclemodel",
+          "JsonPropertyName": "model"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e4fd529c183a25c5a374a64c05994c7cef2657aef7b829f99",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Vehicle License #",
+          "ParentProperty": "vehicle",
+          "Text": "vehiclelicensePlate",
+          "JsonPropertyName": "licensePlate"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e3f63c440ea4d87ad6c4db2fe17f6af81",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Vehicle License State",
+          "ParentProperty": "vehicle",
+          "Text": "licensePlateIssuingState",
+          "JsonPropertyName": "licensePlateIssuingState",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle",
+          "Text": "licensePlateCountry",
+          "JsonPropertyName": "licensePlateCountry"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e20442fa36d12cb48eb621c72822c6306bbcc3ef085e492f1b26422e1d7793015",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Driver Permission",
+          "ParentProperty": "vehicle",
+          "Text": "usedWithPermission",
+          "JsonPropertyName": "usedWithPermission",
+          "profile": "FixedYESUNKNOWN"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e20442fa36d12cb4823eaf7f8104a48773ac935d5c54603bcc5c34c5d3d6f111c",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Driver Purpose",
+          "ParentProperty": "vehicle",
+          "Text": "usePurpose",
+          "JsonPropertyName": "usePurpose",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e6880f067e31fbfd87017c2934a865c19",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Driver Damages",
+          "ParentProperty": "vehicle.damages",
+          "Text": "vehicledamages",
+          "JsonPropertyName": "damages",
+          "IsList": true
+        },
+        {
+          "fieldLink": "c42fb358c38bdb6968c093790f35392e16927e4c494213cc1ba59a5b73cdcb6e",
+          "fieldDescription": "Claim Search->Claim - Units->Unit/Vehicle Info->Unit SeenAt Current Location",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehicleaddress1",
+          "JsonPropertyName": "address1"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehicleaddress2",
+          "JsonPropertyName": "address2"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehiclecity",
+          "JsonPropertyName": "city"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehiclestateOrProvince",
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehiclepostalCode",
+          "JsonPropertyName": "postalCode"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehiclecountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "vehicle.currentLocation",
+          "Text": "vehicledescription",
+          "JsonPropertyName": "description"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "report",
+          "Text": "reportid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "report",
+          "Text": "agencyType",
+          "JsonPropertyName": "agencyType"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "report",
+          "Text": "reportType",
+          "JsonPropertyName": "reportType"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2be7682b9b3e6eaf51f3e640dc4bf18c1d67e8ab8016a1c96",
+          "fieldDescription": "Claim Search->Claim->Claim Info->No.of Report Number",
+          "ParentProperty": "report",
+          "Text": "reportNumber",
+          "JsonPropertyName": "reportNumber"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "report",
+          "Text": "reporterName",
+          "JsonPropertyName": "reporterName"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "report",
+          "Text": "reportDetail",
+          "JsonPropertyName": "reportDetail"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "ParentProperty": "claim",
+          "Text": "ClaimInfoId",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "ParentProperty": "claim",
+          "Text": "claimnumberInfo",
+          "JsonPropertyName": "number"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusterid",
+          "JsonPropertyName": "id"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d0b2925a45b3949c2b72d9035f1b7637e",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Birth Date",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusterdob",
+          "JsonPropertyName": "dob",
+          "profile": "Fixed10LengthYYYYMMDD"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dc808ba9c7bd90a33c6104aa4c3f64e45",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Prefix",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusternamePrefix",
+          "JsonPropertyName": "namePrefix"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster First Name",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusterfirstName",
+          "JsonPropertyName": "firstName"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dc5c115075a4d0228b926bf916dbd9c786c6d851526e32231",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Middle Name",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjustermiddleName",
+          "JsonPropertyName": "middleName"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d347c9e840bf2306d9356f4294cc0b840",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusterlastName",
+          "JsonPropertyName": "lastName"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dfe12c7f843ba27284db02eea37748dc30f6f6ae1bae67a0f",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Suffix Legal",
+          "ParentProperty": "claim.adjuster",
+          "Text": "adjusternameSuffix",
+          "JsonPropertyName": "nameSuffix"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0df26339c5c03b53d4f6bcd718820c9013",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Address 1",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjusteraddress1",
+          "JsonPropertyName": "address1"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0df26339c5c03b53d49c03ff7a748a0f3c",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Address 2",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjusteraddress2",
+          "JsonPropertyName": "address2"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbf15f95f53424ad0967826354080889a",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster City",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjustercity",
+          "JsonPropertyName": "city"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0db5fa283db3b770c22fe098b013aaf9db",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster State",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjusterstateOrProvince",
+          "JsonPropertyName": "stateOrProvince",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbaf02c03190f05d56892f900264fc926",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster ZIP Code",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjusterpostalCode",
+          "JsonPropertyName": "postalCode"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d88939011e23cb37e57f512cf9eb064c562a5bd6700b27674",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Country Code",
+          "ParentProperty": "claim.adjuster.address",
+          "Text": "adjustercountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone",
+          "ParentProperty": "claim.adjuster.phone",
+          "Text": "adjusterPhnumber",
+          "JsonPropertyName": "number"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "claim.adjuster.phone",
+          "Text": "adjusterPhextension",
+          "JsonPropertyName": "extension"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d88939011e23cb37e64577e6d0bf267f6901f82b41517d33a",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Phone Type",
+          "ParentProperty": "claim.adjuster.phone",
+          "Text": "adjusterPhtype",
+          "JsonPropertyName": "type",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "ParentProperty": "claim.adjuster.phone",
+          "Text": "adjusterPhonecountryCode",
+          "JsonPropertyName": "countryCode",
+          "profile": "Fixed3Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d48d8367c2493aa89d80cff12108cb29a056a5dfb5c9cf46d",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Email",
+          "ParentProperty": "claim.adjuster.email",
+          "Text": "adjusteremail",
+          "JsonPropertyName": "email",
+          "IsList": true,
+          "profile": "IgnoreFieldInExtract"
+        }
+
+        ///Second Party END
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeTable": "LINE_OF_BUSINESS",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "Text": "LOB"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+          "CodeTable": "SERVICE_CODE",
+          "Text": "Service Code",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+          "CodeTable": "CLAIM_STATUS",
+          "CodeId": "",
+          "Text": "Claim Status",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "CodeTable": "DEPARTMENT",
+          "Text": "Department",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+          "CodeTable": "ADJUSTERS",
+          "Text": "Claim Adjuster",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
+          "Text": "ClaimLastUpdated"
         }
       ]
     }
@@ -8137,8 +7730,7 @@
       },
       "DefaultParticipantType": {
         "length": 10,
-        "DefaultValue": "CARRIER",
-        "WrapFormat": "\""
+        "DefaultValue": "CARRIER"
       },
       "Fixed9LengthTaxIdMMSEA": {
         "length": 9,
@@ -8147,11 +7739,525 @@
       },
       "Fixed1LengthMMSEA": {
         "length": 1
+      },
+      "Fixed3Length": {
+        "length": 3
+      },
+      "Fixed10LengthYYYYMMDD": {
+        "length": 10,
+        "dateformat": "yyyy-MM-dd"
+      },
+      "DefaultUnkonw": {
+        "length": 8,
+        "DefaultValue": "UNKNOWN"
+      },
+      "DefaultPolicyType": {
+        "DefaultValue": "PERSONAL_AUTO",
+        "chartoappend": "",
+        "position": "append"
+      },
+      "FixedLength3ReplaceYesNoWithUPPER": {
+        "length": 3,
+        "Replace": [
+          {
+            "replacewhat": "Yes",
+            "replacewith": "YES"
+          },
+          {
+            "replacewhat": "No",
+            "replacewith": "NO"
+          }
+        ]
+      },
+      "FixedYESUNKNOWN": {
+        "length": 7,
+        "Replace": [
+          {
+            "replacewhat": "-1",
+            "replacewith": "YES"
+          },
+          {
+            "replacewhat": "0",
+            "replacewith": "UNKNOWN"
+          }
+        ]
       }
     }
   },
   "JsonMappingConfig": {
     "RSCLAIM-FP": {
+      "RootNode": {
+        "IsList": false,
+        "HasChildren": true,
+        "NodeName": "",
+        "RootChildren": [
+          {
+            "NodeName": "connection",
+            "Parent": "rootnode",
+            "IsList": false
+          },
+          {
+            "NodeName": "lossEventDetail",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "EventId",
+                "JsonPropertyName": "EventId"
+              }
+            ],
+            "Children": [
+              {
+                "NodeName": "location",
+                "Parent": "lossEventDetail",
+                "CompletePath": "lossEventDetail.location",
+                "IsList": false
+              }
+            ]
+          },
+          {
+            "NodeName": "participant",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": false
+
+          },
+          {
+            "NodeName": "policy",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": false
+
+          },
+          {
+            "NodeName": "insured",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "driversLicense",
+                "Parent": "insured",
+                "CompletePath": "Insured.driversLicense",
+                "IsList": false
+              },
+              {
+                "NodeName": "address",
+                "Parent": "insured",
+                "CompletePath": "Insured.address",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "insuredaddress1",
+                    "JsonPropertyName": "address1"
+                  }
+                ]
+              },
+              {
+                "NodeName": "phone",
+                "Parent": "insured",
+                "CompletePath": "Insured.phone",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "insuredphnumber",
+                    "JsonPropertyName": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "NodeName": "additionalInsured",
+            "Parent": "rootnode",
+            "IsList": true,
+            "HasChildren": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "adiInsuredid",
+                "JsonPropertyName": "id"
+              }
+            ],
+            "Children": [
+              {
+                "NodeName": "driversLicense",
+                "Parent": "additionalInsured",
+                "CompletePath": "additionalInsured.driversLicense",
+                "IsList": false
+              },
+              {
+                "NodeName": "address",
+                "Parent": "additionalInsured",
+                "CompletePath": "additionalInsured.address",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "adiInsuredaddress1",
+                    "JsonPropertyName": "address1"
+                  }
+                ]
+              },
+              {
+                "NodeName": "phone",
+                "Parent": "additionalInsured",
+                "CompletePath": "additionalInsured.phone",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "adiInsuredPhnumber",
+                    "JsonPropertyName": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "NodeName": "vehicle",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "currentLocation",
+                "Parent": "vehicle",
+                "CompletePath": "vehicle.currentLocation",
+                "IsList": false
+
+              },
+              {
+                "NodeName": "driverPolicy",
+                "Parent": "vehicle",
+                "CompletePath": "vehicle.driverPolicy",
+                "IsList": false
+
+              },
+              {
+                "NodeName": "driver",
+                "Parent": "vehicle",
+                "CompletePath": "vehicle.driver",
+                "IsList": false,
+
+                "HasChildren": true,
+                "Children": [
+                  {
+                    "NodeName": "driversLicense",
+                    "Parent": "driver",
+
+                    "CompletePath": "vehicle.driver.driversLicense",
+                    "IsList": false
+                  },
+                  {
+                    "NodeName": "address",
+                    "Parent": "driver",
+                    "CompletePath": "vehicle.driver.address",
+                    "GrandParent": "vehicle",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "driveraddress1",
+                        "JsonPropertyName": "address1"
+                      }
+                    ]
+                  },
+                  {
+                    "NodeName": "phone",
+                    "Parent": "driver",
+                    "CompletePath": "vehicle.driver.phone",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "driverPhonenumber",
+                        "JsonPropertyName": "number"
+                      }
+                    ]
+                  },
+                  {
+                    "NodeName": "injury",
+                    "Parent": "driver",
+                    "CompletePath": "vehicle.driver.injury",
+                    "IsList": false,
+                    "HasChildren": false
+                  }
+                ]
+              },
+              {
+                "NodeName": "passenger",
+                "Parent": "vehicle",
+                "CompletePath": "vehicle.passenger",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "passengerid",
+                    "JsonPropertyName": "id"
+                  }
+                ],
+                "HasChildren": true,
+                "Children": [
+                  {
+                    "NodeName": "injury",
+                    "Parent": "passenger",
+                    "CompletePath": "vehicle.passenger.injury",
+                    "IsList": false
+                  },
+                  {
+                    "NodeName": "address",
+                    "Parent": "passenger",
+                    "CompletePath": "vehicle.passenger.address",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "passengerdetailsaddress1",
+                        "JsonPropertyName": "address1"
+                      }
+                    ]
+                  },
+                  {
+                    "NodeName": "phone",
+                    "Parent": "passenger",
+                    "CompletePath": "vehicle.passenger.phone",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "passengerPhnumber",
+                        "JsonPropertyName": "number"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+
+          {
+            "NodeName": "witness",
+            "Parent": "rootnode",
+            "IsList": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "witnessid",
+                "JsonPropertyName": "id"
+              }
+            ],
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "Address",
+                "Parent": "witness",
+                "CompletePath": "witness.Address",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "witnessaddress1",
+                    "JsonPropertyName": "address1"
+                  }
+                ]
+              },
+              {
+                "NodeName": "phone",
+                "Parent": "witness",
+                "CompletePath": "witness.phone",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "witnessPhnumber",
+                    "JsonPropertyName": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "NodeName": "serviceProvider",
+            "Parent": "rootnode",
+            "IsList": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "serviceProviderid",
+                "JsonPropertyName": "id"
+              }
+            ],
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "Address",
+                "Parent": "serviceProvider",
+                "CompletePath": "serviceProvider.Address",
+                "IsList": false
+              },
+              {
+                "NodeName": "phone",
+                "Parent": "serviceProvider",
+                "CompletePath": "serviceProvider.phone",
+                "IsList": false
+              }
+            ]
+          },
+          {
+            "NodeName": "otherInjuredParty",
+            "Parent": "rootnode",
+            "IsList": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "othInjuredid",
+                "JsonPropertyName": "id"
+              }
+            ],
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "injury",
+                "Parent": "otherInjuredParty",
+                "CompletePath": "otherInjuredParty.injury",
+                "IsList": false,
+                "HasChildren": false
+              },
+              {
+                "NodeName": "address",
+                "Parent": "otherInjuredParty",
+                "CompletePath": "otherInjuredParty.address",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "othInjuredaddress1",
+                    "JsonPropertyName": "address1"
+                  }
+                ]
+              },
+              {
+                "NodeName": "phone",
+                "Parent": "passenger",
+                "CompletePath": "otherInjuredParty.phone",
+                "IsList": true,
+                "ArrayRowIdentifierProperties": [
+                  {
+                    "SearchPropertyName": "othInjuredPhnumber",
+                    "JsonPropertyName": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "NodeName": "report",
+            "Parent": "rootnode",
+            "IsList": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "reportid",
+                "JsonPropertyName": "id"
+              }
+            ]
+          },
+          {
+            "NodeName": "claim",
+            "Parent": "rootnode",
+            "IsList": false,
+            "HasChildren": true,
+            "Children": [
+              {
+                "NodeName": "adjuster",
+                "Parent": "claim",
+                "CompletePath": "claim.adjuster",
+                "IsList": false,
+                "HasChildren": true,
+                "Children": [
+                  {
+                    "NodeName": "Address",
+                    "Parent": "adjuster",
+                    "CompletePath": "claim.adjuster.Address",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "adjusteraddress1",
+                        "JsonPropertyName": "address1"
+                      }
+                    ]
+                  },
+                  {
+                    "NodeName": "phone",
+                    "Parent": "adjuster",
+                    "CompletePath": "claim.adjuster.phone",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "adjusterPhnumber",
+                        "JsonPropertyName": "number"
+                      }
+                    ]
+                  }
+                ]
+
+              }
+
+            ]
+          },
+          {
+            "NodeName": "damagedProperty",
+            "Parent": "rootnode",
+            "IsList": true,
+            "HasChildren": true,
+            "ArrayRowIdentifierProperties": [
+              {
+                "SearchPropertyName": "damagedPropertyid",
+                "JsonPropertyName": "id"
+              }
+            ],
+            "Children": [
+              {
+                "NodeName": "location",
+                "Parent": "damagedProperty",
+                "CompletePath": "damagedProperty.location",
+                "IsList": false
+              },
+              {
+                "NodeName": "policy",
+                "Parent": "damagedProperty",
+                "CompletePath": "damagedProperty.policy",
+                "IsList": false
+              },
+              {
+                "NodeName": "owner",
+                "Parent": "damagedProperty",
+                "CompletePath": "damagedProperty.owner",
+                "IsList": false,
+                "HasChildren": true,
+                "Children": [
+                  {
+                    "NodeName": "Address",
+                    "Parent": "owner",
+                    "CompletePath": "damagedProperty.owner.Address",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "owneraddress1",
+                        "JsonPropertyName": "address1"
+                      }
+                    ]
+                  },
+                  {
+                    "NodeName": "phone",
+                    "Parent": "owner",
+                    "CompletePath": "damagedProperty.owner.phone",
+                    "IsList": true,
+                    "ArrayRowIdentifierProperties": [
+                      {
+                        "SearchPropertyName": "ownerPhnumber",
+                        "JsonPropertyName": "number"
+                      }
+                    ]
+                  }
+                ]
+
+              }
+
+            ]
+          }
+
+        ]
+      }
+    },
+    "RSCLAIM-SP": {
       "RootNode": {
         "IsList": false,
         "HasChildren": true,

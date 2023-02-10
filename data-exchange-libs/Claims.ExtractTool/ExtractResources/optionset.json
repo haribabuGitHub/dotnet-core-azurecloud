@@ -3886,7 +3886,7 @@
 			}
 		]
 	},
-	"RS-CLAIM": {
+	"RSCLAIM-FP": {
 		"OptionSetArray": [
 			{
 				"FilterCriteria": [
@@ -3895,7 +3895,9 @@
 							{
 								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
 								"fieldDescription": "Claim Search->Claim Info->Claim Id",
-								"SearchInputValue": 18069
+								"Text": "ClaimId",
+								"Operation": "=",
+								"SearchInputValue": "245"
 							},
 							{
 								"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
@@ -3903,7 +3905,7 @@
 								"CodeValues": [
 									{
 										"ShortCode": "",
-										"CodeId": "242"
+										"CodeId": "241"
 									}
 								],
 								"CodeTable": "LINE_OF_BUSINESS"
@@ -3914,7 +3916,7 @@
 								"CodeValues": [
 									{
 										"ShortCode": "",
-										"CodeId": "2588"
+										"CodeId": "0"
 									}
 								],
 								"CodeTable": "SERVICE_CODE"
@@ -3925,7 +3927,7 @@
 								"CodeValues": [
 									{
 										"ShortCode": "",
-										"CodeId": "22264"
+										"CodeId": ""
 									}
 								],
 								"CodeTable": "CLAIM_STATUS"
@@ -3952,6 +3954,103 @@
 										"CodeId": ""
 									}
 								]
+							},
+							{
+								"fieldLink": "fa28b2b575784bed41fba9d62cd9f3eab6f8dc799f950650209dc8e2c3410f34",
+								"fieldDescription": "Claim Search->Policy and Unit Relationship->PolicyXUnit/Vehicle Info->PolicyX Unit Type",
+								"Text": "PolicyX Unit Type",
+								"Operation": "=",
+								"SearchInputValue": "V"
+							}
+						],
+						"DisplayFields": [
+							{
+								"fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+								"fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+								"Visible": true
+							}
+						],
+						"AdditionalSettings": []
+					}
+				]
+			}
+		]
+	},
+	"RSCLAIM-SP": {
+		"OptionSetArray": [
+			{
+				"FilterCriteria": [
+					{
+						"SearchFields": [
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+								"fieldDescription": "Claim Search->Claim Info->Claim Id",
+								"Text": "ClaimId",
+								"Operation": "=",
+								"SearchInputValue": "124"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "241"
+									}
+								],
+								"CodeTable": "LINE_OF_BUSINESS"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": "0"
+									}
+								],
+								"CodeTable": "SERVICE_CODE"
+							},
+							{
+								"fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
+								"fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "CLAIM_STATUS"
+							},
+							{
+								"fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+								"fieldDescription": "Claim Search->EVENT->Event Info->Department",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								],
+								"CodeTable": "DEPARTMENT"
+							},
+							{
+								"fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
+								"fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
+								"CodeTable": "ADJUSTERS",
+								"Text": "Claim Adjuster",
+								"CodeValues": [
+									{
+										"ShortCode": "",
+										"CodeId": ""
+									}
+								]
+							},
+							{
+								"fieldLink": "fa28b2b575784bed41fba9d62cd9f3eab6f8dc799f950650209dc8e2c3410f34",
+								"fieldDescription": "Claim Search->Policy and Unit Relationship->PolicyXUnit/Vehicle Info->PolicyX Unit Type",
+								"Text": "PolicyX Unit Type",
+								"Operation": "=",
+								"SearchInputValue": "V"
 							}
 						],
 						"DisplayFields": [

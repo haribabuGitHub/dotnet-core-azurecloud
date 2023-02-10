@@ -66,7 +66,10 @@ namespace Claims.ExtractTool.Services
                     
                     if (string.IsNullOrEmpty(x.ParentProperty))
                     {
-                        (RowObj).Add(HeaderText, value);
+                        if (!RowObj.ContainsKey(HeaderText))
+                        {
+                            (RowObj).Add(HeaderText, value);
+                        }
                     }
                     else
                     {
