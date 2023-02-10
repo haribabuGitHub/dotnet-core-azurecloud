@@ -24,5 +24,9 @@ namespace Utilities.Application.Models.TaskManager
 
         [XmlAttribute(AttributeName = "title")]
         public string Title { get; set; }
+
+        [XmlAttribute(AttributeName = "isCustomExtractJob")]
+        public bool IsCustomExtractJob { get; set; }
+        
     }
 }

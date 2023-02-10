@@ -49,5 +49,10 @@ namespace Utilities.Application.Models.TaskManager
         /// The arguments.
         /// </value>
         public Dictionary<string, string> Arguments { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Custom Extract Job.
+        /// </summary>
+        public bool IsCustomExtractJob { get; set; }
     }
 }

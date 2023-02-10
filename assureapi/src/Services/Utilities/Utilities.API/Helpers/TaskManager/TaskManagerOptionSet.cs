@@ -194,6 +194,7 @@ namespace Utilities.API.Helpers.TaskManager
                     TaskName = reader.GetString("NAME"),
                     TaskId = reader.GetInt32("TASK_TYPE_ID"),
                     Arguments = this.ConvertXMLToDictionary(reader.GetString("CONFIG")),
+                    IsCustomExtractJob = this.GetCustomExtractJob(reader.GetString("CONFIG")),
                 };
             }
 
@@ -217,6 +218,20 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return dictionary;
+        }
+
+        /// <summary>
+        /// Get Custom Extract Job.
+        /// </summary>
+        /// <param name="configXML">The configXML.</param>
+        /// <returns>isCustomExract.</returns>
+        private bool GetCustomExtractJob(string configXML)
+        {
+            XmlDocument xml = new XmlDocument();
+            xml.LoadXml(configXML);
+            XmlNode taskNode = xml.SelectSingleNode("Task");
+            bool isCustomExract = Convert.ToBoolean(taskNode.Attributes["IsCustomExtractJob"].Value);
+            return isCustomExract;
         }
 
         private void Add1099Fields(RM1099 rM1099, StringBuilder sXml)
