@@ -412,19 +412,12 @@
         /// <param name="sSql"></param>
         private void RunSql(string sSql)
         {
-            try
-            {
-                using DbConnection objDbConnection = DbFactory.GetDbConnection(global.ClaimsAdminConnstring);
-                objDbConnection.Open();
-                using DbCommand objCmd = objDbConnection.CreateCommand();
-                objCmd.CommandText = sSql;
-                objCmd.ExecuteNonQuery();
-                objDbConnection.Close();
-            }
-            catch(Exception ex)
-            {
-                throw;
-            }
+            using DbConnection objDbConnection = DbFactory.GetDbConnection(global.ClaimsAdminConnstring);
+            objDbConnection.Open();
+            using DbCommand objCmd = objDbConnection.CreateCommand();
+            objCmd.CommandText = sSql;
+            objCmd.ExecuteNonQuery();
+            objDbConnection.Close();
         }
 
         /// <summary>
