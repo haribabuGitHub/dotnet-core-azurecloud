@@ -59,7 +59,6 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             }
             catch
             {
-                global.LogMessage($"GetTableIndexes() : {sbSql}", Mode.Status);
                 throw;
             }
 
@@ -157,12 +156,10 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             }
             catch (RMAppException)
             {
-                global.LogMessage($"Error Audit.CreateTableStatement():  {sbSQL}", Mode.Status);
                 throw;
             }
             catch (Exception objEx)
             {
-                global.LogMessage($"Error Audit.CreateTableStatement():  {sbSQL}", Mode.Status);
                 throw new RMAppException(string.Format(global.GlobalString("Claims.Scheduler.HistoryTracking.AuditCreateTableStatementErr"), sTableName.ToUpper()), objEx);
             }
 
@@ -209,7 +206,6 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             }
             catch (Exception)
             {
-                global.LogMessage($"CreateAuditTable() fail : {sbSql}", Mode.Status);
                 throw;
             }
 
@@ -254,7 +250,6 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
                 catch (Exception exc)
                 {
                     global.IsError = false;
-                    global.LogMessage($"CreateIndicesonAuditTables(): {sbSql}  failed query: {exc.Message}", Mode.Status);
                     throw new RMAppException(string.Format(global.GlobalString("Claims.Scheduler.HistoryTracking.AuditCreateAuditTablesErr"), p_objTable.TableName.ToUpper()), exc);
                 }
                 //// End : Create Indexes
@@ -448,7 +443,6 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             try
             {
                 Common.GetConnStrElements(out string sUserId, out string sPassword, out string sServer, this.global.ClaimsDBConnstring);
-                global.LogMessage($"Autdit.GetConnStrElements() userid ={(string.IsNullOrEmpty(sUserId) ? string.Empty : sUserId)} pwd ={(string.IsNullOrEmpty(sPassword) ? string.Empty : sPassword)} claimsdbconn ={(string.IsNullOrEmpty(this.global.ClaimsDBConnstring) ? string.Empty : this.global.ClaimsDBConnstring)}", Mode.Status);
                 sUserId = RMCryptography.EncryptString(sUserId);
                 sPassword = RMCryptography.EncryptString(sPassword);
 
@@ -480,7 +474,6 @@ namespace Claims.Scheduler.HistoryTrackingScheduler
             }
             catch (Exception ex)
             {
-                global.LogMessage($"Audit.InsertRecordHTDataSource(){ex.Message}", Mode.Error);
                 throw;
             }
 

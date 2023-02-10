@@ -51,7 +51,10 @@
                 this.global.ConnectionStrings = connectionStrings;
                 this.global.Logger = logger;
                 this.global.UserLogin = new UserLogin(this.global.User, this.global.DSN, this.global.ClientId, this.configKeys, this.connectionStrings);
-                this.global.LogMessage(string.IsNullOrEmpty(connectionStrings.HistoryDataSource) ? "HT connection is null" : connectionStrings.HistoryDataSource, Mode.Status);                
+                if (string.IsNullOrEmpty(connectionStrings.HistoryDataSource))
+                {
+                    this.global.LogMessage("Missing history tracking connection.", Mode.Error);
+                }
             }
         }
 
