@@ -190,7 +190,6 @@ namespace Utilities.API.Controllers.Taskmanager
             switch (taskTypeText.ToLower())
             {
                 case "besscheduler":
-                case "historytracking":
                     {
                         XmlDocument viewXmlDoc = new XmlDocument();
                         viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
@@ -201,6 +200,22 @@ namespace Utilities.API.Controllers.Taskmanager
                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                         Scheduler<BesSchedular> scheduler = new Scheduler<BesSchedular>(new BesSchedular());
                         scheduler.Models.Options.Links = this.UpdateLinks("BESScheduler");
+                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                        return this.Ok(scheduler);
+                    }
+
+                case "historytracking":
+                    {
+                        XmlDocument viewXmlDoc = new XmlDocument();
+                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                        XsltArgumentList xsltArgs = new XsltArgumentList();
+                        JobsImplementation obj2 = new JobsImplementation(document);
+                        StringWriter sw = new StringWriter();
+                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                        Scheduler<HistoryTrackingOptions> scheduler = new Scheduler<HistoryTrackingOptions>(new HistoryTrackingOptions());
+                        scheduler.Models.Options.Links = this.UpdateLinks("historytracking");
                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                         scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
                         return this.Ok(scheduler);
