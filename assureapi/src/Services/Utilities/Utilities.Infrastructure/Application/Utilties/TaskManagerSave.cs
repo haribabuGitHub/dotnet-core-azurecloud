@@ -169,9 +169,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             switch (moduleName)
             {
                 case TASK_BES:
-                case TASK_HIST_TRACK:
                     objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
                     this.EditBES(xmlDocument, objXmlDoc, out objTmpElement, out objArgElement);
+                    break;
+                case TASK_HIST_TRACK:
+                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                    this.EditHistTrack(xmlDocument, objXmlDoc, out objTmpElement, out objArgElement);
                     break;
                 case TASK_ELASTIC_SEARCH:
                     objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));

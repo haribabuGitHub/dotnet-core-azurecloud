@@ -55,6 +55,59 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         /// <summary>
+        /// Edits the bes.
+        /// </summary>
+        /// <param name="xmlDoc">The XML document.</param>
+        /// <param name="objTmpElement">The object temporary element.</param>
+        /// <param name="objTmp">The object temporary.</param>
+        /// <param name="tempXmlDocument">The object temporary XML document.</param>
+        /// <returns></returns>
+        private void EditHistTrack(XmlDocument xmlDoc, XmlElement objTmpElement, ref XmlElement objXmlElement, XmlDocument tempXmlDocument)
+        {
+            XmlElement objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='user' and @role='admin']");
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("AdminLogin");
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                if (objXmlElement.InnerText.Contains("-au"))
+                {
+                    objXmlElement.InnerText = objXmlElement.InnerText.Remove(0, 3);
+                }
+
+                objTmpElement.AppendChild(objXmlElement);
+            }
+
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='password' and @role='admin']");
+
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = xmlDoc.CreateElement("AdminPassword");
+                objXmlElement.InnerText = RMCryptography.DecryptString(objTmpArgElement.InnerText);
+                if (objXmlElement.InnerText.Contains("-ap"))
+                {
+                    objXmlElement.InnerText = objXmlElement.InnerText.Remove(0, 3);
+                }
+
+                objTmpElement.AppendChild(objXmlElement);
+            }
+
+            objTmpArgElement = (XmlElement)tempXmlDocument.SelectSingleNode("//arg[@type='subtasktype']");
+
+            if (objTmpArgElement != null && objTmpArgElement.InnerText != string.Empty)
+            {
+                objXmlElement = (XmlElement)objTmpElement.SelectSingleNode("//SubTaskValue") ?? xmlDoc.CreateElement("SubTaskValue");
+
+                objXmlElement.InnerText = objTmpArgElement.InnerText;
+                if (objXmlElement.InnerText.Contains("-st"))
+                {
+                    objXmlElement.InnerText = objXmlElement.InnerText.Remove(0, 3);
+                }
+
+                objTmpElement.AppendChild(objXmlElement);
+            }
+        }
+
+        /// <summary>
         /// Updates the financial history.
         /// </summary>
         /// <param name="objXmlDoc">The object XML document.</param>

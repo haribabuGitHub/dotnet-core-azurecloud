@@ -126,8 +126,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                 case TASK_NOTIFY_DIARY:
                     this.LoadOverdueDiaryOptions(xmlDoc, objTmpElement, tempXmlDoc);
                     break;
-                case TASK_BES:
                 case TASK_HIST_TRACK:
+                    this.EditHistTrack(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
+                    break;
+                case TASK_BES:
                     this.EditBES(xmlDoc, objTmpElement, ref objTmp, tempXmlDoc);
                     break;
                 case TASK_CLAIM_BALANCING:

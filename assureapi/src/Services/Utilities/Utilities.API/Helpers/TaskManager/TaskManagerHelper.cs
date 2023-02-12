@@ -556,6 +556,19 @@ namespace Utilities.API.Helpers.TaskManager
                                 return claimbalancing;
                             }
 
+                        case "historytracking":
+                            {
+                                HistoryTrackingOptions historytracking = new HistoryTrackingOptions
+                                {
+                                    AdminLogin = commonJobDocumentResultMessage.Document.Details.AdminLogin,
+                                    AdminPassword = commonJobDocumentResultMessage.Document.Details.AdminPassword,
+                                };
+
+                                this.AssignCommonData(this.userLogin, configuration, connectionStringKeys, links, commonJobDocumentResultMessage, historytracking);
+                                historytracking.View = this.GetTaskView(taskTypeText, xslJsonTransform);
+                                return historytracking;
+                            }
+
                         default:
                             {
                                 if (commonJobDocumentResultMessage.Document.Details.SystemModuleName.Equals("custom"))
