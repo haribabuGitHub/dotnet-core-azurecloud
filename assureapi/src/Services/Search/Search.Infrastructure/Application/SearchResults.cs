@@ -620,11 +620,11 @@ namespace Search.Infrastructure.Helpers
 
                         if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.TEXTML || arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.FREECODE)
                         {
-                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
+                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, Allowfilter = true, EnableSorting = false, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
                         }
                         else
                         {
-                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
+                            lstColDef.Add(new ClaimsGridColumns { ColId = strColumnField, Field = strColumnField, HeaderName = arrlstColumnHeaders[currField - 1].ToString(), Visible = true, Width = constWidth, MinWidth = 90, EnableHiding = true, EnableColumnMoving = true, EnableColumnResizing = true, EnableFiltering = true, Allowfilter = true, EnableSorting = true, Filter = string.Empty, Type = string.Empty, CellTooltip = string.Empty, FilterHeaderTemplate = string.Empty, Sort = objsort });
                         }
                     }
                 }
