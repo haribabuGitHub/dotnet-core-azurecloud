@@ -194,6 +194,7 @@ namespace ImportTools.Models
                     break;
                 case "CLAIMANTMMSEA":
                     optionset.RREID = Globals.ImportToolsOptionset.MainTab.RREID;
+                    optionset.JobId = Globals.JobId; //sbose34 added for RMA-100949
                     break;
 
                 default:

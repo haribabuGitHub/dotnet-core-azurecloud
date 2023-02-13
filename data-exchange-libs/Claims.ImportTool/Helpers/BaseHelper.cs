@@ -516,7 +516,8 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset = RmAApi.CreateOptionSet(Globals)
+                    SelectedOptionset = RmAApi.CreateOptionSet(Globals),
+                    JobId = Globals.JobId //sbose34 added for RMA-100949
                 };
 
                 foreach (string serror in requiredfieldvalidation)
