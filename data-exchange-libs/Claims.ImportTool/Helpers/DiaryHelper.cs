@@ -3,6 +3,7 @@ using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace ImportTools.Helpers
 {
@@ -69,7 +70,8 @@ namespace ImportTools.Helpers
                         RouteFlag = false,
                         NotifyFlag = false
                     };
-                    Common.CallAPI("DiaryEntry/diaryrecord", "POST", wpaDiaryEntry, Globals);
+                    string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "DiaryEntry/diaryrecord";
+                    Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals);
                 }
             }
             catch (Exception)

@@ -6,6 +6,7 @@ namespace ImportTools.Models
     {
         public double HttpClientTimeOut { get; set; }
         public string rmAApiUrl { get; set; }
+		public string claimsApiUrl { get; set; }
         public string filedownloadpath { get; set; }
 
 

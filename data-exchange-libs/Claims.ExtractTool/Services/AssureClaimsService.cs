@@ -38,7 +38,7 @@ namespace Claims.ExtractTool.Services
 
         public async Task<T> CallAssureClaimsAPI<T>(string uri, HttpMethod method, object data = null)
         {
-            string url = Globals.AppSettings.AssureClaimsBaseUrl + uri;
+            string url = Globals.AppSettings.AssureClaimsSearchUrl + uri;
             return await this.CallAPI<T>(url, method, data);
         }
         private async Task<T> CallAPI<T>(string url, HttpMethod method, object data = null)
