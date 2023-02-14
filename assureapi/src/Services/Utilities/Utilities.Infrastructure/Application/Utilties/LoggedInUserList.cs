@@ -205,7 +205,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         XmlElement objElemTemp = objDOM.CreateElement("option");
                         objElemTemp.SetAttribute("DateExecuted", dataRow["DATE_EXECUTED"].ToString());
-                        objElemTemp.SetAttribute("DateExecutedFormated", Conversion.GetDBDateFormat(dataRow["DATE_EXECUTED"].ToString(), "d"));
+                        objElemTemp.SetAttribute("DateExecutedFormated", Conversion.GetUIDate(Conversion.GetDate(Conversion.ToDate(dataRow["DATE_EXECUTED"].ToString()).ToShortDateString()), this.UserLogin.objUser.NlsCode.ToString(), this.UserLogin.ClientId, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings));
                         objElemTemp.SetAttribute("FirstExecuted", dataRow["FIRST_EXECUTED"].ToString());
                         objElemTemp.SetAttribute("FirstExecutedFormated", Conversion.GetTimeAMPM(dataRow["FIRST_EXECUTED"].ToString()));
                         objElemTemp.SetAttribute("LastExecuted", dataRow["LAST_EXECUTED"].ToString());
