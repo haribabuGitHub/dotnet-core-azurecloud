@@ -1,4 +1,4 @@
-﻿// <copyright file="ExtractToolsOptionsetController.cs" company="PlaceholderCompany">
+﻿// <copyright file="DataAnalyticsController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -15,13 +15,13 @@ using System;
 namespace DataAnalytics.API.Controllers
 {
     /// <summary>
-    /// ExtractToolsOptionsetController.
+    /// DataAnalyticsController.
     /// </summary>
     [ApiController]
-    [Route("extracttools/optionset")]
-    public class ExtractToolsOptionsetController : ControllerBase
+    [Route("dataanalytics/optionset")]
+    public class DataAnalyticsController : ControllerBase
     {
-        private readonly IExtractToolsOptionsetHelper extractToolsOptionsetHelper;
+        private readonly IDataAnalyticsHelper dataAnalyticsHelper;
         private readonly ConnectionStrings connectionStringKeys;
         private readonly IConfiguration configKeys;
 
@@ -43,9 +43,9 @@ namespace DataAnalytics.API.Controllers
         /// <param name="searchHelper">searchHelper.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public ExtractToolsOptionsetController(IExtractToolsOptionsetHelper extractToolsOptionsetHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        public DataAnalyticsController(IDataAnalyticsHelper dataAnalyticsHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
-            this.extractToolsOptionsetHelper = extractToolsOptionsetHelper;
+            this.dataAnalyticsHelper = dataAnalyticsHelper;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
@@ -127,27 +127,18 @@ namespace DataAnalytics.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Saves the Option Set
-        /// </summary>
-        /// <returns>Option Set Save Status</returns>
-        [Route("", Name = "extracttoolsformsavesettings")]
-        [HttpPost]        
-        public IActionResult SaveSettings([FromBody] ExtractToolOptions extractOptionset)
-        { 
-            return Ok(this.extractToolsOptionsetHelper.SaveOptionsetSettings(extractOptionset, this.UserLogin, this.connectionStringKeys));
-        }
+        
         /// <summary>
         /// GetOptionSet.
         /// </summary>
         /// <param name="taskType">taskType.</param>
         /// <param name="optionsetId">optionsetId.</param>
         /// <returns></returns>
-        [Route("{optionsetId}", Name = "extracttoolsformgetsettings")]
+        [Route("{optionsetId}", Name = "dataAnalyticssettings")]
         [HttpGet]
         public IActionResult GetSettings(int optionsetId)
         {
-            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId,this.UserLogin, this.connectionStringKeys));
+            return Ok(this.dataAnalyticsHelper.GetOptionsetSettings(optionsetId, this.UserLogin, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -156,11 +147,11 @@ namespace DataAnalytics.API.Controllers
         /// <param name="taskType">taskType.</param>
         /// <param name="optionsetId">optionsetId.</param>
         /// <returns></returns>
-        [Route("", Name = "extracttoolsformgetsettingsoptions")]
+        [Route("", Name = "dataAnalyticsoptions")]
         [HttpOptions]
         public IActionResult GetSettingsOptions(int optionsetId)
         {
-            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId, this.UserLogin, this.connectionStringKeys));
+            return Ok(this.dataAnalyticsHelper.GetOptionsetSettings(optionsetId, this.UserLogin, this.connectionStringKeys));
         }
     }
 }

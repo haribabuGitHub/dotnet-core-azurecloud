@@ -13,11 +13,11 @@ namespace DataAnalyticsTest
 {
     public class DataAnalyticsTests
     {
-        private ExtractToolsOptionsetController controller;
+        private DataAnalyticsController controller;
         private Mock<IConfiguration> mockConfiguration;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
-        private Mock<IExtractToolsOptionsetHelper> extractToolsOptionsetHelper;
+        private Mock<IDataAnalyticsHelper> extractToolsOptionsetHelper;
 
         [SetUp]
         public void Setup()
@@ -40,12 +40,12 @@ namespace DataAnalyticsTest
             mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
             mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
 
-            extractToolsOptionsetHelper = new Mock<IExtractToolsOptionsetHelper>();
+            extractToolsOptionsetHelper = new Mock<IDataAnalyticsHelper>();
 
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
 
             context.Items.Add("UserLogin", userLoginMock);
-            controller = new ExtractToolsOptionsetController(extractToolsOptionsetHelper.Object, mockConfiguration.Object, mockConnectionStringsProvider.Object)
+            controller = new DataAnalyticsController(extractToolsOptionsetHelper.Object, mockConfiguration.Object, mockConnectionStringsProvider.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
@@ -54,15 +54,7 @@ namespace DataAnalyticsTest
             };
         }
 
-        [Test]
-        public void Test_SaveExtractToolsResults()
-        {
-            ExtractToolOptions objExtractToolsOptionset = new ExtractToolOptions();            
-            OkObjectResult result = controller.SaveSettings(objExtractToolsOptionset) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNull(result.Value);
-        }
-
+        
         [Test]
         public void Test_GetExtractToolOptions()
         {
