@@ -66,7 +66,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             CustomImport customImport = new CustomImport();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.CustomImport, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.CustomImportNameConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try
