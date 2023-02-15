@@ -3,7 +3,6 @@
 // </copyright>
 using Claims.Models;
 using Claims.Security;
-using DataAnalytics.Application.Models;
 using DataAnalytics.Infrastructure.Application;
 using DataAnalytics.Infrastructure.Interface;
 using Newtonsoft.Json.Linq;

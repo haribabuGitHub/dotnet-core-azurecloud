@@ -60,6 +60,7 @@ namespace Claims.ExtractTool.Services
         #region Private methods
         private async Task<T> ProcessHttpRequestMessage<T>(HttpRequestMessage message, ExtractToolHttpHeaders headers = null)
         {
+            _logService.AddProcessLog(message.RequestUri.AbsoluteUri, (int)LogType.Information);
             if (headers != null)
             {
                 using var header = headers.GetEnumerator();

@@ -312,8 +312,15 @@ namespace Claims.ExtractTool
                 oGlobals.AppSettings.DataAnalyticsUrl = GetValueFromDictionary(DicParms, "DataAnalyticsAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
+            ValidateURLs();
         }
 
+        private void ValidateURLs()
+        {
+            oGlobals.AppSettings.RiskmasterBaseUrl = oGlobals.AppSettings.RiskmasterBaseUrl.EndsWith("/") ? oGlobals.AppSettings.RiskmasterBaseUrl.Substring(0, oGlobals.AppSettings.RiskmasterBaseUrl.Length - 1) : oGlobals.AppSettings.RiskmasterBaseUrl;
+            oGlobals.AppSettings.AssureClaimsSearchUrl = oGlobals.AppSettings.AssureClaimsSearchUrl.EndsWith("/") ? oGlobals.AppSettings.AssureClaimsSearchUrl.Substring(0, oGlobals.AppSettings.AssureClaimsSearchUrl.Length - 1) : oGlobals.AppSettings.AssureClaimsSearchUrl;
+            oGlobals.AppSettings.DataAnalyticsUrl = oGlobals.AppSettings.DataAnalyticsUrl.EndsWith("/") ? oGlobals.AppSettings.DataAnalyticsUrl.Substring(0, oGlobals.AppSettings.DataAnalyticsUrl.Length - 1) : oGlobals.AppSettings.DataAnalyticsUrl;
+        }
 
         private string GetResourceValue(string ResourceKey)
         {

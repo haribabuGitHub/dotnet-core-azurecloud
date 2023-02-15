@@ -382,7 +382,8 @@ namespace Claims.ImportTools
                 if (!Globals.IsSilentmode)
                 {
                     CommonService Common = new CommonService();
-                    string surl = Globals.appsettingsConfig.claimsApiUrl + Path.AltDirectorySeparatorChar + "dataanalytics/optionset/";
+                    string surl = Globals.appsettingsConfig.claimsApiUrl + "/dataanalytics/optionset/";
+                    LoggingProcess.ProcessLogger(surl, (int)LoggingProcess.LogType.Information, Globals);
                     string sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals);
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }
