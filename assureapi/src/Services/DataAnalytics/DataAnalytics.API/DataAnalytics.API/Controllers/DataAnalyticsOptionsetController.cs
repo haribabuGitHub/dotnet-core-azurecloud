@@ -5,7 +5,6 @@
 using Claims.Models;
 using Claims.Security;
 using Claims.Security.Encryption;
-using DataAnalytics.Application.Models;
 using DataAnalytics.Infrastructure.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;

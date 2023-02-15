@@ -431,9 +431,9 @@ namespace ImportTools.Helpers
 
             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             Globals.appsettingsConfig = new AppsettingsConfig();
-            Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI;
-            Globals.appsettingsConfig.claimsApiUrl = Globals.ClaimsAPI;
-            Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);
+            Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI.EndsWith("/") ? Globals.RiskmasterAPI.Substring(0, Globals.RiskmasterAPI.Length - 1) : Globals.RiskmasterAPI;
+            Globals.appsettingsConfig.claimsApiUrl = Globals.ClaimsAPI.EndsWith("/") ? Globals.ClaimsAPI.Substring(0, Globals.ClaimsAPI.Length - 1) : Globals.ClaimsAPI;
+			Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);
             Globals.appsettingsConfig.filedownloadpath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources");
 
 
