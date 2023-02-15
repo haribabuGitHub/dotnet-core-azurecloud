@@ -4,6 +4,7 @@ using ImportTools.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace ImportTools.Helpers
@@ -187,7 +188,8 @@ namespace ImportTools.Helpers
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
-                string sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), "POST", importToolDataModel.InputObject, Globals);
+                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel.InputObject, Globals);
 
                 AddLogInsertAPI(importToolDataModel, sresponse, Globals);
             }
@@ -394,13 +396,15 @@ namespace ImportTools.Helpers
                 dynamic inputobject = importToolDataModel.InputObject;
                 string sresponse = string.Empty;
                 string response = string.Empty;
+                string sURL = string.Empty;
                 if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
                 {
                     List<dynamic> apibody;
                     apibody = RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Bodykey);
                     if (apibody.Count > 0)
                     {
-                        sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), Globals.Metadata.HTTPMethods, apibody, Globals);
+                        sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                        sresponse = Common.CallAPI(sURL, Globals.Metadata.HTTPMethods, apibody, Globals);
                     }
                     else
                     {
@@ -410,7 +414,8 @@ namespace ImportTools.Helpers
                 else
                 {
                     //sbose34 changes for MMSEA
-                    sresponse = Common.CallAPI(RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals), (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals);
+                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                    sresponse = Common.CallAPI(sURL, (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals);
                 }
 
                 //sbose34 added for MMSEA
@@ -455,18 +460,20 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             dynamic finalinputobject = null;
             string response = string.Empty;
-
+            string sURL = string.Empty;
             if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL))
             {
                 //Inputobject updation for API if required && second API calling
                 if (!String.IsNullOrEmpty(Globals.Metadata.RuleEngineAPIUpdation) && (Globals.Metadata.RuleEngineAPIUpdation == "true"))
                 {
                     finalinputobject = objBasehelp.CallruleEngineforAPIDataSave(importToolDataModel, Globals);
-                    response = Common.CallAPI(Globals.Metadata.SecondURL, Globals.Metadata.SecondHTTPMethods, finalinputobject.InputObject, Globals);
+                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + Globals.Metadata.SecondURL;
+                    response = Common.CallAPI(sURL, Globals.Metadata.SecondHTTPMethods, finalinputobject.InputObject, Globals);
                 }
                 else
                 {
-                    response = Common.CallAPI(Globals.Metadata.SecondURL, Globals.Metadata.SecondHTTPMethods, importToolDataModel.InputObject, Globals);
+                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + Globals.Metadata.SecondURL;
+                    response = Common.CallAPI(sURL, Globals.Metadata.SecondHTTPMethods, importToolDataModel.InputObject, Globals);
                 }
 
             }

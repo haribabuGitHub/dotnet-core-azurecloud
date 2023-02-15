@@ -238,7 +238,7 @@ namespace Claims.ImportTools
 
                 Globals.IsSilentmode = Convert.ToBoolean(GetValueFromDictionary(args, "silentmode"));
               
-                    if (args.Count != 15)
+                    if (args.Count != 16)
                     {
                         Exception exception = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.InvalidArguments", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                         LoggingProcess.ProcessLogger(exception.Message, (int)LoggingProcess.LogType.Error, Globals);
@@ -269,6 +269,7 @@ namespace Claims.ImportTools
                 }
                 Globals.DatabaseType = GetValueFromDictionary(args, "databasetype");
                 Globals.RiskmasterAPI = GetValueFromDictionary(args, "RiskmasterAPI");
+                Globals.ClaimsAPI = GetValueFromDictionary(args, "DataAnalyticsAPI");
                 Globals.HTTPClientTimeOut = GetValueFromDictionary(args, "HTTPClientTimeOut");
 
                 ConfigServices ConfigServices = new ConfigServices();
@@ -359,7 +360,8 @@ namespace Claims.ImportTools
                 if (listTaskManagerLogsModel.Count > 0)
                 {
                     CommonService Common = new CommonService();
-                    Common.CallAPI("taskmanager/logs", "POST", listTaskManagerLogsModel, Globals);
+                    string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "taskmanager/logs";
+                    Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals);
                 }
             }
             catch (Exception e)
@@ -380,7 +382,8 @@ namespace Claims.ImportTools
                 if (!Globals.IsSilentmode)
                 {
                     CommonService Common = new CommonService();
-                    string sResponse = Common.CallAPI("importtools/optionset/" + Globals.OptionSetId, "GET", null, Globals);
+                    string surl = Globals.appsettingsConfig.claimsApiUrl + Path.AltDirectorySeparatorChar + "dataanalytics/optionset/";
+                    string sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals);
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }
                 else

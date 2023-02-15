@@ -469,7 +469,8 @@ namespace ImportTools.Helpers
         {
             CommonService Common = null;
             Common = new CommonService();
-            string sresponse = Common.CallAPI("ImportToolValidation", "POST", importToolDataModel, Globals);
+            string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
+            string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
@@ -573,7 +574,8 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             try
             {
-                string sresponse = Common.CallAPI("ImportToolImportData", "POST", importToolDataModel, Globals);
+                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolImportData";
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
@@ -603,7 +605,8 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             try
             {
-                string sresponse = Common.CallAPI("ImportToolAPIDataManipulation", "POST", importToolDataModel, Globals);
+                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolAPIDataManipulation";
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
@@ -633,7 +636,8 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             try
             {
-                string sresponse = Common.CallAPI("ImportToolPostImportData", "POST", importToolDataModel, Globals);
+                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolPostImportData";
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))

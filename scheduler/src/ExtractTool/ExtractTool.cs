@@ -35,6 +35,7 @@ namespace Claims.Scheduler.ExtractTool
             {
                 this.parms.Add("RiskmasterAPI", configKeys.GetValue<string>("RiskmasterAPI"));
                 this.parms.Add("SearchAPI", configKeys.GetValue<string>("SearchAPI"));
+                this.parms.Add("DataAnalyticsAPI", configKeys.GetValue<string>("DataAnalyticsAPI"));
                 this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
                 languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();

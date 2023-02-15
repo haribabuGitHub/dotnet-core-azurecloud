@@ -158,7 +158,7 @@ namespace Claims.ExtractTool
             else
             {
                 WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.OptionsetFromDB", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
-                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.AssureClaimsBaseUrl + "/extracttools/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
+                OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.DataAnalyticsUrl + "/dataanalytics/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
             }
 
             Dictionary<string, OptionSetCollection> dOptionSet;
@@ -300,14 +300,16 @@ namespace Claims.ExtractTool
                 oGlobals.OptionSetFile = oGlobals.OptionSetFile.Replace("#^#replacespace#^#", " ");
                 oGlobals.MappingFile = oGlobals.MappingFile.Replace("#^#replacespace#^#", " ");
                 oGlobals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary(DicParms, "RiskmasterAPI");
-                oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.AssureClaimsSearchUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.DataAnalyticsUrl = GetValueFromDictionary(DicParms, "DataAnalyticsAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
             else
             {
                 oGlobals.MappingFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json");
                 oGlobals.AppSettings.RiskmasterBaseUrl = GetValueFromDictionary(DicParms, "RiskmasterAPI");
-                oGlobals.AppSettings.AssureClaimsBaseUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.AssureClaimsSearchUrl = GetValueFromDictionary(DicParms, "SearchAPI");
+                oGlobals.AppSettings.DataAnalyticsUrl = GetValueFromDictionary(DicParms, "DataAnalyticsAPI");
                 oGlobals.AppSettings.HttpClientTimeOut = Convert.ToDouble(string.IsNullOrEmpty(GetValueFromDictionary(DicParms, "HTTPClientTimeOut")) ? "15" : DicParms["HTTPClientTimeOut"]);
             }
         }

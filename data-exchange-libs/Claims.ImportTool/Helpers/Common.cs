@@ -372,7 +372,7 @@ namespace ImportTools.Helpers
                     {
 
                         client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
-                        client.BaseAddress = new Uri(Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + sUrl);
+                        client.BaseAddress = new Uri(sUrl);
                         client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
                         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
@@ -432,6 +432,7 @@ namespace ImportTools.Helpers
             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadConfiguration", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             Globals.appsettingsConfig = new AppsettingsConfig();
             Globals.appsettingsConfig.rmAApiUrl = Globals.RiskmasterAPI;
+            Globals.appsettingsConfig.claimsApiUrl = Globals.ClaimsAPI;
             Globals.appsettingsConfig.HttpClientTimeOut = Convert.ToInt32(Globals.HTTPClientTimeOut);
             Globals.appsettingsConfig.filedownloadpath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ImportResources");
 
