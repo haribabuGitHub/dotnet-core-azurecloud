@@ -2514,8 +2514,6 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>Return Lookup Search List.</returns>
         public CodeListType QuickLookupData(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber, int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null) // stara Mits 16667 ,p_sCountryID added for  JIRA - 49859//p_sSynId added for RMA-87589
         {
-            int iMonthNow;
-            int iDay;
             string sToday;
             bool bOracleCaseInSensitive; // Whether case sensitive search is required for Oracle
             StringBuilder sSQL = new StringBuilder(); // SQL for searching for the code
@@ -2594,7 +2592,7 @@ namespace Claims.CodesAPI.Helpers
             return objCodeList;
         }
 
-        private CodeListType GetMultiLingualQuery(CodeTypeRequestParam p_objRequest, ref StringBuilder sSQL)
+        private void GetMultiLingualQuery(CodeTypeRequestParam p_objRequest, ref StringBuilder sSQL)
         {
             CodeListType objCodeList = new CodeListType();
             objCodeList.Codes = new System.Collections.Generic.List<CodeType>();
@@ -2602,8 +2600,6 @@ namespace Claims.CodesAPI.Helpers
             {
                 sSQL = this.PrepareMultilingualQuery(sSQL.ToString(), p_objRequest.FormName.ToUpper());
             }
-
-            return objCodeList;
         }
 
         private CodeListType FormSpecificMethod(CodeTypeRequestParam p_objRequest, StringBuilder sSQL, string sConnectionString, bool bIsSecurityDB, SysSettings objSysSetting, LocalCache objCache, int iCurrentPageNumber)
@@ -2801,7 +2797,7 @@ namespace Claims.CodesAPI.Helpers
             string sOrderByQuery = string.Empty;
             string[] arrOrderByQueries = null;
             p_sSQL = p_sSQL.Replace(sOrderByCmd, string.Empty);
-            StringBuilder sOrderBy= new StringBuilder();
+            StringBuilder sOrderBy = new StringBuilder();
             this.sqlParameters.Add("p_sTableName", p_sTableName);
             if (!string.IsNullOrEmpty(sOrderByCmd))
             {
