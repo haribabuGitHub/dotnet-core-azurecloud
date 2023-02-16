@@ -74,6 +74,7 @@ namespace Claims.CodesAPI.Helpers
         private const int Stop_Pay_Initiation = 9705;
         private bool allCodes = false;
         private string authToken = string.Empty;
+        private string useMultiLingual = string.Empty;
 
         public bool CodesTable { get; set; } = false;
 
@@ -94,7 +95,7 @@ namespace Claims.CodesAPI.Helpers
         }
 
         public bool bIsMobileAdjuster { get; set; } = false;
-        private string useMultiLingual = string.Empty;
+
         public bool AllCodes
         {
             get
@@ -2536,7 +2537,6 @@ namespace Claims.CodesAPI.Helpers
             try
             {
                 objSysSetting = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
-                bOracleCaseInSensitive = this.m_bIsOracle && ((objSysSetting.OracleCaseIns == 1 || objSysSetting.OracleCaseIns == -1) ? true : false);
                 objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 objConn = DbFactory.GetDbConnection(this.m_sConnectionString);
                 objConn.Open();
@@ -2546,8 +2546,6 @@ namespace Claims.CodesAPI.Helpers
                 bool p_bDescriptionSearch = false;
                 this.AddLookupParameters(ref p_objRequest, objSysSetting, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
                 this.SetPageNumber(p_lPageNumber);
-                iMonthNow = DateTime.Now.Month;
-                iDay = DateTime.Now.Day;
                 sToday = DateTime.Now.Year.ToString();
                 if (string.IsNullOrEmpty(p_sIndex))
                 {
@@ -2561,7 +2559,6 @@ namespace Claims.CodesAPI.Helpers
                 if (bOracleCaseInSensitive)
                 {
                     p_sLookupString = p_objRequest.LookupString.ToUpper();
-                    sLookupDesc = sLookupDesc.ToUpper();
                 }
 
                 if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") && !string.IsNullOrEmpty(sParentCodeID))
@@ -2585,7 +2582,7 @@ namespace Claims.CodesAPI.Helpers
                     }
                 }
 
-                objCodeList = this.GetMultiLingualQuery(p_objRequest, ref sSQL);
+                this.GetMultiLingualQuery(p_objRequest, ref sSQL);
                 objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
                 this.sqlParameters.Clear();
             }
@@ -2593,6 +2590,7 @@ namespace Claims.CodesAPI.Helpers
             {
                 throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
             }
+
             return objCodeList;
         }
 
@@ -2634,9 +2632,10 @@ namespace Claims.CodesAPI.Helpers
             {
                 sSQL.Append(" SELECT TOP " + sRecordsPerPage + " E.ENTITY_ID, E.LAST_NAME, E.FIRST_NAME, E.ADDR1, E.CITY, E.EMAIL_ADDRESS,ST.STATE_NAME ,CT.CODE_DESC COUNTRY,E.ZIP_CODE");
             }
+
             sSQL.Append(" FROM ENTITY E ");
             sSQL.Append(" LEFT OUTER JOIN STATES ST ON E.STATE_ID=ST.STATE_ROW_ID "); // 35758
-            sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString());  //35758
+            sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString());  // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
             sSQL.Append(" WHERE (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
             if (bOracleCaseInSensitive)
@@ -2702,7 +2701,7 @@ namespace Claims.CodesAPI.Helpers
             sSQL.Append(" FROM CLAIM_ADJUSTER");
             sSQL.Append(" INNER JOIN ENTITY ON ENTITY.ENTITY_ID = CLAIM_ADJUSTER.ADJUSTER_EID");
             sSQL.Append(" LEFT OUTER JOIN STATES ST ON ENTITY.STATE_ID=ST.STATE_ROW_ID ");
-            sSQL.Append(" LEFT OUTER JOIN CODES  C ON ENTITY.COUNTRY_CODE=C.CODE_ID  AND C.TABLE_ID  = " + objCache.GetTableId("COUNTRY").ToString());//35758
+            sSQL.Append(" LEFT OUTER JOIN CODES  C ON ENTITY.COUNTRY_CODE=C.CODE_ID  AND C.TABLE_ID  = " + objCache.GetTableId("COUNTRY").ToString()); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID ");
             sSQL.Append(" WHERE CLAIM_ID = " + sParentCodeID);
 
@@ -2739,7 +2738,7 @@ namespace Claims.CodesAPI.Helpers
                 sSQL.Append(" AND UPPER(E.LAST_NAME) >= ~p_sIndexupper~ ");
                 if (!objSysSetting.UseEntityRole)
                 {
-                    sSQL.AppendFormat(" AND UPPER(G.SYSTEM_TABLE_NAME)= ~SYSTEMTABLENAME~");
+                    sSQL.Append(" AND UPPER(G.SYSTEM_TABLE_NAME)= ~SYSTEMTABLENAME~");
                     this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName.ToUpper());
                 }
             }
@@ -2749,7 +2748,7 @@ namespace Claims.CodesAPI.Helpers
                 sSQL.Append(" AND E.LAST_NAME >= ~p_sIndex~ ");
                 if (!objSysSetting.UseEntityRole)
                 {
-                    sSQL.AppendFormat(" AND G.SYSTEM_TABLE_NAME= ~SYSTEMTABLENAME~");
+                    sSQL.Append(" AND G.SYSTEM_TABLE_NAME= ~SYSTEMTABLENAME~");
                     this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName);
                 }
             }
@@ -2781,13 +2780,14 @@ namespace Claims.CodesAPI.Helpers
             {
                 this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual").ToString(); // RMA-57212
             }
+
             if (this.useMultiLingual == "false")
             {
-                return (false);
+                return false;
             }
             else
             {
-                return (true);
+                return true;
             }
         }
 
@@ -2800,8 +2800,8 @@ namespace Claims.CodesAPI.Helpers
             string sOrderByCmd = p_sSQL.Substring(iIndex);
             string sOrderByQuery = string.Empty;
             string[] arrOrderByQueries = null;
-            p_sSQL = p_sSQL.Replace(sOrderByCmd, "");
-            string sOrderBy = string.Empty;
+            p_sSQL = p_sSQL.Replace(sOrderByCmd, string.Empty);
+            StringBuilder sOrderBy= new StringBuilder();
             this.sqlParameters.Add("p_sTableName", p_sTableName);
             if (!string.IsNullOrEmpty(sOrderByCmd))
             {
@@ -2809,28 +2809,28 @@ namespace Claims.CodesAPI.Helpers
                 int i = 1;
                 foreach (string sQuery in arrOrderByQueries)
                 {
-                    sOrderByQuery = sQuery.Replace("ORDER BY", "");
+                    sOrderByQuery = sQuery.Replace("ORDER BY", string.Empty);
                     sOrderByQuery = sOrderByQuery.Trim();
                     iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
                     sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
                     p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
                     p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
-                    sOrderBy = sOrderBy + sQuery.Replace(sOrderByQuery, " CODE" + i) + ",";
+                    sOrderBy.Append(sOrderBy + sQuery.Replace(sOrderByQuery, " CODE" + i) + ",");
                     i++;
                 }
             }
 
             sReturn.Append(p_sSQL.Replace("1033", this.m_sLanguageCode.ToString()) + " UNION " + p_sSQL.Replace("1033", sBaseLangCode.ToString()) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
-                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '~p_sTableName~') AND CODES_TEXT.LANGUAGE_CODE = " + m_sLanguageCode.ToString() + ")");
-            if (!string.IsNullOrEmpty(sOrderBy))
+                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '~p_sTableName~') AND CODES_TEXT.LANGUAGE_CODE = " + this.m_sLanguageCode.ToString() + ")");
+            if (!string.IsNullOrEmpty(sOrderBy.ToString()))
             {
-                string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
+                string sComma = sOrderBy.ToString().Substring(sOrderBy.Length - 1, 1);
                 if (!string.IsNullOrEmpty(sComma))
                 {
-                    sOrderBy = sOrderBy.Substring(0, sOrderBy.Length - 1);
+                    sOrderBy.Append(sOrderBy.ToString().Substring(0, sOrderBy.Length - 1));
                 }
 
-                sReturn.Append(sOrderBy);
+                sReturn.Append(sOrderBy.ToString());
             }
 
             return sReturn;
@@ -3077,18 +3077,16 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private string GetText(ref string sText, DataRow dr, string sReaderValue, string fieldtext)
+        private void GetText(ref string sText, DataRow dr, string sReaderValue, string fieldtext)
         {
             string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
             if (sHoldValue != string.Empty && sHoldValue != null)
             {
                 sText = sText + ", <B>(" + fieldtext + ":) </B>" + sHoldValue + " ";
             }
-
-            return sHoldValue;
         }
 
-        private string PrimaryClaimaint(ref string sText, DataRow dr, string sReaderValue)
+        private void PrimaryClaimaint(ref string sText, DataRow dr, string sReaderValue)
         {
             string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
             if (sHoldValue != string.Empty && sHoldValue != null)
@@ -3102,8 +3100,6 @@ namespace Claims.CodesAPI.Helpers
                     sText = sText + ", <B>(Primary Claimant:) </B> True" + " ";
                 }
             }
-
-            return sHoldValue;
         }
 
         private void LibilityLossText(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue)

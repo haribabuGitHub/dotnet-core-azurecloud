@@ -461,11 +461,11 @@ namespace Claims.CodesAPI.Controllers
         public async Task<IActionResult> GetQuickUserLookupList()
         {
             CodesListManager objCodeList = null;
-            LookupCodeList objLookupCodeList = null;
-            CodeListType codeListType = null;
+            LookupCodeList objLookupCodeList;
+            CodeListType codeListType;
             string allCodes = string.Empty;
             string lookupSearchFilter = string.Empty;
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            Dictionary<string, string> requestParams;
             try
             {
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
@@ -476,12 +476,9 @@ namespace Claims.CodesAPI.Controllers
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
                 p_objRequest.FormName = (string)this.Request.RouteValues["formname"];
                 SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-
                 lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
                 int pageSize = Helper.GetPageSize(this.Request, sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out int start);
-
                 objLookupCodeList = new LookupCodeList();
-
                 objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize, this.AuthenticationToken)
                 {
                     userid = this.UserLogin.UserId,
