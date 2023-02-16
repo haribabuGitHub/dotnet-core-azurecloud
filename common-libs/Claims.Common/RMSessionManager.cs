@@ -252,7 +252,7 @@ namespace Claims.Common
             strSessionSQL.Append("s.SESSION_ROW_ID = sxb.SESSION_ROW_ID ");
             strSessionSQL.Append("INNER JOIN JWT jwt ON ");
             strSessionSQL.Append("jwt.CLIENT_ID = s.SID ");
-            strSessionSQL.Append(string.Format("WHERE SID = '{0}'", "~SESSION_ID~"));
+            strSessionSQL.Append(string.Format("WHERE SID = {0}", "~SESSION_ID~"));
             strSessionSQL.Append(" AND jwt.AUDIENCE =  'rmAUX'");
 
             Dictionary<string, string> dictParams = new Dictionary<string, string>
