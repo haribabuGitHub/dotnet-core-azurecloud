@@ -6,6 +6,7 @@ namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Text;
     using System.Xml;
     using Claims.Cache;
@@ -93,7 +94,7 @@ namespace Claims.CodesAPI.Helpers
         }
 
         public bool bIsMobileAdjuster { get; set; } = false;
-
+        private string useMultiLingual = string.Empty;
         public bool AllCodes
         {
             get
@@ -2497,6 +2498,638 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return iReturn;
+        }
+
+        /// <summary>
+        /// Lookup Method.
+        /// </summary>
+        /// <param name="p_objRequest">Request Object.</param>
+        /// <param name="p_sTableName">Table Name.</param>
+        /// <param name="p_sSessionDsnId">DSN Id.</param>
+        /// <param name="p_lPageNumber">PageNo.</param>
+        /// <param name="iLangCode">language Code.</param>
+        /// <param name="bShowCodesInMultiplePages">Show Multiple Pages.</param>
+        /// <param name="sysTableName">System Table.</param>
+        /// <returns>Return Lookup Search List.</returns>
+        public CodeListType QuickLookupData(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber, int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null) // stara Mits 16667 ,p_sCountryID added for  JIRA - 49859//p_sSynId added for RMA-87589
+        {
+            int iMonthNow;
+            int iDay;
+            string sToday;
+            bool bOracleCaseInSensitive; // Whether case sensitive search is required for Oracle
+            StringBuilder sSQL = new StringBuilder(); // SQL for searching for the code
+            string sConnectionString;
+            bool bIsSecurityDB;
+            DbConnection objConn;
+            string sSystemTableName;
+            string sLookupDesc;
+            CodeListType objCodeList;
+            SysSettings objSysSetting;
+            LocalCache objCache;
+            string sLookupTemp;
+            string p_sIndex = string.Empty;
+            string sRecordsPerPage = string.Empty;
+            string escapeSequence;
+            string p_sLookupString;
+            int iCurrentPageNumber = 0;
+            string sParentCodeID = string.Empty; // claimId if passed
+            try
+            {
+                objSysSetting = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
+                bOracleCaseInSensitive = this.m_bIsOracle && ((objSysSetting.OracleCaseIns == 1 || objSysSetting.OracleCaseIns == -1) ? true : false);
+                objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
+                objConn = DbFactory.GetDbConnection(this.m_sConnectionString);
+                objConn.Open();
+                this.m_sLanguageCode = iLangCode.ToString();
+                sConnectionString = this.m_sConnectionString;
+                bIsSecurityDB = false;
+                bool p_bDescriptionSearch = false;
+                this.AddLookupParameters(ref p_objRequest, objSysSetting, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
+                this.SetPageNumber(p_lPageNumber);
+                iMonthNow = DateTime.Now.Month;
+                iDay = DateTime.Now.Day;
+                sToday = DateTime.Now.Year.ToString();
+                if (string.IsNullOrEmpty(p_sIndex))
+                {
+                    p_sIndex = " ";
+                }
+
+                this.sqlParameters.Add("p_sIndex", p_sIndex);
+                this.sqlParameters.Add("p_sIndexupper", p_sIndex.ToUpper());
+                bOracleCaseInSensitive = this.m_bIsOracle && (objSysSetting.OracleCaseIns == 1 || objSysSetting.OracleCaseIns == -1);
+                p_sLookupString = p_objRequest.LookupString;
+                if (bOracleCaseInSensitive)
+                {
+                    p_sLookupString = p_objRequest.LookupString.ToUpper();
+                    sLookupDesc = sLookupDesc.ToUpper();
+                }
+
+                if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") && !string.IsNullOrEmpty(sParentCodeID))
+                {
+                    this.GetAdjusterQuery(bOracleCaseInSensitive, sSQL, objCache, escapeSequence, p_sLookupString, sParentCodeID);
+                }
+                else
+                {
+                    if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("EMPLOYEE"))
+                    {
+                        objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
+                        sSystemTableName = this.GetTableName(p_objRequest);
+                        this.GetSelectQuery(sSQL, sRecordsPerPage);
+                        this.GetEntityRoleSpecificQuery(sSQL, sSystemTableName, objSysSetting, objCache);
+                        this.GetOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, sSystemTableName, objSysSetting, escapeSequence, p_sLookupString);
+                        this.SubQuery(sToday, sSQL, sRecordsPerPage);
+                    }
+                    else
+                    {
+                        this.GetOtherFormsQuery(sToday, bOracleCaseInSensitive, sSQL, objCache, sRecordsPerPage, escapeSequence, p_sLookupString);
+                    }
+                }
+
+                objCodeList = this.GetMultiLingualQuery(p_objRequest, ref sSQL);
+                objCodeList = this.FormSpecificMethod(p_objRequest, sSQL, sConnectionString, bIsSecurityDB, objSysSetting, objCache, iCurrentPageNumber);
+                this.sqlParameters.Clear();
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+            }
+            return objCodeList;
+        }
+
+        private CodeListType GetMultiLingualQuery(CodeTypeRequestParam p_objRequest, ref StringBuilder sSQL)
+        {
+            CodeListType objCodeList = new CodeListType();
+            objCodeList.Codes = new System.Collections.Generic.List<CodeType>();
+            if (this.CodesTable && this.IsMultiLingual())
+            {
+                sSQL = this.PrepareMultilingualQuery(sSQL.ToString(), p_objRequest.FormName.ToUpper());
+            }
+
+            return objCodeList;
+        }
+
+        private CodeListType FormSpecificMethod(CodeTypeRequestParam p_objRequest, StringBuilder sSQL, string sConnectionString, bool bIsSecurityDB, SysSettings objSysSetting, LocalCache objCache, int iCurrentPageNumber)
+        {
+            CodeListType objCodeList;
+            if (p_objRequest.FormName.ToLower() == "liabilitylosses")
+            {
+                objCodeList = this.GetQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting, true);
+            }
+            else
+            {
+                objCodeList = this.GetQuickLookupData(sSQL.ToString(), sConnectionString, bIsSecurityDB, iCurrentPageNumber, objCache, objSysSetting);
+            }
+
+            return objCodeList;
+        }
+
+        private void GetOtherFormsQuery(string sToday, bool bOracleCaseInSensitive, StringBuilder sSQL, LocalCache objCache, string sRecordsPerPage, string escapeSequence, string p_sLookupString)
+        {
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append("SELECT * FROM (");
+                sSQL.Append(" SELECT E.ENTITY_ID, E.LAST_NAME, E.FIRST_NAME, E.ADDR1, E.CITY, E.EMAIL_ADDRESS,ST.STATE_NAME ,CT.CODE_DESC COUNTRY,E.ZIP_CODE,ROW_NUMBER() OVER (PARTITION BY E.ENTITY_ID ORDER BY E.ENTITY_ID) ROWNUMBER ");
+            }
+            else
+            {
+                sSQL.Append(" SELECT TOP " + sRecordsPerPage + " E.ENTITY_ID, E.LAST_NAME, E.FIRST_NAME, E.ADDR1, E.CITY, E.EMAIL_ADDRESS,ST.STATE_NAME ,CT.CODE_DESC COUNTRY,E.ZIP_CODE");
+            }
+            sSQL.Append(" FROM ENTITY E ");
+            sSQL.Append(" LEFT OUTER JOIN STATES ST ON E.STATE_ID=ST.STATE_ROW_ID "); // 35758
+            sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString());  //35758
+            sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
+            sSQL.Append(" WHERE (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" AND UPPER(E.LAST_NAME) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+                sSQL.Append(" AND UPPER(E.LAST_NAME) >= ~p_sIndexupper~ ");
+            }
+            else
+            {
+                sSQL.Append(" AND E.LAST_NAME LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+                sSQL.Append(" AND E.LAST_NAME >= ~p_sIndexupper~ ");
+            }
+
+            // rsriharsha for RMA 19399 Starts
+            // achauhan46 RMA-59614 starts
+            sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
+              .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+
+            // rsriharsha for RMA 19399 Ends
+            // avipinsrivas End
+            sSQL.Append(" ORDER BY E.LAST_NAME, E.FIRST_NAME ");
+
+            // Ashish Ahuja
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append(") WHERE ROWNUM <= " + sRecordsPerPage);
+            }
+        }
+
+        private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage)
+        {
+            sSQL.Append(" AND (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
+            sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
+                .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+            sSQL.Append(" ORDER BY E.LAST_NAME, E.FIRST_NAME ");
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append(") WHERE ROWNUM <= " + sRecordsPerPage);
+            }
+        }
+
+        private void GetEntityRoleSpecificQuery(StringBuilder sSQL, string sSystemTableName, SysSettings objSysSetting, LocalCache objCache)
+        {
+            if (!objSysSetting.UseEntityRole)
+            {
+                sSQL.Append(" INNER JOIN GLOSSARY G ON E.ENTITY_TABLE_ID = G.TABLE_ID ");
+            }
+
+            if (sSystemTableName.ToUpper() == "PHYSICIAN")
+            {
+                sSQL.Append(" INNER JOIN PHYSICIAN P ON P.PHYS_EID = E.ENTITY_ID ");
+            }
+
+            sSQL.Append(" LEFT OUTER JOIN STATES ST ON E.STATE_ID=ST.STATE_ROW_ID "); // 35758
+            sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString()); // 35758
+            sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
+        }
+
+        private void GetAdjusterQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, LocalCache objCache, string escapeSequence, string p_sLookupString, string sParentCodeID)
+        {
+            sSQL.Append("SELECT CLAIM_ADJUSTER.ADJUSTER_EID ADJ_ROW_ID, LAST_NAME, FIRST_NAME, ");
+            sSQL.Append(" ENTITY.ADDR1, ENTITY.CITY,ENTITY.EMAIL_ADDRESS,ST.STATE_NAME ,CT.CODE_DESC COUNTRY_NAME,ENTITY.ZIP_CODE");
+            sSQL.Append(" FROM CLAIM_ADJUSTER");
+            sSQL.Append(" INNER JOIN ENTITY ON ENTITY.ENTITY_ID = CLAIM_ADJUSTER.ADJUSTER_EID");
+            sSQL.Append(" LEFT OUTER JOIN STATES ST ON ENTITY.STATE_ID=ST.STATE_ROW_ID ");
+            sSQL.Append(" LEFT OUTER JOIN CODES  C ON ENTITY.COUNTRY_CODE=C.CODE_ID  AND C.TABLE_ID  = " + objCache.GetTableId("COUNTRY").ToString());//35758
+            sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID ");
+            sSQL.Append(" WHERE CLAIM_ID = " + sParentCodeID);
+
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" AND UPPER(LAST_NAME) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+            else
+            {
+                sSQL.Append(" AND LAST_NAME LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+            }
+        }
+
+        private string GetTableName(CodeTypeRequestParam p_objRequest)
+        {
+            string sSystemTableName;
+            if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS"))
+            {
+                sSystemTableName = p_objRequest.FormName.ToUpper();
+            }
+            else
+            {
+                sSystemTableName = "EMPLOYEES";
+            }
+
+            return sSystemTableName;
+        }
+
+        private void GetOracleSenstiveQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, string sSystemTableName, SysSettings objSysSetting, string escapeSequence, string p_sLookupString)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" WHERE UPPER(E.LAST_NAME) LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+                sSQL.Append(" AND UPPER(E.LAST_NAME) >= ~p_sIndexupper~ ");
+                if (!objSysSetting.UseEntityRole)
+                {
+                    sSQL.AppendFormat(" AND UPPER(G.SYSTEM_TABLE_NAME)= ~SYSTEMTABLENAME~");
+                    this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName.ToUpper());
+                }
+            }
+            else
+            {
+                sSQL.Append(" WHERE E.LAST_NAME LIKE '" + p_sLookupString + "'" + escapeSequence + " ");
+                sSQL.Append(" AND E.LAST_NAME >= ~p_sIndex~ ");
+                if (!objSysSetting.UseEntityRole)
+                {
+                    sSQL.AppendFormat(" AND G.SYSTEM_TABLE_NAME= ~SYSTEMTABLENAME~");
+                    this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName);
+                }
+            }
+        }
+
+        private void GetSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
+        {
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append("SELECT * FROM ( SELECT");
+            }
+            else
+            {
+                sSQL.Append("SELECT DISTINCT TOP " + sRecordsPerPage);
+            }
+
+            sSQL.Append(" E.ENTITY_ID, E.LAST_NAME, E.FIRST_NAME, E.ADDR1, E.CITY, E.EMAIL_ADDRESS,ST.STATE_NAME ,CT.CODE_DESC COUNTRY,E.ZIP_CODE ");   // avipinsrivas Start : Worked for 7480 (Issue of 4634 - Epic 340)//35758 Add Address detail
+            if (this.m_bIsOracle)
+            {
+                sSQL.Append(",ROW_NUMBER() OVER (PARTITION BY E.LAST_NAME ORDER BY E.LAST_NAME) ROWNUMBER");
+            }
+
+            sSQL.Append(" FROM ENTITY E ");
+        }
+
+        private bool IsMultiLingual()
+        {
+            if (string.IsNullOrEmpty(this.useMultiLingual))
+            {
+                this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual").ToString(); // RMA-57212
+            }
+            if (this.useMultiLingual == "false")
+            {
+                return (false);
+            }
+            else
+            {
+                return (true);
+            }
+        }
+
+        private StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName)
+        {
+            StringBuilder sReturn = new StringBuilder();
+            int sBaseLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0]);
+            int iIndex = p_sSQL.IndexOf("ORDER BY");
+            int iOrderIndex = -1;
+            string sOrderByCmd = p_sSQL.Substring(iIndex);
+            string sOrderByQuery = string.Empty;
+            string[] arrOrderByQueries = null;
+            p_sSQL = p_sSQL.Replace(sOrderByCmd, "");
+            string sOrderBy = string.Empty;
+            this.sqlParameters.Add("p_sTableName", p_sTableName);
+            if (!string.IsNullOrEmpty(sOrderByCmd))
+            {
+                arrOrderByQueries = sOrderByCmd.Split(',');
+                int i = 1;
+                foreach (string sQuery in arrOrderByQueries)
+                {
+                    sOrderByQuery = sQuery.Replace("ORDER BY", "");
+                    sOrderByQuery = sOrderByQuery.Trim();
+                    iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
+                    sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
+                    p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
+                    p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
+                    sOrderBy = sOrderBy + sQuery.Replace(sOrderByQuery, " CODE" + i) + ",";
+                    i++;
+                }
+            }
+
+            sReturn.Append(p_sSQL.Replace("1033", this.m_sLanguageCode.ToString()) + " UNION " + p_sSQL.Replace("1033", sBaseLangCode.ToString()) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
+                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '~p_sTableName~') AND CODES_TEXT.LANGUAGE_CODE = " + m_sLanguageCode.ToString() + ")");
+            if (!string.IsNullOrEmpty(sOrderBy))
+            {
+                string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
+                if (!string.IsNullOrEmpty(sComma))
+                {
+                    sOrderBy = sOrderBy.Substring(0, sOrderBy.Length - 1);
+                }
+
+                sReturn.Append(sOrderBy);
+            }
+
+            return sReturn;
+        }
+
+        /// <summary>
+        /// Formatted lookup filtered options.
+        /// </summary>
+        /// <param name="p_sSQL">SQL Query.</param>
+        /// <param name="sConnectionString">Connection String.</param>
+        /// <param name="bIsSecurityDB">Security DB ID.</param>
+        /// <param name="p_iPageNumber">Page No.</param>
+        /// <param name="objCache">Cache object.</param>
+        /// <param name="objSyssettings">Sys Setting object.</param>
+        /// <param name="liablityLosses">Liability Loss Default Value.</param>
+        /// <returns>Returns the formatted lookup filtered options.</returns>
+        private CodeListType GetQuickLookupData(string p_sSQL, string sConnectionString, bool bIsSecurityDB, int p_iPageNumber, LocalCache objCache, SysSettings objSyssettings, bool liablityLosses = false)
+        {
+            string sText = string.Empty;
+            string parentText = string.Empty;
+            int iCodeID;
+            CodeListType retCodes = null;
+            int iRecordCount = 0;
+            bool bInSuccess;
+            int iRecordsPerPage;
+            string sRecordsPerPage = string.Empty;
+            int iStartIndex;
+            int iEndIndex;
+            int iTotalNumberOfPages = 0;
+            int iLoopCounter = 0;
+            DataSet objDS;
+            DataTable dt = null;
+            bool sSSNNoRequired = false;
+            try
+            {
+                retCodes = new CodeListType();
+                if (!string.IsNullOrEmpty(p_sSQL))
+                {
+                    retCodes.Codes = new System.Collections.Generic.List<CodeType>();
+                    objDS = this.GetRecordCount(p_sSQL, sConnectionString, bIsSecurityDB, objCache, ref iRecordCount, ref sRecordsPerPage);
+                    iRecordsPerPage = Conversion.CastToType<int>(sRecordsPerPage, out bInSuccess);
+                    CodeType code = null;
+                    this.GetPagingSpecificData(ref p_iPageNumber, iRecordCount, iRecordsPerPage, out iStartIndex, out iEndIndex, ref iTotalNumberOfPages);
+                    retCodes.PageCount = iTotalNumberOfPages.ToString();
+                    retCodes.ThisPage = p_iPageNumber.ToString();
+
+                    // foreach (DataRow dr in dt.Rows)
+                    foreach (DataRow dr in objDS.Tables[0].Rows)
+                    {
+                        if (iLoopCounter >= iStartIndex && iLoopCounter <= iEndIndex)
+                        {
+                            code = new CodeType();
+                            iCodeID = Conversion.ConvertObjToInt(dr[0], this.m_iClientId);
+                            code.Id = iCodeID;
+
+                            // create innertext by combining all the columns
+                            sText = string.Empty;
+
+                            // Prashant MITS 35072 starts- Commented
+                            this.GetFormattedString(liablityLosses, ref sText, ref parentText, objDS, ref sSSNNoRequired, dr);
+                            code.Desc = sText;
+                            code.ParentDesc = parentText;
+                            code.RelatedCodeId = objCache.GetRelatedCodeId(iCodeID);
+
+                            // For the parent
+                            this.GetParent(bIsSecurityDB, objCache, iCodeID, code);
+                            retCodes.Codes.Add(code);
+                        }
+                        else
+                        {
+                            if (iLoopCounter > iEndIndex)
+                            {
+                                break;
+                            }
+                        }
+
+                        iLoopCounter++;
+                    }
+                }
+
+                retCodes.IsEntityRoleEnabled = objSyssettings.UseEntityRole;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.QuickLookup.Error", this.m_iClientId), p_objExp);
+            }
+            finally
+            {
+                if (dt != null)
+                {
+                    dt.Clear();
+                    dt.Dispose();
+                }
+            }
+
+            return retCodes;
+        }
+
+        private void GetParent(bool bIsSecurityDB, LocalCache objCache, int iCodeID, CodeType code)
+        {
+            if (!bIsSecurityDB)
+            {
+                code.ParentShortCode = objCache.GetShortCode(objCache.GetRelatedCodeId(iCodeID)) + " " + objCache.GetCodeDesc(objCache.GetRelatedCodeId(iCodeID));
+            }
+        }
+
+        private DataSet GetRecordCount(string p_sSQL, string sConnectionString, bool bIsSecurityDB, LocalCache objCache, ref int iRecordCount, ref string sRecordsPerPage)
+        {
+            DataSet objDS;
+            using (objDS = DbFactory.ExecuteDataSet(sConnectionString, p_sSQL, this.sqlParameters, this.m_iClientId)) // asharma431 for RMA-26788
+            {
+                if (objDS.Tables.Count > 0)
+                {
+                    iRecordCount = objDS.Tables[0].Rows.Count;
+                }
+            }
+
+            if (!bIsSecurityDB)
+            {
+                // akaur9 11/03/2011 gets the user limit from the main DB not from the security DB so putiing the stmt the if block MITS 26518
+                objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
+            }
+
+            return objDS;
+        }
+
+        private void GetPagingSpecificData(ref int p_iPageNumber, int iRecordCount, int iRecordsPerPage, out int iStartIndex, out int iEndIndex, ref int iTotalNumberOfPages)
+        {
+            if (p_iPageNumber > 0)
+            {
+                if (iRecordCount > iRecordsPerPage)
+                { // MGaba2:MITS 18913:Deleting record was disabling links
+                    iTotalNumberOfPages = (int)Math.Ceiling((double)iRecordCount / iRecordsPerPage);
+                }
+                else
+                {
+                    iTotalNumberOfPages = 1;
+                }
+
+                iStartIndex = (p_iPageNumber - 1) * iRecordsPerPage;
+                iEndIndex = iStartIndex + (iRecordsPerPage - 1);
+                if (iEndIndex > (iRecordCount - 1))
+                {
+                    if (p_iPageNumber != 1 && (iRecordCount == iStartIndex))
+                    {
+                        p_iPageNumber -= 1;
+                        iStartIndex = (p_iPageNumber - 1) * iRecordsPerPage;
+                        iEndIndex = iStartIndex + (iRecordsPerPage - 1);
+                    }
+                    else
+                    {
+                        iEndIndex = iRecordCount - 1;
+                    }
+                }
+            }
+            else
+            {
+                iStartIndex = 0;
+                iEndIndex = iRecordCount - 1;
+            }
+        }
+
+        private void GetFormattedString(bool liablityLosses, ref string sText, ref string parentText, DataSet objDS, ref bool sSSNNoRequired, DataRow dr)
+        {
+            string sHoldValue = string.Empty; // Parijat : MITS 18834
+            string sReaderValue; // Prashant MITS 35072
+            foreach (DataColumn col in objDS.Tables[0].Columns)
+            {
+                if (col.Ordinal == 0)
+                {
+                    continue;
+                }
+
+                sReaderValue = col.ColumnName.ToUpper().ToString();
+                if (liablityLosses)
+                {
+                    this.LibilityLossText(ref sText, dr, ref sHoldValue, sReaderValue);
+                }
+                else
+                {
+                    this.GetLookUptext(ref sText, ref parentText, ref sSSNNoRequired, dr, ref sHoldValue, sReaderValue);
+                }
+            }
+        }
+
+        private void GetLookUptext(ref string sText, ref string parentText, ref bool sSSNNoRequired, DataRow dr, ref string sHoldValue, string sReaderValue)
+        {
+            switch (sReaderValue)
+            {
+                case "BIRTH_DATE":
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    sText = sText + " " + sHoldValue.Substring(5, 2) + "/" + sHoldValue.Substring(sHoldValue.Length - 2, 2) + "/" + sHoldValue.Substring(0, 4);
+                    break;
+                case "ADDR1":
+                case "ADDR2":
+                case "ADDR3":
+                case "ADDR4":
+                    this.GetText(ref sText, dr, sReaderValue, "Addr");
+                    break;
+                case "CITY":
+                    this.GetText(ref sText, dr, sReaderValue, "City");
+                    break;
+                case "EMAIL_ADDRESS":
+                    this.GetText(ref sText, dr, sReaderValue, "Email Add");
+                    break;
+                case "ABBREVIATION":
+                    sText = sText + Conversion.ConvertObjToStr(dr[sReaderValue]) + "-";
+                    break;
+                case "STATE_NAME":
+                    this.GetText(ref sText, dr, sReaderValue, "State");
+                    break;
+                case "COUNTRY":
+                case "COUNTRY_NAME":
+                    this.GetText(ref sText, dr, sReaderValue, "Country");
+                    break;
+                case "ZIP_CODE":
+                    this.GetText(ref sText, dr, sReaderValue, "Zip Code");
+                    break;
+                case "PRIMARY_CLMNT_FLAG":
+                    this.PrimaryClaimaint(ref sText, dr, sReaderValue);
+                    break;
+                case "CLMNT_STATUS_CODE":
+                    this.GetText(ref sText, dr, sReaderValue, "Claimant Status");
+                    break;
+                case "COUNTRY_ID":
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    if (sHoldValue != string.Empty && sHoldValue != null)
+                    {
+                        parentText = sHoldValue;
+                    }
+
+                    break;
+                case "SSN_MANDATORY_FLAG":
+                    sSSNNoRequired = Conversion.ConvertStrToBool(Conversion.ConvertObjToStr(dr[sReaderValue]));
+                    break;
+                default:
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    if (sHoldValue != string.Empty && sHoldValue != null)
+                    {
+                        sText = sText + sHoldValue + " ";
+                    }
+
+                    break;
+            }
+        }
+
+        private string GetText(ref string sText, DataRow dr, string sReaderValue, string fieldtext)
+        {
+            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+            if (sHoldValue != string.Empty && sHoldValue != null)
+            {
+                sText = sText + ", <B>(" + fieldtext + ":) </B>" + sHoldValue + " ";
+            }
+
+            return sHoldValue;
+        }
+
+        private string PrimaryClaimaint(ref string sText, DataRow dr, string sReaderValue)
+        {
+            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+            if (sHoldValue != string.Empty && sHoldValue != null)
+            {
+                if (sHoldValue == "0")
+                {
+                    sText = sText + ", <B>(Primary Claimant:) </B> False" + " ";
+                }
+                else
+                {
+                    sText = sText + ", <B>(Primary Claimant:) </B> True" + " ";
+                }
+            }
+
+            return sHoldValue;
+        }
+
+        private void LibilityLossText(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue)
+        {
+            switch (sReaderValue)
+            {
+                case "LAST_NAME":
+                    sText = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    break;
+                case "FIRST_NAME":
+                    if (!string.IsNullOrEmpty(Conversion.ConvertObjToStr(dr[sReaderValue])))
+                    {
+                        sText = sText + ", " + Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    }
+
+                    break;
+
+                default:
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    if (sHoldValue != string.Empty && sHoldValue != null)
+                    {
+                        sText = sText + sHoldValue + " ";
+                    }
+
+                    break;
+            }
         }
     }
 }

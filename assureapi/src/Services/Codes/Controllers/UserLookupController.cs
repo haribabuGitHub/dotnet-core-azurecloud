@@ -63,6 +63,11 @@ namespace Claims.CodesAPI.Controllers
         private string dsnName = string.Empty;
 
         /// <summary>
+        /// Authentication Token.
+        /// </summary>
+        private string authToken = string.Empty;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="UserLookupController"/> class.
         /// The User Lookup Controller.
         /// </summary>
@@ -154,6 +159,23 @@ namespace Claims.CodesAPI.Controllers
                 }
 
                 return this.dsnName;
+            }
+        }
+
+        /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
             }
         }
 
@@ -428,6 +450,72 @@ namespace Claims.CodesAPI.Controllers
         {
             string success = "Connected With Codes Services master";
             return new OkObjectResult(success);
+        }
+
+        /// <summary>
+        /// The Codes Action.
+        /// </summary>
+        /// <returns>Codes.</returns>
+        [Route("userlookup/{codetablename}/{formname}", Name = "QuickLookUpUser")]
+        [HttpGet]
+        public async Task<IActionResult> GetQuickUserLookupList()
+        {
+            CodesListManager objCodeList = null;
+            LookupCodeList objLookupCodeList = null;
+            CodeListType codeListType = null;
+            string allCodes = string.Empty;
+            string lookupSearchFilter = string.Empty;
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            try
+            {
+                requestParams = FilterHelper.GetQueryStrings(this.Request);
+                CodeTypeRequestParam p_objRequest;
+
+                p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
+
+                p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
+                p_objRequest.FormName = (string)this.Request.RouteValues["formname"];
+                SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+
+                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+                int pageSize = Helper.GetPageSize(this.Request, sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out int start);
+
+                objLookupCodeList = new LookupCodeList();
+
+                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize, this.AuthenticationToken)
+                {
+                    userid = this.UserLogin.UserId,
+                    OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
+                    bIsMobileAdjuster = p_objRequest.IsMobileAdjuster,
+                    DBID = this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
+                };
+                string tempTableName = !string.IsNullOrEmpty(p_objRequest.TableName) ? p_objRequest.TableName.Replace("'", "''") : string.Empty;
+
+                if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                {
+                    FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, sysSettings.OracleCaseIns);
+                }
+
+                codeListType = objCodeList.QuickLookupData(p_objRequest, tempTableName, this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, this.UserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
+
+                if (codeListType != null)
+                {
+                    start--;
+                    Helper.CreateResponse(objLookupCodeList, codeListType, allCodes, this.ClientId, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
+                }
+                else
+                {
+                    Helper.NoRecord(objLookupCodeList, start, pageSize);
+                }
+
+                return await Task.Run(() => this.Ok(objLookupCodeList));
+            }
+            finally
+            {
+                objLookupCodeList = null;
+                objCodeList = null;
+                codeListType = null;
+            }
         }
     }
 }
