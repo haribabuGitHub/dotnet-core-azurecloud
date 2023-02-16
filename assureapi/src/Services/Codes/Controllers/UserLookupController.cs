@@ -510,8 +510,6 @@ namespace Claims.CodesAPI.Controllers
             finally
             {
                 objLookupCodeList = null;
-                objCodeList = null;
-                codeListType = null;
             }
         }
     }
