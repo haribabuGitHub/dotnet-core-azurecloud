@@ -926,7 +926,12 @@ namespace Utilities.API.Helpers
         /// <returns>Error Tracer.</returns>
         internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer, string authToken)
         {
-            return userLogin.IsAllowedEx(rmoErrorTracer) && Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() != "filelog";
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog"))
+            {
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>
