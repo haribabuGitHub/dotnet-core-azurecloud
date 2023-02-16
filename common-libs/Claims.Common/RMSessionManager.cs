@@ -340,7 +340,7 @@ namespace Claims.Common
                 sSQL = String.Format("SELECT * FROM SESSION_MANAGER_LOGS WHERE DATE_EXECUTED >= {0} ORDER BY DATE_EXECUTED DESC", date);
             DataTable dataTable = new DataTable();
             if (DbFactory.GetDatabaseType(strConnString) == eDatabaseType.DBMS_IS_ORACLE)
-                sSQL = String.Format("SELECT DATE_EXECUTED, FIRST_EXECUTED, LAST_EXECUTED FROM SESSION_MANAGER_LOGS ORDER BY DATE_EXECUTED DESC WHERE DATE_EXECUTED >= {0} ", date);
+                sSQL = $"SELECT DATE_EXECUTED, FIRST_EXECUTED, LAST_EXECUTED FROM SESSION_MANAGER_LOGS WHERE DATE_EXECUTED >= '{date}' ORDER BY DATE_EXECUTED DESC ";
 
             using (DbReader objReader = DbFactory.ExecuteReader(strConnString, sSQL))
             {
