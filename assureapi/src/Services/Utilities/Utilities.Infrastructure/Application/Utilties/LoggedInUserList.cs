@@ -166,8 +166,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 foreach (UserSession objSession in arrUserSessions)
                 {
                     Dictionary<string, string> sqlParameters = new Dictionary<string, string>();
-                    sqlParameters.Add("strUserName", objSession.LoginName);
                     sqlParameters.Add("strDsnID", objSession.DsnId);
+                    sqlParameters.Add("strUserName", objSession.LoginName);                    
                     GetUserData(sqlParameters, bSearch, objSession, ref objElemParent, ref objDOM, searchLoggedInUser);
                 }
 
