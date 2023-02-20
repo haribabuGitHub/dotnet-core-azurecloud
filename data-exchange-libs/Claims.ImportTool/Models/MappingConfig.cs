@@ -93,6 +93,12 @@ namespace ImportTools.Models
         /// </summary>
         public string Delimeter { get; set; }
 
+        //sbose34 added for date converion 
+        /// <summary>
+        /// Gets or sets whether dateconverion is required or not
+        /// </summary>
+        public string Dateconversion { get; set; }
+
 
     }
     public class MappingConfigMetadataContent
