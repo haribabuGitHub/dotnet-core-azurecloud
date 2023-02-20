@@ -53,6 +53,8 @@ namespace Utilities.Application.Models.LssInterfaceLog
 
         public string RequestPacketXml { get; set; }
 
+        public string ResponsePacketXml { get; set; }
+
         public bool UnHideCheckStatus
         {
             get
