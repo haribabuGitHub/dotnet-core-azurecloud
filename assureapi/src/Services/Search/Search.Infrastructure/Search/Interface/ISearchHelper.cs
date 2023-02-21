@@ -92,5 +92,13 @@ namespace Search.Infrastructure.Interface
         /// <param name="actionType"> Add/Edit.</param>
         /// <returns>search view definition.</returns>
         public bool UpdateUserPrefXmlForSearchField(string formName, int viewId, Field removedField, UserLogin userLogin, int actionType);
+
+        /// <summary>
+        /// Update UserPrefXml for default.
+        /// </summary>
+        /// <param name="objSearchRun">view object.</param>
+        /// <param name="userLogin">login User object.</param>
+        /// <returns>search view definition.</returns>
+        public bool UpdateUserPrefXmlForDefaultField(SearchRun objSearchRun, UserLogin userLogin, string formName);
     }
 }

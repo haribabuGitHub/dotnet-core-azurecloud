@@ -112,7 +112,7 @@ namespace Search.Infrastructure.Helpers
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
             List<HrefLink> itemHref = new List<HrefLink>();
             SearchRun objsearchRunTemplate = new SearchRun();
-
+            string tableRestrict;
             List<DisplayField> fields = new List<DisplayField>();
             DisplayField fieldObj = null;
             objsearchRunTemplate.LookUpId = "0";
@@ -126,10 +126,12 @@ namespace Search.Infrastructure.Helpers
                 userPrefXmlRemovedSearchField = userPrefXml.SelectNodes("//" + formNameWithViewId + "/SearchField");
             }
 
+            tableRestrict = this.GetRestrictedTable(ref formname);
+
             objsearchRunTemplate.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, this.configuration, this.connectionStrings);
             bool isDynamicSearch = this.IsDynamicSearchView(objsearchRunTemplate.ViewId);
             objsearchRunTemplate.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
-            objsearchRunTemplate.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
+            objsearchRunTemplate.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField, tableRestrict);
             objsearchRunTemplate.ViewSearchFields = objsearchRunTemplate.SearchFields;
             if ((viewId == 0 && searchCategoryId != 20) || isDynamicSearch)
             {
@@ -153,6 +155,26 @@ namespace Search.Infrastructure.Helpers
             objsearchRunTemplate.SearchFields = this.FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRunTemplate.SearchFields);
             objsearchRunTemplate.Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration);
             return objsearchRunTemplate;
+        }
+
+        private string GetRestrictedTable(ref string formname)
+        {
+            string tableRestrict;
+            if (formname.ToLower().Equals("entity") || formname.ToLower().Equals("orghierarchy") || string.IsNullOrEmpty(formname))
+            {
+                tableRestrict = string.Empty;
+            }
+            else
+            {
+                tableRestrict = formname;
+                if (tableRestrict.ToLower() == "entitymaint")
+                {
+                    tableRestrict = string.Empty;
+                    formname = "entity";
+                }
+            }
+
+            return tableRestrict;
         }
 
         /// <summary>
@@ -192,8 +214,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="viewId">search view id.</param>
         /// <param name="formname">search form name.</param>
         /// <param name="searchFieldItemType">search field item type- 0 for searchfields, 1 for diaply fields.</param>
+        /// <param name="tableRestrict">Restricted table.</param>
         /// <returns>List of serach fields.</returns>
-        public List<Field> GetSearchFields(int iCatId, int viewId, string formname, int searchFieldItemType)
+        public List<Field> GetSearchFields(int iCatId, int viewId, string formname, int searchFieldItemType, string tableRestrict)
         {
             List<Field> searchFields = new List<Field>();
             string sSQL;
@@ -205,7 +228,7 @@ namespace Search.Infrastructure.Helpers
 
             if (viewId == 0 && iCatId != 20)
             {
-                searchFields = this.GetCompleteSearchFields(iCatId, formname);
+                searchFields = this.GetCompleteSearchFields(iCatId, formname, tableRestrict);
             }
             else if (viewId != 0)
             {
@@ -213,7 +236,7 @@ namespace Search.Infrastructure.Helpers
                 sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType, iCatId, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, iCatId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
-                    this.GetFields(objRdr, formname, iCatId, ref searchFields);
+                    this.GetFields(objRdr, formname, iCatId, ref searchFields, tableRestrict);
                 }
 
                 if (!isDynamicSearch)
@@ -378,54 +401,6 @@ namespace Search.Infrastructure.Helpers
 
             var myAnonymousType = new { links = linkoptions, title = "Search View Options" };
             return myAnonymousType;
-        }
-
-        /// <summary>
-        /// Gets complete serach dictionary.
-        /// </summary>
-        /// <param name="searchCategoryId">search category id.</param>
-        /// <param name="viewId">search view name.</param>
-        /// <param name="formname">form name.</param>
-        /// <returns>Search Dictionary.</returns>
-        public dynamic GetSearchRun(int searchCategoryId, int viewId, string formname)
-        {
-            SearchRun objsearchRun = new SearchRun();
-            List<DisplayField> fields = new List<DisplayField>();
-            XmlDocument userPrefXml = this.GetUserPrefNode(this.userLogin.UserId);
-            XmlNodeList userPrefXmlRemovedSearchField = null;
-            string formNameWithViewId = formname + "_" + viewId;
-            if (userPrefXml != null && userPrefXml.SelectSingleNode("//UserPrefSearchField") != null && userPrefXml.SelectSingleNode("//UserPrefSearchField/" + formNameWithViewId) != null)
-            {
-                userPrefXmlRemovedSearchField = userPrefXml.SelectNodes("//" + formNameWithViewId + "/SearchField");
-            }
-
-            DisplayField fieldObj = null;
-            objsearchRun.ViewId = viewId;
-            objsearchRun.CatId = searchCategoryId;
-            objsearchRun.LookUpId = "0";
-            objsearchRun.ViewName = "test";
-            objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
-            if (viewId == 0 && searchCategoryId != 20)
-            {
-                objsearchRun.SearchFields.ForEach(searchproperty =>
-                {
-                    fieldObj = new DisplayField
-                    {
-                        IsSupp = searchproperty.IsSupp,
-                        Name = searchproperty.Name,
-                        SeqNum = searchproperty.SeqNum,
-                        Table = searchproperty.Table,
-                        Text = searchproperty.Text,
-                        FieldLink = searchproperty.FieldLink,
-                    };
-                    fields.Add(fieldObj);
-                });
-                objsearchRun.DisplayFields = fields;
-            }
-
-            objsearchRun.SearchFields = this.FilterTheSearchFieldListUsingUserPrefXml(userPrefXmlRemovedSearchField, objsearchRun.SearchFields);
-            var response = new { _embedded = objsearchRun };
-            return response;
         }
 
         /// <summary>
@@ -693,6 +668,71 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Insert node in User Pref Xml.
+        /// </summary>
+        /// <param name="p_objUserPrefXML"> User Pref Xml.</param>
+        /// <param name="formName"> FormName.</param>
+        /// <param name="objSearchrun">Search view object</param>
+        public void SetDefaultUserPrefXML(XmlDocument p_objUserPrefXML, string formName, SearchRun objSearchrun)
+        {
+            int viewId = objSearchrun.ViewId;
+            int searchCatId;
+            string useFullEntitySearch = objSearchrun.UseFullEntitySearch;
+            try
+            {
+                if (formName != string.Empty)
+                {
+                    searchCatId = this.GetCatID(formName);
+                }
+                else
+                {
+                    searchCatId = objSearchrun.CatId;
+                }
+
+                XmlElement objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//SearchDefault");
+                if (objElem != null)
+                {
+                    objElem.SetAttribute("Cat_" + searchCatId, viewId.ToString());
+                }
+                else
+                {
+                    objElem = p_objUserPrefXML.CreateElement("SearchDefault");
+                    objElem.SetAttribute("Cat_" + searchCatId, viewId.ToString());
+                    p_objUserPrefXML.FirstChild.AppendChild(objElem);
+                }
+
+                if ((!string.IsNullOrEmpty(useFullEntitySearch)) && useFullEntitySearch == "1")
+                {
+                    if (string.Compare(useFullEntitySearch, "true") == 0)
+                    {
+                        useFullEntitySearch = "-1";
+                    }
+                    else
+                    {
+                        useFullEntitySearch = "0";
+                    }
+
+                    objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//UseFullEntitySearch");
+                    if (objElem != null)
+                    {
+                        objElem.SetAttribute("value", useFullEntitySearch);
+                    }
+                    else
+                    {
+                        objElem = p_objUserPrefXML.CreateElement("UseFullEntitySearch");
+                        objElem.SetAttribute("value", useFullEntitySearch);
+                        p_objUserPrefXML.FirstChild.AppendChild(objElem);
+                    }
+                }
+            }
+
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(p_objException.Message);
+            }
+        }
+
+        /// <summary>
         /// Get Category id from search view name.
         /// </summary>
         /// <param name="viewId">search view id.</param>
@@ -742,13 +782,13 @@ namespace Search.Infrastructure.Helpers
             return isDynamicSearch;
         }
 
-        private List<Field> GetCompleteSearchFields(int iCatId, string formname)
+        private List<Field> GetCompleteSearchFields(int iCatId, string formname, string tableRestrict)
         {
             List<Field> searchFields = new List<Field>();
             string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams).ToString();
             using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
             {
-                this.GetFields(objRdr, formname, iCatId, ref searchFields);
+                this.GetFields(objRdr, formname, iCatId, ref searchFields, tableRestrict);
             }
 
             return searchFields;
@@ -774,7 +814,7 @@ namespace Search.Infrastructure.Helpers
             return link;
         }
 
-        private void GetFields(DbReader objRdr, string formname, int iCatId, ref List<Field> searchFields)
+        private void GetFields(DbReader objRdr, string formname, int iCatId, ref List<Field> searchFields, string tableRestrict)
         {
             List<string> multCurrFields = new List<string>() { "CLAIM_CURRENCY_AMOUNT", "PMT_CURRENCY_AMOUNT", "PMT_CURRENCY_INVOICE_AMOUNT", "PMT_CURRENCY_AUTO_DISCOUNT", "CLAIM_CURRENCY_INVOICE_AMOUNT", "CLAIM_CURRENCY_AUTO_DISCOUNT" };
             string sCatName;
@@ -787,14 +827,14 @@ namespace Search.Infrastructure.Helpers
                 sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
                 fieldname = objRdr.GetString("FIELD_NAME").ToString();
                 sFieldTable = objRdr.GetString("FIELD_TABLE").ToString();
-                if (!this.IgnoreFields(multCurrFields, sCatName, fieldname, sFieldTable, iCatId))
+                if (!this.IgnoreFields(multCurrFields, sCatName, fieldname, sFieldTable, iCatId, tableRestrict, fieldType))
                 {
                     this.SetFields(objRdr, fieldType, formname, iCatId, searchFields);
                 }
             }
         }
 
-        private bool IgnoreFields(List<string> multCurrFields, string sCatName, string fieldname, string sFieldTable, int iCatId)
+        private bool IgnoreFields(List<string> multCurrFields, string sCatName, string fieldname, string sFieldTable, int iCatId, string tableRestrict, string fieldtype)
         {
             bool ignoreFields = false;
             int useMultiCurrency = this.SysSettingsGlobal.UseMultiCurrency;
@@ -831,6 +871,18 @@ namespace Search.Infrastructure.Helpers
                         ignoreFields = true;
                         break;
                 }
+            }
+
+            ignoreFields = this.GetIgnoreField(tableRestrict, fieldname, fieldtype, ignoreFields);
+
+            return ignoreFields;
+        }
+
+        private bool GetIgnoreField(string tableRestrict, string fieldname, string fieldtype, bool ignoreFields)
+        {
+            if (tableRestrict != string.Empty && tableRestrict != "-1" && tableRestrict != "-4" && tableRestrict != "otherpeople" && fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9"))
+            {
+                ignoreFields = true;
             }
 
             return ignoreFields;
@@ -1168,6 +1220,102 @@ namespace Search.Infrastructure.Helpers
             {
                 return searchFields;
             }
+        }
+
+        /// <summary>
+        /// Gets the cat identifier.
+        /// </summary>
+        /// <param name="p_sSearchCat">The search cat.</param>
+        /// <returns>Cat ID</returns>
+        private int GetCatID(string p_sSearchCat)
+        {
+            int searchCatId = 0;
+            switch (p_sSearchCat.ToLower())
+            {
+                case "claimgc":
+                case "claimwc":
+                case "claimva":
+                case "claimdi":
+                case "claimlc":
+                case "claimhc":
+                case "claim":
+                    searchCatId = 1;
+                    break;
+                case "event":
+                    searchCatId = 2;
+                    break;
+                case "piemployee":
+                case "employee":
+                    searchCatId = 3;
+                    break;
+                case "entity":
+                case "people":
+                case "entitymaint":
+                    searchCatId = 4;
+                    break;
+                case "vehicle":
+                    searchCatId = 5;
+                    break;
+                case "policy":
+                    searchCatId = 6;
+                    break;
+                case "policybillinglookup":
+                case "policyenh":
+                    searchCatId = 21;
+                    break;
+                case "payment":
+                    searchCatId = 7;
+                    break;
+                case "pipatient":
+                case "patient":
+                    searchCatId = 8;
+                    break;
+                case "piphysician":
+                case "physician":
+                    searchCatId = 9;
+                    break;
+                case "pimedstaff":
+                case "medstaff":
+                case "staff":
+                    searchCatId = 10;
+                    break;
+                case "at":
+                    searchCatId = 20;
+                    break;
+                case "dp":
+                case "displan":
+                    searchCatId = 11;
+                    break;
+                case "leaveplan":
+                    searchCatId = 23;
+                    break;
+                case "propertyunit":
+                    searchCatId = 12;
+                    break;
+                case "diary":
+                    searchCatId = 13;
+                    break;
+                case "catastrophe":
+                    searchCatId = 24;
+                    break;
+                case "driver":
+                    searchCatId = 25;
+                    break;
+                case "address":
+                    searchCatId = 26;
+                    break;
+
+                // asrivasta238: RMA-60162 start
+                case "orghierarchy":
+                    searchCatId = 27;
+                    break;
+                // asrivasta238: RMA-60162 end
+                default:
+                    searchCatId = 4;
+                    break;
+            }
+
+            return searchCatId;
         }
     }
 }
