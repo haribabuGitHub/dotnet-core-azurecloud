@@ -395,7 +395,6 @@ namespace ImportTools.Helpers
 
                 dynamic inputobject = importToolDataModel.InputObject;
                 string sresponse = string.Empty;
-                string response = string.Empty;
                 string sURL = string.Empty;
                 if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
                 {
