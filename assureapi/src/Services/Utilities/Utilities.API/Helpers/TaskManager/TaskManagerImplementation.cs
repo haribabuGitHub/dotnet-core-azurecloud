@@ -366,7 +366,7 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, string> inputDict = tasks.Arguments;
             XElement outElm = new XElement("Task");
             outElm.SetAttributeValue("Name", tasks.TaskName.Replace(" ", string.Empty).Trim());
-            outElm.SetAttributeValue("IsCustomExtractJob", tasks.IsCustomExtractJob);
+            outElm.SetAttributeValue("CustomTaskTypeId", tasks.CustomTaskType.Id);
             Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
             XElement argsInner = new XElement("Args");
 
@@ -465,7 +465,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 Name = tasks.TaskName.Trim().Replace(" ", "_").Replace("  ", "_"),
                 Title = tasks.TaskName,
-                IsCustomExtractJob = tasks.IsCustomExtractJob,
             };
             form.Group.Name = tasks.TaskName.Trim().Replace(" ", "_").Replace("  ", "_");
             form.Group.Title = tasks.TaskName;
