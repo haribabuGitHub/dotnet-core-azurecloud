@@ -31,12 +31,6 @@ namespace ImportTools.Models
                 Globals.Metadata.sURL = url;
             }
 
-            if ((!string.IsNullOrEmpty(Globals.Metadata.SecondURL)) && ((IDictionary<string, object>)inputobject).ContainsKey("tableid"))
-            {
-                string surl = Globals.Metadata.SecondURL.Replace("{tableid}", inputobject.tableid);
-                Globals.Metadata.SecondURL = surl;
-            }
-
             return Globals.Metadata.sURL;
         }
         //sbose34 added for HTTP Method Identification
@@ -51,14 +45,6 @@ namespace ImportTools.Models
             else if (((IDictionary<string, object>)inputobject).ContainsKey("httpMethod"))
             {
                 Globals.Metadata.HTTPMethods = inputobject.httpMethod;
-            }
-            if ((((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod")) && (Globals.Metadata.SecondHTTPMethods == "{SecondHTTPMethod}"))
-            {
-                Globals.Metadata.SecondHTTPMethods = Globals.Metadata.SecondHTTPMethods.Replace("{SecondHTTPMethod}", inputobject.secondHTTPMethod);
-            }
-            else if (((IDictionary<string, object>)inputobject).ContainsKey("secondHTTPMethod"))
-            {
-                Globals.Metadata.SecondHTTPMethods = inputobject.secondHTTPMethod;
             }
             //sbose34 changes for RMA-100680 -end
 
