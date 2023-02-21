@@ -304,8 +304,7 @@ namespace ImportTools.Helpers
             }
             else
             {
-                CommonService Common = null;
-                Common = new CommonService();
+                CommonService Common = new CommonService();
                 List<ApiMessage> messagesfunds = objDynamic.errors.ToObject<List<ApiMessage>>();
                 if (messagesfunds != null)
                 {
