@@ -306,11 +306,15 @@ namespace ImportTools.Helpers
             }
             else
             {
+                CommonService Common = null;
+                Common = new CommonService();
                 List<ApiMessage> messagesfunds = objDynamic.errors.ToObject<List<ApiMessage>>();
                 if (messagesfunds != null)
                 {
                     if (messagesfunds.Count > 0)
                     {
+                        //psable added for RMA-101092
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
                         importToolDataModel.ImportError = true;
                         //psable added for RMA-101092
                         Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
