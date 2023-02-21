@@ -396,7 +396,7 @@ namespace Utilities.API.Controllers.Taskmanager
                             StringWriter sw = new StringWriter();
                             xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                             Scheduler<CustomTask> scheduler = new Scheduler<CustomTask>(new CustomTask());
-                            scheduler.Models.JobsParameter.CustomParameter = new TaskManagerHelper().GetCustomTaskDetails(Convert.ToInt32(lstTaskTypeId[0]), this.ConnectionStrings.TaskManagerDataSource).Arguments;
+                            scheduler.Models.JobsParameter.CustomParameter = new TaskManagerHelper().GetCustomTaskDetails(Convert.ToInt32(lstTaskTypeId[0]), this.ConnectionStrings.TaskManagerDataSource, this.UserLogin).Arguments;
                             scheduler.Models.Options.Links = this.UpdateLinks("custom", true);
                             this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
                             scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));

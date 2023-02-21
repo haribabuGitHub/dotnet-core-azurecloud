@@ -92,7 +92,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "customtasks")]
         public IActionResult GetCustomTaskDetails(int taskid)
         {
-            return this.Ok(new TaskManagerHelper().GetCustomTaskDetails(taskid, this.ConnectionStrings.TaskManagerDataSource));
+            return this.Ok(new TaskManagerHelper().GetCustomTaskDetails(taskid, this.ConnectionStrings.TaskManagerDataSource, this.UserLogin));
         }
 
         /// <summary>

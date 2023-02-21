@@ -4,6 +4,7 @@
 
 namespace Utilities.Application.Models.TaskManager
 {
+    using Claims.Models;
     using System.Collections.Generic;
 
     /// <summary>
@@ -51,8 +52,8 @@ namespace Utilities.Application.Models.TaskManager
         public Dictionary<string, string> Arguments { get; set; }
 
         /// <summary>
-        /// Gets or sets the Custom Extract Job.
+        /// Gets or sets the Custom Task Type.
         /// </summary>
-        public bool IsCustomExtractJob { get; set; }
+        public Codes CustomTaskType { get; set; } = new Codes();
     }
 }

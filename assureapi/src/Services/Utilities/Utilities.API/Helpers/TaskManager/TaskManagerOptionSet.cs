@@ -10,6 +10,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -177,8 +178,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="taskId">The task id.</param>
         /// <param name="connectionString">connectionString.</param>
+        /// <param name="userLogin">userLogin.</param>
         /// <returns>list of Custom Task.</returns>
-        public Tasks GetCustomTaskDetails(int taskId, string connectionString)
+        public Tasks GetCustomTaskDetails(int taskId, string connectionString, UserLogin userLogin)
         {
             Tasks taskType = default;
             Dictionary<string, object> dictParams = new Dictionary<string, object>
@@ -194,7 +196,7 @@ namespace Utilities.API.Helpers.TaskManager
                     TaskName = reader.GetString("NAME"),
                     TaskId = reader.GetInt32("TASK_TYPE_ID"),
                     Arguments = this.ConvertXMLToDictionary(reader.GetString("CONFIG")),
-                    IsCustomExtractJob = this.GetCustomExtractJob(reader.GetString("CONFIG")),
+                    CustomTaskType = this.SetCustomTaskType(reader.GetString("CONFIG"), userLogin),
                 };
             }
 
@@ -221,17 +223,28 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// Get Custom Extract Job.
+        /// Set Custom Task Type.
         /// </summary>
-        /// <param name="configXML">The configXML.</param>
-        /// <returns>isCustomExract.</returns>
-        private bool GetCustomExtractJob(string configXML)
+        /// <param name="configXML">configXML.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>customTask.</returns>
+        private Codes SetCustomTaskType(string configXML, UserLogin userLogin)
         {
             XmlDocument xml = new XmlDocument();
             xml.LoadXml(configXML);
             XmlNode taskNode = xml.SelectSingleNode("Task");
-            bool isCustomExract = Convert.ToBoolean(taskNode.Attributes["IsCustomExtractJob"].Value);
-            return isCustomExract;
+            int customTaskType = Convert.ToInt32(taskNode.Attributes["CustomTaskTypeId"].Value);
+            Codes customTask = new Codes();
+            using (LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings))
+            {
+                string shortCode = string.Empty;
+                string shortCodeDes = string.Empty;
+                objCache.GetCodeInfo(customTaskType, ref shortCode, ref shortCodeDes, userLogin.objUser.NlsCode);
+                customTask.ShortCode = shortCode;
+                customTask.Desc = shortCodeDes;
+            }
+
+            return customTask;
         }
 
         private void Add1099Fields(RM1099 rM1099, StringBuilder sXml)
