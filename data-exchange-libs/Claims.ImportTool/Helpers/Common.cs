@@ -769,7 +769,14 @@ namespace ImportTools.Helpers
 
                         if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 8))
                         {
-                            propertyvalue = spropertyvalue.Substring(4, 2) + "/" + spropertyvalue.Substring(6, 2) + "/" + spropertyvalue.Substring(0, 4);
+                            if (config.Dateconversion != "false")
+                            {
+                                propertyvalue = spropertyvalue.Substring(4, 2) + "/" + spropertyvalue.Substring(6, 2) + "/" + spropertyvalue.Substring(0, 4);
+                            }
+                            else
+                            {
+                                propertyvalue = spropertyvalue;
+                            }
                         }
                         else
                         {
