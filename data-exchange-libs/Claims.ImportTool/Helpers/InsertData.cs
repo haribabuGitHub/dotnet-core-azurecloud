@@ -287,8 +287,6 @@ namespace ImportTools.Helpers
         {
             //sbose34 created RmAApi class object
             RmAApi RmAApi = new RmAApi();
-            CommonService Common = null;
-            Common = new CommonService();
             if (RmAApi.GetPropertyValue(objDynamic.viewModel, RmAApi.GetKeyPropertyName(Globals)) > 0)
             {
                 try
@@ -316,8 +314,7 @@ namespace ImportTools.Helpers
                         //psable added for RMA-101092
                         Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
                         importToolDataModel.ImportError = true;
-                        //psable added for RMA-101092
-                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
+
                     }
                     else
                     {
