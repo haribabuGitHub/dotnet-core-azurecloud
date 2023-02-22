@@ -669,15 +669,17 @@ namespace Search.Infrastructure.Helpers
         /// <param name="col">col.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="objCache">objCache.</param>
+        /// <param name="codeId">codeId.</param>
         /// <param name="langCode">langCode.</param>
         /// <returns>string.</returns>
-        internal string FormatDisplayField(dynamic objParm, string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, string langCode = "1033")
+        internal string FormatDisplayField(dynamic objParm, string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, out string codeId, string langCode = "1033")
         {
             string result = string.Empty;
             string tmp = string.Empty;
             string tmpResult = string.Empty;
             string filler = string.Empty;
             bool inSuccess;
+            codeId = string.Empty;
             try
             {
                 switch (arrlstFieldTypes[col - 1].ToString())
@@ -689,9 +691,11 @@ namespace Search.Infrastructure.Helpers
                     case GlobalConstants.CODE:
                     case GlobalConstants.CODE_MULTILOOKUP:
                         result = this.CaseCODE_MULTILOOKUP(moduleSpecificData, objCache);
+                        codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ORGH_LOOKUP:
                         result = this.CaseORGH_LOOKUP(moduleSpecificData, objCache);
+                        codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ACCOUNT:
                         result = objCache.GetBankAccountName(Conversion.ConvertStrToInteger(moduleSpecificData));
