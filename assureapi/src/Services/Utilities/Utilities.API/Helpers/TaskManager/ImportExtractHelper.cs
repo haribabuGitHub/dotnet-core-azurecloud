@@ -677,7 +677,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="configJson">configJson.</param>
         /// <param name="iTaskTypeId">iTaskTypeId.</param>
         /// <returns>Option Set Id from Tm_optionset table.</returns>
-        private int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId, int iSubTaskId)
+        public int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId, int iSubTaskId)
         {
             DbWriter dbWriter = DbFactory.GetDbWriter(this.objUser.ConnectionStrings.TaskManagerDataSource);
             dbWriter.Tables.Add("TM_OPTIONSET");
