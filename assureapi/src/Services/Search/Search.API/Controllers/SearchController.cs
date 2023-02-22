@@ -351,7 +351,7 @@ namespace Search.API.Controllers
         /// </summary>
         /// <param name="objSearchRun">The object search run.</param>
         /// <returns>Updates View.</returns>
-        [Route("setDefaultView/{formname}")]
+        [Route("{formname}/setDefaultView")]
         [HttpPost]
         public async Task<IActionResult> SetAsDefaultView([FromBody] SearchRun objSearchRun)
         {

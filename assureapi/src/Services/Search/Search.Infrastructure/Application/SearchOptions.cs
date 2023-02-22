@@ -680,14 +680,7 @@ namespace Search.Infrastructure.Helpers
             string useFullEntitySearch = objSearchrun.UseFullEntitySearch;
             try
             {
-                if (formName != string.Empty)
-                {
-                    searchCatId = this.GetCatID(formName);
-                }
-                else
-                {
-                    searchCatId = objSearchrun.CatId;
-                }
+                searchCatId = formName != string.Empty ? this.GetCatID(formName) : objSearchrun.CatId;
 
                 XmlElement objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//SearchDefault");
                 if (objElem != null)
@@ -703,15 +696,7 @@ namespace Search.Infrastructure.Helpers
 
                 if ((!string.IsNullOrEmpty(useFullEntitySearch)) && useFullEntitySearch == "1")
                 {
-                    if (string.Compare(useFullEntitySearch, "true") == 0)
-                    {
-                        useFullEntitySearch = "-1";
-                    }
-                    else
-                    {
-                        useFullEntitySearch = "0";
-                    }
-
+                    useFullEntitySearch = string.Compare(useFullEntitySearch, "true") == 0 ? "-1" : "0";
                     objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//UseFullEntitySearch");
                     if (objElem != null)
                     {
@@ -725,7 +710,6 @@ namespace Search.Infrastructure.Helpers
                     }
                 }
             }
-
             catch (Exception p_objException)
             {
                 throw new RMAppException(p_objException.Message);
