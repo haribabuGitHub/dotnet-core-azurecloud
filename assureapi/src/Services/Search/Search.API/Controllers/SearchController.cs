@@ -355,12 +355,10 @@ namespace Search.API.Controllers
         [HttpPost]
         public async Task<IActionResult> SetAsDefaultView([FromBody] SearchRun objSearchRun)
         {
-            SearchAdaptor objSearchAdaptor = null;
             ApiMessage objAPIMessage = null;
             try
             {
                 objSearchRun.SendAllResults = true;
-                objSearchAdaptor = new SearchAdaptor(this.UserLogin, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
                 string formname = this.Request.RouteValues["formname"].ToString();
                 var data = this.searchHelper.UpdateUserPrefXmlForDefaultField(objSearchRun, this.userLogin, formname);
                 return await Task.Run(() => this.Ok(data));

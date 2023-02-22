@@ -1210,7 +1210,7 @@ namespace Search.Infrastructure.Helpers
         /// Gets the cat identifier.
         /// </summary>
         /// <param name="p_sSearchCat">The search cat.</param>
-        /// <returns>Cat ID</returns>
+        /// <returns>Cat ID.</returns>
         private int GetCatID(string p_sSearchCat)
         {
             int searchCatId = 0;
@@ -1293,6 +1293,7 @@ namespace Search.Infrastructure.Helpers
                 case "orghierarchy":
                     searchCatId = 27;
                     break;
+
                 // asrivasta238: RMA-60162 end
                 default:
                     searchCatId = 4;
