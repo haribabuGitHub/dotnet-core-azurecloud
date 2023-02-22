@@ -146,14 +146,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 objRootNode = p_objXmlOut.CreateElement("PurgeTableList");
-                objNode = p_objXmlOut.CreateElement("Table");
-                objAtr = p_objXmlOut.CreateAttribute("Id");
-                objAtr.InnerText = "0";
-                objNode.Attributes.Append(objAtr);
-                objAtr = p_objXmlOut.CreateAttribute("Name");
-                objAtr.InnerText = "";
-                objNode.Attributes.Append(objAtr);
-                objRootNode.AppendChild(objNode);
 
                 objNode = p_objXmlOut.CreateElement("Table");
                 objAtr = p_objXmlOut.CreateAttribute("Id");
