@@ -304,12 +304,16 @@ namespace ImportTools.Helpers
             }
             else
             {
+                CommonService Common = new CommonService();
                 List<ApiMessage> messagesfunds = objDynamic.errors.ToObject<List<ApiMessage>>();
                 if (messagesfunds != null)
                 {
                     if (messagesfunds.Count > 0)
                     {
+                        //psable added for RMA-101092
+                        Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is not imported. Please refer import log file.", recordimported: "false", recordvalid: "true", errorreported: "true");
                         importToolDataModel.ImportError = true;
+
                     }
                     else
                     {
@@ -318,9 +322,6 @@ namespace ImportTools.Helpers
 
                     foreach (ApiMessage list in messagesfunds)
                     {
-                        //sbose34 created common class object
-                        CommonService Common = null;
-                        Common = new CommonService();
                         Common.AddErrorsToDictionary(importToolDataModel, Globals.ImportErrors, list.Message);
                     }
                 }
@@ -395,7 +396,6 @@ namespace ImportTools.Helpers
 
                 dynamic inputobject = importToolDataModel.InputObject;
                 string sresponse = string.Empty;
-                string response = string.Empty;
                 string sURL = string.Empty;
                 if (!String.IsNullOrEmpty(Globals.Metadata.Bodykey))
                 {
@@ -419,18 +419,12 @@ namespace ImportTools.Helpers
                 }
 
                 //sbose34 added for MMSEA
-                response = SecondAPICalling(Globals, importToolDataModel); // psable changes
-
+                
                 //sbose34 added for Post Rule Engine calling
-                finaloutputobject = PostRuleEngineCalling(importToolDataModel, Globals, sresponse, response);
-
-                if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL) && !String.IsNullOrEmpty(response) && !String.IsNullOrEmpty(sresponse))
+                finaloutputobject = PostRuleEngineCalling(importToolDataModel, Globals, sresponse);
+                if(!string.IsNullOrEmpty(sresponse))
                 {
-                    AddLog(finaloutputobject, sresponse, response, Globals);
-                }
-                else if (!String.IsNullOrEmpty(sresponse))
-                {
-                    AddLog(finaloutputobject, sresponse, "", Globals);
+                    AddLog(finaloutputobject, sresponse, Globals);
                 }
 
                 if (finaloutputobject.Errors.ContainsKey(Globals.ImportErrors) && (finaloutputobject.Errors[Globals.ImportErrors].Count > 0))
@@ -452,36 +446,10 @@ namespace ImportTools.Helpers
 
         }
 
-        //sbose34 added for MMSEA
-        public string SecondAPICalling(Globals Globals, ImportToolDataModel importToolDataModel)
-        {
-            BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
-            CommonService Common = null;
-            Common = new CommonService();
-            dynamic finalinputobject = null;
-            string response = string.Empty;
-            string sURL = string.Empty;
-            if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL))
-            {
-                //Inputobject updation for API if required && second API calling
-                if (!String.IsNullOrEmpty(Globals.Metadata.RuleEngineAPIUpdation) && (Globals.Metadata.RuleEngineAPIUpdation == "true"))
-                {
-                    finalinputobject = objBasehelp.CallruleEngineforAPIDataSave(importToolDataModel, Globals);
-                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + Globals.Metadata.SecondURL;
-                    response = Common.CallAPI(sURL, Globals.Metadata.SecondHTTPMethods, finalinputobject.InputObject, Globals);
-                }
-                else
-                {
-                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + Globals.Metadata.SecondURL;
-                    response = Common.CallAPI(sURL, Globals.Metadata.SecondHTTPMethods, importToolDataModel.InputObject, Globals);
-                }
-
-            }
-            return response;
-        }
+       
 
         //sbose34 added for Post Rule Engine calling
-        public ImportToolDataModel PostRuleEngineCalling(ImportToolDataModel importToolDataModel, Globals Globals, string sresponse, string response)
+        public ImportToolDataModel PostRuleEngineCalling(ImportToolDataModel importToolDataModel, Globals Globals, string sresponse)
         {
             ImportToolDataModel outputobject = null;
             BaseHelper objBasehelp = new BaseHelper(false, _DbLayer, _Logger, Globals);
@@ -492,9 +460,9 @@ namespace ImportTools.Helpers
 
             if (!String.IsNullOrEmpty(Globals.Metadata.PostRuleEngineMethod) && (Globals.Metadata.PostRuleEngineMethod == "true"))
             {
-                objDynamic = JsonConvert.DeserializeObject<dynamic>(response);
-                outputobject = objBasehelp.CallruleEngineforPostDataSave(importToolDataModel, Globals);//psable changes for MMSEA
-                outputobject.ClaimsRefId = RmAApi.GetPropertyValue(objDynamic.viewModel, Globals.Metadata.Keyname);
+                outputobject = objBasehelp.CallruleEngineforPostDataSave(importToolDataModel, Globals);
+                objDynamic = outputobject.InputObject;
+                outputobject.ClaimsRefId = Convert.ToString(RmAApi.GetPropertyValue(objDynamic, Globals.Metadata.Keyname));
                 _DbLayer.ReplaceCollection(outputobject, Globals);
             }
             else
@@ -511,53 +479,26 @@ namespace ImportTools.Helpers
             return outputobject;
         }
 
-        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, string response, Globals Globals)
+        public void AddLog(ImportToolDataModel importToolDataModel, string sresponse, Globals Globals)
         {
             dynamic objDynamic;
-            //sbose34 created common and RmAApi class object
-
+            CommonService Common = null;
+            Common = new CommonService();
+            
             objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
             dynamic type = objDynamic.GetType().ToString();
 
             if ((type == "Newtonsoft.Json.Linq.JObject") && (objDynamic.ContainsKey("viewModel")))
             {
-                //sbose34 added for importerror logging for single logging
-                UpdateDataModel(objDynamic, Globals, importToolDataModel);
-                //sbose34 added for importerror logging for multiple logging -start
-                if (!String.IsNullOrEmpty(Globals.Metadata.SecondURL))
+                
+                if (objDynamic.viewModel == null)
                 {
-                    dynamic dynamic = JsonConvert.DeserializeObject<dynamic>(response);
-                    dynamic dynamictype = dynamic.GetType().ToString();
-                    if (((dynamictype == "Newtonsoft.Json.Linq.JObject") && (dynamic.ContainsKey("viewModel"))))
-                    {
-                        UpdateDataModel(dynamic, Globals, importToolDataModel);
-                    }
+                    importToolDataModel.ImportError = true;
+                    Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
                 }
-                //sbose34 added for importerror logging for multiple logging -end
-                _DbLayer.ReplaceCollection(importToolDataModel, Globals);
-            }
-            else
-            {
-                Log(importToolDataModel, objDynamic, type, Globals);
-            }
-
-
-
-        }
-
-        //sbose34 added for update the importtool data model for single/multiple API
-        public void UpdateDataModel(dynamic objDynamic, Globals Globals, ImportToolDataModel importToolDataModel)
-        {
-            CommonService Common = null;
-            Common = new CommonService();
-            if (objDynamic.viewModel == null)
-            {
-                importToolDataModel.ImportError = true;
-                Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Error occured while " + Globals.ImportType + " importing. Please refer API log file.", recordimported: "false", recordvalid: "false", errorreported: "true");
-            }
-            else
-            {
-                List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
+                else
+                {
+                    List<ApiMessage> errormessages = objDynamic.errors.ToObject<List<ApiMessage>>();
 
                 if ((errormessages != null) && (errormessages.Count > 0))
                 {
@@ -582,7 +523,14 @@ namespace ImportTools.Helpers
                     Common.AddProcessLog(Globals, importToolDataModel, importToolDataModel.Sourceobject, message: "Record is imported", recordimported: "true", recordvalid: "true", errorreported: "false");
                 }
 
+                }
+                _DbLayer.ReplaceCollection(importToolDataModel, Globals);
             }
+            else
+            {
+                Log(importToolDataModel, objDynamic, type, Globals);
+            }
+
         }
 
         public void Log(ImportToolDataModel importToolDataModel, dynamic objDynamic, dynamic type, Globals Globals)

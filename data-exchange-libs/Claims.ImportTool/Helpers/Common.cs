@@ -769,7 +769,7 @@ namespace ImportTools.Helpers
 
                         if ((!string.IsNullOrEmpty(spropertyvalue.ToString())) && (spropertyvalue.Length == 8))
                         {
-                            propertyvalue = spropertyvalue.Substring(4, 2) + "/" + spropertyvalue.Substring(6, 2) + "/" + spropertyvalue.Substring(0, 4);
+                            propertyvalue = Dateconversioncheck(spropertyvalue, config, propertyvalue);
                         }
                         else
                         {
@@ -796,6 +796,19 @@ namespace ImportTools.Helpers
             }
             return propertyvalue;
 
+        }
+        public object Dateconversioncheck(string spropertyvalue, MappingConfigField config, object propertyvalue)
+        {
+            if (config.Dateconversion != "false")
+            {
+                propertyvalue = spropertyvalue.Substring(4, 2) + "/" + spropertyvalue.Substring(6, 2) + "/" + spropertyvalue.Substring(0, 4);
+                return propertyvalue;
+            }
+            else
+            {
+                propertyvalue = spropertyvalue;
+                return propertyvalue;
+            } 
         }
         //sbose34 added for Corvel MDB & PIPE
         //sbose34 converts the method from static to non static

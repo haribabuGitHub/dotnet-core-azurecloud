@@ -728,6 +728,7 @@ namespace Search.Infrastructure.Helpers
                 if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)) && objGetSearchJSON.SearchFields != null)
                 {
                     objField = new Field();
+                    bool bIsTempTable = false;
                     objGetSearchJSON.SearchFields.ForEach(searchproperty =>
                     {
                         this.Cntcriteria += 1;
@@ -737,7 +738,8 @@ namespace Search.Infrastructure.Helpers
                         {
                             return;
                         }
-                        
+
+                        objField.Table = objResultListHelper.CheckForTempTable(objField.Table, ref bIsTempTable);
                         this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
                     });
                     this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);

@@ -737,7 +737,7 @@ namespace Claims.Common
             return CCL.Conversion.CastToType<T>(strUncastValue, out blnSuccess);
         }
 
-        
+
         /// <summary>
         /// This method will take in the time string (in the format HH24MMSS).
         /// It will return the time in AM/PM corresponding to that time string.
@@ -759,25 +759,7 @@ namespace Claims.Common
                 if ((p_sTimeString == null) || (p_sTimeString.Trim() == ""))
                     return "";
 
-                int iTime = ConvertStrToInteger(p_sTimeString.Substring(0, 2));
-                if (iTime >= 12)
-                {
-                    iTime -= 12;
-                    if (iTime == 0)
-                        sReturnTimeString = String.Format("00:{0} PM", p_sTimeString.Substring(2, 2));
-                    else
-                    {
-                        sReturnTimeString = String.Format("{0}:{1} PM", iTime < 10 ? string.Format("0{0}", iTime) : string.Format("{0}", iTime), p_sTimeString.Substring(2, 2));
-                    }
-                }
-                else
-                {
-                    if (p_sTimeString.Substring(0, 2) == "00")
-                        p_sTimeString = String.Format("12{0}", p_sTimeString.Substring(2, 2));
-
-                    sReturnTimeString = p_sTimeString.Substring(0, 2) + ":"
-                        + p_sTimeString.Substring(p_sTimeString.Length - 4, 2) + " AM";
-                }
+                sReturnTimeString = DateTime.ParseExact(p_sTimeString, "HHmmss", CultureInfo.CurrentCulture).ToString("hh:mm tt");
             }
             catch
             {

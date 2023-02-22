@@ -235,6 +235,12 @@ namespace Utilities.API.Helpers
                 xmlData.LoadXml(rowList.RequestPacket);
                 rowList.RequestPacketXml = FormatXmlWithIdentation(rowList.RequestPacket);
             }
+
+            if (!string.IsNullOrEmpty(rowList.ResponsePacket))
+            {
+                xmlData.LoadXml(rowList.ResponsePacket);
+                rowList.ResponsePacketXml = FormatXmlWithIdentation(rowList.ResponsePacket);
+            }
         }
 
         private static string FormatXmlWithIdentation(string unformattedXmlString)

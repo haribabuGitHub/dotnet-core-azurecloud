@@ -40,8 +40,8 @@ namespace ImportTool.Infrastructure.Application
         public bool CreatePostgreTables(PostgreTables postgreParm)
         {
             this.PostgreDatabaseInitilize();
-            bool resultStatus = false;
-
+            bool resultStatus = false; 
+            int inxflag = 0; 
             foreach (var tableStr in postgreParm.ReqBody)
             {
                 try
@@ -49,18 +49,23 @@ namespace ImportTool.Infrastructure.Application
                     string tableName = tableStr["Table"];
                     string sqlCmd = "Create table " + tableName + "(data jsonb)";
                     int resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
-                    if (resultdFag == -1)
-                    {
-                        resultStatus = true;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (ex.Message.Contains("42P07"))
-                    {
-                        _logger.LogError(ex, ex.Message);
-                    }
-                    else
+                    string[] str = { "funds", "claimantmmsea", "generalclaims", "clearcheck" }; 
+                    int index = Array.IndexOf(str, tableName); 
+                    if (index > -1) 
+                    { 
+                        string sqlCommand = "CREATE INDEX IDX_" +tableName + " ON " + "" + tableName + " USING gin(data)"; 
+                        inxflag = database.ExecuteNonQuery(sqlCommand, System.Data.CommandType.Text, null); 
+                    } 
+                    if (resultdFag == -1 && inxflag == -1) 
+                    { resultStatus = true; 
+                    } 
+                } 
+                catch (Exception ex) 
+                { 
+                    if (ex.Message.Contains("42P07")) 
+                    { _logger.LogError(ex, ex.Message); 
+                    } 
+                    else 
                     {
                         throw;
                     }
