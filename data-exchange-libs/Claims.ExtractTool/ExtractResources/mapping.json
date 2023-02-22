@@ -4739,6 +4739,24 @@
           "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical",
           "Text": "IsNonMedicalPayments",
           "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
+          "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
+          "Text": "InsurerPolicyEID",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
+          "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
+          "Text": "InsurerPolicyEnhEID",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "Text": "Department",
+          "profile": "IgnoreFieldInExtract"
         }
       ],
       "SearchFields": [
