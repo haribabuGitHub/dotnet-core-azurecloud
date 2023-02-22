@@ -680,7 +680,7 @@ namespace Search.Infrastructure.Helpers
             string useFullEntitySearch = objSearchrun.UseFullEntitySearch;
             try
             {
-                searchCatId = formName != string.Empty ? this.GetCatID(formName) : objSearchrun.CatId;
+                searchCatId = !string.IsNullOrEmpty(formName) ? this.GetCatID(formName) : objSearchrun.CatId;
 
                 XmlElement objElem = (XmlElement)p_objUserPrefXML.SelectSingleNode("//SearchDefault");
                 if (objElem != null)
