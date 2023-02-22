@@ -699,6 +699,7 @@ namespace Search.Infrastructure.Helpers
             int currField;
             string tmp;
             string columnHeader;
+            string codeId;
             ArrayList arrlstColumnHeaders = objParm.arrlstColumnHeaders;
             LocalCache objCache = objParm.objCache;
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
@@ -709,7 +710,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 }
 
-                tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
+                tmp = objSearchResultsHelper.FormatDisplayField(objParm, arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, out codeId, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data
                 columnHeader = objSearchResultsHelper.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
@@ -719,13 +720,22 @@ namespace Search.Infrastructure.Helpers
                     tmp = "No Data";
                 }
 
-                if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && !Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
+                this.SetColumnHeaderValue(objParm, arrlstFieldTypes, objResponseJson, currField, tmp, columnHeader, codeId);
+            }
+        }
+
+        private void SetColumnHeaderValue(dynamic objParm, ArrayList arrlstFieldTypes, IDictionary<string, object> objResponseJson, int currField, string tmp, string columnHeader, string codeId)
+        {
+            if (arrlstFieldTypes[currField - 1].ToString() == GlobalConstants.CURRENCY && !Convert.ToBoolean(objParm.DoNotFormatCurrencyAmount))
+            {
+                objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
+            }
+            else
+            {
+                objResponseJson[columnHeader] = tmp;
+                if (!string.IsNullOrEmpty(codeId))
                 {
-                    objResponseJson[columnHeader] = tmp.Substring(0, 1) == "-" || tmp.Substring(0, 1) == "(" ? "(" + tmp.Substring(1).Replace(")", string.Empty) + ")" : tmp;
-                }
-                else
-                {
-                    objResponseJson[columnHeader] = tmp;
+                    objResponseJson[columnHeader + "_cid"] = codeId;
                 }
             }
         }
