@@ -213,6 +213,33 @@ namespace Search.API.Helpers
             return true;
         }
 
+        /// <summary>
+        /// Update UserPrefXml for Search Field.
+        /// </summary>
+        /// <param name="objSearchRun">view object.</param>
+        /// <param name="userLogin">User Login Object.</param>
+        /// <param name="formName">Form Name.</param>
+        /// <returns>search view definition.</returns>
+        public bool UpdateUserPrefXmlForDefaultField(SearchRun objSearchRun, UserLogin userLogin, string formName)
+        {
+            SearchOptions objSearchOptions = new SearchOptions(userLogin.Configuration, userLogin.ConnectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
+            XmlDocument userPrefXml = objSearchOptions.GetUserPrefNode(userLogin.UserId);
+            bool isNewRecord = true;
+            if (userPrefXml != null)
+            {
+                isNewRecord = false;
+            }
+            else
+            {
+                userPrefXml = new XmlDocument();
+            }
+
+            objSearchOptions.CreateUserPrefXML(userPrefXml);
+            objSearchOptions.SetDefaultUserPrefXML(userPrefXml, formName, objSearchRun);
+            objSearchOptions.SaveUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, userPrefXml.InnerXml, isNewRecord);
+            return true;
+        }
+
         private void CalculateStart(ref int start, int pageSize, HttpRequest httpRequest)
         {
             if (pageSize == 1)
