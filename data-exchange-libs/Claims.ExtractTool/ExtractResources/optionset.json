@@ -3819,7 +3819,7 @@
 			}
 		]
 	},
-	"MMSEA-QUERYINPUT": {
+	"MMSEA-QUERY": {
 		"OptionSetArray": [
 			{
 				"FilterCriteria": [
