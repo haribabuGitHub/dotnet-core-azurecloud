@@ -737,7 +737,7 @@ namespace Search.Infrastructure.Helpers
                         {
                             return;
                         }
-
+                        
                         this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
                     });
                     this.SetQuickLookupCriteria(ref criteria, objSearchRun, objField, arrlstQueryTables);
@@ -1094,65 +1094,68 @@ namespace Search.Infrastructure.Helpers
         private void SetCriteria(SearchRun objSearchRun, Field objField, ref string criteria, List<string> arrlstQueryTables, ref bool includeSecondaryCritria, string criteriaAddendum, ref int adminSearchCount)
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
-            if (objField.Id != null)
+            List<Field> lstfield = objSearchRun.SearchFields;
+            foreach (Field obj1 in lstfield)
             {
-                switch (objField.Type)
+                if (objField.FieldId == obj1.FieldId)
                 {
-                    case GlobalConstants.TEXT: ////field type "Text"
-                        this.GetCriteriaOnTextType(objField, ref criteria, arrlstQueryTables, objSearchRun);
-                        break;
-                    case GlobalConstants.SSN: ////field type "SSN"
-                        string searchValue = objField.SearchInputValue ?? objField.Operation;
-                        string searchOperator = objField.Operation;
-                        this.GetCriteriaOnSSnType(objField, ref criteria, arrlstQueryTables, searchValue, searchOperator);
-                        break;
-                    case GlobalConstants.NUMERIC: ////field type "Currency" and "Numeric"
-                        this.GetCriteriaOnNumericType(objField, ref criteria, arrlstQueryTables);
+                    switch (objField.Type)
+                    {
+                        case GlobalConstants.TEXT: ////field type "Text"
+                            this.GetCriteriaOnTextType(obj1, ref criteria, arrlstQueryTables, objSearchRun);
+                            break;
+                        case GlobalConstants.SSN: ////field type "SSN"
+                            string searchValue = objField.SearchInputValue ?? objField.Operation;
+                            string searchOperator = objField.Operation;
+                            this.GetCriteriaOnSSnType(objField, ref criteria, arrlstQueryTables, searchValue, searchOperator);
+                            break;
+                        case GlobalConstants.NUMERIC: ////field type "Currency" and "Numeric"
+                            this.GetCriteriaOnNumericType(objField, ref criteria, arrlstQueryTables);
 
-                        break;
-                    case GlobalConstants.CURRENCY:
-                        this.GetCaseOnCurrencyType(objField, ref criteria, arrlstQueryTables);
-                        break;
-                    case GlobalConstants.ORGH_LOOKUP: ////field type "orgh"
-                        this.GetCaseOnOrgLookUpType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
-                        break;
+                            break;
+                        case GlobalConstants.CURRENCY:
+                            this.GetCaseOnCurrencyType(objField, ref criteria, arrlstQueryTables);
+                            break;
+                        case GlobalConstants.ORGH_LOOKUP: ////field type "orgh"
+                            this.GetCaseOnOrgLookUpType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
+                            break;
 
-                    case GlobalConstants.CHECK_BOX:
-                        this.GetCriteriaOnCheckboxType(objField, ref criteria, arrlstQueryTables, objSearchRun);
-                        break;
-                    case GlobalConstants.DATE: ////field type "date"
-                        this.GetCaseCriteriaOnDate(objField, ref criteria, arrlstQueryTables);
-                        break;
-                    case GlobalConstants.TIME: ////field type "time"
-                        this.GetCriteriaOntime(objField, ref criteria, arrlstQueryTables);
-                        break;
-                    case GlobalConstants.TABLE_LIST: ////field type "tablelist"
-                        this.GetCaseTABLELIST(objField, ref criteria, arrlstQueryTables, objSearchRun);
-                        break;
-                    case GlobalConstants.TEXTML:
-                    case GlobalConstants.FREECODE:
-                        this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables);
-                        break;
-                    case GlobalConstants.CODE_MULTILOOKUP:
-                    case GlobalConstants.CODE_LOOKUP:
-                        this.CheckCodeTypeValues(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
-                        break;
-                    case GlobalConstants.ENTITY_LIST:
-                        objResultListHelper.SuppleFieldCheck(objField);
-                        this.GetCriteriaOnEntityListType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
-                        break;
-                    case GlobalConstants.ATTACHEDRECORD: ////field type "attachedrecord"
-                        this.GetCriteriaATTACHEDRECORD(objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria);
-                        break;
-                    ////Handle the User lookup foe Query Tables
-                    case GlobalConstants.USER_LOOKUP:
-                    case GlobalConstants.USER_MULTILOOKUP:
-                        this.GetCriteriaOnUserMultiLookUpType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
-                        break;
-                    case GlobalConstants.ENTITY:
-                        this.GetCriteriaOnEntityType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
-                        break;
+                        case GlobalConstants.CHECK_BOX:
+                            this.GetCriteriaOnCheckboxType(objField, ref criteria, arrlstQueryTables, objSearchRun);
+                            break;
+                        case GlobalConstants.DATE: ////field type "date"
+                            this.GetCaseCriteriaOnDate(objField, ref criteria, arrlstQueryTables);
+                            break;
+                        case GlobalConstants.TIME: ////field type "time"
+                            this.GetCriteriaOntime(objField, ref criteria, arrlstQueryTables);
+                            break;
+                        case GlobalConstants.TABLE_LIST: ////field type "tablelist"
+                            this.GetCaseTABLELIST(objField, ref criteria, arrlstQueryTables, objSearchRun);
+                            break;
+                        case GlobalConstants.TEXTML:
+                        case GlobalConstants.FREECODE:
+                            this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables);
+                            break;
+                        case GlobalConstants.CODE_MULTILOOKUP:
+                        case GlobalConstants.CODE_LOOKUP:
+                            this.CheckCodeTypeValues(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            break;
+                        case GlobalConstants.ENTITY_LIST:
+                            objResultListHelper.SuppleFieldCheck(objField);
+                            this.GetCriteriaOnEntityListType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            break;
+                        case GlobalConstants.ATTACHEDRECORD: ////field type "attachedrecord"
+                            this.GetCriteriaATTACHEDRECORD(objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria);
+                            break;
+                        ////Handle the User lookup foe Query Tables
+                        case GlobalConstants.USER_LOOKUP:
+                        case GlobalConstants.USER_MULTILOOKUP:
+                            this.GetCriteriaOnUserMultiLookUpType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            break;
+                        case GlobalConstants.ENTITY:
+                            this.GetCriteriaOnEntityType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
+                            break;
+                    }
                 }
             }
         }
