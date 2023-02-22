@@ -366,7 +366,15 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, string> inputDict = tasks.Arguments;
             XElement outElm = new XElement("Task");
             outElm.SetAttributeValue("Name", tasks.TaskName.Replace(" ", string.Empty).Trim());
-            outElm.SetAttributeValue("CustomTaskTypeId", tasks.CustomTaskType.Id);
+            if (tasks.CustomTaskType == null)
+            {
+                outElm.SetAttributeValue("CustomTaskTypeId", "0");
+            }
+            else
+            {
+                outElm.SetAttributeValue("CustomTaskTypeId", tasks.CustomTaskType.Id);
+            }
+
             Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
             XElement argsInner = new XElement("Args");
 
