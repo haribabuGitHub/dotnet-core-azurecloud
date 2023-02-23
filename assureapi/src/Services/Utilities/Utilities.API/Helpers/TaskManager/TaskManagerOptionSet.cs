@@ -233,15 +233,15 @@ namespace Utilities.API.Helpers.TaskManager
             XmlDocument xml = new XmlDocument();
             xml.LoadXml(configXML);
             XmlNode taskNode = xml.SelectSingleNode("Task");
-            int customTaskType = Convert.ToInt32(taskNode.Attributes["CustomTaskTypeId"].Value);
+            string customTaskType = taskNode.Attributes["CustomTaskType"].Value;
             Codes customTask = new Codes();
             using (LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings))
             {
-                string shortCode = string.Empty;
                 string shortCodeDes = string.Empty;
-                objCache.GetCodeInfo(customTaskType, ref shortCode, ref shortCodeDes, userLogin.objUser.NlsCode);
-                customTask.ShortCode = shortCode;
+                int customCodeId = objCache.GetCodeId(customTaskType, "CUSTOM_TASK_TYPE");
+                objCache.GetCodeInfo(customCodeId, ref customTaskType, ref shortCodeDes, userLogin.objUser.NlsCode);
                 customTask.Desc = shortCodeDes;
+                customTask.Id = customCodeId;
             }
 
             return customTask;

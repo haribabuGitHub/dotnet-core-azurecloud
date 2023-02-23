@@ -368,11 +368,11 @@ namespace Utilities.API.Helpers.TaskManager
             outElm.SetAttributeValue("Name", tasks.TaskName.Replace(" ", string.Empty).Trim());
             if (tasks.CustomTaskType == null)
             {
-                outElm.SetAttributeValue("CustomTaskTypeId", "0");
+                outElm.SetAttributeValue("CustomTaskType", string.Empty);
             }
             else
             {
-                outElm.SetAttributeValue("CustomTaskTypeId", tasks.CustomTaskType.Id);
+                outElm.SetAttributeValue("CustomTaskType", tasks.CustomTaskType.ShortCode.ToUpper());
             }
 
             Dictionary<string, string>.KeyCollection keys = inputDict.Keys;
