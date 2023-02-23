@@ -902,6 +902,7 @@ namespace Search.Infrastructure.Helpers
                 p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, sFielddesc);
                 Field field = new Field
                 {
+                    FieldId = objRdr.GetInt32("FIELD_ID").ToString(),
                     FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
                     Name = objRdr.GetString("FIELD_NAME").ToString(),
                     Table = objRdr.GetString("FIELD_TABLE").ToString(),
@@ -941,6 +942,7 @@ namespace Search.Infrastructure.Helpers
 
                         Field field = new Field
                         {
+                            FieldId = objRdr.GetInt32("FIELD_ID").ToString(),
                             FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
                             Text = userPrompt,
                             Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
@@ -1075,6 +1077,7 @@ namespace Search.Infrastructure.Helpers
                 p_Description = this.GetFieldDescription(sTableName, sCategoryname, sDisplayname, userPrompt);
                 Field field = new Field
                 {
+                    FieldId = objRdrSupp.GetInt32("FIELD_ID").ToString(),
                     FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
                     Text = userPrompt,
                     Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
