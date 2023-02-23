@@ -360,7 +360,7 @@ namespace Search.API.Controllers
             {
                 objSearchRun.SendAllResults = true;
                 string formname = this.Request.RouteValues["formname"].ToString();
-                var data = this.searchHelper.UpdateUserPrefXmlForDefaultField(objSearchRun, this.userLogin, formname);
+                var data = this.searchHelper.UpdateUserPrefXmlForDefaultField(objSearchRun, this.UserLogin, formname);
                 return await Task.Run(() => this.Ok(data));
             }
             catch (Exception ex)
