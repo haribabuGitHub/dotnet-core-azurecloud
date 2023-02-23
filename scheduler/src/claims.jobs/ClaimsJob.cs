@@ -1,6 +1,7 @@
 ﻿
 namespace Claims.Scheduler
 {
+    using Claims.Cache;
     using Claims.Common;
     using Claims.DataModel;
     using Claims.Db;
@@ -218,6 +219,7 @@ namespace Claims.Scheduler
                 {
                     Dictionary<string, string> args = GetArgs(xmlJob);
                     sJobName = this.GetTaskName(xmlJob);
+                    string customTaskType = GetCustomTaskType(xmlJob);
                     if (args.Count > 0 && !string.IsNullOrEmpty(sJobName))
                     {
                         JobConfiguration jobConfiguration;
@@ -229,7 +231,7 @@ namespace Claims.Scheduler
                         int returnValue = 3;
                         if (jobConfiguration == null)
                         {
-                            string assemblyName = this.CheckTaskName(sJobName).Replace(" ", "");
+                            string assemblyName = this.CheckTaskName(sJobName, customTaskType).Replace(" ", "");
 #pragma warning disable S3885 // "Assembly.Load" should be used
                             assembly = Assembly.LoadFrom(AppDomain.CurrentDomain.BaseDirectory + $"Claims.Scheduler.{assemblyName}.dll");
 #pragma warning restore S3885 // "Assembly.Load" should be used
@@ -272,13 +274,33 @@ namespace Claims.Scheduler
             taskInQueue.Remove($"{sJobName}_{clientId}");
         }
 
-        private string CheckTaskName(string sJobName)
+        private string CheckTaskName(string sJobName, string CustomTaskType)
         {
-            switch (sJobName.ToLower())
+            if (!string.IsNullOrEmpty(CustomTaskType))
             {
-                case "finhist":
+                return CheckCustomTaskType(CustomTaskType);
+            }
+            else
+            {
+                switch (sJobName.ToLower())
+                {
+                    case "finhist":
+                        {
+                            sJobName = "FinancialHistoryProcessing";
+                        }
+                        break;
+                }
+                return sJobName;
+            }
+        }
+        private string CheckCustomTaskType(string CustomTaskType)
+        {
+            string sJobName = string.Empty;
+            switch (CustomTaskType.ToUpper())
+            {
+                case "EXTRACT":
                     {
-                        sJobName = "FinancialHistoryProcessing";
+                        sJobName = "ExtractTool";
                     }
                     break;
             }
@@ -310,6 +332,11 @@ namespace Claims.Scheduler
         private string GetTaskName(XmlDocument xmlJob)
         {
             return xmlJob.SelectSingleNode("//Task")?.Attributes["Name"]?.Value;
+        }
+
+        private string GetCustomTaskType(XmlDocument xmlJob)
+        {
+            return xmlJob.SelectSingleNode("//Task")?.Attributes["CustomTaskType"]?.Value;
         }
 
         private int GetNextUID(string p_sTableName, ConnectionStrings connectionStrings)
