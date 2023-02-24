@@ -9,7 +9,6 @@ namespace Utilities.API.Controllers.Taskmanager
     using System.Net.Http;
     using System.Xml.Linq;
     using System.Xml.Xsl;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
@@ -452,20 +451,9 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult CreateCustomTask(CustomTask customTask)
         {
-            CustomExtractHelper objCustomExtractHelper = new CustomExtractHelper();
-            int iCustomTaskTypeID;
-            using LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
-            string shortCode = string.Empty;
-            string shortCodeDes = string.Empty;
-            iCustomTaskTypeID = objCustomExtractHelper.GetConfig(customTask.TaskManager.TaskType, this.UserLogin);
-            objCache.GetCodeInfo(iCustomTaskTypeID, ref shortCode, ref shortCodeDes);
-            string sJobName = shortCode;
+            CustomTaskHelper objCustomTaskHelper = new CustomTaskHelper();
 
-            if (sJobName.ToUpper() == "EXTRACT")
-            {
-                objCustomExtractHelper.SaveCustomExtractOptionSet(customTask, this.UserLogin);
-            }
-
+            objCustomTaskHelper.ProcessCustomTask(customTask, this.UserLogin);
             this.CallCWS("TaskManagementAdaptor.SaveOneTimeSettings", new MessageTemplateHelper().MessageTemplateByTaskName("custom", customTask, this.UserLogin), out _, false, false, customTask);
             if (this.Errors.Count > 0)
             {

@@ -102,5 +102,9 @@ namespace Claims.Models
         /// The  SearchInputArray.
         /// </value>
         public List<SearchInputValues> SearchInputArray { get; set; }
+
+        public string Type { get; set; }
+
+        public string Text { get; set; }
     }
 }

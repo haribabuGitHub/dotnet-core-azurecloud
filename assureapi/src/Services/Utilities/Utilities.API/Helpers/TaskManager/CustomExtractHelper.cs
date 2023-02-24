@@ -7,8 +7,8 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections.Generic;
     using System.IO;
-    using System.Xml;
-    using Claims.Db;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Newtonsoft.Json;
@@ -55,22 +55,25 @@ namespace Utilities.API.Helpers.TaskManager
                 foreach (var item in searchFields)
                 {
                     OptionsetField field = item.ToObject<OptionsetField>();
-                    if (customTask.CustomParameter.ContainsKey(field.Text))
+                    if (customTask.CustomParameter.ContainsKey(field.Text.ToLower()) && customTask.CustomParameter[field.Text] != null)
                     {
-                        filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customTask.CustomParameter[field.Text].ToString(), string.Empty, null));
+                            filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customTask.CustomParameter[field.Text.ToLower()].ToString(), string.Empty, null));
                     }
                 }
 
                 objExtractToolsOption.filterCriteria.Add(filterCriteria);
                 extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
 
-                // loop thorugh customTask.CustomParameter
                 Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
             {
                 { module + (string.IsNullOrEmpty(submodule) ? string.Empty : ("-" + submodule)), extractToolOptionSetCollection },
             };
                 string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-                customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("ExtractToolsOptionName", 0, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", 0, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+            }
+            else
+            {
+                throw new RMAppException(Globalization.GetString("TaskUpdate.RequiredParam.Error", objUser.ClientId));
             }
         }
 
@@ -85,7 +88,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>OptionsetField object.</returns>
         public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, string fieldValue1, string fieldValue2, List<Codes> lstCodeId)
         {
-            switch (objOptionsetField.FieldType.ToUpper())
+            switch (objOptionsetField.Type.ToUpper())
             {
                 case TMConstants.DateFieldType:
                     {
@@ -121,33 +124,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return objOptionsetField;
-        }
-
-        /// <summary>
-        /// GetConfig.
-        /// </summary>
-        /// <param name="iTaskTypeId">iTaskTypeId.</param>
-        /// <param name="objUser">objUser.</param>
-        /// <returns>iCustomTaskType.</returns>
-        public int GetConfig(int iTaskTypeId, UserLogin objUser)
-        {
-            string sConfig;
-            XmlDocument xmlDocument;
-            int iCustomTaskType = 0;
-            string querySQL = "SELECT CONFIG FROM TM_TASK_TYPE WHERE TASK_TYPE_ID =" + iTaskTypeId;
-            using (DbReader reader = DbFactory.ExecuteReader(objUser.ConnectionStrings.TaskManagerDataSource, querySQL))
-            {
-                if (reader.Read())
-                {
-                    sConfig = reader.GetString("CONFIG");
-                    xmlDocument = new XmlDocument();
-                    xmlDocument.LoadXml(sConfig);
-                    XmlNode taskNode = xmlDocument.SelectSingleNode("Task");
-                    iCustomTaskType = Convert.ToInt32(taskNode.Attributes["CustomTaskTypeId"].Value);
-                }
-            }
-
-            return iCustomTaskType;
         }
     }
 }
