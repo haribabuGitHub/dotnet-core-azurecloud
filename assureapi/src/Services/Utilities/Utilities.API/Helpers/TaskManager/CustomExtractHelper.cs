@@ -55,7 +55,7 @@ namespace Utilities.API.Helpers.TaskManager
                 foreach (var item in searchFields)
                 {
                     OptionsetField field = item.ToObject<OptionsetField>();
-                    if (customTask.CustomParameter.ContainsKey(field.Text.ToLower()) && customTask.CustomParameter[field.Text] != null)
+                    if (customTask.CustomParameter.ContainsKey(field.Text.ToLower()) && customTask.CustomParameter[field.Text.ToLower()] != null)
                     {
                             filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customTask.CustomParameter[field.Text.ToLower()].ToString(), string.Empty, null));
                     }
@@ -69,7 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
                 { module + (string.IsNullOrEmpty(submodule) ? string.Empty : ("-" + submodule)), extractToolOptionSetCollection },
             };
                 string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-                customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", 0, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
             }
             else
             {
