@@ -1,7 +1,6 @@
 ﻿
 namespace Claims.Scheduler
-{
-    using Claims.Cache;
+{    
     using Claims.Common;
     using Claims.DataModel;
     using Claims.Db;
