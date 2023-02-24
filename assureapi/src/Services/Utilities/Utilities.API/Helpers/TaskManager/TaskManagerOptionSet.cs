@@ -242,6 +242,7 @@ namespace Utilities.API.Helpers.TaskManager
                 objCache.GetCodeInfo(customCodeId, ref customTaskType, ref shortCodeDes, userLogin.objUser.NlsCode);
                 customTask.Desc = shortCodeDes;
                 customTask.Id = customCodeId;
+                customTask.ShortCode = customTaskType;
             }
 
             return customTask;

@@ -34,7 +34,7 @@ namespace Utilities.API.Helpers.TaskManager
                     xmlDocument = new XmlDocument();
                     xmlDocument.LoadXml(sConfig);
                     XmlNode taskNode = xmlDocument.SelectSingleNode("Task");
-                    sCustomTaskTypeShortCode = taskNode.Attributes["CustomTaskTypeId"].Value;
+                    sCustomTaskTypeShortCode = taskNode.Attributes["CustomTaskType"].Value;
                 }
             }
 
