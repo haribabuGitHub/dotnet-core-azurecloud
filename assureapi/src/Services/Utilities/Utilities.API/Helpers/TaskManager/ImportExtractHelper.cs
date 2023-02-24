@@ -539,6 +539,41 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Save Optionset json string.
+        /// </summary>
+        /// <param name="sOptionsetName">sOptionsetName.</param>
+        /// <param name="iOptionsetId">iOptionsetId.</param>
+        /// <param name="importExtractOptionSetJson">importExtractOptionSetJson.</param>
+        /// <param name="configJson">configJson.</param>
+        /// <param name="iTaskTypeId">iTaskTypeId.</param>
+        /// <param name="iSubTaskId">iSubTaskId.</param>
+        /// <returns>Option Set Id from Tm_optionset table.</returns>
+        public int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId, int iSubTaskId)
+        {
+            DbWriter dbWriter = DbFactory.GetDbWriter(this.objUser.ConnectionStrings.TaskManagerDataSource);
+            dbWriter.Tables.Add("TM_OPTIONSET");
+            dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
+            dbWriter.Fields.Add("JSON_STRING", importExtractOptionSetJson);
+            dbWriter.Fields.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
+            dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
+            dbWriter.Fields.Add("DTTM_LAST_RUN", null);
+            dbWriter.Fields.Add("CONFIG_JSON", configJson);
+            dbWriter.Fields.Add("SUB_TASK_ID", iSubTaskId);
+            if (iOptionsetId == 0)
+            {
+                iOptionsetId = this.GetNextOptionsetId();
+                dbWriter.Fields.Add("OPTIONSET_ID", iOptionsetId);
+            }
+            else
+            {
+                dbWriter.Where.Add("OPTIONSET_ID= " + iOptionsetId);
+            }
+
+            dbWriter.Execute();
+            return iOptionsetId;
+        }
+
+        /// <summary>
         /// SaveXMLSettings in parms name value table.
         /// </summary>
         /// <param name="tMModel">tMModel.</param>
@@ -666,40 +701,6 @@ namespace Utilities.API.Helpers.TaskManager
             };
             string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
             return this.SaveOptionSetJson(sOptionsetName, extractToolOption.OptionSetId, importExtractOptionSetJson, extractToolOption.OptionSetJson, extractToolOption.TaskTypeId, extractToolOption.SubTaskTypeId);
-        }
-
-        /// <summary>
-        /// Save Optionset json string.
-        /// </summary>
-        /// <param name="sOptionsetName">sOptionsetName.</param>
-        /// <param name="iOptionsetId">iOptionsetId.</param>
-        /// <param name="importExtractOptionSetJson">importExtractOptionSetJson.</param>
-        /// <param name="configJson">configJson.</param>
-        /// <param name="iTaskTypeId">iTaskTypeId.</param>
-        /// <returns>Option Set Id from Tm_optionset table.</returns>
-        public int SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string importExtractOptionSetJson, string configJson, int iTaskTypeId, int iSubTaskId)
-        {
-            DbWriter dbWriter = DbFactory.GetDbWriter(this.objUser.ConnectionStrings.TaskManagerDataSource);
-            dbWriter.Tables.Add("TM_OPTIONSET");
-            dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
-            dbWriter.Fields.Add("JSON_STRING", importExtractOptionSetJson);
-            dbWriter.Fields.Add("DSNID", this.objUser.objRiskmasterDatabase.DataSourceId);
-            dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
-            dbWriter.Fields.Add("DTTM_LAST_RUN", null);
-            dbWriter.Fields.Add("CONFIG_JSON", configJson);
-            dbWriter.Fields.Add("SUB_TASK_ID", iSubTaskId);
-            if (iOptionsetId == 0)
-            {
-                iOptionsetId = this.GetNextOptionsetId();
-                dbWriter.Fields.Add("OPTIONSET_ID", iOptionsetId);
-            }
-            else
-            {
-                dbWriter.Where.Add("OPTIONSET_ID= " + iOptionsetId);
-            }
-
-            dbWriter.Execute();
-            return iOptionsetId;
         }
 
         /// <summary>
