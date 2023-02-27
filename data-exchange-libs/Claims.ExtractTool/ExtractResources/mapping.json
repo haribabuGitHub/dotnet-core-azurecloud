@@ -4745,29 +4745,25 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
           "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
           "Text": "PatLastName",
-          "profile": "Fixed6Length",
-          "IsRequiredField": true
+          "profile": "Fixed6Length"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
           "fieldDescription": "Claim Search->Claimant->Claimant First Name",
           "Text": "PatFirstName",
-          "profile": "Fixed1LengthFN",
-          "IsRequiredField": true
+          "profile": "Fixed1LengthFN"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
           "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
           "Text": "DOB",
-          "profile": "Fixed8LengthYYYYMMDD",
-          "IsRequiredField": true
+          "profile": "Fixed8LengthYYYYMMDD"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
           "fieldDescription": "Claim Search->Claimant->Claimant Gender",
           "Text": "Gender",
-          "profile": "Fixed1LengthMMSEA",
-          "IsRequiredField": true
+          "profile": "Fixed1LengthMMSEA"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
@@ -4832,6 +4828,12 @@
           "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
           "fieldDescription": "Claim Search->EVENT->Event Info->Department",
           "Text": "Department",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "Text": "ClaimNumber",
           "profile": "IgnoreFieldInExtract"
         }
       ],
