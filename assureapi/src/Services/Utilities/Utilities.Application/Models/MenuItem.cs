@@ -51,6 +51,11 @@ namespace Utilities.Application.Models
         /// Gets or sets Css Class.
         /// </summary>
         public string CssClass { get; set; }
+
+        /// <summary>
+        /// Gets or sets Params.
+        /// </summary>
+        public string Params { get; set; }
     }
 
 }

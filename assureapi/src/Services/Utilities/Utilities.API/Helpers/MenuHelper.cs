@@ -584,6 +584,16 @@ namespace Utilities.API.Helpers
         private const int AUTOMAILMERGESETUPFUNCID = 1204100;
 
         /// <summary>
+        /// Admin Schedule List.
+        /// </summary>
+        private const int ADMINSCHEDULELISTFUNCID = 1204200;
+
+        /// <summary>
+        /// User Document FUP Func Id.
+        /// </summary>
+        private const int USERDOCUMENTFUPFUNCID = 1204300;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -650,6 +660,7 @@ namespace Utilities.API.Helpers
                     item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                     item.Href = xItem.Attribute("href").Value;
                     item.CssClass = xItem.Attribute("cssClass") != null ? xItem.Attribute("cssClass").Value : string.Empty;
+                    item.Params = xItem.Attribute("params") != null && !string.IsNullOrEmpty(xItem.Attribute("params").Value) ? xItem.Attribute("params").Value : string.Empty;
                     item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
                     if (string.IsNullOrEmpty(item.Href))
                     {
@@ -797,6 +808,7 @@ namespace Utilities.API.Helpers
                 "VSSInterfaceLog" => objHelper.VssInterfaceLogPermission(userLogin, objSettings, VSSINTERFACELOGFUNCID),
                 "DocumentMapping" => objHelper.DocumentAndUserDataMappingPermission(userLogin, objSettings, DOCUMENTMAPPINGFUNCID),
                 "UserDataMapping" => objHelper.DocumentAndUserDataMappingPermission(userLogin, objSettings, USERDATAMAPPINGFUNCID),
+                "UserDataMappingFUP" => objHelper.DocumentAndUserDataMappingPermission(userLogin, objSettings, USERDOCUMENTFUPFUNCID),
                 "FileMarkMappings" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FILEMARKMAPPINGFUNCID),
                 "PolicySearchDataMapping" => objHelper.PolicySearchDataMappingPermission(userLogin, objSettings, POLICYSEARCHDATAMAPPINGFUNCID),
                 "FUPFileLayout" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FUPFILELAYOUTFUNCID),
@@ -809,6 +821,7 @@ namespace Utilities.API.Helpers
                 "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "JurisOptions" => objHelper.GetSecuritySettings(JURISOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
