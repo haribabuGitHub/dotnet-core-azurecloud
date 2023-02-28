@@ -626,7 +626,7 @@ namespace Utilities.API.Helpers.TaskManager
                 if (nextUtc1.Date <= enddateTime.Date && count < 10)
                 {
                     occurrence.Value = count + 1;
-                    occurrence.Label = this.GetTMUIDate(nextUtc1, userLogin);
+                    occurrence.Label = Conversion.GetUTCUIDate(nextUtc1, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, userLogin.ConnectionStrings);
                     taskOccurrence.OccurrenceList.Add(occurrence);
                     this.GetNextOccurrence(nextUtc1, cronExpression, enddateTime, userLogin, count + 1, taskOccurrence);
                 }
@@ -637,11 +637,6 @@ namespace Utilities.API.Helpers.TaskManager
             }
 
             return taskOccurrence;
-        }
-
-        private string GetTMUIDate(DateTime date, UserLogin userLogin)
-        {
-            return string.Format("{0} {1}", Conversion.GetUIDate(date.ToShortDateString(), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, userLogin.ConnectionStrings), Conversion.GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("hhmmss")));
         }
 
         private StringBuilder UpdateXmlByTaskName(string taskName, dynamic jobDetails, UserLogin userlogin, StringBuilder sXml)

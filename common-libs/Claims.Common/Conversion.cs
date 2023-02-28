@@ -768,22 +768,24 @@ namespace Claims.Common
             return sReturnTimeString;
         }
 
-
-        public static string GetTimeWithSecondsAMPM(string p_sTimeString)
+        public static string GetUTCUIDate(DateTime date, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            string sReturnTimeString;
+            return $"{Conversion.GetUIDate(date.ToShortDateString(), sLangCode, p_iClientId, configJson, ConnectionStringKeys)} {GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("HHmmss"))}";
+        }
+
+
+        private static string GetTimeWithSecondsAMPM(string timeString)
+        {
             try
             {
-                if ((p_sTimeString == null) || (p_sTimeString.Trim() == ""))
-                    return "";
-
-                sReturnTimeString = DateTime.ParseExact(p_sTimeString, "HHmmss", CultureInfo.CurrentCulture).ToString("hh:mm:ss tt");
+                timeString = string.IsNullOrEmpty(timeString) ? string.Empty : DateTime.ParseExact(timeString, "HHmmss", CultureInfo.InvariantCulture).ToString("hh:mm:ss tt");
             }
             catch
             {
                 return string.Empty;
             }
-            return sReturnTimeString;
+
+            return timeString;
         }
 
         /// <summary>Gets a common 24-hour time format for RISKMASTER</summary>
