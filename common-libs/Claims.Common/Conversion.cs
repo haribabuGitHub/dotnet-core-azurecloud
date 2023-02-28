@@ -768,7 +768,16 @@ namespace Claims.Common
             return sReturnTimeString;
         }
 
-        public static string GetUTCUIDate(DateTime date, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        /// <summary>
+        ///  Get the utc date time and converts the 24 hour format to 12 hour format in AM/PM.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="sLangCode"></param>
+        /// <param name="p_iClientId"></param>
+        /// <param name="configJson"></param>
+        /// <param name="ConnectionStringKeys"></param>
+        /// <returns> the utc date time in 12hrs format. </returns>
+        public static string GetUIDateWithTime(DateTime date, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             return $"{GetUIDate(date.ToShortDateString(), sLangCode, p_iClientId, configJson, ConnectionStringKeys)} {GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("HHmmss"))}";
         }

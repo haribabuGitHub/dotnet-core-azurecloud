@@ -626,7 +626,7 @@ namespace Utilities.API.Helpers.TaskManager
                 if (nextUtc1.Date <= enddateTime.Date && count < 10)
                 {
                     occurrence.Value = count + 1;
-                    occurrence.Label = Conversion.GetUTCUIDate(nextUtc1, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, userLogin.ConnectionStrings);
+                    occurrence.Label = Conversion.GetUIDateWithTime(nextUtc1, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, userLogin.ConnectionStrings);
                     taskOccurrence.OccurrenceList.Add(occurrence);
                     this.GetNextOccurrence(nextUtc1, cronExpression, enddateTime, userLogin, count + 1, taskOccurrence);
                 }
