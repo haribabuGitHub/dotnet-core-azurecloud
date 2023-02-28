@@ -768,6 +768,24 @@ namespace Claims.Common
             return sReturnTimeString;
         }
 
+
+        public static string GetTimeWithSecondsAMPM(string p_sTimeString)
+        {
+            string sReturnTimeString;
+            try
+            {
+                if ((p_sTimeString == null) || (p_sTimeString.Trim() == ""))
+                    return "";
+
+                sReturnTimeString = DateTime.ParseExact(p_sTimeString, "HHmmss", CultureInfo.CurrentCulture).ToString("hh:mm:ss tt");
+            }
+            catch
+            {
+                return string.Empty;
+            }
+            return sReturnTimeString;
+        }
+
         /// <summary>Gets a common 24-hour time format for RISKMASTER</summary>
         /// <param name="date">DateTime to be converted into Riskmaster Database time format "HHMMSS."</param>
         /// <returns>String value for DateTime date in "HHMMSS" format.</returns>
