@@ -1107,55 +1107,55 @@ namespace Search.Infrastructure.Helpers
                             this.GetCriteriaOnTextType(obj1, ref criteria, arrlstQueryTables, objSearchRun);
                             break;
                         case GlobalConstants.SSN: ////field type "SSN"
-                            string searchValue = objField.SearchInputValue ?? objField.Operation;
-                            string searchOperator = objField.Operation;
-                            this.GetCriteriaOnSSnType(objField, ref criteria, arrlstQueryTables, searchValue, searchOperator);
+                            string searchValue = obj1.SearchInputValue ?? obj1.Operation;
+                            string searchOperator = obj1.Operation;
+                            this.GetCriteriaOnSSnType(obj1, ref criteria, arrlstQueryTables, searchValue, searchOperator);
                             break;
                         case GlobalConstants.NUMERIC: ////field type "Currency" and "Numeric"
-                            this.GetCriteriaOnNumericType(objField, ref criteria, arrlstQueryTables);
+                            this.GetCriteriaOnNumericType(obj1, ref criteria, arrlstQueryTables);
 
                             break;
                         case GlobalConstants.CURRENCY:
-                            this.GetCaseOnCurrencyType(objField, ref criteria, arrlstQueryTables);
+                            this.GetCaseOnCurrencyType(obj1, ref criteria, arrlstQueryTables);
                             break;
                         case GlobalConstants.ORGH_LOOKUP: ////field type "orgh"
-                            this.GetCaseOnOrgLookUpType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
+                            this.GetCaseOnOrgLookUpType(obj1, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
                             break;
 
                         case GlobalConstants.CHECK_BOX:
-                            this.GetCriteriaOnCheckboxType(objField, ref criteria, arrlstQueryTables, objSearchRun);
+                            this.GetCriteriaOnCheckboxType(obj1, ref criteria, arrlstQueryTables, objSearchRun);
                             break;
                         case GlobalConstants.DATE: ////field type "date"
-                            this.GetCaseCriteriaOnDate(objField, ref criteria, arrlstQueryTables);
+                            this.GetCaseCriteriaOnDate(obj1, ref criteria, arrlstQueryTables);
                             break;
                         case GlobalConstants.TIME: ////field type "time"
-                            this.GetCriteriaOntime(objField, ref criteria, arrlstQueryTables);
+                            this.GetCriteriaOntime(obj1, ref criteria, arrlstQueryTables);
                             break;
                         case GlobalConstants.TABLE_LIST: ////field type "tablelist"
-                            this.GetCaseTABLELIST(objField, ref criteria, arrlstQueryTables, objSearchRun);
+                            this.GetCaseTABLELIST(obj1, ref criteria, arrlstQueryTables, objSearchRun);
                             break;
                         case GlobalConstants.TEXTML:
                         case GlobalConstants.FREECODE:
-                            this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables);
+                            this.GetCriteriaOnTextMLOrFreeCode(obj1, ref criteria, arrlstQueryTables);
                             break;
                         case GlobalConstants.CODE_MULTILOOKUP:
                         case GlobalConstants.CODE_LOOKUP:
-                            this.CheckCodeTypeValues(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            this.CheckCodeTypeValues(obj1, ref criteria, arrlstQueryTables, criteriaAddendum);
                             break;
                         case GlobalConstants.ENTITY_LIST:
-                            objResultListHelper.SuppleFieldCheck(objField);
-                            this.GetCriteriaOnEntityListType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            objResultListHelper.SuppleFieldCheck(obj1);
+                            this.GetCriteriaOnEntityListType(obj1, ref criteria, arrlstQueryTables, criteriaAddendum);
                             break;
                         case GlobalConstants.ATTACHEDRECORD: ////field type "attachedrecord"
-                            this.GetCriteriaATTACHEDRECORD(objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria);
+                            this.GetCriteriaATTACHEDRECORD(obj1, ref criteria, arrlstQueryTables, ref includeSecondaryCritria);
                             break;
                         ////Handle the User lookup foe Query Tables
                         case GlobalConstants.USER_LOOKUP:
                         case GlobalConstants.USER_MULTILOOKUP:
-                            this.GetCriteriaOnUserMultiLookUpType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
+                            this.GetCriteriaOnUserMultiLookUpType(obj1, ref criteria, arrlstQueryTables, criteriaAddendum);
                             break;
                         case GlobalConstants.ENTITY:
-                            this.GetCriteriaOnEntityType(objField, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
+                            this.GetCriteriaOnEntityType(obj1, ref criteria, arrlstQueryTables, objSearchRun, ref adminSearchCount);
                             break;
                     }
                 }
@@ -1207,7 +1207,7 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
-            searchValue = string.IsNullOrEmpty(objField.CodeId) ? objSearch.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
+            searchValue = string.IsNullOrEmpty(objField.CodeValues[0].CodeId) ? objSearch.GetCodeIdFromShortCode(objField.CodeValues[0].ShortCode, objField.CodeTable, objField.Text) : objField.CodeValues[0].CodeId;
 
             searchOperator = objField.Operation;
             string temp = string.Empty;
@@ -1248,7 +1248,7 @@ namespace Search.Infrastructure.Helpers
 
         private void CheckCodeTypeValues(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
         {
-            if (objField.CodeValues != null)
+            if (objField.CodeValues != null && objField.CodeValues.Count > 0)
             {
                 if (objField.CodeValues.Count == 1 && objField.Type == GlobalConstants.CODE_LOOKUP)
                 {
@@ -1259,7 +1259,7 @@ namespace Search.Infrastructure.Helpers
                     this.GetCriteriaOnMultiCodeType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
                 }
             }
-            else if (objField.CodeIDValues != null)
+            else if (objField.CodeIDValues != null && objField.CodeIDValues.Count > 0)
             {
                 if (objField.CodeIDValues.Count == 1 && objField.Type == GlobalConstants.CODE_LOOKUP)
                 {
@@ -1705,9 +1705,9 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             string searchValue = string.Empty;
             string orgChilren = string.Empty;
-            if (objField.CodeList != null)
+            if (objField.CodeId != null)
             {
-                searchValue = objField.CodeList;
+                searchValue = objField.CodeId;
             }
 
             searchOperator = objField.Operation;
