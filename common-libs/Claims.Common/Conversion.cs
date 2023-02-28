@@ -768,6 +768,35 @@ namespace Claims.Common
             return sReturnTimeString;
         }
 
+        /// <summary>
+        ///  Get the utc date time and converts the 24 hour format to 12 hour format in AM/PM.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="sLangCode"></param>
+        /// <param name="p_iClientId"></param>
+        /// <param name="configJson"></param>
+        /// <param name="ConnectionStringKeys"></param>
+        /// <returns> the utc date time in 12hrs format. </returns>
+        public static string GetUIDateWithTime(DateTime date, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            return $"{GetUIDate(date.ToShortDateString(), sLangCode, p_iClientId, configJson, ConnectionStringKeys)} {GetTimeWithSecondsAMPM(date.ToUniversalTime().ToString("HHmmss"))}";
+        }
+
+
+        private static string GetTimeWithSecondsAMPM(string timeString)
+        {
+            try
+            {
+                timeString = string.IsNullOrEmpty(timeString) ? string.Empty : DateTime.ParseExact(timeString, "HHmmss", CultureInfo.InvariantCulture).ToString("hh:mm:ss tt");
+            }
+            catch
+            {
+                return string.Empty;
+            }
+
+            return timeString;
+        }
+
         /// <summary>Gets a common 24-hour time format for RISKMASTER</summary>
         /// <param name="date">DateTime to be converted into Riskmaster Database time format "HHMMSS."</param>
         /// <returns>String value for DateTime date in "HHMMSS" format.</returns>
