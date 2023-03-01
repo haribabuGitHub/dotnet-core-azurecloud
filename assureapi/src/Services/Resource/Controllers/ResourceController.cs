@@ -5,12 +5,9 @@ namespace Claims.ResourceAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Net.Http;
-    using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Models;
