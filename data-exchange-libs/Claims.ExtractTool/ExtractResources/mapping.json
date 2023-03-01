@@ -4687,7 +4687,17 @@
       ]
     },
     "MMSEA-QUERY": {
-      "exportType": "FIXEDLENGTH",
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "Query Input",
+          "appendDateTime": true,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
       "displayColumnHeads": false,
       "searchCategory": "claim",
       "searchName": "",
@@ -4871,6 +4881,13 @@
             }
           ],
           "CodeTable": "LINE_OF_BUSINESS"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+          "Text": "ClaimantRowId",
+          "Operation": "<>",
+          "SearchInputValue": "0"
         }
       ],
       "trailerRecords": [
