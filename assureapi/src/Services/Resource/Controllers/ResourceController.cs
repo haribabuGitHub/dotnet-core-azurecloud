@@ -22,8 +22,6 @@ namespace Claims.ResourceAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Resource.API.Helpers;
-    using Resource.API.Models;
 
     /// <summary>
     /// ResourceController class.
@@ -62,11 +60,6 @@ namespace Claims.ResourceAPI.Controllers
         /// Gets or sets Request Scheme.
         /// </summary>
         private readonly bool isHttps = false;
-
-        /// <summary>
-        /// The mDIMenu.
-        /// </summary>
-        private XDocument mDIMenu = null;
 
         /// <summary>
         /// The user login.
@@ -446,88 +439,6 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// Gets the Zones List.
-        /// </summary>
-        /// <param name="userName"> User Name.</param>
-        /// <param name="viewId"> View Id.</param>
-        /// <returns>Zones List.</returns>
-        [HttpGet]
-        [Route("zones/{viewId?}")]
-        public IActionResult Zones(string userName, int viewId = 0)
-        {
-            MdiMenu mdiMenu;
-            List<ZoneItem> zoneList;
-            ZoneItem zoneitem;
-            try
-            {
-                zoneList = new List<ZoneItem>();
-                mdiMenu = new MdiMenu();
-                this.mDIMenu = mdiMenu.MDISecureMenu("all", viewId, this.UserLogin, this.ClientId);
-                string zoneName = mdiMenu.GetUserPreferenceZone(this.UserLogin);
-                if (true)
-                {
-                    zoneitem = new ZoneItem();
-                    zoneitem.Title = "Dashboard";
-                    zoneitem.Ref = "dashboard";
-                    zoneitem.IconName = "dashboard";
-                    zoneitem.MenuUrl = "/riskmasterux/#/dashboard";
-                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                    zoneList.Add(zoneitem);
-                }
-
-                if (!this.CheckZone("document", "false"))
-                {
-                    zoneitem = new ZoneItem();
-                    zoneitem.Title = "Claims";
-                    zoneitem.Ref = "claims";
-                    zoneitem.IconName = "description";
-                    zoneitem.MenuUrl = "/riskmasterux/document/#/document";
-                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                    zoneList.Add(zoneitem);
-                }
-
-                if (!this.CheckZone("maintenance", "false"))
-                {
-                    zoneitem = new ZoneItem();
-                    zoneitem.Title = "Maintenance";
-                    zoneitem.Ref = "maintenance";
-                    zoneitem.IconName = "build";
-                    zoneitem.MenuUrl = "/riskmasterux/document/#/maintenance";
-                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                    zoneList.Add(zoneitem);
-                }
-
-                if (!this.CheckZone("security", "false"))
-                {
-                    zoneitem = new ZoneItem();
-                    zoneitem.Title = "Security";
-                    zoneitem.Ref = "security";
-                    zoneitem.IconName = "security";
-                    zoneitem.MenuUrl = "/riskmasterux/document/#/security";
-                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                    zoneList.Add(zoneitem);
-                }
-
-                if (this.userLogin.IsAllowedEx(400000))
-                {
-                    zoneitem = new ZoneItem();
-                    zoneitem.Title = "Configuration Manager";
-                    zoneitem.Ref = "configuration";
-                    zoneitem.IconName = "perm_data_setting";
-                    zoneitem.MenuUrl = "menu";
-                    zoneitem.Active = zoneitem.Title.ToLower() == zoneName.ToLower();
-                    zoneList.Add(zoneitem);
-                }
-
-                return this.Ok(zoneList);
-            }
-            catch (Exception ex)
-            {
-                throw new RMAppException(ex.Message);
-            }
-        }
-
-        /// <summary>
         /// Test route for platform.
         /// </summary>
         /// <returns>this is a test route.</returns>
@@ -562,41 +473,6 @@ namespace Claims.ResourceAPI.Controllers
                 {
                     start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
                 }
-            }
-        }
-
-        /// <summary>
-        /// Method will be used to check particular zone is present in MDIMenu xml or not.
-        /// </summary>
-        /// <param name="zoneName">The zone name.</param>
-        /// <param name="attributeValue">The Attribute Value.</param>
-        /// <returns>true or false.</returns>
-        private bool CheckZone(string zoneName, string attributeValue)
-        {
-            try
-            {
-                XElement parent, child;
-
-                IEnumerable<XElement> query = from c in this.mDIMenu.Descendants()
-                                              where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
-                                              select c;
-                parent = query.FirstOrDefault();
-                if (parent != null)
-                {
-                    query = from d in parent.Descendants()
-                            where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
-                            select d;
-                    child = query.FirstOrDefault();
-                    return child != null;
-                }
-                else
-                {
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new RMAppException(ex.Message);
             }
         }
     }

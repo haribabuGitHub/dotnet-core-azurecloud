@@ -77,6 +77,7 @@ namespace Claims.Cache
             get;
             set;
         }
+
         #endregion properties
 
         #region Constructor Destructor
@@ -456,8 +457,8 @@ namespace Claims.Cache
                 if (m_Cache.ContainsKey(sKey))
                     return m_Cache.RetriveValue<XDocument>(sKey);
                 else
-                {                    
-                    XDocument mdiMenu = XDocument.Load(path + "//Mdi//UXMDIMenu.xml");
+                {
+                    XDocument mdiMenu = XDocument.Load(Path.Combine(path, Path.Combine("App_Data", "UXMDIMenu.xml")));
                     m_Cache.Add(sKey, mdiMenu);
                     return mdiMenu;
                 }
