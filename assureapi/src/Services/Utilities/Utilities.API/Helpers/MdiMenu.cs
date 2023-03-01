@@ -1,7 +1,7 @@
 ﻿// <copyright file="MdiMenu.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Resource.API.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -17,6 +17,7 @@ namespace Resource.API.Helpers
     using Claims.ExceptionTypes;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Hosting;
 
     /// <summary>
     /// MdiMenu class.
@@ -194,8 +195,9 @@ namespace Resource.API.Helpers
         /// <param name="p_iViewId">View Id.</param>
         /// <param name="userLogin">User Login.</param>
         /// <param name="clientId">Client Id.</param>
+        /// <param name="hostEnvironment">Host Environment.</param>
         /// <returns>Xdocument Data.</returns>
-        public XDocument MDISecureMenu(string zoneName, int p_iViewId, UserLogin userLogin, int clientId)
+        public XDocument MDISecureMenu(string zoneName, int p_iViewId, UserLogin userLogin, int clientId, IWebHostEnvironment hostEnvironment)
         {
             string sLangCode = userLogin.objUser.NlsCode.ToString();
             RMConfigurator rMConfigurator = new RMConfigurator(userLogin.Configuration);
@@ -206,7 +208,7 @@ namespace Resource.API.Helpers
             ColLobSettings oColLobSettings = null;
             DbReader objReader = null;
             LocalCache objCache = null;
-            this.GetSetCachingData(sLangCode, clientId, rMConfigurator, localCache);
+            this.GetSetCachingData(sLangCode, clientId, localCache, hostEnvironment);
             bool isCloudDeployed = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed").ToLower());
             try
             {
@@ -872,8 +874,8 @@ namespace Resource.API.Helpers
         /// </summary>
         /// <param name="sLangCode">Language Code.</param>
         /// <param name="clientId">Client Id.</param>
-        /// <param name="rMConfigurator">RM COnfigurator.</param>
-        private void GetSetCachingData(string sLangCode, int clientId, RMConfigurator rMConfigurator, LocalCache localCache)
+        /// <param name="hostEnvironment">host Environment.</param>
+        private void GetSetCachingData(string sLangCode, int clientId, LocalCache localCache, IWebHostEnvironment hostEnvironment)
         {
             if (string.IsNullOrEmpty(sLangCode))
             {
@@ -881,7 +883,7 @@ namespace Resource.API.Helpers
             }
 
             string cacheKey = "MDIMenu_" + sLangCode + "_" + clientId;
-            this.mDIMenu = localCache.GetMDIMenu(cacheKey, rMConfigurator.AppFilesPath);
+            this.mDIMenu = localCache.GetMDIMenu(cacheKey, hostEnvironment.ContentRootPath);
         }
 
         private void MdiSecureMenu1(UserLogin userLogin, SysSettings oSettings)
