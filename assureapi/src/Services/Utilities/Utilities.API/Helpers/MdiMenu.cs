@@ -200,7 +200,6 @@ namespace Utilities.API.Helpers
         public XDocument MDISecureMenu(string zoneName, int p_iViewId, UserLogin userLogin, int clientId, IWebHostEnvironment hostEnvironment)
         {
             string sLangCode = userLogin.objUser.NlsCode.ToString();
-            RMConfigurator rMConfigurator = new RMConfigurator(userLogin.Configuration);
             SmsPermissions smsPermissions = new SmsPermissions();
             LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin.Configuration, userLogin.ConnectionStrings);
             SysSettings oSettings = null;
