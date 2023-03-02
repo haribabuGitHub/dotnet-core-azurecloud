@@ -23,14 +23,28 @@ namespace ImportTools.Helpers
             ImportToolDataModelPostgreDbHelper = new PostGreHelper<ImportToolDataModel>(Globals);
         }
 
-        public void SaveJsonInStagingDb(string outputJson, Globals Globals)
+        //sbose34 changes for RMA-100724-start
+        public void SaveJsonInStagingDb(string outputJson, Globals Globals, Dictionary <string,dynamic> dict)
         {
-            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@jsonValue", outputJson, NpgsqlDbType.Jsonb);
-            string cmdst = "insert into " + Globals.ImportType + "(Data) values(@jsonValue)";
-            IDbDataParameter[] parameters = { parm};
+            
+            IDbDataParameter param;
+            IDbDataParameter[] parameters=new IDbDataParameter[15];
+            int i = 3;
+
+            parameters[0] = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@jsonValue", outputJson, NpgsqlDbType.Jsonb);
+            parameters[1] = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@jobid", Globals.JobId, NpgsqlDbType.Integer);
+            parameters[2] = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@claimrefid", string.Empty, NpgsqlDbType.Varchar);
+
+            foreach (var item in dict)
+            { 
+             param = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@" + item.Key, item.Value, NpgsqlDbType.Varchar);
+             parameters[i] = param;
+             i++;
+            }
+
+            string cmdst = "insert into " + Globals.ImportType + "(Data,jobid,claimrefid,id,dsnname,clientid,validatingmachineid,importingmachineid,validationdone,isvalidating,isvalidobject,recordimported,isimporting,importwarning,importerror) values(@jsonValue,@jobid,@claimrefid,@id,@dsnname,@clientid,@validatingmachineid,@importingmachineid,@validationdone,@isvalidating,@isvalidobject,@recordimported,@isimporting,@importwarning,@importerror)";
             this.ImportToolDataModelPostgreDbHelper.SaveRecord(cmdst, parameters);
         }
-
 
         public List<ImportToolDataModel> GetDataValidationRecords(Globals Globals)
         {
@@ -39,20 +53,19 @@ namespace ImportTools.Helpers
             {
                 { "@ClaimsDsnName", Globals.DSNName },
                 { "@ClientId", Globals.ClientId },
+                { "@IsValidating", "True" }
             };
 
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where ");
 
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
-                string Jobid = Globals.JobId.ToString();
-                dicParam.Add("@JobId", Jobid);
-                cmdst.Append("DATA-> 'ClaimsDsnName'  ? @ClaimsDsnName and DATA-> 'ClientId' ? @ClientId and DATA-> 'IsValidating' <> 'true'  and DATA->> 'JobId' = @JobId");
-
+                dicParam.Add("@JobId", Globals.JobId.ToString());
+                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating  and jobid = @JobId");
             }
             else
             {
-                cmdst.Append("DATA-> 'ClaimsDsnName'  ? @ClaimsDsnName and DATA-> 'ClientId' ? @ClientId and DATA-> 'IsValidating' <> 'true' ");
+                cmdst.Append("dsnname =@ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating ");
             }
 
             validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
@@ -69,15 +82,16 @@ namespace ImportTools.Helpers
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
                 { "@ClaimsDsnName", Globals.DSNName },
-                { "@ClientId",Globals.ClientId},
+                { "@ClientId", Globals.ClientId },
+                { "@IsValidating", "True" }
             };
 
-             cmdst.Append("DATA-> 'ClaimsDsnName' ? @ClaimsDsnName and DATA-> 'IsValidating' <> 'true' and DATA-> 'ClientId' ? @ClientId");
+            cmdst.Append("dsnname = @ClaimsDsnName and clientid = @ClientId and isvalidating <> @IsValidating");
+
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
-                string Jobid = Globals.JobId.ToString();
-                dicParam.Add("@JobId", Jobid);
-                cmdst.Append(" and DATA->> 'JobId' = @JobId");
+                dicParam.Add("@JobId", Globals.JobId.ToString());
+                cmdst.Append(" and jobid = @JobId");
             }
 
             cmdst.Append(" Limit 100");
@@ -98,27 +112,30 @@ namespace ImportTools.Helpers
             {
                 { "@ClaimsDsnName", Globals.DSNName },
                 { "@ClientId", Globals.ClientId },
+                { "@IsValidObject", "True" },
+                { "@ValidationDone", "True" },
+                { "@RecordImported", "True" },
+                { "@ImportError", "True" },
+                { "@ImportWarning", "True" },
+                { "@IsImporting", "True" }
             };
 
-           cmdst.Append(" DATA-> 'ClaimsDsnName' ? @ClaimsDsnName and DATA-> 'ClientId' ? @ClientId");
-            cmdst.Append(" and DATA-> 'IsValidObject' = 'true' and DATA-> 'ValidationDone' = 'true' and DATA-> 'RecordImported' <> 'true' ");
-           cmdst.Append(" and DATA-> 'ImportError' <> 'true' and DATA-> 'ImportWarning' <> 'true' ");
-           cmdst.Append(" and (DATA-> 'ClaimsRefId' <> '0' OR DATA-> 'ClaimsRefId' <> null) and DATA-> 'IsImporting' <> 'true'");
+            cmdst.Append(" dsnname = @ClaimsDsnName and clientid = @ClientId");
+            cmdst.Append(" and isvalidobject = @IsValidObject and validationdone =@ValidationDone and recordimported <> @RecordImported ");
+            cmdst.Append(" and importerror <> @ImportError and importwarning <> @ImportWarning ");
+            cmdst.Append(" and (claimrefid <> '0' OR claimrefid <> '') and isimporting <> @IsImporting");
 
             if (Globals.ImportTaskSpecific && Globals.JobId > 0)
             {
-                string Jobid = Globals.JobId.ToString();
-                dicParam.Add("@JobId", Jobid);
-               cmdst.Append(" and DATA->> 'JobId' = @JobId");
-
+                dicParam.Add("@JobId", Globals.JobId.ToString());
+                cmdst.Append(" and jobid = @JobId");
 
             }
             else if (Globals.IsSilentmode)
             {
-                string Jobid = Globals.JobId.ToString();
-                dicParam.Add("@JobId", Jobid);
+                dicParam.Add("@JobId", Globals.JobId.ToString());
                 dicParam.Add("@ValidatingMachineId", Common.GetLocalIPAddress());
-                cmdst.Append(" and DATA->> 'JobId' = @JobId and DATA-> 'ValidatingMachineId' ? @ValidatingMachineId ");
+                cmdst.Append(" and jobid = @JobId and validatingmachineid = @ValidatingMachineId  ");
             }
 
             List<ImportToolDataModel> validrecords = ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
@@ -131,12 +148,11 @@ namespace ImportTools.Helpers
         {
             List<ProcessLogObject> validrecords;
             string cmdst;
-            string Jobid = Globals.JobId.ToString();
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
-                { "@jobid", Jobid }
+                { "@jobid", Globals.JobId.ToString() }
             };
-            cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' = @jobid";
+            cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' =@jobid";
             validrecords = this.ProcessLogObjectPostgreDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
@@ -150,13 +166,10 @@ namespace ImportTools.Helpers
 
             string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(importToolDataModel);
             string Cmdtext;
+            IDbDataParameter[] parameters = (IDbDataParameter[])CreateParmsforParalleRecord(importToolDataModel, sreturnvalue);
 
-            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@id", importToolDataModel.Id, NpgsqlDbType.Varchar);
-            var parm2 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@data", sreturnvalue, NpgsqlDbType.Jsonb);
+            Cmdtext = "UPDATE " + Globals.ImportType + "  SET Data= @data, validatingmachineid=@validatingmachineid,isvalidating=@isValidating, isvalidobject=@validobject,recordimported=@recordimported,isimporting=@isimporting,importerror=@importerror,importwarning=@importwarning,validationdone=@validationdone WHERE Id = @Id and isvalidating <> @isValidating";
             
-            Cmdtext = "UPDATE " + Globals.ImportType + "  SET DATA= @data WHERE DATA->'Id'? @id and DATA->'IsValidating'<> 'true' ";
-            IDbDataParameter[] parameters = { parm, parm2 };
-
             return this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
 
         }
@@ -170,13 +183,10 @@ namespace ImportTools.Helpers
 
             string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(importToolDataModel);
             string Cmdtext;
+            IDbDataParameter[] parameters = (IDbDataParameter[])CreateParmsforParalleRecord(importToolDataModel, sreturnvalue);
 
-            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@Id", importToolDataModel.Id, NpgsqlDbType.Varchar);
-            var parm2 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@data", sreturnvalue, NpgsqlDbType.Jsonb);
-
-            Cmdtext = "UPDATE " + Globals.ImportType + "  SET Data= @data WHERE Data->'Id'? @Id and Data->'IsImporting'<> 'true'";
-            IDbDataParameter[] parameters = { parm, parm2 };
-
+            Cmdtext = "UPDATE " + Globals.ImportType + "  SET Data= @data, validatingmachineid=@validatingmachineid,isvalidating=@isValidating, isvalidobject=@validobject,recordimported=@recordimported,isimporting=@isimporting,importerror=@importerror,importwarning=@importwarning,validationdone=@validationdone WHERE Id = @Id and isimporting <> @IsImporting";
+            
             return ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
 
         }
@@ -209,15 +219,14 @@ namespace ImportTools.Helpers
             {
                 case "VALIDATINGMACHINEID":
                     dicParam.Add("@ValidatingMachineId", Common.GetLocalIPAddress());
-                    
-                    cmdst.Append("DATA-> 'Id' ? @Id  and DATA-> 'ValidatingMachineId' ? @ValidatingMachineId");
+                    cmdst.Append("Id = @Id  and validatingmachineid = @ValidatingMachineId");
                     validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 
 
                     break;
                 case "IMPORTINGMACHINEID":
                     dicParam.Add("@ImportingMachineId", Common.GetLocalIPAddress());
-                    cmdst.Append("DATA-> 'Id' ? @Id  and DATA-> 'ImportingMachineId' ? @ImportingMachineId");
+                    cmdst.Append("Id = @Id  and importingmachineid = @ImportingMachineId");
                     validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 
                     break;
@@ -247,11 +256,18 @@ namespace ImportTools.Helpers
 
             var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@Id", importModel.Id, NpgsqlDbType.Varchar);
             var parm1 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@data", sreturnvalue, NpgsqlDbType.Jsonb);
+            var parm2= this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@isvalidating", importModel.IsValidating.ToString(), NpgsqlDbType.Varchar);
+            var parm3 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@validobject", importModel.IsValidObject.ToString(), NpgsqlDbType.Varchar);
+            var parm4= this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@recordimported", importModel.RecordImported.ToString(), NpgsqlDbType.Varchar);
+            var parm5 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@isimporting", importModel.IsImporting.ToString(), NpgsqlDbType.Varchar);
+            var parm6 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@importerror", importModel.ImportError.ToString(), NpgsqlDbType.Varchar);
+            var parm7=this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@importwarning", importModel.ImportWarning.ToString(), NpgsqlDbType.Varchar);
+            var parm8=this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@validationdone", importModel.ValidationDone.ToString(), NpgsqlDbType.Varchar);
+            var parm9= this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@claimrefid", importModel.ClaimsRefId.ToString(), NpgsqlDbType.Varchar);
+            Cmdtext = "UPDATE " + Globals.ImportType + "  SET Data= @data, isvalidating=@isvalidating,isvalidobject=@validobject,recordimported=@recordimported,isimporting=@isimporting,importerror=@importerror,importwarning=@importwarning,validationdone=@validationdone,claimrefid=@claimrefid WHERE Id = @Id ";
 
-            
-            Cmdtext = "UPDATE " + Globals.ImportType + "  SET Data= @data WHERE Data->'Id'? @Id ";
-            IDbDataParameter[] parameters = { parm, parm1 };
-
+             IDbDataParameter[] parameters = { parm1, parm2,parm3,parm4,parm5,parm6,parm7,parm8,parm9,parm};
+           
             this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
         }
         //sbose34 added a paramter Globals class 
@@ -269,13 +285,12 @@ namespace ImportTools.Helpers
         public List<StagingErrorJson> SelectStagingErrorJsonLog(string collectionname, Globals Globals)
         {
             List<StagingErrorJson> validrecords;
-            string Jobid = Globals.JobId.ToString();
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
-                { "@jobid", Jobid }
+                { "@jobid", Globals.JobId.ToString() }
             };
             
-            string cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' = @jobid";
+            string cmdst = "Select Data from " + collectionname + " Where DATA->> 'Jobid' =@jobid";
             validrecords = this.StagingErrorJsonDbHelper.GetRecords(cmdst, dicParam);
             return validrecords;
         }
@@ -283,21 +298,20 @@ namespace ImportTools.Helpers
         public void DeleteFromStaging(string collectionname, Globals Globals)
         {
             string Cmdtext;
-            string Jobid = Globals.JobId.ToString();
-            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@Id", Jobid, NpgsqlDbType.Varchar);
-            Cmdtext = "Delete from " + collectionname + "  WHERE data->>'Jobid'= @Id ";
+
+            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@Id", Globals.JobId.ToString(), NpgsqlDbType.Varchar);
+            Cmdtext = "Delete from " + collectionname + "  WHERE data->>'Jobid'=@Id ";
             IDbDataParameter[] parameters = { parm };
             this.ImportToolDataModelPostgreDbHelper.UpdateOrDeleteJsonRecord(Cmdtext, parameters);
         }
         //sbose34 added a paramter Globals class 
         public List<ImportToolDataModel> GetStagingRecordsForJobId(Globals Globals)
         {
-            string Jobid = Globals.JobId.ToString();
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
-                { "@JobId", Jobid }
+                { "@JobId", Globals.JobId }
             };
-            string cmdst = "Select Data from " + Globals.ImportType + " Where DATA->> 'JobId' =@JobId";
+            string cmdst = "Select Data from " + Globals.ImportType + " Where jobid =@JobId";
             return this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst, dicParam);
 
 
@@ -313,10 +327,30 @@ namespace ImportTools.Helpers
                 { "@ClientId", Globals.ClientId }
             };
             StringBuilder cmdst = new StringBuilder("Select Data from " + Globals.ImportType + " Where ");
-            cmdst.Append("DATA-> 'ClaimsDsnName' ? @ClaimsDsnName and DATA-> 'ClientId' ? @ClientId and DATA-> 'IsValidating' <> 'true'  and DATA-> 'JobId' = '0' and DATA-> 'Revalidate' = 'true'");
+            cmdst.Append("dsnname = @ClaimsDsnName and clientid = @ClientId and isvalidating <> 'true'  and jobid = '0' and DATA->> 'Revalidate' = 'true'");
             validrecords = this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst.ToString(), dicParam);
 
             return validrecords;
         }
+
+        public IDataParameter[] CreateParmsforParalleRecord(ImportToolDataModel importToolDataModel, string sreturnvalue)
+        {
+            
+            var parm = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@id", importToolDataModel.Id, NpgsqlDbType.Varchar);
+            var parm1 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@isValidating", importToolDataModel.IsValidating.ToString(), NpgsqlDbType.Varchar);
+            var parm2 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@data", sreturnvalue, NpgsqlDbType.Jsonb);
+            var parm3 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@validatingmachineid", importToolDataModel.ValidatingMachineId, NpgsqlDbType.Varchar);
+            var parm4 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@validobject", importToolDataModel.IsValidObject.ToString(), NpgsqlDbType.Varchar);
+            var parm5 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@recordimported", importToolDataModel.RecordImported.ToString(), NpgsqlDbType.Varchar);
+            var parm6 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@isimporting", importToolDataModel.IsImporting.ToString(), NpgsqlDbType.Varchar);
+            var parm7 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@importerror", importToolDataModel.ImportError.ToString(), NpgsqlDbType.Varchar);
+            var parm8 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@importwarning", importToolDataModel.ImportWarning.ToString(), NpgsqlDbType.Varchar);
+            var parm9 = this.ImportToolDataModelPostgreDbHelper.database.CreateParam("@validationdone", importToolDataModel.ValidationDone.ToString(), NpgsqlDbType.Varchar);
+            
+            IDbDataParameter[] parameters = { parm, parm1, parm2, parm3, parm4, parm5, parm6, parm7, parm8, parm9 };
+
+            return parameters;
+        }
+        //sbose34 changes for RMA-100724-end
     }
 }

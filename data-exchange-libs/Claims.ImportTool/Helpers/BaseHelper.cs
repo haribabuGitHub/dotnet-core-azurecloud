@@ -530,7 +530,22 @@ namespace ImportTools.Helpers
 
                 details.Id = Guid.NewGuid().ToString();
                 string sreturnvalue = Newtonsoft.Json.JsonConvert.SerializeObject(details);
-                _DbLayer.SaveJsonInStagingDb(sreturnvalue, Globals);
+                Dictionary<string, dynamic> dict = new Dictionary<string, dynamic>
+                {
+                    {"id" ,details.Id},
+                    {"clientid",details.ClientId},
+                    {"dsnname", Globals.DSNName},
+                    {"validatingmachineid",details.ValidatingMachineId},
+                    {"importingmachineid",details.ImportingMachineId},
+                    {"validationdone",details.ValidationDone.ToString()},
+                    {"isvalidating",details.IsValidating.ToString()},
+                    {"isvalidobject",details.IsValidObject.ToString()},
+                    {"recordimported",details.RecordImported.ToString()},
+                    {"isimporting",details.IsImporting.ToString()},
+                    {"importwarning",details.ImportWarning.ToString()},
+                    {"importerror",details.ImportError.ToString()}
+            };
+                _DbLayer.SaveJsonInStagingDb(sreturnvalue, Globals, dict);
             }
             catch (Exception ex)
             {
