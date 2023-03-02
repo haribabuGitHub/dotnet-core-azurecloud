@@ -940,8 +940,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                                     xmlDoc.DocumentElement.RemoveChild(xmlDoc.DocumentElement.ChildNodes[0]);
                                     XmlNode updatedArguments = xmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
                                     xmlDoc.DocumentElement.AppendChild(updatedArguments);
-                                }
 
+                                    XmlNode taskNode = xmlDoc.SelectSingleNode("Task");
+                                    if (taskNode.Attributes.GetNamedItem("CustomTaskType") != null)
+                                    {
+                                        SetCustomTaskTypeConfig(ref xmlDoc, ref xmlDocument, ref objArgElement, taskNode);
+                                    }
+                                }
                                 this.SetEmailNotificationParameter(scheduleDetails, xmlDoc);
                                 this.SetDiaryNotificationParameter(scheduleDetails, xmlDoc);
                                 scheduleDetails.Config = xmlDoc.OuterXml;
@@ -959,6 +964,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             }
         }
 
+        private void SetCustomTaskTypeConfig(ref XmlDocument xmlDoc, ref XmlDocument xmlDocument, ref XmlElement objArgElement, XmlNode taskNode)
+        {
+            string customTaskType = taskNode.Attributes["CustomTaskType"].Value;
+            if (customTaskType.ToUpper() == "EXTRACT")
+            {
+                objArgElement = (XmlElement)xmlDoc.SelectSingleNode("//Args");
+                xmlDoc.DocumentElement.AppendChild(objArgElement);
+                ScheduleExtractToolTask(xmlDoc, xmlDocument, objArgElement);
+            }
+        }
         private void SetDefaultData(ref XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement, ref string[] argument)
         {
             bool isDataIntegratorJob = CheckDataIntegratorCondition(xmlDocument);
