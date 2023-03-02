@@ -10,7 +10,7 @@ namespace ImportTools.Interfaces
         bool ValidateParallelRecord(ImportToolDataModel importToolDataModel, Globals Globals);
         bool VerifyValidMachineId(string idvalue, Globals Globals);
         List<ImportToolDataModel> GetDataValidationRecords(Globals Globals);
-        void SaveJsonInStagingDb(string outputJson, Globals Globals);
+        void SaveJsonInStagingDb(string outputJson, Globals Globals, Dictionary<string,dynamic> dict);
         void ReplaceCollection(ImportToolDataModel importModel, Globals Globals);
         List<ImportToolDataModel> GetRecordsforDataVerification(Globals Globals);
         List<ProcessLogObject> SelectProcessLog(string collectionname, Globals Globals);

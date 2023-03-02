@@ -286,7 +286,7 @@ namespace ImportTools.Helpers
         }
 
 
-        public void SaveJsonInStagingDb(string outputJson, Globals Globals)
+        public void SaveJsonInStagingDb(string outputJson, Globals Globals, Dictionary<string, dynamic> dict) //sbose34 postgre changes
         {
             IMongoDatabase _database;
             try

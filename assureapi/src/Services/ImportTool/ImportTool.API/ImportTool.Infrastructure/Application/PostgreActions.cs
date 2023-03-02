@@ -6,6 +6,8 @@ using ImportTool.Application.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Text;
+using System.Linq;
 
 namespace ImportTool.Infrastructure.Application
 {
@@ -41,24 +43,66 @@ namespace ImportTool.Infrastructure.Application
         {
             this.PostgreDatabaseInitilize();
             bool resultStatus = false; 
-            int inxflag = 0; 
-            foreach (var tableStr in postgreParm.ReqBody)
-            {
-                try
+            int resultdFag = 0;
+            Int64 count = 0;
+            string sqlCmd;
+            StringBuilder sb = new StringBuilder();
+            string columnindexcreation;
+            foreach (var tableStr in postgreParm.ReqBody) 
+            { 
+                try 
                 {
-                    string tableName = tableStr["Table"];
-                    string sqlCmd = "Create table " + tableName + "(data jsonb)";
-                    int resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
-                    string[] str = { "funds", "claimantmmsea", "generalclaims", "clearcheck" }; 
-                    int index = Array.IndexOf(str, tableName); 
-                    if (index > -1) 
-                    { 
-                        string sqlCommand = "CREATE INDEX IDX_" +tableName + " ON " + "" + tableName + " USING gin(data)"; 
-                        inxflag = database.ExecuteNonQuery(sqlCommand, System.Data.CommandType.Text, null); 
-                    } 
-                    if (resultdFag == -1 && inxflag == -1) 
-                    { resultStatus = true; 
-                    } 
+                    //sbose34 changes for RMA-100724 -start
+                    sqlCmd = string.Empty;
+                    sb.Clear();
+                    columnindexcreation = string.Empty;
+                    
+                    if (tableStr.ContainsKey("indexandcolumncreation"))
+                    {
+                        columnindexcreation = tableStr["indexandcolumncreation"];
+                    }
+
+                    if(columnindexcreation=="yes")
+                    {
+                        sqlCmd = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + tableStr["Table"] + "'");
+                        count = ((Int64)database.GetScalarValue(sqlCmd, System.Data.CommandType.Text, null));
+
+                        if (count == 1)
+                        {
+                            sqlCmd = string.Format("DROP TABLE " + tableStr["Table"]);
+                            database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                        }
+                        string[] str = { "id", "dsnname", "clientid", "jobid", "validatingmachineid", "importingmachineid", "validationdone", "isvalidating", "isvalidobject", "recordimported", "isimporting", "importwarning", "importerror", "claimrefid" };
+                        string datatype = "character varying";
+
+                        foreach (var item in str.AsQueryable().SkipLast(1))
+                        {
+                            sb.Append(item + " ");
+                            sb.Append(datatype + ",");
+                        }
+
+                        sb.Append(str.AsQueryable().Last() + " ");
+                        sb.Append(datatype + ") ");
+
+                        sqlCmd = string.Format("CREATE TABLE " + tableStr["Table"] + " (data jsonb,{0}",sb);
+                        resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                        foreach (var item in str)
+                        {
+                            sqlCmd = string.Empty;
+                            sqlCmd = "CREATE INDEX IDX_" + item + "_" + tableStr["Table"] + " ON " + tableStr["Table"] + "(" + item + ")";
+                            resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                        }
+                    }
+                    else
+                    {
+                        sqlCmd = "Create table " + tableStr["Table"] + "(data jsonb)";
+                        resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                    }
+                    //sbose34 changes for RMA-100724-end
+                    if (resultdFag == -1)
+                    {
+                        resultStatus = true;
+                    }
                 } 
                 catch (Exception ex) 
                 { 
