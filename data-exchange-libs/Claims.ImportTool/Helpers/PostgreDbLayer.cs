@@ -1,8 +1,10 @@
 ﻿using ImportTools.Interfaces;
 using ImportTools.Models;
 using NpgsqlTypes;
+using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Text;
 
 namespace ImportTools.Helpers
@@ -26,7 +28,11 @@ namespace ImportTools.Helpers
         //sbose34 changes for RMA-100724-start
         public void SaveJsonInStagingDb(string outputJson, Globals Globals, Dictionary <string,dynamic> dict)
         {
-            
+            if (Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode == "CUSTOM IMPORT")
+            {
+                CreateTableStagingDb(Globals);
+            }
+
             IDbDataParameter param;
             IDbDataParameter[] parameters=new IDbDataParameter[15];
             int i = 3;
@@ -46,6 +52,47 @@ namespace ImportTools.Helpers
             this.ImportToolDataModelPostgreDbHelper.SaveRecord(cmdst, parameters);
         }
 
+        public void CreateTableStagingDb(Globals Globals)
+        {
+            StringBuilder sb = new StringBuilder();
+            string sqlCmd;
+            Int64 count = 0;
+
+            sqlCmd = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = '" + Globals.ImportType.ToLower() + "'");
+            Int64 resulttableexists = (Int64)this.ImportToolDataModelPostgreDbHelper.database.GetScalarValue(sqlCmd, System.Data.CommandType.Text, null);
+
+            sqlCmd = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + Globals.ImportType.ToLower() + "'");
+            count = (Int64)this.ImportToolDataModelPostgreDbHelper.database.GetScalarValue(sqlCmd, System.Data.CommandType.Text, null);
+
+            if (resulttableexists == 1 && count == 1)
+            {
+                sqlCmd = string.Format("DROP TABLE " + Globals.ImportType.ToLower());
+                this.ImportToolDataModelPostgreDbHelper.database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                count = 0;
+            }
+            if (count == 0)
+            {
+                string[] str = { "id", "dsnname", "clientid", "jobid", "validatingmachineid", "importingmachineid", "validationdone", "isvalidating", "isvalidobject", "recordimported", "isimporting", "importwarning", "importerror", "claimrefid" };
+                string datatype = "character varying";
+
+                foreach (var item in str.AsQueryable().SkipLast(1))
+                {
+                    sb.Append(item + " ");
+                    sb.Append(datatype + ",");
+                }
+
+                sb.Append(str.AsQueryable().Last() + " ");
+                sb.Append(datatype + ") ");
+
+                sqlCmd = string.Format("CREATE TABLE " + Globals.ImportType.ToLower() + " (data jsonb,{0}", sb);
+                this.ImportToolDataModelPostgreDbHelper.database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                foreach (var item in str)
+                {
+                    sqlCmd = "CREATE INDEX IDX_" + item + "_" + Globals.ImportType.ToLower() + " ON " + Globals.ImportType.ToLower() + "(" + item + ")";
+                    this.ImportToolDataModelPostgreDbHelper.database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+                }
+            }
+        }
         public List<ImportToolDataModel> GetDataValidationRecords(Globals Globals)
         {
             List<ImportToolDataModel> validrecords;
