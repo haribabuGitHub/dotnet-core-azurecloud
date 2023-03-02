@@ -108,14 +108,29 @@ namespace Utilities.API.Helpers.TaskManager
                 case TMConstants.DateFieldType:
                     {
                         List<string> lsitDates;
-                        lsitDates = fieldValue1.Split("-").ToList();
-
-                        objOptionsetField = this.ValidateDate(objOptionsetField, lsitDates, objUser);
+                        if (!string.IsNullOrEmpty(fieldValue1))
+                        {
+                            lsitDates = fieldValue1.Split("-").ToList();
+                            objOptionsetField = this.ValidateDate(objOptionsetField, lsitDates, objUser);
+                        }
 
                         break;
                     }
 
                 case TMConstants.BooleanFieldType:
+                    {
+                        if (bool.TryParse(fieldValue1, out _))
+                        {
+                            objOptionsetField.SearchInputValue = fieldValue1;
+                        }
+                        else
+                        {
+                           throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId));
+                        }
+
+                        break;
+                    }
+
                 case TMConstants.TextFieldType:
                     {
                         objOptionsetField.SearchInputValue = fieldValue1;
@@ -125,11 +140,13 @@ namespace Utilities.API.Helpers.TaskManager
                 case TMConstants.CodeFieldType:
                     {
                         List<string> lsitShortCodes;
-
-                        lsitShortCodes = fieldValue1.Split(",").ToList();
-                        if (lsitShortCodes != null && lsitShortCodes.Count > 0)
+                        if (!string.IsNullOrEmpty(fieldValue1))
                         {
-                            objOptionsetField.CodeValues = oHelper.AddCodeValuesByShortCode(lsitShortCodes, objOptionsetField.CodeTable, objUser);
+                            lsitShortCodes = fieldValue1.Split(",").ToList();
+                            if (lsitShortCodes != null && lsitShortCodes.Count > 0)
+                            {
+                                objOptionsetField.CodeValues = oHelper.AddCodeValuesByShortCode(lsitShortCodes, objOptionsetField.CodeTable, objUser);
+                            }
                         }
 
                         break;
@@ -138,14 +155,10 @@ namespace Utilities.API.Helpers.TaskManager
                 case TMConstants.CurrencyFieldType:
                     {
                         List<string> lsitCurrency;
-                        lsitCurrency = fieldValue1.Split("-").ToList();
-                        if (lsitCurrency != null && lsitCurrency.Count > 0)
+                        if (!string.IsNullOrEmpty(fieldValue1))
                         {
-                            objOptionsetField.StartCurrency = lsitCurrency[0];
-                            if (lsitCurrency[1] != null)
-                            {
-                                objOptionsetField.EndCurrency = lsitCurrency[1];
-                            }
+                            lsitCurrency = fieldValue1.Split("-").ToList();
+                            objOptionsetField = this.ValidateCurrency(objOptionsetField, lsitCurrency, objUser);
                         }
 
                         break;
@@ -168,18 +181,18 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 if (!DateTime.TryParseExact(lsitDates[0], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 {
-                    throw new RMAppException(Globalization.GetString("ValidateStartDateError1", objUser.ClientId));
+                    throw new RMAppException(Globalization.GetString("ValidatetDateError", objUser.ClientId));
                 }
                 else
                 {
                     objOptionsetField.StartDate = lsitDates[0];
                 }
 
-                if (lsitDates[1] != null)
+                if (lsitDates.Count == 2)
                 {
                     if (!DateTime.TryParseExact(lsitDates[1], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                     {
-                        throw new RMAppException(Globalization.GetString("ValidateEndDateError1", objUser.ClientId));
+                        throw new RMAppException(Globalization.GetString("ValidateDateError", objUser.ClientId));
                     }
                     else
                     {
@@ -187,6 +200,39 @@ namespace Utilities.API.Helpers.TaskManager
                     }
                 }
             }
+
+            return objOptionsetField;
+        }
+
+        /// <summary>
+        /// ValidateCurrency.
+        /// </summary>
+        /// <param name="objOptionsetField">objOptionsetField.</param>
+        /// <param name="lsitCurrency">lsitCurrency.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>OptionsetField.</returns>
+        public OptionsetField ValidateCurrency(OptionsetField objOptionsetField, List<string> lsitCurrency, UserLogin objUser)
+        {
+            if (double.TryParse(lsitCurrency[0], out _))
+            {
+                objOptionsetField.StartCurrency = lsitCurrency[0];
+            }
+            else
+            {
+                throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId));
+            }
+
+            if (lsitCurrency.Count == 2)
+            {
+                if (double.TryParse(lsitCurrency[1], out _))
+                {
+                    objOptionsetField.EndCurrency = lsitCurrency[1];
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId));
+                }
+        }
 
             return objOptionsetField;
         }

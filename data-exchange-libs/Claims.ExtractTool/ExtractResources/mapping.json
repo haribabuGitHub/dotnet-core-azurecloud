@@ -550,7 +550,7 @@
             }
           ],
           "Text": "LOB",
-          "Type":  "CODE"
+          "Type": "CODE"
         },
         {
           "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
@@ -569,7 +569,21 @@
           "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
           "Text": "ClaimLastUpdated",
-          "Type": "TEXT"
+          "Type": "DATE"
+
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
+          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
+          "Text": "PaymentFlag",
+          "Type": "BOOLEAN"
+        },
+        
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "Type": "CURRENCY"
 
         }
       ]
