@@ -948,7 +948,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNode sysModuleNode = inXML.SelectSingleNode("//SystemModuleName");
             if (sysModuleNode == null)
             {
-                objNestedArgElement.InnerText = string.Empty;
+                XmlNode moduleNode = inXML.SelectSingleNode("//ModuleName");
+                if(moduleNode == null)
+                {
+                    objNestedArgElement.InnerText = string.Empty;
+                }  
+                else
+                {
+                    objNestedArgElement.InnerText = inXML.SelectSingleNode("//ModuleName").InnerText;
+                }
             }
             else
             {
