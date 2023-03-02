@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using Claims.Common;
@@ -102,8 +103,6 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>OptionsetField object.</returns>
         public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, string fieldValue1, UserLogin objUser)
         {
-            CustomTaskHelper objCustomTaskHelper = new CustomTaskHelper();
-
             switch (objOptionsetField.Type.ToUpper())
             {
                 case TMConstants.DateFieldType:
@@ -111,7 +110,7 @@ namespace Utilities.API.Helpers.TaskManager
                         List<string> lsitDates;
                         lsitDates = fieldValue1.Split("-").ToList();
 
-                        objOptionsetField = objCustomTaskHelper.ValidateDate(objOptionsetField, lsitDates, objUser);
+                        objOptionsetField = this.ValidateDate(objOptionsetField, lsitDates, objUser);
 
                         break;
                     }
@@ -151,6 +150,42 @@ namespace Utilities.API.Helpers.TaskManager
 
                         break;
                     }
+            }
+
+            return objOptionsetField;
+        }
+
+        /// <summary>
+        /// ValidateDate.
+        /// </summary>
+        /// <param name="objOptionsetField">objOptionsetField.</param>
+        /// <param name="lsitDates">lsitDates.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>OptionsetField.</returns>
+        public OptionsetField ValidateDate(OptionsetField objOptionsetField, List<string> lsitDates, UserLogin objUser)
+        {
+            if (lsitDates != null && lsitDates.Count > 0)
+            {
+                if (!DateTime.TryParseExact(lsitDates[0], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                {
+                    throw new RMAppException(Globalization.GetString("ValidateStartDateError1", objUser.ClientId));
+                }
+                else
+                {
+                    objOptionsetField.StartDate = lsitDates[0];
+                }
+
+                if (lsitDates[1] != null)
+                {
+                    if (!DateTime.TryParseExact(lsitDates[1], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    {
+                        throw new RMAppException(Globalization.GetString("ValidateEndDateError1", objUser.ClientId));
+                    }
+                    else
+                    {
+                        objOptionsetField.EndDate = lsitDates[1];
+                    }
+                }
             }
 
             return objOptionsetField;
