@@ -1018,6 +1018,83 @@ namespace Utilities.API.Helpers
             return true;
         }
 
+        /// <summary>
+        /// Method will used to check whether Brs Permission.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="brsFuncId"> BRS Func ID.</param>
+        /// <returns>BRS permission.</returns>
+        internal bool BRSPermission(UserLogin userLogin, SysSettings oSettings, int brsFuncId)
+        {
+            return userLogin.IsAllowedEx(brsFuncId) && oSettings.IsBRSInstalled();
+        }
+
+        /// <summary>
+        /// Method will used to check whether Vss Interface log Permission.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="vssInterfaceFuncId"> Vss Interface Func ID.</param>
+        /// <returns>Vss Interface log permission.</returns>
+        internal bool VssInterfaceLogPermission(UserLogin userLogin, SysSettings oSettings, int vssInterfaceFuncId)
+        {
+            return userLogin.IsAllowedEx(vssInterfaceFuncId) && oSettings.EnableVSS == -1;
+        }
+
+        /// <summary>
+        /// Method will used to check whether Document Mapping and User Data Mapping.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="mappingFuncId"> mapping Func ID.</param>
+        /// <returns>Vss Interface log permission.</returns>
+        internal bool DocumentAndUserDataMappingPermission(UserLogin userLogin, SysSettings oSettings, int mappingFuncId)
+        {
+            return userLogin.IsAllowedEx(mappingFuncId) && oSettings.UseImgRight;
+        }
+
+        /// <summary>
+        /// Method will used to check File Mark Mapping.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="mappingFuncId"> mapping Func ID.</param>
+        /// <returns>File Mark Mapping.</returns>
+        internal bool FileMarkMappingMappingPermission(UserLogin userLogin, SysSettings oSettings, int mappingFuncId)
+        {
+            return userLogin.IsAllowedEx(mappingFuncId) && oSettings.UseImgRightWebService;
+        }
+
+        /// <summary>
+        /// Method will used to check Policy Search Data Mapping Func Id.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="oSettings">Sys Settings.</param>
+        /// <param name="mappingFuncId"> mapping Func ID.</param>
+        /// <returns>Policy Search Data Mapping.</returns>
+        internal bool PolicySearchDataMappingPermission(UserLogin userLogin, SysSettings oSettings, int mappingFuncId)
+        {
+            if (!userLogin.IsAllowedEx(mappingFuncId))
+            {
+                return false;
+            }
+
+            if (userLogin.objRiskmasterDatabase.OrgSecFlag)
+            {
+                if (!oSettings.UsePolicyInterface || !oSettings.EnableTPAAccess)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         private static bool CheckSettings(bool settingEnabled)
         {
             if (!settingEnabled)
