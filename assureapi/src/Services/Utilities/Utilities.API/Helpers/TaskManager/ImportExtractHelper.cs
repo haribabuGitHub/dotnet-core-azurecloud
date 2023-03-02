@@ -409,6 +409,34 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// AddCodeValuesByShortCode.
+        /// </summary>
+        /// <param name="shortCode">shortCode.</param>
+        /// <param name="sCodeTable">sCodeTable.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>lstCode.</returns>
+        public List<CodeValue> AddCodeValuesByShortCode(List<string> shortCode, string sCodeTable, UserLogin objUser)
+        {
+            CodeValue objCodeValue;
+            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+            List<CodeValue> lstCode = new List<CodeValue>();
+
+            foreach (var item in shortCode)
+                {
+                    int iCodeID = objCache.GetCodeId(item, sCodeTable);
+
+                    objCodeValue = new CodeValue
+                    {
+                        CodeId = iCodeID.ToString(),
+                        ShortCode = item,
+                    };
+                    lstCode.Add(objCodeValue);
+                }
+
+            return lstCode;
+        }
+
+        /// <summary>
         /// GetCodeListData.
         /// </summary>
         /// <param name="tablename">tablename.</param>
