@@ -940,8 +940,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                                     xmlDoc.DocumentElement.RemoveChild(xmlDoc.DocumentElement.ChildNodes[0]);
                                     XmlNode updatedArguments = xmlDoc.ImportNode(xmlDocument.SelectSingleNode("//customparameter/Args"), true);
                                     xmlDoc.DocumentElement.AppendChild(updatedArguments);
-                                }
 
+                                    XmlNode taskNode = xmlDoc.SelectSingleNode("Task");
+                                    string customTaskType = taskNode.Attributes["CustomTaskType"].Value;
+                                    if(customTaskType.ToUpper() == "EXTRACT")
+                                    {
+                                        objArgElement = (XmlElement)xmlDoc.SelectSingleNode("//Args");
+                                        xmlDoc.DocumentElement.AppendChild(objArgElement);
+                                        ScheduleExtractToolTask(xmlDoc, xmlDocument, objArgElement);
+                                    }
+                                }
                                 this.SetEmailNotificationParameter(scheduleDetails, xmlDoc);
                                 this.SetDiaryNotificationParameter(scheduleDetails, xmlDoc);
                                 scheduleDetails.Config = xmlDoc.OuterXml;

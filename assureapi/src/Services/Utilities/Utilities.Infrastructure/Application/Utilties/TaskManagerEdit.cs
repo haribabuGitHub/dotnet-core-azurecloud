@@ -930,20 +930,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArgsElement.AppendChild(objNestedArgElement);
 
             //password
-            objNestedArgElement = xmlConfig.CreateElement("arg");
-            objNestedArgElement.SetAttribute("key", "password");            
-            objNestedArgElement.InnerText = this.password;
-            ArgsElement.AppendChild(objNestedArgElement);
+            if (ArgsElement.SelectSingleNode("arg[@key='password']") is XmlElement passwordNode)
+            { 
+                passwordNode.InnerText = this.password;
+            }
+            else
+            {
+                objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "password");
+                objNestedArgElement.InnerText = this.password;
+                ArgsElement.AppendChild(objNestedArgElement);
+            }     
 
             //SystemModuleName
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "module");
-            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
+            XmlNode sysModuleNode = inXML.SelectSingleNode("//SystemModuleName");
+            if (sysModuleNode == null)
+            {
+                objNestedArgElement.InnerText = string.Empty;
+            }
+            else
+            {
+                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
+            }
             ArgsElement.AppendChild(objNestedArgElement);
 
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "submodule");
-            objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
+            XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
+            if (subModuleNode == null)
+            {
+                objNestedArgElement.InnerText = string.Empty;
+            }
+            else
+            {
+                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
+            }
             ArgsElement.AppendChild(objNestedArgElement);
 
             //dsn name
