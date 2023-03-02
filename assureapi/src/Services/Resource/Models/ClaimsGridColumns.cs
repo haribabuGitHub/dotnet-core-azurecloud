@@ -50,7 +50,7 @@ namespace Claims.ResourceAPI.Models
         /// Gets or sets a value indicating field width.
         /// </summary>
         [JsonProperty("width")]
-        public string Width { get; set; }
+        public int Width { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether selection flag set or not.
@@ -82,6 +82,7 @@ namespace Claims.ResourceAPI.Models
         /// <summary>
         /// Gets or sets a value indicating export to col.
         /// </summary>
+        [JsonProperty("exportToCol")]
         public dynamic ExportToCol { get; set; }
 
         /// <summary>
@@ -122,11 +123,13 @@ namespace Claims.ResourceAPI.Models
         /// <summary>
         /// Gets or sets a value indicating whether cellrenderer flag set or not.
         /// </summary>
+        [JsonProperty("cellRenderer")]
         public string CellRenderer { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether celleditor flag set or not.
         /// </summary>
+        [JsonProperty("cellEditor")]
         public string CellEditor { get; set; }
 
         /// <summary>
@@ -148,5 +151,11 @@ namespace Claims.ResourceAPI.Models
         /// Gets or sets a value indicating whether pinnedleft flag set or not.
         /// </summary>
         public bool PinnedLeft { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether actions flag set or not.
+        /// </summary>
+        [JsonProperty("actions")]
+        public dynamic Actions { get; set; }
     }
 }
