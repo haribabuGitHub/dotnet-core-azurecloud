@@ -660,8 +660,8 @@ namespace Utilities.API.Helpers
                     item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                     item.Href = xItem.Attribute("href").Value;
                     item.CssClass = xItem.Attribute("cssClass") != null ? xItem.Attribute("cssClass").Value : string.Empty;
-                    item.Params = xItem.Attribute("params") != null && !string.IsNullOrEmpty(xItem.Attribute("params").Value) ? xItem.Attribute("params").Value : string.Empty;
                     item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
+                    this.SetMenuItemProperties(item, xItem);
                     if (string.IsNullOrEmpty(item.Href))
                     {
                         item.SubMenu = new List<MenuItem>();
@@ -684,6 +684,16 @@ namespace Utilities.API.Helpers
             menuList.Embedded = menu;
 
             return menuList;
+        }
+
+        /// <summary>
+        /// Set Menu Item Properties.
+        /// </summary>
+        /// <param name="item">Menu Item.</param>
+        /// <param name="xItem">XElement.</param>
+        private void SetMenuItemProperties(MenuItem item, XElement xItem)
+        {
+            item.Params = xItem.Attribute("params") != null && !string.IsNullOrEmpty(xItem.Attribute("params").Value) ? xItem.Attribute("params").Value : string.Empty;
         }
 
         /// <summary>
