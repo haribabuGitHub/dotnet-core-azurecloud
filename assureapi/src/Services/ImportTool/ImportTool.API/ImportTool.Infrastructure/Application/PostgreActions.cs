@@ -42,56 +42,26 @@ namespace ImportTool.Infrastructure.Application
         public bool CreatePostgreTables(PostgreTables postgreParm)
         {
             this.PostgreDatabaseInitilize();
-            bool resultStatus = false; 
+            bool resultStatus = false;
             int resultdFag = 0;
-            Int64 count = 0;
             string sqlCmd;
-            StringBuilder sb = new StringBuilder();
             string columnindexcreation;
-            foreach (var tableStr in postgreParm.ReqBody) 
-            { 
-                try 
+            foreach (var tableStr in postgreParm.ReqBody)
+            {
+                try
                 {
                     //sbose34 changes for RMA-100724 -start
-                    sqlCmd = string.Empty;
-                    sb.Clear();
                     columnindexcreation = string.Empty;
-                    
+
                     if (tableStr.ContainsKey("indexandcolumncreation"))
                     {
                         columnindexcreation = tableStr["indexandcolumncreation"];
                     }
 
-                    if(columnindexcreation=="yes")
+                    if (columnindexcreation == "yes")
                     {
-                        sqlCmd = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + tableStr["Table"] + "'");
-                        count = ((Int64)database.GetScalarValue(sqlCmd, System.Data.CommandType.Text, null));
+                        resultdFag= CreateColumnandIndex(tableStr);
 
-                        if (count == 1)
-                        {
-                            sqlCmd = string.Format("DROP TABLE " + tableStr["Table"]);
-                            database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
-                        }
-                        string[] str = { "id", "dsnname", "clientid", "jobid", "validatingmachineid", "importingmachineid", "validationdone", "isvalidating", "isvalidobject", "recordimported", "isimporting", "importwarning", "importerror", "claimrefid" };
-                        string datatype = "character varying";
-
-                        foreach (var item in str.AsQueryable().SkipLast(1))
-                        {
-                            sb.Append(item + " ");
-                            sb.Append(datatype + ",");
-                        }
-
-                        sb.Append(str.AsQueryable().Last() + " ");
-                        sb.Append(datatype + ") ");
-
-                        sqlCmd = string.Format("CREATE TABLE " + tableStr["Table"] + " (data jsonb,{0}",sb);
-                        resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
-                        foreach (var item in str)
-                        {
-                            sqlCmd = string.Empty;
-                            sqlCmd = "CREATE INDEX IDX_" + item + "_" + tableStr["Table"] + " ON " + tableStr["Table"] + "(" + item + ")";
-                            resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
-                        }
                     }
                     else
                     {
@@ -103,19 +73,55 @@ namespace ImportTool.Infrastructure.Application
                     {
                         resultStatus = true;
                     }
-                } 
-                catch (Exception ex) 
-                { 
-                    if (ex.Message.Contains("42P07")) 
-                    { _logger.LogError(ex, ex.Message); 
-                    } 
-                    else 
+                }
+                catch (Exception ex)
+                {
+                    if (ex.Message.Contains("42P07"))
+                    {
+                        _logger.LogError(ex, ex.Message);
+                    }
+                    else
                     {
                         throw;
                     }
                 }
             }
             return resultStatus;
+        }
+
+        public int CreateColumnandIndex(dynamic tableStr)
+        {
+            Int64 count = 0;
+            int resultdFag = 0;
+            StringBuilder sb = new StringBuilder();
+            string sqlCmd = string.Format("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '" + tableStr["Table"] + "'");
+            count = ((Int64)database.GetScalarValue(sqlCmd, System.Data.CommandType.Text, null));
+
+            if (count == 1)
+            {
+                sqlCmd = string.Format("DROP TABLE " + tableStr["Table"]);
+                database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+            }
+            string[] str = { "id", "dsnname", "clientid", "jobid", "validatingmachineid", "importingmachineid", "validationdone", "isvalidating", "isvalidobject", "recordimported", "isimporting", "importwarning", "importerror", "claimrefid" };
+            string datatype = "character varying";
+
+            foreach (var item in str.AsQueryable().SkipLast(1))
+            {
+                sb.Append(item + " ");
+                sb.Append(datatype + ",");
+            }
+
+            sb.Append(str.AsQueryable().Last() + " ");
+            sb.Append(datatype + ") ");
+
+            sqlCmd = string.Format("CREATE TABLE " + tableStr["Table"] + " (data jsonb,{0}", sb);
+            resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+            foreach (var item in str)
+            {
+                sqlCmd = "CREATE INDEX IDX_" + item + "_" + tableStr["Table"] + " ON " + tableStr["Table"] + "(" + item + ")";
+                resultdFag = database.ExecuteNonQuery(sqlCmd, System.Data.CommandType.Text, null);
+            }
+            return resultdFag;
         }
         private void PostgreDatabaseInitilize()
         {
