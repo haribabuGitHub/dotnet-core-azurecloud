@@ -127,7 +127,6 @@ namespace Search.Infrastructure.Helpers
             }
 
             tableRestrict = this.GetRestrictedTable(ref formname);
-
             objsearchRunTemplate.UserDateFormat = Conversion.GetDateFormatForLanguageCode(this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, this.configuration, this.connectionStrings);
             bool isDynamicSearch = this.IsDynamicSearchView(objsearchRunTemplate.ViewId);
             objsearchRunTemplate.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
@@ -167,9 +166,8 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 tableRestrict = formname;
-                if (tableRestrict.ToLower() == "entitymaint")
+                if (tableRestrict.ToLower() == "adjusters")
                 {
-                    tableRestrict = string.Empty;
                     formname = "entity";
                 }
             }
@@ -864,7 +862,7 @@ namespace Search.Infrastructure.Helpers
 
         private bool GetIgnoreField(string tableRestrict, string fieldname, string fieldtype, bool ignoreFields)
         {
-            if (tableRestrict != string.Empty && tableRestrict != "-1" && tableRestrict != "-4" && tableRestrict != "otherpeople" && fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9"))
+            if (tableRestrict != string.Empty && tableRestrict.ToLower() == "adjusters" && fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9"))
             {
                 ignoreFields = true;
             }
