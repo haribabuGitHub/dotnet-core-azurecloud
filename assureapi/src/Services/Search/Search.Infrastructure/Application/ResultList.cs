@@ -1204,7 +1204,7 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
-            searchValue = string.IsNullOrEmpty(objField.CodeValues[0].CodeId) ? objSearch.GetCodeIdFromShortCode(objField.CodeValues[0].ShortCode, objField.CodeTable, objField.Text) : objField.CodeValues[0].CodeId;
+            searchValue = string.IsNullOrEmpty(objField.CodeId) ? objSearch.GetCodeIdFromShortCode(objField.ShortCode, objField.CodeTable, objField.Text) : objField.CodeId;
 
             searchOperator = objField.Operation;
             string temp = string.Empty;
@@ -1702,9 +1702,9 @@ namespace Search.Infrastructure.Helpers
             string searchOperator;
             string searchValue = string.Empty;
             string orgChilren = string.Empty;
-            if (objField.CodeId != null)
+            if (objField.CodeList != null)
             {
-                searchValue = objField.CodeId;
+                searchValue = objField.CodeList;
             }
 
             searchOperator = objField.Operation;
@@ -1828,7 +1828,7 @@ namespace Search.Infrastructure.Helpers
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
-            if (!objField.IsSupp && Convert.ToBoolean(Convert.ToInt32(objSearchRun.IsSoundexEnabled)) && (objField.Name == "LAST_NAME" || objField.Name == "LAST_NAME_CI") && objField.Table != "FUNDS")
+            if (!objField.IsSupp && Convert.ToBoolean(objSearchRun.IsSoundexEnabled) && (objField.Name == "LAST_NAME" || objField.Name == "LAST_NAME_CI") && objField.Table != "FUNDS")
             {
                 ////Process last name soundex lookup
                 bool wildCard = false;
