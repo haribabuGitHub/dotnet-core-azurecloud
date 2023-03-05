@@ -931,7 +931,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             //password
             if (ArgsElement.SelectSingleNode("arg[@key='password']") is XmlElement passwordNode)
-            { 
+            {
                 passwordNode.InnerText = this.password;
             }
             else
@@ -940,42 +940,39 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNestedArgElement.SetAttribute("key", "password");
                 objNestedArgElement.InnerText = this.password;
                 ArgsElement.AppendChild(objNestedArgElement);
-            }     
+            }
 
-            //SystemModuleName
-            objNestedArgElement = xmlConfig.CreateElement("arg");
-            objNestedArgElement.SetAttribute("key", "module");
-            XmlNode sysModuleNode = inXML.SelectSingleNode("//SystemModuleName");
-            if (sysModuleNode == null)
+            if (ArgsElement.SelectSingleNode("arg[@key='module']") is XmlElement moduleNode)
             {
-                XmlNode moduleNode = inXML.SelectSingleNode("//ModuleName");
-                if(moduleNode == null)
+                moduleNode.InnerText = moduleNode.Attributes["value"].Value;//set module arg value
+            }
+            else
+            { 
+                objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "module");           
+                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
+                ArgsElement.AppendChild(objNestedArgElement);
+
+            }
+            if (ArgsElement.SelectSingleNode("arg[@key='submodule']") is XmlElement submoduleNode)
+            {
+                submoduleNode.InnerText = submoduleNode.Attributes["value"].Value;
+            }
+            else
+            {
+                objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "submodule");
+                XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
+                if (subModuleNode == null)
                 {
                     objNestedArgElement.InnerText = string.Empty;
-                }  
+                }
                 else
                 {
-                    objNestedArgElement.InnerText = inXML.SelectSingleNode("//ModuleName").InnerText;
+                    objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
                 }
+                ArgsElement.AppendChild(objNestedArgElement);
             }
-            else
-            {
-                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
-            }
-            ArgsElement.AppendChild(objNestedArgElement);
-
-            objNestedArgElement = xmlConfig.CreateElement("arg");
-            objNestedArgElement.SetAttribute("key", "submodule");
-            XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
-            if (subModuleNode == null)
-            {
-                objNestedArgElement.InnerText = string.Empty;
-            }
-            else
-            {
-                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
-            }
-            ArgsElement.AppendChild(objNestedArgElement);
 
             //dsn name
             objNestedArgElement = xmlConfig.CreateElement("arg");
