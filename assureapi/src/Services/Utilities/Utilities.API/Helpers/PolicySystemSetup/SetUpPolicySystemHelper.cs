@@ -406,11 +406,11 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             sXml.Append("<InquiryPassword>" + policySystemModel.InquiryPassword + "</InquiryPassword>");
             if (policySystemModel.CSAValueType != null)
             {
-                 sXml.Append("<CSAValueType codeid='" + policySystemModel.CSAValueType.Id + "' >" + policySystemModel.CSAValueType.Desc + "</CSAValueType>");
+                sXml.Append("<CSAValueType codeid='" + policySystemModel.CSAValueType.Id + "' >" + policySystemModel.CSAValueType.Desc + "</CSAValueType>");
             }
             else
             {
-                 sXml.Append("<CSAValueType codeid='' ></CSAValueType>");
+                sXml.Append("<CSAValueType codeid='' ></CSAValueType>");
             }
 
             sXml.Append("<UpdatePolicyEntities>" + policySystemModel.UpdatePolicyEntities + "</UpdatePolicyEntities>");
@@ -855,6 +855,7 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                             break;
                         case "financialupdate":
                             key = "FINANCIAL_UPD_FLAG";
+                            value = Conversion.ConvertObjToStr(Conversion.ConvertBoolToInt(Conversion.ConvertStrToBool(value), userLogin.ClientId));
                             break;
                         case "urlparam":
                             key = "URL_PARAMETER";
@@ -864,9 +865,11 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                             break;
                         case "setresbaltozero":
                             key = "SET_RES_BAL_TO_ZERO";
+                            value = Conversion.ConvertObjToStr(Conversion.ConvertBoolToInt(Conversion.ConvertStrToBool(value), userLogin.ClientId));
                             break;
                         case "defaultuploadflag":
                             key = "DEFAULT_UPLOAD_FLAG";
+                            value = Conversion.ConvertObjToStr(Conversion.ConvertBoolToInt(Conversion.ConvertStrToBool(value), userLogin.ClientId));
                             break;
                         case "defaultadd":
                             key = "DEFAULT_ADDR_TEXT";
@@ -876,11 +879,19 @@ namespace Utilities.API.Helpers.PolicySystemSetup
                             break;
                         case "downloadcovgdefault":
                             key = "AUTO_DWNLD_CVG";
+                            value = Conversion.ConvertObjToStr(Conversion.ConvertBoolToInt(Conversion.ConvertStrToBool(value), userLogin.ClientId));
+                            if (value.Equals("0"))
+                            {
+                                key = SetKeyForOracle(userLogin, key);
+                                filterExpression = string.Format("({0} {1} is null OR", filterExpression.ToUpper(), key.ToUpper());
+                            }
+
                             break;
                     }
 
                     key = SetKeyForOracle(userLogin, key);
                     filterExpression = string.Format("{0} {1} LIKE '%{2}%'", filterExpression.ToUpper(), key.ToUpper(), value.ToUpper());
+                    CompleteOrConditionAutoDwnloadCvg(key, ref filterExpression, value);
                 }
 
                 count++;
@@ -895,6 +906,14 @@ namespace Utilities.API.Helpers.PolicySystemSetup
             }
 
             return key;
+        }
+
+        private static void CompleteOrConditionAutoDwnloadCvg(string key, ref string filterExpression, string value)
+        {
+            if (key.Equals("AUTO_DWNLD_CVG") && value.Equals("0"))
+            {
+                filterExpression = filterExpression.ToUpper() + ")";
+            }
         }
     }
 }
