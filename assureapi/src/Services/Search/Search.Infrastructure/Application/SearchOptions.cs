@@ -581,7 +581,10 @@ namespace Search.Infrastructure.Helpers
                 }
                 else
                 {
-                    this.RemoveSearchField(p_objUserPrefXML, field, formNameWithViewId, formNameWithViewIdNode);
+                    if (objTempNode != null)
+                    {
+                        this.RemoveSearchField(p_objUserPrefXML, field, formNameWithViewId, formNameWithViewIdNode);
+                    }
                 }
             }
             catch (Exception p_objException)
