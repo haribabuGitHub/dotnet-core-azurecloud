@@ -27,5 +27,9 @@ namespace Claims.ExtractTool.Models
         public string WrapFormat { get; set; }
         public int MultiplyWith { get; set; }
         public char CharToAppendForFraction { get; set; }
+
+        public bool DisplayUpperChar { get; set; }
+
+
     }
 }

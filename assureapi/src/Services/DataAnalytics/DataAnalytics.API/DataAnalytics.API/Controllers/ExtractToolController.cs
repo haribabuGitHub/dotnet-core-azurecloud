@@ -54,6 +54,7 @@ namespace DataAnalytics.API.Controllers
         {
             string sRiskmasterAPI = configKeys.GetValue<string>("RiskmasterAPI");
             string sSearchAPI = configKeys.GetValue<string>("SearchAPI");
+            string sdataAnalytsApi = configKeys.GetValue<string>("DataAnalyticsAPI");
 
             Dictionary<string, string> dict = new Dictionary<string, string> {
                 { "clientid", model.ClientId },
@@ -61,6 +62,7 @@ namespace DataAnalytics.API.Controllers
                 { "languageCode", "1033" },
                 { "RiskmasterAPI", sRiskmasterAPI},
                 { "SearchAPI", sSearchAPI },
+                { "DataAnalyticsAPI", sdataAnalytsApi },
                 { "module", model.Module },
                 { "submodule", model.Submodule },
                 { "HTTPClientTimeOut", configKeys.GetValue<string>("HttpClientTimeOut") },
