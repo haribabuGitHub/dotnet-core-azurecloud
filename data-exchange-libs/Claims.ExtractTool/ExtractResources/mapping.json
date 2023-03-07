@@ -4956,7 +4956,7 @@
       "searchName": "",
       "datamanipulationruleengine": false,
       "postextractruleengine": false,
-      "preextractruleengine": false,
+      "preextractruleengine": true,
       "sortcolumns": "",
       "displayFields": [
 
@@ -5003,8 +5003,7 @@
           "fieldDescription": "Claim Search->EVENT->Event->No of Injury",
           "ParentProperty": "participantLossEvent.lossEventDetail",
           "Text": "numberOfVehiclesInvolved",
-          "JsonPropertyName": "numberOfVehiclesInvolved",
-          "profile": "IgnoreFieldInExtract"
+          "JsonPropertyName": "numberOfVehiclesInvolved"
         },
         {
           //"fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
@@ -5030,11 +5029,11 @@
           "profile": "DefaultUnkonw"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+           "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
           "ParentProperty": "participantLossEvent.lossEventDetail",
           "Text": "natureOfIncident",
-          "JsonPropertyName": "natureOfIncident"
+	  "JsonPropertyName": "natureOfIncident"
 
         },
         {
@@ -5064,7 +5063,7 @@
           "ParentProperty": "participantLossEvent.lossEventDetail.location",
           "Text": "EventstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "f565d419006c2a54c75700a26d58677a40d7760a4d6b192f",
@@ -5079,7 +5078,7 @@
           "ParentProperty": "participantLossEvent.lossEventDetail.location",
           "Text": "EventcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "f565d419006c2a54e20c90a1da4bfab88bd4bb0140d8e9294664e800a1458ce9",
@@ -5134,10 +5133,11 @@
           "profile": "Fixed10LengthYYYYMMDD"
         },
         {
+		  "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policytype",
-          "JsonPropertyName": "type",
-          "profile": "DefaultPolicyType"
+          "JsonPropertyName": "type"
         },
         {
           "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
@@ -5159,7 +5159,7 @@
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policyprimaryInsurance",
           "JsonPropertyName": "primaryInsurance",
-          "profile": "FixedLength3ReplaceYesNoWithUPPER"
+          "profile": "RSUpperChar"
         },
         {
           "fieldLink": "fa28b2b575784bedbece1f4e91c30733e9641221a2a21d5e7c0e84a91553d41c7e458a217ddd2dfb",
@@ -5224,7 +5224,8 @@
           "fieldDescription": "Claim Search->Policy Insured->Insured Prefix",
           "ParentProperty": "participantLossEvent.insured",
           "Text": "insurednamePrefix",
-          "JsonPropertyName": "namePrefix"
+          "JsonPropertyName": "namePrefix",
+		  "profile": "RSShortCode"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb6a2a543ddf55e39639404f4316ff6c2c",
@@ -5282,7 +5283,7 @@
           "ParentProperty": "participantLossEvent.insured.address",
           "Text": "insuredstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb71ebda1259f9e5aeed19d56dafcd3e1d",
@@ -5297,7 +5298,7 @@
           "ParentProperty": "participantLossEvent.insured.address",
           "Text": "insuredcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb0a767d328cfcc7519126a35f3fb46c02",
@@ -5319,7 +5320,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredphtype",
           "JsonPropertyName": "type",
-          "profile": "IgnoreFieldInExtract"
+		  "profile" :"RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -5327,7 +5328,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb14a10b431465ec877d9191fe3d988a6fb2c82e2210afd648",
@@ -5444,7 +5445,7 @@
           "ParentProperty": "participantLossEvent.vehicle.currentLocation",
           "Text": "vehiclestateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "",
@@ -5459,7 +5460,7 @@
           "ParentProperty": "participantLossEvent.vehicle.currentLocation",
           "Text": "vehiclecountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "",
@@ -5544,7 +5545,8 @@
           "fieldDescription": "Claim Search->Adjuster->Adjuster Prefix",
           "ParentProperty": "participantLossEvent.claim.adjuster",
           "Text": "adjusternamePrefix",
-          "JsonPropertyName": "namePrefix"
+          "JsonPropertyName": "namePrefix",
+		  "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
@@ -5601,7 +5603,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.address",
           "Text": "adjusterstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbaf02c03190f05d56892f900264fc926",
@@ -5616,7 +5618,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.address",
           "Text": "adjustercountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
@@ -5638,7 +5640,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhtype",
           "JsonPropertyName": "type",
-          "profile": "IgnoreFieldInExtract"
+		  "profile" :"RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -5646,7 +5648,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhonecountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d48d8367c2493aa89d80cff12108cb29a056a5dfb5c9cf46d",
@@ -5665,71 +5667,9 @@
           "fieldDescription": "Claim Search->Claim Info->Claim Id",
           "Text": "ClaimId",
           "Operation": "=",
-          "SearchInputValue": "245"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": "241"
-            }
-          ],
-          "CodeTable": "LINE_OF_BUSINESS"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": "0"
-            }
-          ],
-          "CodeTable": "SERVICE_CODE"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ],
-          "CodeTable": "CLAIM_STATUS"
-        },
-        {
-          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
-          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ],
-          "CodeTable": "DEPARTMENT"
-        },
-        {
-          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
-          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
-          "CodeTable": "ADJUSTERS",
-          "Text": "Claim Adjuster",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "fa28b2b575784bed41fba9d62cd9f3eab6f8dc799f950650209dc8e2c3410f34",
-          "fieldDescription": "Claim Search->Policy and Unit Relationship->PolicyXUnit/Vehicle Info->PolicyX Unit Type",
-          "Text": "PolicyX Unit Type",
-          "Operation": "=",
-          "SearchInputValue": "V"
+          "SearchInputValue": "124"
         }
+        
       ]
     },
     "RSCLAIM-SP": {
@@ -5739,7 +5679,7 @@
       "searchName": "",
       "datamanipulationruleengine": false,
       "postextractruleengine": false,
-      "preextractruleengine": false,
+      "preextractruleengine": true,
       "sortcolumns": "",
       "displayFields": [
 
@@ -5786,8 +5726,7 @@
           "fieldDescription": "Claim Search->EVENT->Event->No of Injury",
           "ParentProperty": "participantLossEvent.lossEventDetail",
           "Text": "numberOfVehiclesInvolved",
-          "JsonPropertyName": "numberOfVehiclesInvolved",
-          "profile": "IgnoreFieldInExtract"
+          "JsonPropertyName": "numberOfVehiclesInvolved"
         },
         {
           //"fieldLink": "f565d419006c2a5448bb5d42bfcfaf28e68f340ef1f8a69a26d1702e42a58dda",
@@ -5813,8 +5752,8 @@
           "profile": "DefaultUnkonw"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
           "ParentProperty": "participantLossEvent.lossEventDetail",
           "Text": "natureOfIncident",
           "JsonPropertyName": "natureOfIncident"
@@ -5847,7 +5786,7 @@
           "ParentProperty": "participantLossEvent.lossEventDetail.location",
           "Text": "EventstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "f565d419006c2a54c75700a26d58677a40d7760a4d6b192f",
@@ -5862,7 +5801,7 @@
           "ParentProperty": "participantLossEvent.lossEventDetail.location",
           "Text": "EventcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "f565d419006c2a54e20c90a1da4bfab88bd4bb0140d8e9294664e800a1458ce9",
@@ -5918,12 +5857,12 @@
           "JsonPropertyName": "expirationDate"
         },
         {
-          "fieldLink": "",
-          "fieldDescription": "",
+          "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policytype",
-          "JsonPropertyName": "type",
-          "profile": "DefaultPolicyType"
+          "JsonPropertyName": "type"
+        
         },
         {
           "fieldLink": "c42fb358c38bdb6968c093790f35392e501e28ee518398317122e4f3cf39d098",
@@ -5945,7 +5884,7 @@
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policyprimaryInsurance",
           "JsonPropertyName": "primaryInsurance",
-          "profile": "FixedLength3ReplaceYesNoWithUPPER"
+          "profile": "RSUpperChar"
         },
         {
           "fieldLink": "bd2f3fe76eabf2da8e6a4476d108bb425214ebf1bbadaa70f48353909cd62878",
@@ -6002,7 +5941,9 @@
           "fieldDescription": "Claim Search->Unit/Vehicle Info->POLICYHOLDER Prefix",
           "ParentProperty": "participantLossEvent.insured",
           "Text": "insurednamePrefix",
-          "JsonPropertyName": "namePrefix"
+          "JsonPropertyName": "namePrefix",
+          "profile": "RSShortCode"
+     
         },
         {
           "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8640efbfeb4538d8e1e7305bbe331f0d0",
@@ -6059,7 +6000,7 @@
           "ParentProperty": "participantLossEvent.insured.address",
           "Text": "insuredstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8ae16d6c9ee25cd46ff7a2cec64f47c8d",
@@ -6074,7 +6015,7 @@
           "ParentProperty": "participantLossEvent.insured.address",
           "Text": "insuredcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8f4b998b2e95a6ec0474901250f33330e",
@@ -6096,7 +6037,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredphtype",
           "JsonPropertyName": "type",
-          "profile": "IgnoreFieldInExtract"
+          "profile" :"RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -6104,7 +6045,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredcountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c810858950f7c2e8f2a8c89fcbcccd00be",
@@ -6163,7 +6104,7 @@
           "ParentProperty": "participantLossEvent.vehicle",
           "Text": "licensePlateIssuingState",
           "JsonPropertyName": "licensePlateIssuingState",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "",
@@ -6223,7 +6164,7 @@
           "ParentProperty": "participantLossEvent.vehicle.currentLocation",
           "Text": "vehiclestateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "",
@@ -6238,7 +6179,7 @@
           "ParentProperty": "participantLossEvent.vehicle.currentLocation",
           "Text": "vehiclecountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "",
@@ -6323,7 +6264,8 @@
           "fieldDescription": "Claim Search->Adjuster->Adjuster Prefix",
           "ParentProperty": "participantLossEvent.claim.adjuster",
           "Text": "adjusternamePrefix",
-          "JsonPropertyName": "namePrefix"
+          "JsonPropertyName": "namePrefix",
+		  "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
@@ -6380,7 +6322,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.address",
           "Text": "adjusterstateOrProvince",
           "JsonPropertyName": "stateOrProvince",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0dbaf02c03190f05d56892f900264fc926",
@@ -6395,7 +6337,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.address",
           "Text": "adjustercountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
@@ -6417,7 +6359,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhtype",
           "JsonPropertyName": "type",
-          "profile": "IgnoreFieldInExtract"
+          "profile" :"RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -6425,7 +6367,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhonecountryCode",
           "JsonPropertyName": "countryCode",
-          "profile": "Fixed3Length"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d48d8367c2493aa89d80cff12108cb29a056a5dfb5c9cf46d",
@@ -6441,71 +6383,13 @@
       ],
       "searchFields": [
         {
-          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "CodeTable": "LINE_OF_BUSINESS",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ],
-          "Text": "LOB"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
-          "CodeTable": "SERVICE_CODE",
-          "Text": "Service Code",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f5d20ee73334df791b5735aa058aa7e21",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Status",
-          "CodeTable": "CLAIM_STATUS",
-          "CodeId": "",
-          "Text": "Claim Status",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
-          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
-          "CodeTable": "DEPARTMENT",
-          "Text": "Department",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d03168c22529ca6a6fa593b50bd3a0253",
-          "fieldDescription": "Claim Search->Adjuster->Claim Adjuster lookup(Adjuster Entity Id)",
-          "CodeTable": "ADJUSTERS",
-          "Text": "Claim Adjuster",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
-          "Text": "ClaimLastUpdated"
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "Text": "ClaimId",
+          "Operation": "=",
+          "SearchInputValue": "124"
         }
+		
       ]
     }
   },
@@ -7869,9 +7753,18 @@
       "Fixed1LengthMMSEA": {
         "length": 1
       },
-      "Fixed3Length": {
-        "length": 3
+      "RSShortCode": {
+        "displayshortcodeonly": true
       },
+	  
+	  "RSPhoneTypeCodeDesc": {
+       "DisplayCodeDescOnly":true,
+	   "DisplayUpperChar":true
+      },
+	  "RSUpperChar": {
+	   "DisplayUpperChar":true
+      },
+	
       "Fixed10LengthYYYYMMDD": {
         "length": 10,
         "dateformat": "yyyy-MM-dd"
@@ -7880,24 +7773,7 @@
         "length": 8,
         "DefaultValue": "UNKNOWN"
       },
-      "DefaultPolicyType": {
-        "DefaultValue": "PERSONAL_AUTO",
-        "chartoappend": "",
-        "position": "append"
-      },
-      "FixedLength3ReplaceYesNoWithUPPER": {
-        "length": 3,
-        "Replace": [
-          {
-            "replacewhat": "Yes",
-            "replacewith": "YES"
-          },
-          {
-            "replacewhat": "No",
-            "replacewith": "NO"
-          }
-        ]
-      },
+      
       "FixedYESUNKNOWN": {
         "length": 7,
         "Replace": [

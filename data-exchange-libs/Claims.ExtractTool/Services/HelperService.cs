@@ -459,7 +459,8 @@ namespace Claims.ExtractTool.Services
             value = ProcessDefaultValue(profile, value);
             value = ProcessDateFormat(profile, value);
             value = ProcessDateTimeFormat(profile, value);
-            
+            value = ProcessUpperString(profile, value);
+
             sb.Append(value);
 
             if (profile.Length == sb.Length)
@@ -577,9 +578,18 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
+        private string ProcessUpperString(Profile profile, string value)
+        {
+            if (profile.DisplayUpperChar && !string.IsNullOrEmpty(value))
+            {
+                return value.ToUpper();
+            }
+            return value;
+        }
+
         private string ProcessCodeDescProfile(Profile profile, string value)
         {
-            if (profile.DisplayCodeDescOnly)
+            if (profile.DisplayCodeDescOnly && !string.IsNullOrEmpty(value))
             {
                 string[] arr = value.Split("-");
                 if (arr.Length >= 1)
