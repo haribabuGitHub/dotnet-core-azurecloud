@@ -583,9 +583,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlElement = objXmlDoc.CreateElement("PolicyLOBData");
                 objXmlElement.SetAttribute("value", iCodeId.ToString());
-                objXmlElement.SetAttribute("label", GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
-
+                var labelText = GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID));
+                CheckDefaultMLData(ref objXmlElement, labelText);
                 objXmlDoc.SelectSingleNode("//GetPolicyLOBs").AppendChild(objXmlElement);
+            }
+        }
+
+        private void CheckDefaultMLData(ref XmlElement objXmlElement, string labelText)
+        {
+            if (labelText.Contains("|^|"))
+            {
+                var labelTextArray = labelText.Split("|^|");
+                if (labelText.Length > 2)
+                {
+                    objXmlElement.SetAttribute("label", labelTextArray[2]);
+                }
+                else
+                {
+                    objXmlElement.SetAttribute("label", labelText);
+                }
+            }
+            else
+            {
+                objXmlElement.SetAttribute("label", labelText);
             }
         }
 
