@@ -1548,7 +1548,7 @@
           "fieldLink": "ccf2b89e7ea4a8670ba8cf9de8cc100d1960ec79d199f9b4",
           "fieldDescription": "Payment Search->Funds->Funds->Payee Last Name",
           "Text": "FirstAndLastName",
-          "profile": "MaxLength100"
+          "profile": "MaxLength100MT"
         },
         {
           "fieldLink": "",
@@ -7067,6 +7067,11 @@
       },
       "MaxLength100": {
         "length": 100
+      },
+      "MaxLength100MT": {
+        "length": 100,
+        "chartoappend": " ",
+        "position": "append"
       },
       "AmountPPYLength10": {
         "length": 10,
