@@ -5,6 +5,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Data;
+    using System.Linq;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
@@ -593,15 +594,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (labelText.Contains("|^|"))
             {
-                var labelTextArray = labelText.Split("|^|");
-                if (labelText.Length > 2)
-                {
-                    objXmlElement.SetAttribute("label", labelTextArray[2]);
-                }
-                else
-                {
-                    objXmlElement.SetAttribute("label", labelText);
-                }
+                var labelTextArray = labelText.Split("|^|").ToList();
+                objXmlElement.SetAttribute("label", labelTextArray.LastOrDefault());
             }
             else
             {
