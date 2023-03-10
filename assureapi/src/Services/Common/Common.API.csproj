@@ -63,6 +63,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Codes\Codes.API.csproj" />
     <ProjectReference Include="..\DataAnalytics\DataAnalytics.API\DataAnalytics.API.csproj" />
+    <ProjectReference Include="..\FileStorage\FileStorage.API\FileStorage.API.csproj" />
     <ProjectReference Include="..\Identity\Identity.API.csproj" />
     <ProjectReference Include="..\ImportTool\ImportTool.API\ImportTool.API.csproj" />
     <ProjectReference Include="..\OrganisationHierarchy\OrganisationHierarchy.API.csproj" />
