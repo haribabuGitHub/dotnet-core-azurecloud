@@ -25,6 +25,7 @@ namespace Utilities.Application.Models.TaskManager
         /// The is OptionSetName.
         /// </value>
         [XmlIgnore]
+        [ImportOptionsetPropertyAttribute] // sbose34 changes for RMA 100727
         public string OptionSetName { get; set; } = string.Empty;
     }
 }

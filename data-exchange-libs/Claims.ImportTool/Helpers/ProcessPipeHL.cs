@@ -39,7 +39,7 @@ namespace ImportTools.Helpers
                 PipeFileReader reader1 = new PipeFileReader(Globals.FileName);
                 HL = reader1.PipeReadFile(separator, Globals);
                 PipeFileValidation(HL, Globals);
-                if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                if (Globals.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                     {

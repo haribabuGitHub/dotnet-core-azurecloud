@@ -49,7 +49,7 @@ namespace ImportTools.Helpers
 
                 try
                 {
-                    if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                    if (Globals.AllowParallelProcessing)
                     {
                         ds.Tables[0].AsEnumerable().AsParallel().ForAll(objrow =>
                         {

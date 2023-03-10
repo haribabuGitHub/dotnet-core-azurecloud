@@ -28,7 +28,7 @@ namespace ImportTools.Helpers
         //sbose34 changes for RMA-100724-start
         public void SaveJsonInStagingDb(string outputJson, Globals Globals, Dictionary <string,dynamic> dict)
         {
-            if (Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode == "CUSTOM IMPORT")
+            if (Globals.ImportToolsOptionset.ImportTaskType == "CUSTOM IMPORT")
             {
                 CreateTableStagingDb(Globals);
             }

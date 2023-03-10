@@ -12,8 +12,6 @@ namespace Utilities.Application.Models.TaskManager
         public Mmsea()
         {
             this.TaskManager = new TaskManagers();
-            this.DiaryNotification = false;
-            this.DiaryNotificationToAdj = false;
         }
 
         [XmlIgnore]
@@ -23,18 +21,21 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets FileName.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public string FileName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or Sets RREId.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty]
         public string RREId { get; set; }
 
         /// <summary>
         /// Gets or Sets FileFormat.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public Codes FileFormat { get; set; } = new Codes();
 
         /// <summary>
@@ -46,6 +47,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Type.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("ImportType")] // sboe34 changes for RMA 100727
         public string ImportTypeA { get; set; }
 
         /// <summary>
@@ -62,25 +64,65 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Task Type.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA 100727
         public string ImportTaskType { get; set; }
 
         /// <summary>
         /// Gets or sets Mode Type Code.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("ModeType")] //sbose34 changes for RMA 100727
         public Codes ModeTypeA { get; set; } = new Codes();
 
         /// <summary>
-        /// Gets or sets DiaryNotificationToAdj.
+        /// Gets or sets MigrationImport.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public bool DiaryNotificationToAdj { get; set; }
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool MigrationImport { get; set; } = false;
 
         /// <summary>
-        /// Gets or sets DiaryNotification.
+        /// Gets or set ByPassActivityLogs.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public bool DiaryNotification { get; set; }
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool ByPassActivityLogs { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set ByPassScriptEditor.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+
+        public bool BypassScriptEditor { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set PerformDataVerification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool PerformDataVerification { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotificationtoAdjuster.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotificationToAdj { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotification { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set AllowParallelProcessing.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool AllowParallelProcessing { get; set; } = false;
 
         /// <summary>
         /// Gets or Sets Test Export.

@@ -49,7 +49,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigUserId = 0,
                 ConfigName = TMConstants.CustomImport,
             };
-            objTMModel.ImportToolsOptionset = this.CustomImportOptionSet(customImport);
+            objTMModel.ImportToolsOptionset = this.CustomImportOptionSet(customImport, userLogin); // sbose34 changes for RMA 100727
             importExtract.ProcessRequest(objTMModel, customImport.TaskManager.CronExpression, customImport.TaskManager.CronType, configKeys);
             return false;
         }
@@ -180,22 +180,15 @@ namespace Utilities.API.Helpers.TaskManager
             return JsonConvert.SerializeObject(customImport);
         }
 
-        private ImportToolsOptionset CustomImportOptionSet(CustomImport customImport)
+        // sbose34 changes for RMA 100727- start
+        private string CustomImportOptionSet(CustomImport customImport, UserLogin userLogin)
         {
-            ImportToolsOptionset optionSet = new ImportToolsOptionset
-            {
-                MainTab = new ImportToolsMainTab(),
-                GlobalTab = new ImportToolsGlobalTab(),
-                PaymentTab = new ImportToolsPaymentTab(),
-            };
-            optionSet.GlobalTab.FileName = customImport.FileName;
-            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = customImport.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
-            optionSet.MainTab.FileFormat = new Codes { ShortCode = customImport.FileFormatA, CodeTable = "IMPORT_TOOL_FILE_FORMAT" };
-            optionSet.MainTab.ImportType = new Codes { ShortCode = customImport.ImportTypeA, CodeTable = "IMPORT_TYPE" };
-            optionSet.MainTab.MigrationImport = false;
-            optionSet.MainTab.Mode = customImport.ModeTypeA.ShortCode;
-            optionSet.MainTab.OptionsetName = customImport.OptionSetName;
+            customImport.FileFormat.ShortCode = customImport.FileFormatA;
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(customImport);
             return optionSet;
         }
+
+        // sbose34 changes for RMA 100727-end
     }
 }

@@ -69,7 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else if (ppy.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                objTMModel.ImportToolsOptionset = this.PPYImportOptionSet(ppy);
+                objTMModel.ImportToolsOptionset = this.PPYImportOptionSet(ppy, userLogin); // sbose34 changes for RMA 100727
             }
 
             importExtract.ProcessRequest(objTMModel, ppy.TaskManager.CronExpression, ppy.TaskManager.CronType, configKeys);
@@ -160,24 +160,15 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        private ImportToolsOptionset PPYImportOptionSet(PositivePay ppy)
+        // sbose34 changes for RMA 100727- start
+        private string PPYImportOptionSet(PositivePay ppy, UserLogin userLogin)
         {
-            ImportToolsOptionset optionSet = new ImportToolsOptionset
-            {
-                MainTab = new ImportToolsMainTab(),
-                GlobalTab = new ImportToolsGlobalTab(),
-                PaymentTab = new ImportToolsPaymentTab(),
-            };
-            optionSet.GlobalTab.FileName = ppy.Filename;
-            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = ppy.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
-            optionSet.MainTab.FileFormat = new Codes { ShortCode = ppy.Fileformat.ShortCode, CodeTable = "PPYIMPORT_File_Format" };
-            optionSet.MainTab.ImportType = new Codes { ShortCode = ppy.ImportTypeA, CodeTable = "IMPORT_TYPE" };
-            optionSet.MainTab.MigrationImport = false;
-            optionSet.MainTab.Mode = ppy.ModeTypeA.ShortCode;
-            optionSet.MainTab.OptionsetName = ppy.OptionSetName;
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(ppy);
             return optionSet;
         }
 
+        // sbose34 changes for RMA 100727- end
         private ExtractToolOptionSetCollection PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
         {
             ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();

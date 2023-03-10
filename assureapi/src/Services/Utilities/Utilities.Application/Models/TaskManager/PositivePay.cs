@@ -30,11 +30,12 @@ namespace Utilities.Application.Models.TaskManager
         public string Dateto { get; set; } = string.Empty;
 
         [OptionsetPropertyAttribute]
-        public string Filename { get; set; } = string.Empty;
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
+        public string Filename { get; set; }
 
         [OptionsetPropertyAttribute]
         public string Companyname { get; set; } = string.Empty;
-        
+
         [OptionsetPropertyAttribute]
         public bool ManuallyChangeDateRange { get; set; }
 
@@ -54,6 +55,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or Sets Fileformat.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA 100727
         public Codes Fileformat { get; set; } = new Codes();
 
         /// <summary>
@@ -77,23 +79,76 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Task Type.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string ImportTaskType { get; set; }
+        [ImportOptionsetPropertyAttribute]
+        public string ImportTaskType { get; set; } //sbose34 changes for RMA 100727
         /// <summary>
         /// Gets or sets Mode Type Code.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public Codes ModeTypeA { get; set; } = new Codes();
+        [ImportOptionsetPropertyAttribute("ModeType")]
+        
+        public Codes ModeTypeA { get; set; } = new Codes(); //sbose34 changes for RMA 100727
 
         /// <summary>
         /// Gets or sets Import Type.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string ImportTypeA { get; set; }
+        [ImportOptionsetPropertyAttribute("ImportType")]
+        public string ImportTypeA { get; set; } //sbose34 changes for RMA 100727
         /// <summary>
         /// Gets or sets Import Type List.
         /// </summary>
         public List<SubTaskType> ImportTypeList { get; set; } = new List<SubTaskType>();
 
+        /// <summary>
+        /// Gets or sets MigrationImport.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool MigrationImport { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set ByPassActivityLogs.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool ByPassActivityLogs { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set ByPassScriptEditor.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+
+        public bool BypassScriptEditor { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set PerformDataVerification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool PerformDataVerification { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotificationtoAdjuster.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotificationToAdj { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotification { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set AllowParallelProcessing.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool AllowParallelProcessing { get; set; } = false;
 
     }
 }

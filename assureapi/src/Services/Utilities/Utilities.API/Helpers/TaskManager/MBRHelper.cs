@@ -64,7 +64,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else if (mbr.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                objTMModel.ImportToolsOptionset = this.MBRImportOptionSet(mbr);
+                objTMModel.ImportToolsOptionset = this.MBRImportOptionSet(mbr, userLogin); // sbose34 changes for RMA-100727- start
             }
 
             importExtract.ProcessRequest(objTMModel, mbr.TaskManager.CronExpression, mbr.TaskManager.CronType, configKeys);
@@ -266,52 +266,16 @@ namespace Utilities.API.Helpers.TaskManager
             objRequest.IsEntityCategory = sysSettingsGlobal.UseEntityRole;
         }
 
-        private ImportToolsOptionset MBRImportOptionSet(Mbr mbr)
+        // sbose34 changes for RMA-100727- start
+        private string MBRImportOptionSet(Mbr mbr, UserLogin userLogin)
         {
-            ImportToolsOptionset optionSet = new ImportToolsOptionset
-            {
-                MainTab = new ImportToolsMainTab(),
-                GlobalTab = new ImportToolsGlobalTab(),
-                PaymentTab = new ImportToolsPaymentTab(),
-            };
-            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = mbr.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
-            optionSet.MainTab.FileFormat = new Codes { ShortCode = mbr.FileFormat, CodeTable = "IMPORT_TOOL_FILE_FORMAT" };
-            optionSet.MainTab.ImportType = new Codes { ShortCode = mbr.ImportType, CodeTable = "IMPORT_TYPE" };
-            optionSet.MainTab.OptionsetName = mbr.OptionSetName;
-            optionSet.MainTab.MigrationImport = false;
-            optionSet.MainTab.Mode = mbr.ModeType.ShortCode.ToUpper();
-            optionSet.GlobalTab.AllowCreationOfNewEntities = mbr.NewEntities;
-            optionSet.GlobalTab.BypassActivityLogs = mbr.ByPassActivityLogs;
-            optionSet.GlobalTab.BypassScriptEditor = mbr.ByPassScriptEditor;
-            optionSet.GlobalTab.UseSuffixCode = mbr.SuffixCode;
-            optionSet.GlobalTab.PerformDataVerification = mbr.PerformVerification;
-            optionSet.GlobalTab.UseZipForPayee = mbr.ZipCode;
-            optionSet.GlobalTab.FileName = mbr.FileName;
-            optionSet.GlobalTab.EntityMatchByName = mbr.Name;
-            optionSet.GlobalTab.EntityMatchByTaxId = mbr.TaxID;
-            optionSet.GlobalTab.UseFirstEntity = mbr.FirstMatchingRecord;
-            optionSet.PaymentTab.ImportMedicalData = mbr.ImportMedicalData;
-            optionSet.PaymentTab.ImportPrintedChecks = mbr.ImportPrintedChecks;
-            optionSet.PaymentTab.ImportProviderInvNumber = mbr.ImportProvidersInvoiceNumber;
-            optionSet.PaymentTab.ImportReason = mbr.ImportReason;
-            optionSet.PaymentTab.JurisdictionalMedicalReserve = mbr.JurisdictionalMedical;
-            optionSet.PaymentTab.JurisdictionalOtherReserve = mbr.JurisdictionalOther;
-            optionSet.PaymentTab.MedIdentifier = mbr.MedIdentifier;
-            optionSet.PaymentTab.OthIdentifier = mbr.OthIdentifier;
-            optionSet.PaymentTab.MedPrintedStatus = mbr.MedPrintedStatus;
-            optionSet.PaymentTab.OthPrintedStatus = mbr.OthPrintedStatus;
-            optionSet.PaymentTab.MedTransactionType = mbr.MedTransactionType;
-            optionSet.PaymentTab.OthTransactionType = mbr.OthTransactionType;
-            optionSet.PaymentTab.UseFeePayments = mbr.UseFeePayments;
-            optionSet.PaymentTab.QueuedPayments = mbr.QueuedPayments;
-            optionSet.PaymentTab.SetEnclosureFlagforFeePayments = mbr.EnclosureFlagForFeePayments;
-            optionSet.PaymentTab.UseImportPayeeInfoForPayment = mbr.ImportPayeeInfo;
-            optionSet.PaymentTab.DistributionTypeCode = mbr.DistributionTypeCode;
-            optionSet.PaymentTab.MedPaymentDate = mbr.MedPaymentDate.ShortCode;
-            optionSet.PaymentTab.OthPaymentDate = mbr.OthPaymentDate.ShortCode;
+            mbr.FileFormat.ShortCode = mbr.FileFormatA;
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(mbr);
             return optionSet;
         }
 
+        // sbose34 changes for RMA-100727- end
         private ExtractToolOptionSetCollection MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
         {
             ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
