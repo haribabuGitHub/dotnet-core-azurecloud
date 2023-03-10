@@ -1,37 +1,26 @@
-﻿using Claims.FileStorage;
+﻿// <copyright file="TempFileStorageInstaller.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+using Claims.FileStorage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using static Claims.Models.Enums;
 
 namespace Claims.Core.Installers
 {
     public class TempFileStorageInstaller : IInstaller
     {
-        #region Enumeration
-        internal class FileStorageTypeEnumeration
-        {
-            /// <summary>
-            /// Enumeration for File Storage Type. It will be used to Instantiate appropriate Class.
-            /// </summary>
-            public enum EFileStorageType
-            {
-                FileSystem = 0,
-                Database = 1,
-                S3Bucket = 2,
-                Redis = 3
-            }
-        }
-        #endregion
-
         /// <summary>
         /// This function retrieves the FileStorageType value from config and then instantiates appropriate class based on value from config.
         /// If this key is not available in config then it will instantiate FileSystem Type
         /// </summary>
-        internal static FileStorageTypeEnumeration.EFileStorageType FileStorageType(IConfiguration configData)
+        internal static EFileStorageType FileStorageType(IConfiguration configData)
         {
-            FileStorageTypeEnumeration.EFileStorageType enumFileStorageType;
+            EFileStorageType enumFileStorageType;
             string sFileStorageLocation = configData.GetValue<string>("TempFileStorageMode") ?? "FileSystem";
-            enumFileStorageType = (FileStorageTypeEnumeration.EFileStorageType)Enum.Parse(typeof(FileStorageTypeEnumeration.EFileStorageType), sFileStorageLocation);
+            enumFileStorageType = (EFileStorageType)Enum.Parse(typeof(EFileStorageType), sFileStorageLocation);
             return enumFileStorageType;
         }
        
@@ -39,16 +28,16 @@ namespace Claims.Core.Installers
         {
             switch (FileStorageType(configuration))
             {
-                case FileStorageTypeEnumeration.EFileStorageType.FileSystem:
+                case EFileStorageType.FileSystem:
                     services.AddSingleton<IFileStorage, FileSystemStorage>();
                     break;
-                case FileStorageTypeEnumeration.EFileStorageType.Database:
+                case EFileStorageType.Database:
                     services.AddSingleton<IFileStorage, DatabaseStorage>();
                     break;
-                case FileStorageTypeEnumeration.EFileStorageType.S3Bucket:
+                case EFileStorageType.S3Bucket:
                     services.AddSingleton<IFileStorage, S3BucketStorage>();
                     break;
-                case FileStorageTypeEnumeration.EFileStorageType.Redis:
+                case EFileStorageType.Redis:
                     services.AddSingleton<IFileStorage, RedisStorage>();
                     break;
                 default:

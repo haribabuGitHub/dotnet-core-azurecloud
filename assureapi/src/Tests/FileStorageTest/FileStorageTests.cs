@@ -45,5 +45,14 @@ namespace FileStorageTests
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result);
         }
+
+        [Test]
+        public void Test_Mergechunks()
+        {
+            FileToUploadComplete fileDetails = new FileToUploadComplete();
+            OkObjectResult result = controller.UploadComplete(fileDetails) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result);
+        }
     }
 }

@@ -35,5 +35,17 @@ namespace FileStorage.API.Controllers
         {
             return Ok(this.tempFileStorage.AddChunk(file));
         }
+
+        /// <summary>
+        /// upload Complete.
+        /// </summary>
+        /// <param name="file">file details.</param>
+        /// <returns></returns>
+        [Route("uploadComplete", Name = "uploadComplete")]
+        [HttpPost]
+        public IActionResult UploadComplete([FromBody] FileToUploadComplete filedetails)
+        {
+            return Ok(this.tempFileStorage.MergeChunks(filedetails));
+        }
     }
 }

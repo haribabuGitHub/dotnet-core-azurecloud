@@ -1,4 +1,8 @@
-﻿using Claims.Models;
+﻿// <copyright file="IFileStorage.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+using Claims.Models;
 
 namespace Claims.FileStorage
 {
@@ -11,5 +15,10 @@ namespace Claims.FileStorage
         /// add chunk to temp location
         /// </summary>
         bool AddChunk(FileToUpload fileData);
+
+        /// <summary>
+        /// merge chunks to temp location
+        /// </summary>
+        string MergeChunks(FileToUploadComplete fileDetails);
     }
 }

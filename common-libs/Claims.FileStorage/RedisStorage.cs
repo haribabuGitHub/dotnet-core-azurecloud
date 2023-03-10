@@ -1,4 +1,8 @@
-﻿using Claims.Models;
+﻿// <copyright file="RedisStorage.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+using Claims.Models;
 
 namespace Claims.FileStorage
 {
@@ -20,6 +24,16 @@ namespace Claims.FileStorage
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// merge all the chunks and create one file then inserts into the Temp Storage
+        /// </summary>
+        /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
+        /// <returns>If the Insert is successful or not</returns>
+        public string MergeChunks(FileToUploadComplete fileDetails)
+        {
+            return fileDetails.GUID;
         }
     }
 }

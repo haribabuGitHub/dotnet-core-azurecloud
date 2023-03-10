@@ -1,4 +1,8 @@
-﻿using Claims.Common;
+﻿// <copyright file="FileSystemStorage.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+using Claims.Common;
 using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -63,5 +67,41 @@ namespace Claims.FileStorage
                 return false;
             }
         }
+
+        /// <summary>
+        /// merge all the chunks and create one file then inserts into the Temp Storage
+        /// </summary>
+        /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
+        /// <returns>If the Insert is successful or not</returns>
+        public string MergeChunks(FileToUploadComplete fileDetails)
+        {
+                FileStream outPutFile = null;
+                string FinalMergeFileName = string.Empty;
+                foreach (var file in fileDetails.fileNames)
+                {
+                    FinalMergeFileName = file.Substring(file.IndexOf("$^$") + 1);
+                    if (outPutFile == null)
+                    {
+                        outPutFile = new FileStream(Path.Combine(this.UserLocalPath, FinalMergeFileName), FileMode.OpenOrCreate, FileAccess.Write);
+                    }
+                    int bytesRead = 0;
+                    byte[] buffer = new byte[1024];
+                    FileStream inputTempFile = new FileStream(Path.Combine(this.UserLocalPath, file), FileMode.OpenOrCreate, FileAccess.Read);
+                   
+                    while ((bytesRead = inputTempFile.Read(buffer, 0, 1024)) > 0)
+                    {
+                        outPutFile.Write(buffer, 0, bytesRead);
+                    }
+                    inputTempFile.Close();
+                    File.Delete(Path.Combine(this.UserLocalPath, file));
+                }
+                if (outPutFile != null)
+                {
+                    outPutFile.Close();
+                }
+                return FinalMergeFileName;
+        }
+
+
     }
 }
