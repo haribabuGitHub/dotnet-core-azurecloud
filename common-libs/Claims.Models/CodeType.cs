@@ -72,9 +72,10 @@ namespace Claims.Models
 
     public class QuickCodeType : CodeType
     {
-        public string CovgSeqNum { get; set; }
-        public string TransSeqNum { get; set; }
-        public string CoverageKey { get; set; }
-        public int ErRowID { get; set; }
+        public string Addr { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
+        public string ZipCode { get; set; }
+        public string Country { get; set; }
     }
 }

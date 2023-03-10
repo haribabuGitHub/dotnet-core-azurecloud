@@ -2868,7 +2868,7 @@ namespace Claims.CodesAPI.Helpers
                     retCodes.Codes = new System.Collections.Generic.List<CodeType>();
                     objDS = this.GetRecordCount(p_sSQL, sConnectionString, bIsSecurityDB, objCache, ref iRecordCount, ref sRecordsPerPage);
                     iRecordsPerPage = Conversion.CastToType<int>(sRecordsPerPage, out bInSuccess);
-                    CodeType code = null;
+                    QuickCodeType code = null;
                     this.GetPagingSpecificData(ref p_iPageNumber, iRecordCount, iRecordsPerPage, out iStartIndex, out iEndIndex, ref iTotalNumberOfPages);
                     retCodes.PageCount = iTotalNumberOfPages.ToString();
                     retCodes.ThisPage = p_iPageNumber.ToString();
@@ -2878,7 +2878,7 @@ namespace Claims.CodesAPI.Helpers
                     {
                         if (iLoopCounter >= iStartIndex && iLoopCounter <= iEndIndex)
                         {
-                            code = new CodeType();
+                            code = new QuickCodeType();
                             iCodeID = Conversion.ConvertObjToInt(dr[0], this.m_iClientId);
                             code.Id = iCodeID;
 
@@ -2886,7 +2886,7 @@ namespace Claims.CodesAPI.Helpers
                             sText = string.Empty;
 
                             // Prashant MITS 35072 starts- Commented
-                            this.GetFormattedString(liablityLosses, ref sText, ref parentText, objDS, ref sSSNNoRequired, dr);
+                            this.GetFormattedString(liablityLosses, ref sText, objDS, dr, ref code);
                             code.Desc = sText;
                             code.ParentDesc = parentText;
                             code.RelatedCodeId = objCache.GetRelatedCodeId(iCodeID);
@@ -2989,7 +2989,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void GetFormattedString(bool liablityLosses, ref string sText, ref string parentText, DataSet objDS, ref bool sSSNNoRequired, DataRow dr)
+        private void GetFormattedString(bool liablityLosses, ref string sText, DataSet objDS, DataRow dr, ref QuickCodeType code)
         {
             string sHoldValue = string.Empty; // Parijat : MITS 18834
             string sReaderValue; // Prashant MITS 35072
@@ -3007,13 +3007,14 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    this.GetLookUptext(ref sText, ref parentText, ref sSSNNoRequired, dr, ref sHoldValue, sReaderValue);
+                    this.GetLookUptext(ref sText, dr, ref sHoldValue, sReaderValue, ref code);
                 }
             }
         }
 
-        private void GetLookUptext(ref string sText, ref string parentText, ref bool sSSNNoRequired, DataRow dr, ref string sHoldValue, string sReaderValue)
+        private void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
         {
+            sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
             switch (sReaderValue)
             {
                 case "BIRTH_DATE":
@@ -3024,45 +3025,23 @@ namespace Claims.CodesAPI.Helpers
                 case "ADDR2":
                 case "ADDR3":
                 case "ADDR4":
-                    this.GetText(ref sText, dr, sReaderValue, "Addr");
+                    code.Addr = sHoldValue;
                     break;
                 case "CITY":
-                    this.GetText(ref sText, dr, sReaderValue, "City");
-                    break;
-                case "EMAIL_ADDRESS":
-                    this.GetText(ref sText, dr, sReaderValue, "Email Add");
-                    break;
-                case "ABBREVIATION":
-                    sText = sText + Conversion.ConvertObjToStr(dr[sReaderValue]) + "-";
+                    code.City = sHoldValue;
                     break;
                 case "STATE_NAME":
-                    this.GetText(ref sText, dr, sReaderValue, "State");
+                    code.State = sHoldValue;
                     break;
                 case "COUNTRY":
                 case "COUNTRY_NAME":
-                    this.GetText(ref sText, dr, sReaderValue, "Country");
+                    code.Country = sHoldValue;
                     break;
                 case "ZIP_CODE":
-                    this.GetText(ref sText, dr, sReaderValue, "Zip Code");
+                    code.ZipCode = sHoldValue;
                     break;
-                case "PRIMARY_CLMNT_FLAG":
-                    this.PrimaryClaimaint(ref sText, dr, sReaderValue);
-                    break;
-                case "CLMNT_STATUS_CODE":
-                    this.GetText(ref sText, dr, sReaderValue, "Claimant Status");
-                    break;
-                case "COUNTRY_ID":
-                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-                    if (sHoldValue != string.Empty && sHoldValue != null)
-                    {
-                        parentText = sHoldValue;
-                    }
-
-                    break;
-                case "SSN_MANDATORY_FLAG":
-                    sSSNNoRequired = Conversion.ConvertStrToBool(Conversion.ConvertObjToStr(dr[sReaderValue]));
-                    break;
-                default:
+                case "LAST_NAME":
+                case "FIRST_NAME":
                     sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
                     if (sHoldValue != string.Empty && sHoldValue != null)
                     {
@@ -3070,31 +3049,6 @@ namespace Claims.CodesAPI.Helpers
                     }
 
                     break;
-            }
-        }
-
-        private void GetText(ref string sText, DataRow dr, string sReaderValue, string fieldtext)
-        {
-            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-            if (sHoldValue != string.Empty && sHoldValue != null)
-            {
-                sText = sText + ", <B>(" + fieldtext + ":) </B>" + sHoldValue + " ";
-            }
-        }
-
-        private void PrimaryClaimaint(ref string sText, DataRow dr, string sReaderValue)
-        {
-            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-            if (sHoldValue != string.Empty && sHoldValue != null)
-            {
-                if (sHoldValue == "0")
-                {
-                    sText = sText + ", <B>(Primary Claimant:) </B> False" + " ";
-                }
-                else
-                {
-                    sText = sText + ", <B>(Primary Claimant:) </B> True" + " ";
-                }
             }
         }
 
