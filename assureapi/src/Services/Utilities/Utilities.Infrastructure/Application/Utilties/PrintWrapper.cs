@@ -14,10 +14,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	public class PrintWrapper
 	{
 		#region Variable Declarations
+
+		private const string licenseKey = "DXC technology,241266321374655#A0GRxI7bmBCduVWb5N6bEByQHJiOi8kI1tlOiQmcQJCLiYTNxUDOwASMzEDMyIDMyIiOiQncDJCLik7Zvx6buh6YlRHIDhFRiojIh94QiwiI5UjN4czMxIzM6YjMxQjMiojIklkI1pjIEJCLi4TP7B5dRl6bNdHS5s6c9k7MM9WchNVZ8YTTYFFTydGZmlFNKpVUz4EW7gDO4YTM5dlcPRFc6kHZ85WTBdXOTtkewNkTwllbJFET42GM7FHV6IGR5QDR8ElI0IyUiwSOyIDMyQDM7gTM0IicfJye35XX3JSN4cFUiojIDJCLiUjdgQXZO9CIkJ7bXBicvZGI49WZtV7YvREIDdkI0IiTisHL3JCRN94TiojIDJCLiUjdgQXZO9CImRGUgI7bmBCduVWb5N6bEByQHJiOi8kI1xSfiIVWZpkI0IyQiwiIgUjdgEmdhpEIy3mZgQnbl5Wdj3GRgM4RiojIOJyes4nIRJVOFJiOiMkIsISN6BCdl9kLgcmbpdWYtlEIy3mZgQnbl5Wdj3GRgM4RiojIOJyes4nIXNDOFJiOiMkIsISN6BCdl9kLgwJZwh";
+
 		/// <summary>
 		/// Private variable to store GcPdfDocument object instance.
 		/// </summary>
-		static GcPdfDocument m_objPrintDoc = new GcPdfDocument();
+		static GcPdfDocument m_objPrintDoc = new GcPdfDocument(licenseKey);
 
 		/// <summary>
 		/// Private variable to store CurrentX

@@ -13,7 +13,7 @@
     <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
     <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
-    <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
+    <PackageReference Include="GrapeCity.Documents.Pdf" Version="5.2.0.805" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Cache\Claims.Cache.csproj" />
