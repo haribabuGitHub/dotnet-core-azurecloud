@@ -345,7 +345,7 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Executive Summary.
         /// </summary>
-        private const int EXECUTIVESUMMARYFUNCID = 1100800;
+        private const int EXECUTIVESUMMARYFUNCID = 350001;
 
         /// <summary>
         /// Chart Configuration.
