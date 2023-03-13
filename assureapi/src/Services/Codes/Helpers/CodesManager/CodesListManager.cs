@@ -2859,7 +2859,6 @@ namespace Claims.CodesAPI.Helpers
             int iLoopCounter = 0;
             DataSet objDS;
             DataTable dt = null;
-            bool sSSNNoRequired = false;
             try
             {
                 retCodes = new CodeListType();
