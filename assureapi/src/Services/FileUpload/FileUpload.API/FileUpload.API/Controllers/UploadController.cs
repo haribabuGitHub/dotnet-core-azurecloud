@@ -2,11 +2,11 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.FileStorage;
+using Claims.TempFileStorage;
 using Claims.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FileStorage.API.Controllers
+namespace FileUpload.API.Controllers
 {
     /// <summary>
     /// UploadController.
@@ -14,14 +14,14 @@ namespace FileStorage.API.Controllers
     [ApiController]
     public class UploadController : ControllerBase
     {
-        private readonly IFileStorage tempFileStorage;
+        private readonly ITempFileStorage tempFileStorage;
         /// <summary>
         /// Initializes a new instance of the <see cref="UploadController"/> class.
         /// </summary>
         /// <param name="fileStorageProvider">fileStorageProvider.</param>
-        public UploadController(IFileStorage fileStorageProvider)
+        public UploadController(ITempFileStorage tempfileStorageProvider)
         {
-            this.tempFileStorage = fileStorageProvider;
+            this.tempFileStorage = tempfileStorageProvider;
         }
         
         /// <summary>

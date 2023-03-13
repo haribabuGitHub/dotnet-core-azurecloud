@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Services\FileStorage\FileStorage.API\FileStorage.API.csproj" />
+    <ProjectReference Include="..\..\Services\FileUpload\FileUpload.API\FileUpload.API.csproj" />
   </ItemGroup>
 
 </Project>

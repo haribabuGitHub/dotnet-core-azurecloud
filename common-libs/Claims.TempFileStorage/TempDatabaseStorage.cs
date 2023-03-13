@@ -1,17 +1,17 @@
-﻿// <copyright file="RedisStorage.cs" company="PlaceholderCompany">
+﻿// <copyright file="DatabaseStorage.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 using Claims.Models;
 
-namespace Claims.FileStorage
+namespace Claims.TempFileStorage
 {
-    public class RedisStorage : IFileStorage
+    public class TempDatabaseStorage : ITempFileStorage
     {
         /// <summary>
-        /// inserts the file to the Temp RedisStorage
+        /// inserts the chunk into the Temp DatabaseStorage
         /// </summary>
-        /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
+        /// <param name="fileData">The filedata which needs to be added to Temp DatabaseStorage</param>
         /// <returns>If the Insert is successful or not</returns>
         public bool AddChunk(FileToUpload fileData)
         {

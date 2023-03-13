@@ -8,12 +8,12 @@ using Microsoft.Extensions.Configuration;
 using System;
 using System.IO;
 
-namespace Claims.FileStorage
+namespace Claims.TempFileStorage
 {
-    public class FileSystemStorage : IFileStorage
+    public class TempFileSystemStorage : ITempFileStorage
     {
         private readonly IConfiguration configuration;
-        public FileSystemStorage(IConfiguration configuration)
+        public TempFileSystemStorage(IConfiguration configuration)
         {
             this.configuration = configuration;
         }

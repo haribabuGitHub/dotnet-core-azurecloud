@@ -9,7 +9,7 @@ ARG NPM_USER
 ARG NPM_PASSWORD
 
 WORKDIR /AssureClaimsDev
-COPY ["assureapi/src/Services/FileStorage/FileStorage.API/FileStorage.API.csproj", "assureapi/src/Services/FileStorage/FileStorage.API/"]
+COPY ["assureapi/src/Services/FileUpload/FileUpload.API/FileUploas.API.csproj", "assureapi/src/Services/FileUpload/FileUpload.API/"]
 COPY ["common-libs/Claims.Cache/Claims.Cache.csproj", "common-libs/Claims.Cache/"]
 COPY ["common-libs/Claims.Common/Claims.Common.csproj", "common-libs/Claims.Common/"]
 COPY ["common-libs/Claims.Core/Claims.Core.csproj", "common-libs/Claims.Core/"]
@@ -19,15 +19,15 @@ COPY ["common-libs/Claims.Security/Claims.Security.csproj", "common-libs/Claims.
 COPY ["assureapi/src/nuget.config", "assureapi/src/"]
 
 COPY . .
-RUN dotnet restore "assureapi/src/Services/FileStorage/FileStorage.API/FileStorage.API.csproj"
+RUN dotnet restore "assureapi/src/Services/FileUpload/FileUpload.API/FileUpload.API.csproj"
 
-WORKDIR "./assureapi/src/Services/FileStorage/FileStorage.API"
-RUN dotnet build "FileStorage.API.csproj" -c Release -o /app/build
+WORKDIR "./assureapi/src/Services/FileUpload/FileUpload.API"
+RUN dotnet build "FileUpload.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "FileStorage.API.csproj" -c Release -o /app/publish
+RUN dotnet publish "FileUpload.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "FileStorage.API.dll"]
+ENTRYPOINT ["dotnet", "FileUpload.API.dll"]

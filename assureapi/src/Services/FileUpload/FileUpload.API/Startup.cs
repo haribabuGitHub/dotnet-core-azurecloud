@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace FileStorage.API
+namespace FileUpload.API
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;

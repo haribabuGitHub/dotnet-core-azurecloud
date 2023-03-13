@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RuleSet Name="SonarQube - ConfigurationManager Sonar way" ToolsVersion="16.0">
   <Include Path="..\..\..\.sonarlint\cfmanagercsharp.ruleset" Action="Default" />
-  <Include Path="filestorage.api-2.ruleset" Action="Default" />
+  <Include Path="fileupload.api-2.ruleset" Action="Default" />
 </RuleSet>
