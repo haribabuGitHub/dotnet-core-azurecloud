@@ -33,6 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Claims.FileStorage\Claims.FileStorage.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 

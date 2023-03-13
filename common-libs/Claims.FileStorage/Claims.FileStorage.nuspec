@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package >
+  <metadata>
+    <id>$id$</id>
+    <version>$version$</version>
+    <title>$title$</title>
+    <authors>$author$</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>$description$</description>
+    <copyright>$copyright$</copyright>
+    <dependencies>
+      <group targetFramework=".NETCoreApp3.1">
+        <dependency id="EnyimMemcachedCore" version="2.4.3" />
+        <dependency id="Microsoft.Extensions.Configuration.Binder" version="3.1.10" />
+        <dependency id="Microsoft.Extensions.DependencyInjection" version="3.1.6" />
+        <dependency id="Microsoft.Extensions.Logging" version="3.1.6" />
+        <dependency id="StackExchange.Redis.Extensions.Binary" version="6.3.4" />
+        <dependency id="StackExchange.Redis.Extensions.Core" version="6.3.4" />
+        <dependency id="StackExchange.Redis.Extensions.Jil" version="6.3.4" />
+      </group>
+    </dependencies>
+    <references>
+      <group targetFramework=".NETCoreApp3.1">
+        <reference file="Claims.Db.dll" />
+        <reference file="Claims.Models.dll" />
+        <reference file="Claims.Security.Encryption.dll" />
+      </group>
+    </references>
+  </metadata>
+  <files>
+    <file src="bin\Debug\*.dll" target="lib" />
+    <file src="bin\Debug\*.pdb" target="lib" />
+    <file src="tools\**\*.*" exclude="**\*.log" />
+  </files>
+</package>

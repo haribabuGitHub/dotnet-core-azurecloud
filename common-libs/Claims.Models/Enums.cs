@@ -82,6 +82,16 @@
             /// </summary>
             GLOBAL = 1,
         }
-    }
 
+        /// <summary>
+        /// Enumeration for File Storage Type.
+        /// </summary>
+        public enum EFileStorageType
+        {
+            FileSystem = 0,
+            Database = 1,
+            S3Bucket = 2,
+            Redis = 3
+        }
+    }
 }
