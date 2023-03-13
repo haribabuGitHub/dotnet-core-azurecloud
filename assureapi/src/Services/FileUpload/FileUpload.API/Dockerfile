@@ -9,7 +9,7 @@ ARG NPM_USER
 ARG NPM_PASSWORD
 
 WORKDIR /AssureClaimsDev
-COPY ["assureapi/src/Services/FileUpload/FileUpload.API/FileUploas.API.csproj", "assureapi/src/Services/FileUpload/FileUpload.API/"]
+COPY ["assureapi/src/Services/FileUpload/FileUpload.API/FileUpload.API.csproj", "assureapi/src/Services/FileUpload/FileUpload.API/"]
 COPY ["common-libs/Claims.Cache/Claims.Cache.csproj", "common-libs/Claims.Cache/"]
 COPY ["common-libs/Claims.Common/Claims.Common.csproj", "common-libs/Claims.Common/"]
 COPY ["common-libs/Claims.Core/Claims.Core.csproj", "common-libs/Claims.Core/"]
