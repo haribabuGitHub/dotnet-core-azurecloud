@@ -1,20 +1,19 @@
-﻿using Claims.FileStorage;
+﻿using Claims.TempFileStorage;
 using Claims.Models;
-using Claims.Security;
-using FileStorage.API.Controllers;
+using FileUpload.API.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using NUnit.Framework;
 
-namespace FileStorageTests
+namespace FileUploadTests
 {
     public class FileStorageTests
     {
         private UploadController controller;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
-        private Mock<IFileStorage> mockFileStorageProvider;
+        private Mock<ITempFileStorage> mockFileStorageProvider;
 
         [SetUp]
         public void Setup()
@@ -24,7 +23,7 @@ namespace FileStorageTests
             mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
 
             FileToUpload fileToUpload = new FileToUpload();
-            mockFileStorageProvider = new Mock<IFileStorage>();
+            mockFileStorageProvider = new Mock<ITempFileStorage>();
             mockFileStorageProvider.Setup(x => x.AddChunk(fileToUpload)).Returns(true);
 
             controller = new UploadController(mockFileStorageProvider.Object)

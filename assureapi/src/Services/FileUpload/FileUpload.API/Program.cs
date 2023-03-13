@@ -1,7 +1,7 @@
 // <copyright file="Program.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace FileStorage.API
+namespace FileUpload.API
 {
     using System;
     using Microsoft.AspNetCore.Hosting;
@@ -35,7 +35,7 @@ namespace FileStorage.API
             }
             catch (Exception ex)
             {
-                Log.Fatal(ex, "The Claims FileStorageAPI failed to start.");
+                Log.Fatal(ex, "The Claims FileUploadAPI failed to start.");
             }
             finally
             {

@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.FileStorage;
+using Claims.TempFileStorage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -29,16 +29,16 @@ namespace Claims.Core.Installers
             switch (FileStorageType(configuration))
             {
                 case EFileStorageType.FileSystem:
-                    services.AddSingleton<IFileStorage, FileSystemStorage>();
+                    services.AddSingleton<ITempFileStorage, TempFileSystemStorage>();
                     break;
                 case EFileStorageType.Database:
-                    services.AddSingleton<IFileStorage, DatabaseStorage>();
+                    services.AddSingleton<ITempFileStorage, TempDatabaseStorage>();
                     break;
                 case EFileStorageType.S3Bucket:
-                    services.AddSingleton<IFileStorage, S3BucketStorage>();
+                    services.AddSingleton<ITempFileStorage, TempS3BucketStorage>();
                     break;
                 case EFileStorageType.Redis:
-                    services.AddSingleton<IFileStorage, RedisStorage>();
+                    services.AddSingleton<ITempFileStorage, TempRedisStorage>();
                     break;
                 default:
                     break;

@@ -4,12 +4,12 @@
 
 using Claims.Models;
 
-namespace Claims.FileStorage
+namespace Claims.TempFileStorage
 {
     /// <summary>
     /// Interface to be used to expose the functionality of Temp File Storage.
     /// </summary>
-    public interface IFileStorage 
+    public interface ITempFileStorage 
     {
         /// <summary>
         /// add chunk to temp location

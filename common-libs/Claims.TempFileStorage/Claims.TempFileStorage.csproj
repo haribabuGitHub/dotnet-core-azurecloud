@@ -2,15 +2,11 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
-    <Description>Claims.FileStorage encapsulates the entities to maintain the state in file storage cache. Ignore.</Description>
+    <Description>Claims.TempFileStorage encapsulates the entities to maintain the state in Temp file storage. Ignore.</Description>
     <NeutralLanguage></NeutralLanguage>
-    <CodeAnalysisRuleSet>Claims.FileStorage.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet>Claims.TempFileStorage.ruleset</CodeAnalysisRuleSet>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
   </PropertyGroup>
-  
-  <ItemGroup>
-    <Compile Remove="FileStorageFactory.cs" />
-  </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="..\..\assureapi\src\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>

@@ -1,17 +1,17 @@
-﻿// <copyright file="S3BucketStorage.cs" company="PlaceholderCompany">
+﻿// <copyright file="RedisStorage.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 using Claims.Models;
 
-namespace Claims.FileStorage
+namespace Claims.TempFileStorage
 {
-    public class S3BucketStorage : IFileStorage
+    public class TempRedisStorage : ITempFileStorage
     {
         /// <summary>
-        /// inserts the file to the S3BucketStorage
+        /// inserts the file to the Temp RedisStorage
         /// </summary>
-        /// <param name="fileData">The filedata which needs to be added to temp S3BucketStorage</param>
+        /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
         /// <returns>If the Insert is successful or not</returns>
         public bool AddChunk(FileToUpload fileData)
         {
