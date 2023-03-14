@@ -43,16 +43,23 @@ namespace Utilities.API.Helpers.TaskManager
                 string moduleKey;
 
                 moduleKey = !string.IsNullOrEmpty(submodule) ? module + "-" + submodule : module;
-                if (!string.IsNullOrEmpty(moduleKey) && json.SelectToken("Tools").SelectToken(moduleKey) != null)
+                if (!string.IsNullOrEmpty(moduleKey))
                 {
-                    this.SetExtractToolOptionSetCollection(json, moduleKey, customParameter, objHelper, objUser, extractToolOptionSetCollection);
+                    if (json.SelectToken("Tools").SelectToken(moduleKey) != null)
+                    {
+                        this.SetExtractToolOptionSetCollection(json, moduleKey, customParameter, objHelper, objUser, extractToolOptionSetCollection);
 
-                    Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
+                        Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
             {
                 { module + (string.IsNullOrEmpty(submodule) ? string.Empty : ("-" + submodule)), extractToolOptionSetCollection },
             };
-                    string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-                    customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                        string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
+                        customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("ValidateValidModuleError", objUser.ClientId));
+                    }
                 }
                 else
                 {
@@ -181,7 +188,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 if (!DateTime.TryParseExact(lsitDates[0], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 {
-                    throw new RMAppException(Globalization.GetString("ValidatetDateError", objUser.ClientId));
+                    throw new RMAppException(Globalization.GetString("ValidateDateError", objUser.ClientId));
                 }
                 else
                 {
