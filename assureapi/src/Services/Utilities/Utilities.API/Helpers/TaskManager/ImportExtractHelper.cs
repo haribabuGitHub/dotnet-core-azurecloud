@@ -422,9 +422,10 @@ namespace Utilities.API.Helpers.TaskManager
             List<CodeValue> lstCode = new List<CodeValue>();
 
             foreach (var item in shortCode)
+            {
+                int iCodeID = objCache.GetCodeId(item, sCodeTable);
+                if (iCodeID != 0)
                 {
-                    int iCodeID = objCache.GetCodeId(item, sCodeTable);
-
                     objCodeValue = new CodeValue
                     {
                         CodeId = iCodeID.ToString(),
@@ -432,6 +433,11 @@ namespace Utilities.API.Helpers.TaskManager
                     };
                     lstCode.Add(objCodeValue);
                 }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("ValidateShortCodeError", objUser.ClientId));
+                }
+            }
 
             return lstCode;
         }
