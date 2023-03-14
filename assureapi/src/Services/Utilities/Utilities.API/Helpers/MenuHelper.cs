@@ -832,6 +832,7 @@ namespace Utilities.API.Helpers
                 "JurisOptions" => objHelper.GetSecuritySettings(JURISOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
+                "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
