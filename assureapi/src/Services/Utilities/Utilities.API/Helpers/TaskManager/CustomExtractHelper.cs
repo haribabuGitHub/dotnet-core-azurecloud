@@ -37,9 +37,9 @@ namespace Utilities.API.Helpers.TaskManager
             if (customParameter.ContainsKey("module"))
             {
                 string module;
-                customTask.CustomParameter.TryGetValue("module", out module);
+                customParameter.TryGetValue("module", out module);
                 string submodule;
-                customTask.CustomParameter.TryGetValue("submodule", out submodule);
+                customParameter.TryGetValue("submodule", out submodule);
                 string moduleKey;
 
                 moduleKey = !string.IsNullOrEmpty(submodule) ? module + "-" + submodule : module;
