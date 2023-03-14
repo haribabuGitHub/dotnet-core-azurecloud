@@ -436,7 +436,6 @@ namespace Utilities.API.Helpers.TaskManager
                 else
                 {
                     throw new RMAppException(Globalization.GetString("ValidateShortCodeError", objUser.ClientId));
-
                 }
             }
 
