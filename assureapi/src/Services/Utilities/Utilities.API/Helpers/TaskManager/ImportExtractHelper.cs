@@ -412,10 +412,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// AddCodeValuesByShortCode.
         /// </summary>
         /// <param name="shortCode">shortCode.</param>
-        /// <param name="sCodeTable">sCodeTable.</param>
+        /// <param name="oOptionsetField">oOptionsetField.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>lstCode.</returns>
-        public List<CodeValue> AddCodeValuesByShortCode(List<string> shortCode, string sCodeTable, UserLogin objUser)
+        public List<CodeValue> AddCodeValuesByShortCode(List<string> shortCode, OptionsetField oOptionsetField, UserLogin objUser)
         {
             CodeValue objCodeValue;
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
@@ -423,7 +423,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             foreach (var item in shortCode)
             {
-                int iCodeID = objCache.GetCodeId(item, sCodeTable);
+                int iCodeID = objCache.GetCodeId(item, oOptionsetField.CodeTable);
                 if (iCodeID != 0)
                 {
                     objCodeValue = new CodeValue
@@ -435,7 +435,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    throw new RMAppException(Globalization.GetString("ValidateShortCodeError", objUser.ClientId));
+                    throw new RMAppException(Globalization.GetString("ValidateShortCodeError", objUser.ClientId) + " " + oOptionsetField.Text);
                 }
             }
 
