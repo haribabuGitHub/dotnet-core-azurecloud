@@ -18,7 +18,7 @@
         private readonly AppGlobal global;
 
         public HistoryTrackingManager(AppGlobal global) => this.global = global;
-        
+
         #region Internal Method
 
         /// <summary>
@@ -185,7 +185,7 @@
                 catch (Exception)
                 {
 
-                    global.Log(string.Format(global.GlobalString("Claims.Scheduler.HistoryTracking.CDCManagerTableProcessErr"), objTable.TableName.ToUpper()), Mode.Error);
+                    global.LogMessage(string.Format(global.GlobalString("Claims.Scheduler.HistoryTracking.CDCManagerTableProcessErr"), objTable.TableName.ToUpper()), Mode.Error);
                     global.IsError = true;
                     throw;
                 }
@@ -197,7 +197,6 @@
             //drop existing setup
             if (global.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
             {
-
                 objPublisher.AbortTableInstantiation(objTable.TableName);
                 objPublisher.DropChangeTable(objTable.TableName);
             }
@@ -223,11 +222,9 @@
                 objSubscriber.EnableSuppLogging(objTable.TableName);
                 objPublisher.InstantiateSourceTable(objTable.TableName);
                 objPublisher.CreateChangeTable(objTable);
-
             }
             else
             {
-
                 //// Create Permanent Audit Table if it does not exist
                 if (!objTable.IsTableCreated)
                 {
@@ -372,6 +369,28 @@
             }
         }
 
+        /// <summary>
+        /// Rebuild History Tracking.
+        /// </summary>
+        internal void RebuildHistoryTracking()
+        {
+            Publisher objPublisher;
+            Subscriber objSubscriber;
+            List<Table> lstTableList;
+
+            objPublisher = new Publisher(this.global);
+            objSubscriber = new Subscriber(this.global);
+
+            //Tables which are already selected for cdc.
+            lstTableList = objSubscriber.GetListofTables(false);
+            global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingStartMsg", Mode.Status);
+            //Setting initial status
+            objSubscriber.SetCDCFlagStatus("HIST_TRACK_ENABLE", true);
+            objSubscriber.SetCDCFlagStatus("HIST_TRACK_STATUS", false);
+            DisableCDCDbLevelForRebuild(objPublisher, objSubscriber, lstTableList);
+            ProcessCDCSetup();
+            global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingEndMsg", Mode.Status);
+        }
         #endregion
 
         #region Private Method
@@ -720,6 +739,26 @@
             }
 
             return iMaxRecord;
+        }
+
+        private void DisableCDCDbLevelForRebuild(Publisher objPublisher, Subscriber objSubscriber, List<Table> lstTableList)
+        {
+            if (global.IsError)
+            {
+                global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildProcessAborted", Mode.Error);
+                throw new RMAppException(global.GlobalString("Claims.Scheduler.HistoryTracking.CDCRebuildProcessAborted"));
+            }
+
+            //First disabling CDC on each table,then on database level
+            foreach (Table objTable in lstTableList)
+            {
+                global.LogMessage(string.Format(global.GlobalString("Claims.Scheduler.HistoryTracking.CDCDisableProcessTablemsg"), objTable.TableName.ToUpper()), Mode.Status);
+                objPublisher.DropChangeTable(objTable.TableName);
+                objSubscriber.SetTableFlagStatus("UPDATED_FLAG", objTable.TableId, true);
+            }
+
+            global.Log("Claims.Scheduler.HistoryTracking.CDCManagerDisableCDCMsg", Mode.Status);
+            objPublisher.DisableCDC();
         }
         #endregion
 
