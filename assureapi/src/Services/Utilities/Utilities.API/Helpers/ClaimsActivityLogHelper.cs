@@ -55,22 +55,7 @@ namespace Utilities.API.Helpers
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
-                    if (!string.IsNullOrEmpty(shortCode) && !string.IsNullOrEmpty(description))
-                    {
-                        claimsActivityLog.ActivityType = shortCode + " " + description;
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(shortCode))
-                        {
-                            claimsActivityLog.ActivityType = shortCode;
-                        }
-                        else if (!string.IsNullOrEmpty(description))
-                        {
-                            claimsActivityLog.ActivityType = description;
-                        }
-                    }
-
+                    claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
                     claimsActivityLogList.Add(claimsActivityLog);
                 }
 
@@ -119,22 +104,7 @@ namespace Utilities.API.Helpers
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
-                    if (!string.IsNullOrEmpty(shortCode) && !string.IsNullOrEmpty(description))
-                    {
-                        claimsActivityLog.ActivityType = shortCode + " " + description;
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(shortCode))
-                        {
-                            claimsActivityLog.ActivityType = shortCode;
-                        }
-                        else if (!string.IsNullOrEmpty(description))
-                        {
-                            claimsActivityLog.ActivityType = description;
-                        }
-                    }
-
+                    claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
                     claimsActivityLog.LogText = rd.GetString("LOG_TEXT");
                     claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");
                 }
@@ -313,6 +283,28 @@ namespace Utilities.API.Helpers
             {
                 throw new RMAppException(Globalization.GetString("ClaimActLog.Delete.Err", userLogin.ClientId), p_objEx);
             }
+        }
+
+        private string SetActivityData(string shortCode, string description)
+        {
+            string activityData = string.Empty;
+            if (!string.IsNullOrEmpty(shortCode) && !string.IsNullOrEmpty(description))
+            {
+                activityData = shortCode + " " + description;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(shortCode))
+                {
+                    activityData = shortCode;
+                }
+                else if (!string.IsNullOrEmpty(description))
+                {
+                    activityData = description;
+                }
+            }
+
+            return activityData;
         }
     }
 }
