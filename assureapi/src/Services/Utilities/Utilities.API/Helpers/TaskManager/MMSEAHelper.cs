@@ -94,9 +94,13 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 catch (Exception)
                 {
-                    if (optionsetId >= 0)
+                    if (optionsetId > 0)
                     {
                         throw;
+                    }
+                    else
+                    {
+                        mmsea = new Mmsea();
                     }
 
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now

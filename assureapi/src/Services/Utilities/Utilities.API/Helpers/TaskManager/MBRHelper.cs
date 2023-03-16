@@ -96,9 +96,13 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 catch (Exception)
                 {
-                    if (optionsetId >= 0)
+                    if (optionsetId > 0)
                     {
                         throw;
+                    }
+                    else
+                    {
+                        mbr = new Mbr();
                     }
 
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
@@ -116,6 +120,19 @@ namespace Utilities.API.Helpers.TaskManager
                 subTaskType = mbr.TaskManager.SubTaskType;
             }
 
+            this.BindData(subTaskType, userLogin, mbr);
+
+            return mbr;
+        }
+
+        /// <summary>
+        /// BindImportExportData.
+        /// </summary>
+        /// <param name="subTaskType">subtasktype.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="mbr">MBR object.</param>
+        public void BindData(string subTaskType, UserLogin userLogin, Mbr mbr)
+        {
             if (subTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
                 this.BindImportData(mbr, userLogin, mbr.TaskManager.OptionSetId);
@@ -124,8 +141,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 this.BindExtractData(mbr, userLogin, mbr.TaskManager.OptionSetId);
             }
-
-            return mbr;
         }
 
         /// <summary>
