@@ -1254,6 +1254,27 @@ namespace Search.Infrastructure.Helpers
 
                     lstSearchDisplayFields.Add(field);
                 }
+
+                // Form Specific Entity List for Entity Role On
+                SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
+                if (objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") && objSysSettings.UseEntityRole)
+                {
+                    Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY");
+                    if (objEField != null)
+                    {
+                        objEField.CodeId = "7145";
+                        objEField.CodeList = "7145";
+                        objEField.Operation = "=";
+                        objEField.CodeValues = new List<CodeValue>
+                        {
+                            new CodeValue { ShortCode = "ADJ", CodeId = "7145" },
+                        };
+                    }
+                    else
+                    {
+                        lstSearchDisplayFields.Add(this.GetCategoryFieldForEron());
+                    }
+                }
             }
         }
 
@@ -1271,6 +1292,28 @@ namespace Search.Infrastructure.Helpers
             }
 
             return formName;
+        }
+
+        private Field GetCategoryFieldForEron()
+        {
+            Field objField = new Field();
+            objField.CodeId = "7145";
+            objField.CodeList = "7145";
+            objField.CodeTable = "ER_USER_CATEGORY";
+            objField.ItemType = "0";
+            objField.Id = "FLD70544";
+            objField.CodeValues = new List<CodeValue>
+                {
+                    new CodeValue { ShortCode = "ADJ", CodeId = "7145" },
+                };
+
+            objField.FieldDescription = "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category";
+            objField.Name = "CODE_ID";
+            objField.Operation = "=";
+            objField.Table = "ENTITY_X_CATEGORY";
+            objField.Text = "Category";
+            objField.Type = "codelookuptext";
+            return objField;
         }
 
         private string GetSafeString(DbReader objReader, string fieldName)
