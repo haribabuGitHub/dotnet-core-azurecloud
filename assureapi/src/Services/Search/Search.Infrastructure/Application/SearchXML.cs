@@ -1259,22 +1259,33 @@ namespace Search.Infrastructure.Helpers
                 SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
                 if (objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") && objSysSettings.UseEntityRole)
                 {
+                    string codeIds = this.GetCategoryCodeId();
+                    string[] systemCodes = codeIds.Split(',');
                     Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY");
                     if (objEField != null)
                     {
-                        objEField.CodeId = "7145";
-                        objEField.CodeList = "7145";
                         objEField.Operation = "=";
-                        objEField.CodeValues = new List<CodeValue>
-                        {
-                            new CodeValue { ShortCode = "ADJ", CodeId = "7145" },
-                        };
+                        this.SetCodes(systemCodes, objEField);
+                        objEField.FieldType = "3";
+                        this.SetCodeValues(objEField);
                     }
                     else
                     {
-                        lstSearchDisplayFields.Add(this.GetCategoryFieldForEron());
+                        lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes));
                     }
                 }
+            }
+        }
+
+        private void SetCodes(string[] systemCodes, Field objEField)
+        {
+            CodeValue objCode;
+            foreach (string code in systemCodes)
+            {
+                objCode = new CodeValue();
+                objCode.ShortCode = "ADJ";
+                objCode.CodeId = code;
+                objEField.CodeValues.Add(objCode);
             }
         }
 
@@ -1294,19 +1305,43 @@ namespace Search.Infrastructure.Helpers
             return formName;
         }
 
-        private Field GetCategoryFieldForEron()
+        private string GetCategoryCodeId()
+        {
+            string codeIds = string.Empty;
+            StringBuilder sql;
+            Dictionary<string, object> dictParams;
+            dictParams = new Dictionary<string, object>();
+            sql = new StringBuilder();
+            sql.AppendFormat("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = {0}) ", "~SystemCode~");
+            dictParams.Add("SystemCode", "ADJ");
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            {
+                while (objReader.Read())
+                {
+                    if (string.IsNullOrEmpty(codeIds))
+                    {
+                        codeIds = Convert.ToString(objReader.GetValue("CODE_ID"));
+                    }
+                    else
+                    {
+                        codeIds = codeIds + "," + Convert.ToString(objReader.GetValue("CODE_ID"));
+                    }
+                }
+            }
+
+            return codeIds;
+        }
+
+        private Field GetCategoryFieldForEron(string[] systemCodes)
         {
             Field objField = new Field();
-            objField.CodeId = "7145";
-            objField.CodeList = "7145";
             objField.CodeTable = "ER_USER_CATEGORY";
             objField.ItemType = "0";
             objField.Id = "FLD70544";
-            objField.CodeValues = new List<CodeValue>
-                {
-                    new CodeValue { ShortCode = "ADJ", CodeId = "7145" },
-                };
-
+            objField.CodeValues = new List<CodeValue>();
+            this.SetCodes(systemCodes, objField);
+            objField.FieldType = "3";
+            this.SetCodeValues(objField);
             objField.FieldDescription = "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category";
             objField.Name = "CODE_ID";
             objField.Operation = "=";
