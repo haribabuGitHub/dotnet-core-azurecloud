@@ -1218,7 +1218,6 @@ namespace Search.Infrastructure.Helpers
 
                     string searchKey = string.Empty;
                     string catName = this.GetSafeString(objReader, "FIELD_DESC");
-
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + this.GetSafeString(objReader, "DISPLAY_CAT") + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
                     field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
@@ -1261,7 +1260,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     string codeIds = this.GetCategoryCodeId();
                     string[] systemCodes = codeIds.Split(',');
-                    Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY");
+                    Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
                     if (objEField != null)
                     {
                         objEField.Operation = "=";
@@ -1337,7 +1336,7 @@ namespace Search.Infrastructure.Helpers
             Field objField = new Field();
             objField.CodeTable = "ER_USER_CATEGORY";
             objField.ItemType = "0";
-            objField.Id = "FLD70544";
+            objField.Id = "0";
             objField.CodeValues = new List<CodeValue>();
             this.SetCodes(systemCodes, objField);
             objField.FieldType = "3";

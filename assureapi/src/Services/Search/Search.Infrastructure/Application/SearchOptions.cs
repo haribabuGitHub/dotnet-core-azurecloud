@@ -865,7 +865,7 @@ namespace Search.Infrastructure.Helpers
 
         private bool GetIgnoreField(string tableRestrict, string fieldname, string fieldtype, bool ignoreFields, string sFieldTable)
         {
-            if (tableRestrict != string.Empty && tableRestrict.ToLower() == "adjusters" && ((fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9")) || (sFieldTable.ToUpper().Equals("ENTITY_X_CATEGORY") && fieldtype.Equals("3"))))
+            if (tableRestrict != string.Empty && tableRestrict.ToLower() == "adjusters" && ((fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9")) || (sFieldTable.ToUpper().Equals("ENTITY_X_CATEGORY") && fieldname.Equals("CODE_ID") && fieldtype.Equals("3"))))
             {
                 ignoreFields = true;
             }
