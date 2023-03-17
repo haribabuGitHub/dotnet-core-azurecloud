@@ -442,8 +442,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlElement = objXmlDoc.CreateElement("ClaimTypeData");
                 objXmlElement.SetAttribute("value", iCodeID.ToString());
-                objXmlElement.SetAttribute("label", GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
-
+                var labelText = GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID));
+                CheckDefaultMLData(ref objXmlElement, labelText);
                 objXmlDoc.SelectSingleNode("//GetClaimTypes").AppendChild(objXmlElement);
             }
 
