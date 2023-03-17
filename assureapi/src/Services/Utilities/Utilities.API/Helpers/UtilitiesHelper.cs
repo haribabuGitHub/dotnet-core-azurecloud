@@ -1019,6 +1019,18 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Method will used to check whether Grid Configuration and Grid State Screen can be shown or not.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="globalGrid"> Global Grid.</param>
+        /// <param name="funcId">function Id.</param>
+        /// <returns>Show Grid Setting and Grid Configuration.</returns>
+        internal bool CheckGridSettingPermission(UserLogin userLogin, int globalGrid, int funcId)
+        {
+            return userLogin.IsAllowedEx(globalGrid) && userLogin.IsAllowedEx(funcId);
+        }
+
+        /// <summary>
         /// Method will used to check whether Brs Permission.
         /// </summary>
         /// <param name="userLogin">user login object.</param>

@@ -313,6 +313,11 @@ namespace Utilities.API.Helpers
         private const int VIEWSCHEDULEDSTASKSFUNCID = 1100100;
 
         /// <summary>
+        /// View Global Grid.
+        /// </summary>
+        private const int VIEWGLOBALGRIDFUNCID = 1100150;
+
+        /// <summary>
         /// View Grid State.
         /// </summary>
         private const int VIEWGRIDSTATEFUNCID = 1100200;
@@ -783,8 +788,8 @@ namespace Utilities.API.Helpers
                 "PolicyOptions" => objHelper.CheckPolicyManagement(userLogin, POLICYMANAGEMENTSETUPFUNCID),
                 "ExecSummConfig" => objHelper.GetSecuritySettings(EXECUTIVESUMMARYFUNCID, 0, userLogin.ClientId, userLogin),
                 "chartconfiglist" => objHelper.GetSecuritySettings(CHARTCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
-                "gridconfig" => objHelper.GetSecuritySettings(VIEWGRIDCONFIGURATIONFUNCID, 0, userLogin.ClientId, userLogin),
-                "gridstates" => objHelper.GetSecuritySettings(VIEWGRIDSTATEFUNCID, 0, userLogin.ClientId, userLogin),
+                "gridconfig" => objHelper.CheckGridSettingPermission(userLogin, VIEWGLOBALGRIDFUNCID, VIEWGRIDCONFIGURATIONFUNCID),
+                "gridstates" => objHelper.CheckGridSettingPermission(userLogin, VIEWGLOBALGRIDFUNCID, VIEWGRIDSTATEFUNCID),
                 "adjusterTransfer" => objHelper.GetSecuritySettings(ADJUSTERTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
                 "supervisorTransfer" => objHelper.GetSecuritySettings(SUPERVISORTRANSFERFUNCID, 0, userLogin.ClientId, userLogin),
                 "TMView" => objHelper.GetSecuritySettings(VIEWTASKMANAGERJOBSFUNCID, 0, userLogin.ClientId, userLogin),
