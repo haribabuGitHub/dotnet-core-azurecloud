@@ -123,13 +123,9 @@ namespace Utilities.API.Helpers.TaskManager
 
                 case TMConstants.BooleanFieldType:
                     {
-                        if (bool.TryParse(fieldValue1, out _))
+                        if (!string.IsNullOrEmpty(fieldValue1))
                         {
-                            objOptionsetField.SearchInputValue = fieldValue1;
-                        }
-                        else
-                        {
-                           throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId) + " " + objOptionsetField.Text);
+                            objOptionsetField = this.ValidateBool(objOptionsetField, fieldValue1, objUser);
                         }
 
                         break;
@@ -168,6 +164,20 @@ namespace Utilities.API.Helpers.TaskManager
                         break;
                     }
             }
+
+            return objOptionsetField;
+        }
+
+        /// <summary>
+        /// ValidateBool.
+        /// </summary>
+        /// <param name="objOptionsetField">objOptionsetField.</param>
+        /// <param name="fieldValue1">lsitDates.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>OptionsetField.</returns>
+        public OptionsetField ValidateBool(OptionsetField objOptionsetField, string fieldValue1, UserLogin objUser)
+        {
+            objOptionsetField.SearchInputValue = bool.TryParse(fieldValue1, out _) ? fieldValue1 : throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId) + " " + objOptionsetField.Text);
 
             return objOptionsetField;
         }
