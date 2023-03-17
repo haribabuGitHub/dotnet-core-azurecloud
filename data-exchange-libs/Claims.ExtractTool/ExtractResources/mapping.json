@@ -1,5 +1,197 @@
 {
   "Tools": {
+    "CUSTOM-EXTRACT": {
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "displayFields": [
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "Text": "LOB"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "Text": "ClaimId"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "Text": "Claim Number"
+        }
+      ],
+      "searchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeTable": "LINE_OF_BUSINESS",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ],
+          "Text": "LOB",
+          "Type": "CODE"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "Text": "CLAIM_NUMBER",
+          "Type": "TEXT"
+        },
+
+        {
+          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
+          "CodeTable": "SERVICE_CODE",
+          "Text": "Service Code",
+          "Type": "CODE",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": ""
+            }
+          ]
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
+          "Text": "ClaimLastUpdated",
+          "Type": "DATE"
+
+        }
+      ]
+    },
+    "PAYMENT-EXTRACT": {
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "displayColumnHeads": false,
+      "searchCategory": "funds",
+      "searchName": "",
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "displayFields": [
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "Text": "Check Control Number",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag"
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void?",
+          "Text": "TransactionCode"
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867fc834a63fccd7d3747e1a81aae0626e6",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Number",
+          "Text": "CheckNumber"
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount"
+        }
+      ],
+      "searchFields": [
+
+        {
+          "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
+          "Text": "Check Control Number",
+          "Type": "TEXT"
+
+        },
+        {
+          "fieldLink": "ccf2b89e7ea4a867daabf7ed37e5cef5fd6fab00c1b5e4a3",
+          "fieldDescription": "Payment Search->Funds->Funds->Void Flag",
+          "Text": "VoidFlag",
+          "Type": "BOOLEAN"
+
+        },
+
+        {
+          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
+          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
+          "Text": "Amount",
+          "Type": "CURRENCY"
+
+        }
+      ]
+    },
+    "ENTITY-EXTRACT": {
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "",
+          "appendDateTime": false,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "displayColumnHeads": false,
+      "searchCategory": "entity",
+      "searchName": "",
+      "postextractruleengine": false,
+      "preextractruleengine": false,
+      "displayFields": [
+        {
+          "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
+          "Text": "Entity Last Name"
+        },
+        {
+          "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->First Name",
+          "Text": "Entity First Name"
+        }
+
+      ],
+      "searchFields": [
+
+        {
+          "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
+          "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
+          "Type": "TEXT",
+          "Text": "Last Name"
+        }
+      ]
+    },
+
+
+
     "MBR-CLAIM": {
       "ExportDetails": [
         {
@@ -495,96 +687,6 @@
           "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
           "Text": "ClaimLastUpdated"
-        }
-      ]
-    },
-    "CUSTOM-EXTRACT": {
-      "ExportDetails": [
-        {
-          "exportformat": "FIXEDLENGTH",
-          "exportfolder": "",
-          "exportfilename": "",
-          "appendDateTime": false,
-          "exportFileExtention": "",
-          "createjobfolder": false,
-          "copyjoblogs": false
-        }
-      ],
-      "displayColumnHeads": false,
-      "searchCategory": "claim",
-      "searchName": "",
-      "postextractruleengine": false,
-      "preextractruleengine": true,
-      "sortcolumns": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de,d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326,665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
-      "displayFields": [
-        {
-          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "Text": "LOB",
-          "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
-          "fieldDescription": "Claim Search->Claim Info->Claim Id",
-          "profile": "IgnoreFieldInExtract",
-          "Text": "ClaimId"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
-          "profile": "Fixed25Length",
-          "IsRequiredField": true,
-          "IsPrimaryField": true,
-          "Text": "Claim Number"
-        }
-      ],
-      "searchFields": [
-        {
-          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "CodeTable": "LINE_OF_BUSINESS",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ],
-          "Text": "LOB",
-          "Type": "CODE"
-        },
-        {
-          "fieldLink": "d10d87e2add259a2fc13f11e652aaccc93f2d48aa14e0da1",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Service Code",
-          "CodeTable": "SERVICE_CODE",
-          "Text": "Service Code",
-          "Type": "CODE",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": ""
-            }
-          ]
-        },
-        {
-          "fieldLink": "d10d87e2add259a2290fccb106d8c454a28e53b57f688f73e37a858ee6e9423c",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Last Updated Date",
-          "Text": "ClaimLastUpdated",
-          "Type": "DATE"
-
-        },
-        {
-          "fieldLink": "ccf2b89e7ea4a867709aeda5992f5033dba53f5b05c1e0dd",
-          "fieldDescription": "Payment Search->Funds->Funds->Payment Flag",
-          "Text": "PaymentFlag",
-          "Type": "BOOLEAN"
-        },
-        
-        {
-          "fieldLink": "ccf2b89e7ea4a867ab3956795ee44ee177f68ab5625dd0ad",
-          "fieldDescription": "Payment Search->Funds->Funds->Check Amount",
-          "Text": "Amount",
-          "Type": "CURRENCY"
-
         }
       ]
     },
@@ -5029,11 +5131,11 @@
           "profile": "DefaultUnkonw"
         },
         {
-           "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
           "ParentProperty": "participantLossEvent.lossEventDetail",
           "Text": "natureOfIncident",
-	  "JsonPropertyName": "natureOfIncident"
+          "JsonPropertyName": "natureOfIncident"
 
         },
         {
@@ -5133,7 +5235,7 @@
           "profile": "Fixed10LengthYYYYMMDD"
         },
         {
-		  "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
+          "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
           "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policytype",
@@ -5225,7 +5327,7 @@
           "ParentProperty": "participantLossEvent.insured",
           "Text": "insurednamePrefix",
           "JsonPropertyName": "namePrefix",
-		  "profile": "RSShortCode"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "6d341ccefbd8657ab4e160225e812bfb6a2a543ddf55e39639404f4316ff6c2c",
@@ -5320,7 +5422,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredphtype",
           "JsonPropertyName": "type",
-		  "profile" :"RSPhoneTypeCodeDesc"
+          "profile": "RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -5546,7 +5648,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster",
           "Text": "adjusternamePrefix",
           "JsonPropertyName": "namePrefix",
-		  "profile": "RSShortCode"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
@@ -5640,7 +5742,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhtype",
           "JsonPropertyName": "type",
-		  "profile" :"RSPhoneTypeCodeDesc"
+          "profile": "RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -5669,7 +5771,7 @@
           "Operation": "=",
           "SearchInputValue": "124"
         }
-        
+
       ]
     },
     "RSCLAIM-SP": {
@@ -5862,7 +5964,7 @@
           "ParentProperty": "participantLossEvent.policy",
           "Text": "policytype",
           "JsonPropertyName": "type"
-        
+
         },
         {
           "fieldLink": "c42fb358c38bdb6968c093790f35392e501e28ee518398317122e4f3cf39d098",
@@ -5943,7 +6045,7 @@
           "Text": "insurednamePrefix",
           "JsonPropertyName": "namePrefix",
           "profile": "RSShortCode"
-     
+
         },
         {
           "fieldLink": "fa28b2b575784bedce199aded57832378799299a4c87a6c8640efbfeb4538d8e1e7305bbe331f0d0",
@@ -6037,7 +6139,7 @@
           "ParentProperty": "participantLossEvent.insured.phone",
           "Text": "insuredphtype",
           "JsonPropertyName": "type",
-          "profile" :"RSPhoneTypeCodeDesc"
+          "profile": "RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -6265,7 +6367,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster",
           "Text": "adjusternamePrefix",
           "JsonPropertyName": "namePrefix",
-		  "profile": "RSShortCode"
+          "profile": "RSShortCode"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
@@ -6359,7 +6461,7 @@
           "ParentProperty": "participantLossEvent.claim.adjuster.phone",
           "Text": "adjusterPhtype",
           "JsonPropertyName": "type",
-          "profile" :"RSPhoneTypeCodeDesc"
+          "profile": "RSPhoneTypeCodeDesc"
         },
         {
           "fieldLink": "",
@@ -6389,7 +6491,7 @@
           "Operation": "=",
           "SearchInputValue": "124"
         }
-		
+
       ]
     }
   },
