@@ -977,7 +977,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         private void SetDefaultData(ref XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement, ref string[] argument)
         {
             bool isDataIntegratorJob = CheckDataIntegratorCondition(xmlDocument);
-            if (isDataIntegratorJob)
+            if (isDataIntegratorJob || IsCustomExtractJob(xmlDoc))
             {
                 int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
                 scheduleDetails.OptionsetId = optionsetId;
@@ -1024,6 +1024,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
             }
         }
 
+        /// <summary>
+        /// IsCustomExtractJob.
+        /// </summary>
+        /// <param name="xmlDoc">xmlDoc.</param>
+        /// <returns></returns>
+        private bool IsCustomExtractJob(XmlDocument xmlDoc)
+        {
+            XmlNode taskNode = xmlDoc.SelectSingleNode("Task");
+
+            if (taskNode != null && taskNode.Attributes["CustomTaskType"].Value.ToUpper() == "EXTRACT")
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
         private void SetXmlByModuleName(ref XmlDocument xmlDocument, ref ScheduleDetails scheduleDetails, XmlDocument xmlDoc, ref XmlElement objTmpElement, ref XmlElement objArgElement, ref string[] argument)
         {
             string systemModuleName = xmlDocument.SelectSingleNode("//SystemModuleName").InnerText;

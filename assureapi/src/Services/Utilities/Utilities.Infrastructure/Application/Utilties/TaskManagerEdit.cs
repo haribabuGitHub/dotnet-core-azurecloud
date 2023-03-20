@@ -125,7 +125,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             elem = "SendAutoDiary";
             elemValue = Conversion.ConvertBoolToInt(scheduleDetails.SendAutoDiary, this.clientId).ToString();
             CreateDocument(objXmlDoc, elem, elemValue, objTmpElement);
-            
+
         }
 
         private void CreateDocument(XmlDocument objXmlDoc, string element, string elemValue, XmlElement objTmpElement)
@@ -902,7 +902,73 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             this.CreateExecSummOption(xmlDocument);
         }
+        /// <summary>
+        /// SetMosuleSubMoule.
+        /// </summary>
+        /// <param name="xmlConfig">xmlConfig.</param>
+        /// <param name="inXML">inXML.</param>
+        /// <param name="ArgsElement">ArgsElement.</param>
+        private void SetMosuleSubMoule(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
+        {
+            string smodule = string.Empty;
+            string sSubmodule = string.Empty;
+            bool bCustomExtract = false;
+            if (ArgsElement.SelectSingleNode("arg[@key='module']") != null && ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Contains("-"))
+            {
 
+                bCustomExtract = true;
+                smodule = ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Split("-")[0];
+                sSubmodule = ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Split("-")[1];
+
+            }
+            if (ArgsElement.SelectSingleNode("arg[@key='module']") is XmlElement moduleNode)
+            {
+                moduleNode.InnerText = bCustomExtract ? smodule : moduleNode.Attributes["value"].Value;
+            }
+            else
+            {
+                XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "module");
+                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
+                ArgsElement.AppendChild(objNestedArgElement);
+
+            }
+            this.SetSubModule(xmlConfig, inXML, ArgsElement, bCustomExtract, sSubmodule);
+          
+        }
+
+        /// <summary>
+        /// SetSubModule.
+        /// </summary>
+        /// <param name="xmlConfig">xmlConfig.</param>
+        /// <param name="inXML">inXML.</param>
+        /// <param name="ArgsElement">ArgsElement.</param>
+        /// <param name="bCustomExtract">bCustomExtract.</param>
+        /// <param name="sSubmodule">sSubmodule.</param>
+        private void SetSubModule(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement, bool bCustomExtract, string sSubmodule)
+        {
+            if (ArgsElement.SelectSingleNode("arg[@key='submodule']") is XmlElement submoduleNode)
+            {
+                submoduleNode.InnerText = bCustomExtract ? sSubmodule : submoduleNode.Attributes["value"].Value;
+
+            }
+            else
+            {
+                XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "submodule");
+                XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
+                if (subModuleNode == null)
+                {
+                    objNestedArgElement.InnerText = bCustomExtract ? sSubmodule : string.Empty;
+
+                }
+                else
+                {
+                    objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
+                }
+                ArgsElement.AppendChild(objNestedArgElement);
+            }
+        }
         /// <summary>
         /// ScheduleExtractToolTask.
         /// </summary>
@@ -911,6 +977,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public void ScheduleExtractToolTask(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
         {
             string sTemp;
+    
             SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
             if (xmlConfig.SelectSingleNode("//Path") != null)
             {
@@ -941,39 +1008,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNestedArgElement.InnerText = this.password;
                 ArgsElement.AppendChild(objNestedArgElement);
             }
+            this.SetMosuleSubMoule(xmlConfig,  inXML, ArgsElement);
 
-            if (ArgsElement.SelectSingleNode("arg[@key='module']") is XmlElement moduleNode)
-            {
-                moduleNode.InnerText = moduleNode.Attributes["value"].Value;//set module arg value
-            }
-            else
-            { 
-                objNestedArgElement = xmlConfig.CreateElement("arg");
-                objNestedArgElement.SetAttribute("key", "module");           
-                objNestedArgElement.InnerText = inXML.SelectSingleNode("//SystemModuleName").InnerText;
-                ArgsElement.AppendChild(objNestedArgElement);
-
-            }
-            if (ArgsElement.SelectSingleNode("arg[@key='submodule']") is XmlElement submoduleNode)
-            {
-                submoduleNode.InnerText = submoduleNode.Attributes["value"].Value;
-            }
-            else
-            {
-                objNestedArgElement = xmlConfig.CreateElement("arg");
-                objNestedArgElement.SetAttribute("key", "submodule");
-                XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
-                if (subModuleNode == null)
-                {
-                    objNestedArgElement.InnerText = string.Empty;
-                }
-                else
-                {
-                    objNestedArgElement.InnerText = inXML.SelectSingleNode("//SubModule").InnerText;
-                }
-                ArgsElement.AppendChild(objNestedArgElement);
-            }
-
+           
             //dsn name
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "dsn");
