@@ -787,7 +787,7 @@ namespace Utilities.API.Helpers.TaskManager
         private int SaveTMOptionsetForImport(ImportExtractOptions importToolOption)
         {
             string sOptionsetName = importToolOption.OptionSetName;
-            string importExtractOptionSetJson = JsonConvert.SerializeObject(importToolOption.ImportToolsOptionset);
+            
             return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importToolOption.ImportToolsOptionset, importToolOption.OptionSetJson, importToolOption.TaskTypeId, importToolOption.SubTaskTypeId);
         }
     }
