@@ -27,6 +27,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Task Type Code.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]
         public string ImportTaskType { get; set; }
 
         /// <summary>
@@ -40,6 +41,10 @@ namespace Utilities.Application.Models.TaskManager
         [OptionsetPropertyAttribute]
         public string FileFormatA { get; set; }
 
+
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA 100727
+        public Codes FileFormat { get; set; } = new Codes();
+
         /// <summary>
         /// Gets or sets ImportTypeList.
         /// </summary>
@@ -49,30 +54,72 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets ImportTypeA.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string ImportTypeA { get; set; }
-
-        /// <summary>
-        /// Gets or sets Modetype.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        public string ModeType { get; set; }
+        [ImportOptionsetPropertyAttribute("ImportType")]
+        public string ImportTypeA { get; set; } 
 
         /// <summary>
         /// Gets or sets ModetypeA
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("ModeType")]
         public Codes ModeTypeA { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets FileName.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string FileName { get; set; }
+        [ImportOptionsetPropertyAttribute]
+        public string FileName { get; set; } //sbose34 added for RMA 100727
 
         /// <summary>
-        /// Gets or sets Medical Transaction Type Code.
+        /// Gets or sets MigrationImport.
         /// </summary>
-        public List<SubTaskType> MedTransactionTypeList { get; set; } = new List<SubTaskType>();
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool MigrationImport { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set ByPassActivityLogs.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool ByPassActivityLogs { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set ByPassScriptEditor.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+
+        public bool BypassScriptEditor { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set PerformDataVerification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool PerformDataVerification { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotificationtoAdjuster.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotificationToAdj { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotification { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set AllowParallelProcessing.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool AllowParallelProcessing { get; set; } = false;
 
     }
 }

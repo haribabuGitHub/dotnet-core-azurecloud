@@ -132,60 +132,9 @@ namespace ImportTools.Models
         //sbose34 added a parameter of Globals class object
         public dynamic CreateOptionSet(Globals Globals)
         {
-            dynamic optionset = new ExpandoObject();
-            optionset.ByPassScriptEditor = Globals.ImportToolsOptionset.GlobalTab.BypassScriptEditor;
-            optionset.AllowCreationOfNewEntities = Globals.ImportToolsOptionset.GlobalTab.AllowCreationOfNewEntities;
-            optionset.EntityMatchByName = Globals.ImportToolsOptionset.GlobalTab.EntityMatchByName;
-            optionset.EntityMatchByTaxId = Globals.ImportToolsOptionset.GlobalTab.EntityMatchByTaxId;
-            optionset.UseFirstEntity = Globals.ImportToolsOptionset.GlobalTab.UseFirstEntity;
-            optionset.UseSuffixCode = Globals.ImportToolsOptionset.GlobalTab.UseSuffixCode;
-            optionset.UseZipForPayee = Globals.ImportToolsOptionset.GlobalTab.UseZipForPayee;
-            optionset.MigrationImport = Globals.ImportToolsOptionset.MainTab.MigrationImport;
-            optionset.BypassActivityLogs = Globals.ImportToolsOptionset.GlobalTab.BypassActivityLogs;
-            switch (Globals.ImportType.ToUpper())
-            {
-
-                case "FUNDS":
-
-                    optionset.ByPassSupervisoryApproval = Globals.ImportToolsOptionset.PaymentTab.BypassSupervisoryApproval;
-                    optionset.AllowDuplicatePayments = Globals.ImportToolsOptionset.PaymentTab.AllowDuplicatePayments;
-                    optionset.AddnewReserve = Globals.ImportToolsOptionset.PaymentTab.NewReserve;
-                    optionset.UseImportPayeeInfoForPayment = Globals.ImportToolsOptionset.PaymentTab.UseImportPayeeInfoForPayment;
-                    optionset.ImportReason = Globals.ImportToolsOptionset.PaymentTab.ImportReason;
-                    optionset.ImportMedicalData = Globals.ImportToolsOptionset.PaymentTab.ImportMedicalData;
-                    optionset.ImportPrintedChecks = Globals.ImportToolsOptionset.PaymentTab.ImportPrintedChecks;
-                    optionset.ImportProviderInvNumber = Globals.ImportToolsOptionset.PaymentTab.ImportProviderInvNumber;
-                    optionset.QueuedPayments = Globals.ImportToolsOptionset.PaymentTab.QueuedPayments;
-                    optionset.UseFeePayments = Globals.ImportToolsOptionset.PaymentTab.UseFeePayments;
-                    optionset.SetEnclosureFlagforFeePayments = Globals.ImportToolsOptionset.PaymentTab.SetEnclosureFlagforFeePayments;
-                    optionset.MedTransactionType = Globals.ImportToolsOptionset.PaymentTab.MedTransactionType;
-                    optionset.MedPaymentDate = Globals.ImportToolsOptionset.PaymentTab.MedPaymentDate;
-                    optionset.MedIdentifier = Globals.ImportToolsOptionset.PaymentTab.MedIdentifier;
-                    optionset.MedPrintedStatus = Globals.ImportToolsOptionset.PaymentTab.MedPrintedStatus;
-                    optionset.OthTransactionType = Globals.ImportToolsOptionset.PaymentTab.OthTransactionType;
-                    optionset.OthPaymentDate = Globals.ImportToolsOptionset.PaymentTab.OthPaymentDate;
-                    optionset.OthIdentifier = Globals.ImportToolsOptionset.PaymentTab.OthIdentifier;
-                    optionset.OthPrintedStatus = Globals.ImportToolsOptionset.PaymentTab.OthPrintedStatus;
-                    optionset.DistributionTypeCode = Globals.ImportToolsOptionset.PaymentTab.DistributionTypeCode;
-                    optionset.JurisdictionalMedicalReserve = Globals.ImportToolsOptionset.PaymentTab.JurisdictionalMedicalReserve;
-                    optionset.JurisdictionalOtherReserve = Globals.ImportToolsOptionset.PaymentTab.JurisdictionalOtherReserve;
-                    if (string.Equals(Globals.ImportToolsOptionset.PaymentTab.MatchClaimantBy, "SUFFIX", System.StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        optionset.oMatchClmntBySuffix = true;
-                    }
-                    else
-                    {
-                        optionset.oMatchClmntBySuffix = false;
-                    }
-                    break;
-                case "CLAIMANTMMSEA":
-                    optionset.RREID = Globals.ImportToolsOptionset.MainTab.RREID;
-                    optionset.JobId = Globals.JobId; //sbose34 added for RMA-100949
-                    break;
-
-                default:
-                    break; //sbose34 changes for RMA-99900
-            }
+            dynamic optionset= new ExpandoObject();
+            optionset.SelectedOptionSet = Newtonsoft.Json.JsonConvert.DeserializeObject<ExpandoObject>(Globals.ImportToolsOptionset);
+            optionset.JobId = Globals.JobId;
             return optionset;
         }
 

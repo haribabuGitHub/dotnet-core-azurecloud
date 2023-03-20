@@ -32,7 +32,7 @@ namespace Claims.ImportTools
                 var _DbLayer = serviceProvider.GetService<IdatabaseCommonLayer>();
 
                 BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
-                switch (Globals.ImportToolsOptionset.MainTab.Mode)
+                switch (Globals.Mode)
                 {
                     case "READFILE":
 
@@ -378,34 +378,45 @@ namespace Claims.ImportTools
             {
 
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.GetOptionset", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                ImportToolsOptionset ImportToolsOptionset;
+                ImportToolsOptionset ImportToolsOptionset=null;
+                string soptionset = string.Empty;
+                dynamic optionset = null;
                 if (!Globals.IsSilentmode)
                 {
                     CommonService Common = new CommonService();
                     string surl = Globals.appsettingsConfig.claimsApiUrl + "/dataanalytics/optionset/";
                     LoggingProcess.ProcessLogger(surl, (int)LoggingProcess.LogType.Information, Globals);
                     string sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals);
+                    optionset = sResponse;
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                 }
                 else
                 {
-                    string soptionset = File.ReadAllText(Globals.OptionSetFile);
+                    
+                    soptionset   = File.ReadAllText(Globals.OptionSetFile);
+                    optionset = soptionset;
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(soptionset);
                 }
-                Globals.ImportToolsOptionset = ImportToolsOptionset;
 
-
-                Globals.FileFormat = Globals.ImportToolsOptionset.MainTab.FileFormat.ShortCode;
-                Globals.ImportType = Globals.ImportToolsOptionset.MainTab.ImportType.ShortCode;
-                Globals.Inputfilename = Globals.ImportToolsOptionset.GlobalTab.FileName;
+                Globals.ImportToolsOptionset = optionset;
+                Globals.FileFormat = ImportToolsOptionset.FileFormat.ShortCode;
+                Globals.ImportType = ImportToolsOptionset.ImportType;
+                Globals.ImportTaskType = ImportToolsOptionset.ImportTaskType;
+                Globals.Inputfilename = ImportToolsOptionset.FileName;
                 Globals.Inputfilename = Globals.Inputfilename.Replace("." + Globals.FileFormat.ToLower(), "");
-                Globals.DataVerification = Globals.ImportToolsOptionset.GlobalTab.PerformDataVerification;
+                Globals.DataVerification = ImportToolsOptionset.PerformDataVerification;
+                Globals.AllowParallelProcessing = ImportToolsOptionset.AllowParallelProcessing;
+                Globals.OptionsetName = ImportToolsOptionset.OptionsetName;
+                Globals.PerformDataVerification = ImportToolsOptionset.PerformDataVerification;
 
                 if (Globals.DataVerification)
                 {
-                    Globals.ImportToolsOptionset.MainTab.Mode = "DATAVERIFICATION";
+                    Globals.Mode = "DATAVERIFICATION";
                 }
-
+                else
+                {
+                    Globals.Mode = ImportToolsOptionset.ModeType.ShortCode;
+                }
             }
             catch (Exception e)
             {

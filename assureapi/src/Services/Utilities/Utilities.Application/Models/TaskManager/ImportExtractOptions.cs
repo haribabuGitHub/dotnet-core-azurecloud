@@ -19,7 +19,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the ImportToolsOptionset
         /// </summary>
-        public ImportToolsOptionset ImportToolsOptionset { get; set; }
+        public string ImportToolsOptionset { get; set; }
 
         /// <summary>
         /// Gets or sets the ExtractToolOptionSetCollection

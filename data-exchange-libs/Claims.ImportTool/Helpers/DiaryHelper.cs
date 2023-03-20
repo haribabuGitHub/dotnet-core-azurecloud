@@ -24,7 +24,7 @@ namespace ImportTools.Helpers
 
             try
             {
-                if (Globals.ImportToolsOptionset.GlobalTab.PerformDataVerification)
+                if (Globals.PerformDataVerification)
                 {
                     List<ImportToolDataModel> importcountlist = _DbLayer.GetStagingRecordsForJobId(Globals);
                     int importcount = importcountlist.Count;
@@ -46,7 +46,7 @@ namespace ImportTools.Helpers
 
                     WpaDiaryEntry wpaDiaryEntry = new WpaDiaryEntry
                     {
-                        EntryName = Globals.ImportToolsOptionset.MainTab.OptionsetName,
+                        EntryName = Globals.OptionsetName,
                         EntryNotes = sdiarynotes,
                         CompleteDate = DateTime.Now.ToShortDateString(),
                         CompleteTime = DateTime.Now.ToShortTimeString(),
@@ -54,11 +54,11 @@ namespace ImportTools.Helpers
                         StatusOpen = true,
                         AutoConfirm = false,
                         AssignedUser = Globals.UserName,
-                        AssigningUser = Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool",
+                        AssigningUser = Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool",
                         IsAttached = true,
                         AttachTable = Globals.ImportType + " IMPORT TOOL",
                         AttachRecordid = Globals.JobId,
-                        Regarding = Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool job",
+                        Regarding = Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool job",
                         TeTracked = false,
                         AttFormCode = 0,
                         AttSecRecId = 0,

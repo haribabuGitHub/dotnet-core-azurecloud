@@ -523,6 +523,38 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// Get json option set model.
+        /// </summary>
+        /// <param name="obj">obj.</param>
+        /// <returns>string.</returns>
+        /// sbose34 changes for RMA 100727
+        public string PrepareImportOptionSetConfigJson(object obj)
+        {
+            Dictionary<string, object> dictObj = new Dictionary<string, object>();
+            var optionsetProps = obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetCustomAttributes(typeof(ImportOptionsetPropertyAttribute)).Any()).ToList();
+            foreach (var prop in optionsetProps)
+            {
+                string propName = prop.Name;
+                object[] attrs = prop.GetCustomAttributes(true);
+
+                foreach (object attr in attrs)
+                {
+                    ImportOptionsetPropertyAttribute authAttr = attr as ImportOptionsetPropertyAttribute;
+                    if ((authAttr != null) && (!string.IsNullOrEmpty(authAttr.JsonProertyName)))
+                    {
+                      propName = authAttr.JsonProertyName;
+                    }
+                }
+
+                dictObj.Add(propName, prop.GetValue(obj));
+            }
+
+            return JsonConvert.SerializeObject(dictObj);
+        }
+
+       
+
+        /// <summary>
         /// SetCodelist.
         /// </summary>
         /// <param name="shortCode">shortCode.</param>
@@ -756,7 +788,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             string sOptionsetName = importToolOption.OptionSetName;
             string importExtractOptionSetJson = JsonConvert.SerializeObject(importToolOption.ImportToolsOptionset);
-            return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importExtractOptionSetJson, importToolOption.OptionSetJson, importToolOption.TaskTypeId, importToolOption.SubTaskTypeId);
+            return this.SaveOptionSetJson(sOptionsetName, importToolOption.OptionSetId, importToolOption.ImportToolsOptionset, importToolOption.OptionSetJson, importToolOption.TaskTypeId, importToolOption.SubTaskTypeId);
         }
     }
 }

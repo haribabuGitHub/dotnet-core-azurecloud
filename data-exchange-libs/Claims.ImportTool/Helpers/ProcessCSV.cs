@@ -35,7 +35,7 @@ namespace ImportTools.Helpers
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 CsvFileReader reader = new CsvFileReader(Globals.FileName);
                 DataTable = reader.ReadFile(separator);
-                if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                if (Globals.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                         {

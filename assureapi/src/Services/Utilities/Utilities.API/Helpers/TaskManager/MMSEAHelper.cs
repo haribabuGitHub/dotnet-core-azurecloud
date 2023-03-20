@@ -59,7 +59,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskImport)
             {
-                objTMModel.ImportToolsOptionset = this.MMSEAImportOptionSet(mmsea);
+                objTMModel.ImportToolsOptionset = this.MMSEAImportOptionSet(mmsea, userLogin); // sbose34 changes for RMA 100727
             }
             else if (mmsea.TaskManager.SubTaskType.ToUpper() == TMConstants.SubTaskExtract)
             {
@@ -94,9 +94,13 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 catch (Exception)
                 {
-                    if (optionsetId >= 0)
+                    if (optionsetId > 0)
                     {
                         throw;
+                    }
+                    else
+                    {
+                        mmsea = new Mmsea();
                     }
 
                     // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
@@ -193,28 +197,18 @@ namespace Utilities.API.Helpers.TaskManager
             return lstItem;
         }
 
-        private ImportToolsOptionset MMSEAImportOptionSet(Mmsea mmsea)
+        // sbose34 changes for RMA 100727- start
+        private string MMSEAImportOptionSet(Mmsea mmsea, UserLogin userLogin)
         {
-            ImportToolsOptionset optionSet = new ImportToolsOptionset
-            {
-                MainTab = new ImportToolsMainTab(),
-                GlobalTab = new ImportToolsGlobalTab(),
-                PaymentTab = new ImportToolsPaymentTab(),
-            };
+     
 
-            optionSet.GlobalTab.FileName = mmsea.FileName;
-            optionSet.MainTab.ImportTaskType = new Codes { ShortCode = mmsea.ImportTaskType, CodeTable = "IMPORT_TASK_TYPE" };
-            optionSet.MainTab.FileFormat = new Codes { ShortCode = mmsea.FileFormat.ShortCode, CodeTable = "MMSEAIMPORT_File_Format" };
-            optionSet.MainTab.ImportType = new Codes { ShortCode = mmsea.ImportTypeA, CodeTable = "IMPORT_TYPE" };
-            optionSet.MainTab.MigrationImport = false;
-            optionSet.MainTab.Mode = mmsea.ModeTypeA.ShortCode;
-            optionSet.MainTab.OptionsetName = mmsea.OptionSetName;
-            optionSet.MainTab.RREId = mmsea.RREId;
-            optionSet.GlobalTab.DiaryNotificationToAdj = mmsea.DiaryNotificationToAdj;
-            optionSet.GlobalTab.DiaryNotification = mmsea.DiaryNotification;
+            
+            ImportExtractHelper helper = new ImportExtractHelper(userLogin);
+            string optionSet = helper.PrepareImportOptionSetConfigJson(mmsea);
             return optionSet;
         }
 
+        // sbose34 changes for RMA 100727- end
         private ExtractToolOptionSetCollection MMSEAExtractOptionSet(Mmsea mmsea, UserLogin objUser)
         {
             ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
