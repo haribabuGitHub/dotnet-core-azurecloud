@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace ImportTools.Models
+﻿namespace ImportTools.Models
 {
     public class ImportToolsOptionset
     {
