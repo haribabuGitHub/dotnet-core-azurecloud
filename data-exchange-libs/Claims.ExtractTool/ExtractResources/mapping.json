@@ -128,7 +128,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
-          "Text": "Check Control Number",
+          "Text": "Check_Control_Number",
           "Type": "TEXT"
 
         },
@@ -149,7 +149,7 @@
         }
       ]
     },
-    "ENTITY-EXTRACT": {
+    "CUSTOMENTITY": {
       "ExportDetails": [
         {
           "exportformat": "FIXEDLENGTH",
@@ -165,7 +165,7 @@
       "searchCategory": "entity",
       "searchName": "",
       "postextractruleengine": false,
-      "preextractruleengine": false,
+      "preextractruleengine": true,
       "displayFields": [
         {
           "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",

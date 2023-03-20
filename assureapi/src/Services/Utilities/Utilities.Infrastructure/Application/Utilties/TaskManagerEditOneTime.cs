@@ -1033,7 +1033,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
         {
             XmlNode taskNode = xmlDoc.SelectSingleNode("Task");
 
-            if (taskNode != null && taskNode.Attributes["CustomTaskType"].Value == "EXTRACT")
+            if (taskNode != null && taskNode.Attributes["CustomTaskType"].Value.ToUpper() == "EXTRACT")
             {
                 return true;
             }
