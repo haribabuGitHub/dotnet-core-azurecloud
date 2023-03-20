@@ -1261,18 +1261,23 @@ namespace Search.Infrastructure.Helpers
                     string codeIds = this.GetCategoryCodeId();
                     string[] systemCodes = codeIds.Split(',');
                     Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
-                    if (objEField != null)
-                    {
-                        objEField.Operation = "=";
-                        this.SetCodes(systemCodes, objEField);
-                        objEField.FieldType = "3";
-                        this.SetCodeValues(objEField);
-                    }
-                    else
-                    {
-                        lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes));
-                    }
+                    this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField);
                 }
+            }
+        }
+
+        private void CreateCategory(List<Field> lstSearchDisplayFields, string[] systemCodes, Field objEField)
+        {
+            if (objEField != null)
+            {
+                objEField.Operation = "=";
+                this.SetCodes(systemCodes, objEField);
+                objEField.FieldType = "3";
+                this.SetCodeValues(objEField);
+            }
+            else
+            {
+                lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes));
             }
         }
 
@@ -1306,7 +1311,7 @@ namespace Search.Infrastructure.Helpers
 
         private string GetCategoryCodeId()
         {
-            string codeIds = string.Empty;
+            StringBuilder codeIds = new StringBuilder();
             StringBuilder sql;
             Dictionary<string, object> dictParams;
             dictParams = new Dictionary<string, object>();
@@ -1317,18 +1322,18 @@ namespace Search.Infrastructure.Helpers
             {
                 while (objReader.Read())
                 {
-                    if (string.IsNullOrEmpty(codeIds))
+                    if (string.IsNullOrEmpty(codeIds.ToString()))
                     {
-                        codeIds = Convert.ToString(objReader.GetValue("CODE_ID"));
+                        codeIds.Append(Convert.ToString(objReader.GetValue("CODE_ID")));
                     }
                     else
                     {
-                        codeIds = codeIds + "," + Convert.ToString(objReader.GetValue("CODE_ID"));
+                        codeIds.Append("," + Convert.ToString(objReader.GetValue("CODE_ID")));
                     }
                 }
             }
 
-            return codeIds;
+            return codeIds.ToString();
         }
 
         private Field GetCategoryFieldForEron(string[] systemCodes)
