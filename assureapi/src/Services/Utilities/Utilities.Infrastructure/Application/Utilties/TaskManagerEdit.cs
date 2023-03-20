@@ -908,15 +908,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="xmlConfig">xmlConfig.</param>
         /// <param name="inXML">inXML.</param>
         /// <param name="ArgsElement">ArgsElement.</param>
-        private void SetMosuleSubMoule(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement )
+        private void SetMosuleSubMoule(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
         {
             string smodule = string.Empty;
             string sSubmodule = string.Empty;
-            bool bCustomExtract = false; if (ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Contains("-"))
+            bool bCustomExtract = false;
+            if (ArgsElement.SelectSingleNode("arg[@key='module']") != null && ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Contains("-"))
             {
+
                 bCustomExtract = true;
                 smodule = ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Split("-")[0];
                 sSubmodule = ArgsElement.SelectSingleNode("arg[@key='module']").Attributes["value"].Value.Split("-")[1];
+
             }
             if (ArgsElement.SelectSingleNode("arg[@key='module']") is XmlElement moduleNode)
             {
@@ -930,7 +933,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 ArgsElement.AppendChild(objNestedArgElement);
 
             }
+            this.SetSubModule(xmlConfig, inXML, ArgsElement, bCustomExtract, sSubmodule);
+          
+        }
 
+        /// <summary>
+        /// SetSubModule.
+        /// </summary>
+        /// <param name="xmlConfig">xmlConfig.</param>
+        /// <param name="inXML">inXML.</param>
+        /// <param name="ArgsElement">ArgsElement.</param>
+        /// <param name="bCustomExtract">bCustomExtract.</param>
+        /// <param name="sSubmodule">sSubmodule.</param>
+        private void SetSubModule(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement, bool bCustomExtract, string sSubmodule)
+        {
             if (ArgsElement.SelectSingleNode("arg[@key='submodule']") is XmlElement submoduleNode)
             {
                 submoduleNode.InnerText = bCustomExtract ? sSubmodule : submoduleNode.Attributes["value"].Value;
@@ -938,7 +954,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-
                 XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
                 objNestedArgElement.SetAttribute("key", "submodule");
                 XmlNode subModuleNode = inXML.SelectSingleNode("//SubModule");
@@ -994,12 +1009,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 ArgsElement.AppendChild(objNestedArgElement);
             }
             this.SetMosuleSubMoule(xmlConfig,  inXML, ArgsElement);
-         
 
-            objNestedArgElement = xmlConfig.CreateElement("arg");
-            objNestedArgElement.SetAttribute("key", "optionsetid");
-            objNestedArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
-            ArgsElement.AppendChild(objNestedArgElement);
+           
             //dsn name
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "dsn");
