@@ -12,6 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AWSSDK.Core" Version="3.5.3.2" />
+    <PackageReference Include="AWSSDK.S3" Version="3.5.4.3" />
     <PackageReference Include="Claims.DbContext" Version="4.0.0" />
     <PackageReference Include="EnyimMemcachedCore" Version="$(EnyimMemcachedCore)" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="3.1.10" />

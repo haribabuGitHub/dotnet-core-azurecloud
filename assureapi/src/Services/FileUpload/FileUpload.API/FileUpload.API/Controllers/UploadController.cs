@@ -191,7 +191,7 @@ namespace FileUpload.API.Controllers
         [HttpGet]
         public IActionResult GetUploadId(string filename)
         {
-            return Ok(Guid.NewGuid() );
+            return Ok(this.tempFileStorage.GetUploadId(filename, TempFileConfig));
         }
     }
 }

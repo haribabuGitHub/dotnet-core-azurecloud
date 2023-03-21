@@ -9,7 +9,5 @@ namespace Claims.Models
     public class ChunkToUpload : FileData
     {
         public IFormFile File { get; set; }
-        
-
     }
 }

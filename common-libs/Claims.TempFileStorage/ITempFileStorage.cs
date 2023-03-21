@@ -26,5 +26,10 @@ namespace Claims.TempFileStorage
         /// merge chunks to temp location
         /// </summary>
         FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig);
+
+        /// <summary>
+        /// Generate Upload Id which will be used to related multi part uploads
+        /// </summary>
+        string GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
     }
 }

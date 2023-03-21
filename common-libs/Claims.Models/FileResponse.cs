@@ -9,5 +9,6 @@ namespace Claims.Models
     {
         public string FileName { get; set; }
         public string UploadId { get; set; }
+        public bool Success { get; set; }
     }
 }
