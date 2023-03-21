@@ -22,9 +22,10 @@ namespace FileUploadTests
             var context = new DefaultHttpContext();
             mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
 
-            FileToUpload fileToUpload = new FileToUpload();
+            ChunkToUpload fileToUpload = new ChunkToUpload();
+            FileResponse response = new FileResponse();
             mockFileStorageProvider = new Mock<ITempFileStorage>();
-            mockFileStorageProvider.Setup(x => x.AddChunk(fileToUpload)).Returns(true);
+            mockFileStorageProvider.Setup(x => x.AddChunk(fileToUpload)).Returns(response);
 
             controller = new UploadController(mockFileStorageProvider.Object)
             {
@@ -39,8 +40,8 @@ namespace FileUploadTests
         [Test]
         public void Test_Addchunks()
         {
-            FileToUpload fileToUpload = new FileToUpload();
-            OkObjectResult result = controller.Upload(fileToUpload) as OkObjectResult;
+            ChunkToUpload fileToUpload = new ChunkToUpload();
+            OkObjectResult result = controller.UploadChunk(fileToUpload) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result);
         }
@@ -48,7 +49,7 @@ namespace FileUploadTests
         [Test]
         public void Test_Mergechunks()
         {
-            FileToUploadComplete fileDetails = new FileToUploadComplete();
+            UploadComplete fileDetails = new UploadComplete();
             OkObjectResult result = controller.UploadComplete(fileDetails) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result);

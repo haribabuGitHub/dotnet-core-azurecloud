@@ -3,22 +3,28 @@
 // </copyright>
 
 using Claims.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace Claims.TempFileStorage
 {
     /// <summary>
     /// Interface to be used to expose the functionality of Temp File Storage.
     /// </summary>
-    public interface ITempFileStorage 
+    public interface ITempFileStorage
     {
-        /// <summary>
-        /// add chunk to temp location
-        /// </summary>
-        bool AddChunk(FileToUpload fileData);
+        // <summary>
+        // add file to temp location
+        // </summary>
+        FileResponse Add(IFormFile fileData);
+
+        // <summary>
+        // add chunk to temp location
+        // </summary>
+        FileResponse AddChunk(ChunkToUpload fileData);
 
         /// <summary>
         /// merge chunks to temp location
         /// </summary>
-        string MergeChunks(FileToUploadComplete fileDetails);
+        FileResponse MergeChunks(UploadComplete fileDetails);
     }
 }

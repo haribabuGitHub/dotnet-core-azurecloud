@@ -5,6 +5,8 @@
 using Claims.TempFileStorage;
 using Claims.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using System;
 
 namespace FileUpload.API.Controllers
 {
@@ -23,17 +25,29 @@ namespace FileUpload.API.Controllers
         {
             this.tempFileStorage = tempfileStorageProvider;
         }
-        
+
         /// <summary>
         /// upload.
         /// </summary>
         /// <param name="file">file to upload.</param>
         /// <returns></returns>
-        [Route("upload", Name = "filetoupload")]
+        [Route("uploadchunk", Name = "uploadchunk")]
         [HttpPost]
-        public IActionResult Upload([FromBody] FileToUpload file)
+        public IActionResult UploadChunk([FromForm] ChunkToUpload file)
         {
             return Ok(this.tempFileStorage.AddChunk(file));
+        }
+
+        /// <summary>
+        /// upload.
+        /// </summary>
+        /// <param name="file">file to upload.</param>
+        /// <returns></returns>
+        [Route("upload", Name = "upload")]
+        [HttpPost]
+        public IActionResult Upload([FromForm] IFormFile file)
+        {
+            return Ok(this.tempFileStorage.Add(file));
         }
 
         /// <summary>
@@ -41,11 +55,18 @@ namespace FileUpload.API.Controllers
         /// </summary>
         /// <param name="file">file details.</param>
         /// <returns></returns>
-        [Route("uploadComplete", Name = "uploadComplete")]
+        [Route("uploadcomplete", Name = "uploadcomplete")]
         [HttpPost]
-        public IActionResult UploadComplete([FromBody] FileToUploadComplete filedetails)
+        public IActionResult UploadComplete([FromBody] UploadComplete filedetails)
         {
             return Ok(this.tempFileStorage.MergeChunks(filedetails));
+        }
+
+        [Route("uploadid/{filename}", Name = "uploadid")]
+        [HttpGet]
+        public IActionResult GetUploadId(string filename)
+        {
+            return Ok(Guid.NewGuid() );
         }
     }
 }

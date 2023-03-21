@@ -3,27 +3,41 @@
 // </copyright>
 
 using Claims.Models;
+using Microsoft.AspNetCore.Http;
+using System;
 
 namespace Claims.TempFileStorage
 {
     public class TempS3BucketStorage : ITempFileStorage
     {
         /// <summary>
+        /// inserts the file chunk to the S3BucketStorage
+        /// </summary>
+        /// <param name="fileData">The filedata which needs to be added to temp S3BucketStorage</param>
+        /// <returns>If the Insert is successful or not</returns>
+        public FileResponse AddChunk(ChunkToUpload fileData)
+        {
+            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId;
+            FileResponse response = new FileResponse
+            {
+                FileName = FileName
+            };
+            return response;
+        }
+
+        /// <summary>
         /// inserts the file to the S3BucketStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to temp S3BucketStorage</param>
         /// <returns>If the Insert is successful or not</returns>
-        public bool AddChunk(FileToUpload fileData)
+        public FileResponse Add(IFormFile fileData)
         {
-            try
+            string FileName = fileData.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            FileResponse response = new FileResponse
             {
-                //To Be Implemented
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+                FileName = FileName
+            };
+            return response;
         }
 
         /// <summary>
@@ -31,9 +45,14 @@ namespace Claims.TempFileStorage
         /// </summary>
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
         /// <returns>If the Insert is successful or not</returns>
-        public string MergeChunks(FileToUploadComplete fileDetails)
+        public FileResponse MergeChunks(UploadComplete fileDetails)
         {
-            return fileDetails.GUID;
+            string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            FileResponse response = new FileResponse
+            {
+                FileName = FileName
+            };
+            return response;
         }
     }
 }
