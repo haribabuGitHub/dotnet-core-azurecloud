@@ -242,6 +242,7 @@ namespace ImportTools.Helpers
                 }
                 AddlogsForPropertyValue(importToolDataModel, objDynamic, Globals);
 
+                _DbLayer.ReplaceCollection(importToolDataModel, Globals);
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
                 {
