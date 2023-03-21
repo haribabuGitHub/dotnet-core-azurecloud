@@ -2688,6 +2688,11 @@ namespace Claims.CodesAPI.Helpers
             sSQL.Append(" LEFT OUTER JOIN STATES ST ON E.STATE_ID=ST.STATE_ROW_ID "); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString()); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
+
+            if (objSysSetting.UseEntityRole && sSystemTableName.ToUpper() == "ADJUSTERS")
+            {
+                sSQL.Append(" INNER JOIN ENTITY_X_CATEGORY EC ON E.ENTITY_ID = EC.ENTITY_ID");
+            }
         }
 
         private void GetAdjusterQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, LocalCache objCache, string escapeSequence, string p_sLookupString, string sParentCodeID)
@@ -2748,6 +2753,39 @@ namespace Claims.CodesAPI.Helpers
                     this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName);
                 }
             }
+
+            if (objSysSetting.UseEntityRole && sSystemTableName.ToUpper() == "ADJUSTERS")
+            {
+                this.GetFormSpecificErOnQuery(sSQL);
+            }
+        }
+
+        private void GetFormSpecificErOnQuery(StringBuilder sSQL)
+        {
+            string codeIds = this.GetCategoryCodeId();
+            if (!string.IsNullOrEmpty(codeIds))
+            {
+                sSQL.Append(" AND EC.CODE_ID IN (" + codeIds + ")");
+            }
+        }
+
+        private string GetCategoryCodeId()
+        {
+            List<string> codeIds = new List<string>();
+            StringBuilder sql;
+            Dictionary<string, object> dictParams;
+            dictParams = new Dictionary<string, object>();
+            sql = new StringBuilder();
+            sql.Append("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = 'ADJ')");
+            using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            {
+                while (objReader.Read())
+                {
+                    codeIds.Add(Convert.ToString(objReader.GetValue("CODE_ID")));
+                }
+            }
+
+            return string.Join(",", codeIds);
         }
 
         private void GetSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
