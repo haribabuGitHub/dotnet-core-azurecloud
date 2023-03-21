@@ -96,7 +96,7 @@ namespace ImportTools.Helpers
                 ConfigurationBuilder oConfigurationBuilder = new ConfigurationBuilder();
                 oConfigurationBuilder.AddJsonFile(Globals.FieldMappingfile, false, true);
                 IConfiguration m_oConfig = oConfigurationBuilder.Build();
-                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
+                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
                 Globals.Metadata = metadata_section.Get<MappingConfigMetadataContent>();
             }
             catch (Exception ex)
