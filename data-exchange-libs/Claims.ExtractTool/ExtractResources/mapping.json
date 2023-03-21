@@ -51,7 +51,7 @@
         {
           "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
-          "Text": "CLAIM_NUMBER",
+          "Text": "CLAIM NUMBER",
           "Type": "TEXT"
         },
 
@@ -128,7 +128,7 @@
         {
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
-          "Text": "Check_Control_Number",
+          "Text": "Check Control Number",
           "Type": "TEXT"
 
         },
