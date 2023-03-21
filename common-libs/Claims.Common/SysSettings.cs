@@ -1369,6 +1369,7 @@ namespace Claims.Settings
         private string m_PremonitionAppURL;
         private string premonitionTPInd;
         private bool useCountyOfOriginForPrem;
+        private bool openPremonitionInNewWindow;
         private string m_DocAttachEmailBodyFormat;
         private string m_DocAttachEmailSubjectFormat;
 
@@ -6350,6 +6351,26 @@ namespace Claims.Settings
                 }
 
                 return useCountyOfOriginForPrem;
+            }
+        }
+        /// <summary>
+        ///Property to access OpenPremonitionInNewWindow.
+        /// </summary>
+        public bool OpenPremonitionInNewWindow
+        {
+            get
+            {
+                try
+                {
+
+                    openPremonitionInNewWindow = Conversion.CastToType<Int32>(RetrieveSystemSettings("PREMONITION_NEW_WIN"), out blnSuccess) != 0;
+                }
+                catch (Exception ee)
+                {
+                    RaiseCastFaliure(ee);
+                }
+
+                return openPremonitionInNewWindow;
             }
         }
 
