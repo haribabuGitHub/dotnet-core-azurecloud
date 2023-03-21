@@ -2664,6 +2664,8 @@ namespace Claims.CodesAPI.Helpers
         private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage)
         {
             sSQL.Append(" AND (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
+            sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
+                .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
             sSQL.Append(" ORDER BY E.LAST_NAME, E.FIRST_NAME ");
             if (this.m_bIsOracle)
             {
@@ -2769,30 +2771,23 @@ namespace Claims.CodesAPI.Helpers
 
         private string GetCategoryCodeId()
         {
-            StringBuilder codeIds = new StringBuilder();
+            List<string> codeIds = new List<string>();
             StringBuilder sql;
             Dictionary<string, object> dictParams;
             dictParams = new Dictionary<string, object>();
             sql = new StringBuilder();
-            sql.AppendFormat("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = {0}) ", "~SystemCode~");
-            dictParams.Add("SystemCode", "ADJ");
+            sql.Append("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = 'ADJ')");
             using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
             {
                 while (objReader.Read())
                 {
-                    if (string.IsNullOrEmpty(codeIds.ToString()))
-                    {
-                        codeIds.Append(Convert.ToString(objReader.GetValue("CODE_ID")));
-                    }
-                    else
-                    {
-                        codeIds.Append("," + Convert.ToString(objReader.GetValue("CODE_ID")));
-                    }
+                    codeIds.Add(Convert.ToString(objReader.GetValue("CODE_ID")));
                 }
             }
 
-            return codeIds.ToString();
+            return string.Join(",", codeIds);
         }
+
         private void GetSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
         {
             if (this.m_bIsOracle)
