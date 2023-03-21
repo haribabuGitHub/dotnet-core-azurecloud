@@ -14,8 +14,9 @@ namespace Claims.TempFileStorage
         /// inserts the chunk into the Temp DatabaseStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp DatabaseStorage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse AddChunk(ChunkToUpload fileData)
+        public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId;
             FileResponse response = new FileResponse
@@ -29,8 +30,9 @@ namespace Claims.TempFileStorage
         /// inserts the whole file into the Temp DatabaseStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp DatabaseStorage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse Add(IFormFile fileData)
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = fileData.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
             FileResponse response = new FileResponse
@@ -44,8 +46,9 @@ namespace Claims.TempFileStorage
         /// merge all the chunks and create one file then inserts into the Temp Storage
         /// </summary>
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse MergeChunks(UploadComplete fileDetails)
+        public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
             string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
             FileResponse response = new FileResponse

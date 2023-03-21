@@ -2,10 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.Common;
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using System;
 using System.IO;
 using System.Linq;
@@ -14,44 +12,20 @@ namespace Claims.TempFileStorage
 {
     public class TempFileSystemStorage : ITempFileStorage
     {
-        private readonly IConfiguration configuration;
-        public TempFileSystemStorage(IConfiguration configuration)
-        {
-            this.configuration = configuration;
-        }
-
-        /// <summary>
-        /// Gets the user local Path.
-        /// </summary>
-        /// <value>
-        /// The user local path.
-        /// </value>
-        private string UserLocalPath
-        {
-            get
-            {
-                string subPath = RMConfigurationManager.GetAppSetting(this.configuration, "BasePath") + "\\temp\\uploads";
-                bool exists = System.IO.Directory.Exists(subPath);
-                if (!exists)
-                    System.IO.Directory.CreateDirectory(subPath);
-                return subPath;
-            }
-        }
-
-
         /// <summary>
         /// inserts the chunks to the Temp Storage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse AddChunk(ChunkToUpload fileData)
+        public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId + Path.GetExtension(fileData.FileName);
             FileResponse response = new FileResponse
             {
                 FileName = FileName
             };
-            using (var fileStream = new FileStream(Path.Combine(@"C:\temp", FileName), FileMode.Create))
+            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, FileName), FileMode.Create))
             {
                 fileData.File.CopyTo(fileStream);
             }
@@ -63,15 +37,16 @@ namespace Claims.TempFileStorage
         /// inserts the file to the Temp Storage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse Add(IFormFile fileData)
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(fileData.FileName);
             FileResponse response = new FileResponse
             {
                 FileName = FileName
             };
-            using (var fileStream = new FileStream(Path.Combine(@"C:\temp", fileData.FileName), FileMode.Create))
+            using (var fileStream = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, fileData.FileName), FileMode.Create))
             {
                 fileData.CopyTo(fileStream);
             }
@@ -82,8 +57,9 @@ namespace Claims.TempFileStorage
         /// merge all the chunks and create one file then inserts into the Temp Storage
         /// </summary>
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public FileResponse MergeChunks(UploadComplete fileDetails)
+        public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
              FileStream outPutFile = null;
             string FinalMergeFileName = Path.GetFileNameWithoutExtension(fileDetails.FileName) + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(fileDetails.FileName);
@@ -93,7 +69,7 @@ namespace Claims.TempFileStorage
             };
             fileDetails.FileChunks.OrderBy(x => x.ChunkNumber).ToList().ForEach(chunk =>
             {
-                Merge(ref outPutFile, chunk, FinalMergeFileName);
+                Merge(ref outPutFile, chunk, FinalMergeFileName, tempFileConfig);
             });
             if (outPutFile != null)
             {
@@ -102,23 +78,23 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        private void Merge(ref FileStream outPutFile, FileData chunk, string FileName)
+        private void Merge(ref FileStream outPutFile, FileData chunk, string FileName, TempFileUploadConfig tempFileConfig)
         {
             int bytesRead = 0;
             
             byte[] buffer = new byte[1024];
             if (outPutFile == null)
             {
-                outPutFile = new FileStream(Path.Combine(@"C:\temp", FileName), FileMode.OpenOrCreate, FileAccess.Write);
+                outPutFile = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, FileName), FileMode.OpenOrCreate, FileAccess.Write);
             }
-            FileStream inputTempFile = new FileStream(Path.Combine(@"C:\temp", chunk.FileName), FileMode.OpenOrCreate, FileAccess.Read);
+            FileStream inputTempFile = new FileStream(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName), FileMode.OpenOrCreate, FileAccess.Read);
 
             while ((bytesRead = inputTempFile.Read(buffer, 0, 1024)) > 0)
             {
                 outPutFile.Write(buffer, 0, bytesRead);
             }
             inputTempFile.Close();
-            File.Delete(Path.Combine(@"C:\temp", chunk.FileName));
+            File.Delete(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName));
         }
 
 

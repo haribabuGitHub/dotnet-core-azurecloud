@@ -15,16 +15,16 @@ namespace Claims.TempFileStorage
         // <summary>
         // add file to temp location
         // </summary>
-        FileResponse Add(IFormFile fileData);
+        FileResponse Add(IFormFile fileData ,TempFileUploadConfig tempFileConfig);
 
         // <summary>
         // add chunk to temp location
         // </summary>
-        FileResponse AddChunk(ChunkToUpload fileData);
+        FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig);
 
         /// <summary>
         /// merge chunks to temp location
         /// </summary>
-        FileResponse MergeChunks(UploadComplete fileDetails);
+        FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig);
     }
 }

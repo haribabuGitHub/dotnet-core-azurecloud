@@ -7,6 +7,11 @@ using Claims.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using System;
+using Microsoft.Extensions.Configuration;
+using Claims.Security;
+using Microsoft.Extensions.Primitives;
+using Claims.Security.Encryption;
+using System.IO;
 
 namespace FileUpload.API.Controllers
 {
@@ -17,13 +22,133 @@ namespace FileUpload.API.Controllers
     public class UploadController : ControllerBase
     {
         private readonly ITempFileStorage tempFileStorage;
+        private readonly ConnectionStrings connectionStringKeys;
+        private readonly IConfiguration configKeys;
+        /// <summary>
+        /// User Name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
+        private int? clientId;
+        private UserLogin userLogin = null;
+        private TempFileUploadConfig tempfileConfig = null;
+
+
+
+        /// <summary>
+        /// Gets userName.
+        /// </summary>
+        private string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.userName;
+            }
+        }
+
+        /// <summary>
+        /// Gets dSNName.
+        /// </summary>
+        private string DSNName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.dsnName))
+                {
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.dsnName;
+            }
+        }
+
+        /// <summary>
+        /// Gets clientId.
+        /// </summary>
+        private int ClientId
+        {
+            get
+            {
+                if (!this.clientId.HasValue)
+                {
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
+                    }
+                    else
+                    {
+                        this.clientId = default(int);
+                    }
+                }
+
+                return this.clientId.Value;
+            }
+        }
+
+        /// <summary>
+        /// Gets the userlogin.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        private UserLogin UserLogin
+        {
+            get
+            {
+                if (this.userLogin is null)
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+
+                return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets the TempFileConfig.
+        /// </summary>
+        /// <value>
+        /// The TempFileConfig.
+        /// </value>
+        private TempFileUploadConfig TempFileConfig
+        {
+            get
+            {
+                if (this.tempfileConfig is null)
+                {
+                    tempfileConfig = new TempFileUploadConfig();
+                    tempfileConfig.ClientId = UserLogin.ClientId;
+                    tempfileConfig.ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString;
+                    tempfileConfig.UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath") , "temp","uploads");
+                }
+
+                return this.tempfileConfig;
+            }
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="UploadController"/> class.
         /// </summary>
         /// <param name="fileStorageProvider">fileStorageProvider.</param>
-        public UploadController(ITempFileStorage tempfileStorageProvider)
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        public UploadController(ITempFileStorage tempfileStorageProvider, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
             this.tempFileStorage = tempfileStorageProvider;
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -35,7 +160,7 @@ namespace FileUpload.API.Controllers
         [HttpPost]
         public IActionResult UploadChunk([FromForm] ChunkToUpload file)
         {
-            return Ok(this.tempFileStorage.AddChunk(file));
+            return Ok(this.tempFileStorage.AddChunk(file, TempFileConfig));
         }
 
         /// <summary>
@@ -47,7 +172,7 @@ namespace FileUpload.API.Controllers
         [HttpPost]
         public IActionResult Upload([FromForm] IFormFile file)
         {
-            return Ok(this.tempFileStorage.Add(file));
+            return Ok(this.tempFileStorage.Add(file, TempFileConfig));
         }
 
         /// <summary>
@@ -59,7 +184,7 @@ namespace FileUpload.API.Controllers
         [HttpPost]
         public IActionResult UploadComplete([FromBody] UploadComplete filedetails)
         {
-            return Ok(this.tempFileStorage.MergeChunks(filedetails));
+            return Ok(this.tempFileStorage.MergeChunks(filedetails, TempFileConfig));
         }
 
         [Route("uploadid/{filename}", Name = "uploadid")]
