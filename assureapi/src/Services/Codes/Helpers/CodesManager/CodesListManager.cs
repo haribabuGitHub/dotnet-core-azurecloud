@@ -2572,7 +2572,7 @@ namespace Claims.CodesAPI.Helpers
                         this.GetSelectQuery(sSQL, sRecordsPerPage);
                         this.GetEntityRoleSpecificQuery(sSQL, sSystemTableName, objSysSetting, objCache);
                         this.GetOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, sSystemTableName, objSysSetting, escapeSequence, p_sLookupString);
-                        this.SubQuery(sToday, sSQL, sRecordsPerPage);
+                        this.SubQuery(sToday, sSQL, sRecordsPerPage, objSysSetting);
                     }
                     else
                     {
@@ -2661,11 +2661,15 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage)
+        private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage, SysSettings objSysSetting)
         {
             sSQL.Append(" AND (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
-            sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
-                .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+            if (objSysSetting.StatusActive)
+            {
+                sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
+                    .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+            }
+
             sSQL.Append(" ORDER BY E.LAST_NAME, E.FIRST_NAME ");
             if (this.m_bIsOracle)
             {
