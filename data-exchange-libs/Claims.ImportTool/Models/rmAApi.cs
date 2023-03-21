@@ -132,8 +132,8 @@ namespace ImportTools.Models
         //sbose34 added a parameter of Globals class object
         public dynamic CreateOptionSet(Globals Globals)
         {
-            dynamic optionset= new ExpandoObject();
-            optionset.SelectedOptionSet = Newtonsoft.Json.JsonConvert.DeserializeObject<ExpandoObject>(Globals.ImportToolsOptionset);
+            dynamic optionset;
+            optionset = Globals.ImportToolsOptionset;
             optionset.JobId = Globals.JobId;
             return optionset;
         }

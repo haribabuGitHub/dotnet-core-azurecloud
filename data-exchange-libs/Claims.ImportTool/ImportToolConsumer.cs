@@ -3,8 +3,10 @@ using ImportTools.Helpers;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 
 
@@ -387,8 +389,10 @@ namespace Claims.ImportTools
                     string surl = Globals.appsettingsConfig.claimsApiUrl + "/dataanalytics/optionset/";
                     LoggingProcess.ProcessLogger(surl, (int)LoggingProcess.LogType.Information, Globals);
                     string sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals);
-                    optionset = sResponse;
+  
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
+                    var dynamic = JsonConvert.DeserializeObject<ExpandoObject>(sResponse);
+                    Globals.ImportToolsOptionset = dynamic;
                 }
                 else
                 {
@@ -396,9 +400,11 @@ namespace Claims.ImportTools
                     soptionset   = File.ReadAllText(Globals.OptionSetFile);
                     optionset = soptionset;
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(soptionset);
+                   var  dynamic = JsonConvert.DeserializeObject<ExpandoObject>(optionset);
+                    Globals.ImportToolsOptionset = dynamic;
                 }
-
-                Globals.ImportToolsOptionset = optionset;
+                
+                
                 Globals.FileFormat = ImportToolsOptionset.FileFormat.ShortCode;
                 Globals.ImportType = ImportToolsOptionset.ImportType;
                 Globals.ImportTaskType = ImportToolsOptionset.ImportTaskType;
