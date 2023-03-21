@@ -86,7 +86,7 @@ namespace Utilities.API.Helpers.TaskManager
             foreach (var item in searchFields)
             {
                 OptionsetField field = item.ToObject<OptionsetField>();
-                if (customParameter.ContainsKey(field.Text.ToLower()) && customParameter[field.Text.ToLower()] != null)
+                if (customParameter.ContainsKey(field.Text.ToLower().Replace(" ", "_")) && customParameter[field.Text.ToLower().Replace(" ", "_")] != null)
                 {
                     filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customParameter, objUser));
                 }
@@ -106,7 +106,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>OptionsetField object.</returns>
         public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, Dictionary<string, string> customParameter, UserLogin objUser)
         {
-            string fieldValue1 = customParameter[objOptionsetField.Text.ToLower()].ToString();
+            string fieldValue1 = customParameter[objOptionsetField.Text.ToLower().Replace(" ", "_")].ToString();
             switch (objOptionsetField.Type.ToUpper())
             {
                 case TMConstants.DateFieldType:
