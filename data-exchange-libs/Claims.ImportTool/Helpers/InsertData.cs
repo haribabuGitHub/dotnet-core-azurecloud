@@ -4,6 +4,7 @@ using ImportTools.Models;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 using System.Linq;
 
@@ -181,9 +182,14 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
+
+            dynamic optionset = new ExpandoObject();
+            optionset = importToolDataModel.Optionset.SelectedOptionset;
+            optionset = optionset.selectedOptionSet;
+
             try
             {
-                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", optionset, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
@@ -386,10 +392,15 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             RmAApi RmAApi = new RmAApi();
             ImportToolDataModel finaloutputobject = null;
+
+            dynamic optionset = new ExpandoObject();
+            optionset = importToolDataModel.Optionset.SelectedOptionset;
+            optionset = optionset.selectedOptionSet;
+
             try
             {
 
-                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", optionset, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportTaskType+ " " + Globals.FileFormat + " Import Tool", false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
