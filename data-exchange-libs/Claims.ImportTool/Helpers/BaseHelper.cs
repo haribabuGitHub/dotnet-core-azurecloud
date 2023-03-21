@@ -517,7 +517,7 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset=  RmAApi.CreateOptionSet(Globals),
+                    SelectedOptionset=  RmAApi.CreateOptionSet(Globals)
                 };
 
                 foreach (string serror in requiredfieldvalidation)
