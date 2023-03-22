@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http;
     using System.Security.Cryptography;
     using System.Threading.Tasks;
     using Claims.Core.Handlers;
@@ -83,7 +84,7 @@
                                     ValidateAudience = true,
                                     ValidateLifetime = false,
                                     ClockSkew = TimeSpan.Zero,
-                                    ValidIssuer = "http://www.riskmaster.com",                                    
+                                    ValidIssuer = "http://www.riskmaster.com",
                                     IssuerSigningKey = new RsaSecurityKey(ReadPublicKey()),
                                 };
                                 options.SecurityTokenValidators.Clear();
@@ -102,11 +103,17 @@
                             {
                                 options.TokenValidationParameters = new TokenValidationParameters
                                 {
-                                    ValidateIssuer = false,
+                                    ValidateIssuer = true,
                                     ValidateAudience = false,
                                     ClockSkew = TimeSpan.Zero,
                                     ValidateIssuerSigningKey = true,
-                                    IssuerSigningKey = new RsaSecurityKey(GetCognitoKey(configuration)),
+                                    IssuerSigningKeyResolver = (token, securityToken, identifier, parameters) =>
+                                    {
+                                        parameters.ValidIssuer = securityToken.Issuer;
+                                        var webKeySetJson = new HttpClient().GetStringAsync($"{securityToken.Issuer}/.well-known/jwks.json");
+                                        var jsonWebKeySet = new JsonWebKeySet(webKeySetJson.Result);
+                                        return jsonWebKeySet?.GetSigningKeys();
+                                    }                                    
                                 };
 
                                 options.Events = new JwtBearerEvents
@@ -196,7 +203,7 @@
         }
 
         private string GetDsnForCognito(string token, string sessionConnectionString)
-        { 
+        {
             string queryString = "SELECT RMA_DSN FROM JWT WHERE ACCESS_TOKEN = ~ACCESS_TOKEN~ ";
             Dictionary<string, object> parameters = new Dictionary<string, object>
             {
@@ -223,19 +230,5 @@
                                       .Replace("-", "+");
             return Convert.FromBase64String(base64);
         }
-
-        private readonly Func<IConfiguration, RSACryptoServiceProvider> GetCognitoKey = (configuration) =>
-         {
-#pragma warning disable S4426 // Cryptographic keys should be robust
-             RSACryptoServiceProvider rsa = new RSACryptoServiceProvider();
-#pragma warning restore S4426 // Cryptographic keys should be robust
-             rsa.ImportParameters(
-                           new RSAParameters()
-                           {
-                               Modulus = FromBase64Url(configuration.GetValue<string>("PublicKey")),
-                               Exponent = FromBase64Url("AQAB")
-                           });
-             return rsa;
-         };
     }
 }
