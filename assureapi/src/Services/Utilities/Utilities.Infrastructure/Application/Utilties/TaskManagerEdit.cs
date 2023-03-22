@@ -1009,8 +1009,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 ArgsElement.AppendChild(objNestedArgElement);
             }
             this.SetMosuleSubMoule(xmlConfig,  inXML, ArgsElement);
+            if (ArgsElement.SelectSingleNode("arg[@key='optionsetid']") is XmlElement optionsetidNode)
+            {
+                optionsetidNode.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
 
-           
+            }
+            else
+            {
+                objNestedArgElement = xmlConfig.CreateElement("arg");
+                objNestedArgElement.SetAttribute("key", "optionsetid");
+                objNestedArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
+                ArgsElement.AppendChild(objNestedArgElement);
+            }
+
             //dsn name
             objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "dsn");
