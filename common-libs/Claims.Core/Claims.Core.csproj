@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\Claims.TempFileStorage\Claims.TempFileStorage.csproj" />
   </ItemGroup>
 
 </Project>

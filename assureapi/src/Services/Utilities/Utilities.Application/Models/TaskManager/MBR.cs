@@ -44,6 +44,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The admin login.
         /// </value>
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public string OptionSetName { get; set; }
         /// <summary>
         /// Gets or sets the admin password.
@@ -205,108 +206,155 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets File Name.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public string FileName { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public bool ByPassScriptEditor { get; set; }
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
+        public bool ByPassScriptEditor { get; set; } = true;
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("AllowCreationOfNewEntities")] //sbose34 changes for RMA-100727
         public bool NewEntities { get; set; }
 
         /// <summary>
-        /// Gets or sets check box.
+        /// Gets or sets MigrationImport.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public bool PerformVerification { get; set; }
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool MigrationImport { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotificationtoAdjuster.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotificationToAdj { get; set; } = false;
+
+        /// <summary>
+        /// Gets or set DiaryNotification.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool DiaryNotification { get; set; } = false;
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public bool ByPassActivityLogs { get; set; }
+        [ImportOptionsetPropertyAttribute("PerformDataVerification")] //sbose34 changes for RMA-100727
+        public bool PerformVerification { get; set; } = false;
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
+        public bool ByPassActivityLogs { get; set; } = true;
+
+        /// <summary>
+        /// Gets or set AllowParallelProcessing.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
+        public bool AllowParallelProcessing { get; set; } = false;
+
+
+        /// <summary>
+        /// Gets or sets check box.
+        /// </summary>
+        [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("EntityMatchByName")] //sbose34 changes for RMA-100727
         public bool Name { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("EntityMatchByTaxId")] //sbose34 changes for RMA-100727
         public bool TaxID { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("UseFirstEntity")] //sbose34 changes for RMA-100727
         public bool FirstMatchingRecord { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("UseSuffixCode")] //sbose34 changes for RMA-100727
         public bool SuffixCode { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute("UseZipForPayee")] //sbose34 changes for RMA-100727
         public bool ZipCode { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool ImportReason { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool ImportMedicalData { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool ImportPrintedChecks { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("ImportProviderInvNumber")] //sbose34 changes for RMA-100727
         public bool ImportProvidersInvoiceNumber { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool QueuedPayments { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("UseImportPayeeInfoForPayment")] //sbose34 changes for RMA-100727
         public bool ImportPayeeInfo { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool UseFeePayments { get; set; }
 
         /// <summary>
         /// Gets or sets Medical Identifier.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public string MedIdentifier { get; set; }
 
         /// <summary>
@@ -316,6 +364,7 @@ namespace Utilities.Application.Models.TaskManager
         /// MedTransactionType.
         /// </value>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public string MedTransactionType { get; set; }
 
         /// <summary>
@@ -325,24 +374,28 @@ namespace Utilities.Application.Models.TaskManager
         /// Other Transaction Type.
         /// </value>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public string OthTransactionType { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool MedPrintedStatus { get; set; }
 
         /// <summary>
         /// Gets or sets Identifier.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public string OthIdentifier { get; set; }
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public bool OthPrintedStatus { get; set; }
 
         /// <summary>
@@ -354,6 +407,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Task Type.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public string ImportTaskType { get; set; }
 
         /// <summary>
@@ -362,10 +416,16 @@ namespace Utilities.Application.Models.TaskManager
         public List<SubTaskType> FileFormatList { get; set; } = new List<SubTaskType>();
 
         /// <summary>
-        /// Gets or sets File Format.
+        /// Gets or sets File FormatA.
         /// </summary>
         [OptionsetPropertyAttribute]
-        public string FileFormat { get; set; }
+        public string FileFormatA { get; set; }
+
+        /// <summary>
+        /// Gets or sets File Format.
+        /// </summary>
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA 100727
+        public Codes FileFormat { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets Import Type List.
@@ -376,29 +436,34 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Import Type.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public string ImportType { get; set; }
 
         /// <summary>
         /// Gets or sets Mode Type Code.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
         public Codes ModeType { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets Distribution Type Code.
         [OptionsetPropertyAttribute]/// </summary>
+        [ImportOptionsetProperty] //sbose34 changes for RMA-100727
         public Codes DistributionTypeCode { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets Jurisdictional Medical Code.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("JurisdictionalMedicalReserve")] //sbose34 changes for RMA-100727
         public List<Codes> JurisdictionalMedical { get; set; } = new List<Codes>();
 
         /// <summary>
         /// Gets or sets Jurisdictional Other Reserve.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("JurisdictionalOtherReserve")] //sbose34 changes for RMA-100727
         public List<Codes> JurisdictionalOther { get; set; } = new List<Codes>();
 
         /// <summary>
@@ -410,6 +475,7 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Medical Payment Date.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] // sbose34 changes for RMA-100727
         public Codes MedPaymentDate { get; set; } = new Codes();
 
         /// <summary>
@@ -421,12 +487,14 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or sets Other Payment Date.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty] // sbose34 changes for RMA-100727
         public Codes OthPaymentDate { get; set; } = new Codes();
 
         /// <summary>
         /// Gets or sets check box.
         /// </summary>
         [OptionsetPropertyAttribute]
+        [ImportOptionsetProperty("SetEnclosureFlagforFeePayments")] // sbose34 changes for RMA-100727
         public bool EnclosureFlagForFeePayments { get; set; }
 
         #endregion

@@ -169,7 +169,7 @@ namespace ImportTools.Helpers
         {
             dynamic obj;
             System.Type type = inputobject.GetType();
-            if (((Globals.ImportToolsOptionset.MainTab.Mode == "BOTH") || (Globals.ImportToolsOptionset.MainTab.Mode == "DATAIMPORT")) && (type.Name == "ImportToolDataModel"))
+            if (((Globals.Mode == "BOTH") || (Globals.Mode == "DATAIMPORT")) && (type.Name == "ImportToolDataModel"))
             {
                 obj = inputobject.InputObject;
             }
@@ -186,7 +186,7 @@ namespace ImportTools.Helpers
             string srecordname = string.Empty;
             System.Type type = srecordvalue.GetType();
 
-            if (Globals.ImportToolsOptionset.MainTab.Mode != "VALIDATION" && type.Name != "String")
+            if (Globals.Mode != "VALIDATION" && type.Name != "String")
             {
                 srecordname = String.Join("| ", srecordvalue.ToArray());
             }

@@ -37,22 +37,25 @@ namespace Utilities.API.Helpers.TaskManager
             if (customParameter.ContainsKey("module"))
             {
                 string module;
-                customTask.CustomParameter.TryGetValue("module", out module);
-                string submodule;
-                customTask.CustomParameter.TryGetValue("submodule", out submodule);
-                string moduleKey;
+                customParameter.TryGetValue("module", out module);
 
-                moduleKey = !string.IsNullOrEmpty(submodule) ? module + "-" + submodule : module;
-                if (!string.IsNullOrEmpty(moduleKey) && json.SelectToken("Tools").SelectToken(moduleKey) != null)
+                if (!string.IsNullOrEmpty(module))
                 {
-                    this.SetExtractToolOptionSetCollection(json, moduleKey, customParameter, objHelper, objUser, extractToolOptionSetCollection);
+                    if (json.SelectToken("Tools").SelectToken(module) != null)
+                    {
+                        this.SetExtractToolOptionSetCollection(json, module, customParameter, objHelper, objUser, extractToolOptionSetCollection);
 
-                    Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
+                        Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>
             {
-                { module + (string.IsNullOrEmpty(submodule) ? string.Empty : ("-" + submodule)), extractToolOptionSetCollection },
+                { module, extractToolOptionSetCollection },
             };
-                    string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
-                    customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                        string importExtractOptionSetJson = JsonConvert.SerializeObject(dictParam);
+                        customTask.TaskManager.OptionSetId = objHelper.SaveOptionSetJson("CustomExtractJob", customTask.TaskManager.OptionSetId, importExtractOptionSetJson, string.Empty, customTask.TaskManager.TaskType, customTask.TaskManager.SubTaskId);
+                    }
+                    else
+                    {
+                        throw new RMAppException(Globalization.GetString("ValidateValidModuleError", objUser.ClientId));
+                    }
                 }
                 else
                 {
@@ -83,9 +86,9 @@ namespace Utilities.API.Helpers.TaskManager
             foreach (var item in searchFields)
             {
                 OptionsetField field = item.ToObject<OptionsetField>();
-                if (customParameter.ContainsKey(field.Text.ToLower()) && customParameter[field.Text.ToLower()] != null)
+                if (customParameter.ContainsKey(field.Text.ToLower().Replace(" ", "_")) && customParameter[field.Text.ToLower().Replace(" ", "_")] != null)
                 {
-                    filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customParameter[field.Text.ToLower()].ToString(), objUser));
+                    filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customParameter, objUser));
                 }
             }
 
@@ -98,11 +101,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="objOptionsetField">objOptionsetField.</param>
         /// <param name="oHelper">oHelper.</param>
-        /// <param name="fieldValue1">fieldValue1.</param>
+        /// <param name="customParameter">customParameter.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>OptionsetField object.</returns>
-        public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, string fieldValue1, UserLogin objUser)
+        public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, Dictionary<string, string> customParameter, UserLogin objUser)
         {
+            string fieldValue1 = customParameter[objOptionsetField.Text.ToLower().Replace(" ", "_")].ToString();
             switch (objOptionsetField.Type.ToUpper())
             {
                 case TMConstants.DateFieldType:
@@ -119,13 +123,9 @@ namespace Utilities.API.Helpers.TaskManager
 
                 case TMConstants.BooleanFieldType:
                     {
-                        if (bool.TryParse(fieldValue1, out _))
+                        if (!string.IsNullOrEmpty(fieldValue1))
                         {
-                            objOptionsetField.SearchInputValue = fieldValue1;
-                        }
-                        else
-                        {
-                           throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId));
+                            objOptionsetField = this.ValidateBool(objOptionsetField, fieldValue1, objUser);
                         }
 
                         break;
@@ -145,7 +145,7 @@ namespace Utilities.API.Helpers.TaskManager
                             lsitShortCodes = fieldValue1.Split(",").ToList();
                             if (lsitShortCodes != null && lsitShortCodes.Count > 0)
                             {
-                                objOptionsetField.CodeValues = oHelper.AddCodeValuesByShortCode(lsitShortCodes, objOptionsetField.CodeTable, objUser);
+                                objOptionsetField.CodeValues = oHelper.AddCodeValuesByShortCode(lsitShortCodes, objOptionsetField, objUser);
                             }
                         }
 
@@ -169,6 +169,20 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// ValidateBool.
+        /// </summary>
+        /// <param name="objOptionsetField">objOptionsetField.</param>
+        /// <param name="fieldValue1">lsitDates.</param>
+        /// <param name="objUser">objUser.</param>
+        /// <returns>OptionsetField.</returns>
+        public OptionsetField ValidateBool(OptionsetField objOptionsetField, string fieldValue1, UserLogin objUser)
+        {
+            objOptionsetField.SearchInputValue = bool.TryParse(fieldValue1, out _) ? fieldValue1 : throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId) + " " + objOptionsetField.Text);
+
+            return objOptionsetField;
+        }
+
+        /// <summary>
         /// ValidateDate.
         /// </summary>
         /// <param name="objOptionsetField">objOptionsetField.</param>
@@ -181,7 +195,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 if (!DateTime.TryParseExact(lsitDates[0], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 {
-                    throw new RMAppException(Globalization.GetString("ValidatetDateError", objUser.ClientId));
+                    throw new RMAppException(objOptionsetField.Text + " " + Globalization.GetString("ValidateDateError", objUser.ClientId));
                 }
                 else
                 {
@@ -192,7 +206,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     if (!DateTime.TryParseExact(lsitDates[1], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                     {
-                        throw new RMAppException(Globalization.GetString("ValidateDateError", objUser.ClientId));
+                        throw new RMAppException(objOptionsetField.Text + " " + Globalization.GetString("ValidateDateError", objUser.ClientId));
                     }
                     else
                     {
@@ -219,7 +233,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
             else
             {
-                throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId));
+                throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId) + " " + objOptionsetField.Text);
             }
 
             if (lsitCurrency.Count == 2)
@@ -230,7 +244,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
                 else
                 {
-                    throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId));
+                    throw new RMAppException(Globalization.GetString("ValidateCuurrencyError", objUser.ClientId) + " " + objOptionsetField.Text);
                 }
         }
 

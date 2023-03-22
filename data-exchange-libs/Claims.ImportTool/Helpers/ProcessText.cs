@@ -40,7 +40,7 @@ namespace ImportTools.Helpers
                 TextFileReader reader = new TextFileReader(Globals.FileName);
                 ds = reader.TextReadFile(separator, Globals);
 
-                if (Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+                if (Globals.AllowParallelProcessing)
                 {
                     DataTable.AsEnumerable().AsParallel().ForAll(row =>
                     {

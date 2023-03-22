@@ -23,7 +23,9 @@ namespace ImportTools.Models
         public bool IsSilentmode { get; set; }
         public bool DataVerification { get; set; }
 
-        public ImportToolsOptionset ImportToolsOptionset { get; set; }
+        public dynamic ImportToolsOptionset { get; set; }
+
+        public string Mode { get; set; } //sbose34 changes for 100727
         public const string ImportErrors = "importerrors";
         public const string ImportWarnings = "importwarnings";
         public const string ProcessLog = "processlog";
@@ -38,6 +40,14 @@ namespace ImportTools.Models
         public string FileFormat { get; set; }
         public string FileName { get; set; }
         public string ImportType { get; set; }
+
+        public string ImportTaskType { get; set; }
+
+        public dynamic OptionsetName { get; set; }
+
+        public dynamic PerformDataVerification { get; set; }
+
+        public bool AllowParallelProcessing { get; set; }
         public bool IndexCreated { get; set; }
 
         public MappingConfigMetadataContent Metadata { get; set; }

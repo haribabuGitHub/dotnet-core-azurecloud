@@ -1166,6 +1166,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     this.SetParameters(xmlDoc, out objTmpElement, out objArgElement);
                     break;
                 default:
+                    int optionsetId = Conversion.ConvertStrToInteger(xmlDocument.SelectSingleNode("//OptionsetId").InnerText);
+                    scheduleDetails.OptionsetId = optionsetId;
                     if (xmlDocument.SelectSingleNode("//bParams") != null && xmlDocument.SelectSingleNode("//bParams").InnerText != string.Empty)
                     {
                         objTmpElement = xmlDoc.CreateElement("Args");

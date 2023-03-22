@@ -10,6 +10,7 @@ namespace Claims.Models
     public class CodeListType : RMServiceType
     {
         public List<CodeType> Codes { get; set; }
+        public List<QuickCodeType> QuickCodes { get; set; }
         public string SearchText
         {
             get;

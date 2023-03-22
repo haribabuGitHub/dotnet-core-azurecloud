@@ -237,7 +237,7 @@ namespace ImportTools.Helpers
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
                 LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals);
             }
-            else if (!importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && Globals.ImportToolsOptionset.MainTab.Mode == "VALIDATION")
+            else if (!importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && Globals.Mode == "VALIDATION")
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid and ready for import", recordvalid: "true", recordimported: "false", errorreported: "false");
             }

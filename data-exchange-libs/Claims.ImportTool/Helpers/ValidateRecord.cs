@@ -98,7 +98,7 @@ namespace ImportTools.Helpers
 
         public void ValidatingRecord(BaseHelper baseHelper, Dictionary<string, ImportToolDataModel> lstvalidaterecord, Globals Globals)
         {
-            if (!Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+            if (!Globals.AllowParallelProcessing)
             {
                 foreach (string key in lstvalidaterecord.Keys)
                 {

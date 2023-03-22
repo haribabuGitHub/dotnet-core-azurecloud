@@ -55,7 +55,7 @@ namespace Utilities.API.Helpers
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
-                    claimsActivityLog.ActivityType = shortCode + " " + description;
+                    claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
                     claimsActivityLogList.Add(claimsActivityLog);
                 }
 
@@ -70,7 +70,7 @@ namespace Utilities.API.Helpers
                 throw new RMAppException(Globalization.GetString("ClaimActLog.GetClaimActivityLog.GeneralError", userLogin.ClientId), p_objEx);
             }
         }
-        
+
         /// <summary>Gets the claims activity log.</summary>
         /// <param name="logId">The log identifier.</param>
         /// <param name="userLogin">The user login.</param>
@@ -104,10 +104,11 @@ namespace Utilities.API.Helpers
                     shortCode = description = string.Empty;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
-                    claimsActivityLog.ActivityType = shortCode + " " + description;
+                    claimsActivityLog.ActivityType = this.SetActivityData(shortCode, description);
                     claimsActivityLog.LogText = rd.GetString("LOG_TEXT");
-                    claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");}
-                    
+                    claimsActivityLog.LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS");
+                }
+
                 return claimsActivityLog;
             }
             catch (RMAppException)
@@ -282,6 +283,28 @@ namespace Utilities.API.Helpers
             {
                 throw new RMAppException(Globalization.GetString("ClaimActLog.Delete.Err", userLogin.ClientId), p_objEx);
             }
+        }
+
+        private string SetActivityData(string shortCode, string description)
+        {
+            string activityData = string.Empty;
+            if (!string.IsNullOrEmpty(shortCode) && !string.IsNullOrEmpty(description))
+            {
+                activityData = shortCode + " " + description;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(shortCode))
+                {
+                    activityData = shortCode;
+                }
+                else if (!string.IsNullOrEmpty(description))
+                {
+                    activityData = description;
+                }
+            }
+
+            return activityData;
         }
     }
 }

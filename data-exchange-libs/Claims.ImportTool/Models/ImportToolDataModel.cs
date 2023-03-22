@@ -16,8 +16,6 @@ namespace ImportTools.Models
         /// Gets or sets OptionsetId.
         /// </summary>
         public int OptionsetId { get; set; }
-
-        public int JobId { get; set; } //sbose34 added for RMA-100949
     }
     public class ImportToolDataModel 
     {

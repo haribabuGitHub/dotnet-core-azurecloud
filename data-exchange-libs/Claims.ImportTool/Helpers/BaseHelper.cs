@@ -96,7 +96,7 @@ namespace ImportTools.Helpers
                 ConfigurationBuilder oConfigurationBuilder = new ConfigurationBuilder();
                 oConfigurationBuilder.AddJsonFile(Globals.FieldMappingfile, false, true);
                 IConfiguration m_oConfig = oConfigurationBuilder.Build();
-                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
+                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
                 Globals.Metadata = metadata_section.Get<MappingConfigMetadataContent>();
             }
             catch (Exception ex)
@@ -390,11 +390,11 @@ namespace ImportTools.Helpers
                 oConfigurationBuilder.AddJsonFile(Globals.FieldMappingfile, false, true);
                 m_oConfig = oConfigurationBuilder.Build();
                 // sbose34 changes for RMA-99901 -start
-                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode);
-                var section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode);
+                var metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType);
+                var section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType);
 
 
-                if (Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode == "CUSTOM IMPORT")
+                if (Globals.ImportTaskType == "CUSTOM IMPORT")
                 {
                     
                     metadata_section = metadata_section.GetSection(Globals.ImportType).GetSection("Metadata");
@@ -504,12 +504,12 @@ namespace ImportTools.Helpers
                     InsertingMachineId = Common.GetLocalIPAddress(),
                     ImportingMachineId = Common.GetLocalIPAddress(),
                     InputObject = rowObj,
-                    OptionsetName = Globals.ImportToolsOptionset.MainTab.OptionsetName,
-                    DataVerification = Globals.ImportToolsOptionset.GlobalTab.PerformDataVerification,
+                    OptionsetName = Globals.OptionsetName,
+                    DataVerification = Globals.PerformDataVerification,
                     JobId = Globals.JobId,
                     ClaimsDsnName = Globals.DSNName,
                     Sourceobject = Globals.RawConfig,
-                    TaskType = Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode,
+                    TaskType = Globals.ImportTaskType,
                     ImportType = Globals.ImportType,
                     ValidationDone = false,
                     FieldsmappingPath = Globals.FieldMappingfile
@@ -517,8 +517,7 @@ namespace ImportTools.Helpers
                 details.Optionset = new Optionset
                 {
                     OptionsetId = Globals.OptionSetId,
-                    SelectedOptionset = RmAApi.CreateOptionSet(Globals),
-                    JobId = Globals.JobId //sbose34 added for RMA-100949
+                    SelectedOptionset=  RmAApi.CreateOptionSet(Globals)
                 };
 
                 foreach (string serror in requiredfieldvalidation)

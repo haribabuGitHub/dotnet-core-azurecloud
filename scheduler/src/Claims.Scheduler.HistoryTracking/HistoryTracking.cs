@@ -127,6 +127,11 @@
 
         private void ProcessTask()
         {
+            if (this.global.SubTaskValue == "REBUILD")
+            {
+                this.htManager.RebuildHistoryTracking();
+            }
+
             if (this.global.SubTaskValue == "SETUPANDPOPULATEDATA" || this.global.SubTaskValue == "1")
             {
                 this.htManager.PopulateAuditTables();

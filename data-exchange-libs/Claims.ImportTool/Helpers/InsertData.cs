@@ -134,7 +134,7 @@ namespace ImportTools.Helpers
         //sbose34 added a parameter of Globals class object
         public void APICall(BaseHelper objBasehelp, Dictionary<string, ImportToolDataModel> lstimportrecord, Globals Globals)
         {
-            if (!Globals.ImportToolsOptionset.MainTab.AllowParallelProcessing)
+            if (!Globals.AllowParallelProcessing)
             {
                 foreach (string key in lstimportrecord.Keys)
                 {
@@ -181,12 +181,13 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
+            
             try
             {
                 Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
                 string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
                 string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel.InputObject, Globals);
@@ -242,6 +243,7 @@ namespace ImportTools.Helpers
                 }
                 AddlogsForPropertyValue(importToolDataModel, objDynamic, Globals);
 
+                _DbLayer.ReplaceCollection(importToolDataModel, Globals);
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
                 {
@@ -391,8 +393,8 @@ namespace ImportTools.Helpers
 
                 Common.AddChildProperty(importToolDataModel.InputObject, "OptionSet", "sysExData", importToolDataModel.Optionset.SelectedOptionset, false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "IsImportTool", "sysExData", true, false, null, Globals);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
-                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportToolsOptionset.MainTab.ImportTaskType.ShortCode + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportTaskType+ " " + Globals.FileFormat + " Import Tool", false, null, Globals);
+                Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
                 dynamic inputobject = importToolDataModel.InputObject;
                 string sresponse = string.Empty;

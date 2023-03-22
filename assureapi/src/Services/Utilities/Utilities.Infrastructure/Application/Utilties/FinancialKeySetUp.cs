@@ -5,6 +5,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Data;
+    using System.Linq;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
@@ -441,8 +442,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlElement = objXmlDoc.CreateElement("ClaimTypeData");
                 objXmlElement.SetAttribute("value", iCodeID.ToString());
-                objXmlElement.SetAttribute("label", GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
-
+                var labelText = GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID));
+                CheckDefaultMLData(ref objXmlElement, labelText);
                 objXmlDoc.SelectSingleNode("//GetClaimTypes").AppendChild(objXmlElement);
             }
 
@@ -583,9 +584,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objXmlElement = objXmlDoc.CreateElement("PolicyLOBData");
                 objXmlElement.SetAttribute("value", iCodeId.ToString());
-                objXmlElement.SetAttribute("label", GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
-
+                var labelText = GetMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID));
+                CheckDefaultMLData(ref objXmlElement, labelText);
                 objXmlDoc.SelectSingleNode("//GetPolicyLOBs").AppendChild(objXmlElement);
+            }
+        }
+
+        private void CheckDefaultMLData(ref XmlElement objXmlElement, string labelText)
+        {
+            if (labelText.Contains("|^|"))
+            {
+                var labelTextArray = labelText.Split("|^|").ToList();
+                objXmlElement.SetAttribute("label", labelTextArray.LastOrDefault());
+            }
+            else
+            {
+                objXmlElement.SetAttribute("label", labelText);
             }
         }
 

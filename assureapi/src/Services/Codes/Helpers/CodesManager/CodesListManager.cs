@@ -2572,7 +2572,7 @@ namespace Claims.CodesAPI.Helpers
                         this.GetSelectQuery(sSQL, sRecordsPerPage);
                         this.GetEntityRoleSpecificQuery(sSQL, sSystemTableName, objSysSetting, objCache);
                         this.GetOracleSenstiveQuery(bOracleCaseInSensitive, sSQL, sSystemTableName, objSysSetting, escapeSequence, p_sLookupString);
-                        this.SubQuery(sToday, sSQL, sRecordsPerPage);
+                        this.SubQuery(sToday, sSQL, sRecordsPerPage, objSysSetting);
                     }
                     else
                     {
@@ -2661,11 +2661,15 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage)
+        private void SubQuery(string sToday, StringBuilder sSQL, string sRecordsPerPage, SysSettings objSysSetting)
         {
             sSQL.Append(" AND (E.DELETED_FLAG = 0 OR E.DELETED_FLAG IS NULL) ");
-            sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
-                .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+            if (objSysSetting.StatusActive)
+            {
+                sSQL.AppendFormat(" AND (E.EFFECTIVE_DATE IS NULL OR E.EFFECTIVE_DATE = '' OR E.EFFECTIVE_DATE<='{0}') ", sToday)
+                    .AppendFormat(" AND (E.EXPIRATION_DATE IS NULL OR E.EXPIRATION_DATE = '' OR E.EXPIRATION_DATE>='{0}')", sToday);
+            }
+
             sSQL.Append(" ORDER BY E.LAST_NAME, E.FIRST_NAME ");
             if (this.m_bIsOracle)
             {
@@ -2688,6 +2692,11 @@ namespace Claims.CodesAPI.Helpers
             sSQL.Append(" LEFT OUTER JOIN STATES ST ON E.STATE_ID=ST.STATE_ROW_ID "); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString()); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
+
+            if (objSysSetting.UseEntityRole && sSystemTableName.ToUpper() == "ADJUSTERS")
+            {
+                sSQL.Append(" INNER JOIN ENTITY_X_CATEGORY EC ON E.ENTITY_ID = EC.ENTITY_ID");
+            }
         }
 
         private void GetAdjusterQuery(bool bOracleCaseInSensitive, StringBuilder sSQL, LocalCache objCache, string escapeSequence, string p_sLookupString, string sParentCodeID)
@@ -2748,6 +2757,39 @@ namespace Claims.CodesAPI.Helpers
                     this.sqlParameters.Add("SYSTEMTABLENAME", sSystemTableName);
                 }
             }
+
+            if (objSysSetting.UseEntityRole && sSystemTableName.ToUpper() == "ADJUSTERS")
+            {
+                this.GetFormSpecificErOnQuery(sSQL);
+            }
+        }
+
+        private void GetFormSpecificErOnQuery(StringBuilder sSQL)
+        {
+            string codeIds = this.GetCategoryCodeId();
+            if (!string.IsNullOrEmpty(codeIds))
+            {
+                sSQL.Append(" AND EC.CODE_ID IN (" + codeIds + ")");
+            }
+        }
+
+        private string GetCategoryCodeId()
+        {
+            List<string> codeIds = new List<string>();
+            StringBuilder sql;
+            Dictionary<string, object> dictParams;
+            dictParams = new Dictionary<string, object>();
+            sql = new StringBuilder();
+            sql.Append("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = 'ADJ')");
+            using (DbReader objReader = DbFactory.ExecuteReader(this.m_userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            {
+                while (objReader.Read())
+                {
+                    codeIds.Add(Convert.ToString(objReader.GetValue("CODE_ID")));
+                }
+            }
+
+            return string.Join(",", codeIds);
         }
 
         private void GetSelectQuery(StringBuilder sSQL, string sRecordsPerPage)
@@ -2859,7 +2901,6 @@ namespace Claims.CodesAPI.Helpers
             int iLoopCounter = 0;
             DataSet objDS;
             DataTable dt = null;
-            bool sSSNNoRequired = false;
             try
             {
                 retCodes = new CodeListType();
@@ -2868,7 +2909,7 @@ namespace Claims.CodesAPI.Helpers
                     retCodes.Codes = new System.Collections.Generic.List<CodeType>();
                     objDS = this.GetRecordCount(p_sSQL, sConnectionString, bIsSecurityDB, objCache, ref iRecordCount, ref sRecordsPerPage);
                     iRecordsPerPage = Conversion.CastToType<int>(sRecordsPerPage, out bInSuccess);
-                    CodeType code = null;
+                    QuickCodeType code = null;
                     this.GetPagingSpecificData(ref p_iPageNumber, iRecordCount, iRecordsPerPage, out iStartIndex, out iEndIndex, ref iTotalNumberOfPages);
                     retCodes.PageCount = iTotalNumberOfPages.ToString();
                     retCodes.ThisPage = p_iPageNumber.ToString();
@@ -2878,7 +2919,7 @@ namespace Claims.CodesAPI.Helpers
                     {
                         if (iLoopCounter >= iStartIndex && iLoopCounter <= iEndIndex)
                         {
-                            code = new CodeType();
+                            code = new QuickCodeType();
                             iCodeID = Conversion.ConvertObjToInt(dr[0], this.m_iClientId);
                             code.Id = iCodeID;
 
@@ -2886,7 +2927,7 @@ namespace Claims.CodesAPI.Helpers
                             sText = string.Empty;
 
                             // Prashant MITS 35072 starts- Commented
-                            this.GetFormattedString(liablityLosses, ref sText, ref parentText, objDS, ref sSSNNoRequired, dr);
+                            this.GetFormattedString(liablityLosses, ref sText, objDS, dr, ref code);
                             code.Desc = sText;
                             code.ParentDesc = parentText;
                             code.RelatedCodeId = objCache.GetRelatedCodeId(iCodeID);
@@ -2989,7 +3030,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void GetFormattedString(bool liablityLosses, ref string sText, ref string parentText, DataSet objDS, ref bool sSSNNoRequired, DataRow dr)
+        private void GetFormattedString(bool liablityLosses, ref string sText, DataSet objDS, DataRow dr, ref QuickCodeType code)
         {
             string sHoldValue = string.Empty; // Parijat : MITS 18834
             string sReaderValue; // Prashant MITS 35072
@@ -3007,13 +3048,14 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    this.GetLookUptext(ref sText, ref parentText, ref sSSNNoRequired, dr, ref sHoldValue, sReaderValue);
+                    this.GetLookUptext(ref sText, dr, ref sHoldValue, sReaderValue, ref code);
                 }
             }
         }
 
-        private void GetLookUptext(ref string sText, ref string parentText, ref bool sSSNNoRequired, DataRow dr, ref string sHoldValue, string sReaderValue)
+        private void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
         {
+            sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
             switch (sReaderValue)
             {
                 case "BIRTH_DATE":
@@ -3024,45 +3066,23 @@ namespace Claims.CodesAPI.Helpers
                 case "ADDR2":
                 case "ADDR3":
                 case "ADDR4":
-                    this.GetText(ref sText, dr, sReaderValue, "Addr");
+                    code.Addr = sHoldValue;
                     break;
                 case "CITY":
-                    this.GetText(ref sText, dr, sReaderValue, "City");
-                    break;
-                case "EMAIL_ADDRESS":
-                    this.GetText(ref sText, dr, sReaderValue, "Email Add");
-                    break;
-                case "ABBREVIATION":
-                    sText = sText + Conversion.ConvertObjToStr(dr[sReaderValue]) + "-";
+                    code.City = sHoldValue;
                     break;
                 case "STATE_NAME":
-                    this.GetText(ref sText, dr, sReaderValue, "State");
+                    code.State = sHoldValue;
                     break;
                 case "COUNTRY":
                 case "COUNTRY_NAME":
-                    this.GetText(ref sText, dr, sReaderValue, "Country");
+                    code.Country = sHoldValue;
                     break;
                 case "ZIP_CODE":
-                    this.GetText(ref sText, dr, sReaderValue, "Zip Code");
+                    code.ZipCode = sHoldValue;
                     break;
-                case "PRIMARY_CLMNT_FLAG":
-                    this.PrimaryClaimaint(ref sText, dr, sReaderValue);
-                    break;
-                case "CLMNT_STATUS_CODE":
-                    this.GetText(ref sText, dr, sReaderValue, "Claimant Status");
-                    break;
-                case "COUNTRY_ID":
-                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-                    if (sHoldValue != string.Empty && sHoldValue != null)
-                    {
-                        parentText = sHoldValue;
-                    }
-
-                    break;
-                case "SSN_MANDATORY_FLAG":
-                    sSSNNoRequired = Conversion.ConvertStrToBool(Conversion.ConvertObjToStr(dr[sReaderValue]));
-                    break;
-                default:
+                case "LAST_NAME":
+                case "FIRST_NAME":
                     sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
                     if (sHoldValue != string.Empty && sHoldValue != null)
                     {
@@ -3070,31 +3090,6 @@ namespace Claims.CodesAPI.Helpers
                     }
 
                     break;
-            }
-        }
-
-        private void GetText(ref string sText, DataRow dr, string sReaderValue, string fieldtext)
-        {
-            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-            if (sHoldValue != string.Empty && sHoldValue != null)
-            {
-                sText = sText + ", <B>(" + fieldtext + ":) </B>" + sHoldValue + " ";
-            }
-        }
-
-        private void PrimaryClaimaint(ref string sText, DataRow dr, string sReaderValue)
-        {
-            string sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-            if (sHoldValue != string.Empty && sHoldValue != null)
-            {
-                if (sHoldValue == "0")
-                {
-                    sText = sText + ", <B>(Primary Claimant:) </B> False" + " ";
-                }
-                else
-                {
-                    sText = sText + ", <B>(Primary Claimant:) </B> True" + " ";
-                }
             }
         }
 

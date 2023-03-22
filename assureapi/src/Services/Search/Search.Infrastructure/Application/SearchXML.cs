@@ -1218,7 +1218,6 @@ namespace Search.Infrastructure.Helpers
 
                     string searchKey = string.Empty;
                     string catName = this.GetSafeString(objReader, "FIELD_DESC");
-
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + this.GetSafeString(objReader, "DISPLAY_CAT") + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out string resourceVal);
                     field.Id = "FLD" + this.GetSafeString(objReader, "FIELD_ID");
                     field.FieldId = this.GetSafeString(objReader, "FIELD_ID");
@@ -1254,6 +1253,43 @@ namespace Search.Infrastructure.Helpers
 
                     lstSearchDisplayFields.Add(field);
                 }
+
+                // Form Specific Entity List for Entity Role On
+                SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
+                if (objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") && objSysSettings.UseEntityRole)
+                {
+                    string codeIds = this.GetCategoryCodeId();
+                    string[] systemCodes = codeIds.Split(',');
+                    Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
+                    this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField);
+                }
+            }
+        }
+
+        private void CreateCategory(List<Field> lstSearchDisplayFields, string[] systemCodes, Field objEField)
+        {
+            if (objEField != null)
+            {
+                objEField.Operation = "=";
+                this.SetCodes(systemCodes, objEField);
+                objEField.FieldType = "3";
+                this.SetCodeValues(objEField);
+            }
+            else
+            {
+                lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes));
+            }
+        }
+
+        private void SetCodes(string[] systemCodes, Field objEField)
+        {
+            CodeValue objCode;
+            foreach (string code in systemCodes)
+            {
+                objCode = new CodeValue();
+                objCode.ShortCode = "ADJ";
+                objCode.CodeId = code;
+                objEField.CodeValues.Add(objCode);
             }
         }
 
@@ -1271,6 +1307,52 @@ namespace Search.Infrastructure.Helpers
             }
 
             return formName;
+        }
+
+        private string GetCategoryCodeId()
+        {
+            StringBuilder codeIds = new StringBuilder();
+            StringBuilder sql;
+            Dictionary<string, object> dictParams;
+            dictParams = new Dictionary<string, object>();
+            sql = new StringBuilder();
+            sql.AppendFormat("SELECT CODE_ID FROM CODES WHERE RELATED_CODE_ID = (SELECT CODE_ID FROM CODES WHERE TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'ER_CATEGORY') AND SHORT_CODE = {0}) ", "~SystemCode~");
+            dictParams.Add("SystemCode", "ADJ");
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            {
+                while (objReader.Read())
+                {
+                    if (string.IsNullOrEmpty(codeIds.ToString()))
+                    {
+                        codeIds.Append(Convert.ToString(objReader.GetValue("CODE_ID")));
+                    }
+                    else
+                    {
+                        codeIds.Append("," + Convert.ToString(objReader.GetValue("CODE_ID")));
+                    }
+                }
+            }
+
+            return codeIds.ToString();
+        }
+
+        private Field GetCategoryFieldForEron(string[] systemCodes)
+        {
+            Field objField = new Field();
+            objField.CodeTable = "ER_USER_CATEGORY";
+            objField.ItemType = "0";
+            objField.Id = "0";
+            objField.CodeValues = new List<CodeValue>();
+            this.SetCodes(systemCodes, objField);
+            objField.FieldType = "3";
+            this.SetCodeValues(objField);
+            objField.FieldDescription = "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category";
+            objField.Name = "CODE_ID";
+            objField.Operation = "=";
+            objField.Table = "ENTITY_X_CATEGORY";
+            objField.Text = "Category";
+            objField.Type = "codelookuptext";
+            return objField;
         }
 
         private string GetSafeString(DbReader objReader, string fieldName)
