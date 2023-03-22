@@ -21,7 +21,9 @@
         {
           "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
           "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "Text": "LOB"
+          "Text": "LOB",
+          "IsPrimaryField": true
+
         },
         {
           "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
@@ -129,7 +131,9 @@
           "fieldLink": "ccf2b89e7ea4a86737123accd06c62dc4b1cfec62a9eb0c1",
           "fieldDescription": "Payment Search->Funds->Funds->Check Control Number",
           "Text": "Check Control Number",
-          "Type": "TEXT"
+          "Type": "TEXT",
+          "IsPrimaryField": true
+
 
         },
         {
@@ -170,7 +174,9 @@
         {
           "fieldLink": "5b18733b9227b1434cecc041f885f9c3460e65b685741482",
           "fieldDescription": "People/Entity Search->ENTITY->Entity/People Info->Last Name",
-          "Text": "Entity Last Name"
+          "Text": "Entity Last Name",
+          "IsPrimaryField": true
+
         },
         {
           "fieldLink": "5b18733b9227b143844bf6e82e3321c5ba8661050008befb",
