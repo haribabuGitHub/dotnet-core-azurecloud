@@ -231,9 +231,18 @@ namespace Utilities.API.Helpers.TaskManager
         private Codes SetCustomTaskType(string configXML, UserLogin userLogin)
         {
             XmlDocument xml = new XmlDocument();
+            XmlNode taskNode;
+            string customTaskType = string.Empty;
+
             xml.LoadXml(configXML);
-            XmlNode taskNode = xml.SelectSingleNode("Task");
-            string customTaskType = taskNode.Attributes["CustomTaskType"].Value;
+
+            taskNode = xml.SelectSingleNode("Task");
+
+            if (taskNode.Attributes["CustomTaskType"] != null)
+            {
+               customTaskType = taskNode.Attributes["CustomTaskType"].Value;
+            }
+
             Codes customTask = new Codes();
             using (LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings))
             {
