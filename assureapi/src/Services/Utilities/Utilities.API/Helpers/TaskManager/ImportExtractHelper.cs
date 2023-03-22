@@ -552,8 +552,6 @@ namespace Utilities.API.Helpers.TaskManager
             return JsonConvert.SerializeObject(dictObj);
         }
 
-       
-
         /// <summary>
         /// SetCodelist.
         /// </summary>
