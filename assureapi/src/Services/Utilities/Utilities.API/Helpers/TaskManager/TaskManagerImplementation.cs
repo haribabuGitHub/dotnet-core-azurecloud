@@ -510,10 +510,10 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     sQL = "UPDATE SCHEDULER_TASK_VIEWS SET TASK_XML = ~xml~, LAST_UPDATED = ~lastupdated~  WHERE LANGUAGE_CODE = ~langcode~ AND TASK_NAME = ~taskname~";
                     objCommand.Parameters.Clear();
-                    this.AddInputParameter(userLogin.objUser.NlsCode, objCommand, "langcode", "LANGUAGE_CODE");
-                    this.AddInputParameter(taskName, objCommand, "taskname", "TASK_NAME");
                     this.AddInputParameter(xmlDoc.InnerXml, objCommand, "xml", "TASK_XML");
                     this.AddInputParameter(Conversion.GetDateTime(DateTime.Now.ToString()), objCommand, "lastupdated", "LAST_UPDATED");
+                    this.AddInputParameter(userLogin.objUser.NlsCode, objCommand, "langcode", "LANGUAGE_CODE");
+                    this.AddInputParameter(taskName, objCommand, "taskname", "TASK_NAME");
                     objCommand.CommandText = sQL;
                     objCommand.ExecuteNonQuery();
                 }
