@@ -12,6 +12,9 @@ using Claims.Security;
 using Microsoft.Extensions.Primitives;
 using Claims.Security.Encryption;
 using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 
 namespace FileUpload.API.Controllers
 {
@@ -131,7 +134,7 @@ namespace FileUpload.API.Controllers
                     tempfileConfig = new TempFileUploadConfig();
                     tempfileConfig.ClientId = UserLogin.ClientId;
                     tempfileConfig.ConnectionString = UserLogin.objRiskmasterDatabase.ConnectionString;
-                    tempfileConfig.UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath") , "temp","uploads");
+                    tempfileConfig.UserLocalPath = Path.Combine(this.configKeys.GetValue<string>("BasePath"), "temp", "uploads");
                 }
 
                 return this.tempfileConfig;
@@ -192,6 +195,35 @@ namespace FileUpload.API.Controllers
         public IActionResult GetUploadId(string filename)
         {
             return Ok(this.tempFileStorage.GetUploadId(filename, TempFileConfig));
+        }
+
+        /// <summary>
+        /// GetFile Complete.
+        /// </summary>
+        /// <param name="FileName">File Name.</param>
+        /// <returns></returns>
+        [Route("GetFile", Name = "GetFile")]
+        [HttpGet]
+        public HttpResponseMessage GetFile(string FileName)
+        {
+            HttpResponseMessage response = null;
+            FileDetail fileData = this.tempFileStorage.GetFile(FileName, TempFileConfig);
+            if (fileData.FileContent.Length>0)
+            {
+                string sFileContent = Convert.ToBase64String(fileData.FileContent.ToArray());
+                byte[] filebytes = Convert.FromBase64String(sFileContent);
+                response = new HttpResponseMessage(HttpStatusCode.OK);
+                response.Content = new ByteArrayContent(filebytes);
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                response.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("none");
+                response.Content.Headers.ContentDisposition.FileName = FileName;
+            }
+            else
+            {
+                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File not exists") };
+            }
+            return response;
+            
         }
     }
 }

@@ -58,7 +58,12 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

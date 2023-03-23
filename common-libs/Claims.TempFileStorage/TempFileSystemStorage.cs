@@ -97,9 +97,14 @@ namespace Claims.TempFileStorage
             File.Delete(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName));
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            return Guid.NewGuid().ToString();
+            return Guid.NewGuid();
+        }
+
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
         }
     }
 }

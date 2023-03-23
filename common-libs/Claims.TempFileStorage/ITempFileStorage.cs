@@ -4,6 +4,7 @@
 
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
+using System;
 
 namespace Claims.TempFileStorage
 {
@@ -30,6 +31,11 @@ namespace Claims.TempFileStorage
         /// <summary>
         /// Generate Upload Id which will be used to related multi part uploads
         /// </summary>
-        string GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
+        Guid GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
+
+        /// <summary>
+        /// Generate file byte array which will be used to file download
+        /// </summary>
+        FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig);
     }
 }

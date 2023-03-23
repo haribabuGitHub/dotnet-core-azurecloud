@@ -87,9 +87,9 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            return GenerateUploadId(FileName).Result;
+            return Guid.NewGuid();
         }
         
         private async Task<bool> UploadObjectAsync(ChunkToUpload fileData)
@@ -240,7 +240,7 @@ namespace Claims.TempFileStorage
             }
         }
 
-        private async Task<bool> StoreFile(IFormFile fileData)
+        private async Task<bool> StoreFile(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
             AmazonS3Client s3Client = GetS3Client();
             try
@@ -275,6 +275,11 @@ namespace Claims.TempFileStorage
                     s3Client.Dispose();
                 }
             }
-        }       
+        }
+
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
