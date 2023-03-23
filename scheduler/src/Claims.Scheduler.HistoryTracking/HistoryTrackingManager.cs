@@ -381,15 +381,24 @@
             objPublisher = new Publisher(this.global);
             objSubscriber = new Subscriber(this.global);
 
-            //Tables which are already selected for cdc.
-            lstTableList = objSubscriber.GetListofTables(false);
-            global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingStartMsg", Mode.Status);
-            //Setting initial status
-            objSubscriber.SetCDCFlagStatus("HIST_TRACK_ENABLE", true);
-            objSubscriber.SetCDCFlagStatus("HIST_TRACK_STATUS", false);
-            DisableCDCDbLevelForRebuild(objPublisher, objSubscriber, lstTableList);
-            ProcessCDCSetup();
-            global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingEndMsg", Mode.Status);
+            objSubscriber.GetCDCFlagStatus(ref m_bHistTrackEnable, ref m_bHistTrackStatus);
+
+            if (m_bHistTrackEnable)
+            {
+                //Tables which are already selected for cdc.
+                lstTableList = objSubscriber.GetListofTables(false);
+                global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingStartMsg", Mode.Status);
+                //Setting initial status
+                objSubscriber.SetCDCFlagStatus("HIST_TRACK_ENABLE", true);
+                objSubscriber.SetCDCFlagStatus("HIST_TRACK_STATUS", false);
+                DisableCDCDbLevelForRebuild(objPublisher, objSubscriber, lstTableList);
+                ProcessCDCSetup();
+                global.Log("Claims.Scheduler.HistoryTracking.CDCRebuildHistoryTrackingEndMsg", Mode.Status);
+            }
+            else
+            {
+                global.Log("Claims.Scheduler.HistoryTracking.CDCNotEnabledRebuildHistoryTrackingAborted", Mode.Status);
+            }
         }
         #endregion
 
