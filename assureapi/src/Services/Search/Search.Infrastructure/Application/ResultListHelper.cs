@@ -453,11 +453,12 @@ namespace Search.Infrastructure.Helpers
         internal void GetCriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue, int caseSen, Dictionary<string, object> dictParamsQuery, int cntcriteria)
         {
             string searchName = objField.Name + cntcriteria;
+
             if (string.Compare(searchOperator, "=", true) == 0 && ((string.Compare(objField.Name, "DTTM_RCD_ADDED", true) == 0) || (string.Compare(objField.Name, "DTTM_RCD_LAST_UPD", true) == 0)))
             {
                 dictParamsQuery.Add(searchName, searchValue);
 
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + "~" + searchName + "~" + "%" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + "~" + searchName + "~" + "%";
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + "~" + searchName + "~" + "%" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + " N'" + "~" + searchName + "~" + "%'";
             }
             else
             {
