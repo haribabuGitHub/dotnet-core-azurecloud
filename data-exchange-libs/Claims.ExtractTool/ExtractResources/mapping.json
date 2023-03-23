@@ -442,7 +442,7 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a99299bff3543f28557154eaafa849e3b24ca",
           "fieldDescription": "Claim Search->Claimant->Claimant ZIP Code",
           "Text": "PatZip",
-          "profile": "Fixed9Length"
+          "profile": "Fixed9LengthZip"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
@@ -6875,6 +6875,17 @@
         "length": 9,
         "chartoappend": " ",
         "position": "append"
+      },
+      "Fixed9LengthZip": {
+        "length": 9,
+        "chartoappend": " ",
+        "position": "append",
+        "Replace": [
+          {
+            "replacewhat": "-",
+            "replacewith": ""
+          }
+        ]
       },
       "Fixed8Length": {
         "length": 8,
