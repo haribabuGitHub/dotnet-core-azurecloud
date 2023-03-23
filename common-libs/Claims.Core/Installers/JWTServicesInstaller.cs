@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
     using System.Net.Http;
@@ -27,7 +28,7 @@
         {
             if (configuration.GetValue<bool>("UseCognitoAuthentication"))
             {
-                this.CognitoAuthentication(services);
+                this.CognitoAuthentication(services, configuration);
             }
             else
             {
@@ -92,28 +93,42 @@
                             });
         }
 
-        private void CognitoAuthentication(IServiceCollection services)
+        private void CognitoAuthentication(IServiceCollection services, IConfiguration configuration)
         {
+            var REGION = configuration.GetValue<string>("Region");
+            var USER_POOL_ID = configuration.GetValue<string>("UserPoolId");
+            var validAudience = configuration.GetValue<string>("CognitoClientId");
+            var validIssuer = $"https://cognito-idp.{REGION}.amazonaws.com/{USER_POOL_ID}";
+            var httpClient = new HttpClient();
+            var webKeySetJson = httpClient.GetStringAsync($"{validIssuer}/.well-known/jwks.json");
+            
             services.AddAuthentication(x =>
             {
                 x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
             })
                             .AddJwtBearer("Bearer", options =>
                             {
                                 options.TokenValidationParameters = new TokenValidationParameters
                                 {
+                                    ValidIssuer = validIssuer,
                                     ValidateIssuer = true,
-                                    ValidateAudience = false,
+                                    ValidateLifetime = true,
+                                    ValidateAudience = true,
                                     ClockSkew = TimeSpan.Zero,
                                     ValidateIssuerSigningKey = true,
                                     IssuerSigningKeyResolver = (token, securityToken, identifier, parameters) =>
                                     {
-                                        parameters.ValidIssuer = securityToken.Issuer;
-                                        var webKeySetJson = new HttpClient().GetStringAsync($"{securityToken.Issuer}/.well-known/jwks.json");
                                         var jsonWebKeySet = new JsonWebKeySet(webKeySetJson.Result);
                                         return jsonWebKeySet?.GetSigningKeys();
-                                    }                                    
+                                    },
+                                    AudienceValidator = (audiences, securityToken, validationParameters) =>
+                                    {
+                                        var castedToken = securityToken as JwtSecurityToken;
+                                        var clientId = castedToken?.Payload["client_id"]?.ToString();
+                                        return validAudience.Equals(clientId);
+                                    }
                                 };
 
                                 options.Events = new JwtBearerEvents
@@ -156,7 +171,7 @@
             using (var tr = new StringReader(RsaKeys.Instance.PublicKey))
             {
                 var pemReader = new PemReader(tr);
-                if (!(pemReader.ReadObject() is RsaKeyParameters publicKeyParms))
+                if (pemReader.ReadObject() is not RsaKeyParameters publicKeyParms)
                 {
                     throw new RMAppException("Could not read RSA public key");
                 }
@@ -164,7 +179,7 @@
                 rsaParams = DotNetUtilities.ToRSAParameters(publicKeyParms);
             }
 
-            RSACryptoServiceProvider rSACryptoServiceProvider = new RSACryptoServiceProvider(2048);
+            RSACryptoServiceProvider rSACryptoServiceProvider = new(2048);
             rSACryptoServiceProvider.ImportParameters(rsaParams);
             return rSACryptoServiceProvider;
         }
@@ -174,7 +189,7 @@
             int dsnId = default;
             userName = string.Empty;
             dsnName = string.Empty;
-            Dictionary<string, object> parameters = new Dictionary<string, object>
+            Dictionary<string, object> parameters = new()
             {
                 { "SID", sessionId },
                 { "EXPIRESUTC", DateTime.UtcNow.ToString("yyyyMMddHHmmss") },
@@ -205,7 +220,7 @@
         private string GetDsnForCognito(string token, string sessionConnectionString)
         {
             string queryString = "SELECT RMA_DSN FROM JWT WHERE ACCESS_TOKEN = ~ACCESS_TOKEN~ ";
-            Dictionary<string, object> parameters = new Dictionary<string, object>
+            Dictionary<string, object> parameters = new()
             {
                 { "ACCESS_TOKEN", token }
             };
