@@ -2544,7 +2544,7 @@ namespace Claims.CodesAPI.Helpers
                 bool p_bDescriptionSearch = false;
                 this.AddLookupParameters(ref p_objRequest, objSysSetting, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
                 this.SetPageNumber(p_lPageNumber);
-                sToday = DateTime.Now.Year.ToString();
+                sToday = Conversion.ToDbDate(Conversion.GetOverRideDate(this.m_iClientId, this.configuration, this.connectionStrings));
                 if (string.IsNullOrEmpty(p_sIndex))
                 {
                     p_sIndex = " ";
