@@ -140,6 +140,7 @@
                                         connectionStrings = connectionStringProvider.GetConnectionStrings();
                                         string token = context.HttpContext.Request.Headers["Authorization"].ToString().Replace("bearer", string.Empty).Trim();
                                         string userName = context.Principal.Claims.First(x => x.Type.Equals("username")).Value;
+                                        userName = userName[(userName.IndexOf("_") + 1)..];
                                         string dsnName = this.GetDsnForCognito(token, connectionStrings.SessionDataSource);
 
                                         if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(dsnName))
