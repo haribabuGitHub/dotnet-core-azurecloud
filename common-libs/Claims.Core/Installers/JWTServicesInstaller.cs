@@ -171,7 +171,7 @@
             using (var tr = new StringReader(RsaKeys.Instance.PublicKey))
             {
                 var pemReader = new PemReader(tr);
-                if (pemReader.ReadObject() is not RsaKeyParameters publicKeyParms)
+                if (!(pemReader.ReadObject() is RsaKeyParameters publicKeyParms))
                 {
                     throw new RMAppException("Could not read RSA public key");
                 }
@@ -179,7 +179,7 @@
                 rsaParams = DotNetUtilities.ToRSAParameters(publicKeyParms);
             }
 
-            RSACryptoServiceProvider rSACryptoServiceProvider = new(2048);
+            RSACryptoServiceProvider rSACryptoServiceProvider = new RSACryptoServiceProvider(2048);
             rSACryptoServiceProvider.ImportParameters(rsaParams);
             return rSACryptoServiceProvider;
         }
@@ -189,7 +189,7 @@
             int dsnId = default;
             userName = string.Empty;
             dsnName = string.Empty;
-            Dictionary<string, object> parameters = new()
+            Dictionary<string, object> parameters = new Dictionary<string, object>
             {
                 { "SID", sessionId },
                 { "EXPIRESUTC", DateTime.UtcNow.ToString("yyyyMMddHHmmss") },
@@ -220,7 +220,7 @@
         private string GetDsnForCognito(string token, string sessionConnectionString)
         {
             string queryString = "SELECT RMA_DSN FROM JWT WHERE ACCESS_TOKEN = ~ACCESS_TOKEN~ ";
-            Dictionary<string, object> parameters = new()
+            Dictionary<string, object> parameters = new Dictionary<string, object>
             {
                 { "ACCESS_TOKEN", token }
             };
