@@ -53,7 +53,12 @@ namespace Claims.ExtractTool.Services
             {
                 _mapping.JoinCharactor = "";
             }
-            primaryFieldHeader = _mapping.DisplayFields.Where(x => x.IsPrimaryField).Select(x => x.Text).FirstOrDefault().ToString();
+            var primaryField =  _mapping.DisplayFields.Where(x => x.IsPrimaryField).Select(x => x.Text).FirstOrDefault();
+
+            if(primaryField != null)
+            {
+                primaryFieldHeader = primaryField.ToString();
+            }
         }
         public virtual void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
         {

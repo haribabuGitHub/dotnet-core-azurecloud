@@ -152,10 +152,7 @@ namespace Claims.ExtractTool.Services
 
             searchFields.ForEach(f =>
             {
-                Field field = new Field()
-                {
-                    Operation = "="
-                };
+                Field field = new Field();
                 _helper.DeepCopy(f, field);
                 var optionsetMapping = criteria.SearchFields.FirstOrDefault(x => x.FieldLink == f.FieldLink
                 );
@@ -163,7 +160,14 @@ namespace Claims.ExtractTool.Services
                 {
                     _helper.DeepCopy(optionsetMapping, field);
                 }
-                field.Operation = string.IsNullOrEmpty(field.Operation) ? "=" : field.Operation;
+
+
+
+                field.Operation = string.IsNullOrEmpty(field.Operation) ? f.Operation : field.Operation;
+                if (string.IsNullOrEmpty(field.Operation))
+                {
+                    field.Operation = "=";
+                }
                 search.SearchFields.Add(field);
             });
             if (_mapping.SearchFields != null)
