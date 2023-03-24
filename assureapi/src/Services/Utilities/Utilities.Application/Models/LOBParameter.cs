@@ -894,5 +894,68 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/UsePolicyInterface")]
         public bool UsePolicyInterface { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseReserveWorkSheet].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseReserveWorkSheet]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/UseReserveWorksheet")]
+        public bool UseReserveWorksheet { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [AttachReserveWorksheet].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AttachReserveWorksheet]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/AttachReserveWorksheet")]
+        public bool AttachReserveWorksheet { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [ReasonCommentsRequiredRSW].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ReasonCommentsRequiredRSW]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/ReasonCommentsRequiredRSW")]
+        public bool ReasonCommentsRequiredRSW { get; set; }
+
+        /// <summary>
+        /// Gets or sets ReserveWorkSheetClaimType List.
+        /// </summary>
+        /// <value>
+        /// ReserveWorksheetClaimType List.
+        /// </value>
+        public List<Codes> ReserveWorksheetClaimType { get; set; }
+
+        /// <summary>
+        /// Gets or sets ReserveWorksheetClaimTypeIds.
+        /// </summary>
+        /// <value>
+        ///   ReserveWorksheetClaimTypeIds.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/ReserveWorksheetClaimTypeIds")]
+        [JsonIgnore]
+        public string ReserveWorksheetClaimTypeIds { get; set; }
+
+        /// <summary>
+        /// Gets or sets ReserveWorksheetClaimStatus List.
+        /// </summary>
+        /// <value>
+        /// ReserveWorksheetClaimStatus List.
+        /// </value>
+        public List<Codes> ReserveWorksheetClaimStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets ReserveWorksheetClaimStatusIds.
+        /// </summary>
+        /// <value>
+        ///   ReserveWorksheetClaimStatusIds.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/ReserveWorksheetClaimStatusIds")]
+        [JsonIgnore]
+        public string ReserveWorksheetClaimStatusIds { get; set; }
     }
 }

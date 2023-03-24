@@ -253,6 +253,8 @@ namespace Utilities.API.Helpers
                 objLobParameter.PerReserveTypesBalance = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesBalanceIds, objCache);
                 objLobParameter.PerReserveTypesIncurred = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesIncurredIds, objCache);
                 objLobParameter.DeductibleReservesTypeList = this.GetDeductibleReserveTypeList(objLobParameter.DeductibleReservesTypeIds, objCache);
+                objLobParameter.ReserveWorksheetClaimType = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveWorksheetClaimTypeIds, objCache);
+                objLobParameter.ReserveWorksheetClaimStatus = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveWorksheetClaimStatusIds, objCache);
             }
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -469,6 +471,25 @@ namespace Utilities.API.Helpers
             }
 
             objLobParameter.PerReserveTypesIncurredIds = codeIds.ToString();
+            codeIds.Clear();
+
+            objLobParameter.ReserveWorksheetClaimTypeIds = string.Empty;
+            foreach (Codes code in objLobParameter.ReserveWorksheetClaimType)
+            {
+                codeIds.AppendFormat("{0} ", code.Id);
+            }
+
+            objLobParameter.ReserveWorksheetClaimTypeIds = codeIds.ToString();
+            codeIds.Clear();
+
+            objLobParameter.ReserveWorksheetClaimStatusIds = string.Empty;
+            foreach (Codes code in objLobParameter.ReserveWorksheetClaimStatus)
+            {
+                codeIds.AppendFormat("{0} ", code.Id);
+            }
+
+            objLobParameter.ReserveWorksheetClaimStatusIds = codeIds.ToString();
+            codeIds.Clear();
         }
 
         /// <summary>
