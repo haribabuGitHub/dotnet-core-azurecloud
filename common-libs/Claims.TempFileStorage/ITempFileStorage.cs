@@ -4,7 +4,6 @@
 
 using Claims.Models;
 using Microsoft.AspNetCore.Http;
-using System;
 
 namespace Claims.TempFileStorage
 {
@@ -29,9 +28,14 @@ namespace Claims.TempFileStorage
         FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig);
 
         /// <summary>
+        /// Remove File
+        /// </summary>
+        FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig);
+
+        /// <summary>
         /// Generate Upload Id which will be used to related multi part uploads
         /// </summary>
-        Guid GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
+        string GetUploadId(string  FileName, TempFileUploadConfig tempFileConfig);
 
         /// <summary>
         /// Generate file byte array which will be used to file download

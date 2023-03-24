@@ -10,11 +10,10 @@ using Microsoft.Extensions.Configuration;
 using System.IO;
 using System.Threading.Tasks;
 using System;
-using Amazon.S3.Transfer;
 using System.Collections.Generic;
 using Amazon.Runtime;
 using Microsoft.AspNetCore.Http;
-using System.Linq;
+using Claims.ExceptionTypes;
 
 namespace Claims.TempFileStorage
 {
@@ -24,14 +23,14 @@ namespace Claims.TempFileStorage
         private readonly string S3SecretKey;
         private readonly string S3AccessKey;
         private readonly string S3Bucket;
-        
+
 
         public TempS3BucketStorage(IConfiguration configuration)
         {
             S3Region = configuration.GetValue<string>("Region");
             S3SecretKey = configuration.GetValue<string>("AWSSecretKey");
             S3AccessKey = configuration.GetValue<string>("AWSAccessKey");
-            S3Bucket = configuration.GetValue<string>("S3BucketForTempStorage");            
+            S3Bucket = configuration.GetValue<string>("S3BucketForTempStorage");
         }
 
         /// <summary>
@@ -49,8 +48,8 @@ namespace Claims.TempFileStorage
                 UploadId = fileData.UploadId,
                 Success = result,
             };
-            
-            return response;            
+
+            return response;
         }
 
         /// <summary>
@@ -61,7 +60,7 @@ namespace Claims.TempFileStorage
         /// <returns>If the Insert is successful or not</returns>
         public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
-            bool result = StoreFile(fileData, tempFileConfig).Result;
+            bool result = StoreFile(fileData).Result;
             FileResponse response = new FileResponse
             {
                 FileName = fileData.FileName,
@@ -87,11 +86,11 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            return Guid.NewGuid();
+            return GenerateUploadId(FileName).Result;
         }
-        
+
         private async Task<bool> UploadObjectAsync(ChunkToUpload fileData)
         {
             AmazonS3Client s3Client = GetS3Client();
@@ -146,7 +145,6 @@ namespace Claims.TempFileStorage
             string uploadId = fileDetails.UploadId;
             try
             {
-                List<PartETag> partTags = new List<PartETag>();
                 // Setup to complete the upload.
                 CompleteMultipartUploadRequest completeRequest = new CompleteMultipartUploadRequest
                 {
@@ -162,7 +160,6 @@ namespace Claims.TempFileStorage
                 // when ever we need to implement multipart at api side, we need to handle this completeRequest.AddPartETags(uploadResponses)
 
                 // Complete the upload.                
-                CompleteMultipartUploadResponse completeUploadResponse =
                     await s3Client.CompleteMultipartUploadAsync(completeRequest);
             }
             finally
@@ -197,9 +194,9 @@ namespace Claims.TempFileStorage
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception p_objException)
             {
-
+                throw new RMAppException(p_objException.Message);
             }
 
             return client;
@@ -240,7 +237,7 @@ namespace Claims.TempFileStorage
             }
         }
 
-        private async Task<bool> StoreFile(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        private async Task<bool> StoreFile(IFormFile fileData)
         {
             AmazonS3Client s3Client = GetS3Client();
             try
@@ -265,7 +262,7 @@ namespace Claims.TempFileStorage
                 };
 
                 objrequest.InputStream = GetFileMemoryStrem(fileData);
-                await s3Client.PutObjectAsync(objrequest);               
+                await s3Client.PutObjectAsync(objrequest);
                 return true;
             }
             finally
@@ -277,7 +274,13 @@ namespace Claims.TempFileStorage
             }
         }
 
+       
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

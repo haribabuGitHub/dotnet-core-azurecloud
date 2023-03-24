@@ -17,7 +17,7 @@ namespace Claims.TempFileStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>If the Insert is successful or not</returns>
+        /// <returns>FileResponse</returns>
         public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId + Path.GetExtension(fileData.FileName);
@@ -38,7 +38,7 @@ namespace Claims.TempFileStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp Storage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>If the Insert is successful or not</returns>
+        /// <returns>FileResponse</returns>
         public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
         {
             string FileName = Path.GetFileNameWithoutExtension(fileData.FileName) + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(fileData.FileName);
@@ -58,7 +58,7 @@ namespace Claims.TempFileStorage
         /// </summary>
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>If the Insert is successful or not</returns>
+        /// <returns>FileResponse</returns>
         public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
              FileStream outPutFile = null;
@@ -97,12 +97,17 @@ namespace Claims.TempFileStorage
             File.Delete(Path.Combine(tempFileConfig.UserLocalPath, chunk.FileName));
         }
 
-        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            return Guid.NewGuid();
+            return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
         }
 
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

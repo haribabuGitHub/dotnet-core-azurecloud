@@ -206,7 +206,7 @@ namespace FileUpload.API.Controllers
         [HttpGet]
         public HttpResponseMessage GetFile(string FileName)
         {
-            HttpResponseMessage response = null;
+            HttpResponseMessage response;
             FileDetail fileData = this.tempFileStorage.GetFile(FileName, TempFileConfig);
             if (fileData.FileContent.Length>0)
             {
@@ -220,10 +220,22 @@ namespace FileUpload.API.Controllers
             }
             else
             {
-                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File not exists") };
+                return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("File does not exists") };
             }
             return response;
             
+        }
+
+        /// <summary>
+        /// Remove file.
+        /// </summary>
+        /// <param name="FileName">FileName.</param>
+        /// <returns></returns>
+        [Route("removefromapi", Name = "RemoveFile")]
+        [HttpDelete]
+        public IActionResult RemoveFile(string FileName)
+        {
+            return Ok(this.tempFileStorage.RemoveFile(FileName, TempFileConfig));
         }
     }
 }

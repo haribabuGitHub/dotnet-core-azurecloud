@@ -58,12 +58,17 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+           return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
+        }
+
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }
 
-        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             throw new NotImplementedException();
         }

@@ -134,7 +134,7 @@ namespace Claims.TempFileStorage
         /// </summary>
         /// <param name="FileName">The FileName</param>
         /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
-        /// <returns>If the Insert is successful or not</returns>
+        /// <returns>Get File detail</returns>
         public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
             FileDetail fileDetail = new FileDetail();
@@ -188,9 +188,9 @@ namespace Claims.TempFileStorage
             return response;
         }
 
-        public Guid GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            return Guid.NewGuid();
+            return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
         }
 
         private int AddChunksInDb(Dictionary<string,dynamic> parm, MemoryStream chunkStream, TempFileUploadConfig tempFileConfig)
@@ -519,6 +519,11 @@ namespace Claims.TempFileStorage
             }
             return FileContentList;
 
+        }
+
+        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
         }
     }
 }
