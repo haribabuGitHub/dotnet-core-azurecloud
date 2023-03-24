@@ -16,7 +16,7 @@ namespace Claims.ExtractTool.Services
         private readonly ModificationProfile _profile;        
         private readonly List<string> _headers = null;
         internal readonly IFileService _fileService;
-        private readonly string primaryFieldHeader;
+        private readonly string primaryFieldHeader = string.Empty;
         private readonly JArray jHeaderList;
         private readonly JArray jDetailList;
         private readonly JArray jTrailerList;
@@ -30,8 +30,7 @@ namespace Claims.ExtractTool.Services
             _profile = profile.Value;
             _fileService = fileService;
             _globals = globals;
-            _headers = new List<string>();
-            primaryFieldHeader = _mapping.DisplayFields.Where(x => x.IsPrimaryField).Select(x => x.Text).FirstOrDefault().ToString();
+            _headers = new List<string>();            
             jHeaderList = new JArray();
             jDetailList = new JArray();
             jTrailerList = new JArray();
