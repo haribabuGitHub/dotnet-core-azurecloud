@@ -527,9 +527,70 @@ namespace Claims.TempFileStorage
 
         }
 
+        /// <summary>
+        /// RemoveFile form db
+        /// </summary>
+        /// <param name="FileName">The FileName</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
+        /// <returns>FileResponse</returns>
         public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
         {
-            throw new NotImplementedException();
+            string sSql;
+            bool isChunk = false;
+            string uploadId = string.Empty;
+            Dictionary<string, object> dictParams;
+            int ret;
+            try
+            {
+                sSql = string.Format("SELECT IS_CHUNK,UPLOAD_ID FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME ='{0}'", FileName);
+               
+
+                using (DbReader objRdr = DbFactory.GetDbReader(tempFileConfig.ConnectionString, sSql))
+                {
+                    while (objRdr.Read())
+                    {
+                        isChunk = objRdr.GetBoolean("IS_CHUNK");
+                        uploadId = objRdr.GetString("UPLOAD_ID");
+                    }
+                }
+
+                dictParams = new Dictionary<string, object>();
+                dictParams.Add("filename", FileName);
+                sSql = string.Format("DELETE FROM TEMP_DOCUMENT_STORAGE WHERE FILENAME ={0}", "~filename~");
+                ret = DbFactory.ExecuteNonQuery(tempFileConfig.ConnectionString, sSql, dictParams);
+                if (isChunk)
+                {
+                    dictParams = new Dictionary<string, object>();
+                    dictParams.Add("UploadId", uploadId);
+                    sSql = string.Format("DELETE FROM TEMP_CHUNK_STORAGE WHERE UPLOAD_ID ={0}", "~UploadId~");
+                    ret = DbFactory.ExecuteNonQuery(tempFileConfig.ConnectionString, sSql, dictParams);
+                }
+                FileResponse response;
+                if (ret > 0)
+                {
+                    response = new FileResponse
+                    {
+                        FileName = FileName,
+                        UploadId = uploadId,
+                        Success = true
+                    };
+                }
+                else
+                {
+                    response = new FileResponse
+                    {
+                        FileName = FileName,
+                        UploadId = uploadId,
+                        Success = false
+                    };
+                }
+                return response;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(p_objException.Message);
+            }
         }
+       
     }
 }
