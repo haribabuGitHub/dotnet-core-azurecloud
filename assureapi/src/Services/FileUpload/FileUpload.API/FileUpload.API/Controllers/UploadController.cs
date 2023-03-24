@@ -232,7 +232,7 @@ namespace FileUpload.API.Controllers
         /// <param name="FileName">FileName.</param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("removefromapi", Name = "RemoveFile")]
+        [Route("remove", Name = "RemoveFile")]
         public IActionResult RemoveFile(string FileName)
         {
             return Ok(this.tempFileStorage.RemoveFile(FileName, TempFileConfig));
