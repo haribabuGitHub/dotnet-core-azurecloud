@@ -413,7 +413,15 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(taskName, objCommand, "name", "NAME");
                 this.AddInputParameter(taskName, objCommand, "description", "DESCRIPTION");
                 this.AddInputParameter(xmlString, objCommand, "config", "CONFIG");
-                this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                if (tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
+                {
+                    this.AddInputParameter(-1, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                }
+                else
+                {
+                    this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                }
+
                 this.AddInputParameter(CUSTOMTASK, objCommand, "modulename", "SYSTEM_MODULE_NAME");
                 objCommand.CommandText = sQL;
                 objCommand.ExecuteNonQuery();
@@ -439,7 +447,15 @@ namespace Utilities.API.Helpers.TaskManager
                 using DbCommand objCommand = objConn.CreateCommand();
                 string sQL = "UPDATE TM_TASK_TYPE SET DISABLE_DETAILED_STATUS = ~status~, NAME = ~name~, DESCRIPTION = ~description~, CONFIG = ~config~, SYSTEM_MODULE_NAME=~modulename~ WHERE TASK_TYPE_ID=" + taskTypeId;
                 objCommand.Parameters.Clear();
-                this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                if (tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
+                {
+                    this.AddInputParameter(-1, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                }
+                else
+                {
+                    this.AddInputParameter(0, objCommand, "status", "DISABLE_DETAILED_STATUS");
+                }
+
                 this.AddInputParameter(taskName, objCommand, "name", "NAME");
                 this.AddInputParameter(taskName, objCommand, "description", "DESCRIPTION");
                 this.AddInputParameter(xmlString, objCommand, "config", "CONFIG");
