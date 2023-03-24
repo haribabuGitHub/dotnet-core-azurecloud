@@ -124,7 +124,11 @@ namespace Claims.TempFileStorage
             }
             finally
             {
-                stream.Close();
+                if (stream != null)
+                {
+                    stream.Close();
+                    stream.Dispose();
+                }
             }
 
         }
@@ -215,7 +219,10 @@ namespace Claims.TempFileStorage
             }
             finally
             {
-                objWriter = null;
+                if (objWriter != null)
+                {
+                    objWriter.Dispose();
+                }
             }
         }
         private int SaveFileDetail(TempFileUploadConfig tempFileConfig, DbWriter objWriter, MemoryStream mStream, string sTableName)
@@ -303,7 +310,6 @@ namespace Claims.TempFileStorage
         private void DBStorageforOracleWithMemStrm(int iRowId, MemoryStream mStream, string sConnectionString)
         {
             StringBuilder strDocDbCmd = new StringBuilder();
-            bool bResult = false;
             string strDbmsCmd = string.Empty;
             string strDbmsParam = string.Empty;
             string strDocDbParam = string.Empty;
@@ -315,7 +321,7 @@ namespace Claims.TempFileStorage
                 strDocDbCmd.Append("UPDATE TEMP_DOCUMENT_STORAGE SET FILE_CONTENT=:TEXT_Lob WHERE ROW_ID=");
                 strDocDbCmd.Append(iRowId);
                 string connString = TranslateConnectionStringToNative(sConnectionString);
-                bResult = OracleBlobWriter(mStream, connString, strDbmsCmd, strDbmsParam, strDocDbCmd.ToString(), strDocDbParam);
+                OracleBlobWriter(mStream, connString, strDbmsCmd, strDbmsParam, strDocDbCmd.ToString(), strDocDbParam);
             }
             catch (Exception p_objException)
             {
@@ -347,7 +353,7 @@ namespace Claims.TempFileStorage
             return sSource;
         }
 
-        private bool OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
+        private void OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
         {
             OracleConnection orclCon = null;
             OracleCommand orclCmd = null;
@@ -358,7 +364,6 @@ namespace Claims.TempFileStorage
             byte[] b_Buffer = null;
             int BUFFER_LENGTH = 32768;
             BinaryReader b_Reader = null;
-            bool bResult = false;
             try
             {
                 b_Reader = new System.IO.BinaryReader(sourceStream);
@@ -401,9 +406,6 @@ namespace Claims.TempFileStorage
                     orclCmd.CommandText = strSQL;
                     orclCmd.ExecuteNonQuery();
                     orclTrans.Commit();
-
-                    bResult = true;
-                    return bResult;
                 }
             }
             catch (Exception p_objException)
@@ -477,7 +479,11 @@ namespace Claims.TempFileStorage
             }
             finally
             {
-                objWriter = null;
+                if (objWriter != null)
+                {
+                    objWriter.Dispose();
+                }
+                
             }
         }
 
