@@ -552,6 +552,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 string sDurationCode = Conversion.ConvertObjToStr(objReader.GetValue("DURATION_CODE"));
                                 sCaptionLevel = Conversion.ConvertObjToStr(objReader.GetValue("CAPTION_LEVEL"));
 
+                                objNode = objDOM.SelectSingleNode(".//LOB");
+                                objElemTemp = objDOM.CreateElement("UseReserveWorksheet");
+                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("USE_RSV_WK"));
+                                objNode.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("AttachReserveWorksheet");
+                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ATTACH_RSV_WK"));
+                                objNode.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("ReasonCommentsRequiredRSW");
+                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("REASON_COMMENTS_RSV_WK"));
+                                objNode.AppendChild(objElemTemp);
+
+                                string strRSWClaimTypes = string.Empty;
+                                this.GetRSWClaimType(sLobCode, ref strRSWClaimTypes);
+
+                                objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimTypeIds");
+                                objElemTemp.InnerText = strRSWClaimTypes;
+                                objNode.AppendChild(objElemTemp);
+
+                                string strRSWClaimStatus = string.Empty;
+                                this.GetRSWClaimStatus(sLobCode, ref strRSWClaimStatus);
+
+                                objElemTemp = objDOM.CreateElement("ReserveWorksheetClaimStatusIds");
+                                objElemTemp.InnerText = strRSWClaimStatus;
+                                objNode.AppendChild(objElemTemp);
 
                                 objElemParent = objDOM.CreateElement("ReserveOptions");
                                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
@@ -814,6 +840,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.Get.Error", m_iClientId), p_objEx);
+            }
+        }
+
+        private void GetRSWClaimType(string sLobCode, ref string strTempElemTempTypes)
+        {
+            using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode))
+            {
+                while (objReader.Read())
+                {
+                    strTempElemTempTypes = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_TYPE_CODE"]), " ", strTempElemTempTypes);
+                }
+            }
+        }
+
+        private void GetRSWClaimStatus(string sLobCode, ref string strTempElemTempStatus)
+        {
+            using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, "SELECT CLAIM_STATUS_CODE FROM SYS_LOB_RSW_CLAIM_STATUS WHERE LINE_OF_BUS_CODE=" + sLobCode))
+            {
+                while (objReader.Read())
+                {
+                    strTempElemTempStatus = string.Join(Conversion.ConvertObjToStr(objReader["CLAIM_STATUS_CODE"]), " ", strTempElemTempStatus);
+                }
             }
         }
 
@@ -2192,7 +2240,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sLobCode = objNode.InnerText;
                 }
 
-                objNode = p_objDOC.SelectSingleNode("//GetAllRSWClaimTypes");
+                objNode = p_objDOC.SelectSingleNode("//ReserveWorksheetClaimTypeIds");
                 if (objNode != null)
                 {
                     sSQL = "DELETE from SYS_LOB_RSW_CLAIM_TYPE where LINE_OF_BUS_CODE=" + sLobCode;
@@ -2212,7 +2260,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-                objNode = p_objDOC.SelectSingleNode("//GetAllRSWClaimStatus");
+                objNode = p_objDOC.SelectSingleNode("//ReserveWorksheetClaimStatusIds");
                 SaveRSWClaimStatus(p_alSql, objNode, sLobCode);
             }
             catch (Exception p_objEx)
