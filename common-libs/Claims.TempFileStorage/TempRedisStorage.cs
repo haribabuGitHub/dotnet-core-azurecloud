@@ -3,6 +3,8 @@
 // </copyright>
 
 using Claims.Models;
+using Microsoft.AspNetCore.Http;
+using System;
 
 namespace Claims.TempFileStorage
 {
@@ -12,28 +14,63 @@ namespace Claims.TempFileStorage
         /// inserts the file to the Temp RedisStorage
         /// </summary>
         /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public bool AddChunk(FileToUpload fileData)
+        public FileResponse AddChunk(ChunkToUpload fileData, TempFileUploadConfig tempFileConfig)
         {
-            try
+            string FileName = fileData.FileName + "$^$" + fileData.ChunkNumber + "$^$" + fileData.UploadId;
+            FileResponse response = new FileResponse
             {
-                //To Be Implemented
-                return true;
-            }
-            catch
+                FileName = FileName
+            };
+            return response;
+        }
+
+        /// <summary>
+        /// inserts the file to the Temp RedisStorage
+        /// </summary>
+        /// <param name="fileData">The filedata which needs to be added to Temp RedisStorage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
+        /// <returns>If the Insert is successful or not</returns>
+        public FileResponse Add(IFormFile fileData, TempFileUploadConfig tempFileConfig)
+        {
+            string FileName = fileData.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            FileResponse response = new FileResponse
             {
-                return false;
-            }
+                FileName = FileName
+            };
+            return response;
         }
 
         /// <summary>
         /// merge all the chunks and create one file then inserts into the Temp Storage
         /// </summary>
         /// <param name="fileDetails">The filedata which needs to be added to Temp Storage</param>
+        /// <param name="tempFileConfig">The tempFileConfig which needs to Connectionstring ,folder path </param>
         /// <returns>If the Insert is successful or not</returns>
-        public string MergeChunks(FileToUploadComplete fileDetails)
+        public FileResponse MergeChunks(UploadComplete fileDetails, TempFileUploadConfig tempFileConfig)
         {
-            return fileDetails.GUID;
+            string FileName = fileDetails.FileName + "$^$" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            FileResponse response = new FileResponse
+            {
+                FileName = FileName
+            };
+            return response;
+        }
+
+        public string GetUploadId(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+           return DateTime.Now.ToString("yyyyMMddHHmmssFFF");
+        }
+
+        public FileDetail GetFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
+        }
+
+        public FileResponse RemoveFile(string FileName, TempFileUploadConfig tempFileConfig)
+        {
+            throw new NotImplementedException();
         }
     }
 }
