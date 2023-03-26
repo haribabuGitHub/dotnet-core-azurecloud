@@ -458,7 +458,7 @@ namespace Search.Infrastructure.Helpers
             {
                 dictParamsQuery.Add(searchName, searchValue);
 
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE" + "~" + searchName + "~" + "%" : criteria + objField.Table + "." + objField.Name + " " + "LIKE" + " N'" + "~" + searchName + "~" + "%'";
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE " + " N'" + "~" + searchName + "~" + "%'" : criteria + objField.Table + "." + objField.Name + " " + "LIKE " + " N'" + "~" + searchName + "~" + "%'";
             }
             else
             {
