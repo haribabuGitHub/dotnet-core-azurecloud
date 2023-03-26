@@ -13,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using Amazon.Runtime;
 using Microsoft.AspNetCore.Http;
-using Claims.ExceptionTypes;
 
 namespace Claims.TempFileStorage
 {
@@ -181,9 +180,7 @@ namespace Claims.TempFileStorage
         private AmazonS3Client GetS3Client()
         {
             AmazonS3Client client = null;
-
-            try
-            {
+            
                 if (!string.IsNullOrEmpty(S3SecretKey) && !string.IsNullOrEmpty(S3AccessKey))
                 {
                     client = new AmazonS3Client(S3AccessKey, S3SecretKey, RegionEndpoint.GetBySystemName(S3Region));
@@ -192,12 +189,6 @@ namespace Claims.TempFileStorage
                 {
                     client = new AmazonS3Client(RegionEndpoint.GetBySystemName(S3Region));
                 }
-
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException(p_objException.Message);
-            }
 
             return client;
         }
