@@ -453,6 +453,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 TaskName = SubTaskName != string.Empty ? $"{TaskName}-{SubTaskName}" : TaskName;
             }
+            if (!TaskName.Contains("-OP-") && xmlDocument.SelectSingleNode("//OptionsetId") != null)
+            {
+                string opId = xmlDocument.SelectSingleNode("//OptionsetId").InnerText;
+                if (!string.IsNullOrEmpty(opId) && opId != "0")
+                {
+                    TaskName = TaskName + "-OP-" + opId;
+                }
+            }
             return TaskName;
         }
 
