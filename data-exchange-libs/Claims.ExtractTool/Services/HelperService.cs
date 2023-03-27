@@ -403,12 +403,19 @@ namespace Claims.ExtractTool.Services
         /// <returns>strRepalceString.</returns>
         public string ReplaceSpecialCharacterToWords(string strReplace)
         {
+            if (!string.IsNullOrEmpty(strReplace))
+            {
             string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
                     .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
                     .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
                     .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
                     .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
             return strRepalceString;
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
 
         public string GetCommaSeparatedString(List<string> list)

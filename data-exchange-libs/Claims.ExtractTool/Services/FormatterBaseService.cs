@@ -59,6 +59,10 @@ namespace Claims.ExtractTool.Services
             {
                 primaryFieldHeader = primaryField.ToString();
             }
+            else
+            {
+                primaryFieldHeader = string.Empty;
+            }
         }
         public virtual void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
         {
