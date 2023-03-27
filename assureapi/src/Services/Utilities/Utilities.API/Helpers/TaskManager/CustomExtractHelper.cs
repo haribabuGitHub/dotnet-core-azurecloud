@@ -177,7 +177,23 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>OptionsetField.</returns>
         public OptionsetField ValidateBool(OptionsetField objOptionsetField, string fieldValue1, UserLogin objUser)
         {
-            objOptionsetField.SearchInputValue = bool.TryParse(fieldValue1, out _) ? fieldValue1 : throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId) + " " + objOptionsetField.Text);
+            if (bool.TryParse(fieldValue1, out _))
+            {
+                if (fieldValue1.ToUpper() == "FALSE")
+                {
+                    objOptionsetField.SearchInputValue = "true";
+                    objOptionsetField.Operation = "<>";
+                }
+                else
+                {
+                    objOptionsetField.SearchInputValue = fieldValue1;
+                    objOptionsetField.Operation = "=";
+                }
+            }
+            else
+            {
+                throw new RMAppException(Globalization.GetString("ValidateboolError", objUser.ClientId) + " " + objOptionsetField.Text);
+            }
 
             return objOptionsetField;
         }
