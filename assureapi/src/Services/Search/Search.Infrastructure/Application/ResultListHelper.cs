@@ -456,9 +456,9 @@ namespace Search.Infrastructure.Helpers
 
             if (string.Compare(searchOperator, "=", true) == 0 && ((string.Compare(objField.Name, "DTTM_RCD_ADDED", true) == 0) || (string.Compare(objField.Name, "DTTM_RCD_LAST_UPD", true) == 0)))
             {
-                dictParamsQuery.Add(searchName, searchValue);
+                dictParamsQuery.Add(searchName, searchValue + "%");
 
-                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + "LIKE " + " N'" + "~" + searchName + "~" + "%'" : criteria + objField.Table + "." + objField.Name + " " + "LIKE " + " N'" + "~" + searchName + "~" + "%'";
+                criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")  LIKE " + "~" + searchName + "~" : criteria + objField.Table + "." + objField.Name + " LIKE " + "~" + searchName + "~";
             }
             else
             {
