@@ -21,7 +21,7 @@ namespace Utilities.API.Helpers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Ganss.XSS;
+    using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;

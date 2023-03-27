@@ -10,19 +10,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!--<PackageReference Include="Claims.Core" Version="21.2.0" />-->
-    <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
-    <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="3.1.10" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.11.1" />
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.5" />
-    <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.19.80" />
-    <PackageReference Include="Portable.BouncyCastle" Version="1.8.5.2" />
-    <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
-    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="3.0.0" />
-    <PackageReference Include="Steeltoe.Management.TracingCore" Version="3.0.0" />
+    <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="$(EnterpriseLibraryDataNetCore)" />
+    <PackageReference Include="HtmlSanitizer" Version="$(HtmlSanitizer)" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftAspNetCoreAuthenticationJwtBearer)" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="$(MicrosoftAspNetCoreMvcNewtonsoftJson)" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsConfigurationAbstractions)" />
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="$(OracleManagedDataAccessCore)" />
+    <PackageReference Include="Portable.BouncyCastle" Version="$(PortableBouncyCastle)" />
+    <PackageReference Include="Serilog.AspNetCore" Version="$(SerilogAspNetCore)" />
+    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
+    <PackageReference Include="Steeltoe.Management.TracingCore" Version="$(SteeltoeManagementTracingCore)" />
   </ItemGroup>
 
   <ItemGroup>

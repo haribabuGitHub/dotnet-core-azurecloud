@@ -144,7 +144,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="resultData">resultData.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <returns>Search Results.</returns>
-        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData, IHttpContextAccessor httpContextAccessor)
+        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData, IHttpContextAccessor httpContextAccessor)
         {
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
@@ -206,7 +206,7 @@ namespace Search.Infrastructure.Helpers
             {
                 UseEntityRole = this.SysSettingsGlobal.UseEntityRole.ToString(),
             };
-            objSearchResultList = new Results();
+            objSearchResultList = new Application.Models.Results();
             lstColDef = new List<ClaimsGridColumns>();
             gridID = "search_" + searchViewId.ToString();
             constWidth = "*";
@@ -576,7 +576,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void JsonResultSubMethod2(Results objSearchResultList, string state, List<ClaimsGridColumns> lstColDef)
+        private void JsonResultSubMethod2(Application.Models.Results objSearchResultList, string state, List<ClaimsGridColumns> lstColDef)
         {
             if (objSearchResultList.List.Count > 0 && state == string.Empty && lstColDef.FirstOrDefault() != null)
             {

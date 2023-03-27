@@ -1,11 +1,85 @@
 <Project>
   <PropertyGroup Label="SDK Versions">
     <NetStandardTargetVersion>netstandard2.1</NetStandardTargetVersion>
-    <NetCoreTargetVersion>netcoreapp3.1</NetCoreTargetVersion>
+    <NetCoreTargetVersion>net7.0</NetCoreTargetVersion>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <PropertyGroup Label="Package Versions">
-    <EnyimMemcachedCore>2.4.3</EnyimMemcachedCore>
+    <EnyimMemcachedCore>2.6.4</EnyimMemcachedCore>
+    <NewtonsoftJson>13.0.3</NewtonsoftJson>
+    <MongoDBBson>2.19.0</MongoDBBson>
+    <HtmlSanitizer>8.0.645</HtmlSanitizer>
+    <MicrosoftAspNetCoreAuthenticationJwtBearer>7.0.4</MicrosoftAspNetCoreAuthenticationJwtBearer>
+    <MicrosoftAspNetCoreMvcNewtonsoftJson>7.0.4</MicrosoftAspNetCoreMvcNewtonsoftJson>
+    <MicrosoftAspNetCoreMvc>2.2.0</MicrosoftAspNetCoreMvc>
+    <MicrosoftAspNetCoreOwin>7.0.4</MicrosoftAspNetCoreOwin>
+    <MicrosoftExtensionsConfigurationAbstractions>7.0.0</MicrosoftExtensionsConfigurationAbstractions>
+    <MicrosoftExtensionsConfiguration>7.0.0</MicrosoftExtensionsConfiguration>
+    <NetCoreAutoRegisterDi>2.1.0</NetCoreAutoRegisterDi>
+    <PortableBouncyCastle>1.9.0</PortableBouncyCastle>
+    <SerilogAspNetCore>6.1.0</SerilogAspNetCore>
+    <SerilogEnrichersEnvironment>2.2.0</SerilogEnrichersEnvironment>
+    <SerilogSettingsConfiguration>3.4.0</SerilogSettingsConfiguration>
+    <SteeltoeExtensionsLoggingDynamicLogger>3.2.3</SteeltoeExtensionsLoggingDynamicLogger>
+    <SteeltoeManagementEndpointCore>3.2.3</SteeltoeManagementEndpointCore>
+    <SteeltoeManagementTracingCore>3.2.3</SteeltoeManagementTracingCore>
+    <SystemConfigurationConfigurationManager>7.0.0</SystemConfigurationConfigurationManager>
+    <SystemCodeDom>7.0.0</SystemCodeDom>
+    <SystemIdentityModelTokensJwt>6.27.0</SystemIdentityModelTokensJwt>
+    <MicrosoftExtensionsConfigurationBinder>7.0.4</MicrosoftExtensionsConfigurationBinder>
+    <MicrosoftExtensionsDependencyInjection>7.0.0</MicrosoftExtensionsDependencyInjection>
+    <MicrosoftExtensionsLogging>7.0.0</MicrosoftExtensionsLogging>
+    <StackExchangeRedisExtensionsBinary>6.3.6</StackExchangeRedisExtensionsBinary>
+    <StackExchangeRedisExtensionsCore>9.1.0</StackExchangeRedisExtensionsCore>
+    <StackExchangeRedisExtensionsJil>9.1.0</StackExchangeRedisExtensionsJil>
+    <AWSSDKCore>3.7.106.6</AWSSDKCore>
+    <AWSSDKS3>3.7.103.36</AWSSDKS3>
+    <DocumentFormatOpenXml>2.19.0</DocumentFormatOpenXml>
+    <MicrosoftExtensionsHosting>7.0.1</MicrosoftExtensionsHosting>
+    <MicrosoftExtensionsHttp>7.0.0</MicrosoftExtensionsHttp>
+    <SSHNET>2020.0.2</SSHNET>
+    <MongoDBDriver>2.19.0</MongoDBDriver>
+    <SystemDataOleDb>7.0.0</SystemDataOleDb>
+    <EnterpriseLibraryDataNetCore>6.3.2</EnterpriseLibraryDataNetCore>
+    <NJsonSchema>10.8.0</NJsonSchema>
+    <OracleManagedDataAccessCore>3.21.90</OracleManagedDataAccessCore>
+    <Serilog>2.12.0</Serilog>
+    <StyleCopAnalyzers>1.1.118</StyleCopAnalyzers>
+    <MicrosoftExtensionsLoggingDebug>7.0.0</MicrosoftExtensionsLoggingDebug>
+    <SystemDrawingCommon>7.0.0</SystemDrawingCommon>
+    <MicrosoftAspNetCoreAuthenticationOpenIdConnect>7.0.4</MicrosoftAspNetCoreAuthenticationOpenIdConnect>
+    <MicrosoftExtensionsFileProvidersAbstractions>7.0.0</MicrosoftExtensionsFileProvidersAbstractions>
+    <MicrosoftAspNetWebApiClient>5.2.9</MicrosoftAspNetWebApiClient>
+    <GoogleApisGmailv1>1.60.0.2958</GoogleApisGmailv1>
+    <GrapeCityDocumentsPdf>6.0.6</GrapeCityDocumentsPdf>
+    <MicrosoftExtensionsDependencyModel>7.0.0</MicrosoftExtensionsDependencyModel>
+    <Moq>4.18.4</Moq>
+    <nunit>3.13.3</nunit>
+    <NUnit3TestAdapter>4.4.2</NUnit3TestAdapter>
+    <MicrosoftNETTestSdk>17.5.0</MicrosoftNETTestSdk>
+    <MicrosoftAspNetCoreHttp>2.2.2</MicrosoftAspNetCoreHttp>
+    <MicrosoftAspNetCoreHttpAbstractions>2.2.0</MicrosoftAspNetCoreHttpAbstractions>
+    <MSTestTestAdapter>3.0.2</MSTestTestAdapter>
+    <MSTestTestFramework>3.0.2</MSTestTestFramework>
+    <coverletcollector>3.2.0</coverletcollector>
+    <MicrosoftExtensionsConfigurationFileExtensions>7.0.0</MicrosoftExtensionsConfigurationFileExtensions>
+    <MicrosoftExtensionsConfigurationJson>7.0.0</MicrosoftExtensionsConfigurationJson>
+    <MicrosoftExtensionsConfigurationXml>7.0.0</MicrosoftExtensionsConfigurationXml>
+    <CronExpressionDescriptor>2.19.0</CronExpressionDescriptor>
+    <Quartz>3.6.2</Quartz>
+    <DotNetZip>1.16.0</DotNetZip>
+    <SystemDataOdbc>7.0.0</SystemDataOdbc>
+    <SystemDataSqlClient>4.8.5</SystemDataSqlClient>
+    <SystemServiceModelDuplex>4.10.0</SystemServiceModelDuplex>
+    <SystemServiceModelHttp>4.10.0</SystemServiceModelHttp>
+    <SystemServiceModelNetTcp>4.10.0</SystemServiceModelNetTcp>
+    <SystemServiceModelSecurity>4.10.0</SystemServiceModelSecurity>
+    <MicrosoftExtensionsHostingWindowsServices>7.0.0</MicrosoftExtensionsHostingWindowsServices>
+    <SerilogSinksAsync>1.5.0</SerilogSinksAsync>
+    <SerilogSinksConsole>4.1.0</SerilogSinksConsole>
+    <SerilogSinksMSSqlServer>6.2.0</SerilogSinksMSSqlServer>
+    <SerilogSinksOracle>1.1.1</SerilogSinksOracle>
+    <MicrosoftAspNetCoreHttpFeatures>5.0.17</MicrosoftAspNetCoreHttpFeatures>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
     <ClaimsDbContext>4.0.0</ClaimsDbContext>

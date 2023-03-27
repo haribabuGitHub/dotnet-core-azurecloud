@@ -10,13 +10,11 @@
 
     public class ClaimsJobsHostedService : IHostedService, IDisposable
     {
-        private readonly CancellationTokenSource _shutdown = new CancellationTokenSource();
-        private Task _backgroundTask;
-        private readonly IClaimsJob claimsJob;
-
-        private bool disposedValue;
         private readonly ILogger<ClaimsJobsHostedService> _logger;
-
+        private readonly CancellationTokenSource _shutdown = new CancellationTokenSource();
+        private readonly IClaimsJob claimsJob;
+        private Task _backgroundTask;
+        private bool disposedValue;
         /// <summary>
         /// Initializes a new instance of the <see cref="ClaimsJobsHostedService"/> class.
         /// </summary>
@@ -37,10 +35,49 @@
 
         public IBackgroundTaskQueue TaskQueue { get; }
 
+        public void Dispose()
+        {
+            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="token"></param>
+        /// <returns></returns>
+        public async Task<string> ProcessClaimsJob(CancellationToken token)
+        {
+            string response = "success";
+            await Task.Run(() => this.claimsJob.ProcessClaimsJob());
+            return response;
+        }
+
         public Task StartAsync(CancellationToken cancellationToken)
         {
             _backgroundTask = Task.Run(BackgroundProceessing);
             return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            Log.Logger.Information("Stop method called");
+            _shutdown.Cancel();
+            return Task.WhenAny(_backgroundTask, Task.Delay(Timeout.Infinite, cancellationToken));
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                if (disposing)
+                {
+                    //  dispose managed state (managed objects)
+                }
+
+                disposedValue = true;
+            }
         }
 
         private async Task BackgroundProceessing()
@@ -71,45 +108,6 @@
             {
                 _logger.LogError($"An error occured - {ex.StackTrace}");
             }
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="token"></param>
-        /// <returns></returns>
-        public async Task<string> ProcessClaimsJob(CancellationToken token)
-        {
-            string response = "success";
-            await Task.Run(() => this.claimsJob.ProcessClaimsJob());
-            return response;
-        }
-
-        public Task StopAsync(CancellationToken cancellationToken)
-        {
-            Log.Logger.Information("Stop method called");
-            _shutdown.Cancel();
-            return Task.WhenAny(_backgroundTask, Task.Delay(Timeout.Infinite, cancellationToken));
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!disposedValue)
-            {
-                if (disposing)
-                {
-                    //  dispose managed state (managed objects)
-                }
-
-                disposedValue = true;
-            }
-        }
-
-        public void Dispose()
-        {
-            // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-            Dispose(disposing: true);
-            GC.SuppressFinalize(this);
         }
     }
 }

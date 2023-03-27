@@ -181,7 +181,7 @@ namespace Claims.Cache
         {
             try
             {
-                ISerializer objSerializer = GetSerialization<T>();
+                ISerializer objSerializer = CacheCommonFunctions.GetSerialization<T>();
                 ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 return objCache.Add(Key, p_iClientId, Value);
             }

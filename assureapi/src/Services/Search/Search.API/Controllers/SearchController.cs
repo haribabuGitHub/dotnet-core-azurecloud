@@ -17,6 +17,7 @@ namespace Search.API.Controllers
     using Search.Application.Models;
     using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Interface;
+    using Results = Application.Models.Results;
 
     /// <summary>
     /// SearchController.

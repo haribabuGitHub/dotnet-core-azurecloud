@@ -97,9 +97,9 @@
                 string credPath = string.Empty;
                 try
                 {
-                    if (ConfigurationManager.AppSettings["BasePath"] != null)
+                    if (System.Configuration.ConfigurationManager.AppSettings["BasePath"] != null)
                     {
-                        credPath = Path.GetFullPath(ConfigurationManager.AppSettings["BasePath"].ToString());
+                        credPath = Path.GetFullPath(System.Configuration.ConfigurationManager.AppSettings["BasePath"].ToString());
                     }
                     else
                     {
@@ -417,9 +417,9 @@
         private string GetSMPath()
         {
             string sSMPath = "";
-            if (ConfigurationManager.AppSettings["SMPath"] != null)
+            if (System.Configuration.ConfigurationManager.AppSettings["SMPath"] != null)
             {
-                sSMPath = ConfigurationManager.AppSettings["SMPath"].ToString();
+                sSMPath = System.Configuration.ConfigurationManager.AppSettings["SMPath"].ToString();
                 sSMPath += @"\GmailSync";
                 if (!Directory.Exists(sSMPath))
                 {
@@ -442,7 +442,7 @@
         {
             bool bIsCloudDeployed = false;
 
-            if ((ConfigurationManager.AppSettings["CloudDeployed"] != null) && ConfigurationManager.AppSettings["CloudDeployed"].ToLower() == "true")
+            if ((System.Configuration.ConfigurationManager.AppSettings["CloudDeployed"] != null) && System.Configuration.ConfigurationManager.AppSettings["CloudDeployed"].ToLower() == "true")
             {
                 bIsCloudDeployed = true;
             }

@@ -80,7 +80,7 @@
                     }
                     else
                     {
-                        objDictSection = ConfigurationManager.GetSection(sectionname) as Hashtable;
+                        objDictSection = System.Configuration.ConfigurationManager.GetSection(sectionname) as Hashtable;
                     }
                 }
                 objCacheCommonFunctions.AddValue2Cache<Hashtable>(String.Format("{0}_{1}", sectionname, UserLogin.objRiskmasterDatabase.ConnectionString), ClientId, objDictSection);

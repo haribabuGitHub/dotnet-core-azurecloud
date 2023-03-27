@@ -17,7 +17,7 @@ namespace Utilities.API.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Ganss.XSS;
+    using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.Common;

@@ -10,10 +10,10 @@
     <AdditionalFiles Include="..\..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
-    <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
-    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
-    <PackageReference Include="GrapeCity.Documents.Pdf" Version="5.2.0.805" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="$(DocumentFormatOpenXml)" />
+    <PackageReference Include="Google.Apis.Gmail.v1" Version="$(GoogleApisGmailv1)" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="$(MicrosoftAspNetWebApiClient)" />
+    <PackageReference Include="GrapeCity.Documents.Pdf" Version="$(GrapeCityDocumentsPdf)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Cache\Claims.Cache.csproj" />

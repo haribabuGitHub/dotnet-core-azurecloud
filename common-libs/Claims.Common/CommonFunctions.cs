@@ -1,349 +1,33 @@
-﻿using System;
-using System.Diagnostics;
-using System.Globalization;
-using System.Linq;
-using System.Data;
-using Claims.Db;
-using Claims.Cache;
-using System.Text;
-using Microsoft.Extensions.Configuration;
-using Claims.ExceptionTypes;
-using System.Collections.Generic;
-using System.IO;
-using Microsoft.AspNetCore.Http;
-using Ganss.XSS;
-using Claims.Models;
-using System.Xml;
-using System.Collections;
-using Claims.Security.Encryption;
-using System.Text.RegularExpressions;
-
-namespace Claims.Common
+﻿namespace Claims.Common
 {
+    using Claims.Cache;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security.Encryption;
+    using Ganss.Xss;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Diagnostics;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
+    using System.Text.RegularExpressions;
+    using System.Xml;
+
     public static class CommonFunctions
     {
         private static CacheTable m_Cache = null;
 
-        public enum StorageType
-        {
-            Temporary = 1,
-            Permanent = 2
-        }
-
-        public enum FileType
-        {
-            None = 0,
-            Import = 1,
-            Attachment = 2
-
-        }
         public enum ColorCodeNotesDiary
         {
             Notes = 1,
             Diary = 2
-        }
-
-        public static int InsertFileIntoDB(string sFileName, string sFilePath, string sConnectionString, int p_iClientId, StorageType objStorageType = StorageType.Temporary)
-        {
-            string p_sModuleName = string.Empty;
-            FileType p_curFileType = FileType.None;
-            int p_iRelatedId = 0;
-            int iRowId = 0;
-            ITempFileInterface objFile;
-            Dictionary<string, string> parms;
-            try
-            {
-                objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.Database);
-                if (objFile != null)
-                {
-                    parms = new Dictionary<string, string>
-                    {
-                        { "filename", sFileName },
-                        { "ConnString", sConnectionString },
-                    };
-                    if (objStorageType == StorageType.Permanent) //mbahl3
-                    {
-                        parms.Add("StorageType", "Permanent");
-
-                    }
-                    parms.Add("ModuleName", p_sModuleName);
-                    parms.Add("DocumentType", p_curFileType.ToString());
-                    parms.Add("RelatedId", p_iRelatedId.ToString());
-                    FileStream stream = new FileStream(sFilePath, FileMode.Open, FileAccess.Read);
-                    FileStorageOutPut fileStorageOutPut = objFile.Add(parms, stream);
-                    iRowId = fileStorageOutPut.RowId;
-                }
-
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.InsertTempFileIntoDB", p_iClientId), p_objEx);
-            }
-            return iRowId;
-        }
-        public static string GetPIIncludedRoles(string p_connString, string sPiParentTableName, bool bOnlyOtherRolesNeeded, bool isAddNew, bool bIncludeOrgHierarchy = false)
-        {
-            StringBuilder sList = new StringBuilder();
-            string sbSql = " SELECT G.SYSTEM_TABLE_NAME PARENT_COMPONENT, GT.TABLE_ID EXCLUDED_ID " +
-                   " FROM CODE_X_CODE CXC " +
-                   " INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 " +
-                   " INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 " +
-                   " INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE ";
-            sbSql += !isAddNew ? " WHERE C.SHORT_CODE = 'RCCRT' " : " WHERE C.SHORT_CODE = 'RCCRTN' ";
-
-            Dictionary<string, string> parms = new Dictionary<string, string>
-            {
-                { "SPiParentTableName", sPiParentTableName.ToUpper() },
-            };
-
-            if (bOnlyOtherRolesNeeded)
-            {
-                sbSql = string.Concat(sbSql, " AND GT.SYSTEM_TABLE_NAME NOT IN ('EMPLOYEES', 'DRIVERS', 'MEDICAL_STAFF', 'PHYSICIANS', 'PATIENTS', 'WITNESS') ");
-            }
-
-            sbSql = string.Concat(sbSql, " AND CXC.DELETED_FLAG = 0 " +
-                            " AND UPPER(G.SYSTEM_TABLE_NAME) = ~SPiParentTableName~" +
-                            " ORDER BY G.SYSTEM_TABLE_NAME ");
-
-
-            using DbReader objReader = DbFactory.ExecuteReader(p_connString, sbSql.ToString(), parms);
-            while (objReader.Read())
-            {
-                if (sList.ToString() == "")
-                    sList.Append(objReader.GetValue("EXCLUDED_ID"));
-                else
-                {
-                    sList.Append(",");
-                    sList.Append(objReader.GetValue("EXCLUDED_ID"));
-                }
-            }
-
-            return sList.ToString();
-        }
-
-        public static string HTMLCustomEncode(string inputString)
-        {
-            string encodedString = System.Web.HttpUtility.HtmlEncode(inputString);
-            while (encodedString.Contains("&amp;"))
-                encodedString = encodedString.Replace("&amp;", "&");
-
-            return encodedString;
-        }
-
-        /// <summary>
-        /// Function Returns the File Path by Combining the Client Name
-        /// </summary>
-        /// <param name="p_iClientId">Client Id</param>
-        /// <param name="sClientName">Client Name</param>
-        /// <returns></returns>
-   		public static string GetFormatFilePath(int p_iClientId, string sClientName, string p_sKey, IConfiguration appConfigKeys)
-        {
-            try
-            {
-                RMConfigurator objRMConfig = new RMConfigurator(appConfigKeys);
-                if (!string.IsNullOrEmpty(sClientName))
-                {
-                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\" + sClientName + @"\";
-                }
-                else
-                {
-                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\";
-                }
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("FundManager.GetEOBDetailedInformation.Error", p_iClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// Gets the value of specified Key from config file
-        /// </summary>
-        /// <param name="p_sTagName">Tag Name whose value to be fetched</param>
-        /// <returns>Value from config file</returns>
-   		public static string GetValueFromConfigFile(string p_sTagName, string p_sConnectionString, int p_iClientId, string p_sSectionName, IConfiguration appConfigKeys)
-        {
-            try
-            {
-                return RMConfigurationManager.GetNameValueSectionSettings(p_sSectionName, p_sConnectionString, p_iClientId, appConfigKeys)[p_sTagName];
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("FundManager.GetEOBDetailedInformation.Error", p_iClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// Function for retreive file data from database.
-        /// </summary>
-        /// <param name="sFileName"></param>
-        /// <param name="sConnectionString"></param>
-        /// <returns></returns>
-        public static MemoryStream RetreiveTempFileFromDB(IConfiguration configKeys, string sFileName, string sConnectionString, int p_iClientId,
-            StorageType objStorageType = StorageType.Temporary, string p_sFilter = "") //mbahl3 
-        {
-            MemoryStream objMemoryStream = null;
-            bool bCloudDeployed = false;
-            string sCloudTempLocation = string.Empty;
-            StorageTypeEnumeration.TempStorageType enumStoageType;
-
-            GetCloudSetting(ref bCloudDeployed, ref sCloudTempLocation, configKeys);//RMA-57212
-
-            try
-            {
-                if (bCloudDeployed)
-                {
-                    enumStoageType = (StorageTypeEnumeration.TempStorageType)Enum.Parse(typeof(StorageTypeEnumeration.TempStorageType), sCloudTempLocation);
-                    ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(enumStoageType);
-                    if (objFile != null)
-                    {
-                        Dictionary<string, string> parms = new Dictionary<string, string>();
-
-                        // npadhy RMACLOUD-2418 - ISO Compatible with Cloud
-                        // If the Filter is not coming then use the FileName as Filter
-                        // Otherwise use the filter being passed
-                        if (p_sFilter == string.Empty)
-                            parms.Add("sqlFilter", string.Format("FILENAME= '{0}'", sFileName));
-                        else
-                            parms.Add("sqlFilter", p_sFilter);
-                        parms.Add("ConnString", sConnectionString);
-
-                        if (objStorageType == StorageType.Permanent) //mbahl3
-                        {
-                            parms.Add("StorageType", "Permanent");
-
-                        }
-
-                        byte[] bFileContent = objFile.Get(parms);
-                        if (bFileContent != null) // Add by ksingh50 for avoid error if file does not available.
-                            objMemoryStream = new MemoryStream(bFileContent);
-                    }
-                }
-                return objMemoryStream;
-
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.RetreiveTempFileFromDB", p_iClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// Overloaded function for passing byte[]
-        /// </summary>
-        /// <param name="sFileName"></param>
-        /// <param name="sConnectionString"></param>
-        /// <param name="p_iClientId"></param>
-        /// <param name="objStorageType"></param>
-        /// <param name="p_sModuleName"></param>
-        /// <param name="p_curFileType"></param>
-        /// <param name="p_iRelatedId"></param>
-        /// <param name="file"></param>
-        public static void InsertTempFileIntoDB(Dictionary<string, object> parameters,
-           StorageType objStorageType = StorageType.Permanent, string p_sModuleName = "", FileType p_curFileType = FileType.None, int p_iRelatedId = 0, byte[] file = null)
-        {
-            IConfiguration configKeys = parameters["configuration"] as IConfiguration;
-            string sFileName = parameters["filename"] as string;
-            string sConnectionString = parameters["connectionstring"] as string;
-            int p_iClientId = (int)parameters["clientid"];
-            bool bCloudDeployed = false;
-            string sCloudTempLocation = string.Empty;
-            StorageTypeEnumeration.TempStorageType enumStoageType;
-
-            GetCloudSetting(ref bCloudDeployed, ref sCloudTempLocation, configKeys);//RMA-57212
-
-            try
-            {
-                if (bCloudDeployed)
-                {
-                    enumStoageType = (StorageTypeEnumeration.TempStorageType)Enum.Parse(typeof(StorageTypeEnumeration.TempStorageType), sCloudTempLocation);
-                    ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(enumStoageType);
-                    if (objFile != null)
-                    {
-                        Dictionary<string, string> parms = new Dictionary<string, string>
-                        {
-                            { "filename", sFileName },
-                            { "ConnString", sConnectionString }
-                        };
-                        if (objStorageType == StorageType.Permanent)
-                        {
-                            parms.Add("StorageType", "Permanent");
-
-                        }
-                        parms.Add("ModuleName", p_sModuleName);
-                        parms.Add("DocumentType", p_curFileType.ToString());
-                        parms.Add("RelatedId", p_iRelatedId.ToString());
-
-                        objFile.Add(parms, file);
-                    }
-                }
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.InsertTempFileIntoDB", p_iClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// Function for getting Cloud setting for web.config
-        /// </summary>
-        /// <param name="bCloudDeployed"></param>
-        /// <param name="sCloudTempLocation"></param>
-        public static void GetCloudSetting(ref bool bCloudDeployed, ref string sCloudTempLocation, IConfiguration configKeys)//RMA-57212
-        {
-            bCloudDeployed = configKeys.GetValue<bool>("CloudDeployed");
-            sCloudTempLocation = configKeys.GetValue<string>("CloudTempLocation");
-        }
-
-        public class CacheTable
-        {
-            private readonly int m_iClientId = 0;
-
-            readonly CacheCommonFunctions objCacheCommonFunctions;
-
-            public CacheTable(int p_iClientId, IConfiguration configJson)
-            {
-                m_iClientId = p_iClientId;
-                objCacheCommonFunctions = new CacheCommonFunctions(configJson);
-            }
-            public object this[string sKey]
-            {
-                get { return objCacheCommonFunctions.RetreiveValueFromCache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId); }
-                set { objCacheCommonFunctions.UpdateValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, value); }
-            }
-            public bool ContainsKey(object sKey)
-            {
-                return objCacheCommonFunctions.CheckIfKeyExists(String.Format("$$|MC|$$_{0}", sKey), m_iClientId);
-            }
-            public void Add(object sKey, object objValue)
-            {
-                try { objCacheCommonFunctions.AddValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, objValue); }
-                // Don't throw exception in case of failure.
-                catch
-                {
-                    // Don't throw exception in case of failure.
-                }
-            }
-            public void Remove(object sKey)
-            {
-                try
-                {
-                    objCacheCommonFunctions.RemoveValueFromCache($"$$|MC|$$_{sKey}", m_iClientId);
-                }
-                // Don't throw exception in case of failure.
-                catch
-                {
-                    // Don't throw exception in case of failure.
-                }
-            }
         }
 
         public enum CurrencyTypeSelected
@@ -353,6 +37,13 @@ namespace Claims.Common
             ClaimCurrencyTypeSelected = 3,
             PolicyCurrencyTypeSelected = 4,
             All = 5
+        }
+
+        public enum FileType
+        {
+            None = 0,
+            Import = 1,
+            Attachment = 2
         }
 
         public enum NavFormType
@@ -365,1042 +56,11 @@ namespace Claims.Common
             PolicyCurrencyCode = 6
         }
 
-        /// <summary>
-        /// Func For Remove Exponential Value
-        /// </summary>
-        /// <param name="length">Amount</param>
-        /// <returns>Non Exponential Amt</returns>
-        public static double RemoveExponentialVal(double amount)
+        public enum StorageType
         {
-            if (Math.Abs(amount) < 0.000001)
-                amount = 0d;
-
-            return amount;
+            Temporary = 1,
+            Permanent = 2
         }
-
-        /// <summary>
-        // This function verifies whether assembly name (passed as argument) was called or not, after ProcessRequest() funtion of RiskmasterService assembly
-        // For example, When argument passed is "Scripting", then function verifies whether Custom Script is calling assembly or not.
-        /// <summary>
-        public static bool CheckCallingStack(string Key)
-        {
-            StackTrace stackTrace = new StackTrace();
-            StackFrame[] frames = stackTrace.GetFrames();
-            string sServiceAssembly = "RiskmasterService";
-
-            var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly));
-            return script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
-        }
-
-
-        public static string ConvertCurrencyByShortCodeFormat(int iCurrencyCode, double dAmt, string p_sConnString, int p_iClientId)
-        {
-            string sRet = string.Empty;
-            string sCurrDesc = string.Empty;
-            string sCurrShortCode = string.Empty;
-
-
-            if (iCurrencyCode > 0)
-            {
-                DataSet dsCurr = DbFactory.GetDataSet(p_sConnString, "SELECT CODE_DESC,SHORT_CODE FROM CODES_TEXT WHERE CODE_ID=" + iCurrencyCode.ToString(), p_iClientId);
-                if (dsCurr != null && dsCurr.Tables[0].Rows.Count != 0)
-                {
-                    sCurrDesc = dsCurr.Tables[0].Rows[0][0].ToString();
-                    sCurrShortCode = dsCurr.Tables[0].Rows[0][1].ToString();
-                }
-
-                if (!string.IsNullOrEmpty(sCurrDesc.ToString()))
-                {
-                    string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCurrDesc.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c} ", dAmt);
-                    NumberFormatInfo format = new CultureInfo(System.Threading.Thread.CurrentThread.CurrentCulture.Name).NumberFormat;
-                    sCurrShortCode = sCurrShortCode.Replace(format.CurrencySymbol, "");
-                    sCurrShortCode += " ";
-                    sRet = sRet.Replace(format.CurrencySymbol, sCurrShortCode);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-            return sRet;
-        }
-
-        public static string ConvertByCurrencyCode(int iCurrCode, double p_dAmt, string p_sConnString, int p_iClientId, IConfiguration configJson)
-        {
-            string sRet = string.Format("{0:c}", p_dAmt);
-            string sKey = string.Format("CUL_{0}", iCurrCode);
-            if (m_Cache is null)
-            {
-                m_Cache = new CacheTable(p_iClientId, configJson);
-            }
-
-            object sCulture;
-            if (m_Cache.ContainsKey(sKey))
-            {
-                sCulture = m_Cache[sKey];
-            }
-            else
-            {
-                sCulture = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCurrCode);
-                m_Cache.Add(sKey, sCulture);
-            }
-            // akaushik5 Changed for MITS 35846 Ends
-
-            string sCurrCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-            if (!string.IsNullOrEmpty(Convert.ToString(sCulture)))
-            {
-                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(Convert.ToString(sCulture).Split('|')[1]);
-                sRet = string.Format("{0:c}", p_dAmt);
-                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCurrCulture);
-            }
-            return sRet;
-        }
-
-        /// <summary>
-        /// Created By: Deb Jena
-        /// </summary>
-        /// <param name="iGlobalId">Any Global Unique ID</param>
-        /// <param name="dAmt">Amount to be converted to other currency</param>
-        /// <param name="eNavType">Navigation Type</param>
-        /// <param name="p_sConnString">Main DB Connection</param>
-        /// <returns></returns>
-        public static string ConvertCurrency(int iGlobalId, double dAmt, NavFormType eNavType, string p_sConnString, int p_iClientId, IConfiguration configJson)
-        {
-            string sRet = string.Format("{0:c}", dAmt);
-            switch (eNavType)
-            {
-                case NavFormType.None:
-                    sRet = ConvertCurrencyForNone(dAmt, p_sConnString, sRet);
-                    break;
-                case NavFormType.Reserve:
-                    sRet = ConvertCurrencyForReserve(iGlobalId, dAmt, p_sConnString, sRet);
-                    break;
-                case NavFormType.PolicyCurrencyCode:  //Payal RMA:17184 Starts
-                    sRet = ConvertCurrencyForPolicyCurrencyCode(iGlobalId, dAmt, p_sConnString, sRet);
-                    break;
-                case NavFormType.Auto:
-                    sRet = ConvertCurrencyForAuto(iGlobalId, dAmt, p_sConnString, sRet);
-                    break;
-                case NavFormType.Claim:
-                    sRet = ConvertCurrencyForClaim(iGlobalId, dAmt, p_sConnString, sRet);
-                    break;
-                case NavFormType.Funds:
-                    sRet = ConvertCurrencyForFunds(iGlobalId, dAmt, p_sConnString, p_iClientId, configJson, sRet);
-                    break;
-            }
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForFunds(int iGlobalId, double dAmt, string p_sConnString, int p_iClientId, IConfiguration configJson, string sRet)
-        {
-            string sKey = string.Format("CLAIMCURRCODE_{0}", iGlobalId);
-            object iFClaimCurrCode;
-            m_Cache ??= new CacheTable(p_iClientId, configJson);
-
-            if (m_Cache.ContainsKey(sKey))
-            {
-                iFClaimCurrCode = m_Cache[sKey];
-            }
-            else
-            {
-                iFClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS WHERE TRANS_ID=" + iGlobalId);
-                m_Cache.Add(sKey, iFClaimCurrCode);
-            }
-            if (Convert.ToInt32(iFClaimCurrCode) > 0)
-            {
-                sKey = string.Format("CODEDESC_{0}", iFClaimCurrCode);
-                object sClaimCurr;
-                if (m_Cache.ContainsKey(sKey))
-                {
-                    sClaimCurr = m_Cache[sKey];
-                }
-                else
-                {
-                    sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iFClaimCurrCode.ToString());
-                    m_Cache.Add(sKey, sClaimCurr);
-                }
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForClaim(int iGlobalId, double dAmt, string p_sConnString, string sRet)
-        {
-            object iCClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
-            if (Convert.ToInt32(iCClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCClaimCurrCode.ToString());
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForAuto(int iGlobalId, double dAmt, string p_sConnString, string sRet)
-        {
-            object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);
-            if (Convert.ToInt32(iAClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iAClaimCurrCode.ToString());
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForPolicyCurrencyCode(int iGlobalId, double dAmt, string p_sConnString, string sRet)
-        {
-            object iPolicyCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CURRENCY_CODE FROM POLICY WHERE POLICY_ID IN (SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID= " + iGlobalId + ")");
-            if (Convert.ToInt32(iPolicyCurrCode) > 0)
-            {
-                object sPolicyCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iPolicyCurrCode.ToString());
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sPolicyCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sPolicyCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForReserve(int iGlobalId, double dAmt, string p_sConnString, string sRet)
-        {
-            object iRClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
-            if (Convert.ToInt32(iRClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iRClaimCurrCode.ToString());
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        private static string ConvertCurrencyForNone(double dAmt, string p_sConnString, string sRet)
-        {
-            object iBaseCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE  FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
-            if (Convert.ToInt32(iBaseCurrCode) > 0)
-            {
-                object sBaseCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iBaseCurrCode.ToString());
-                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                if (!string.IsNullOrEmpty(sBaseCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sBaseCurr.ToString().Split('|')[1]);
-                    sRet = string.Format("{0:c}", dAmt);
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
-                }
-            }
-
-            return sRet;
-        }
-
-        public static bool CheckFinancialKeySetupForCarrier(string sConnectionString, string sFormName)
-        {
-            int iLOBCode = 0;
-            bool bCarrier = false;
-            if (sFormName.Equals("claimgc.xml") || sFormName.Equals("claimpc.xml") || sFormName.Equals("claimva.xml") || sFormName.Equals("claimwc.xml") || sFormName.Equals("claimhc.xml") || sFormName.Equals("claimdi.xml"))
-            {
-                switch (sFormName)
-                {
-                    case "claimgc.xml":
-                        iLOBCode = 241;
-                        break;
-                    case "claimpc.xml":
-                        iLOBCode = 845;
-                        break;
-                    case "claimva.xml":
-                        iLOBCode = 242;
-                        break;
-                    case "claimwc.xml":
-                        iLOBCode = 243;
-                        break;
-                    case "claimhc.xml":
-                        iLOBCode = 847;
-                        break;
-                    case "claimdi.xml":
-                        iLOBCode = 844;
-                        break;
-                }
-                object objCount = DbFactory.ExecuteScalar(sConnectionString, string.Format("SELECT 1 FROM FINANCIAL_KEY WHERE LOB_CODE = {0} and INC_POL_COVERAGE != 0", iLOBCode));
-                if (iLOBCode != 0 && objCount != null && objCount != System.DBNull.Value && Conversion.CastToType<Int32>(objCount.ToString(), out _) > 0)
-                {
-                    bCarrier = true;
-                }
-            }
-            return bCarrier;
-        }
-
-        public static string GetCulture(int iGlobalId, NavFormType eNavType, string p_sConnString)
-        {
-            string sCulture = string.Empty;
-            switch (eNavType)
-            {
-                case NavFormType.None:
-                    sCulture = GetCultureForNone(p_sConnString, sCulture);
-                    break;
-                case NavFormType.Reserve:
-                    sCulture = GetCultureForReserve(iGlobalId, p_sConnString, sCulture);
-                    break;
-                case NavFormType.PolicyCurrencyCode:  //Payal RMA:17184
-                    sCulture = GetCultureForPolicyCurrencyCode(iGlobalId, p_sConnString, sCulture);
-                    break;
-                case NavFormType.Auto:
-                    sCulture = GetCultureForAuto(iGlobalId, p_sConnString, sCulture);
-                    break;
-                case NavFormType.Claim:
-                    sCulture = GetCultureForClaim(iGlobalId, p_sConnString, sCulture);
-                    break;
-                case NavFormType.Funds:
-                    sCulture = GetCultureForFunds(iGlobalId, p_sConnString, sCulture);
-                    break;
-            }
-            return sCulture;
-        }
-
-        private static string GetCultureForFunds(int iGlobalId, string p_sConnString, string sCulture)
-        {
-            object iFClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS WHERE TRANS_ID=" + iGlobalId);
-            if (Convert.ToInt32(iFClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iFClaimCurrCode.ToString());
-
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                }
-            }
-
-            return sCulture;
-        }
-
-        private static string GetCultureForClaim(int iGlobalId, string p_sConnString, string sCulture)
-        {
-            object iCClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
-            if (Convert.ToInt32(iCClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCClaimCurrCode.ToString());
-
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                }
-            }
-
-            return sCulture;
-        }
-
-        private static string GetCultureForAuto(int iGlobalId, string p_sConnString, string sCulture)
-        {
-            object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);
-            if (Convert.ToInt32(iAClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iAClaimCurrCode.ToString());
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                }
-            }
-
-            return sCulture;
-        }
-
-        private static string GetCultureForPolicyCurrencyCode(int iGlobalId, string p_sConnString, string sCulture)
-        {
-            object iPolicyCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT POLICY_CURR_CODE FROM  RESERVE_CURRENT WHERE POLICY_CURR_CODE <> 0 AND CLAIM_ID=" + iGlobalId);
-            if (Convert.ToInt32(iPolicyCurrCode) > 0)
-            {
-                object sPolicyCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iPolicyCurrCode.ToString());
-                if (!string.IsNullOrEmpty(sPolicyCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sPolicyCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                }
-            }
-
-            return sCulture;
-        }
-
-        private static string GetCultureForReserve(int iGlobalId, string p_sConnString, string sCulture)
-        {
-            object iRClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM  RESERVE_CURRENT WHERE CLAIM_CURR_CODE <> 0 AND CLAIM_ID=" + iGlobalId);
-            if (Convert.ToInt32(iRClaimCurrCode) > 0)
-            {
-                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iRClaimCurrCode.ToString());
-                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-                }
-            }
-
-            return sCulture;
-        }
-
-        private static string GetCultureForNone(string p_sConnString, string sCulture)
-        {
-            object iBaseCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE  FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
-            if (Convert.ToInt32(iBaseCurrCode) > 0)
-            {
-                object sBaseCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iBaseCurrCode.ToString());
-                if (!string.IsNullOrEmpty(sBaseCurr.ToString()))
-                {
-                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sBaseCurr.ToString().Split('|')[1]);
-                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
-
-                }
-            }
-
-            return sCulture;
-        }
-
-        public static double ExchangeRateSrc2Dest(int iSourceCurrCode, int iDestCurrCode, string p_sConnString, int p_iClientId, IConfiguration configJson)
-        {
-            try
-            {
-                if (IsUseMultiCurrency(p_sConnString, p_iClientId, configJson) != 0)
-                {
-                    if (iSourceCurrCode == 0)
-                        iSourceCurrCode = GetBaseCurrencyCode(p_sConnString);
-                    if (iDestCurrCode == 0)
-                        iDestCurrCode = GetBaseCurrencyCode(p_sConnString);
-
-                    if (iSourceCurrCode == iDestCurrCode)
-                    {
-                        return 1;
-                    }
-
-                    return GetExchangeRate(iSourceCurrCode, iDestCurrCode, p_sConnString, p_iClientId);
-                }
-                else
-                {
-                    return 1;
-                }
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception e)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.ExchangeRateError", p_iClientId), e);
-            }
-        }
-
-        public static int GetBaseCurrencyCode(string sConnString)
-        {
-            object oBaseCurrCode = DbFactory.ExecuteScalar(sConnString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
-            return int.Parse(Conversion.ConvertObjToStr(oBaseCurrCode));
-        }
-
-        /// <summary>
-        /// Prepares the query for fetching the codes based on the language code of the user who has logged in.
-        /// </summary>
-        /// Created by Amandeep Kaur 24/12/2012
-        /// <returns>XmlDocument</returns>
-        public static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, int p_iLangCode, IConfiguration configJson)
-        {
-            StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
-            int iIndex = p_sSQL.IndexOf("ORDER BY");
-            string p_sSQLNew = string.Empty;
-            string sGroupCmd = string.Empty;
-            string[] arrOrderByQueries = null;
-            string sOrderBy = string.Empty;
-            string sOrderByQuery = string.Empty;
-            int iOrderIndex = -1;
-            p_sSQLNew = p_sSQL;
-            if (iIndex > 0)
-            {
-                string sOrderByCmd = p_sSQL[iIndex..];
-                p_sSQL = p_sSQL.Replace(sOrderByCmd, "");
-
-                if (!string.IsNullOrEmpty(sOrderByCmd))
-                {
-                    arrOrderByQueries = sOrderByCmd.Split(',');
-                    int i = 1;
-                    foreach (string sQuery in arrOrderByQueries)
-                    {
-                        sOrderByQuery = sQuery.Replace("ORDER BY", "");
-                        sOrderByQuery = sOrderByQuery.Trim();
-                        iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
-                        sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
-                        p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
-                        p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
-                        sOrderBy = $"{sOrderBy}{sQuery.Replace(sOrderByQuery, " CODE" + i)},";
-                        i++;
-                    }
-                }
-                p_sSQLNew = p_sSQL;
-            }
-            int iGpByIndex = p_sSQL.IndexOf("GROUP BY");
-            if (iGpByIndex > 0)
-            {
-                sGroupCmd = p_sSQLNew[iGpByIndex..];
-                p_sSQLNew = p_sSQLNew.Replace(sGroupCmd, "");
-            }
-            if (!p_sTableName.Contains(','))
-            {
-                sReturn.Append(p_sSQL.Replace("1033", p_iLangCode.ToString()) + " UNION " + p_sSQLNew.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
-                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "') AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode.ToString() + ")");
-            }
-            else
-            {
-                sReturn.Append(p_sSQL.Replace("1033", p_iLangCode.ToString()) + " UNION " + p_sSQLNew.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
-                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID IN (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME IN ( " + p_sTableName + " ) ) AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode.ToString() + ")");
-            }
-            if (iGpByIndex > 0)
-            {
-                sReturn.Append(sGroupCmd);
-            }
-            if (iIndex > 0)
-            {
-                string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
-                if (!string.IsNullOrEmpty(sComma))
-                {
-                    sOrderBy = sOrderBy[0..^1];
-                }
-                sReturn.Append(sOrderBy);
-            }
-
-            return sReturn;
-        }
-
-        /// <summary>
-        ///  Log message if debug mode is enabled.
-        /// </summary>
-        /// <param name="message">Message to be write on console</param>
-        /// <param name="inSameLine">If true current and next message will be print in same line.</param>
-        /// <param name="objConsoleColor"></param>
-        /// <param name="bIsDebugMode"></param>
-        public static void DebugModeLog(string message, bool inSameLine = false, ConsoleColor objConsoleColor = ConsoleColor.White, bool bIsDebugMode = false)
-        {
-            if (bIsDebugMode)
-            {
-                Console.ForegroundColor = objConsoleColor;
-                if (!inSameLine)
-                {
-                    Console.WriteLine(message);
-                }
-                else
-                {
-                    Console.Write(message);
-                }
-                Console.ForegroundColor = ConsoleColor.White;
-            }
-        }
-
-        public static string GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE PolicySystemTypeInd)
-        {
-            return PolicySystemTypeInd switch
-            {
-                Constants.POLICY_SYSTEM_TYPE.POINT => "POINT",
-                Constants.POLICY_SYSTEM_TYPE.INTEGRAL => "INTEGRAL",
-                Constants.POLICY_SYSTEM_TYPE.STAGING => "STAGING",
-                Constants.POLICY_SYSTEM_TYPE.CLCSA => "CLCSA",
-                Constants.POLICY_SYSTEM_TYPE.RMA => "RMA INTERNAL",
-                _ => string.Empty,
-            };
-        }
-
-        /// <summary>
-        /// Update the error message according to the language code
-        /// </summary>
-        /// <param name="p_sKeyValue"></param>
-        /// <param name="p_sLangCode"></param>
-        /// <returns></returns>
-        public static string FilterBusinessMessage(string p_sKeyValue, string p_sLangCode, IConfiguration configJson)
-        {
-            string[] sDataSeparator = { "~*~" };
-            string[] ArrErrMsg = p_sKeyValue.Split(sDataSeparator, StringSplitOptions.None);
-            string sReturnMsg = string.Empty;
-            string sKeyId = string.Empty;
-            try
-            {
-                if (!p_sKeyValue.Contains("|^|"))
-                {
-                    return p_sKeyValue;
-                }
-                string sLangCode = p_sLangCode;
-                sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
-
-                if (string.IsNullOrEmpty(sReturnMsg))
-                {
-                    sLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
-                    sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
-                }
-
-                string[] sLangSeparator = { sLangCode };
-                string[] sArr = sReturnMsg?.Split(sLangSeparator, StringSplitOptions.None);
-                if (sArr?.Length > 1)
-                {
-                    sKeyId = sArr[0].Replace("|^|", "");
-                    sReturnMsg = sArr[^1].Replace("|^|", "");
-                }
-
-            }
-            catch (Exception)
-            {
-                // Don't throw exception in case of failure. 
-            }
-            return (!string.IsNullOrEmpty(sKeyId) ? sReturnMsg : p_sKeyValue);
-        }
-
-        /// <summary>
-        /// Update the error message according to the base language code 
-        /// </summary>
-        /// <param name="p_sKeyValue"></param>
-        /// <returns></returns>
-        public static string FilterBusinessMessage(string p_sKeyValue, IConfiguration configJson)
-        {
-            try
-            {
-                string sBaseLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
-                return FilterBusinessMessage(p_sKeyValue, sBaseLangCode, configJson);
-            }
-            catch
-            {
-                return p_sKeyValue;
-            }
-        }
-
-
-        private static int GetMultiCurrencyValue(string p_sConnString, string sKey, int p_iClientId, IConfiguration configJson)
-        {
-            int iReturnValue = 0;
-            if (m_Cache == null)
-            {
-                m_Cache = new CacheTable(p_iClientId, configJson);
-            }
-            object oUseMultiCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_MULTI_CURRENCY'");
-            if (oUseMultiCurr != null)
-            {
-                m_Cache.Add(sKey, oUseMultiCurr);
-                iReturnValue = Conversion.CastToType<int>(Conversion.ConvertObjToStr(oUseMultiCurr), out _);
-            }
-            return iReturnValue;
-        }
-
-        private static double GetExchangeRate(int iSourceCurrCode, int iDestCurrCode, string p_sConnString, int p_iClientId)
-        {
-
-            object oExhRate = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT EXCHANGE_RATE FROM CURRENCY_RATE WHERE SOURCE_CURRENCY_CODE={0} AND DESTINATION_CURRENCY_CODE={1}", iSourceCurrCode, iDestCurrCode));
-            if (oExhRate == null || Convert.ToDouble(oExhRate) == 0)
-            {
-                object oSrcCurr = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID={0}", iSourceCurrCode));
-                object oDestCurr = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID={0}", iDestCurrCode));
-                throw new RMAppException(string.Format(Globalization.GetString("CommonFunctions.ExchangeRateError", p_iClientId), Conversion.ConvertObjToStr(oSrcCurr), Conversion.ConvertObjToStr(oDestCurr)));
-            }
-            else
-            {
-                return Conversion.ConvertObjToDouble(oExhRate, p_iClientId);
-            }
-        }
-
-        public static string HTMLCustomDecode(string inputString)
-        {
-            string DecodedString = System.Web.HttpUtility.HtmlDecode(inputString);
-            return DecodedString;
-        }
-
-        /// <summary>
-        /// Create Element and set inner text.
-        /// </summary>
-        /// <param name="p_objParentNode">Parent node</param>
-        /// <param name="p_sNodeName">Node Name</param>
-        /// <param name="p_sText">Text</param>
-        /// <param name="p_iPolicyId">Attribute name</param>
-        public static void CreateAndSetElement(XmlElement p_objParentNode, string p_sNodeName, string p_sText, int p_iEntityTableId, int p_iClientId)
-        {
-            try
-            {
-                XmlElement objChildNode = null;
-                CreateAndSetElement(p_objParentNode, p_sNodeName, p_sText, ref objChildNode, p_iClientId);
-                objChildNode.SetAttribute("value", p_iEntityTableId.ToString());
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
-            }
-        }
-        /// <summary>
-        /// Create Element and set inner text.
-        /// </summary>
-        /// <param name="p_objParentNode">Parent node</param>
-        /// <param name="p_sNodeName">Node Name</param>
-        /// <param name="p_sText">Text</param>
-        /// <param name="p_objChildNode">Child Node</param>
-        public static void CreateAndSetElement(XmlElement p_objParentNode, string p_sNodeName, string p_sText, ref XmlElement p_objChildNode, int p_iClientId)
-        {
-            try
-            {
-                CreateElement(p_objParentNode, p_sNodeName, ref p_objChildNode, p_iClientId);
-                p_objChildNode.InnerText = p_sText;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
-            }
-        }
-
-        //hgupta30 RMA-54983 end
-        /// <summary>
-        /// Create Element
-        /// </summary>
-        /// <param name="p_objParentNode">Parent Node</param>
-        /// <param name="p_sNodeName">Child Node Name</param>
-        /// <param name="p_objChildNode">Child Node</param>
-        public static void CreateElement(XmlElement p_objParentNode, string p_sNodeName, ref XmlElement p_objChildNode, int p_iClientId)
-        {
-            try
-            {
-                p_objChildNode = p_objParentNode.OwnerDocument.CreateElement(p_sNodeName);
-                p_objParentNode.AppendChild(p_objChildNode);
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
-            }
-        }
-
-        ///  //mbahl3 jira RMA-8486
-        /// <summary>
-        /// Scripting assembly overload for CreateClaimActivityLog
-        /// </summary>     
-        public static void CreateClaimActivityLog(string p_connString, string p_userName, string p_ClaimId, int p_ActType, string p_LogText)
-        {
-            if (CheckCallingStack("Riskmaster.Scripting"))
-            {
-                CreateClaimActivityLog(p_connString, p_userName, p_ClaimId, p_ActType, p_LogText, 0);
-            }
-            else
-            {
-                throw new RMAppException("CreateClaimActivityLog" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
-            }
-        }
-        //mbahl3 jira RMA-8486        
-        /// <summary>
-        /// Create the database entry for the claim activity log.
-        /// </summary>
-        /// <param name="p_connString">database connection string</param>
-        /// <param name="p_userName">user id</param>
-        /// <param name="p_ClaimId">claim id</param>
-        /// <param name="p_ActType">activity type</param>
-        /// <param name="p_LogText">Log text</param>
-        public static void CreateClaimActivityLog(string p_connString, string p_userName, string p_ClaimId, int p_ActType, string p_LogText, int p_iClientId)
-        {
-            DbConnection objConn = null;
-            try
-            {
-
-                string[] arrClaimIds = p_ClaimId.Split(',');
-                for (int i = 0; i < arrClaimIds.Length; i++)
-                {
-                    objConn = DbFactory.GetDbConnection(p_connString);
-                    objConn.Open();
-                    DbCommand objCommand = objConn.CreateCommand();
-                    string sSql = string.Concat("INSERT INTO CLAIM_ACTIVITY_LOG(CLAIM_ID, ACTIVITY_TYPE_CODE, ADDED_BY_USER, DTTM_RCD_ADDED, LOG_TEXT) VALUES("
-                                        , Conversion.CastToType<int>(arrClaimIds[i].ToString(), out _), ",", p_ActType, ",'", p_userName, "',", Conversion.ToDbDateTime(Conversion.GetOverRideDate(p_iClientId, null, null)), ",'", p_LogText.Replace("'", "''"), "')");
-                    objCommand.Parameters.Clear();
-                    objCommand.CommandText = sSql;
-                    objCommand.ExecuteNonQuery();
-                }
-
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.CreateClaimActivityLog", p_iClientId),
-                    p_objExp);
-            }
-            finally
-            {
-                if (objConn != null)
-                {
-                    if (objConn.State == System.Data.ConnectionState.Open)
-                    {
-                        objConn.Close();
-                    }
-                    objConn.Dispose();
-                }
-            }
-        }
-
-        public static void CreateLogForFASInterface(string p_connString, int iRowId, int p_iClaimId, int p_iClientId)
-        {
-            DbConnection objConn = null;
-            try
-            {
-                objConn = DbFactory.GetDbConnection(p_connString);
-                objConn.Open();
-                string sSql;
-                if (iRowId == 0)
-                {
-                    int iNextUniqueId = Utilities.GetNextUID(p_connString, "RMA_FAS_CLAIM_EXP", p_iClientId);
-                    sSql = "INSERT INTO RMA_FAS_CLAIM_EXP (ROW_ID,CLAIM_ID,FAS_CLAIM_FLAG, DTTM_RCD_LAST_UPD) VALUES" + " (" + iNextUniqueId + "," + p_iClaimId + "," + 0 + "," + System.DateTime.Now.ToString("yyyyMMddHHmmss") + ")";
-                }
-                else
-                {
-                    sSql = "UPDATE RMA_FAS_CLAIM_EXP SET CLAIM_ID = " + p_iClaimId + " ,FAS_CLAIM_FLAG = " + 0 + " ,DTTM_RCD_LAST_UPD=" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + " WHERE ROW_ID=" + iRowId;
-                }
-                objConn.ExecuteNonQuery(sSql);
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.CreateLogForFASInterface", p_iClientId), p_objExp);
-            }
-            finally
-            {
-                if (objConn != null)
-                {
-                    if (objConn.State == System.Data.ConnectionState.Open)
-                    {
-                        objConn.Close();
-                    }
-                    objConn.Dispose();
-                }
-            }
-        }
-
-        public static string GetSubForLoggedInUser(string m_sSecConnectString, string iUserId, int iClientId, long dataSourceId)
-        {
-            string loginNames = string.Empty;
-            try
-            {
-                Dictionary<string, object> sqlParameters = new Dictionary<string, object>
-                {
-                    { "userId", iUserId },
-                    { "dsnId", dataSourceId },
-                };
-                DbConnection objDbConn;
-                using (objDbConn = DbFactory.GetDbConnection(m_sSecConnectString))
-                {
-                    StringBuilder query = new StringBuilder();
-                    List<string> lstLoginName = new List<string>();
-                    objDbConn.Open();
-                    if (objDbConn.DatabaseType != eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        query.Append("WITH SUBORDINATELEVEL(LOGIN_NAME,USER_ID, MANAGER_ID, LEVEL)");
-                        query.Append(" AS ( ");
-                        query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, USER_TABLE.MANAGER_ID, 1 FROM USER_TABLE ");
-                        query.Append(" INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                        query.Append(" WHERE USER_DETAILS_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
-                        query.Append(" UNION ALL");
-                        query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,U.USER_ID, U.MANAGER_ID, S.LEVEL+1 FROM USER_TABLE AS U ");
-                        query.Append("INNER JOIN USER_DETAILS_TABLE ON U.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                        query.Append(" JOIN SUBORDINATELEVEL AS S");
-                        query.Append(" ON U.MANAGER_ID = S.USER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ )");
-                        query.Append(" SELECT DISTINCT LOGIN_NAME,USER_ID, LEVEL - 1  FROM SUBORDINATELEVEL ");
-                    }
-                    else
-                    {
-                        query.Append("SELECT DISTINCT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, LEVEL -1");
-                        query.Append(" FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                        query.Append(" START WITH USER_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
-                        query.Append(" CONNECT BY PRIOR USER_TABLE.USER_ID = USER_TABLE.MANAGER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
-
-                    }
-                    using DbReader objReader = objDbConn.ExecuteReader(query.ToString(), sqlParameters);
-                    while (objReader.Read())
-                    {
-                        lstLoginName.Add(Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]));
-
-                    }
-                    loginNames = string.Join(',', lstLoginName);
-                }
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.GetSubForLoggedInUser.Error", iClientId), p_objException);
-            }
-            return loginNames;
-        }
-
-        /// <summary>
-        /// Gets the query strings.
-        /// </summary>
-        /// <param name="request">The request.</param>
-        /// <param name="includeHtmlFragment">if set to <c>true</c> [include HTML fragment].</param>
-        /// <returns></returns>
-        public static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
-        {
-            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            return request.Query.Keys.ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
-                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
-        }
-
-        /// <summary>
-        /// Get Query String.
-        /// </summary>
-        /// <param name="request">request.</param>
-        /// <param name="key">key.</param>
-        /// <returns>string.</returns>
-        public static string GetQueryString(HttpRequest request, string key)
-        {
-            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            var queryStrings = request.Query;
-            if (queryStrings == null)
-            {
-                return string.Empty;
-            }
-
-            var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
-            if (string.IsNullOrEmpty(match.Value))
-            {
-                return string.Empty;
-            }
-
-            return objHtmlSanitizer.Sanitize(match.Value);
-        }
-
-        /// <summary>
-        /// Gets the page identifier.
-        /// </summary>
-        /// <param name="connString">The connection string.</param>
-        /// <param name="pageName">Name of the page.</param>
-        /// <param name="clientId">The client identifier.</param>
-        /// <returns></returns>
-        public static int GetPageId(string connString, string pageName, int clientId)
-        {
-            int pageId = default;
-            if (!string.IsNullOrEmpty(pageName))
-            {
-                string sSql = string.Format("SELECT PAGE_ID FROM PAGE_INFO WHERE PAGE_NAME='{0}'", pageName);
-                pageId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connString, sSql), clientId);
-            }
-            return pageId;
-        }
-
-        public static string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
-        {
-            StringBuilder sb = new StringBuilder();
-            foreach (var obj in requestParams)
-            {
-
-                if (obj.Key != "start")
-                {
-                    sb.Append(obj.Key + "=" + obj.Value + "&");
-                }
-                else
-                {
-                    sb.Append(obj.Key + "=" + pageNo + "&");
-                }
-            }
-
-            return "?" + sb.ToString().TrimEnd('&');
-        }
-
-        /// <summary>
-        /// Gets the server request scheme.
-        /// </summary>
-        /// <param name="configuration">The configuration.</param>
-        /// <returns></returns>
-        public static string GetServerRequestScheme(IConfiguration configuration, bool isHttpsScheme)
-        {
-            try
-            {
-                if (isHttpsScheme)
-                {
-                    return "https";
-                }
-                else
-                {
-                    return configuration.GetValue<bool>("UseSslOnLoadBalancer") ? "https" : "http";
-                }
-            }
-            catch
-            {
-                return "http";
-            }
-        }
-
-        /// <summary>
-        /// Formats the href.
-        /// </summary>
-        /// <param name="route">The route.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <returns></returns>
-        public static string FormatHref(string route, IConfiguration configuration, bool isHttpsScheme)
-        {
-            if (isHttpsScheme)
-                return route;
-            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty)) : string.Empty;
-        }
-        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration, string format = "")
-        {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration, format);
-            NavigationLinks navigationLinks = new NavigationLinks
-            {
-                First = new First() { Href = linkBuilder.FirstPage },
-                Last = new Last() { Href = linkBuilder.LastPage },
-                Next = new Next() { Href = linkBuilder.NextPage },
-                Prev = new Prev() { Href = linkBuilder.PreviousPage },
-                Self = new Self() { Href = linkBuilder.Self },
-            };
-            return navigationLinks;
-        }
-
-        public static bool PropertyExists(dynamic obj, string name)
-        {
-            if (obj == null) return false;
-            if (obj.GetType() == typeof(IDictionary<String, object>))
-            {
-                return obj.ContainsKey(name);
-            }
-            if (obj.GetType() == typeof(System.Dynamic.ExpandoObject))
-            {
-                return ((IDictionary<String, object>)obj).ContainsKey(name);
-            }
-            return obj.GetType().GetProperty(name) != null;
-        }
-
         public static bool AutoCalcDescAdj(string sConnStr, int iCountryID, int clientid)
         {
             bool usegst = false;
@@ -1417,90 +77,73 @@ namespace Claims.Common
             return usegst;
         }
 
-        public static bool ClaimActLogSetup(string p_connString, int p_iTableId, int p_iOperationId, ref string p_sLogText, ref int p_iActType)
-        {
-            if (CheckCallingStack("Riskmaster.Scripting"))
-            {
-                return ClaimActLogSetup(p_connString, p_iTableId, p_iOperationId, ref p_sLogText, ref p_iActType, 0);
-            }
-            else
-            {
-                throw new RMAppException("bClaimActLogSetup" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
-            }
-        }
-
-        /// <summary>
-        /// Verify the claim activity log setup for current table and operation.
-        /// </summary>
-        /// <param name="p_connString">database connection string</param>
-        /// <param name="p_iTableId">Table id of the physical table</param>
-        /// <param name="p_iOperationId">Operation performed on table</param>
-        /// <param name="p_sLogText">Log text saved in utilities by user</param>
-        /// <param name="p_iActType">Activity type mentioned in utilities by user</param>
-        /// <returns>True/False based upon setup defined in utilities</returns>
-        public static bool ClaimActLogSetup(string p_connString, int p_iTableId, int p_iOperationId, ref string p_sLogText, ref int p_iActType, int p_iClientId)
+        public static double CalculateClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
+#pragma warning restore S107 // Methods should not have too many parameters
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             DbConnection objConn = null;
-            bool bLogActivity = false;
+            string sConnectionString = p_sConnString;
+            double incurredAmount = 0.0;
+            double incurredAmount4Recoveryreserve = 0.0;
             try
             {
-                objConn = DbFactory.GetDbConnection(p_connString);
+                StringBuilder sbSQL = new StringBuilder();
+                objConn = DbFactory.GetDbConnection(sConnectionString);
                 objConn.Open();
-                string sSql = string.Concat("SELECT LOG_TEXT, ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF WHERE TABLE_ID = ", p_iTableId, "AND OPERATION_CODE =", p_iOperationId);
-                DbReader objReader = DbFactory.GetDbReader(p_connString, sSql);
-                if (objReader.Read())
-                {
-                    p_sLogText = objReader.GetValue("LOG_TEXT").ToString();
-                    p_iActType = Conversion.CastToType<int>(objReader.GetValue("ACTIVITY_TYPE_CODE").ToString(), out bool bInSucess);
-                    bLogActivity = true;
-                }
-                objReader.Close();
+                sbSQL.Remove(0, sbSQL.Length);
+                sbSQL.Append("select SUM(INCURRED_AMOUNT) MAX_INCURRED_AMOUNT from RESERVE_CURRENT where RC_ROW_ID != " + RcRowID + " AND  CLAIM_ID = " + p_iClaimId);
 
-                return bLogActivity;
+                if (!string.IsNullOrEmpty(recoverycode))
+                    sbSQL.Append(" and RESERVE_TYPE_CODE not in (" + recoverycode + ") ");
+
+                DbReader objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
+
+                using (objReader)
+                {
+                    if (objReader.Read())
+                    {
+                        incurredAmount = objReader.GetValue("MAX_INCURRED_AMOUNT") is DBNull ? 0.0 : Convert.ToDouble(objReader.GetValue("MAX_INCURRED_AMOUNT"));
+                    }
+                }
+
+                sbSQL.Remove(0, sbSQL.Length);
+                if (b_AddRecoveryReservetoTotalIncurredAmount && !string.IsNullOrEmpty(recoverycode))
+                {
+                    sbSQL.Append("select SUM(INCURRED_AMOUNT) MAX_INCURRED_AMOUNT from RESERVE_CURRENT where RC_ROW_ID != " + RcRowID + " AND  CLAIM_ID = " + p_iClaimId);
+                    sbSQL.Append(" and RESERVE_TYPE_CODE in (" + recoverycode + ") ");
+
+                    objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
+
+                    using (objReader)
+                    {
+                        if (objReader.Read())
+                        {
+                            if (objReader.GetValue("MAX_INCURRED_AMOUNT") is DBNull)
+                                incurredAmount4Recoveryreserve = 0.0;
+                            else
+                                incurredAmount4Recoveryreserve = Convert.ToDouble(objReader.GetValue("MAX_INCURRED_AMOUNT"));
+                        }
+                    }
+                }
+
+                sbSQL.Remove(0, sbSQL.Length);
+                if (!string.IsNullOrEmpty(recoverycode) && !string.IsNullOrEmpty(iCurrentReserveTypeCode) && string.Format(",{0},", recoverycode).Contains(string.Format(",{0},", iCurrentReserveTypeCode)))
+                    incurredAmount -= incurredAmount4Recoveryreserve;
+                else
+                    incurredAmount = incurredAmount - incurredAmount4Recoveryreserve + p_dAmount;
+                objConn.Close();
             }
-            catch (RMAppException)
+            catch (Exception p_objException)
             {
-                throw;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.bClaimActLogSetup", p_iClientId),
-                    p_objExp);
+                throw new RMAppException(Globalization.GetString("CommonFunctions.CheckClaimIncurredLimits.Error", p_iClientId), p_objException);
             }
             finally
             {
                 if (objConn != null)
-                {
-                    if (objConn.State == System.Data.ConnectionState.Open)
-                    {
-                        objConn.Close();
-                    }
                     objConn.Dispose();
-                }
             }
-        }
 
-        public static void GetGSTSettings(string sConnStr, int iCountryID, int clientid, ref bool usegst, ref double gstrate, ref bool autoCalcDescAdj)
-        {
-            try
-            {
-                if (iCountryID <= 0)
-                {
-                    iCountryID = -1;
-                }
-
-                using DbReader objrdr = DbFactory.ExecuteReader(sConnStr, "SELECT * FROM GST_SETTING WHERE COUNTRY_ID=" + iCountryID);
-                if (objrdr.Read())
-                {
-                    usegst = Conversion.ConvertObjToBool(objrdr.GetValue("USE_GST"), clientid);
-                    gstrate = Conversion.ConvertObjToDouble(objrdr.GetValue("GST_RATE"), clientid);
-                    autoCalcDescAdj = Conversion.ConvertObjToBool(objrdr.GetValue("AUTO_DESC_ADJ"), clientid);
-                }
-            }
-            catch (Exception)
-            {
-                // Don't throw exception.
-            }
+            return incurredAmount;
         }
 
         public static int CheckAddressDuplication(string sSearchString, string sConnectionString)
@@ -1544,10 +187,20 @@ namespace Claims.Common
             return objDbReader.Read() ? Conversion.ConvertObjToInt(objDbReader.GetValue("ADDRESS_ID"), iClientId) : 0;
         }
 
-        //JIRA RMA-16539 ajohari2
-        /// Scripting assembly overload for CheckClaimIncurredLimits
-        /// </summary>     
-#pragma warning disable S107 // Methods should not have too many parameters
+        /// <summary>
+        // This function verifies whether assembly name (passed as argument) was called or not, after ProcessRequest() funtion of RiskmasterService assembly
+        // For example, When argument passed is "Scripting", then function verifies whether Custom Script is calling assembly or not.
+        /// <summary>
+        public static bool CheckCallingStack(string Key)
+        {
+            StackTrace stackTrace = new StackTrace();
+            StackFrame[] frames = stackTrace.GetFrames();
+            string sServiceAssembly = "RiskmasterService";
+
+            var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly));
+            return script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
+        }
+
         public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, int p_holdreservecode, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1560,11 +213,7 @@ namespace Claims.Common
                 throw new RMAppException("CheckClaimIncurredLimits" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             }
         }
-        //npadhy  jira RMA-6416
 
-        //Jira 6385- Incurred Limit Start
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, int p_holdreservecode, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -1632,7 +281,6 @@ namespace Claims.Common
 
                         if (bUseSupAppReserves)
                         {
-
                             sbSQL.Remove(0, sbSQL.Length);
                             sbSQL.Append("SELECT USER_ID,CLAIM_INCURRED_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE =" + p_iLOB);
 
@@ -1644,7 +292,6 @@ namespace Claims.Common
 
                                     if (!(objReader.GetValue("CLAIM_INCURRED_MAX") is DBNull))
                                         dLobMaxAmount = Convert.ToDouble(objReader.GetValue("CLAIM_INCURRED_MAX").ToString());
-
                                 }
                                 objReader.Close();
                             }
@@ -1682,11 +329,9 @@ namespace Claims.Common
                                 objReader.Close();
                             }
                         }
-
                     }
                     objConn.Close();
                 }
-
             }
             catch (Exception p_objException)
             {
@@ -1704,116 +349,6 @@ namespace Claims.Common
             return bReturnValue;
         }
 
-        /// <summary>
-        /// Added for R8 enhancement of Supervisory approval to get claimtype.
-        /// </summary>
-        /// <author>Amitosh</author>
-        /// <param name="p_connString">Connection string to RMX DB</param>
-        /// <param name="claim_id">Claim ID</param>
-        /// <returns></returns>
-        public static int GetClaimType(string p_connString, int p_iClaimId)
-        {
-            DbReader objReader = null;
-            DbConnection objConn = null;
-            int iClaimTypeCode = 0;
-            try
-            {
-                objConn = DbFactory.GetDbConnection(p_connString);
-                string sSQL = " SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + p_iClaimId;
-                objConn.Open();
-                objReader = objConn.ExecuteReader(sSQL.ToString());
-                if (objReader.Read())
-                {
-                    iClaimTypeCode = Convert.ToInt32(objReader.GetValue("CLAIM_TYPE_CODE").ToString());
-                }
-            }
-            finally
-            {
-                objReader.Close();
-                objConn.Close();
-            }
-            return (iClaimTypeCode);
-        }
-
-        ///  npadhy implement the optional Client Id logic for Incurred Limits as well
-        /// <summary>
-        //JIRA RMA-16539 ajohari2
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-        public static double CalculateClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
-#pragma warning restore S107 // Methods should not have too many parameters
-#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
-        {
-            DbConnection objConn = null;
-            string sConnectionString = p_sConnString;
-            double incurredAmount = 0.0;
-            double incurredAmount4Recoveryreserve = 0.0;
-            try
-            {
-
-                StringBuilder sbSQL = new StringBuilder();
-                objConn = DbFactory.GetDbConnection(sConnectionString);
-                objConn.Open();
-                sbSQL.Remove(0, sbSQL.Length);
-                sbSQL.Append("select SUM(INCURRED_AMOUNT) MAX_INCURRED_AMOUNT from RESERVE_CURRENT where RC_ROW_ID != " + RcRowID + " AND  CLAIM_ID = " + p_iClaimId);
-
-                if (!string.IsNullOrEmpty(recoverycode))
-                    sbSQL.Append(" and RESERVE_TYPE_CODE not in (" + recoverycode + ") ");
-
-                DbReader objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
-
-                using (objReader)
-                {
-                    if (objReader.Read())
-                    {
-                        incurredAmount = objReader.GetValue("MAX_INCURRED_AMOUNT") is DBNull ? 0.0 : Convert.ToDouble(objReader.GetValue("MAX_INCURRED_AMOUNT"));
-                    }
-                }
-
-                sbSQL.Remove(0, sbSQL.Length);
-                if (b_AddRecoveryReservetoTotalIncurredAmount && !string.IsNullOrEmpty(recoverycode))
-                {
-                    sbSQL.Append("select SUM(INCURRED_AMOUNT) MAX_INCURRED_AMOUNT from RESERVE_CURRENT where RC_ROW_ID != " + RcRowID + " AND  CLAIM_ID = " + p_iClaimId);
-                    sbSQL.Append(" and RESERVE_TYPE_CODE in (" + recoverycode + ") ");
-
-                    objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
-
-                    using (objReader)
-                    {
-                        if (objReader.Read())
-                        {
-                            if (objReader.GetValue("MAX_INCURRED_AMOUNT") is DBNull)
-                                incurredAmount4Recoveryreserve = 0.0;
-                            else
-                                incurredAmount4Recoveryreserve = Convert.ToDouble(objReader.GetValue("MAX_INCURRED_AMOUNT"));
-                        }
-                    }
-
-                }
-
-                sbSQL.Remove(0, sbSQL.Length);
-                if (!string.IsNullOrEmpty(recoverycode) && !string.IsNullOrEmpty(iCurrentReserveTypeCode) && string.Format(",{0},", recoverycode).Contains(string.Format(",{0},", iCurrentReserveTypeCode)))
-                    incurredAmount -= incurredAmount4Recoveryreserve;
-                else
-                    incurredAmount = incurredAmount - incurredAmount4Recoveryreserve + p_dAmount;
-                objConn.Close();
-
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.CheckClaimIncurredLimits.Error", p_iClientId), p_objException);
-            }
-            finally
-            {
-                if (objConn != null)
-                    objConn.Dispose();
-            }
-
-            return incurredAmount;
-        }
-
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckCodeXCodeValidation(string p_connString, int iRoleTableId, int iClaimID, int iEntityID, bool bUseEntityRole, string sIncludedRole, string sEntityName, int p_iClientId, string sFromPage)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -1904,10 +439,51 @@ namespace Claims.Common
             return bSuccess;
         }
 
+        public static bool CheckFinancialKeySetupForCarrier(string sConnectionString, string sFormName)
+        {
+            int iLOBCode = 0;
+            bool bCarrier = false;
+            if (sFormName.Equals("claimgc.xml") || sFormName.Equals("claimpc.xml") || sFormName.Equals("claimva.xml") || sFormName.Equals("claimwc.xml") || sFormName.Equals("claimhc.xml") || sFormName.Equals("claimdi.xml"))
+            {
+                switch (sFormName)
+                {
+                    case "claimgc.xml":
+                        iLOBCode = 241;
+                        break;
+
+                    case "claimpc.xml":
+                        iLOBCode = 845;
+                        break;
+
+                    case "claimva.xml":
+                        iLOBCode = 242;
+                        break;
+
+                    case "claimwc.xml":
+                        iLOBCode = 243;
+                        break;
+
+                    case "claimhc.xml":
+                        iLOBCode = 847;
+                        break;
+
+                    case "claimdi.xml":
+                        iLOBCode = 844;
+                        break;
+                }
+                object objCount = DbFactory.ExecuteScalar(sConnectionString, string.Format("SELECT 1 FROM FINANCIAL_KEY WHERE LOB_CODE = {0} and INC_POL_COVERAGE != 0", iLOBCode));
+                if (iLOBCode != 0 && objCount != null && objCount != System.DBNull.Value && Conversion.CastToType<Int32>(objCount.ToString(), out _) > 0)
+                {
+                    bCarrier = true;
+                }
+            }
+            return bCarrier;
+        }
+
         ///  //mbahl3 jira RMA-8486
         /// <summary>
         /// Scripting assembly overload for CheckReserveLimits
-        /// </summary>     
+        /// </summary>
         public static bool CheckReserveLimits(int p_iClaimId, int p_iReserveTypeCode, double p_dAmount, int p_iUserId, int p_iGroupId, int p_iLOB, string p_sConnString)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
@@ -1918,21 +494,7 @@ namespace Claims.Common
                 throw new RMAppException("CheckReserveLimits" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
-        //mbahl3 jira RMA-8486
 
-        /// <summary>
-        /// Mgaba2: R8: SuperVisory Approval:Shifted Code from ReserveCurrent.cs 
-        /// </summary>
-        /// <param name="p_iClaimId"></param>
-        /// <param name="p_iReserveTypeCode"></param>
-        /// <param name="p_dAmount"></param>
-        /// <param name="p_iUserId"></param>
-        /// <param name="p_iGroupId"></param>
-        /// <param name="p_iLOB"></param>
-        /// <param name="p_sConnString"></param>
-        /// <returns></returns>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckReserveLimits(int p_iClaimId, int p_iReserveTypeCode, double p_dAmount, int p_iUserId, int p_iGroupId, int p_iLOB, string p_sConnString, int p_iClientId)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -1975,7 +537,6 @@ namespace Claims.Common
                             sList.Append(objReaderRec.GetValue("CODE_ID"));
                         }
                     }
-
                 }
 
                 string recoverycode = Convert.ToString(sList);
@@ -2002,7 +563,6 @@ namespace Claims.Common
                     sbSQL.Append(" AND CLAIM.LINE_OF_BUS_CODE = RESERVE_LIMITS.LINE_OF_BUS_CODE");
                     sbSQL.Append(" AND (RESERVE_TYPE_CODE=0 OR RESERVE_TYPE_CODE = " + p_iReserveTypeCode + ")");
                     sbSQL.AppendFormat(" AND (RESERVE_LIMITS.CLAIM_TYPE_CODE = 0 OR RESERVE_LIMITS.CLAIM_TYPE_CODE = {0})", Common.CommonFunctions.GetClaimType(sConnectionString, p_iClaimId));
-
 
                     objReader = objConn.ExecuteReader(sbSQL.ToString());
 
@@ -2035,7 +595,6 @@ namespace Claims.Common
 
                         if (bUseSupAppReserves)
                         {
-
                             sbSQL.Remove(0, sbSQL.Length);
                             sbSQL.Append("SELECT USER_ID,RESERVE_MAX FROM LOB_SUP_APPROVAL WHERE LOB_CODE =" + p_iLOB);
 
@@ -2082,7 +641,6 @@ namespace Claims.Common
                     }
                     objConn.Close();
                 }
-
             }
             catch (Exception p_objException)
             {
@@ -2100,37 +658,67 @@ namespace Claims.Common
             return bReturnValue;
         }
 
-        public static int GetColorCode(int iUserId, int iGroupId, string sConnstring, ColorCodeNotesDiary eColorCodeNoteDiary)
+        public static bool ClaimActLogSetup(string p_connString, int p_iTableId, int p_iOperationId, ref string p_sLogText, ref int p_iActType)
         {
-            int COLORCODE = 0;
-            string sColorcodeType = string.Empty;
-            if (eColorCodeNoteDiary.Equals(ColorCodeNotesDiary.Diary))
+            if (CheckCallingStack("Riskmaster.Scripting"))
             {
-                sColorcodeType = "DIARY_FLAG = 1";
+                return ClaimActLogSetup(p_connString, p_iTableId, p_iOperationId, ref p_sLogText, ref p_iActType, 0);
             }
-            else if (eColorCodeNoteDiary.Equals(ColorCodeNotesDiary.Notes))
+            else
             {
-                sColorcodeType = "NOTES_FLAG = 1";
+                throw new RMAppException("bClaimActLogSetup" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             }
+        }
 
-            string SQLColorcode = "SELECT COLOR_CODE,SECURITY_USER,SECURITY_GROUPS FROM NOTES_DIARY_COLOR WHERE DELETED_FLAG <> -1 AND " + sColorcodeType + " AND (SECURITY_USER=" + iUserId + " OR SECURITY_GROUPS = " + iGroupId + ")";
-            using DbReader objDbReader = DbFactory.GetDbReader(sConnstring, SQLColorcode);
-            while (objDbReader.Read())
+        /// <summary>
+        /// Verify the claim activity log setup for current table and operation.
+        /// </summary>
+        /// <param name="p_connString">database connection string</param>
+        /// <param name="p_iTableId">Table id of the physical table</param>
+        /// <param name="p_iOperationId">Operation performed on table</param>
+        /// <param name="p_sLogText">Log text saved in utilities by user</param>
+        /// <param name="p_iActType">Activity type mentioned in utilities by user</param>
+        /// <returns>True/False based upon setup defined in utilities</returns>
+        public static bool ClaimActLogSetup(string p_connString, int p_iTableId, int p_iOperationId, ref string p_sLogText, ref int p_iActType, int p_iClientId)
+        {
+            DbConnection objConn = null;
+            bool bLogActivity = false;
+            try
             {
-                int iColorCode = objDbReader.GetInt32("COLOR_CODE");
-                int ismsUSerID = objDbReader.GetInt32("SECURITY_USER");
-                if (ismsUSerID > 0)
+                objConn = DbFactory.GetDbConnection(p_connString);
+                objConn.Open();
+                string sSql = string.Concat("SELECT LOG_TEXT, ACTIVITY_TYPE_CODE FROM CLAIM_ACT_LOG_DEF WHERE TABLE_ID = ", p_iTableId, "AND OPERATION_CODE =", p_iOperationId);
+                DbReader objReader = DbFactory.GetDbReader(p_connString, sSql);
+                if (objReader.Read())
                 {
-                    COLORCODE = iColorCode;
-                    break;
+                    p_sLogText = objReader.GetValue("LOG_TEXT").ToString();
+                    p_iActType = Conversion.CastToType<int>(objReader.GetValue("ACTIVITY_TYPE_CODE").ToString(), out bool bInSucess);
+                    bLogActivity = true;
                 }
-                else
+                objReader.Close();
+
+                return bLogActivity;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.bClaimActLogSetup", p_iClientId),
+                    p_objExp);
+            }
+            finally
+            {
+                if (objConn != null)
                 {
-                    COLORCODE = iColorCode;
+                    if (objConn.State == System.Data.ConnectionState.Open)
+                    {
+                        objConn.Close();
+                    }
+                    objConn.Dispose();
                 }
             }
-
-            return COLORCODE;
         }
 
         /// <summary>
@@ -2171,81 +759,282 @@ namespace Claims.Common
                 throw new RMAppException(Globalization.GetString("CommonFunctions.ExchangeRateError", p_iClientId), e);
             }
         }
-        private static int IsUseMultiCurrency(string p_sConnString, int p_iClientId, IConfiguration configJson)
+
+        public static string ConvertByCurrencyCode(int iCurrCode, double p_dAmt, string p_sConnString, int p_iClientId, IConfiguration configJson)
         {
-            string sKey = String.Format("{0}_{1}", "UseMultiCurrency", p_sConnString);
-            if (m_Cache != null && m_Cache.ContainsKey(sKey))
+            string sRet = string.Format("{0:c}", p_dAmt);
+            string sKey = string.Format("CUL_{0}", iCurrCode);
+            if (m_Cache is null)
             {
-                return Conversion.CastToType<int>(Conversion.ConvertObjToStr(m_Cache[sKey]), out _);
+                m_Cache = new CacheTable(p_iClientId, configJson);
             }
 
-            return GetMultiCurrencyValue(p_sConnString, sKey, p_iClientId, configJson);
+            object sCulture;
+            if (m_Cache.ContainsKey(sKey))
+            {
+                sCulture = m_Cache[sKey];
+            }
+            else
+            {
+                sCulture = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCurrCode);
+                m_Cache.Add(sKey, sCulture);
+            }
+            // akaushik5 Changed for MITS 35846 Ends
+
+            string sCurrCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+            if (!string.IsNullOrEmpty(Convert.ToString(sCulture)))
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(Convert.ToString(sCulture).Split('|')[1]);
+                sRet = string.Format("{0:c}", p_dAmt);
+                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCurrCulture);
+            }
+            return sRet;
         }
 
-        private static int IsUseMultiCurrency(string p_sConnString, int p_iClientId)
+        /// <summary>
+        /// Created By: Deb Jena
+        /// </summary>
+        /// <param name="iGlobalId">Any Global Unique ID</param>
+        /// <param name="dAmt">Amount to be converted to other currency</param>
+        /// <param name="eNavType">Navigation Type</param>
+        /// <param name="p_sConnString">Main DB Connection</param>
+        /// <returns></returns>
+        public static string ConvertCurrency(int iGlobalId, double dAmt, NavFormType eNavType, string p_sConnString, int p_iClientId, IConfiguration configJson)
         {
-            string sKey = String.Format("{0}_{1}", "UseMultiCurrency", p_sConnString);
-            if (m_Cache != null && m_Cache.ContainsKey(sKey))
+            string sRet = string.Format("{0:c}", dAmt);
+            switch (eNavType)
             {
-                return Conversion.CastToType<int>(Conversion.ConvertObjToStr(m_Cache[sKey]), out _);
-            }
+                case NavFormType.None:
+                    sRet = ConvertCurrencyForNone(dAmt, p_sConnString, sRet);
+                    break;
 
-            return GetMultiCurrencyValue(p_sConnString, sKey, p_iClientId, null);
+                case NavFormType.Reserve:
+                    sRet = ConvertCurrencyForReserve(iGlobalId, dAmt, p_sConnString, sRet);
+                    break;
+
+                case NavFormType.PolicyCurrencyCode:  //Payal RMA:17184 Starts
+                    sRet = ConvertCurrencyForPolicyCurrencyCode(iGlobalId, dAmt, p_sConnString, sRet);
+                    break;
+
+                case NavFormType.Auto:
+                    sRet = ConvertCurrencyForAuto(iGlobalId, dAmt, p_sConnString, sRet);
+                    break;
+
+                case NavFormType.Claim:
+                    sRet = ConvertCurrencyForClaim(iGlobalId, dAmt, p_sConnString, sRet);
+                    break;
+
+                case NavFormType.Funds:
+                    sRet = ConvertCurrencyForFunds(iGlobalId, dAmt, p_sConnString, p_iClientId, configJson, sRet);
+                    break;
+            }
+            return sRet;
+        }
+
+        public static string ConvertCurrencyByShortCodeFormat(int iCurrencyCode, double dAmt, string p_sConnString, int p_iClientId)
+        {
+            string sRet = string.Empty;
+            string sCurrDesc = string.Empty;
+            string sCurrShortCode = string.Empty;
+
+            if (iCurrencyCode > 0)
+            {
+                DataSet dsCurr = DbFactory.GetDataSet(p_sConnString, "SELECT CODE_DESC,SHORT_CODE FROM CODES_TEXT WHERE CODE_ID=" + iCurrencyCode.ToString(), p_iClientId);
+                if (dsCurr != null && dsCurr.Tables[0].Rows.Count != 0)
+                {
+                    sCurrDesc = dsCurr.Tables[0].Rows[0][0].ToString();
+                    sCurrShortCode = dsCurr.Tables[0].Rows[0][1].ToString();
+                }
+
+                if (!string.IsNullOrEmpty(sCurrDesc.ToString()))
+                {
+                    string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCurrDesc.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c} ", dAmt);
+                    NumberFormatInfo format = new CultureInfo(System.Threading.Thread.CurrentThread.CurrentCulture.Name).NumberFormat;
+                    sCurrShortCode = sCurrShortCode.Replace(format.CurrencySymbol, "");
+                    sCurrShortCode += " ";
+                    sRet = sRet.Replace(format.CurrencySymbol, sCurrShortCode);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
+                }
+            }
+            return sRet;
+        }
+
+        /// <summary>
+        /// Create Element and set inner text.
+        /// </summary>
+        /// <param name="p_objParentNode">Parent node</param>
+        /// <param name="p_sNodeName">Node Name</param>
+        /// <param name="p_sText">Text</param>
+        /// <param name="p_iPolicyId">Attribute name</param>
+        public static void CreateAndSetElement(XmlElement p_objParentNode, string p_sNodeName, string p_sText, int p_iEntityTableId, int p_iClientId)
+        {
+            try
+            {
+                XmlElement objChildNode = null;
+                CreateAndSetElement(p_objParentNode, p_sNodeName, p_sText, ref objChildNode, p_iClientId);
+                objChildNode.SetAttribute("value", p_iEntityTableId.ToString());
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
+            }
+        }
+
+        /// <summary>
+        /// Create Element and set inner text.
+        /// </summary>
+        /// <param name="p_objParentNode">Parent node</param>
+        /// <param name="p_sNodeName">Node Name</param>
+        /// <param name="p_sText">Text</param>
+        /// <param name="p_objChildNode">Child Node</param>
+        public static void CreateAndSetElement(XmlElement p_objParentNode, string p_sNodeName, string p_sText, ref XmlElement p_objChildNode, int p_iClientId)
+        {
+            try
+            {
+                CreateElement(p_objParentNode, p_sNodeName, ref p_objChildNode, p_iClientId);
+                p_objChildNode.InnerText = p_sText;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
+            }
         }
 
         ///  //mbahl3 jira RMA-8486
         /// <summary>
-        /// Scripting assembly overload for GetManagerID
-        /// </summary>     
-        public static int GetManagerID(int p_iUserId, int p_DataSourceId)
+        /// Scripting assembly overload for CreateClaimActivityLog
+        /// </summary>
+        public static void CreateClaimActivityLog(string p_connString, string p_userName, string p_ClaimId, int p_ActType, string p_LogText)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
             {
-                return GetManagerID(p_iUserId, p_DataSourceId, 0);
+                CreateClaimActivityLog(p_connString, p_userName, p_ClaimId, p_ActType, p_LogText, 0);
             }
             else
-                throw new RMAppException("GetManagerID" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
-            // this function overload is available to Scripting assembly (or RMXCustomScripts) only
+            {
+                throw new RMAppException("CreateClaimActivityLog" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
+            }
         }
-        //mbahl3 jira RMA-8486
 
-        /// Mgaba2: R8: SuperVisory Approval: Shifted this code from Reserve Worksheet to here
-        /// as it is common to ReserveCurrent also
-        /// Get the Manager Id
+        //mbahl3 jira RMA-8486
+        /// <summary>
+        /// Create the database entry for the claim activity log.
         /// </summary>
-        /// <param name="iRMId">User Id</param>
-        /// <returns>Manager Id</returns>
-        public static int GetManagerID(int p_iUserId, int p_DataSourceId, int p_iClientId)
+        /// <param name="p_connString">database connection string</param>
+        /// <param name="p_userName">user id</param>
+        /// <param name="p_ClaimId">claim id</param>
+        /// <param name="p_ActType">activity type</param>
+        /// <param name="p_LogText">Log text</param>
+        public static void CreateClaimActivityLog(string p_connString, string p_userName, string p_ClaimId, int p_ActType, string p_LogText, int p_iClientId)
         {
-            int iManagerID = 0;
+            DbConnection objConn = null;
             try
             {
-                StringBuilder sbSQL = new StringBuilder();
-                sbSQL.Append("SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.MANAGER_ID ");
-                sbSQL.Append(" FROM USER_DETAILS_TABLE,USER_TABLE");
-                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID = " + p_DataSourceId);
-                sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                sbSQL.Append(" AND USER_TABLE.USER_ID = " + p_iUserId);
-                string sConnectionString = "Need to check how to pass";
-                using DbReader objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
-                if (objReader.Read())
+                string[] arrClaimIds = p_ClaimId.Split(',');
+                for (int i = 0; i < arrClaimIds.Length; i++)
                 {
-                    iManagerID = Convert.ToInt32(objReader.GetValue("MANAGER_ID"));
+                    objConn = DbFactory.GetDbConnection(p_connString);
+                    objConn.Open();
+                    DbCommand objCommand = objConn.CreateCommand();
+                    string sSql = string.Concat("INSERT INTO CLAIM_ACTIVITY_LOG(CLAIM_ID, ACTIVITY_TYPE_CODE, ADDED_BY_USER, DTTM_RCD_ADDED, LOG_TEXT) VALUES("
+                                        , Conversion.CastToType<int>(arrClaimIds[i].ToString(), out _), ",", p_ActType, ",'", p_userName, "',", Conversion.ToDbDateTime(Conversion.GetOverRideDate(p_iClientId, null, null)), ",'", p_LogText.Replace("'", "''"), "')");
+                    objCommand.Parameters.Clear();
+                    objCommand.CommandText = sSql;
+                    objCommand.ExecuteNonQuery();
                 }
             }
             catch (RMAppException)
             {
                 throw;
             }
-            catch (Exception p_objException)
+            catch (Exception p_objExp)
             {
-                throw new RMAppException(Globalization.GetString("CommonFunctions.GetManagerID.Error", p_iClientId), p_objException);
+                throw new RMAppException(Globalization.GetString("CommonFunctions.CreateClaimActivityLog", p_iClientId),
+                    p_objExp);
             }
-
-            return iManagerID;
+            finally
+            {
+                if (objConn != null)
+                {
+                    if (objConn.State == System.Data.ConnectionState.Open)
+                    {
+                        objConn.Close();
+                    }
+                    objConn.Dispose();
+                }
+            }
         }
 
-#pragma warning disable S107 // Methods should not have too many parameters
+        //hgupta30 RMA-54983 end
+        /// <summary>
+        /// Create Element
+        /// </summary>
+        /// <param name="p_objParentNode">Parent Node</param>
+        /// <param name="p_sNodeName">Child Node Name</param>
+        /// <param name="p_objChildNode">Child Node</param>
+        public static void CreateElement(XmlElement p_objParentNode, string p_sNodeName, ref XmlElement p_objChildNode, int p_iClientId)
+        {
+            try
+            {
+                p_objChildNode = p_objParentNode.OwnerDocument.CreateElement(p_sNodeName);
+                p_objParentNode.AppendChild(p_objChildNode);
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("TODO", p_iClientId), p_objEx);
+            }
+        }
+
+        public static void CreateLogForFASInterface(string p_connString, int iRowId, int p_iClaimId, int p_iClientId)
+        {
+            DbConnection objConn = null;
+            try
+            {
+                objConn = DbFactory.GetDbConnection(p_connString);
+                objConn.Open();
+                string sSql;
+                if (iRowId == 0)
+                {
+                    int iNextUniqueId = Utilities.GetNextUID(p_connString, "RMA_FAS_CLAIM_EXP", p_iClientId);
+                    sSql = "INSERT INTO RMA_FAS_CLAIM_EXP (ROW_ID,CLAIM_ID,FAS_CLAIM_FLAG, DTTM_RCD_LAST_UPD) VALUES" + " (" + iNextUniqueId + "," + p_iClaimId + "," + 0 + "," + System.DateTime.Now.ToString("yyyyMMddHHmmss") + ")";
+                }
+                else
+                {
+                    sSql = "UPDATE RMA_FAS_CLAIM_EXP SET CLAIM_ID = " + p_iClaimId + " ,FAS_CLAIM_FLAG = " + 0 + " ,DTTM_RCD_LAST_UPD=" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + " WHERE ROW_ID=" + iRowId;
+                }
+                objConn.ExecuteNonQuery(sSql);
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.CreateLogForFASInterface", p_iClientId), p_objExp);
+            }
+            finally
+            {
+                if (objConn != null)
+                {
+                    if (objConn.State == System.Data.ConnectionState.Open)
+                    {
+                        objConn.Close();
+                    }
+                    objConn.Dispose();
+                }
+            }
+        }
+
         public static void CreateLogForPolicyInterface(string p_connString, int iActivityRowId, string p_userName, int p_iClaimId, int p_iForeignTableId, int p_iForeignTableKey, int iCheckBatchId, int iPolicySystemId, int iActivityType, int iAccountId, double iReserveAmount, int iReserveStatus, double iChangeAmount, int iCheckStatus, int iVoidFlag, int iIsCollection, bool bSetUploadToZero, int p_iClientId, int iMoveHistKey, int iMoveHistTableId, string sUploadData, int iReserveHistID) //aaggarwal29 : MITS 35586 changes //Add ReserveHistoryID  parameter JIRA -23318
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2265,15 +1054,12 @@ namespace Claims.Common
                     if (bSetUploadToZero)
                     {
                         sSql = "INSERT INTO ACTIVITY_TRACK (ACTIVITY_ROW_ID,CLAIM_ID,FOREIGN_TABLE_ID,FOREIGN_TABLE_KEY,UPLOAD_FLAG,DTTM_RCD_ADDED,ADDED_BY_USER,CHECK_BATCH_ID,POLICY_SYSTEM_ID,ACTIVITY_TYPE,ACCOUNT_ID,RESERVE_AMOUNT,RESERVE_STATUS,CHANGE_AMOUNT,CHECK_STATUS,VOID_FLAG,IS_COLLECTION,MOVE_HIST_TABLE_ID,MOVE_HIST_TABLE_KEY,ADDITIONAL_UPL_DATA, DTTM_RCD_LAST_UPD, UPDATED_BY_USER,RESERVE_HIST_ID) VALUES" + " (" + iNextUniqueId + "," + p_iClaimId + "," + p_iForeignTableId + "," + p_iForeignTableKey + ",0,'" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + p_userName + "'," + iCheckBatchId + "," + iPolicySystemId + "," + iActivityType + "," + iAccountId + "," + iReserveAmount + " , " + iReserveStatus + "," + iChangeAmount + "," + iCheckStatus + "," + iVoidFlag + "," + iIsCollection + "," + iMoveHistTableId + "," + iMoveHistKey + ",'" + sUploadData + "','" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + p_userName + "'," + iReserveHistID + ")";//23318
-
                     }
-
                     else
                     {
-                        //JIRA 23441 - end 
+                        //JIRA 23441 - end
                         sSql = "INSERT INTO ACTIVITY_TRACK (ACTIVITY_ROW_ID,CLAIM_ID,FOREIGN_TABLE_ID,FOREIGN_TABLE_KEY,UPLOAD_FLAG,DTTM_RCD_ADDED,ADDED_BY_USER,CHECK_BATCH_ID,POLICY_SYSTEM_ID,ACTIVITY_TYPE,ACCOUNT_ID,RESERVE_AMOUNT,RESERVE_STATUS,CHANGE_AMOUNT,CHECK_STATUS,VOID_FLAG,IS_COLLECTION,MOVE_HIST_TABLE_ID,MOVE_HIST_TABLE_KEY,ADDITIONAL_UPL_DATA, DTTM_RCD_LAST_UPD, UPDATED_BY_USER,RESERVE_HIST_ID) VALUES" + " (" + iNextUniqueId + "," + p_iClaimId + "," + p_iForeignTableId + "," + p_iForeignTableKey + ",-1,'" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + p_userName + "'," + iCheckBatchId + "," + iPolicySystemId + "," + iActivityType + "," + iAccountId + "," + iReserveAmount + " , " + iReserveStatus + "," + iChangeAmount + "," + iCheckStatus + "," + iVoidFlag + "," + iIsCollection + "," + iMoveHistTableId + "," + iMoveHistKey + ",'" + sUploadData + "','" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + p_userName + "'," + iReserveHistID + ")";//23318
-
-                    } //JIRA 23441  
+                    } //JIRA 23441
                 }
                 else
                 {
@@ -2311,7 +1097,6 @@ namespace Claims.Common
             }
         }
 
-#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateLogForPolicyInterface(DbConnection objConn, DbTransaction objTrans, int iActivityRowId, string p_userName, int p_iClaimId, int p_iForeignTableId, int p_iForeignTableKey, int iCheckBatchId, int iPolicySystemId, int iActivityType, int iAccountId, double iReserveAmount, int iReserveStatus, double iChangeAmount, int iCheckStatus, int iVoidFlag, int iIsCollection, bool bSetUploadToZero, int p_iClientId, int iMoveHistKey, int iMoveHistTableId, string sUploadData, int iRsvHistId) //aaggarwal29 : MITS 35586 changes//RMA-23318 - add iRsvHistId parameter
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2346,16 +1131,16 @@ namespace Claims.Common
                 }
                 if (iActivityRowId == 0)
                 {
-                    //JIRA 23441 - start     
+                    //JIRA 23441 - start
                     if (bSetUploadToZero)
                     {
                         objWriter.Fields.Add("UPLOAD_FLAG  ", 0);
                     }
                     else
                     {
-                        //JIRA 23441 - end     
+                        //JIRA 23441 - end
                         objWriter.Fields.Add("UPLOAD_FLAG  ", -1);
-                    } //JIRA 23441   
+                    } //JIRA 23441
                     objWriter.Fields.Add("DTTM_RCD_ADDED  ", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
                     objWriter.Fields.Add("ADDED_BY_USER  ", p_userName);
                     objWriter.Fields.Add("DTTM_RCD_LAST_UPD  ", System.DateTime.Now.ToString("yyyyMMddHHmmss"));
@@ -2379,9 +1164,6 @@ namespace Claims.Common
                 }
                 objWriter.Fields.Add("RESERVE_HIST_ID", iRsvHistId);//RMA-23318
                 objWriter.Execute(objTrans);
-
-
-
             }
             catch (RMAppException)
             {
@@ -2394,8 +1176,6 @@ namespace Claims.Common
             }
         }
 
-        
-#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateWPADiary(string s_connString, string s_entryName, string s_entryNotes, int i_priority, int i_statusOpen, string s_assignedUser, string s_assigningUser, string s_assignedGroup, int i_isAttached, string s_attachTable, int i_attachRecordID, string s_regarding, string s_completeTime, string s_completeDate, string s_pipeSepValues)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2406,27 +1186,7 @@ namespace Claims.Common
             else
                 throw new RMAppException("CreateWPADiary" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
         }
-        //mbahl3 jira RMA-8486
 
-        /// <summary>
-        /// Diray Creation
-        /// </summary>
-        /// <param name="s_connString">s_connString</param>
-        /// <param name="s_entryName">s_entryName</param>
-        /// <param name="s_entryNotes">s_entryNotes</param>
-        /// <param name="i_priority">1,2,3</param>
-        /// <param name="i_statusOpen">-1,0,1</param>
-        /// <param name="s_assignedUser">s_assignedUser</param>
-        /// <param name="s_assigningUser">s_assigningUser</param>
-        /// <param name="s_assignedGroup">s_assignedGroup</param>
-        /// <param name="i_isAttached">-1,0,1</param>
-        /// <param name="s_attachTable">s_attachTable</param>
-        /// <param name="i_attachRecordID">i_attachRecordID</param>
-        /// <param name="s_regarding">s_regarding</param>
-        /// <param name="s_completeTime">s_completeTime</param>
-        /// <param name="s_completeDate">s_completeDate</param>
-        /// <param name="s_pipeSepValues">AUTO_CONFIRM|ATT_FORM_CODE|ATT_SEC_REC_ID|DIARY_VOID|DIARY_DELETED|NOTIFY_FLAG|ROUTE_FLAG|ESTIMATE_TIME|AUTO_ID</param>
-#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateWPADiary(string s_connString, string s_entryName, string s_entryNotes, int i_priority, int i_statusOpen, string s_assignedUser, string s_assigningUser, string s_assignedGroup, int i_isAttached, string s_attachTable, int i_attachRecordID, string s_regarding, string s_completeTime, string s_completeDate, string s_pipeSepValues, int p_iClientId)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2500,18 +1260,140 @@ namespace Claims.Common
             }
         }
 
-        private static int GetIndexValue(string[] arrPipeSepValues, int index)
+        /// <summary>
+        ///  Log message if debug mode is enabled.
+        /// </summary>
+        /// <param name="message">Message to be write on console</param>
+        /// <param name="inSameLine">If true current and next message will be print in same line.</param>
+        /// <param name="objConsoleColor"></param>
+        /// <param name="bIsDebugMode"></param>
+        public static void DebugModeLog(string message, bool inSameLine = false, ConsoleColor objConsoleColor = ConsoleColor.White, bool bIsDebugMode = false)
         {
-            int indexValue = default;
-            if (arrPipeSepValues.Length > index)
-                indexValue = Convert.ToInt32(arrPipeSepValues[index]);
-            return indexValue;
+            if (bIsDebugMode)
+            {
+                Console.ForegroundColor = objConsoleColor;
+                if (!inSameLine)
+                {
+                    Console.WriteLine(message);
+                }
+                else
+                {
+                    Console.Write(message);
+                }
+                Console.ForegroundColor = ConsoleColor.White;
+            }
+        }
+
+        public static double ExchangeRateSrc2Dest(int iSourceCurrCode, int iDestCurrCode, string p_sConnString, int p_iClientId, IConfiguration configJson)
+        {
+            try
+            {
+                if (IsUseMultiCurrency(p_sConnString, p_iClientId, configJson) != 0)
+                {
+                    if (iSourceCurrCode == 0)
+                        iSourceCurrCode = GetBaseCurrencyCode(p_sConnString);
+                    if (iDestCurrCode == 0)
+                        iDestCurrCode = GetBaseCurrencyCode(p_sConnString);
+
+                    if (iSourceCurrCode == iDestCurrCode)
+                    {
+                        return 1;
+                    }
+
+                    return GetExchangeRate(iSourceCurrCode, iDestCurrCode, p_sConnString, p_iClientId);
+                }
+                else
+                {
+                    return 1;
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.ExchangeRateError", p_iClientId), e);
+            }
+        }
+
+        /// <summary>
+        /// Update the error message according to the language code
+        /// </summary>
+        /// <param name="p_sKeyValue"></param>
+        /// <param name="p_sLangCode"></param>
+        /// <returns></returns>
+        public static string FilterBusinessMessage(string p_sKeyValue, string p_sLangCode, IConfiguration configJson)
+        {
+            string[] sDataSeparator = { "~*~" };
+            string[] ArrErrMsg = p_sKeyValue.Split(sDataSeparator, StringSplitOptions.None);
+            string sReturnMsg = string.Empty;
+            string sKeyId = string.Empty;
+            try
+            {
+                if (!p_sKeyValue.Contains("|^|"))
+                {
+                    return p_sKeyValue;
+                }
+                string sLangCode = p_sLangCode;
+                sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
+
+                if (string.IsNullOrEmpty(sReturnMsg))
+                {
+                    sLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
+                    sReturnMsg = ArrErrMsg.FirstOrDefault(x => x.Contains(sLangCode));
+                }
+
+                string[] sLangSeparator = { sLangCode };
+                string[] sArr = sReturnMsg?.Split(sLangSeparator, StringSplitOptions.None);
+                if (sArr?.Length > 1)
+                {
+                    sKeyId = sArr[0].Replace("|^|", "");
+                    sReturnMsg = sArr[^1].Replace("|^|", "");
+                }
+            }
+            catch (Exception)
+            {
+                // Don't throw exception in case of failure.
+            }
+            return (!string.IsNullOrEmpty(sKeyId) ? sReturnMsg : p_sKeyValue);
+        }
+
+        /// <summary>
+        /// Update the error message according to the base language code
+        /// </summary>
+        /// <param name="p_sKeyValue"></param>
+        /// <returns></returns>
+        public static string FilterBusinessMessage(string p_sKeyValue, IConfiguration configJson)
+        {
+            try
+            {
+                string sBaseLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0].ToString();
+                return FilterBusinessMessage(p_sKeyValue, sBaseLangCode, configJson);
+            }
+            catch
+            {
+                return p_sKeyValue;
+            }
+        }
+
+        /// <summary>
+        /// Formats the href.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns></returns>
+        public static string FormatHref(string route, IConfiguration configuration, bool isHttpsScheme)
+        {
+            if (isHttpsScheme)
+                return route;
+            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty)) : string.Empty;
         }
 
         ///  //mbahl3 jira RMA-8486
         /// <summary>
         /// Scripting assembly overload for GetAdjusterEID
-        /// </summary>     
+        /// </summary>
         public static int GetAdjusterEID(int iClaimId, string p_ConnString)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
@@ -2576,7 +1458,7 @@ namespace Claims.Common
         //mbahl3 jira RMA-8486
         /// <summary>
         /// Scripting assembly overload for GetAdjusterUserID
-        /// </summary>     
+        /// </summary>
         public static int GetAdjusterUserID(string p_connString, int p_adjusterEID)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
@@ -2587,6 +1469,7 @@ namespace Claims.Common
                 throw new RMAppException("GetAdjusterUserID" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             // this function overload is ato Scripting assembly (or RMXCustomScripts) only
         }
+
         //mbahl3 jira RMA-8486
         /// <summary>
         /// Return User ID of Adjuster.
@@ -2635,7 +1518,7 @@ namespace Claims.Common
             {
                 iApproverID = iManagerId;
                 iThisManagerID = iManagerId;
-                // If there is no manager assigned   
+                // If there is no manager assigned
                 if (iThisManagerID > 0)
                 {
                     iThisManagerID = GetManagerID(iThisManagerID, iDataSourceId, p_iClientId);
@@ -2672,6 +1555,12 @@ namespace Claims.Common
                 }
             }
             return iApproverID;
+        }
+
+        public static int GetBaseCurrencyCode(string sConnString)
+        {
+            object oBaseCurrCode = DbFactory.ExecuteScalar(sConnString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
+            return int.Parse(Conversion.ConvertObjToStr(oBaseCurrCode));
         }
 
         public static void GetBesConfFlag(int iDSNId, string sSecDsn, ref int iBES, ref int iConfRec)
@@ -2711,6 +1600,113 @@ namespace Claims.Common
                 throw new RMAppException(Globalization.GetString("CommonFunctions.GetChildIDFromParent.Error", p_iClientId), p_objException);
             }
             return iChildCodeID;
+        }
+
+        /// <summary>
+        /// Added for R8 enhancement of Supervisory approval to get claimtype.
+        /// </summary>
+        /// <author>Amitosh</author>
+        /// <param name="p_connString">Connection string to RMX DB</param>
+        /// <param name="claim_id">Claim ID</param>
+        /// <returns></returns>
+        public static int GetClaimType(string p_connString, int p_iClaimId)
+        {
+            DbReader objReader = null;
+            DbConnection objConn = null;
+            int iClaimTypeCode = 0;
+            try
+            {
+                objConn = DbFactory.GetDbConnection(p_connString);
+                string sSQL = " SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + p_iClaimId;
+                objConn.Open();
+                objReader = objConn.ExecuteReader(sSQL.ToString());
+                if (objReader.Read())
+                {
+                    iClaimTypeCode = Convert.ToInt32(objReader.GetValue("CLAIM_TYPE_CODE").ToString());
+                }
+            }
+            finally
+            {
+                objReader.Close();
+                objConn.Close();
+            }
+            return (iClaimTypeCode);
+        }
+
+        /// <summary>
+        /// Function for getting Cloud setting for web.config
+        /// </summary>
+        /// <param name="bCloudDeployed"></param>
+        /// <param name="sCloudTempLocation"></param>
+        public static void GetCloudSetting(ref bool bCloudDeployed, ref string sCloudTempLocation, IConfiguration configKeys)//RMA-57212
+        {
+            bCloudDeployed = configKeys.GetValue<bool>("CloudDeployed");
+            sCloudTempLocation = configKeys.GetValue<string>("CloudTempLocation");
+        }
+
+        public static int GetColorCode(int iUserId, int iGroupId, string sConnstring, ColorCodeNotesDiary eColorCodeNoteDiary)
+        {
+            int COLORCODE = 0;
+            string sColorcodeType = string.Empty;
+            if (eColorCodeNoteDiary.Equals(ColorCodeNotesDiary.Diary))
+            {
+                sColorcodeType = "DIARY_FLAG = 1";
+            }
+            else if (eColorCodeNoteDiary.Equals(ColorCodeNotesDiary.Notes))
+            {
+                sColorcodeType = "NOTES_FLAG = 1";
+            }
+
+            string SQLColorcode = "SELECT COLOR_CODE,SECURITY_USER,SECURITY_GROUPS FROM NOTES_DIARY_COLOR WHERE DELETED_FLAG <> -1 AND " + sColorcodeType + " AND (SECURITY_USER=" + iUserId + " OR SECURITY_GROUPS = " + iGroupId + ")";
+            using DbReader objDbReader = DbFactory.GetDbReader(sConnstring, SQLColorcode);
+            while (objDbReader.Read())
+            {
+                int iColorCode = objDbReader.GetInt32("COLOR_CODE");
+                int ismsUSerID = objDbReader.GetInt32("SECURITY_USER");
+                if (ismsUSerID > 0)
+                {
+                    COLORCODE = iColorCode;
+                    break;
+                }
+                else
+                {
+                    COLORCODE = iColorCode;
+                }
+            }
+
+            return COLORCODE;
+        }
+
+        public static string GetCulture(int iGlobalId, NavFormType eNavType, string p_sConnString)
+        {
+            string sCulture = string.Empty;
+            switch (eNavType)
+            {
+                case NavFormType.None:
+                    sCulture = GetCultureForNone(p_sConnString, sCulture);
+                    break;
+
+                case NavFormType.Reserve:
+                    sCulture = GetCultureForReserve(iGlobalId, p_sConnString, sCulture);
+                    break;
+
+                case NavFormType.PolicyCurrencyCode:  //Payal RMA:17184
+                    sCulture = GetCultureForPolicyCurrencyCode(iGlobalId, p_sConnString, sCulture);
+                    break;
+
+                case NavFormType.Auto:
+                    sCulture = GetCultureForAuto(iGlobalId, p_sConnString, sCulture);
+                    break;
+
+                case NavFormType.Claim:
+                    sCulture = GetCultureForClaim(iGlobalId, p_sConnString, sCulture);
+                    break;
+
+                case NavFormType.Funds:
+                    sCulture = GetCultureForFunds(iGlobalId, p_sConnString, sCulture);
+                    break;
+            }
+            return sCulture;
         }
 
         public static void GetDedReserveMappingValues(string m_sDSN, int reservetype, ref int iDedReserveType, ref int iDedTransactionType, ref int iReserveSubType, int p_iLOB, int p_iClientId)
@@ -2793,7 +1789,7 @@ namespace Claims.Common
                 sDedReserveValues = string.Join(",", columnData);
 
 #pragma warning disable S1135 // Track uses of "TODO" tags
-                             // TODO: Need to set IConfiguration.
+                // TODO: Need to set IConfiguration.
                 if (m_Cache == null)
 #pragma warning restore S1135 // Track uses of "TODO" tags
                     m_Cache = new CacheTable(p_iClientId, null);
@@ -2831,6 +1827,48 @@ namespace Claims.Common
             return iDedTypeCode;
         }
 
+        /// <summary>
+        /// GetEncryptedSearchFieldLink
+        /// </summary>
+        /// <param name="serachCat"></param>
+        /// <param name="fieldTable"></param>
+        /// <param name="fieldName"></param>
+        /// <returns></returns>
+        public static string GetEncryptedSearchFieldLink(string serachCat, string fieldTable, string fieldName)
+        {
+            return RMCryptography.EncryptString(serachCat.ToUpper() + "|" + fieldTable.ToUpper() + "|" + fieldName.ToUpper());
+        }
+
+        /// <summary>
+        /// Function Returns the File Path by Combining the Client Name
+        /// </summary>
+        /// <param name="p_iClientId">Client Id</param>
+        /// <param name="sClientName">Client Name</param>
+        /// <returns></returns>
+        public static string GetFormatFilePath(int p_iClientId, string sClientName, string p_sKey, IConfiguration appConfigKeys)
+        {
+            try
+            {
+                RMConfigurator objRMConfig = new RMConfigurator(appConfigKeys);
+                if (!string.IsNullOrEmpty(sClientName))
+                {
+                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\" + sClientName + @"\";
+                }
+                else
+                {
+                    return RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, p_sKey) + @"\";
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("FundManager.GetEOBDetailedInformation.Error", p_iClientId), p_objEx);
+            }
+        }
+
         public static int GetGroupID(int iManagerId, string p_sConnString)
         {
             // 12/17/2010 - mcapps2 MITS 22943
@@ -2855,7 +1893,29 @@ namespace Claims.Common
             return iThisGroupID;
         }
 
-#pragma warning disable S107 // Methods should not have too many parameters
+        public static void GetGSTSettings(string sConnStr, int iCountryID, int clientid, ref bool usegst, ref double gstrate, ref bool autoCalcDescAdj)
+        {
+            try
+            {
+                if (iCountryID <= 0)
+                {
+                    iCountryID = -1;
+                }
+
+                using DbReader objrdr = DbFactory.ExecuteReader(sConnStr, "SELECT * FROM GST_SETTING WHERE COUNTRY_ID=" + iCountryID);
+                if (objrdr.Read())
+                {
+                    usegst = Conversion.ConvertObjToBool(objrdr.GetValue("USE_GST"), clientid);
+                    gstrate = Conversion.ConvertObjToDouble(objrdr.GetValue("GST_RATE"), clientid);
+                    autoCalcDescAdj = Conversion.ConvertObjToBool(objrdr.GetValue("AUTO_DESC_ADJ"), clientid);
+                }
+            }
+            catch (Exception)
+            {
+                // Don't throw exception.
+            }
+        }
+
         public static int GetLobOrTopLevelManagerID(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2867,18 +1927,7 @@ namespace Claims.Common
                 throw new RMAppException("GetLobOrTopLevelManagerID" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
-        //mbahl3 jira RMA-8486
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="iLOBCode"></param>
-        /// <param name="bNotifyImmediateSup"></param>
-        /// <param name="p_sConnString"></param>
-        /// <param name="p_iUserId"></param>
-        /// <param name="p_dAmount"></param>
-        /// <returns></returns>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
+
         public static int GetLobOrTopLevelManagerID(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClientId, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -2919,7 +1968,6 @@ namespace Claims.Common
                             bClaimIncurredLimit = dClaimIncurredAmount > lIncurredMaxAmount;
                         }
 
-
                         if (bNotifyImmediateSup && iApproverID != 0 && p_iUserId != iApproverID)
                         {
                             return iApproverID;
@@ -2947,7 +1995,6 @@ namespace Claims.Common
 
                 //Get Top level user
                 iApproverID = GetTopLevelApprover(p_sConnString);
-
             }
             catch (RMAppException)
             {
@@ -2961,49 +2008,6 @@ namespace Claims.Common
             return iApproverID;
         }
 
-        private static void GetClaimAndReseveLimits(string p_sConnString, int p_iClientId, int p_iClaimId, ref bool bResLimit, ref bool bClaimIncLimit)
-        {
-            StringBuilder sbSQL = new StringBuilder();
-            sbSQL.Append(" SELECT  CLM_INC_LMT_FLAG, RES_LMT_FLAG");
-            sbSQL.Append(" FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = " + p_iClaimId);
-            sbSQL.Append(" AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE ");
-
-            using DbReader objReader = DbFactory.GetDbReader(p_sConnString, sbSQL.ToString());
-            while (objReader.Read())
-            {
-                bResLimit = Conversion.ConvertLongToBool
-                    (Conversion.ConvertStrToLong
-                    (objReader.GetValue("RES_LMT_FLAG").ToString()), p_iClientId);
-
-                bClaimIncLimit = Conversion.ConvertLongToBool
-                    (Conversion.ConvertStrToLong
-                    (objReader.GetValue("CLM_INC_LMT_FLAG").ToString()), p_iClientId);
-            }
-        }
-
-        private static void GetHoldLimits(string p_sConnString, int p_iClientId, ref bool bUseHoldReserves, ref bool bUseHoldIncurredLimits)
-        {
-            StringBuilder sbSQL = new StringBuilder(@"SELECT USE_HOLD_RESERVES,USE_HOLD_INCURRED_LIMITS FROM CHECK_OPTIONS");
-
-            using DbReader objReader = DbFactory.GetDbReader(p_sConnString, sbSQL.ToString());
-            while (objReader.Read())
-            {
-                bUseHoldReserves = Conversion.ConvertLongToBool
-                    (Conversion.ConvertStrToLong
-                    (objReader.GetValue("USE_HOLD_RESERVES").ToString()), p_iClientId);
-
-
-                bUseHoldIncurredLimits = Conversion.ConvertLongToBool
-                    (Conversion.ConvertStrToLong
-                    (objReader.GetValue("USE_HOLD_INCURRED_LIMITS").ToString()), p_iClientId);
-            }
-        }
-
-        ///  npadhy Overload to be called from scripts
-        /// <summary>
-        /// Scripting assembly overload for GetLobOrTopLevelManagerIDForClaimInc
-        /// </summary>     
-#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerIDForClaimInc(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -3016,8 +2020,6 @@ namespace Claims.Common
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
 
-        //Jira 6385//JIRA RMA-16539 ajohari2
-#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerIDForClaimInc(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClientId, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -3060,7 +2062,6 @@ namespace Claims.Common
 
                 //Get Top level user
                 iApproverID = GetTopLevelApprover(p_sConnString);
-
             }
             catch (RMAppException)
             {
@@ -3074,18 +2075,87 @@ namespace Claims.Common
             return iApproverID;
         }
 
-        private static int GetTopLevelApprover(string p_sConnString)
+        ///  //mbahl3 jira RMA-8486
+        /// <summary>
+        /// Scripting assembly overload for GetManagerID
+        /// </summary>
+        public static int GetManagerID(int p_iUserId, int p_DataSourceId)
         {
-            int iApproverID = default;
-            using (DbReader objReader = DbFactory.GetDbReader(p_sConnString, "SELECT * FROM LOB_SUP_APPROVAL WHERE LOB_CODE = -1"))
+            if (CheckCallingStack("Riskmaster.Scripting"))
             {
+                return GetManagerID(p_iUserId, p_DataSourceId, 0);
+            }
+            else
+                throw new RMAppException("GetManagerID" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
+            // this function overload is available to Scripting assembly (or RMXCustomScripts) only
+        }
+
+        /// Mgaba2: R8: SuperVisory Approval: Shifted this code from Reserve Worksheet to here
+        /// as it is common to ReserveCurrent also
+        /// Get the Manager Id
+        /// </summary>
+        /// <param name="iRMId">User Id</param>
+        /// <returns>Manager Id</returns>
+        public static int GetManagerID(int p_iUserId, int p_DataSourceId, int p_iClientId)
+        {
+            int iManagerID = 0;
+            try
+            {
+                StringBuilder sbSQL = new StringBuilder();
+                sbSQL.Append("SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.MANAGER_ID ");
+                sbSQL.Append(" FROM USER_DETAILS_TABLE,USER_TABLE");
+                sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID = " + p_DataSourceId);
+                sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+                sbSQL.Append(" AND USER_TABLE.USER_ID = " + p_iUserId);
+                string sConnectionString = "Need to check how to pass";
+                using DbReader objReader = DbFactory.GetDbReader(sConnectionString, sbSQL.ToString());
                 if (objReader.Read())
                 {
-                    iApproverID = Convert.ToInt32(objReader.GetValue("USER_ID"));
+                    iManagerID = Convert.ToInt32(objReader.GetValue("MANAGER_ID"));
                 }
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.GetManagerID.Error", p_iClientId), p_objException);
+            }
 
-            return iApproverID;
+            return iManagerID;
+        }
+
+        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration, string format = "")
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration, format);
+            NavigationLinks navigationLinks = new NavigationLinks
+            {
+                First = new First() { Href = linkBuilder.FirstPage },
+                Last = new Last() { Href = linkBuilder.LastPage },
+                Next = new Next() { Href = linkBuilder.NextPage },
+                Prev = new Prev() { Href = linkBuilder.PreviousPage },
+                Self = new Self() { Href = linkBuilder.Self },
+            };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// Gets the page identifier.
+        /// </summary>
+        /// <param name="connString">The connection string.</param>
+        /// <param name="pageName">Name of the page.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        public static int GetPageId(string connString, string pageName, int clientId)
+        {
+            int pageId = default;
+            if (!string.IsNullOrEmpty(pageName))
+            {
+                string sSql = string.Format("SELECT PAGE_ID FROM PAGE_INFO WHERE PAGE_NAME='{0}'", pageName);
+                pageId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connString, sSql), clientId);
+            }
+            return pageId;
         }
 
         public static int GetPaymentReserveFromDedReserve(string m_sDSN, int p_iDedReserveType, int p_iLOB, int p_iClientId)
@@ -3110,6 +2180,45 @@ namespace Claims.Common
             }
             iPaymentReserve = Conversion.ConvertObjToInt(m_Cache[sKey], p_iClientId);
             return iPaymentReserve;
+        }
+
+        public static string GetPIIncludedRoles(string p_connString, string sPiParentTableName, bool bOnlyOtherRolesNeeded, bool isAddNew, bool bIncludeOrgHierarchy = false)
+        {
+            StringBuilder sList = new StringBuilder();
+            string sbSql = " SELECT G.SYSTEM_TABLE_NAME PARENT_COMPONENT, GT.TABLE_ID EXCLUDED_ID " +
+                   " FROM CODE_X_CODE CXC " +
+                   " INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 " +
+                   " INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 " +
+                   " INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE ";
+            sbSql += !isAddNew ? " WHERE C.SHORT_CODE = 'RCCRT' " : " WHERE C.SHORT_CODE = 'RCCRTN' ";
+
+            Dictionary<string, string> parms = new Dictionary<string, string>
+            {
+                { "SPiParentTableName", sPiParentTableName.ToUpper() },
+            };
+
+            if (bOnlyOtherRolesNeeded)
+            {
+                sbSql = string.Concat(sbSql, " AND GT.SYSTEM_TABLE_NAME NOT IN ('EMPLOYEES', 'DRIVERS', 'MEDICAL_STAFF', 'PHYSICIANS', 'PATIENTS', 'WITNESS') ");
+            }
+
+            sbSql = string.Concat(sbSql, " AND CXC.DELETED_FLAG = 0 " +
+                            " AND UPPER(G.SYSTEM_TABLE_NAME) = ~SPiParentTableName~" +
+                            " ORDER BY G.SYSTEM_TABLE_NAME ");
+
+            using DbReader objReader = DbFactory.ExecuteReader(p_connString, sbSql.ToString(), parms);
+            while (objReader.Read())
+            {
+                if (sList.ToString() == "")
+                    sList.Append(objReader.GetValue("EXCLUDED_ID"));
+                else
+                {
+                    sList.Append(",");
+                    sList.Append(objReader.GetValue("EXCLUDED_ID"));
+                }
+            }
+
+            return sList.ToString();
         }
 
         public static int GetPolCovSeq(int iClaimId, int iClaimantEid, int iCoverageLossId, string sConnectionString)
@@ -3139,8 +2248,6 @@ namespace Claims.Common
                         int iMax = Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(dtDataTable.Rows[0]["PolicyCvgSeqNo"]));
                         iPolicyCvgSeqNo = iMax + 1;
                     }
-
-
                 }
                 else
                 {
@@ -3160,6 +2267,117 @@ namespace Claims.Common
             object oPolicyCurrCode = DbFactory.ExecuteScalar(sConnString, "SELECT CURRENCY_CODE FROM POLICY WHERE POLICY_ID IN (SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID= " + iClaimId + ")");
             int iPolicyCurrCode = oPolicyCurrCode == null ? 0 : int.Parse(Conversion.ConvertObjToStr(oPolicyCurrCode));
             return iPolicyCurrCode;
+        }
+
+        public static string GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE PolicySystemTypeInd)
+        {
+            return PolicySystemTypeInd switch
+            {
+                Constants.POLICY_SYSTEM_TYPE.POINT => "POINT",
+                Constants.POLICY_SYSTEM_TYPE.INTEGRAL => "INTEGRAL",
+                Constants.POLICY_SYSTEM_TYPE.STAGING => "STAGING",
+                Constants.POLICY_SYSTEM_TYPE.CLCSA => "CLCSA",
+                Constants.POLICY_SYSTEM_TYPE.RMA => "RMA INTERNAL",
+                _ => string.Empty,
+            };
+        }
+
+        public static string GetPolicySystemTypeText(string p_connString, int iPolicySystemId)
+        {
+            string sReturnValue = string.Empty;
+            StringBuilder strSql = new StringBuilder();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            DbConnection objDbConn = null;
+
+            try
+            {
+                objDbConn = DbFactory.GetDbConnection(p_connString);
+
+                objDbConn.Open();
+
+                strSql.AppendFormat("SELECT SHORT_CODE FROM CODES" +
+                    " INNER JOIN POLICY_X_WEB ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID" +
+                    " WHERE POLICY_X_WEB.POLICY_SYSTEM_ID = {0}", "~iPolicySystemId~");
+
+                dictParams.Add("iPolicySystemId", iPolicySystemId);
+
+                using DbReader objRdr = DbFactory.ExecuteReader(objDbConn.ConnectionString, strSql.ToString(), dictParams);
+                if (objRdr.Read())
+                    sReturnValue = Conversion.ConvertObjToStr(objRdr.GetValue(0));
+            }
+            finally
+            {
+                if (objDbConn != null)
+                {
+                    if (objDbConn.State == System.Data.ConnectionState.Open)
+                    {
+                        objDbConn.Close();
+                    }
+                    objDbConn.Dispose();
+                }
+            }
+
+            return sReturnValue;
+        }
+
+        public static string GetPolicySystemTypeText(int iPolicySystemId, string p_connString)
+        {
+            string sReturnValue = string.Empty;
+            StringBuilder strSql = new StringBuilder();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+
+            strSql.AppendFormat("SELECT SHORT_CODE FROM CODES" +
+                " INNER JOIN POLICY_X_WEB ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID" +
+                " WHERE POLICY_X_WEB.POLICY_SYSTEM_ID = {0}", "~iPolicySystemId~");
+
+            dictParams.Add("iPolicySystemId", iPolicySystemId);
+
+            using (DbReader objRdr = DbFactory.ExecuteReader(p_connString, strSql.ToString(), dictParams))
+            {
+                if (objRdr.Read())
+                {
+                    sReturnValue = Conversion.ConvertObjToStr(objRdr.GetValue(0));
+                }
+            }
+
+            return sReturnValue;
+        }
+
+        /// <summary>
+        /// Get Query String.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="key">key.</param>
+        /// <returns>string.</returns>
+        public static string GetQueryString(HttpRequest request, string key)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            var queryStrings = request.Query;
+            if (queryStrings == null)
+            {
+                return string.Empty;
+            }
+
+            var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
+            if (string.IsNullOrEmpty(match.Value))
+            {
+                return string.Empty;
+            }
+
+            return objHtmlSanitizer.Sanitize(match.Value);
+        }
+
+        /// <summary>
+        /// Gets the query strings.
+        /// </summary>
+        /// <param name="request">The request.</param>
+        /// <param name="includeHtmlFragment">if set to <c>true</c> [include HTML fragment].</param>
+        /// <returns></returns>
+        public static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            return request.Query.Keys.ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
+                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         public static bool GetReserveBalanceSettings(int iPolCvgRowId, string sConnectStr, int iClientId)
@@ -3188,6 +2406,86 @@ namespace Claims.Common
             return 0;
         }
 
+        /// <summary>
+        /// Gets the server request scheme.
+        /// </summary>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns></returns>
+        public static string GetServerRequestScheme(IConfiguration configuration, bool isHttpsScheme)
+        {
+            try
+            {
+                if (isHttpsScheme)
+                {
+                    return "https";
+                }
+                else
+                {
+                    return configuration.GetValue<bool>("UseSslOnLoadBalancer") ? "https" : "http";
+                }
+            }
+            catch
+            {
+                return "http";
+            }
+        }
+
+        public static string GetSubForLoggedInUser(string m_sSecConnectString, string iUserId, int iClientId, long dataSourceId)
+        {
+            string loginNames = string.Empty;
+            try
+            {
+                Dictionary<string, object> sqlParameters = new Dictionary<string, object>
+                {
+                    { "userId", iUserId },
+                    { "dsnId", dataSourceId },
+                };
+                DbConnection objDbConn;
+                using (objDbConn = DbFactory.GetDbConnection(m_sSecConnectString))
+                {
+                    StringBuilder query = new StringBuilder();
+                    List<string> lstLoginName = new List<string>();
+                    objDbConn.Open();
+                    if (objDbConn.DatabaseType != eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        query.Append("WITH SUBORDINATELEVEL(LOGIN_NAME,USER_ID, MANAGER_ID, LEVEL)");
+                        query.Append(" AS ( ");
+                        query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, USER_TABLE.MANAGER_ID, 1 FROM USER_TABLE ");
+                        query.Append(" INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                        query.Append(" WHERE USER_DETAILS_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
+                        query.Append(" UNION ALL");
+                        query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,U.USER_ID, U.MANAGER_ID, S.LEVEL+1 FROM USER_TABLE AS U ");
+                        query.Append("INNER JOIN USER_DETAILS_TABLE ON U.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                        query.Append(" JOIN SUBORDINATELEVEL AS S");
+                        query.Append(" ON U.MANAGER_ID = S.USER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ )");
+                        query.Append(" SELECT DISTINCT LOGIN_NAME,USER_ID, LEVEL - 1  FROM SUBORDINATELEVEL ");
+                    }
+                    else
+                    {
+                        query.Append("SELECT DISTINCT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, LEVEL -1");
+                        query.Append(" FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                        query.Append(" START WITH USER_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
+                        query.Append(" CONNECT BY PRIOR USER_TABLE.USER_ID = USER_TABLE.MANAGER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
+                    }
+                    using DbReader objReader = objDbConn.ExecuteReader(query.ToString(), sqlParameters);
+                    while (objReader.Read())
+                    {
+                        lstLoginName.Add(Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]));
+                    }
+                    loginNames = string.Join(',', lstLoginName);
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.GetSubForLoggedInUser.Error", iClientId), p_objException);
+            }
+            return loginNames;
+        }
+
         public static string GetUnitTypeIndicatorText(Constants.UNIT_TYPE_INDICATOR UnitTypeInd)
         {
             string sUnitType;
@@ -3196,18 +2494,23 @@ namespace Claims.Common
                 case Constants.UNIT_TYPE_INDICATOR.VEHICLE:
                     sUnitType = "V";
                     break;
+
                 case Constants.UNIT_TYPE_INDICATOR.PROPERTY:
                     sUnitType = "P";
                     break;
+
                 case Constants.UNIT_TYPE_INDICATOR.SITE:
                     sUnitType = "S";
                     break;
+
                 case Constants.UNIT_TYPE_INDICATOR.STAT:
                     sUnitType = "SU";
                     break;
+
                 case Constants.UNIT_TYPE_INDICATOR.INSURED:
                     sUnitType = "I";
                     break;
+
                 default:
                     sUnitType = string.Empty;
                     break;
@@ -3225,8 +2528,6 @@ namespace Claims.Common
                 throw new RMAppException("GetUserDetails" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
-        //mbahl3 jira RMA-8486
-
 
         /// get the emails address and user name of a user
         /// </summary>
@@ -3266,6 +2567,48 @@ namespace Claims.Common
             }
         }
 
+        /// <summary>
+        /// Gets the value of specified Key from config file
+        /// </summary>
+        /// <param name="p_sTagName">Tag Name whose value to be fetched</param>
+        /// <returns>Value from config file</returns>
+        public static string GetValueFromConfigFile(string p_sTagName, string p_sConnectionString, int p_iClientId, string p_sSectionName, IConfiguration appConfigKeys)
+        {
+            try
+            {
+                return RMConfigurationManager.GetNameValueSectionSettings(p_sSectionName, p_sConnectionString, p_iClientId, appConfigKeys)[p_sTagName];
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("FundManager.GetEOBDetailedInformation.Error", p_iClientId), p_objEx);
+            }
+        }
+
+        public static string GetXmlNetFormViewsExt(string formName, string viewConnectionString)
+        {
+            Dictionary<string, object> parms = new Dictionary<string, object>
+            {
+                { "formName", formName.ToLower()+".xml" },
+            };
+
+            string sql = "SELECT VIEW_XML FROM NET_VIEW_FORMS_EXTS WHERE FORM_NAME = ~formName~ ";
+            string result = string.Empty;
+            using (DbReader reader = DbFactory.ExecuteReader(viewConnectionString, sql, parms))
+            {
+                while (reader.Read())
+                {
+                    result = reader.GetString("VIEW_XML");
+                }
+            }
+
+            return result;
+        }
+
+        //mbahl3 jira RMA-8486
         public static double GSTRate(string sConnStr, int iCountryID, int clientid)
         {
             bool usegst = false;
@@ -3283,23 +2626,354 @@ namespace Claims.Common
             return gstrate;
         }
 
+        public static string HTMLCustomDecode(string inputString)
+        {
+            string DecodedString = System.Web.HttpUtility.HtmlDecode(inputString);
+            return DecodedString;
+        }
+
+        public static string HTMLCustomEncode(string inputString)
+        {
+            string encodedString = System.Web.HttpUtility.HtmlEncode(inputString);
+            while (encodedString.Contains("&amp;"))
+                encodedString = encodedString.Replace("&amp;", "&");
+
+            return encodedString;
+        }
+
+        public static int InsertFileIntoDB(string sFileName, string sFilePath, string sConnectionString, int p_iClientId, StorageType objStorageType = StorageType.Temporary)
+        {
+            string p_sModuleName = string.Empty;
+            FileType p_curFileType = FileType.None;
+            int p_iRelatedId = 0;
+            int iRowId = 0;
+            ITempFileInterface objFile;
+            Dictionary<string, string> parms;
+            try
+            {
+                objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.Database);
+                if (objFile != null)
+                {
+                    parms = new Dictionary<string, string>
+                    {
+                        { "filename", sFileName },
+                        { "ConnString", sConnectionString },
+                    };
+                    if (objStorageType == StorageType.Permanent) //mbahl3
+                    {
+                        parms.Add("StorageType", "Permanent");
+                    }
+                    parms.Add("ModuleName", p_sModuleName);
+                    parms.Add("DocumentType", p_curFileType.ToString());
+                    parms.Add("RelatedId", p_iRelatedId.ToString());
+                    FileStream stream = new FileStream(sFilePath, FileMode.Open, FileAccess.Read);
+                    FileStorageOutPut fileStorageOutPut = objFile.Add(parms, stream);
+                    iRowId = fileStorageOutPut.RowId;
+                }
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.InsertTempFileIntoDB", p_iClientId), p_objEx);
+            }
+            return iRowId;
+        }
+        /// <summary>
+        /// Overloaded function for passing byte[]
+        /// </summary>
+        /// <param name="sFileName"></param>
+        /// <param name="sConnectionString"></param>
+        /// <param name="p_iClientId"></param>
+        /// <param name="objStorageType"></param>
+        /// <param name="p_sModuleName"></param>
+        /// <param name="p_curFileType"></param>
+        /// <param name="p_iRelatedId"></param>
+        /// <param name="file"></param>
+        public static void InsertTempFileIntoDB(Dictionary<string, object> parameters,
+           StorageType objStorageType = StorageType.Permanent, string p_sModuleName = "", FileType p_curFileType = FileType.None, int p_iRelatedId = 0, byte[] file = null)
+        {
+            IConfiguration configKeys = parameters["configuration"] as IConfiguration;
+            string sFileName = parameters["filename"] as string;
+            string sConnectionString = parameters["connectionstring"] as string;
+            int p_iClientId = (int)parameters["clientid"];
+            bool bCloudDeployed = false;
+            string sCloudTempLocation = string.Empty;
+            StorageTypeEnumeration.TempStorageType enumStoageType;
+
+            GetCloudSetting(ref bCloudDeployed, ref sCloudTempLocation, configKeys);//RMA-57212
+
+            try
+            {
+                if (bCloudDeployed)
+                {
+                    enumStoageType = (StorageTypeEnumeration.TempStorageType)Enum.Parse(typeof(StorageTypeEnumeration.TempStorageType), sCloudTempLocation);
+                    ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(enumStoageType);
+                    if (objFile != null)
+                    {
+                        Dictionary<string, string> parms = new Dictionary<string, string>
+                        {
+                            { "filename", sFileName },
+                            { "ConnString", sConnectionString }
+                        };
+                        if (objStorageType == StorageType.Permanent)
+                        {
+                            parms.Add("StorageType", "Permanent");
+                        }
+                        parms.Add("ModuleName", p_sModuleName);
+                        parms.Add("DocumentType", p_curFileType.ToString());
+                        parms.Add("RelatedId", p_iRelatedId.ToString());
+
+                        objFile.Add(parms, file);
+                    }
+                }
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.InsertTempFileIntoDB", p_iClientId), p_objEx);
+            }
+        }
+
         public static bool IsReserveLocked(int ircrowid, DbConnection objconn, int iclientid)
         {
             return Conversion.ConvertObjToBool(objconn.ExecuteScalar(string.Format("SELECT IS_LOCKED FROM RESERVE_CURRENT WHERE RC_ROW_ID = '{0}' ", ircrowid)), iclientid);
         }
 
         /// <summary>
-        /// 
+        /// Determines whether or not the specified SQL Server platform
+        /// is  SQL Server 2008 or onwars Enterprise,Devloper or Evaluation.
         /// </summary>
-        /// <param name="p_iRSVHistRowId"></param>
-        /// <param name="p_sReason"></param>
-        /// <param name="p_iSubmittedTo"></param>
-        /// <param name="p_iSubmittedBy"></param>
-        /// <param name="p_ResStatusCode"></param>
-        /// <param name="p_sConnString"></param>
-        //mbahl3 Reserve Approval Enhancement Mits 32471//JIRA RMA-13983 (RMA-18339) ajohari2
-#pragma warning disable S107 // Methods should not have too many parameters
-        public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, string p_sConnString, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471 
+        /// <param name="strConnString">string containing the database connection string.</param>
+        /// <param name="dbType"> DB Type.</param>
+        /// <returns>boolean indicating whether or not the database is a version
+        /// SQL Server 2008 or onwards with Enterprise,Devloper or Evaluation.  </returns>
+        public static bool IsValidDbServer(string strConnString, eDatabaseType dbType)
+        {
+            double dblDbVersion = 0.0;
+            bool blnIsValidDbServer = false;
+            bool blnParsed = false;
+            bool bValidEdition = false;
+            double sQL_DB_VERSION;
+            string sSqlEdition;
+            string strSQL;
+            string sRegEx = @"((^(?<VERSION>\d*\.\d*)\.?\d*\.?\d*)|( +(?<VERSION>\d*\.\d*)\.?\d*\.?\d*))";
+            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                sQL_DB_VERSION = 10.2;
+
+                strSQL = "SELECT BANNER AS DBVERSION FROM V$VERSION WHERE UPPER(BANNER) LIKE 'ORACLE%'";
+            }
+            else
+            {
+                sQL_DB_VERSION = 10.0;
+                strSQL = "SELECT SERVERPROPERTY('productversion')AS DBVERSION, SERVERPROPERTY ('edition') AS EDITION";
+            }
+
+            using (DbReader dbRdr = DbFactory.GetDbReader(strConnString, strSQL))
+            {
+                if (dbRdr.Read())
+                {
+                    string sVersion = dbRdr.GetValue("DBVERSION").ToString();
+                    Match match = Regex.Match(sVersion, sRegEx);
+                    if (match.Success)
+                    {
+                        blnParsed = double.TryParse(match.Groups["VERSION"].Value, out dblDbVersion);
+                    }
+
+                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        bValidEdition = true;
+                    }
+                    else
+                    {
+                        sSqlEdition = dbRdr.GetString("EDITION").ToLower();
+                        bValidEdition = sSqlEdition.Contains("enterprise") || sSqlEdition.Contains("developer") || sSqlEdition.Contains("evaluation");
+                    }
+
+                    if (blnParsed && (dblDbVersion >= sQL_DB_VERSION) && bValidEdition)
+                    {
+                        blnIsValidDbServer = true;
+                    }
+                }
+            }
+
+            return blnIsValidDbServer;
+        }
+
+        public static string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (var obj in requestParams)
+            {
+                if (obj.Key != "start")
+                {
+                    sb.Append(obj.Key + "=" + obj.Value + "&");
+                }
+                else
+                {
+                    sb.Append(obj.Key + "=" + pageNo + "&");
+                }
+            }
+
+            return "?" + sb.ToString().TrimEnd('&');
+        }
+
+        /// <summary>
+        /// Prepares the query for fetching the codes based on the language code of the user who has logged in.
+        /// </summary>
+        /// Created by Amandeep Kaur 24/12/2012
+        /// <returns>XmlDocument</returns>
+        public static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, int p_iLangCode, IConfiguration configJson)
+        {
+            StringBuilder sReturn = new StringBuilder();
+            string sBaseLangCode = configJson.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
+            int iIndex = p_sSQL.IndexOf("ORDER BY");
+            string p_sSQLNew = string.Empty;
+            string sGroupCmd = string.Empty;
+            string[] arrOrderByQueries = null;
+            string sOrderBy = string.Empty;
+            string sOrderByQuery = string.Empty;
+            int iOrderIndex = -1;
+            p_sSQLNew = p_sSQL;
+            if (iIndex > 0)
+            {
+                string sOrderByCmd = p_sSQL[iIndex..];
+                p_sSQL = p_sSQL.Replace(sOrderByCmd, "");
+
+                if (!string.IsNullOrEmpty(sOrderByCmd))
+                {
+                    arrOrderByQueries = sOrderByCmd.Split(',');
+                    int i = 1;
+                    foreach (string sQuery in arrOrderByQueries)
+                    {
+                        sOrderByQuery = sQuery.Replace("ORDER BY", "");
+                        sOrderByQuery = sOrderByQuery.Trim();
+                        iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
+                        sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
+                        p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
+                        p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
+                        sOrderBy = $"{sOrderBy}{sQuery.Replace(sOrderByQuery, " CODE" + i)},";
+                        i++;
+                    }
+                }
+                p_sSQLNew = p_sSQL;
+            }
+            int iGpByIndex = p_sSQL.IndexOf("GROUP BY");
+            if (iGpByIndex > 0)
+            {
+                sGroupCmd = p_sSQLNew[iGpByIndex..];
+                p_sSQLNew = p_sSQLNew.Replace(sGroupCmd, "");
+            }
+            if (!p_sTableName.Contains(','))
+            {
+                sReturn.Append(p_sSQL.Replace("1033", p_iLangCode.ToString()) + " UNION " + p_sSQLNew.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
+                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "') AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode.ToString() + ")");
+            }
+            else
+            {
+                sReturn.Append(p_sSQL.Replace("1033", p_iLangCode.ToString()) + " UNION " + p_sSQLNew.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
+                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID IN (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME IN ( " + p_sTableName + " ) ) AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode.ToString() + ")");
+            }
+            if (iGpByIndex > 0)
+            {
+                sReturn.Append(sGroupCmd);
+            }
+            if (iIndex > 0)
+            {
+                string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
+                if (!string.IsNullOrEmpty(sComma))
+                {
+                    sOrderBy = sOrderBy[0..^1];
+                }
+                sReturn.Append(sOrderBy);
+            }
+
+            return sReturn;
+        }
+
+        public static bool PropertyExists(dynamic obj, string name)
+        {
+            if (obj == null) return false;
+            if (obj.GetType() == typeof(IDictionary<String, object>))
+            {
+                return obj.ContainsKey(name);
+            }
+            if (obj.GetType() == typeof(System.Dynamic.ExpandoObject))
+            {
+                return ((IDictionary<String, object>)obj).ContainsKey(name);
+            }
+            return obj.GetType().GetProperty(name) != null;
+        }
+
+        public static void RemoveDuplicateAdjAssign(string strConnString, int p_iAdjAssignRowID)
+        {
+            DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
+        }
+
+        /// <summary>
+        /// Func For Remove Exponential Value
+        /// </summary>
+        /// <param name="length">Amount</param>
+        /// <returns>Non Exponential Amt</returns>
+        public static double RemoveExponentialVal(double amount)
+        {
+            if (Math.Abs(amount) < 0.000001)
+                amount = 0d;
+
+            return amount;
+        }
+
+        /// <summary>
+        /// Function for retreive file data from database.
+        /// </summary>
+        /// <param name="sFileName"></param>
+        /// <param name="sConnectionString"></param>
+        /// <returns></returns>
+        public static MemoryStream RetreiveTempFileFromDB(IConfiguration configKeys, string sFileName, string sConnectionString, int p_iClientId,
+            StorageType objStorageType = StorageType.Temporary, string p_sFilter = "") //mbahl3
+        {
+            MemoryStream objMemoryStream = null;
+            bool bCloudDeployed = false;
+            string sCloudTempLocation = string.Empty;
+            StorageTypeEnumeration.TempStorageType enumStoageType;
+
+            GetCloudSetting(ref bCloudDeployed, ref sCloudTempLocation, configKeys);//RMA-57212
+
+            try
+            {
+                if (bCloudDeployed)
+                {
+                    enumStoageType = (StorageTypeEnumeration.TempStorageType)Enum.Parse(typeof(StorageTypeEnumeration.TempStorageType), sCloudTempLocation);
+                    ITempFileInterface objFile = TempFileStorageFactory.CreateInstance(enumStoageType);
+                    if (objFile != null)
+                    {
+                        Dictionary<string, string> parms = new Dictionary<string, string>();
+
+                        // npadhy RMACLOUD-2418 - ISO Compatible with Cloud
+                        // If the Filter is not coming then use the FileName as Filter
+                        // Otherwise use the filter being passed
+                        if (p_sFilter == string.Empty)
+                            parms.Add("sqlFilter", string.Format("FILENAME= '{0}'", sFileName));
+                        else
+                            parms.Add("sqlFilter", p_sFilter);
+                        parms.Add("ConnString", sConnectionString);
+
+                        if (objStorageType == StorageType.Permanent) //mbahl3
+                        {
+                            parms.Add("StorageType", "Permanent");
+                        }
+
+                        byte[] bFileContent = objFile.Get(parms);
+                        if (bFileContent != null) // Add by ksingh50 for avoid error if file does not available.
+                            objMemoryStream = new MemoryStream(bFileContent);
+                    }
+                }
+                return objMemoryStream;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("CommonFunctions.RetreiveTempFileFromDB", p_iClientId), p_objEx);
+            }
+        }
+        public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, string p_sConnString, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471
 #pragma warning restore S107 // Methods should not have too many parameters
         {
             int iRSVHistId;
@@ -3348,8 +3022,8 @@ namespace Claims.Common
 
             return iRSVHistId;
         }
-#pragma warning disable S107 // Methods should not have too many parameters
-        public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, DbConnection dbConnection, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471 
+
+        public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, DbConnection dbConnection, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471
 #pragma warning restore S107 // Methods should not have too many parameters
         {
             int iRSVHistId;
@@ -3399,7 +3073,7 @@ namespace Claims.Common
         ///  //mbahl3 jira RMA-8486
         /// <summary>
         /// Scripting assembly overload for SendEmail
-        /// </summary>     
+        /// </summary>
         public static void SendEmail(string p_sTo, string p_sFrom, string p_sSubject, string p_sBody, ConnectionStrings connectionStrings)
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
@@ -3410,8 +3084,6 @@ namespace Claims.Common
                 throw new RMAppException("SendEmail" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
-        //mbahl3 jira RMA-8486
-
 
         /// <summary>
         /// This function sends an email given the various parameters
@@ -3440,6 +3112,7 @@ namespace Claims.Common
             }
         }
 
+        //mbahl3 jira RMA-8486
         /// <summary>
         /// Modify CLAIM_ADJ_ASSIGNMENT Table
         /// </summary>
@@ -3465,7 +3138,6 @@ namespace Claims.Common
                     iAdjRowID = Convert.ToInt32(DbFactory.ExecuteScalar(p_connString, sSql));
                 }
                 //Fetching Claim Adjuster Row ID*****************************************************************
-
 
                 //Fetching Claim Adjuster Assignment ID**********************************************************
 
@@ -3532,10 +3204,6 @@ namespace Claims.Common
                 }
             }
         }
-        public static void RemoveDuplicateAdjAssign(string strConnString, int p_iAdjAssignRowID)
-        {
-            DbFactory.ExecuteNonQuery(strConnString, String.Format("DELETE FROM CLAIM_ADJ_ASSIGNMENT WHERE CL_ADJ_ASSIGN_ROW_ID ='{0}'", p_iAdjAssignRowID));
-        }
 
         public static bool UseGST(string sConnStr, int iCountryID, int clientid)
         {
@@ -3546,160 +3214,478 @@ namespace Claims.Common
             return usegst;
         }
 
-        public static string GetPolicySystemTypeText(string p_connString, int iPolicySystemId)
+        private static string ConvertCurrencyForAuto(int iGlobalId, double dAmt, string p_sConnString, string sRet)
         {
-            string sReturnValue = string.Empty;
-            StringBuilder strSql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            DbConnection objDbConn = null;
-
-            try
+            object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);
+            if (Convert.ToInt32(iAClaimCurrCode) > 0)
             {
-                objDbConn = DbFactory.GetDbConnection(p_connString);
-
-                objDbConn.Open();
-
-                strSql.AppendFormat("SELECT SHORT_CODE FROM CODES" +
-                    " INNER JOIN POLICY_X_WEB ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID" +
-                    " WHERE POLICY_X_WEB.POLICY_SYSTEM_ID = {0}", "~iPolicySystemId~");
-
-                dictParams.Add("iPolicySystemId", iPolicySystemId);
-
-
-                using DbReader objRdr = DbFactory.ExecuteReader(objDbConn.ConnectionString, strSql.ToString(), dictParams);
-                if (objRdr.Read())
-                    sReturnValue = Conversion.ConvertObjToStr(objRdr.GetValue(0));
-            }
-            finally
-            {
-                if (objDbConn != null)
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iAClaimCurrCode.ToString());
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
                 {
-                    if (objDbConn.State == System.Data.ConnectionState.Open)
-                    {
-                        objDbConn.Close();
-                    }
-                    objDbConn.Dispose();
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
                 }
             }
 
-            return sReturnValue;
+            return sRet;
         }
 
-        public static string GetPolicySystemTypeText(int iPolicySystemId, string p_connString)
+        private static string ConvertCurrencyForClaim(int iGlobalId, double dAmt, string p_sConnString, string sRet)
         {
-            string sReturnValue = string.Empty;
-            StringBuilder strSql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-
-            strSql.AppendFormat("SELECT SHORT_CODE FROM CODES" +
-                " INNER JOIN POLICY_X_WEB ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID" +
-                " WHERE POLICY_X_WEB.POLICY_SYSTEM_ID = {0}", "~iPolicySystemId~");
-
-            dictParams.Add("iPolicySystemId", iPolicySystemId);
-
-            using (DbReader objRdr = DbFactory.ExecuteReader(p_connString, strSql.ToString(), dictParams))
+            object iCClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
+            if (Convert.ToInt32(iCClaimCurrCode) > 0)
             {
-                if (objRdr.Read())
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCClaimCurrCode.ToString());
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
                 {
-                    sReturnValue = Conversion.ConvertObjToStr(objRdr.GetValue(0));
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
                 }
             }
 
-            return sReturnValue;
+            return sRet;
         }
 
-        /// <summary>
-        /// GetEncryptedSearchFieldLink
-        /// </summary>
-        /// <param name="serachCat"></param>
-        /// <param name="fieldTable"></param>
-        /// <param name="fieldName"></param>
-        /// <returns></returns>
-        public static string GetEncryptedSearchFieldLink(string serachCat ,string fieldTable, string fieldName) {
-            return RMCryptography.EncryptString(serachCat.ToUpper() + "|" + fieldTable.ToUpper() + "|" + fieldName.ToUpper());
-        }
-
-        public static string GetXmlNetFormViewsExt(string formName, string viewConnectionString)
+        private static string ConvertCurrencyForFunds(int iGlobalId, double dAmt, string p_sConnString, int p_iClientId, IConfiguration configJson, string sRet)
         {
+            string sKey = string.Format("CLAIMCURRCODE_{0}", iGlobalId);
+            object iFClaimCurrCode;
+            m_Cache ??= new CacheTable(p_iClientId, configJson);
 
-            Dictionary<string, object> parms = new Dictionary<string, object>
+            if (m_Cache.ContainsKey(sKey))
             {
-                { "formName", formName.ToLower()+".xml" },
-            };
-
-            string sql = "SELECT VIEW_XML FROM NET_VIEW_FORMS_EXTS WHERE FORM_NAME = ~formName~ ";
-            string result = string.Empty;
-            using (DbReader reader = DbFactory.ExecuteReader(viewConnectionString, sql, parms))
-            {
-                while (reader.Read())
-                {
-                    result = reader.GetString("VIEW_XML");
-                }
-            }
-
-            return result;
-        }
-
-
-        /// <summary>
-        /// Determines whether or not the specified SQL Server platform
-        /// is  SQL Server 2008 or onwars Enterprise,Devloper or Evaluation.
-        /// </summary>
-        /// <param name="strConnString">string containing the database connection string.</param>
-        /// <param name="dbType"> DB Type.</param>
-        /// <returns>boolean indicating whether or not the database is a version
-        /// SQL Server 2008 or onwards with Enterprise,Devloper or Evaluation.  </returns>
-        public static bool IsValidDbServer(string strConnString, eDatabaseType dbType)
-        {
-            double dblDbVersion = 0.0;
-            bool blnIsValidDbServer = false;
-            bool blnParsed = false;
-            bool bValidEdition = false;
-            double sQL_DB_VERSION;
-            string sSqlEdition;
-            string strSQL;
-            string sRegEx = @"((^(?<VERSION>\d*\.\d*)\.?\d*\.?\d*)|( +(?<VERSION>\d*\.\d*)\.?\d*\.?\d*))";
-            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-            {
-                sQL_DB_VERSION = 10.2;
-
-                strSQL = "SELECT BANNER AS DBVERSION FROM V$VERSION WHERE UPPER(BANNER) LIKE 'ORACLE%'";
+                iFClaimCurrCode = m_Cache[sKey];
             }
             else
             {
-                sQL_DB_VERSION = 10.0;
-                strSQL = "SELECT SERVERPROPERTY('productversion')AS DBVERSION, SERVERPROPERTY ('edition') AS EDITION";
+                iFClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS WHERE TRANS_ID=" + iGlobalId);
+                m_Cache.Add(sKey, iFClaimCurrCode);
             }
-
-            using (DbReader dbRdr = DbFactory.GetDbReader(strConnString, strSQL))
+            if (Convert.ToInt32(iFClaimCurrCode) > 0)
             {
-                if (dbRdr.Read())
+                sKey = string.Format("CODEDESC_{0}", iFClaimCurrCode);
+                object sClaimCurr;
+                if (m_Cache.ContainsKey(sKey))
                 {
-                    string sVersion = dbRdr.GetValue("DBVERSION").ToString();
-                    Match match = Regex.Match(sVersion, sRegEx);
-                    if (match.Success)
-                    {
-                        blnParsed = double.TryParse(match.Groups["VERSION"].Value, out dblDbVersion);
-                    }
-
-                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        bValidEdition = true;
-                    }
-                    else
-                    {
-                        sSqlEdition = dbRdr.GetString("EDITION").ToLower();
-                        bValidEdition = sSqlEdition.Contains("enterprise") || sSqlEdition.Contains("developer") || sSqlEdition.Contains("evaluation");
-                    }
-
-                    if (blnParsed && (dblDbVersion >= sQL_DB_VERSION) && bValidEdition)
-                    {
-                        blnIsValidDbServer = true;
-                    }
+                    sClaimCurr = m_Cache[sKey];
+                }
+                else
+                {
+                    sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iFClaimCurrCode.ToString());
+                    m_Cache.Add(sKey, sClaimCurr);
+                }
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
                 }
             }
 
-            return blnIsValidDbServer;
+            return sRet;
         }
+
+        private static string ConvertCurrencyForNone(double dAmt, string p_sConnString, string sRet)
+        {
+            object iBaseCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE  FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
+            if (Convert.ToInt32(iBaseCurrCode) > 0)
+            {
+                object sBaseCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iBaseCurrCode.ToString());
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sBaseCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sBaseCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
+                }
+            }
+
+            return sRet;
+        }
+
+        private static string ConvertCurrencyForPolicyCurrencyCode(int iGlobalId, double dAmt, string p_sConnString, string sRet)
+        {
+            object iPolicyCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CURRENCY_CODE FROM POLICY WHERE POLICY_ID IN (SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID= " + iGlobalId + ")");
+            if (Convert.ToInt32(iPolicyCurrCode) > 0)
+            {
+                object sPolicyCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iPolicyCurrCode.ToString());
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sPolicyCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sPolicyCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
+                }
+            }
+
+            return sRet;
+        }
+
+        private static string ConvertCurrencyForReserve(int iGlobalId, double dAmt, string p_sConnString, string sRet)
+        {
+            object iRClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
+            if (Convert.ToInt32(iRClaimCurrCode) > 0)
+            {
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iRClaimCurrCode.ToString());
+                string sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sRet = string.Format("{0:c}", dAmt);
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sCulture);
+                }
+            }
+
+            return sRet;
+        }
+
+        private static void GetClaimAndReseveLimits(string p_sConnString, int p_iClientId, int p_iClaimId, ref bool bResLimit, ref bool bClaimIncLimit)
+        {
+            StringBuilder sbSQL = new StringBuilder();
+            sbSQL.Append(" SELECT  CLM_INC_LMT_FLAG, RES_LMT_FLAG");
+            sbSQL.Append(" FROM SYS_PARMS_LOB,CLAIM WHERE CLAIM.CLAIM_ID = " + p_iClaimId);
+            sbSQL.Append(" AND CLAIM.LINE_OF_BUS_CODE = SYS_PARMS_LOB.LINE_OF_BUS_CODE ");
+
+            using DbReader objReader = DbFactory.GetDbReader(p_sConnString, sbSQL.ToString());
+            while (objReader.Read())
+            {
+                bResLimit = Conversion.ConvertLongToBool
+                    (Conversion.ConvertStrToLong
+                    (objReader.GetValue("RES_LMT_FLAG").ToString()), p_iClientId);
+
+                bClaimIncLimit = Conversion.ConvertLongToBool
+                    (Conversion.ConvertStrToLong
+                    (objReader.GetValue("CLM_INC_LMT_FLAG").ToString()), p_iClientId);
+            }
+        }
+
+        private static string GetCultureForAuto(int iGlobalId, string p_sConnString, string sCulture)
+        {
+            object iAClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS_AUTO WHERE AUTO_TRANS_ID=" + iGlobalId);
+            if (Convert.ToInt32(iAClaimCurrCode) > 0)
+            {
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iAClaimCurrCode.ToString());
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static string GetCultureForClaim(int iGlobalId, string p_sConnString, string sCulture)
+        {
+            object iCClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM CLAIM WHERE CLAIM_ID=" + iGlobalId);
+            if (Convert.ToInt32(iCClaimCurrCode) > 0)
+            {
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCClaimCurrCode.ToString());
+
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static string GetCultureForFunds(int iGlobalId, string p_sConnString, string sCulture)
+        {
+            object iFClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT PMT_CURRENCY_CODE FROM FUNDS WHERE TRANS_ID=" + iGlobalId);
+            if (Convert.ToInt32(iFClaimCurrCode) > 0)
+            {
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iFClaimCurrCode.ToString());
+
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static string GetCultureForNone(string p_sConnString, string sCulture)
+        {
+            object iBaseCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE  FROM PARMS_NAME_VALUE WHERE PARM_NAME='BASE_CURRENCY_CODE'");
+            if (Convert.ToInt32(iBaseCurrCode) > 0)
+            {
+                object sBaseCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iBaseCurrCode.ToString());
+                if (!string.IsNullOrEmpty(sBaseCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sBaseCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static string GetCultureForPolicyCurrencyCode(int iGlobalId, string p_sConnString, string sCulture)
+        {
+            object iPolicyCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT POLICY_CURR_CODE FROM  RESERVE_CURRENT WHERE POLICY_CURR_CODE <> 0 AND CLAIM_ID=" + iGlobalId);
+            if (Convert.ToInt32(iPolicyCurrCode) > 0)
+            {
+                object sPolicyCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iPolicyCurrCode.ToString());
+                if (!string.IsNullOrEmpty(sPolicyCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sPolicyCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static string GetCultureForReserve(int iGlobalId, string p_sConnString, string sCulture)
+        {
+            object iRClaimCurrCode = DbFactory.ExecuteScalar(p_sConnString, "SELECT CLAIM_CURR_CODE FROM  RESERVE_CURRENT WHERE CLAIM_CURR_CODE <> 0 AND CLAIM_ID=" + iGlobalId);
+            if (Convert.ToInt32(iRClaimCurrCode) > 0)
+            {
+                object sClaimCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iRClaimCurrCode.ToString());
+                if (!string.IsNullOrEmpty(sClaimCurr.ToString()))
+                {
+                    System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo(sClaimCurr.ToString().Split('|')[1]);
+                    sCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
+                }
+            }
+
+            return sCulture;
+        }
+
+        private static double GetExchangeRate(int iSourceCurrCode, int iDestCurrCode, string p_sConnString, int p_iClientId)
+        {
+            object oExhRate = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT EXCHANGE_RATE FROM CURRENCY_RATE WHERE SOURCE_CURRENCY_CODE={0} AND DESTINATION_CURRENCY_CODE={1}", iSourceCurrCode, iDestCurrCode));
+            if (oExhRate == null || Convert.ToDouble(oExhRate) == 0)
+            {
+                object oSrcCurr = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID={0}", iSourceCurrCode));
+                object oDestCurr = DbFactory.ExecuteScalar(p_sConnString, string.Format("SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID={0}", iDestCurrCode));
+                throw new RMAppException(string.Format(Globalization.GetString("CommonFunctions.ExchangeRateError", p_iClientId), Conversion.ConvertObjToStr(oSrcCurr), Conversion.ConvertObjToStr(oDestCurr)));
+            }
+            else
+            {
+                return Conversion.ConvertObjToDouble(oExhRate, p_iClientId);
+            }
+        }
+
+        private static void GetHoldLimits(string p_sConnString, int p_iClientId, ref bool bUseHoldReserves, ref bool bUseHoldIncurredLimits)
+        {
+            StringBuilder sbSQL = new StringBuilder(@"SELECT USE_HOLD_RESERVES,USE_HOLD_INCURRED_LIMITS FROM CHECK_OPTIONS");
+
+            using DbReader objReader = DbFactory.GetDbReader(p_sConnString, sbSQL.ToString());
+            while (objReader.Read())
+            {
+                bUseHoldReserves = Conversion.ConvertLongToBool
+                    (Conversion.ConvertStrToLong
+                    (objReader.GetValue("USE_HOLD_RESERVES").ToString()), p_iClientId);
+
+                bUseHoldIncurredLimits = Conversion.ConvertLongToBool
+                    (Conversion.ConvertStrToLong
+                    (objReader.GetValue("USE_HOLD_INCURRED_LIMITS").ToString()), p_iClientId);
+            }
+        }
+
+        private static int GetIndexValue(string[] arrPipeSepValues, int index)
+        {
+            int indexValue = default;
+            if (arrPipeSepValues.Length > index)
+                indexValue = Convert.ToInt32(arrPipeSepValues[index]);
+            return indexValue;
+        }
+
+        private static int GetMultiCurrencyValue(string p_sConnString, string sKey, int p_iClientId, IConfiguration configJson)
+        {
+            int iReturnValue = 0;
+            if (m_Cache == null)
+            {
+                m_Cache = new CacheTable(p_iClientId, configJson);
+            }
+            object oUseMultiCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_MULTI_CURRENCY'");
+            if (oUseMultiCurr != null)
+            {
+                m_Cache.Add(sKey, oUseMultiCurr);
+                iReturnValue = Conversion.CastToType<int>(Conversion.ConvertObjToStr(oUseMultiCurr), out _);
+            }
+            return iReturnValue;
+        }
+
+        private static int GetTopLevelApprover(string p_sConnString)
+        {
+            int iApproverID = default;
+            using (DbReader objReader = DbFactory.GetDbReader(p_sConnString, "SELECT * FROM LOB_SUP_APPROVAL WHERE LOB_CODE = -1"))
+            {
+                if (objReader.Read())
+                {
+                    iApproverID = Convert.ToInt32(objReader.GetValue("USER_ID"));
+                }
+            }
+
+            return iApproverID;
+        }
+
+        private static int IsUseMultiCurrency(string p_sConnString, int p_iClientId, IConfiguration configJson)
+        {
+            string sKey = String.Format("{0}_{1}", "UseMultiCurrency", p_sConnString);
+            if (m_Cache != null && m_Cache.ContainsKey(sKey))
+            {
+                return Conversion.CastToType<int>(Conversion.ConvertObjToStr(m_Cache[sKey]), out _);
+            }
+
+            return GetMultiCurrencyValue(p_sConnString, sKey, p_iClientId, configJson);
+        }
+
+        private static int IsUseMultiCurrency(string p_sConnString, int p_iClientId)
+        {
+            string sKey = String.Format("{0}_{1}", "UseMultiCurrency", p_sConnString);
+            if (m_Cache != null && m_Cache.ContainsKey(sKey))
+            {
+                return Conversion.CastToType<int>(Conversion.ConvertObjToStr(m_Cache[sKey]), out _);
+            }
+
+            return GetMultiCurrencyValue(p_sConnString, sKey, p_iClientId, null);
+        }
+
+        public class CacheTable
+        {
+            private readonly int m_iClientId = 0;
+
+            private readonly CacheCommonFunctions objCacheCommonFunctions;
+
+            public CacheTable(int p_iClientId, IConfiguration configJson)
+            {
+                m_iClientId = p_iClientId;
+                objCacheCommonFunctions = new CacheCommonFunctions(configJson);
+            }
+
+            public object this[string sKey]
+            {
+                get { return objCacheCommonFunctions.RetreiveValueFromCache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId); }
+                set { objCacheCommonFunctions.UpdateValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, value); }
+            }
+
+            public void Add(object sKey, object objValue)
+            {
+                try { objCacheCommonFunctions.AddValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, objValue); }
+                // Don't throw exception in case of failure.
+                catch
+                {
+                    // Don't throw exception in case of failure.
+                }
+            }
+
+            public bool ContainsKey(object sKey)
+            {
+                return objCacheCommonFunctions.CheckIfKeyExists(String.Format("$$|MC|$$_{0}", sKey), m_iClientId);
+            }
+            public void Remove(object sKey)
+            {
+                try
+                {
+                    objCacheCommonFunctions.RemoveValueFromCache($"$$|MC|$$_{sKey}", m_iClientId);
+                }
+                // Don't throw exception in case of failure.
+                catch
+                {
+                    // Don't throw exception in case of failure.
+                }
+            }
+        }
+        //JIRA RMA-16539 ajohari2
+        /// Scripting assembly overload for CheckClaimIncurredLimits
+        /// </summary>
+#pragma warning disable S107 // Methods should not have too many parameters
+        //npadhy  jira RMA-6416
+
+        //Jira 6385- Incurred Limit Start
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        ///  npadhy implement the optional Client Id logic for Incurred Limits as well
+        /// <summary>
+        //JIRA RMA-16539 ajohari2
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        //mbahl3 jira RMA-8486
+
+        /// <summary>
+        /// Mgaba2: R8: SuperVisory Approval:Shifted Code from ReserveCurrent.cs
+        /// </summary>
+        /// <param name="p_iClaimId"></param>
+        /// <param name="p_iReserveTypeCode"></param>
+        /// <param name="p_dAmount"></param>
+        /// <param name="p_iUserId"></param>
+        /// <param name="p_iGroupId"></param>
+        /// <param name="p_iLOB"></param>
+        /// <param name="p_sConnString"></param>
+        /// <returns></returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        //mbahl3 jira RMA-8486
+#pragma warning disable S107 // Methods should not have too many parameters
+#pragma warning disable S107 // Methods should not have too many parameters
+#pragma warning disable S107 // Methods should not have too many parameters
+        //mbahl3 jira RMA-8486
+
+        /// <summary>
+        /// Diray Creation
+        /// </summary>
+        /// <param name="s_connString">s_connString</param>
+        /// <param name="s_entryName">s_entryName</param>
+        /// <param name="s_entryNotes">s_entryNotes</param>
+        /// <param name="i_priority">1,2,3</param>
+        /// <param name="i_statusOpen">-1,0,1</param>
+        /// <param name="s_assignedUser">s_assignedUser</param>
+        /// <param name="s_assigningUser">s_assigningUser</param>
+        /// <param name="s_assignedGroup">s_assignedGroup</param>
+        /// <param name="i_isAttached">-1,0,1</param>
+        /// <param name="s_attachTable">s_attachTable</param>
+        /// <param name="i_attachRecordID">i_attachRecordID</param>
+        /// <param name="s_regarding">s_regarding</param>
+        /// <param name="s_completeTime">s_completeTime</param>
+        /// <param name="s_completeDate">s_completeDate</param>
+        /// <param name="s_pipeSepValues">AUTO_CONFIRM|ATT_FORM_CODE|ATT_SEC_REC_ID|DIARY_VOID|DIARY_DELETED|NOTIFY_FLAG|ROUTE_FLAG|ESTIMATE_TIME|AUTO_ID</param>
+#pragma warning disable S107 // Methods should not have too many parameters
+#pragma warning disable S107 // Methods should not have too many parameters
+        //mbahl3 jira RMA-8486
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="iLOBCode"></param>
+        /// <param name="bNotifyImmediateSup"></param>
+        /// <param name="p_sConnString"></param>
+        /// <param name="p_iUserId"></param>
+        /// <param name="p_dAmount"></param>
+        /// <returns></returns>
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        ///  npadhy Overload to be called from scripts
+        /// <summary>
+        /// Scripting assembly overload for GetLobOrTopLevelManagerIDForClaimInc
+        /// </summary>
+#pragma warning disable S107 // Methods should not have too many parameters
+        //Jira 6385//JIRA RMA-16539 ajohari2
+#pragma warning disable S107 // Methods should not have too many parameters
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="p_iRSVHistRowId"></param>
+        /// <param name="p_sReason"></param>
+        /// <param name="p_iSubmittedTo"></param>
+        /// <param name="p_iSubmittedBy"></param>
+        /// <param name="p_ResStatusCode"></param>
+        /// <param name="p_sConnString"></param>
+        //mbahl3 Reserve Approval Enhancement Mits 32471//JIRA RMA-13983 (RMA-18339) ajohari2
+#pragma warning disable S107 // Methods should not have too many parameters
+#pragma warning disable S107 // Methods should not have too many parameters
     }
 }
