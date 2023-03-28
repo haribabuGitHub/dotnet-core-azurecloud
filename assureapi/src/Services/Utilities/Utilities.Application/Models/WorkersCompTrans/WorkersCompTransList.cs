@@ -11,6 +11,14 @@ namespace Utilities.Application.Models.WorkersCompTrans
     /// </summary>
     public class WorkersCompTransList : ViewModel
     {
+
+        public WorkersCompTransList()
+        {
+            this.WCJurisdictionList = new List<WorkersCompTransOptions>();
+            this.WCTransactionTypeList = new List<WorkersCompTransOptions>();
+            this.WCBenefitTypeList = new List<WorkersCompTransOptions>();
+            this.BenefitsList = new List<WorkersCompTransRow>();
+        }
         /// <summary>
         /// Gets or sets the WCJurisdictionList List.
         /// </summary>
