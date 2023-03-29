@@ -413,7 +413,7 @@ namespace Utilities.API.Helpers.TaskManager
                 this.AddInputParameter(taskName, objCommand, "name", "NAME");
                 this.AddInputParameter(taskName, objCommand, "description", "DESCRIPTION");
                 this.AddInputParameter(xmlString, objCommand, "config", "CONFIG");
-                if (tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
+                if (tasks.CustomTaskType != null && tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
                 {
                     this.AddInputParameter(-1, objCommand, "status", "DISABLE_DETAILED_STATUS");
                 }
@@ -447,7 +447,7 @@ namespace Utilities.API.Helpers.TaskManager
                 using DbCommand objCommand = objConn.CreateCommand();
                 string sQL = "UPDATE TM_TASK_TYPE SET DISABLE_DETAILED_STATUS = ~status~, NAME = ~name~, DESCRIPTION = ~description~, CONFIG = ~config~, SYSTEM_MODULE_NAME=~modulename~ WHERE TASK_TYPE_ID=" + taskTypeId;
                 objCommand.Parameters.Clear();
-                if (tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
+                if (tasks.CustomTaskType != null && tasks.CustomTaskType.ShortCode.ToUpper() == "EXTRACT")
                 {
                     this.AddInputParameter(-1, objCommand, "status", "DISABLE_DETAILED_STATUS");
                 }
