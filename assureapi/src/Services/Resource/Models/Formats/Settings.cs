@@ -94,5 +94,10 @@ namespace Claims.ResourceAPI.Models.Formats
         /// Gets or Sets the base currency detail.
         /// </summary>
         public CurrencyFormat BaseCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the global Setting detail.
+        /// </summary>
+        public GlobalSetting GlobalSetting { get; set; }
     }
 }
