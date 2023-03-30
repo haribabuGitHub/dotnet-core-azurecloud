@@ -137,6 +137,17 @@ namespace Claims.ResourceAPI.Helpers
                 settings.BaseCurrency = baseCurrency;
             }
 
+            using (objReader = DbFactory.ExecuteReader(connectionString, "select STR_PARM_VALUE from PARMS_NAME_VALUE where PARM_NAME='USE_ENTITY_ROLE' "))
+            {
+                GlobalSetting globalsetting = new GlobalSetting();
+                while (objReader.Read())
+                {
+                    globalsetting.IsEntityRoleOn = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
+                }
+
+                settings.GlobalSetting = globalsetting;
+            }
+
             return settings;
         }
 
