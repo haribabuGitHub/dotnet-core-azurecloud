@@ -75,7 +75,7 @@
 			<item title='Fiscal Year Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FiscalYearSetup' recordId='0' href='UI/Utilities/Manager/FiscalYearSetup'/>
 			<item title='Transaction Type Change' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TransactionTypeChange' recordId='0' href='UI/Utilities/ToolsDesigners/TransactionTypeChange'/>
 			<item title='Reserve Worksheet' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RSWCustomization' recordId='0' href='UI/Utilities/RSWSheetCustomization/RSWCustomization' params='?sClaimId=0'/>
-			<item title='Tax and Offset Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='taxoffset' params="" href='/utilities/taxoffset'/>
+            <item title='Tax and Offset Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TaxAndOffsetMapping' recordId='0' href='UI/Utilities/Manager/TaxAndOffsetMapping'/>
 		</item>
 		<item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Adjuster Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adjusterTransfer' href='/RiskmasterUX/claimtools/#/adjusterTransfer'/>
