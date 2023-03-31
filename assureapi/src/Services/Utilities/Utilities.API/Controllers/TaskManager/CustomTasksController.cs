@@ -31,7 +31,6 @@ namespace Utilities.API.Controllers.Taskmanager
         private readonly ITaskManager taskManager;
         private readonly ICustomTaskManager customTaskManager;
 
-
         /// <summary>
         /// Initializes a new instance of the <see cref="CustomTasksController"/> class.
         /// </summary>

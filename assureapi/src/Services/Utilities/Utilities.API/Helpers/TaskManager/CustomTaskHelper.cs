@@ -104,6 +104,90 @@ namespace Utilities.API.Helpers.TaskManager
             return this.SaveTaskType(tasks.TaskId, tasks, this.GetTaskXmlByDictionary(tasks), connectionStrings, userLogin);
         }
 
+        /// <summary>
+        /// Get Task Type.
+        /// </summary>
+        /// <param name="userLogin">the userLogin.</param>
+        /// <param name="configJson">configJson.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <param name="filterRecord">the filterRecord.</param>
+        /// <returns>true/false.</returns>
+        public List<TaskTypeOption> GetTaskList(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, bool filterRecord = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Delete Schedule.
+        /// </summary>
+        /// <param name="scheduledjobIds">the scheduledjobIds.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="tmConnectionString">connectionStringKeys.</param>
+        /// <returns>true/false.</returns>
+        public bool DeleteSchedule(string scheduledjobIds, UserLogin userLogin, string tmConnectionString)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Run Immediate Schedule.
+        /// </summary>
+        /// <param name="scheduledjobId">the scheduledjobId.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <returns>true/false.</returns>
+        public bool RunImmediateScheduledJob(int scheduledjobId, int clientId, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Retrieve Job Fille.
+        /// </summary>
+        /// <param name="jobId">the jobId.</param>
+        /// <param name="taskMgrConnectionString">taskMgrConnectionString.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <returns>JobFile.</returns>
+        public JobFile RetrieveJobFile(long jobId, string taskMgrConnectionString, int clientId)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Delete Custom Task.
+        /// </summary>
+        /// <param name="taskId">the taskId.</param>
+        /// <param name="connectionString">connectionString.</param>
+        /// <returns>true/false.</returns>
+        public bool DeleteCustomTask(int taskId, string connectionString)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Get Custom TaskList.
+        /// </summary>
+        /// <param name="connectionString">connectionString.</param>
+        /// <returns>CustomTasks.</returns>
+        public CustomTasks GetCustomTaskList(string connectionString)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// Get TM Notification StatusList.
+        /// </summary>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>TaskTypeList.</returns>
+        public List<TaskType> GetTMNotificationStatusList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
+        {
+            throw new NotImplementedException();
+        }
+
         private bool InsertTaskType(Tasks tasks, string xmlString, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             string taskName = tasks.TaskName;
@@ -306,41 +390,6 @@ namespace Utilities.API.Helpers.TaskManager
             using DbReader reader = DbFactory.ExecuteReader(connectionString, sql, dictParams);
             bool success = reader.Read();
             return success;
-        }
-
-        public List<TaskTypeOption> GetTaskList(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, bool filterRecord = false)
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool DeleteSchedule(string scheduledjobIds, UserLogin userLogin, string tmConnectionString)
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool RunImmediateScheduledJob(int scheduledjobId, int clientId, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys)
-        {
-            throw new NotImplementedException();
-        }
-
-        public JobFile RetrieveJobFile(long jobId, string taskMgrConnectionString, int clientId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool DeleteCustomTask(int taskId, string connectionString)
-        {
-            throw new NotImplementedException();
-        }
-
-        public CustomTasks GetCustomTaskList(string connectionString)
-        {
-            throw new NotImplementedException();
-        }
-
-        public List<TaskType> GetTMNotificationStatusList(ConnectionStrings connectionStrings, IConfiguration configuration, UserLogin userLogin)
-        {
-            throw new NotImplementedException();
         }
     }
 }
