@@ -296,8 +296,6 @@ namespace Utilities.API.Helpers
                     this.mDIMenu.Descendants("item").Where(node => !object.ReferenceEquals(node.Attribute("zone"), null) && !zoneName.ToUpper().Equals(node.Attribute("zone").Value, StringComparison.InvariantCultureIgnoreCase)).Remove();
                 }
 
-                // commenting for perf
-                // this.AddNodeTitleinMdiMenu(this.mDIMenu.XPathSelectElements("MDIMenu/item"), clientId, userLogin.objUser.NlsCode.ToString());
                 return this.mDIMenu;
             }
             catch (Exception ex)
@@ -529,40 +527,6 @@ namespace Utilities.API.Helpers
             catch (Exception ex)
             {
                 throw new RMAppException(ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// Method to insert user pref xml.
-        /// </summary>
-        /// <param name="objElements">Object Elements.</param>
-        /// <param name="clientId">Client Id.</param>
-        /// <param name="langCode">Language Code.</param>
-        private void AddNodeTitleinMdiMenu(IEnumerable<XElement> objElements, int clientId, string langCode)
-        {
-            foreach (XElement element in objElements)
-            {
-                string sKeyValue = string.Empty;
-                if (element.HasAttributes && (element.Attribute("title") != null) && (element.Attribute("sysName") != null))
-                {
-                    try
-                    {
-                        sKeyValue = Globalization.GetString("uxmdimenu." + element.Attribute("sysName").Value, clientId, langCode);
-                        if (!(string.IsNullOrEmpty(sKeyValue) || sKeyValue.Contains("BlankKey")))
-                        {
-                            element.Attribute("title").Value = sKeyValue;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new RMAppException(ex.Message);
-                    }
-                }
-
-                if (element.HasElements)
-                {
-                    this.AddNodeTitleinMdiMenu(element.Elements(), clientId, langCode);
-                }
             }
         }
 
