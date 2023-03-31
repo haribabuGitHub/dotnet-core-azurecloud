@@ -17,5 +17,7 @@ namespace Utilities.Infrastructure.Interfaces
         public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
 
         public bool DeleteSessionManagerLogs(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
+
+        public bool DeleteMultipleSession(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin);
     }
 }

@@ -2327,9 +2327,11 @@
 	<FixSoundexValues funcid="1203400"/>
 	<CustomizeRMXPortal funcid="1203500"/>
 	<RSWCustomization funcid="1203600"/>
-	<WebLinksSetup funcid="1203700"/>
-	<FROIOptions funcid="1203800"/>
-	<JurisOptions funcid="1203900"/>
+	<WebLinksSetup funcid="1203700"/>	
 	<TransactionTypeChange funcid="1204000"/>
 	<AutoMailMergeSetup funcid="1204100"/>
+	<froioptions funcid="1203800">
+		<item id="view" funcid="1203801" />
+		<item id="update" funcid="1203802" />
+	</froioptions>
 </rm>

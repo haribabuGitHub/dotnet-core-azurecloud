@@ -154,6 +154,7 @@ namespace Claims.Security
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.securityConnectionString = connectionStrings.RMXSecurity;
             StringBuilder strSQL = new StringBuilder();
             sqlParameters.Add("databaseName", databaseName);
             sqlParameters.Add("username", username);

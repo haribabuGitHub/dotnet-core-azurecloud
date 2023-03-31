@@ -88,15 +88,44 @@ namespace Utilities.Infrastructure
 				return false;
 			}
 		}
-        
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="p_objXmlIn"></param>
-        /// <param name="p_objXmlOut"></param>
-        /// <param name="p_objErrOut"></param>
-        /// <returns></returns>
-        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+
+		/// <summary>
+		/// This function Delete Multiple Session
+		/// </summary>
+		/// <param name="p_objXmlIn">Input parameters as xml</param>
+		/// <param name="p_objXmlOut">Result as Output xml</param>
+		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
+		/// <param name="userLogin">user Login.</param>
+		/// <returns>Success -True or Failure -false in execution of the function</returns>
+		public bool DeleteMultipleSession(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+		{
+			LoggedInUserList objList;
+			try
+			{
+				objList = new LoggedInUserList(userLogin.ConnectionStrings.SessionDataSource, userLogin.ClientId, userLogin);
+				objList.DeleteMultipleSessions(p_objXmlIn);
+				return true;
+			}
+			catch (RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch (Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("LoggedInUserListAdaptor.DeleteSession.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="p_objXmlIn"></param>
+		/// <param name="p_objXmlOut"></param>
+		/// <param name="p_objErrOut"></param>
+		/// <returns></returns>
+		public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             LoggedInUserList objList;
             try

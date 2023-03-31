@@ -90,7 +90,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlElement objParentElm = null;
 			XmlElement objRowElm;
 			XmlElement objChildElm;
-
+			string sKey;
 			string sSQL;
 			int iFilterJurisID;
 			int iFilterEntity;
@@ -104,17 +104,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objChildElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelOrgHier");
 				iFilterEntity = Conversion.ConvertStrToInteger(objChildElm.GetAttribute("codeid"));
 
-				iFilterEntity = iFilterEntity.Equals(0) ? -1 : 0;
+				iFilterEntity = iFilterEntity.Equals(0) ? -1 : iFilterEntity;
 
 				objChildElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//JurisState");
 				iFilterJurisID = Conversion.ConvertStrToInteger(objChildElm.GetAttribute("codeid"));
 
-				iFilterJurisID = iFilterJurisID.Equals(0) ? -1 : 0;
+				iFilterJurisID = iFilterJurisID.Equals(0) ? -1 : iFilterJurisID;
+				sKey = p_objXmlDoc.SelectSingleNode("//GetValueForKey").InnerText;
+				if (sKey != "" && iFilterJurisID == -1 && iFilterEntity == -1)
+				{
+					sKey = sKey.Substring(1);
+					iFilterJurisID = Conversion.ConvertStrToInteger(sKey.Substring(0, sKey.IndexOf(";")));
+					iFilterEntity = Conversion.ConvertStrToInteger(sKey.Substring(sKey.IndexOf(";") + 1));
+				}
 
-				sSQL = GetSqlQuery(iFilterEntity, iFilterJurisID);
+				Tuple<string, int> tupleData = GetSqlQuery(iFilterEntity, iFilterJurisID);
 
-				p_objXmlDoc = GetRecordcountElement(p_objXmlDoc, sSQL);
-				p_objXmlDoc = PopulateOptions(p_objXmlDoc);
+				p_objXmlDoc = GetRecordcountElement(p_objXmlDoc, tupleData.Item1, tupleData.Item2);
+				p_objXmlDoc = PopulateOptions(p_objXmlDoc, iFilterEntity, iFilterJurisID);
 
 				objParentElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//FROIFormsList");
 				if (objParentElm != null)
@@ -180,12 +187,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			DbConnection objConn = null;
 			DbCommand objCommand;
 
-			XmlElement objParentElm ;
-			LocalCache objCache ;
+			XmlElement objParentElm;
+			LocalCache objCache;
 			string sKey = string.Empty;
 			string sJurisRowID;
 			string sSelectedEID;
-			string sSql ;
+			string sSql;
 			Dictionary<string, string> objParams = null;
 			try
 			{
@@ -193,7 +200,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objParentElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//FROI");
 				m_sFormName = objParentElm != null ? "FROI" : "JURIS";
 
-				sKey = p_objXmlDoc.SelectSingleNode("//GetValueForKey").InnerText;
+				sKey = p_objXmlDoc.SelectSingleNode("//GetValueForKey") != null ? p_objXmlDoc.SelectSingleNode("//GetValueForKey").InnerText : p_objXmlDoc.SelectSingleNode("//Key").InnerText;
 
 				if (sKey != "")
 				{
@@ -297,9 +304,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Delete(XmlDocument p_objXmlDoc)
 		{
 			DbConnection objConn = null;
-			DbCommand objCommand ;
+			DbCommand objCommand;
 
-			XmlElement objParentElm ;
+			XmlElement objParentElm;
 
 			string sKey = string.Empty;
 			string sSelectedEID = string.Empty;
@@ -459,6 +466,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						objCommand.CommandText = sSql;
 						objCommand.ExecuteNonQuery();
 					}
+					else
+					{
+						throw new RMAppException(Globalization.GetString("FROIOptions.DuplicateRecord", m_iClientId));
+					}
 				}
 			}
 			catch (RMAppException p_objEx)
@@ -496,8 +507,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlElement objRowElm;
 			XmlElement objChildElm;
 
-			string sSql ;
-			string sFormID ;
+			string sSql;
+			string sFormID;
 
 			try
 			{
@@ -523,12 +534,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 					// Date Printed
 					objChildElm = objRowElm.OwnerDocument.CreateElement("DatePrinted");
-					objChildElm.InnerText = Conversion.GetDBDateFormat(objReader.GetValue("DATE_PRINTED").ToString(), "d");
+					objChildElm.InnerText = objReader.GetValue("DATE_PRINTED").ToString();
 					objRowElm.AppendChild(objChildElm);
 
 					// Time Printed
 					objChildElm = objRowElm.OwnerDocument.CreateElement("TimePrinted");
-					objChildElm.InnerText = Conversion.GetDBTimeFormat(objReader.GetValue("TIME_PRINTED").ToString(), "t");
+					objChildElm.InnerText = objReader.GetValue("TIME_PRINTED").ToString();
 					objRowElm.AppendChild(objChildElm);
 
 					// User ID
@@ -565,23 +576,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Populates the XML with data for FROI Options
 		/// </summary>
 		/// <param name="p_objXmlDoc">Input xml document with data</param>
+		/// <param name="iFilterEntity"> Filter Entity.</param>
+		/// <param name="iFilterJurisID"> Filter Juris Id.</param>
+		/// <param name="filterData"> FIlter the data.</param>
 		/// <returns>Returns the saved xml data</returns>
-		private XmlDocument PopulateOptions(XmlDocument p_objXmlDoc)
+		private XmlDocument PopulateOptions(XmlDocument p_objXmlDoc, int iFilterEntity, int iFilterJurisID)
 		{
-			XmlElement objElem;
 			DbReader objReader = null;
-			string sSql ;
+			string sSql;
+			bool filter = false;
+			if (iFilterJurisID != -1 || iFilterEntity != -1)
+			{
+				filter = true;
+			}
 			try
 			{
-				objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//GetValueForKey");
-				sSql = GetformQuery(objElem, m_sFormName);
-
+				if (filter)
+				{
+					sSql = GetformQuery(m_sFormName, iFilterEntity, iFilterJurisID);
+				}
+				else
+				{
+					sSql = GetformQuery(m_sFormName);
+				}
 				objReader = DbFactory.GetDbReader(m_sConnectionString, sSql);
 
-				if (objReader != null && objReader.Read())
+				if (objReader != null)
 				{
-					
-					p_objXmlDoc= PopulateXMLData(p_objXmlDoc, objReader);
+					PopulateXMLDataForAll(p_objXmlDoc, objReader);
 				}
 			}
 			catch (RMAppException p_objEx)
@@ -603,6 +625,311 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return p_objXmlDoc;
 		}
 
+		private void PopulateXMLDataForAll(XmlDocument p_objXmlDoc, DbReader objReader)
+		{
+			XmlElement objParentElm;
+			XmlElement objRowElm;
+			XmlElement objChildElm;
+			string sCodeId;
+			string nodeValue = "//" + m_sFormName + "OptionsRowList";
+			objParentElm = (XmlElement)p_objXmlDoc.SelectSingleNode(nodeValue);
+			while (objReader.Read())
+			{
+				objRowElm = p_objXmlDoc.CreateElement("listrow");
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Key");
+				objChildElm.InnerText = "k" + objReader.GetValue("JURIS_ROW_ID").ToString() + ";" + objReader.GetValue("SELECTED_EID").ToString();
+				objRowElm.AppendChild(objChildElm);
+
+				this.GetSetEntityJurisData(objReader, objRowElm, objParentElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Description");
+				objChildElm.InnerText = objReader.GetValue("PRINT_OSHA_DESC").ToString();
+				objRowElm.AppendChild(objChildElm);
+
+				this.GetSetClaimAdmin(objReader, objRowElm, objParentElm);
+
+				if (m_sFormName.Equals("JURIS"))
+				{
+					objChildElm = objRowElm.OwnerDocument.CreateElement("CheckStatusOpt");
+					sCodeId = objReader.GetValue("CHECK_STATUS_OPT").ToString();
+					objChildElm.InnerText = sCodeId;
+					if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+						objChildElm.InnerText = "0";
+					objRowElm.AppendChild(objChildElm);
+				}
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Carrier");
+				objChildElm.InnerText = objReader.GetValue("USE_DEF_CARRIER").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+					objChildElm.InnerText = "3";
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("CarrierOrgLevel");
+				objChildElm.InnerText = objReader.GetValue("CARRIER_ORG_LEVEL").ToString();
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("CarrierDefEID");
+				sCodeId = objReader.GetValue("DEF_CARRIER_EID").ToString();
+				if (sCodeId != "0" && sCodeId != "")
+				{
+					objChildElm.SetAttribute("codeid", sCodeId);
+					objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+				}
+				else
+				{
+					objChildElm.SetAttribute("codeid", "0");
+					objChildElm.InnerText = "";
+				}
+				objRowElm.AppendChild(objChildElm);
+				this.GetSetFormData(objReader, objRowElm, objParentElm);
+				if (m_sFormName.Equals("FROI"))
+				{
+					this.GetSetNEData(objReader, objRowElm, objParentElm);
+					this.GetSetTNVAData(objReader, objRowElm, objParentElm);
+				}
+				this.GetSetFinancialData(objReader, objRowElm, objParentElm);
+
+				objParentElm.AppendChild(objRowElm);
+			}
+		}
+
+		private void GetSetClaimAdmin(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+			XmlElement objChildElm;
+			string sCodeId;
+			objChildElm = objRowElm.OwnerDocument.CreateElement("ClaimAdministrator");
+			objChildElm.InnerText = objReader.GetValue("PRINT_CLAIM_ADMIN").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+				objChildElm.InnerText = "1";
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("ClAdmOrgLvl");
+			objChildElm.InnerText = objReader.GetValue("CLMADMIN_ORG_LEVEL").ToString();
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("ClAdmTPAEID");
+			sCodeId = objReader.GetValue("CLAIMADMIN_TPA_EID").ToString();
+			if (sCodeId != "0" && sCodeId != "")
+			{
+				objChildElm.SetAttribute("codeid", sCodeId);
+				objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+			}
+			else
+			{
+				objChildElm.SetAttribute("codeid", "0");
+				objChildElm.InnerText = "";
+			}
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("ClAdmDefEID");
+			sCodeId = objReader.GetValue("DEF_CLAM_ADMIN_EID").ToString();
+			if (sCodeId != "0" && sCodeId != "")
+			{
+				objChildElm.SetAttribute("codeid", sCodeId);
+				objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+			}
+			else
+			{
+				objChildElm.SetAttribute("codeid", "0");
+				objChildElm.InnerText = "";
+			}
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("CarrClmNumOpt");
+			objChildElm.InnerText = objReader.GetValue("CARR_CLAIM_NUM_OPT").ToString();
+			objRowElm.AppendChild(objChildElm);
+			objParentElm.AppendChild(objRowElm);
+		}
+
+		private void GetSetFinancialData(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+
+			XmlElement objChildElm;
+			if (m_sFormName.Equals("FROI"))
+			{
+				objChildElm = objRowElm.OwnerDocument.CreateElement("ContactInfo");
+				objChildElm.InnerText = objReader.GetValue("CONTACT_OPTION").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+					objChildElm.InnerText = "1";
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("UseTitle");
+				objChildElm.InnerText = objReader.GetValue("USE_TITLE").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+					objChildElm.InnerText = "0";
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("PrintClaimNum");
+				objChildElm.InnerText = objReader.GetValue("PRINT_CLMNUMB_TOP").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+					objChildElm.InnerText = "1";
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("PrintNCCI");
+				objChildElm.InnerText = objReader.GetValue("FORCE_PRINT_NCCI").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+					objChildElm.InnerText = "1";
+				objRowElm.AppendChild(objChildElm);
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("WorkLoss");
+				objChildElm.InnerText = objReader.GetValue("WORK_LOSS_FIELD").ToString();
+				if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+					objChildElm.InnerText = "1";
+				objRowElm.AppendChild(objChildElm);
+			}
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("EmployerLevel");
+			objChildElm.InnerText = objReader.GetValue("EMPLOYER_LEVEL").ToString();
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("PreparerInfo");
+			objChildElm.InnerText = objReader.GetValue("FROI_PREPARER").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+				objChildElm.InnerText = "3";
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("AttachToClaim");
+			objChildElm.InnerText = objReader.GetValue("ATTACH_TO_CLAIM").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+				objChildElm.InnerText = "0";
+			objRowElm.AppendChild(objChildElm);
+
+			objParentElm.AppendChild(objRowElm);
+		}
+
+		private void GetSetNEData(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+			XmlElement objChildElm;
+			string sCodeId;
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("NEParentOption");
+			objChildElm.InnerText = objReader.GetValue("NE_PARENT_OPTION").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) <= 0)
+				objChildElm.InnerText = "3";
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("NEOrgHier");
+			objChildElm.InnerText = objReader.GetValue("NE_PARENT_ORG_HIER").ToString();
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("NEDefID");
+			sCodeId = objReader.GetValue("NE_PARENT_DEF_ID").ToString();
+			if (sCodeId != "0" && sCodeId != "")
+			{
+				objChildElm.SetAttribute("codeid", sCodeId);
+				objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+			}
+			else
+			{
+				objChildElm.SetAttribute("codeid", "0");
+				objChildElm.InnerText = "";
+			}
+			objRowElm.AppendChild(objChildElm);
+
+			objParentElm.AppendChild(objRowElm);
+		}
+
+		private void GetSetTNVAData(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+			XmlElement objChildElm;
+			string sCodeId;
+			// TN Parent Option
+			objChildElm = objRowElm.OwnerDocument.CreateElement("TNParentOption");
+			objChildElm.InnerText = objReader.GetValue("TN_PARENT_OPTION").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+				objChildElm.InnerText = "3";
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("TNOrgHier");
+			objChildElm.InnerText = objReader.GetValue("TN_PARENT_ORG_HIER").ToString();
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("TNDefID");
+			sCodeId = objReader.GetValue("TN_PARENT_DEF_ID").ToString();
+			if (sCodeId != "0" && sCodeId != "")
+			{
+				objChildElm.SetAttribute("codeid", sCodeId);
+				objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+			}
+			else
+			{
+				objChildElm.SetAttribute("codeid", "0");
+				objChildElm.InnerText = "";
+			}
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("VAParentOption");
+			objChildElm.InnerText = objReader.GetValue("VA_PARENT_OPTION").ToString();
+			if (Conversion.ConvertStrToInteger(objChildElm.InnerText) < 0)
+				objChildElm.InnerText = "1";
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("VAOrgHier");
+			objChildElm.InnerText = objReader.GetValue("VIRGIN_PARNT_LEVEL").ToString();
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("VADefID");
+			sCodeId = objReader.GetValue("VA_PARENT_DEF_ID").ToString();
+			if (sCodeId != "0" && sCodeId != "")
+			{
+				objChildElm.SetAttribute("codeid", sCodeId);
+				objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+			}
+			else
+			{
+				objChildElm.SetAttribute("codeid", "0");
+				objChildElm.InnerText = "";
+			}
+			objRowElm.AppendChild(objChildElm);
+			objParentElm.AppendChild(objRowElm);
+		}
+
+		private void GetSetFormData(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+			XmlElement objChildElm;
+			string sCodeId;
+			objChildElm = objRowElm.OwnerDocument.CreateElement("TpaUseOpt");
+			objChildElm.InnerText = objReader.GetValue("TPA_USE_OPT").ToString();
+			objRowElm.AppendChild(objChildElm);
+			if (m_sFormName == "FROI")
+			{
+				objChildElm = objRowElm.OwnerDocument.CreateElement("FROITPAEID");
+				sCodeId = objReader.GetValue("TPA_EID").ToString();
+
+				if (sCodeId != "0" && sCodeId != "")
+				{
+					objChildElm.SetAttribute("codeid", sCodeId);
+					objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+				}
+				else
+				{
+					objChildElm.SetAttribute("codeid", "0");
+					objChildElm.InnerText = "";
+				}
+				objRowElm.AppendChild(objChildElm);
+			}
+			else
+			{
+				objChildElm = objRowElm.OwnerDocument.CreateElement("TPAEID");
+				sCodeId = objReader.GetValue("TPA_EID").ToString();
+
+				if (sCodeId != "0" && sCodeId != "")
+				{
+					objChildElm.SetAttribute("codeid", sCodeId);
+					objChildElm.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
+				}
+				else
+				{
+					objChildElm.SetAttribute("codeid", "0");
+					objChildElm.InnerText = "";
+				}
+				objRowElm.AppendChild(objChildElm);
+			}
+
+			objParentElm.AppendChild(objRowElm);
+		}
+
 		private string GetEntityName(int codeId)
 		{
 			string entityName = string.Empty;
@@ -617,6 +944,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					entityName = objReader.GetString("LAST_NAME") + "; " + objReader.GetString("ADDR1");
 				}
 			return entityName;
+		}
+
+		private void GetSetEntityJurisData(DbReader objReader, XmlElement objRowElm, XmlElement objParentElm)
+		{
+			int iJurisRowId;
+			int iSelOrgRowId;
+			XmlElement objChildElm;
+			LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientId, localConfig, connectionStrings);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("SelOrgHier");
+			iSelOrgRowId = Conversion.ConvertObjToInt(objReader.GetValue("SELECTED_EID"), m_iClientId);
+			objChildElm.SetAttribute("codeid", iSelOrgRowId.ToString());
+			if (iSelOrgRowId > 0)
+			{
+				string sName = GetEntityName(iSelOrgRowId);
+				objChildElm.InnerText = !string.IsNullOrEmpty(sName) ? sName.Substring(0, 1).ToUpper() + sName.Substring(1).ToLower() : "Default (Entities Without Settings)";
+			}
+			else
+			{
+				objChildElm.InnerText = "Default(Entities Without Settings)";
+
+			}
+			objRowElm.AppendChild(objChildElm);
+
+			objChildElm = objRowElm.OwnerDocument.CreateElement("JurisState");
+			iJurisRowId = Conversion.ConvertObjToInt(objReader.GetValue("JURIS_ROW_ID"), m_iClientId);
+			objChildElm.SetAttribute("codeid", iJurisRowId.ToString());
+			if (iJurisRowId > 0)
+			{
+				string sAbbreviation = string.Empty;
+				string sName = string.Empty;
+				objCache.GetStateInfo(iJurisRowId, ref sAbbreviation, ref sName);
+
+				objChildElm.InnerText = !string.IsNullOrEmpty(sName) ? sName.Substring(0, 1).ToUpper() + sName.Substring(1).ToLower() : sName;
+			}
+			else
+			{
+				objChildElm.InnerText = "Default (Jurisdictions Without Settings)";
+			}
+			objRowElm.AppendChild(objChildElm);
+			objParentElm.AppendChild(objRowElm);
 		}
 
 		/// <summary>
@@ -634,13 +1002,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				throw new RMAppException(Globalization.GetString("FROIOptions.Initialize.Error", m_iClientId), p_objEx);
 			}
 		}
-
-		public string GetSelectedEId(XmlDocument p_objXmlDoc, string sSelectedEID, string nodeName)
+		private string GetSelectedEId(XmlDocument p_objXmlDoc, string sSelectedEID, string nodeName)
 		{
-			if (sSelectedEID == "0")
-			{
-				sSelectedEID = "-1";
-			}
+
 			if (sSelectedEID != "-1" && nodeName.Equals("SelOrgHier")) // In case sone entity is selected
 			{
 				sSelectedEID = p_objXmlDoc.SelectSingleNode("//SelOrgHier").Attributes.GetNamedItem("codeid").InnerText;
@@ -649,12 +1013,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				sSelectedEID = p_objXmlDoc.SelectSingleNode("//JurisState").Attributes.GetNamedItem("codeid").InnerText;
 			}
+			if (sSelectedEID == "0")
+			{
+				sSelectedEID = "-1";
+			}
 
 
 			return sSelectedEID;
 		}
 
-		public string GetQuery(string m_sFormName)
+		private string GetQuery(string m_sFormName)
 		{
 			string sSql;
 
@@ -676,7 +1044,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return sSql;
 		}
 
-		public string GetSqlQuery(int iFilterEntity, int iFilterJurisID)
+		private Tuple<string, int> GetSqlQuery(int iFilterEntity, int iFilterJurisID)
 		{
 			string sSQL;
 			int iRecCount = 0;
@@ -687,6 +1055,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					if (dbReader.Read())
 						iRecCount = dbReader.GetInt16(0);
+
 				}
 				if (iRecCount <= 100)
 				{
@@ -712,13 +1081,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sSQL = "SELECT JURIS_ROW_ID,SELECTED_EID,LAST_NAME,ADDR1,ENTITY_TABLE_ID FROM " + m_sFormName + "_OPTIONS LEFT OUTER JOIN ENTITY on " + m_sFormName + "_OPTIONS.SELECTED_EID=ENTITY.ENTITY_ID WHERE JURIS_ROW_ID=" + iFilterJurisID + " AND SELECTED_EID=" + iFilterEntity;
 				}
 			}
-			return sSQL;
+			return new Tuple<string, int>(sSQL, iRecCount);
 		}
-		public XmlDocument GetRecordcountElement(XmlDocument p_objXmlDoc, string sSQL)
+
+		private XmlDocument GetRecordcountElement(XmlDocument p_objXmlDoc, string sSQL, int iRecCount)
 		{
 			XmlElement objParentElm;
 			XmlElement objRowElm;
-			int iRecCount = 0;
 			int iJurisRowId;
 			int iSelectedEID;
 
@@ -728,129 +1097,75 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientId, localConfig, connectionStrings);
 			using DbReader objReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
 			while (objReader.Read())
+			{
+				iJurisRowId = objReader.GetInt32("JURIS_ROW_ID");
+				iSelectedEID = objReader.GetInt32("SELECTED_EID");
+
+				objRowElm = p_objXmlDoc.CreateElement("listrow");
+
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Jurisdiction");
+				if (iJurisRowId < 1)
+					objChildElm.InnerText = "Default (Jurisdictions Without Settings)";
+				else
 				{
-					iJurisRowId = objReader.GetInt32("JURIS_ROW_ID");
-					iSelectedEID = objReader.GetInt32("SELECTED_EID");
+					string sAbbreviation = string.Empty;
+					string sName = string.Empty;
+					objCache.GetStateInfo(iJurisRowId, ref sAbbreviation, ref sName);
 
-					objRowElm = p_objXmlDoc.CreateElement("listrow");
-
-					objChildElm = objRowElm.OwnerDocument.CreateElement("Jurisdiction");
-					if (iJurisRowId < 1)
-						objChildElm.InnerText = "<>Default (Jurisdictions Without Settings)";
-					else
-					{
-						string sAbbreviation = string.Empty;
-						string sName = string.Empty;
-						objCache.GetStateInfo(iJurisRowId, ref sAbbreviation, ref sName);
-
-						objChildElm.InnerText = !string.IsNullOrEmpty(sName) ? sName.Substring(0, 1).ToUpper() + sName.Substring(1).ToLower() : sName;
-					}
-					objRowElm.AppendChild(objChildElm);
-
-					// Entity
-					objChildElm = objRowElm.OwnerDocument.CreateElement("Entity");
-
-					objChildElm.InnerText = iSelectedEID > 0 ? objReader.GetString("LAST_NAME") + "; " + objReader.GetString("ADDR1") : "<>Default (Entities Without Settings)";
-					objRowElm.AppendChild(objChildElm);
-
-					// Organization - Level
-					objChildElm = objRowElm.OwnerDocument.CreateElement("Org-Level");
-					if (iSelectedEID > 0)
-						objChildElm.InnerText = objCache.GetTableName(objReader.GetInt32("ENTITY_TABLE_ID"));
-					else
-						objChildElm.InnerText = "ALL";
-					objRowElm.AppendChild(objChildElm);
-
-					// key
-					objChildElm = objRowElm.OwnerDocument.CreateElement("Key");
-					objChildElm.InnerText = "k" + iJurisRowId.ToString() + ";" + iSelectedEID.ToString();
-					objRowElm.AppendChild(objChildElm);
-
-					objParentElm.AppendChild(objRowElm);
-
-					objChildElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//GetValueForKey");
-					if (objChildElm != null && objChildElm.InnerText == "")
-					{
-						objChildElm.InnerText = "k" + iJurisRowId.ToString() + ";" + iSelectedEID.ToString();
-					}
+					objChildElm.InnerText = !string.IsNullOrEmpty(sName) ? sName.Substring(0, 1).ToUpper() + sName.Substring(1).ToLower() : sName;
 				}
-			
+				objRowElm.AppendChild(objChildElm);
+
+				// Entity
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Entity");
+
+				objChildElm.InnerText = iSelectedEID > 0 ? objReader.GetString("LAST_NAME") + "; " + objReader.GetString("ADDR1") : "Default (Entities Without Settings)";
+				objRowElm.AppendChild(objChildElm);
+
+				// Organization - Level
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Org-Level");
+				if (iSelectedEID > 0)
+					objChildElm.InnerText = objCache.GetTableName(objReader.GetInt32("ENTITY_TABLE_ID"));
+				else
+					objChildElm.InnerText = "ALL";
+				objRowElm.AppendChild(objChildElm);
+
+				// key
+				objChildElm = objRowElm.OwnerDocument.CreateElement("Key");
+				objChildElm.InnerText = "k" + iJurisRowId.ToString() + ";" + iSelectedEID.ToString();
+				objRowElm.AppendChild(objChildElm);
+
+				objParentElm.AppendChild(objRowElm);
+
+				objChildElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//GetValueForKey");
+				if (objChildElm != null && objChildElm.InnerText == "")
+				{
+					objChildElm.InnerText = "k" + iJurisRowId.ToString() + ";" + iSelectedEID.ToString();
+				}
+			}
+
 			return p_objXmlDoc;
 		}
 
-		public string GetformQuery(XmlElement objElem, string m_sFormName)
+		private string GetformQuery(string m_sFormName, int filterEntityId, int filterJurisId)
 		{
-			string sSql;
-			string sKey;
-			if (objElem == null) // If first call, then populate data for the default settings' record
-			{
-				sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS WHERE SELECTED_EID = -1 AND JURIS_ROW_ID = -1";
-			}
-			else // key is present and data is required for a particular record
-			{
-				sKey = objElem.InnerText.Trim();
-				sKey = sKey.Substring(1);
-				sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS WHERE JURIS_ROW_ID = "
-					+ sKey.Substring(0, sKey.IndexOf(";"))
+			string sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS WHERE JURIS_ROW_ID = "
+					+ filterJurisId
 					+ " AND SELECTED_EID  = "
-					+ sKey.Substring(sKey.IndexOf(";") + 1);
-			}
+					+ filterEntityId;
+
 			return sSql;
 		}
-		public XmlDocument FillFormData(XmlDocument p_objXmlDoc ,string m_sFormName, DbReader objReader)
+
+		private string GetformQuery(string m_sFormName)
 		{
-			XmlElement objElem;
-
-			if (m_sFormName == "FROI")
-			{
-				objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TpaUseOpt");
-				GetFormElementText(objElem, objReader, "TPA_USE_OPT");
-
-
-				objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//FROITPAEID");
-				GetFormElementText(objElem, objReader, "TPA_EID");
-
-			}
-			if (m_sFormName == "JURIS")
-			{
-				objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TpaUseOpt");
-				GetFormElementText(objElem, objReader, "TPA_USE_OPT");
-
-				// TPA EID
-				objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TPAEID");
-				GetFormElementText(objElem, objReader, "TPA_EID");
-
-			}
-			return p_objXmlDoc;
-		}
-		public XmlElement GetFormElementText(XmlElement objElem,DbReader objReader, string columnName)
-		{
-			if (columnName.Equals("TPA_EID") && objElem !=null)
-			{
-
-					string sCodeId = objReader.GetValue("TPA_EID").ToString();
-
-					if (sCodeId != "0" && sCodeId != "")
-					{
-						objElem.SetAttribute("codeid", sCodeId);
-						objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-					}
-					else
-					{
-						objElem.SetAttribute("codeid", "0");
-						objElem.InnerText = "";
-					}
-			}
-			else if (objElem != null && objReader.GetValue(columnName).ToString() != "")
-			{
-				objElem.InnerText = objReader.GetValue(columnName).ToString();
-			}
-			return objElem;
+			string sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS";
+			return sSql;
 		}
 
-		public string GetNodevalue(XmlDocument p_objXmlDoc, string key)
+		private string GetNodevalue(XmlDocument p_objXmlDoc, string key)
 		{
-			string skey = "";	
+			string skey = "";
 			if (p_objXmlDoc.SelectSingleNode(key) != null)
 			{
 				skey = p_objXmlDoc.SelectSingleNode(key).InnerText;
@@ -858,24 +1173,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return skey;
 		}
 
-		public Dictionary<string, string> FetchXMLValue(XmlDocument p_objXmlDoc)
+		private Dictionary<string, string> FetchXMLValue(XmlDocument p_objXmlDoc)
 		{
 			#region Variable Declaration
 			string sPrintDesc;
 
 			string sConOpt;
 			string sUseTitle;
-			string sPreparer ;
-			string sAttachToClm ;
+			string sPreparer;
+			string sAttachToClm;
 			string sPrintClmTop;
-			string sNCCI ;
+			string sNCCI;
 			string sEmployer;
-			string sWorkLoss ;
+			string sWorkLoss;
 			string sTPA;
-			string sCarrClmNumOpt ;
+			string sCarrClmNumOpt;
 			string sCheckStatusOpt;
+			string sUpdateUser;
+			string sLastUpdateDateTime;
+			string sSuspresDefTime;
 			//start by Shivendu for MITS 11367
 			string sTpaUseOpt;
+			string sFroiTpaEid;
 			#endregion
 			Dictionary<string, string> objparams = new Dictionary<string, string>();
 			sPrintDesc = GetNodevalue(p_objXmlDoc, "//Description");
@@ -884,7 +1203,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 			// Claim Administrator
 			objparams = GetClaimAdministrator(p_objXmlDoc, objparams);
-			
+
 
 			sCarrClmNumOpt = GetNodevalue(p_objXmlDoc, "//CarrClmNumOpt");
 			objparams.Add("sCarrClmNumOpt", sCarrClmNumOpt);
@@ -894,7 +1213,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			// Carrier
 			objparams = GetClaimCarrier(p_objXmlDoc, objparams);
 
-			
+
 
 			// Contact Information
 			sConOpt = GetNodevalue(p_objXmlDoc, "//ContactInfo");
@@ -921,10 +1240,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			sWorkLoss = GetNodevalue(p_objXmlDoc, "//WorkLoss");
 			objparams.Add("sWorkLoss", sWorkLoss);
 
-			
+
 
 			objparams = GetParentOptions(p_objXmlDoc, objparams);
 
+			sUpdateUser = m_sUserName;
+			objparams.Add("sUpdateUser", sUpdateUser);
+			sLastUpdateDateTime = Conversion.ToDbDateTime(DateTime.Now);
+			objparams.Add("sLastUpdateDateTime", sLastUpdateDateTime);
+			sSuspresDefTime = "0";
+			objparams.Add("sSuspresDefTime", sSuspresDefTime);
 			// TPA Entity ID
 			sTpaUseOpt = GetNodevalue(p_objXmlDoc, "//TpaUseOpt");
 			objparams.Add("sTpaUseOpt", sTpaUseOpt);
@@ -938,9 +1263,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sTPA = "0";
 			}
 			objparams.Add("sTPA", sTPA);
+
+			if (sTpaUseOpt != "0" && p_objXmlDoc.SelectSingleNode("//FROITPAEID") != null)
+			{
+				sFroiTpaEid = p_objXmlDoc.SelectSingleNode("//FROITPAEID").Attributes.GetNamedItem("codeid").InnerText;
+			}
+			else
+			{
+				sFroiTpaEid = "0";
+			}
+			objparams.Add("sFroiTpaEid", sFroiTpaEid);
 			return objparams;
 		}
-		public Dictionary<string, string> GetClaimAdministrator(XmlDocument p_objXmlDoc , Dictionary<string, string>  objparams)
+		private Dictionary<string, string> GetClaimAdministrator(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			if (p_objXmlDoc.SelectSingleNode("//ClaimAdministrator") != null)
 			{
@@ -960,7 +1295,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return objparams;
 		}
-		public Dictionary<string, string> GetClaimCarrier(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
+		private Dictionary<string, string> GetClaimCarrier(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			if (p_objXmlDoc.SelectSingleNode("//Carrier") != null)
 			{
@@ -975,12 +1310,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return objparams;
 		}
-		public Dictionary<string, string> GetParentOptions(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
+		private Dictionary<string, string> GetParentOptions(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			// Nebraska
 			if (p_objXmlDoc.SelectSingleNode("//NEParentOption") != null)
 			{
 				string sNE = GetNodevalue(p_objXmlDoc, "//NEParentOption");
+				objparams.Add("sNE", sNE);
 
 				string sNEOrgHier = sNE.Equals("1") ? GetNodevalue(p_objXmlDoc, "//NEOrgHier") : "0";
 				objparams.Add("sNEOrgHier", sNEOrgHier);
@@ -993,6 +1329,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			if (p_objXmlDoc.SelectSingleNode("//TNParentOption") != null)
 			{
 				string sTN = GetNodevalue(p_objXmlDoc, "//TNParentOption");
+				objparams.Add("sTN", sTN);
 
 				string sTNOrgHier = sTN.Equals("1") ? GetNodevalue(p_objXmlDoc, "//TNParentOption") : "0";
 				objparams.Add("sTNOrgHier", sTNOrgHier);
@@ -1005,6 +1342,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			if (p_objXmlDoc.SelectSingleNode("//VAParentOption") != null)
 			{
 				string sVA = p_objXmlDoc.SelectSingleNode("//VAParentOption").InnerText;
+				objparams.Add("sVA", sVA);
 
 				string sVAOrgHier = sVA.Equals("1") ? GetNodevalue(p_objXmlDoc, "//VAOrgHier") : "0";
 				objparams.Add("sVAOrgHier", sVAOrgHier);
@@ -1013,351 +1351,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objparams.Add("sVADefID", sVADefID);
 			}
 			return objparams;
-		}
-
-		public XmlDocument PopulateXMLData(XmlDocument p_objXmlDoc,DbReader objReader)
-		{
-			#region Populate data from query to XML
-			// Description
-			XmlElement objElem ;
-			string sCodeId;
-
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//Description");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("PRINT_OSHA_DESC").ToString();
-
-			}
-
-			p_objXmlDoc = FillFormData(p_objXmlDoc, m_sFormName, objReader);
-
-			p_objXmlDoc= GetClaimAdmin(p_objXmlDoc, objReader);
-
-			// Financial Reporting (EDI and Forms)
-
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//CheckStatusOpt");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("CHECK_STATUS_OPT").ToString();
-				objElem.InnerText = sCodeId;
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "0";
-			}
-
-			// Claim Admin - TPA entity id
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//ClAdmTPAEID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("CLAIMADMIN_TPA_EID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-			p_objXmlDoc= GetCarrierData(p_objXmlDoc, objReader);
-
-			p_objXmlDoc = GetFinancialData(p_objXmlDoc, objReader);
-
-			p_objXmlDoc = GetNEData(p_objXmlDoc, objReader);
-
-			p_objXmlDoc = GetTNVAData(p_objXmlDoc, objReader);
-
-
-			return p_objXmlDoc;
-			#endregion
-		}
-		public XmlDocument GetClaimAdmin(XmlDocument p_objXmlDoc, DbReader objReader)
-		{
-			XmlElement objElem;
-			string sCodeId;
-			// Claim Administrator
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//ClaimAdministrator");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("PRINT_CLAIM_ADMIN").ToString();
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "1";
-			}
-
-			// Claim Admin - org level
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//ClAdmOrgLvl");
-			if (objElem != null)
-				objElem.InnerText = objReader.GetValue("CLMADMIN_ORG_LEVEL").ToString();
-
-			// Claim Admin - deafult entity id
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//ClAdmDefEID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("DEF_CLAM_ADMIN_EID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//CarrClmNumOpt");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("CARR_CLAIM_NUM_OPT").ToString();
-				objElem.InnerText = sCodeId;
-			}
-			return p_objXmlDoc;
-
-		}
-
-		public XmlDocument GetCarrierData(XmlDocument p_objXmlDoc, DbReader objReader)
-		{
-			XmlElement objElem;
-			string sCodeId;
-			// Carrier
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//Carrier");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("USE_DEF_CARRIER").ToString();
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "3";
-			}
-
-			// Carrier - org level
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//CarrierOrgLevel");
-			if (objElem != null)
-				objElem.InnerText = objReader.GetValue("CARRIER_ORG_LEVEL").ToString();
-
-			// Carrier - default entity id
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//CarrierDefEID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("DEF_CARRIER_EID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-			return p_objXmlDoc;
-
-		}
-
-		public XmlDocument GetFinancialData(XmlDocument p_objXmlDoc, DbReader objReader)
-		{
-			XmlElement objElem;
-
-			// Contact Information
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//ContactInfo");
-			string sValue= FetchValue(objElem, objReader, "CONTACT_OPTION");
-
-			if (Conversion.ConvertStrToInteger(sValue) <= 0)
-			{
-				objElem.InnerText = "1";
-			}
-			
-
-			// Use Title/Position Code
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//UseTitle");
-			sValue = FetchValue(objElem, objReader, "USE_TITLE");
-
-			if (Conversion.ConvertStrToInteger(sValue) < 0)
-			{
-				objElem.InnerText = "0";
-			}
-			
-
-			// Preparer Info
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//PreparerInfo");
-			sValue = FetchValue(objElem, objReader, "FROI_PREPARER");
-
-			if (Conversion.ConvertStrToInteger(sValue) <= 0)
-			{
-				objElem.InnerText = "3";
-			}
-			
-
-			// Attach To Claim
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//AttachToClaim");
-			sValue = FetchValue(objElem, objReader, "ATTACH_TO_CLAIM");
-
-			if (Conversion.ConvertStrToInteger(sValue) < 0)
-			{
-				objElem.InnerText = "0";
-			}
-			
-
-			// Print Claim Number at top
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//PrintClaimNum");
-			sValue = FetchValue(objElem, objReader, "PRINT_CLMNUMB_TOP");
-
-			if (Conversion.ConvertStrToInteger(sValue) < 0)
-			{
-				objElem.InnerText = "1";
-			}
-
-			// Force Printing of NCCI
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//PrintNCCI");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("FORCE_PRINT_NCCI").ToString();
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "1";
-			}
-
-			// Employer Org Level
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//EmployerLevel");
-			if (objElem != null)
-				objElem.InnerText = objReader.GetValue("EMPLOYER_LEVEL").ToString();
-
-			// Work Loss
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//WorkLoss");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("WORK_LOSS_FIELD").ToString();
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "1";
-			}
-
-			return p_objXmlDoc;
-
-		}
-
-		public XmlDocument GetTNVAData(XmlDocument p_objXmlDoc, DbReader objReader)
-		{
-			XmlElement objElem;
-			string sCodeId;
-			// TN Parent Option
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TNParentOption");
-			string sValue= FetchValue(objElem, objReader, "TN_PARENT_OPTION");
-
-			if (Conversion.ConvertStrToInteger(sValue) <= 0)
-			{
-				objElem.InnerText = "3";
-			}
-			
-
-			// TN Org Hier
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TNOrgHier");
-			objElem.InnerText = FetchValue(objElem, objReader, "TN_PARENT_ORG_HIER");
-			
-
-			// TN Default Entity ID
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//TNDefID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("TN_PARENT_DEF_ID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-			// VA Parent Option
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//VAParentOption");
-			sValue= FetchValue(objElem, objReader, "VA_PARENT_OPTION");
-
-			if (Conversion.ConvertStrToInteger(sValue) <= 0)
-			{
-				objElem.InnerText = "1";
-			}
-			
-
-			// VA Org Hier
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//VAOrgHier");
-		   objElem.InnerText = FetchValue(objElem, objReader, "VIRGIN_PARNT_LEVEL");
-
-			// VA Default Entity ID
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//VADefID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("VA_PARENT_DEF_ID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-
-			return p_objXmlDoc;
-
-		}
-
-		public XmlDocument GetNEData(XmlDocument p_objXmlDoc, DbReader objReader)
-		{
-			XmlElement objElem;
-			string sCodeId;
-			// NE Parent Option
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//NEParentOption");
-			if (objElem != null)
-			{
-				objElem.InnerText = objReader.GetValue("NE_PARENT_OPTION").ToString();
-				if (Conversion.ConvertStrToInteger(objElem.InnerText) <= 0)
-					objElem.InnerText = "3";
-			}
-
-			// NE Org Hier
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//NEOrgHier");
-			if (objElem != null)
-				objElem.InnerText = objReader.GetValue("NE_PARENT_ORG_HIER").ToString();
-
-			// NE Default Entity ID
-			objElem = (XmlElement)p_objXmlDoc.SelectSingleNode("//NEDefID");
-			if (objElem != null)
-			{
-				sCodeId = objReader.GetValue("NE_PARENT_DEF_ID").ToString();
-				if (sCodeId != "0" && sCodeId != "")
-				{
-					objElem.SetAttribute("codeid", sCodeId);
-					objElem.InnerText = GetEntityName(Conversion.ConvertStrToInteger(sCodeId));
-				}
-				else
-				{
-					objElem.SetAttribute("codeid", "0");
-					objElem.InnerText = "";
-				}
-			}
-
-
-			return p_objXmlDoc;
-
-		}
-
-		public string FetchValue(XmlElement objElem, DbReader objReader, string column)
-		{
-			string svalue = string.Empty;
-			if (objElem != null)
-			{
-				svalue = objReader.GetValue(column).ToString();
-				
-			}
-			return svalue;
 		}
 		#endregion
 	}

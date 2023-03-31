@@ -106,6 +106,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objDOC">Xml containing sessionid to be deleted</param>
         /// <returns>True/False</returns>
+        public bool DeleteMultipleSessions(XmlDocument p_objDOC)
+        {
+            bool bReturn = false;
+            try
+            {
+                XmlNode objNode = p_objDOC.SelectSingleNode("//Sessions");
+                if (objNode?.InnerText != null)
+                {
+                    IList<string> sessionLits = objNode.InnerText.Split(", ");
+                    foreach (var sSession in sessionLits)
+                    {                        
+                        RMSessionManager.RemoveSession(m_sDSN, sSession);
+                        bReturn = true;
+                    }
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LoggedInUserList.DeleteSession.Error", m_iClientId), p_objEx);
+            }
+            return bReturn;
+        }
+        /// <summary>
+        /// Deletes Session information
+        /// </summary>
+        /// <param name="p_objDOC">Xml containing sessionid to be deleted</param>
+        /// <returns>True/False</returns>
         public bool DeleteSessionManagerLogs(XmlDocument p_objDOC)
         {
             bool bReturn = false;

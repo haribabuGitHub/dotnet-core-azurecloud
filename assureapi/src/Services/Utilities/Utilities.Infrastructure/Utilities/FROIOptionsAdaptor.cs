@@ -1,14 +1,11 @@
 namespace Utilities.Infrastructure
 {
-    using System;
-    using System.IO;
-    using System.Text;
+    using System; 
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
-    using Claims.ExceptionTypes;
-    using Claims.Security;
+    using Claims.ExceptionTypes;    
 
 	
 	/// <summary>
@@ -33,7 +30,7 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool GetFROIOptions(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions = null;
+			FroiOptions objFROIOptions;
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -66,7 +63,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions; // Application layer component			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -100,7 +97,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions = null; 	
+			FroiOptions objFROIOptions; 	
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -134,7 +131,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions; // Application layer component			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -168,7 +165,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool GetFROIHistory(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions; // Application layer component			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
