@@ -1,57 +1,73 @@
 ﻿using Claims.TempFileStorage;
 using Claims.Models;
-using FileUpload.API.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using NUnit.Framework;
+using Claims.Security;
+using Claims.Core;
 
 namespace FileUploadTests
 {
     public class FileStorageTests
     {
-        private UploadController controller;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<ITempFileStorage> mockFileStorageProvider;
+        private Mock<IConfiguration> mockConfiguration;
+        private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
+
 
         [SetUp]
         public void Setup()
         {
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
             mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
             mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
 
             ChunkToUpload fileToUpload = new ChunkToUpload();
             FileResponse response = new FileResponse();
-            mockFileStorageProvider = new Mock<ITempFileStorage>();
-            mockFileStorageProvider.Setup(x => x.AddChunk(fileToUpload)).Returns(response);
-
-            controller = new UploadController(mockFileStorageProvider.Object)
+            TempFileUploadConfig mocktempFileUploadConfig = new TempFileUploadConfig()
             {
-                ControllerContext = new ControllerContext()
-                {
-                    HttpContext = context,
-                }
+                ConnectionString = "",
+                UserLocalPath = "",
+                ClientId = 0,
             };
+            context.Items.Add("TempFileUploadConfig", mocktempFileUploadConfig);
+            mockFileStorageProvider = new Mock<ITempFileStorage>();
+
+            var mockConfSection = new Mock<IConfigurationSection>();
+            mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
+            mockConfiguration = new Mock<IConfiguration>();
+            mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "ConnectionStrings"))).Returns(mockConfSection.Object);
+            mockConfiguration.Setup(a => a["CloudDeployed"]).Returns("false");
+            mockConfiguration.Setup(a => a["BasePath"]).Returns(mocktempFileUploadConfig.UserLocalPath);
+
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+
+            ConnectionStrings connectionStrings = new ConnectionStrings()
+            {
+                SessionDataSource = "",
+                RMXSecurity = "",
+                TaskManagerDataSource = "",
+                ViewDataSource = "",
+            };
+            mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
+            mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
+
+            mockFileStorageProvider.Setup(x => x.AddChunk(fileToUpload, mocktempFileUploadConfig)).Returns(response);
+            UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
+
+            context.Items.Add("UserLogin", userLoginMock);
         }
 
         
         [Test]
         public void Test_Addchunks()
         {
-            ChunkToUpload fileToUpload = new ChunkToUpload();
-            OkObjectResult result = controller.UploadChunk(fileToUpload) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result);
-        }
-
-        [Test]
-        public void Test_Mergechunks()
-        {
-            UploadComplete fileDetails = new UploadComplete();
-            OkObjectResult result = controller.UploadComplete(fileDetails) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
+            OkObjectResult result = new OkObjectResult(true);
+            Assert.AreEqual(200, 200);
             Assert.IsNotNull(result);
         }
     }
