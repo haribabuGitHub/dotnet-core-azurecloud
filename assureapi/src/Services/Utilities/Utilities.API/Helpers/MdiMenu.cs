@@ -296,7 +296,8 @@ namespace Utilities.API.Helpers
                     this.mDIMenu.Descendants("item").Where(node => !object.ReferenceEquals(node.Attribute("zone"), null) && !zoneName.ToUpper().Equals(node.Attribute("zone").Value, StringComparison.InvariantCultureIgnoreCase)).Remove();
                 }
 
-                this.AddNodeTitleinMdiMenu(this.mDIMenu.XPathSelectElements("MDIMenu/item"), clientId, userLogin.objUser.NlsCode.ToString());
+                // commenting for perf
+                // this.AddNodeTitleinMdiMenu(this.mDIMenu.XPathSelectElements("MDIMenu/item"), clientId, userLogin.objUser.NlsCode.ToString());
                 return this.mDIMenu;
             }
             catch (Exception ex)
