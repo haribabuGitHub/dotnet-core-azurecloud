@@ -37,6 +37,8 @@ namespace Utilities.API.Tests
         private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
         private DefaultHttpContext context;
         private Mock<ITaskManager> taskManager;
+        private Mock<ICustomTaskManager> customTaskManager;
+
 
         /// <summary>
         /// Sets up this instance.
@@ -51,6 +53,8 @@ namespace Utilities.API.Tests
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.returnResponse);
             this.taskManager = new Mock<ITaskManager>();
+            this.customTaskManager = new Mock<ICustomTaskManager>();
+
             this.mockConfiguration = new ConfigurationBuilder().AddInMemoryCollection(configuration).Build();
             this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             this.context = new DefaultHttpContext();
@@ -96,7 +100,8 @@ namespace Utilities.API.Tests
             this.controller = new CustomTasksController(
                 this.taskManager.Object,
                 mockSharedservices.Object,
-                commonServiceMock.Object)
+                commonServiceMock.Object,
+                this.customTaskManager.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
@@ -131,7 +136,7 @@ namespace Utilities.API.Tests
                 TaskName = "test",
                 TaskId = 1,
             };
-            this.taskManager.Setup(a => a.CreateTaskType(tasks, null, null)).Returns(true);
+            this.customTaskManager.Setup(a => a.CreateTaskType(tasks, null, null)).Returns(true);
             OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
             Tasks listResponse = result.Value as Tasks;
             Assert.AreEqual(200, result.StatusCode);
@@ -152,7 +157,7 @@ namespace Utilities.API.Tests
                 TaskName = "test_up",
                 TaskId = 1,
             };
-            this.taskManager.Setup(a => a.UpdateTaskType(tasks, null, null)).Returns(true);
+            this.customTaskManager.Setup(a => a.UpdateTaskType(tasks, null, null)).Returns(true);
             OkObjectResult result = this.controller.CreateTasks(tasks) as OkObjectResult;
             Tasks listResponse = result.Value as Tasks;
             Assert.AreEqual(200, result.StatusCode);

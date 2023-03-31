@@ -53,26 +53,6 @@ namespace Utilities.Application
         public JobFile RetrieveJobFile(long jobId, string taskMgrConnectionString, int clientId);
 
         /// <summary>
-        /// Create TaskType.
-        /// </summary>
-        /// <param name="tasks"></param>
-        /// <param name="connectionStrings"></param>
-        /// <param name="userLogin"></param>
-        /// <returns></returns>
-        public bool CreateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin);
-
-        /// <summary>
-        /// Update TaskType.
-        /// </summary>
-        /// <param name="tasks"></param>
-        /// <param name="connectionStrings"></param>
-        /// <param name="hostEnvironment"></param>
-        /// <param name="configuration"></param>
-        /// <param name="userLogin"></param>
-        /// <returns></returns>
-        public bool UpdateTaskType(Tasks tasks, ConnectionStrings connectionStrings, UserLogin userLogin);
-
-        /// <summary>
         /// Delete CustomTask.
         /// </summary>
         /// <param name="taskId"></param>

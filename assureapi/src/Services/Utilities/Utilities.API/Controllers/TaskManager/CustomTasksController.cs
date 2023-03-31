@@ -29,6 +29,8 @@ namespace Utilities.API.Controllers.Taskmanager
         /// The task manager.
         /// </summary>
         private readonly ITaskManager taskManager;
+        private readonly ICustomTaskManager customTaskManager;
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CustomTasksController"/> class.
@@ -36,10 +38,12 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <param name="taskManager">The taskmanager.</param>
         /// <param name="sharedServices">The sharedServices.</param>
         /// <param name="commonService">The commonService.</param>
-        public CustomTasksController(ITaskManager taskManager, ISharedServices sharedServices, ICommonService commonService)
+        /// <param name="customTaskManager">The customTaskManager.</param>
+        public CustomTasksController(ITaskManager taskManager, ISharedServices sharedServices, ICommonService commonService, ICustomTaskManager customTaskManager)
             : base(sharedServices, commonService)
         {
             this.taskManager = taskManager;
+            this.customTaskManager = customTaskManager;
         }
 
         /// <summary>
@@ -52,7 +56,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult CreateTasks(Tasks tasks)
         {
-            this.taskManager.CreateTaskType(tasks, this.ConnectionStrings, this.UserLogin);
+            this.customTaskManager.CreateTaskType(tasks, this.ConnectionStrings, this.UserLogin);
             return this.Ok(tasks);
         }
 
@@ -66,7 +70,7 @@ namespace Utilities.API.Controllers.Taskmanager
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
         public IActionResult UpdateTasks(Tasks tasks)
         {
-            return this.Ok(this.taskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.UserLogin));
+            return this.Ok(this.customTaskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.UserLogin));
         }
 
         /// <summary>
