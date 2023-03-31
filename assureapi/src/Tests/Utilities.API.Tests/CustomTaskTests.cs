@@ -29,16 +29,14 @@ namespace Utilities.API.Tests
     public class CustomTaskTests
     {
         private readonly string returnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><Details><TaskType value=\"\"></TaskType><TaskType value=\"4\" systemmodulename=\"BES\">BES Scheduler</TaskType><TaskType value=\"47\" systemmodulename=\"DAPageAPIRedirection\">1099-MISC And NEC</TaskType><SubTaskName value=\"\"></SubTaskName><SubTaskName value=\"1\">Setup and Populate Data</SubTaskName><SubTaskName value=\"2\">Purge Data</SubTaskName><SubTaskName value=\"3\">Setup;Populate and Purge</SubTaskName><ScheduleType value=\"\"></ScheduleType><DisableDetailedStatus>0^*^*^-1</DisableDetailedStatus><SystemModuleName>BES^*^*^DAPageAPIRedirection</SystemModuleName><IsMultiCovOn>0</IsMultiCovOn><txtaEmailToAddr>ajain289@dxc.com</txtaEmailToAddr><chkAdd_EmailNotification>1</chkAdd_EmailNotification><rbStatus_TMEmailNotification>0</rbStatus_TMEmailNotification><chkRemove_JobFiles>0</chkRemove_JobFiles><SystemTimeZone>India Standard Time</SystemTimeZone><TimeZoneOffset>330</TimeZoneOffset></Details></Document></ResultMessage>";
-        private CustomTasksController controller;
-        private IConfiguration mockConfiguration;
-        private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
-        private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
-        private Mock<IWebHostEnvironment> hostingEnv;
         private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
         private DefaultHttpContext context;
-        private Mock<ITaskManager> taskManager;
+        private CustomTasksController controller;
         private Mock<ICustomTaskManager> customTaskManager;
-
+        private Mock<IWebHostEnvironment> hostingEnv;
+        private IConfiguration mockConfiguration;
+        private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
+        private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
 
         /// <summary>
         /// Sets up this instance.
@@ -52,9 +50,7 @@ namespace Utilities.API.Tests
             };
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.returnResponse);
-            this.taskManager = new Mock<ITaskManager>();
             this.customTaskManager = new Mock<ICustomTaskManager>();
-
             this.mockConfiguration = new ConfigurationBuilder().AddInMemoryCollection(configuration).Build();
             this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             this.context = new DefaultHttpContext();
@@ -95,10 +91,7 @@ namespace Utilities.API.Tests
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
             List<TaskTypeOption> taskTypeOptions = new List<TaskTypeOption>();
             List<TaskType> lstTaskType = new List<TaskType>();
-            this.taskManager.Setup(a => a.GetTaskList(It.IsAny<UserLogin>(), It.IsAny<IConfiguration>(), It.IsAny<ConnectionStrings>(), false)).Returns(taskTypeOptions);
-            this.taskManager.Setup(a => a.GetTMNotificationStatusList(It.IsAny<ConnectionStrings>(), It.IsAny<IConfiguration>(), It.IsAny<UserLogin>())).Returns(lstTaskType);
             this.controller = new CustomTasksController(
-                this.taskManager.Object,
                 mockSharedservices.Object,
                 commonServiceMock.Object,
                 this.customTaskManager.Object)
@@ -147,6 +140,21 @@ namespace Utilities.API.Tests
         }
 
         /// <summary>
+        /// Test_TaskManager_DeleteCustomTask_NullResponse.
+        /// </summary>
+        [Test]
+        public void Test_DeleteCustomTask_NullResponse()
+        {
+            this.customTaskManager.Setup(a => a.DeleteCustomTask(0, " ")).Returns(false);
+            OkObjectResult result = this.controller.DeleteCustomTask(0) as OkObjectResult;
+            bool response = Convert.ToBoolean(result.Value);
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is not ok");
+            Assert.IsTrue(!response, "the expected result met.");
+            Assert.Pass();
+        }
+
+        /// <summary>
         /// Test_UpdateTaskType_NullResponse.
         /// </summary>
         [Test]
@@ -164,21 +172,6 @@ namespace Utilities.API.Tests
             Assert.IsNotNull(result.Value, "the response is ok");
             Assert.AreEqual("test_up", listResponse.TaskName);
             Assert.AreEqual(1, listResponse.TaskId);
-            Assert.Pass();
-        }
-
-        /// <summary>
-        /// Test_TaskManager_DeleteCustomTask_NullResponse.
-        /// </summary>
-        [Test]
-        public void Test_DeleteCustomTask_NullResponse()
-        {
-            this.taskManager.Setup(a => a.DeleteCustomTask(0, " ")).Returns(false);
-            OkObjectResult result = this.controller.DeleteCustomTask(0) as OkObjectResult;
-            bool response = Convert.ToBoolean(result.Value);
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result.Value, "the response is not ok");
-            Assert.IsTrue(!response, "the expected result met.");
             Assert.Pass();
         }
     }

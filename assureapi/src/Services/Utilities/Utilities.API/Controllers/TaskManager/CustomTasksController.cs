@@ -28,20 +28,17 @@ namespace Utilities.API.Controllers.Taskmanager
         /// <summary>
         /// The task manager.
         /// </summary>
-        private readonly ITaskManager taskManager;
         private readonly ICustomTaskManager customTaskManager;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CustomTasksController"/> class.
         /// </summary>
-        /// <param name="taskManager">The taskmanager.</param>
         /// <param name="sharedServices">The sharedServices.</param>
         /// <param name="commonService">The commonService.</param>
         /// <param name="customTaskManager">The customTaskManager.</param>
-        public CustomTasksController(ITaskManager taskManager, ISharedServices sharedServices, ICommonService commonService, ICustomTaskManager customTaskManager)
+        public CustomTasksController(ISharedServices sharedServices, ICommonService commonService, ICustomTaskManager customTaskManager)
             : base(sharedServices, commonService)
         {
-            this.taskManager = taskManager;
             this.customTaskManager = customTaskManager;
         }
 
@@ -60,29 +57,17 @@ namespace Utilities.API.Controllers.Taskmanager
         }
 
         /// <summary>
-        /// Update the task type.
+        /// Delete Custom Task.
         /// </summary>
-        /// <param name="tasks">tasks.</param>
+        /// <param name="taskid">tasks id.</param>
         /// <returns>tasks data.</returns>
-        [Route("", Name = "updatetasks")]
-        [HttpPut]
+        [Route("{taskid}", Name = "deletecustomtasks")]
+        [HttpDelete]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
-        public IActionResult UpdateTasks(Tasks tasks)
+        public IActionResult DeleteCustomTask(int taskid)
         {
-            return this.Ok(this.customTaskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.UserLogin));
-        }
-
-        /// <summary>
-        /// Get Custom Task List.
-        /// </summary>
-        /// <returns>custom tasks list.</returns>
-        [Route("", Name = "customtasks")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "customtasks")]
-        public IActionResult GetCustomTaskList()
-        {
-            CustomTasks customTasks = this.taskManager.GetCustomTaskList(this.ConnectionStrings.TaskManagerDataSource);
-            return this.Ok(customTasks);
+            bool success = this.customTaskManager.DeleteCustomTask(taskid, this.ConnectionStrings.TaskManagerDataSource);
+            return this.Ok(success);
         }
 
         /// <summary>
@@ -99,17 +84,16 @@ namespace Utilities.API.Controllers.Taskmanager
         }
 
         /// <summary>
-        /// Delete Custom Task.
+        /// Get Custom Task List.
         /// </summary>
-        /// <param name="taskid">tasks id.</param>
-        /// <returns>tasks data.</returns>
-        [Route("{taskid}", Name = "deletecustomtasks")]
-        [HttpDelete]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
-        public IActionResult DeleteCustomTask(int taskid)
+        /// <returns>custom tasks list.</returns>
+        [Route("", Name = "customtasks")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "customtasks")]
+        public IActionResult GetCustomTaskList()
         {
-            bool success = this.taskManager.DeleteCustomTask(taskid, this.ConnectionStrings.TaskManagerDataSource);
-            return this.Ok(success);
+            CustomTasks customTasks = this.customTaskManager.GetCustomTaskList(this.ConnectionStrings.TaskManagerDataSource);
+            return this.Ok(customTasks);
         }
 
         /// <summary>
@@ -134,6 +118,19 @@ namespace Utilities.API.Controllers.Taskmanager
             }
 
             return this.Ok(objpermissions);
+        }
+
+        /// <summary>
+        /// Update the task type.
+        /// </summary>
+        /// <param name="tasks">tasks.</param>
+        /// <returns>tasks data.</returns>
+        [Route("", Name = "updatetasks")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "customtasks")]
+        public IActionResult UpdateTasks(Tasks tasks)
+        {
+            return this.Ok(this.customTaskManager.UpdateTaskType(tasks, this.ConnectionStrings, this.UserLogin));
         }
     }
 }
