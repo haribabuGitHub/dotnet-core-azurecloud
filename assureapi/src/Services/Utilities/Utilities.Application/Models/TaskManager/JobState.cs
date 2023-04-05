@@ -13,8 +13,7 @@ namespace Utilities.Application.Models.TaskManager
     {
         public JobState()
         {
-            this.GraphLabel = default;
-            this.GraphData = new List<DashboardJobData>();
+            this.GraphData = default;
             this.Title = string.Empty;
             this.Name = string.Empty;
             this.Count = default;
@@ -85,15 +84,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The GraphData.
         /// </value>
-        public List<DashboardJobData> GraphData { get; set; }
-
-        /// <summary>
-        /// Gets or sets the graphLabel.
-        /// </summary>
-        /// <value>
-        /// The graphLabel.
-        /// </value>
-        public List<string> GraphLabel { get; set; }
+        public DashboardJobDatasets GraphData { get; set; }
 
         /// <summary>
         /// Gets or sets the count.
@@ -107,6 +98,30 @@ namespace Utilities.Application.Models.TaskManager
         /// Gets or set Job Id
         /// </summary>
         public int Id { get; set; }
+    }
+
+    public class DashboardJobDatasets
+    {
+        public DashboardJobDatasets()
+        {
+            this.Datasets = new List<DashboardJobData>();
+        }
+
+        /// <summary>
+        /// Gets or sets the name.
+        /// </summary>
+        /// <value>
+        /// The name.
+        /// </value>
+        public List<DashboardJobData> Datasets { get; set; }
+
+        /// <summary>
+        /// Gets or sets the label.
+        /// </summary>
+        /// <value>
+        /// The label.
+        /// </value>
+        public string[] Labels { get; set; }
     }
 
     public class DashboardJobData
@@ -162,17 +177,8 @@ namespace Utilities.Application.Models.TaskManager
         public DashBoardJobData()
         {
             this.FilteredJobsName = new List<string>();
-            this.FilteredJobsLabel = new List<string>();
-            this.FilteredJobsData = new List<JobData>();
+            this.FilteredJobsData = new DashboardJobDatasets();
         }
-
-        /// <summary>
-        /// Gets or sets the FilteredJobsLabel.
-        /// </summary>
-        /// <value>
-        /// The FilteredJobsLabel.
-        /// </value>
-        public List<string> FilteredJobsLabel { get; set; }
 
         /// <summary>
         /// Gets or sets the FilteredJobsData.
@@ -180,7 +186,7 @@ namespace Utilities.Application.Models.TaskManager
         /// <value>
         /// The FilteredJobsData.
         /// </value>
-        public List<JobData> FilteredJobsData { get; set; }
+        public DashboardJobDatasets FilteredJobsData { get; set; }
 
         /// <summary>
         /// Gets or sets the FilteredJobsName.
