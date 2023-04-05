@@ -165,15 +165,6 @@ namespace Utilities.API.Helpers.TaskManager
             int count = 0;
             jobStates.ForEach(jobState =>
             {
-                List<DashboardJobData> lstJobData = new List<DashboardJobData>
-                    {
-                        new DashboardJobData
-                        {
-                            Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
-                            Label = "Jobs",
-                        },
-                    };
-
                 string state = this.GetMLText($"tm_{jobState.state.Replace(" ", "-")}", PageIdentifier, userLogin, localCache);
                 JobState objBindList = new JobState()
                 {
@@ -181,23 +172,24 @@ namespace Utilities.API.Helpers.TaskManager
                     Name = state.Trim().Replace(" ", string.Empty).ToLower(),
                     Title = state,
                     Count = jobCountByStatus.FirstOrDefault(x => x.jobStatus == jobState.jobStateId).jobCount,
-                    GraphData = lstJobData,
+                    GraphData = new DashboardJobDatasets
+                    {
+                        Datasets = new List<DashboardJobData>
+                        {
+                            new DashboardJobData
+                            {
+                                Data =  this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
+                                Label = "archivejobs",
+                            },
+                        },
+                        Labels = graphLabel,
+                    },
                     Description = graphDescription[count],
-                    GraphLabel = graphLabel.ToList(),
                     Id = jobState.jobStateId,
                 };
                 lstBindList.Add(objBindList);
                 count++;
             });
-
-            List<DashboardJobData> lstArchivedJobData = new List<DashboardJobData>
-            {
-                new DashboardJobData
-                {
-                    Data = this.GetWeekJobsCountByJobStatus(0, userLogin, token),
-                    Label = "Jobs",
-                },
-            };
 
             lstBindList.Add(new JobState()
             {
@@ -205,9 +197,19 @@ namespace Utilities.API.Helpers.TaskManager
                 Name = "archivejobs",
                 Title = this.GetMLText("lblTotalJobsExecuted", PageIdentifier, userLogin, localCache),
                 Count = jobCountByStatus.FirstOrDefault(x => x.jobStatus == 0).jobCount,
-                GraphData = lstArchivedJobData,
+                GraphData = new DashboardJobDatasets
+                {
+                    Datasets = new List<DashboardJobData>
+                        {
+                            new DashboardJobData
+                            {
+                                Data = this.GetWeekJobsCountByJobStatus(0, userLogin, token),
+                                Label = "archivejobs",
+                            },
+                        },
+                    Labels = graphLabel,
+                },
                 Description = graphDescription[4],
-                GraphLabel = graphLabel.ToList(),
             });
 
             lstBindList.ForEach(x => x.Color = this.jobDashboardColor[x.Name]);
@@ -232,16 +234,22 @@ namespace Utilities.API.Helpers.TaskManager
             using (DbReader objDbReader = DbFactory.GetDbReader(userLogin.ConnectionStrings.TaskManagerDataSource, sSQL))
             {
                 List<int> lstStringData = new List<int>();
-                List<JobData> lstJobData = new List<JobData>();
+                List<DashboardJobData> lstJobData = new List<DashboardJobData>();
+                List<string> jobLabels = new List<string>();
                 while (objDbReader.Read())
                 {
                     lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, userLogin, token, taskTypeId));
-                    objDashBoardJobData.FilteredJobsLabel.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, userLogin, localCache));
+                    jobLabels.Add(this.GetMLText($"tm_{objDbReader.GetString("JOB_STATE").Replace(" ", "-")}", PageIdentifier, userLogin, localCache));
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                lstJobData.Add(new JobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource) });
-                objDashBoardJobData.FilteredJobsData = lstJobData;
+                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource) });
+                objDashBoardJobData.FilteredJobsData = new DashboardJobDatasets
+                {
+                    Datasets = lstJobData,
+                    Labels = jobLabels.ToArray(),
+                };
+
             }
 
             return objDashBoardJobData;
@@ -732,7 +740,7 @@ namespace Utilities.API.Helpers.TaskManager
             claimBalancing.ShortCode = localCache.GetShortCode(claimType).Trim();
             claimBalancing.Desc = localCache.GetCodeDesc(claimType).Trim();
             return claimBalancing;
-    }
+        }
 
         /// <summary>
         /// Get Financial History Option List.
