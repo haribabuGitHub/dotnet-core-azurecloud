@@ -22,9 +22,6 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using DocumentFormat.OpenXml.Drawing;
-    using DocumentFormat.OpenXml.Wordprocessing;
-    using Google.Apis.Gmail.v1.Data;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
