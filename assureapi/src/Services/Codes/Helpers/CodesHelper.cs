@@ -322,13 +322,12 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="p_sTableName">table name.</param>
         /// <param name="m_sLanguageCode">language code.</param>
         /// <param name="clientId">client id.</param>
-        /// <param name="authToken">auth token.</param>
         /// <returns>String builder object.</returns>
-        internal StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, int clientId, string authToken)
+        internal StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, int clientId)
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", clientId, 0, authToken).ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", clientId, this.authToken).ToString().Split('|')[0];
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL[iIndex..];
@@ -2121,7 +2120,7 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>bool.</returns>
         internal bool IsMultiLingual(IConfiguration configuration)
         {
-            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.clientId, this.langCode, this.authToken).ToString();
+            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.clientId, this.authToken).ToString();
             return useMultiLingual == "true";
         }
     }

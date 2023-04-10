@@ -660,7 +660,8 @@ namespace Claims.DataModel
                         sValue = String.Format("{0:c}", dValue);
                         break;
                     case SupplementalFieldTypes.SuppTypeDate:
-                        sValue = Conversion.ToDate(sValue, objCache.LanguageCode, Context.ClientId, Context.Configuration, Context.ConnectionStrings);
+                        //TODO: need to discuss 
+                        sValue = Conversion.ToDate(sValue, objCache.LanguageCode, Context.ClientId, Context.Configuration, Context.ConnectionStrings, Context.RMUser.AuthToken);
                         break;
                     case SupplementalFieldTypes.SuppTypeTime:
                         sValue = Conversion.GetTime(sValue);

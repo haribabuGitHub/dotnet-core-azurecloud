@@ -130,7 +130,7 @@ namespace Claims.Common.RuleEngineHelper
 
                             break;
                         case "VPMS":
-                            var objRuleEngineDoc = XDocument.Load(RMConfigurationManager.GetAppSetting(this.configuration, "BasePath") + @"\appfiles\RuleEngine\RuleEngine.xml");
+                            var objRuleEngineDoc = XDocument.Load(RMConfigurationManager.GetAppSetting(this.configuration, "BasePath", m_ClientId, userlogin.AuthToken) + @"\appfiles\RuleEngine\RuleEngine.xml");
                             XElement objele = objRuleEngineDoc.XPathSelectElement("./RuleEngine//" + objRuleEngineobject.FunctionalityName + "//" + objRuleEngineobject.FunctionName);
                             Object objClassObject = objRuleEngineobject.ParameterObject;
                             VpmsInputModel objVpmsInputModel = new VpmsInputModel();
@@ -401,7 +401,7 @@ namespace Claims.Common.RuleEngineHelper
         {
             XmlDocument doc = new XmlDocument();
 
-            string xmlFilePath = RMConfigurationManager.GetAppSetting(this.configuration, "BasePath") + @"\appfiles\RuleEngine\" + RMConfigurationManager.GetAppSetting(this.configuration, "VpmsLicenseFile");
+            string xmlFilePath = RMConfigurationManager.GetAppSetting(this.configuration, "BasePath", m_ClientId, userlogin.AuthToken) + @"\appfiles\RuleEngine\" + RMConfigurationManager.GetAppSetting(this.configuration, "VpmsLicenseFile", m_ClientId, userlogin.AuthToken);
             doc.Load(xmlFilePath);
             string licenseKey = string.Empty;
 

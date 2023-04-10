@@ -14,7 +14,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 objFinancialKeySetUp.SaveFinancialKey(p_objXmlIn);
                 p_objXmlOut = p_objXmlIn;
                 return true;
@@ -34,7 +34,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 objFinancialKeySetUp.SaveSetting(p_objXmlIn.SelectSingleNode("//SaveSetting").InnerText);
                 p_objXmlOut = p_objXmlIn;
                 return true;
@@ -55,7 +55,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 objFinancialKeySetUp.GetFinancialKey(p_objXmlIn);
                 p_objXmlOut = p_objXmlIn;
                 return true;
@@ -76,7 +76,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 SysSettings objsettings = new SysSettings(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 if (objFinancialKeySetUp.GetFinancialKeyFilter())
                 {
@@ -109,7 +109,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 objFinancialKeySetUp.GetLOB(p_objXmlIn, 0);
                 p_objXmlOut = p_objXmlIn;
                 return true;
@@ -131,7 +131,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin);
                 p_objXmlOut = p_objXmlIn;
                 int iRowId = Conversion.ConvertStrToInteger(p_objXmlIn.SelectSingleNode("//DeletionId").InnerText);
                 objFinancialKeySetUp.Delete(iRowId);
@@ -153,7 +153,7 @@
         {
             try
             {
-                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(connectionString, ClientId, userLogin.LoginName, configKeys, connectionStringKeys)
+                FinancialKeySetUp objFinancialKeySetUp = new FinancialKeySetUp(userLogin)
                 {
                     LangCode = userLogin.objUser.NlsCode,
                 };

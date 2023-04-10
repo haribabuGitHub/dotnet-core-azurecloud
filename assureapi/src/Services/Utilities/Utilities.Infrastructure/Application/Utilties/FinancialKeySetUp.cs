@@ -13,6 +13,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
@@ -37,14 +38,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
+        /// <summary>
+        /// Auth Token.
+        /// </summary>
+        private readonly string authToken;
+
         public int LangCode { get; set; }
-        public FinancialKeySetUp(string p_sConnStr, int p_iClientID, string p_sUserName, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public FinancialKeySetUp(UserLogin userLogin)
         {
-            m_iClientID = p_iClientID;
-            m_sConnStr = p_sConnStr;
-            m_sUserName = p_sUserName;
-            connectionStrings = ConnectionStringKeys;
-            localConfig = configJson;
+            m_iClientID = userLogin.ClientId;
+            m_sConnStr = userLogin.objRiskmasterDatabase.ConnectionString;
+            m_sUserName = userLogin.LoginName;
+            connectionStrings = userLogin.ConnectionStrings;
+            localConfig = userLogin.Configuration;
+            authToken = userLogin.AuthToken;
         }
 
         private bool HasClaimCreated(int iPolicyLOB, int iClaimType, bool bUsePolicyLOBFilter, int iLOB)
@@ -628,7 +635,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sUserLangCode = LangCode.ToString();
             if (sUserLangCode == "0")
             {
-                sUserLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture").Split('|')[0].ToString();
+                sUserLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", m_iClientID, authToken).Split('|')[0].ToString();
             }
             return CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString(key, 0, sPageID, m_iClientID), sUserLangCode, localConfig);
         }

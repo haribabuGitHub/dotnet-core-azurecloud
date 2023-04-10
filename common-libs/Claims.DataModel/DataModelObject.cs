@@ -904,7 +904,7 @@ namespace Claims.DataModel
                     this.Context.InternalSettings.CacheFunctions.GetOrgInfo(codeId, ref sTmp1, ref sTmp2);
                     return (string.Concat(sTmp1, " ", sTmp2));
                 default:
-                    this.Context.InternalSettings.CacheFunctions.GetCodeInfo(codeId, ref sTmp1, ref sTmp2, this.Context.RMUser.objUser.NlsCode, Context.Configuration);  //Amandeep ML Change                 
+                    this.Context.InternalSettings.CacheFunctions.GetCodeInfo(codeId, ref sTmp1, ref sTmp2, this.Context.RMUser.objUser.NlsCode, Context.Configuration, Context.RMUser.AuthToken);  //Amandeep ML Change                 
                     return (string.Concat(sTmp1, " ", sTmp2));
             }
         }

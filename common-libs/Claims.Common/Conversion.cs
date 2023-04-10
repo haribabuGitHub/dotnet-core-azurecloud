@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
+using Microsoft.Extensions.Primitives;
 
 namespace Claims.Common
 {
@@ -55,6 +56,7 @@ namespace Claims.Common
                 }
             }
         }
+
 
         
         /// <summary>
@@ -843,16 +845,17 @@ namespace Claims.Common
             return DateTime.MinValue;
         }
 
+      
         /// <summary>
         /// ToDate
         /// </summary>
         /// <param name="sValue"></param>
         /// <param name="sLangCode"></param>
         /// <returns></returns>
-        public static string ToDate(string sValue, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public static string ToDate(string sValue, string sLangCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken)
         {
             string sUIDate = string.Empty;
-            if (sLangCode.Length != 4) sLangCode = RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture").Split('|')[0].ToString();
+            if (sLangCode.Length != 4) sLangCode = RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", p_iClientId, authToken).Split('|')[0].ToString();
             string sCulture = m_Cache != null && m_Cache.ContainsKey(sLangCode) 
                 ? Conversion.ConvertObjToStr(m_Cache[sLangCode])
             : GetCultureByLanguageCode(sLangCode, p_iClientId, configJson, ConnectionStringKeys);

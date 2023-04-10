@@ -49,6 +49,24 @@ namespace Claims.Security
         private bool m_IsOrgSecAdmin = false;
         private readonly bool m_bFindDBType = true;
         private readonly string securityConnectionString = string.Empty;
+        private readonly string authToken;
+        public string AuthToken
+        {
+            get
+            {
+                return GetAuthToken();
+            }
+        }
+
+        private string GetAuthToken()
+        {
+            if (string.IsNullOrEmpty(this.authToken))
+            {
+                throw new RMAppException("Invalid Token");
+            }
+            return this.authToken;
+        }
+
         readonly Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
         public int ClientId { get; set; } = 0;
 
@@ -58,6 +76,8 @@ namespace Claims.Security
         /// <summary>
         /// Default class constructor
         /// </summary>
+        /// 
+        // TODO: UserLogin const need to be removed.
         public UserLogin(int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             ClientId = p_iClientId;
@@ -67,48 +87,10 @@ namespace Claims.Security
             m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
         }
 
-        /// <summary>
-        /// OVERLOADED: Class constructor
-        /// which supports creation of Users through User ID
-        /// </summary>
-        /// We can't make second int parameter optional if first one is also int. This can create ambiguity.
-        ///public UserLogin(int intUserId, int p_iClientId)
-        public UserLogin(int intUserId, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
+        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken)
+            : this(strUserName, strDatabaseName, p_iClientId, configuration, connectionStrings)
         {
-            ClientId = p_iClientId;
-            this.connectionStrings = connectionStrings;
-            this.configuration = configuration;
-            m_objUser = new User(intUserId, this.connectionStrings);
-            m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-        } // constructor
-
-
-        /// <summary>
-        /// OVERLOADED: class constructor
-        /// </summary>
-        /// <param name="p_bFindDBType"></param>
-        public UserLogin(bool p_bFindDBType, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
-        {
-            ClientId = p_iClientId;
-            this.configuration = configuration;
-            this.connectionStrings = connectionStrings;
-            m_objUser = new User(ClientId, this.connectionStrings);        //gagnihotri MITS 11995 Changes made for Audit table
-            m_bFindDBType = p_bFindDBType;
-            m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-        }
-
-        /// <summary>
-        /// OVERLOADED: class constructor
-        /// </summary>
-        /// <param name="p_bFindDBType"></param>
-        /// <param name="p_sUserName"></param>
-        public UserLogin(bool p_bFindDBType, string p_sUserName, int p_iClientId, ConnectionStrings connectionStrings)
-        {
-            ClientId = p_iClientId;
-            m_objUser = new User(p_sUserName, ClientId, connectionStrings);        //gagnihotri MITS 11995 Changes made for Audit table
-            m_bFindDBType = p_bFindDBType;
-            m_sUserName = p_sUserName;
-            m_objRMDB = new RiskmasterDatabase(ClientId, connectionStrings);
+            this.authToken = authToken;
         }
 
         /// <summary>
@@ -119,7 +101,7 @@ namespace Claims.Security
         /// <remarks>Allows instantiation of a User Login object without 
         /// password information.  This is particularly required when needed to retrieve 
         /// Views etc.</remarks>
-        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId,  IConfiguration configuration, ConnectionStrings connectionStrings)
+        public UserLogin(string strUserName, string strDatabaseName, int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
@@ -525,7 +507,7 @@ namespace Claims.Security
         private Hashtable PopulateSuppHashTable()
         {
             Hashtable htSuppFields = new Hashtable();
-            
+
             try
             {
                 using (DbConnection objSecurityConn = DbFactory.GetDbConnection(securityConnectionString))
@@ -827,7 +809,7 @@ namespace Claims.Security
 
             return iUserId;
         }
-        
+
         // ******************************************************************************
         // UserLogin object properties (Not wrapped from anywhere.)
         // ******************************************************************************		

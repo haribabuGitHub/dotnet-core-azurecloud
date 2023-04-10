@@ -120,7 +120,7 @@ namespace Utilities.Infrastructure
         
         private bool IsDynamicView(string formName)
         {
-            return !string.IsNullOrEmpty(RMConfigurationManager.GetAppSetting(configKeys, "DynamicViews")) && RMConfigurationManager.GetAppSetting(configKeys, "DynamicViews").Contains(formName);
+            return !string.IsNullOrEmpty(RMConfigurationManager.GetAppSetting(configKeys, "DynamicViews", base.ClientId, userLogin.AuthToken)) && RMConfigurationManager.GetAppSetting(configKeys, "DynamicViews", base.ClientId, userLogin.AuthToken).Contains(formName);
         }
         
 

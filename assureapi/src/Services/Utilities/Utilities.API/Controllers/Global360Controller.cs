@@ -51,6 +51,11 @@ namespace Utilities.API.Controllers
         private string userName = string.Empty;
 
         /// <summary>
+        ///  Auth Token.
+        /// </summary>
+        private string authToken;
+
+        /// <summary>
         /// Data source Name.
         /// </summary>
         private string dsnName = string.Empty;
@@ -90,7 +95,7 @@ namespace Utilities.API.Controllers
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
                 }
 
                 return this.userLogin;
@@ -152,6 +157,23 @@ namespace Utilities.API.Controllers
                 }
 
                 return this.clientId.Value;
+            }
+        }
+
+        /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
             }
         }
 

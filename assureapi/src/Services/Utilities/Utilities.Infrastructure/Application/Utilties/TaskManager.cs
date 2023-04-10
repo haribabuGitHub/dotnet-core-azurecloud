@@ -38,6 +38,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             this.languageCode = userLogin.objUser.NlsCode.ToString();
             this.configKeys = configJson;
             this.connectionStrings = connectionStringKeys;
+            this.authToken = userLogin.AuthToken;
         }
 
         /// <summary>
@@ -61,6 +62,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         readonly string loginName = string.Empty;
         string password = string.Empty;
         readonly string dataSourceName = string.Empty;
+        private string authToken;
         readonly int clientId = 0;
         const int TASK_WPA = 1;
         const int TASK_FINHIST = 2;
@@ -1238,7 +1240,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.InnerText = RMConfigurationManager.GetAppSetting(this.configKeys, "SMDataPath");
+            objArgElement.InnerText = RMConfigurationManager.GetAppSetting(this.configKeys, "SMDataPath", this.clientId, this.authToken);
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");

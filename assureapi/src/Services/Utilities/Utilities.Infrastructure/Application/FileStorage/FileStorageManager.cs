@@ -20,6 +20,7 @@ namespace Utilities.Infrastructure.FileStorage
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Oracle.ManagedDataAccess.Client;
     using Oracle.ManagedDataAccess.Types;
@@ -43,6 +44,7 @@ namespace Utilities.Infrastructure.FileStorage
         private string m_sDestinationStoragePath;
         private readonly int m_iClientId;
         private readonly string sRegion;
+        readonly UserLogin userlogin = null;
 
         /// <summary>
         /// IConfiguration Service
@@ -100,11 +102,12 @@ namespace Utilities.Infrastructure.FileStorage
         /// <summary>
         /// Constructor
         /// </summary>
-        public FileStorageManager(int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public FileStorageManager(int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userLogin)
         {
             m_iClientId = p_iClientId;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
+            userlogin = userLogin;
             sRegion = configJson.GetValue<string>("Region");
         }
 
@@ -117,13 +120,14 @@ namespace Utilities.Infrastructure.FileStorage
         /// <param name="configJson">Appsetting Configuration</param>
         /// <param name="ConnectionStringKeys">Connection strings</param>
 
-        public FileStorageManager(StorageType p_iStorageType, string p_sDestinationStoragePath, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public FileStorageManager(StorageType p_iStorageType, string p_sDestinationStoragePath, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userLogin)
         {
             FileStorageType = p_iStorageType;
             m_sDestinationStoragePath = p_sDestinationStoragePath;
             m_iClientId = p_iClientId;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
+            userlogin = userLogin;
             sRegion = configJson.GetValue<string>("Region");
         }
         #endregion
@@ -1368,10 +1372,10 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         CheckFileSpecified(m_sDestinationStoragePath, "FileStorageManager.RetrieveFile.DestPathNotSpecified");
 
-                        if (!System.IO.Directory.Exists(RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\"))
-                            System.IO.Directory.CreateDirectory(RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\");
+                        if (!System.IO.Directory.Exists(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\"))
+                            System.IO.Directory.CreateDirectory(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\");
 
-                        string tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
+                        string tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
 
                         if (DbFactory.IsOracleDatabase(m_sDestinationStoragePath))
                         {

@@ -97,7 +97,7 @@ namespace Claims.CodesAPI.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
                 }
 
                 return this.userLogin;
@@ -479,7 +479,7 @@ namespace Claims.CodesAPI.Controllers
                 lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
                 int pageSize = Helper.GetPageSize(this.Request, sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out int start);
                 objLookupCodeList = new LookupCodeList();
-                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize, this.AuthenticationToken)
+                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize)
                 {
                     userid = this.UserLogin.UserId,
                     OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,

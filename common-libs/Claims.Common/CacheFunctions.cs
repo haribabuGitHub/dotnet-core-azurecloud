@@ -201,7 +201,7 @@ namespace Claims.Settings
 		/// <param name="p_ShortCode">SHORT_CODE, reference parameter to store the value</param>
 		/// <param name="p_sDesc">CODE_DESC, reference parameter to store the value</param>
 		/// <param name="p_sLangCode">Language Code for which the codes desc is to be returned</param>
-		public void GetCodeInfo(int p_iCode, ref string p_ShortCode, ref string p_sDesc, int p_iLangCode, IConfiguration configJson)
+		public void GetCodeInfo(int p_iCode, ref string p_ShortCode, ref string p_sDesc, int p_iLangCode, IConfiguration configJson, string authToken)
 		{
             if (p_iCode == 0)
 			{
@@ -213,9 +213,9 @@ namespace Claims.Settings
 			{
 				if (p_iLangCode == 0)
 				{
-					p_iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture").ToString().Split('|')[0]);
+					p_iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, authToken).ToString().Split('|')[0]);
 				}
-                int iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture").ToString().Split('|')[0]);
+                int iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, authToken).ToString().Split('|')[0]);
                 using (DbReader rdr = DbFactory.GetDbReader(m_sConnectString, "SELECT CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT WHERE CODES.CODE_ID = " + p_iCode +
 							" AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode))
 				{

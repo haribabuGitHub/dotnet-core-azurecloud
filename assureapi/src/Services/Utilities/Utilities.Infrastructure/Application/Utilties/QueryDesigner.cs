@@ -12,6 +12,7 @@ using Claims.Models;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Claims.Settings;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -38,17 +39,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private readonly IConfiguration configKeys;
 
         /// <summary>
+        /// Auth Token
+        /// </summary>
+        private readonly string authToken;
+
+        /// <summary>
         /// Default Constructor
         /// </summary>
         /// <param name="p_sConnStr">Connection String</param>
         /// //dvatsa
-        public QueryDesigner(string p_sConnStr,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public QueryDesigner(UserLogin userLogin)
 		{
-			m_sConStr=p_sConnStr;
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            ConfigurationInfo objConf = new ConfigurationInfo(configJson, ConnectionStringKeys);
+			m_sConStr= userLogin.objRiskmasterDatabase.ConnectionString;
+            m_iClientId = userLogin.ClientId;
+            configKeys = userLogin.Configuration;
+            ConfigurationInfo objConf = new ConfigurationInfo(userLogin.Configuration, userLogin.ConnectionStrings);
             m_sViewConnString = objConf.GetViewConnectionString(m_iClientId);
+            authToken = userLogin.AuthToken;
 		}
        
         /// <summary>
@@ -169,8 +176,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId).ToString(), out bool bMobileSearchOnUI);
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId).ToString(), out bool bMobilityWindowsSearchOnUI);
+                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, authToken).ToString(), out bool bMobileSearchOnUI);
+                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, authToken).ToString(), out bool bMobilityWindowsSearchOnUI);
                 sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
 
                 sSQL = GetWorkflowQuery(sSQL);

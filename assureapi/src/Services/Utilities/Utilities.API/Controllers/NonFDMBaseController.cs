@@ -129,7 +129,7 @@ namespace Utilities.API.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = !(this.Request.HttpContext.Items["UserLogin"] is UserLogin) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
                 }
 
                 return this.userLogin;
