@@ -87,9 +87,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="pageSize">pageSize.</param>
         /// <param name="sortOrder">sortOrder.</param>
         /// <returns>Search Results.</returns>
-        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
+        public Application.Models.Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
         {
-            Results objSearchResultList = null;
+            Application.Models.Results objSearchResultList = null;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
             objSearchRun.PageSize = pageSize.ToString();
             bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder);
@@ -141,7 +141,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="claimsGridState">The grid state.</param>
         /// <returns>Search Report.</returns>
         /// <exception cref="RMAppException">An error has occurred generating Report.</exception>
-        public MemoryStream PrintSearchList(dynamic listData, Results objSearchResultList, SearchRun outSearchRun, ClaimsGridState claimsGridState)
+        public MemoryStream PrintSearchList(dynamic listData, Application.Models.Results objSearchResultList, SearchRun outSearchRun, ClaimsGridState claimsGridState)
         {
             MemoryStream objMemoryStream;
             Dictionary<string, float> headerList = new Dictionary<string, float>();
@@ -202,7 +202,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="strSearchFor">The string search for.</param>
         /// <param name="claimsGridState">The claims grid state.</param>
         /// <returns>search excel report.</returns>
-        public MemoryStream CreateSearchExcelReport(dynamic listData, ref Results objSearchResultList, ref string pdfDocPath, string strSearchFor, ClaimsGridState claimsGridState)
+        public MemoryStream CreateSearchExcelReport(dynamic listData, ref Application.Models.Results objSearchResultList, ref string pdfDocPath, string strSearchFor, ClaimsGridState claimsGridState)
         {
             DataTable dataSearch = new DataTable();
             MemoryStream objMemoryStream = new MemoryStream();
@@ -290,7 +290,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="httpContextAccessor"> Http Context Accessor.</param>
         /// <param name="paramTuple"> Param Tuple.</param>
         /// <returns>Export Search Results.</returns>
-        public MemoryStream ExportSearch(dynamic listData, ref Results objSearchResultList, SearchRun objSearchRun, ClaimsGridState claimsGridState, ref string pdfDocPath, IHttpContextAccessor httpContextAccessor, Tuple<int, string> paramTuple)
+        public MemoryStream ExportSearch(dynamic listData, ref Application.Models.Results objSearchResultList, SearchRun objSearchRun, ClaimsGridState claimsGridState, ref string pdfDocPath, IHttpContextAccessor httpContextAccessor, Tuple<int, string> paramTuple)
         {
             MemoryStream objMemoryStream;
             DbConnection objConn = null;
@@ -660,7 +660,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="sortOrder">sortOrder.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Application.Models.Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder)
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;

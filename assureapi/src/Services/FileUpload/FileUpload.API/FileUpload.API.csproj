@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NJsonSchema" Version="10.1.24" />
+    <PackageReference Include="NJsonSchema" Version="$(NJsonSchema)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\common-libs\Claims.Core\Claims.Core.csproj" />

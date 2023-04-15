@@ -10,10 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.S3" Version="3.5.4.3" />
-    <PackageReference Include="CronExpressionDescriptor" Version="2.15.0" />
-    <PackageReference Include="NetCore.AutoRegisterDi" Version="2.1.0" />
-    <PackageReference Include="Quartz" Version="3.3.3" />
+    <PackageReference Include="AWSSDK.S3" Version="$(AWSSDKS3)" />
+    <PackageReference Include="CronExpressionDescriptor" Version="$(CronExpressionDescriptor)" />
+    <PackageReference Include="NetCore.AutoRegisterDi" Version="$(NetCoreAutoRegisterDi)" />
+    <PackageReference Include="Quartz" Version="$(Quartz)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -25,7 +25,7 @@ namespace Search.Infrastructure.Interface
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="formname">formname.</param>
         /// <returns>search results.</returns>
-        public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+        public ApiResponse<Application.Models.Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
 
         /// <summary>
         /// Get Search View Definition based on search view name.

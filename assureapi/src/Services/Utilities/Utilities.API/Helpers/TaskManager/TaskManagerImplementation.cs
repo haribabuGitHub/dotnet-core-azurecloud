@@ -263,52 +263,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        /// <summary>
-        /// Get Custom Task List.
-        /// </summary>
-        /// <param name="connectionString">connectionStringKeys.</param>
-        /// <returns>list of Custom Task.</returns>
-        public CustomTasks GetCustomTaskList(string connectionString)
-        {
-            CustomTasks lstTaskType = new CustomTasks();
-            List<CustomTasksOption> customTasksOptions = new List<CustomTasksOption>();
-            string sql = "SELECT NAME, SYSTEM_MODULE_NAME, DESCRIPTION, TASK_TYPE_ID FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND SYSTEM_MODULE_NAME ='custom'";
-            using DbReader reader = DbFactory.ExecuteReader(connectionString, sql);
-            while (reader.Read())
-            {
-                CustomTasksOption taskType = new CustomTasksOption
-                {
-                    TaskTypeId = reader.GetInt32("TASK_TYPE_ID"),
-                    Name = reader.GetString("NAME"),
-                    Description = reader.GetString("DESCRIPTION"),
-                };
-                customTasksOptions.Add(taskType);
-            }
 
-            CustomTasksList customTasksList = new CustomTasksList
-            {
-                CustomTasks = customTasksOptions,
-            };
-            lstTaskType.Embedded = customTasksList;
-            return lstTaskType;
-        }
-
-        /// <summary>
-        /// Get Custom Task Details.
-        /// </summary>
-        /// <param name="taskId">The task id.</param>
-        /// <param name="connectionString">connectionString.</param>
-        /// <returns>Custom Task.</returns>
-        public bool DeleteCustomTask(int taskId, string connectionString)
-        {
-            Dictionary<string, object> dictParams = new Dictionary<string, object>
-            {
-                { "tasktypeid", taskId },
-            };
-            string sql = "DELETE FROM TM_TASK_TYPE WHERE IS_UX_JOB = 1 AND TASK_TYPE_ID =~tasktypeid~";
-            DbFactory.ExecuteNonQuery(connectionString, sql, dictParams);
-            return true;
-        }
 
         /// <summary>
         /// Get Emai lOption List.

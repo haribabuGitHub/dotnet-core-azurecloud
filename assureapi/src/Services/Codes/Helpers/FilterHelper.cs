@@ -16,7 +16,7 @@ namespace Claims.CodesAPI.Helpers
     using Claims.Models;
     using Claims.Security;
     using Codes.API.Models;
-    using Ganss.XSS;
+    using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
 
     /// <summary>

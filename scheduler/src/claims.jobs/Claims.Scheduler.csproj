@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>   
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <RootNamespace>Claims.Scheduler</RootNamespace>
     <AssemblyName>Claims.Scheduler</AssemblyName>
     <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
@@ -32,23 +32,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="3.1.22" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="3.1.22" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
-    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
-    <PackageReference Include="Quartz" Version="3.3.3" />
-    <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
-    <PackageReference Include="Serilog.Enrichers.Environment" Version="2.1.3" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="3.1.0" />
-    <PackageReference Include="Serilog.Sinks.Async" Version="1.5.0" />
-    <PackageReference Include="Serilog.Sinks.Console" Version="4.0.1" />
-    <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="5.6.1" />
-    <PackageReference Include="Serilog.Sinks.Oracle" Version="1.1.1" />
-    <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="3.0.0" />
-    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="3.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
-    <PackageReference Include="System.Data.Odbc" Version="5.0.0" />
-    <PackageReference Include="System.Data.SqlClient" Version="4.8.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsHosting)" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="$(MicrosoftExtensionsHostingWindowsServices)" />
+    <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJson)" />
+    <PackageReference Include="Quartz" Version="$(Quartz)" />
+    <PackageReference Include="Serilog.AspNetCore" Version="$(SerilogAspNetCore)" />
+    <PackageReference Include="Serilog.Enrichers.Environment" Version="$(SerilogEnrichersEnvironment)" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="$(SerilogSettingsConfiguration)" />
+    <PackageReference Include="Serilog.Sinks.Async" Version="$(SerilogSinksAsync)" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="$(SerilogSinksConsole)" />
+    <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="$(SerilogSinksMSSqlServer)" />
+    <PackageReference Include="Serilog.Sinks.Oracle" Version="$(SerilogSinksOracle)" />
+    <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />
+    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="$(SystemConfigurationConfigurationManager)" />
+    <PackageReference Include="System.Data.Odbc" Version="$(SystemDataOdbc)" />
+    <PackageReference Include="System.Data.SqlClient" Version="$(SystemDataSqlClient)" />
   </ItemGroup>
 
   <ItemGroup>

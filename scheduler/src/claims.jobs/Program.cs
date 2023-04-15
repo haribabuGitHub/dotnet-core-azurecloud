@@ -6,6 +6,10 @@ namespace Claims.Scheduler
     using Microsoft.Extensions.Hosting;
     using Serilog;
     using Steeltoe.Management.Endpoint;
+    using Steeltoe.Management.Endpoint.Health;
+    using Steeltoe.Management.Endpoint.Info;
+    using Steeltoe.Management.Endpoint.Loggers;
+    using Steeltoe.Management.Endpoint.Metrics;
     using System;
 
     /// <summary>
@@ -37,15 +41,19 @@ namespace Claims.Scheduler
         {
             var host = Host.CreateDefaultBuilder(args);
             host.UseWindowsService();
-            
+
             host.ConfigureServices((hostContext, services) =>
                 {
                     var config = hostContext.Configuration;
-                    services.AddHostedService<ClaimsJobsHostedService>();
                     services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
-                    services.AddSingleton<IClaimsJob, ClaimsJob>();
                     services.ConfigureServices(config);
-                }).AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
+                    services.AddSingleton<IClaimsJob, ClaimsJob>();
+                    services.AddHostedService<ClaimsJobsHostedService>();
+                    services.AddHealthActuator(config);
+                    services.AddInfoActuator(config);
+                    services.AddLoggersActuator(config);
+                    services.AddMetricsActuator(config);
+                });
 
             host.ConfigureLogging(
                 loggingBuilder =>

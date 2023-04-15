@@ -4,8 +4,6 @@
 	using Claims.Db;
 	using Claims.ExceptionTypes;
 	using System;
-	using System.IO;
-	using System.Runtime.Serialization.Formatters.Binary;
 	using System.Text;
     using System.Xml;
 
@@ -43,47 +41,6 @@
 					sPairs[i] = String.Format("{0}={1}", sPair[0], RMCryptography.DecryptString(sPair[1]));
 			}
 			return string.Join(";", sPairs);
-		}
-
-		/// <summary>
-		/// Performs a Binary serialization of an object graph
-		/// using the BinaryFormatter
-		/// </summary>
-		/// <param name="objForSerialization">object graph to be serialized</param>
-		/// <returns>byte array containing the serialized object graph</returns>
-		public static byte[] BinarySerialize(object objForSerialization)
-		{
-			BinaryFormatter formatter = new BinaryFormatter();
-			byte[] arrSerializedObject = null;
-
-			using (MemoryStream memStream = new MemoryStream())
-			{
-				formatter.Serialize(memStream, objForSerialization);
-				arrSerializedObject = memStream.ToArray();
-			}
-
-			return arrSerializedObject;
-		}
-
-		/// <summary>
-		/// Performs a Binary deserialization of a byte array
-		/// using the BinaryFormatter
-		/// </summary>
-		/// <param name="arrForDeserialization">byte array to be deserialized</param>
-		/// <returns>object containing the deserialized object graph</returns>
-		public static object BinaryDeserialize(byte[] arrForDeserialization)
-		{
-			BinaryFormatter formatter = new BinaryFormatter();
-			object objDeserialized = null;
-
-			using (MemoryStream memStream = new MemoryStream(arrForDeserialization, false))
-			{
-#pragma warning disable S5773 // Types allowed to be deserialized should be restricted
-                objDeserialized = formatter.Deserialize(memStream);
-#pragma warning restore S5773 // Types allowed to be deserialized should be restricted
-            }
-
-			return objDeserialized;
 		}
 
 		/// <summary>

@@ -8,7 +8,7 @@ namespace Search.API.Helpers
     using System.Linq;
     using Claims.Common;
     using Claims.Models;
-    using Ganss.XSS;
+    using Ganss.Xss;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;

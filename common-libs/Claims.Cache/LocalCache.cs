@@ -2675,7 +2675,7 @@ namespace Claims.Cache
                 };
 
                 using DbReader reader = DbFactory.ExecuteReader(this.DbConnectionString, sSQL, sqlParameters);
-                do
+                while (reader.Read())
                 {
                     try { ret.Add(reader.GetInt("FUNC_ID"), true); }
                     catch (Exception)
@@ -2683,7 +2683,6 @@ namespace Claims.Cache
                         // Don't throw exception in case of failure.
                     }
                 }
-                while (reader.Read());
 
                 m_Cache.Add(sKey, ret);
             }

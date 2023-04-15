@@ -50,9 +50,9 @@ namespace Search.Infrastructure.Adaptors
         /// <param name="pageSize">pageSize.</param>
         /// <param name="sortOrder">sortOrder.</param>
         /// <returns>Out Results.</returns>
-        public Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
+        public Application.Models.Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
         {
-            Results outResult;
+            Application.Models.Results outResult;
             ResultList outResultList;
 
             if (string.IsNullOrEmpty(outSearchRun.MaxResults))
@@ -89,7 +89,7 @@ namespace Search.Infrastructure.Adaptors
         public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
         {
             ResultList outResultList;
-            Results objSearchResultList = null;
+            Application.Models.Results objSearchResultList = null;
             outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
             outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
             MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
@@ -114,7 +114,7 @@ namespace Search.Infrastructure.Adaptors
             ResultList outResultList;
             string printResultBase64 = string.Empty;
             string pdfDocPath = string.Empty;
-            Results objSearchResultList = null;
+            Application.Models.Results objSearchResultList = null;
             Tuple<int, string> paramTuple = new Tuple<int, string>(pageSize, sortData);
             try
             {
