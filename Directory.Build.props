@@ -82,7 +82,7 @@
     <MicrosoftAspNetCoreHttpFeatures>5.0.17</MicrosoftAspNetCoreHttpFeatures>
   </PropertyGroup>
   <PropertyGroup Label="Claims Package Versions">
-    <ClaimsDbContext>4.0.0</ClaimsDbContext>
+    <ClaimsDbContext>5.0.0</ClaimsDbContext>
   </PropertyGroup>
   <PropertyGroup Label="Package information">
     <Authors>DXC Technology</Authors>
