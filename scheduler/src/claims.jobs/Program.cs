@@ -5,6 +5,11 @@ namespace Claims.Scheduler
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
+    using Steeltoe.Management.Endpoint;
+    using Steeltoe.Management.Endpoint.Health;
+    using Steeltoe.Management.Endpoint.Info;
+    using Steeltoe.Management.Endpoint.Loggers;
+    using Steeltoe.Management.Endpoint.Metrics;
     using System;
 
     /// <summary>
@@ -44,6 +49,10 @@ namespace Claims.Scheduler
                     services.ConfigureServices(config);
                     services.AddSingleton<IClaimsJob, ClaimsJob>();
                     services.AddHostedService<ClaimsJobsHostedService>();
+                    services.AddHealthActuator(config);
+                    services.AddInfoActuator(config);
+                    services.AddLoggersActuator(config);
+                    services.AddMetricsActuator(config);
                 });
 
             host.ConfigureLogging(
