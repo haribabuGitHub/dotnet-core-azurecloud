@@ -43,6 +43,8 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="$(SerilogSinksConsole)" />
     <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="$(SerilogSinksMSSqlServer)" />
     <PackageReference Include="Serilog.Sinks.Oracle" Version="$(SerilogSinksOracle)" />
+    <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="$(SteeltoeExtensionsLoggingDynamicLogger)" />
+    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="$(SteeltoeManagementEndpointCore)" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="$(SystemConfigurationConfigurationManager)" />
     <PackageReference Include="System.Data.Odbc" Version="$(SystemDataOdbc)" />
     <PackageReference Include="System.Data.SqlClient" Version="$(SystemDataSqlClient)" />
