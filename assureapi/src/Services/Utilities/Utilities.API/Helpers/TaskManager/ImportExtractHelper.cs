@@ -384,22 +384,6 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
-        /// SetDiarySettings.
-        /// </summary>
-        /// <param name="key">key.</param>
-        /// <param name="value">value.</param>
-        /// <returns>DiarySettings object.</returns>
-        public DiarySettings SetDiarySettings(string key, object value)
-        {
-            DiarySettings objsetting = new DiarySettings
-            {
-                Key = key,
-                Value = value,
-            };
-            return objsetting;
-        }
-
-        /// <summary>
         /// AddCodeValues.
         /// </summary>
         /// <param name="codeId">codeId.</param>

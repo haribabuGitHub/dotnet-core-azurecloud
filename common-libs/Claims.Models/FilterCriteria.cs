@@ -19,7 +19,7 @@ namespace Claims.Models
             SearchFields = new List<OptionsetField>();
             DisplayFields = new List<OptionsetDisplayField>();
             AdditionalSettings = new List<AdditionalSettings>();
-            DiarySettings = new List<DiarySettings>();
+            DiarySettings = new DiarySettings();
         }
 
         /// <summary>
@@ -40,6 +40,6 @@ namespace Claims.Models
         /// <summary>
         /// Gets or sets the DiarySettings List
         /// </summary>
-        public List<DiarySettings> DiarySettings { get; set; }
+        public DiarySettings DiarySettings { get; set; }
     }
 }

@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Claims.Models
+﻿namespace Claims.Models
 {
     public class DiarySettings
     {
         /// <summary>
-        /// Gets or sets the Key
+        /// Gets or sets the SendDiaryNotification
         /// </summary>
-        public string Key { get; set; }
+        public bool SendDiaryNotification { get; set; }
         /// <summary>
-        /// Gets or sets the Value
+        /// Gets or sets the SendDiaryCurrentAdj
         /// </summary>
-        public object Value { get; set; }
+        public bool SendDiaryCurrentAdj { get; set; }
     }
 }
