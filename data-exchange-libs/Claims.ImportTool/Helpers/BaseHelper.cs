@@ -134,14 +134,9 @@ namespace ImportTools.Helpers
             string[] files = Directory.GetFiles(filepath, "*." + fileextention);
 
             string filename;
-            if (!Globals.IsSilentmode)
-            {
-                filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention;
-            }
-            else
-            {
-                filename = Globals.Inputfilename + "." + fileextention;
-            }
+            
+            filename = Globals.Inputfilename + "." + fileextention;
+            
             foreach (string sFileName in files)
             {
 
@@ -212,15 +207,9 @@ namespace ImportTools.Helpers
                 fileextention = "txt"; //sbose34 added for MMSEA
             }
             string filename;
-            if (Globals.IsSilentmode)
-            {
-                filename = Globals.Inputfilename + "." + fileextention.ToLower();
-            }
-            else
-            {
-                filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention.ToLower();
-            }
-
+           
+            filename = Globals.Inputfilename + "." + fileextention.ToLower();
+            
             var SplitedFileName = Path.GetFileName(file.FullName);
 
             if (String.Compare(SplitedFileName.ToLower(), filename.ToLower()) == 0)
@@ -280,15 +269,9 @@ namespace ImportTools.Helpers
 
                 }
                 string filename;
-                if (Globals.IsSilentmode)
-                {
-                    filename = Globals.Inputfilename + "." + fileextention;
-                }
-                else
-                {
-                    filename = Globals.Inputfilename + "_" + Globals.OptionSetId + "." + fileextention;
-                }
-
+                
+                filename = Globals.Inputfilename + "." + fileextention;
+                
                 if (!string.IsNullOrEmpty(Globals.S3AccessKey) && !string.IsNullOrEmpty(Globals.S3SecretKey))
                 {
                     s3Client = new AmazonS3Client(Globals.S3AccessKey, Globals.S3SecretKey, RegionEndpoint.GetBySystemName(Globals.S3Region));
