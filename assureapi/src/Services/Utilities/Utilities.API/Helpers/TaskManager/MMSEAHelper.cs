@@ -228,11 +228,20 @@ namespace Utilities.API.Helpers.TaskManager
 
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
-                if (objReader.Read())
+                while (objReader.Read())
                 {
                     entityId = objReader.GetInt("ENTITY_ID");
                     firstLOB = objReader.GetInt("LINE_OF_BUS_CODE");
+                    if (firstLOB != -3)
+                    {
+                        lobCodes.Add(new Codes() { Id = firstLOB });
+                    }
+
                     secondLOB = objReader.GetInt("SECOND_LOB_CODE");
+                    if (secondLOB != 0)
+                    {
+                        lobCodes.Add(new Codes() { Id = secondLOB });
+                    }
                 }
             }
 
@@ -252,14 +261,6 @@ namespace Utilities.API.Helpers.TaskManager
                 lobCodes.Add(new Codes() { Id = 242 });
                 lobCodes.Add(new Codes() { Id = 847 });
             }
-            else
-            {
-                lobCodes.Add(new Codes() { Id = firstLOB });
-                if (secondLOB != 0)
-                {
-                    lobCodes.Add(new Codes() { Id = secondLOB });
-                }
-            }
 
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
@@ -276,6 +277,8 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
+            filterCriteria.DiarySettings.SendDiaryNotification = mmsea.DiaryNotification;
+            filterCriteria.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
