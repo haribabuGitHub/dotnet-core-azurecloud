@@ -4905,8 +4905,117 @@
             ]
           }
         }
-
-
+      },
+      //sbose34 added for RMA-102451-start
+      "CLAIM": {
+        "CLAIMANTMMSEA": {
+          "Metadata": {
+            "sURL": "",
+            "HTTPMethods": "",
+            "Keyname": "",
+            "SourceErrorField": "",
+            "SourceErrorValue": "",
+            "Bodykey": ""
+          },
+          "Header": {
+            "Metadata": {
+              "SourceFieldname": "",
+              "Sourcekeyname": ""
+            },
+            "Fields": [
+              //Claim Response Header
+              {
+                "SourceFieldName": "Header.Record_Identifier",
+                "Fieldlink": "recordIdentifier",
+                "Type": "string",
+                "Required": "true",
+                "Length": "4"
+              },
+              {
+                "SourceFieldName": "Header.Section111_RRE_ID",
+                "Fieldlink": "RREID",
+                "Type": "string",
+                "Required": "true",
+                "Length": "13"
+              },
+              {
+                "SourceFieldName": "Header.Section111_Reporting_File_Type",
+                "Fieldlink": "headersection111ReportingFileType",
+                "Type": "string",
+                "Required": "true",
+                "Length": "20"
+              },
+              {
+                "SourceFieldName": "Header.File_Submission_Date",
+                "Fieldlink": "headerfileSubmissionDate",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "true",
+                "Length": "28"
+              },
+              {
+                "SourceFieldName": "Header.Reserved_for_Future_Use1",
+                "Fieldlink": "headerreservedforFutureUse1",
+                "Type": "string",
+                "Required": "true",
+                "Length": "460"
+              }
+            ]
+          },
+          "Trailer": {
+            "Metadata": {
+              "SourceFieldname": "",
+              "Sourcekeyname": ""
+            },
+            "Fields": [
+              //claim response trailer
+              {
+                "SourceFieldName": "Trailer.Record_Identifier",
+                "Fieldlink": "recordIdentifier",
+                "Type": "string",
+                "Required": "true",
+                "Length": "4"
+              },
+              {
+                "SourceFieldName": "Trailer.Section111_RRE_ID",
+                "Fieldlink": "RREID",
+                "Type": "string",
+                "Required": "true",
+                "Length": "13"
+              },
+              {
+                "SourceFieldName": "Trailer.Section111_Reporting_File_Type",
+                "Fieldlink": "trailersection111ReportingFileType",
+                "Type": "string",
+                "Required": "true",
+                "Length": "20"
+              },
+              {
+                "SourceFieldName": "Trailer.File_Submission_Date",
+                "Fieldlink": "trailerfileSubmissionDate",
+                "Type": "Date",
+                "Format": "yyyyMMdd",
+                "Required": "true",
+                "Length": "28"
+              },
+              {
+                "SourceFieldName": "Trailer.File_Record_Count",
+                "Fieldlink": "trailerfileRecordCount",
+                "Type": "int",
+                "Required": "true",
+                "Length": "35"
+              },
+              {
+                "SourceFieldName": "Trailer.Reserved_for_Future_Use2",
+                "Fieldlink": "trailerreservedforFutureUse2",
+                "Type": "string",
+                "Required": "true",
+                "Length": "460"
+              }
+            ]
+          }
+          //sbose34 added for RMA-102451-end
+        }
       }
     },
     "FieldMapping": {
@@ -6512,8 +6621,59 @@
           {
             "FieldName": "beneficiarydetailsId",
             "propertyname": "beneficiarydetailsId"
-          }
+          },
+          // sbose34 added for claim response RMA-102451-start
+          //common entry for header, trailer and details mapping-start
+          {
 
+            "FieldName": "recordIdentifier",
+            "propertyname": "recordIdentifier"
+          },
+          {
+
+            "FieldName": "RREID",
+            "propertyname": "RREID"
+          },
+          //common entry for header, trailer and details mapping-start
+
+          //header fieldsmapping entry-start
+          {
+
+            "FieldName": "headersection111ReportingFileType",
+            "propertyname": "headersection111ReportingFileType"
+          },
+          {
+
+            "FieldName": "headerfileSubmissionDate",
+            "propertyname": "headerfileSubmissionDate"
+          },
+          {
+            "FieldName": "headerreservedforFutureUse1",
+            "propertyname": "headerreservedforFutureUse1"
+          },
+          //header fieldsmapping entry-end
+          //trailer fieldsmapping entry-start
+          {
+
+            "FieldName": "trailersection111ReportingFileType",
+            "propertyname": "trailersection111ReportingFileType"
+          },
+          {
+
+            "FieldName": "trailerfileSubmissionDate",
+            "propertyname": "trailerfileSubmissionDate"
+          },
+          {
+
+            "FieldName": "trailerfileRecordCount",
+            "propertyname": "trailerfileRecordCount"
+          },
+          {
+            "FieldName": "trailerreservedforFutureUse2",
+            "propertyname": "trailerreservedforFutureUse2"
+          }
+          //trailer fieldsmapping entry-end
+          //sbose34 added for claim response RMA-102451 end
         ]
 
       },
