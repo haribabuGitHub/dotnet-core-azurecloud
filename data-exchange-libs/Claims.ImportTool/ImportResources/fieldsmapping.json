@@ -5013,8 +5013,399 @@
                 "Length": "460"
               }
             ]
-          }
+          },
           //sbose34 added for RMA-102451-end
+
+          //sbose34 added for RMA-102453-start
+          "Fields": [
+            //Claim Response Details
+            {
+              "SourceFieldName": "Details.Record_Identifier_Details",
+              "Fieldlink": "recordIdentifier",
+              "Type": "string",
+              "Required": "true",
+              "Length": "4"
+            },
+            {
+              "SourceFieldName": "Details.Submitted_DCN",
+              "Fieldlink": "submittedDCN",
+              "Type": "string",
+              "Required": "true",
+              "Length": "19"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Action_Type",
+              "Fieldlink": "submittedActionType",
+              "Type": "int",
+              "Required": "false",
+              "Length": "20"
+
+            },
+            {
+              "SourceFieldName": "Details.Injured_Party_Medicare_ID",
+              "Fieldlink": "injuredPartyMedicareId",
+              "Type": "string",
+              "Required": "false",
+              "Length": "32"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_SSN",
+              "Fieldlink": "submittedInjuredPartySSN",
+              "Type": "string",
+              "Required": "true",
+              "Length": "41"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_Last_Name",
+              "Fieldlink": "submittedInjuredPartyLastName",
+              "Type": "string",
+              "Required": "false",
+              "Length": "81"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_First_Name",
+              "Fieldlink": "submittedInjuredPartyFirstName",
+              "Type": "string",
+              "Required": "false",
+              "Length": "111"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_Middle_Init",
+              "Fieldlink": "submittedInjuredPartyMiddleInit",
+              "Type": "string",
+              "Required": "false",
+              "Length": "112"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_Gender",
+              "Fieldlink": "submittedInjuredPartyGender",
+              "Type": "string",
+              "Required": "false",
+              "Length": "113"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Injured_Party_DOB",
+              "Fieldlink": "submittedInjuredPartyDOB",
+              "Type": "Date",
+              "Format": "yyyyMMdd",
+              "Required": "false",
+              "Length": "121"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Plan_TIN",
+              "Fieldlink": "submittedPlanTIN",
+              "Type": "int",
+              "Required": "false",
+              "Length": "130"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Plan_Office_Code/Site_ID",
+              "Fieldlink": "RREID",
+              "Type": "string",
+              "Required": "false",
+              "Length": "139"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Policy_Number",
+              "Fieldlink": "submittedPolicyNumber",
+              "Type": "string",
+              "Required": "false",
+              "Length": "169"
+
+            },
+            {
+              "SourceFieldName": "Details.Submitted_Claim_Number",
+              "Fieldlink": "submittedClaimNumber",
+              "Type": "string",
+              "Required": "false",
+              "Length": "199"
+
+            },
+            {
+              "SourceFieldName": "Details.Reserved_for_Future_Use1",
+              "Fieldlink": "reservedforFutureUse1",
+              "Type": "string",
+              "Required": "false",
+              "Length": "219"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_Medicare_ID",
+              "Fieldlink": "appliedInjuredPartyMedicareId",
+              "Type": "string",
+              "Required": "false",
+              "Length": "231"
+
+            },
+            {
+              "SourceFieldName": "Details.Reserved_for_Future_Use2",
+              "Fieldlink": "reservedforFutureUse2",
+              "Type": "string",
+              "Required": "false",
+              "Length": "240"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_Last_Name",
+              "Fieldlink": "appliedInjuredPartyLastName",
+              "Type": "string",
+              "Required": "false",
+              "Length": "280"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_First_Name",
+              "Fieldlink": "appliedInjuredPartyFirstName",
+              "Type": "string",
+              "Required": "false",
+              "Length": "310"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_Middle_Initial",
+              "Fieldlink": "appliedInjuredPartyMiddleInitial",
+              "Type": "string",
+              "Required": "false",
+              "Length": "311"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_Gender",
+              "Fieldlink": "appliedInjuredPartyGender",
+              "Type": "string",
+              "Required": "false",
+              "Length": "312"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Injured_Party_DOB",
+              "Fieldlink": "appliedInjuredPartyDob",
+              "Type": "string",
+              "Required": "false",
+              "Length": "320"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_MSP_Effective_Date",
+              "Fieldlink": "appliedMSPEffectiveDate",
+              "Type": "Date",
+              "Format": "yyyyMMdd",
+              "Required": "true",
+              "Length": "328"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_MSP_Termination_Date",
+              "Fieldlink": "appliedMSPTerminationDate",
+              "Type": "Date",
+              "Format": "yyyyMMdd",
+              "Required": "true",
+              "Length": "336"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_MSP_Type_Indicator",
+              "Fieldlink": "appliedMSPTypeIndicator",
+              "Type": "string",
+              "Required": "true",
+              "Length": "337"
+
+            },
+            {
+              "SourceFieldName": "Details.Reserved_for_Future_Use3",
+              "Fieldlink": "reservedforFutureUse3",
+              "Type": "string",
+              "Required": "false",
+              "Length": "357"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Disposition_Code",
+              "Fieldlink": "appliedDispositionCode",
+              "Type": "string",
+              "Required": "true",
+              "Length": "359"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code1",
+              "Fieldlink": "appliedErrorCode1",
+              "Type": "string",
+              "Required": "false",
+              "Length": "364"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code2",
+              "Fieldlink": "appliedErrorCode2",
+              "Type": "string",
+              "Required": "false",
+              "Length": "369"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code3",
+              "Fieldlink": "appliedErrorCode3",
+              "Type": "string",
+              "Required": "false",
+              "Length": "374"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code4",
+              "Fieldlink": "appliedErrorCode4",
+              "Type": "string",
+              "Required": "false",
+              "Length": "379"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code5",
+              "Fieldlink": "appliedErrorCode5",
+              "Type": "string",
+              "Required": "false",
+              "Length": "384"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code6",
+              "Fieldlink": "appliedErrorCode6",
+              "Type": "string",
+              "Required": "false",
+              "Length": "389"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code7",
+              "Fieldlink": "appliedErrorCode7",
+              "Type": "string",
+              "Required": "false",
+              "Length": "394"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code8",
+              "Fieldlink": "appliedErrorCode8",
+              "Type": "string",
+              "Required": "false",
+              "Length": "399"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code9",
+              "Fieldlink": "appliedErrorCode9",
+              "Type": "string",
+              "Required": "false",
+              "Length": "404"
+            },
+            {
+              "SourceFieldName": "Details.Applied_Error_Code10",
+              "Fieldlink": "appliedErrorCode10",
+              "Type": "string",
+              "Required": "false",
+              "Length": "409"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag1",
+              "Fieldlink": "appliedComplianceFlag1",
+              "Type": "string",
+              "Required": "false",
+              "Length": "411"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag2",
+              "Fieldlink": "appliedComplianceFlag2",
+              "Type": "string",
+              "Required": "false",
+              "Length": "413"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag3",
+              "Fieldlink": "appliedComplianceFlag3",
+              "Type": "string",
+              "Required": "false",
+              "Length": "415"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag4",
+              "Fieldlink": "appliedComplianceFlag4",
+              "Type": "string",
+              "Required": "false",
+              "Length": "417"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag5",
+              "Fieldlink": "appliedComplianceFlag5",
+              "Type": "string",
+              "Required": "false",
+              "Length": "419"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag6",
+              "Fieldlink": "appliedComplianceFlag6",
+              "Type": "string",
+              "Required": "false",
+              "Length": "421"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag7",
+              "Fieldlink": "appliedComplianceFlag7",
+              "Type": "string",
+              "Required": "false",
+              "Length": "423"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag8",
+              "Fieldlink": "appliedComplianceFlag8",
+              "Type": "string",
+              "Required": "false",
+              "Length": "425"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag9",
+              "Fieldlink": "appliedComplianceFlag9",
+              "Type": "string",
+              "Required": "false",
+              "Length": "427"
+
+            },
+            {
+              "SourceFieldName": "Details.Applied_Compliance_Flag10",
+              "Fieldlink": "appliedComplianceFlag10",
+              "Type": "string",
+              "Required": "false",
+              "Length": "429"
+
+            },
+            {
+              "SourceFieldName": "Details.Reserved_for_Future_Use4",
+              "Fieldlink": "reservedforFutureUse4",
+              "Type": "string",
+              "Required": "false",
+              "Length": "460"
+
+            }
+          ]
+          //sbose34 added for RMA-102453-end
         }
       }
     },
@@ -6671,9 +7062,241 @@
           {
             "FieldName": "trailerreservedforFutureUse2",
             "propertyname": "trailerreservedforFutureUse2"
-          }
+          },
           //trailer fieldsmapping entry-end
           //sbose34 added for claim response RMA-102451 end
+          //sbose34 added for RMA-102453-start(Details section)
+          {
+
+            "FieldName": "submittedDCN",
+            "propertyname": "submittedDCN"
+          },
+          {
+
+            "FieldName": "submittedActionType",
+            "propertyname": "submittedActionType"
+          },
+          {
+
+            "FieldName": "injuredPartyMedicareId",
+            "propertyname": "injuredPartyMedicareId"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartySSN",
+            "propertyname": "submittedInjuredPartySSN"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartyLastName",
+            "propertyname": "submittedInjuredPartyLastName"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartyFirstName",
+            "propertyname": "submittedInjuredPartyFirstName"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartyMiddleInit",
+            "propertyname": "submittedInjuredPartyMiddleInit"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartyGender",
+            "propertyname": "submittedInjuredPartyGender"
+          },
+          {
+
+            "FieldName": "submittedInjuredPartyDOB",
+            "propertyname": "submittedInjuredPartyDOB"
+          },
+          {
+
+            "FieldName": "submittedPlanTIN",
+            "propertyname": "submittedPlanTIN"
+          },
+          {
+
+            "FieldName": "submittedPolicyNumber",
+            "propertyname": "submittedPolicyNumber"
+          },
+          {
+
+            "FieldName": "submittedClaimNumber",
+            "propertyname": "submittedClaimNumber"
+          },
+          {
+
+            "FieldName": "reservedforFutureUse1",
+            "propertyname": "reservedforFutureUse1"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyMedicareId",
+            "propertyname": "appliedInjuredPartyMedicareId"
+          },
+          {
+
+            "FieldName": "reservedforFutureUse2",
+            "propertyname": "reservedforFutureUse2"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyLastName",
+            "propertyname": "appliedInjuredPartyLastName"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyFirstName",
+            "propertyname": "appliedInjuredPartyFirstName"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyMiddleInitial",
+            "propertyname": "appliedInjuredPartyMiddleInitial"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyGender",
+            "propertyname": "appliedInjuredPartyGender"
+          },
+          {
+
+            "FieldName": "appliedInjuredPartyDob",
+            "propertyname": "appliedInjuredPartyDob"
+          },
+          {
+
+            "FieldName": "appliedMSPEffectiveDate",
+            "propertyname": "appliedMSPEffectiveDate"
+          },
+          {
+
+            "FieldName": "appliedMSPTerminationDate",
+            "propertyname": "appliedMSPTerminationDate"
+          },
+          {
+
+            "FieldName": "appliedMSPTypeIndicator",
+            "propertyname": "appliedMSPTypeIndicator"
+          },
+          {
+
+            "FieldName": "reservedforFutureUse3",
+            "propertyname": "reservedforFutureUse3"
+          },
+          {
+
+            "FieldName": "appliedDispositionCode",
+            "propertyname": "appliedDispositionCode"
+          },
+          {
+
+            "FieldName": "appliedErrorCode1",
+            "propertyname": "appliedErrorCode1"
+          },
+          {
+
+            "FieldName": "appliedErrorCode2",
+            "propertyname": "appliedErrorCode2"
+          },
+          {
+
+            "FieldName": "appliedErrorCode3",
+            "propertyname": "appliedErrorCode3"
+          },
+          {
+
+            "FieldName": "appliedErrorCode4",
+            "propertyname": "appliedErrorCode4"
+          },
+          {
+
+            "FieldName": "appliedErrorCode5",
+            "propertyname": "appliedErrorCode5"
+          },
+          {
+
+            "FieldName": "appliedErrorCode6",
+            "propertyname": "appliedErrorCode6"
+          },
+          {
+
+            "FieldName": "appliedErrorCode7",
+            "propertyname": "appliedErrorCode7"
+          },
+          {
+
+            "FieldName": "appliedErrorCode8",
+            "propertyname": "appliedErrorCode8"
+          },
+          {
+
+            "FieldName": "appliedErrorCode9",
+            "propertyname": "appliedErrorCode9"
+          },
+          {
+
+            "FieldName": "appliedErrorCode10",
+            "propertyname": "appliedErrorCode10"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag1",
+            "propertyname": "appliedComplianceFlag1"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag2",
+            "propertyname": "appliedComplianceFlag2"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag3",
+            "propertyname": "appliedComplianceFlag3"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag4",
+            "propertyname": "appliedComplianceFlag4"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag5",
+            "propertyname": "appliedComplianceFlag5"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag6",
+            "propertyname": "appliedComplianceFlag6"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag7",
+            "propertyname": "appliedComplianceFlag7"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag8",
+            "propertyname": "appliedComplianceFlag8"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag9",
+            "propertyname": "appliedComplianceFlag9"
+          },
+          {
+
+            "FieldName": "appliedComplianceFlag10",
+            "propertyname": "appliedComplianceFlag10"
+          },
+          {
+
+            "FieldName": "reservedforFutureUse4",
+            "propertyname": "reservedforFutureUse4"
+          }
+          //sbose34 added for RMA-102453-end(Details section)
         ]
 
       },
