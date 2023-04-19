@@ -77,7 +77,7 @@
     <MicrosoftExtensionsHostingWindowsServices>7.0.0</MicrosoftExtensionsHostingWindowsServices>
     <SerilogSinksAsync>1.5.0</SerilogSinksAsync>
     <SerilogSinksConsole>4.1.0</SerilogSinksConsole>
-    <SerilogSinksMSSqlServer>6.2.0</SerilogSinksMSSqlServer>
+    <SerilogSinksMSSqlServer>5.8.0</SerilogSinksMSSqlServer>
     <SerilogSinksOracle>1.1.1</SerilogSinksOracle>
     <MicrosoftAspNetCoreHttpFeatures>5.0.17</MicrosoftAspNetCoreHttpFeatures>
   </PropertyGroup>
