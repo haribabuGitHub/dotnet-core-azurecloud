@@ -56,9 +56,15 @@
         public string DttmRcdLastUpd { get; set; }
         //JIRA rmA-12160 Raman Bhatia : End
         public int DIARYSTATUS { get; set; }//RMA-16768
+        
+        public SysExData sysExData { get; set; }
 
 
+    }
 
-
+    public class SysExData
+    {
+        public string AttachTable { get; set; }
+        public int attachRecordid { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Claims.Models;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
 using ImportTools.Models;
@@ -226,7 +227,7 @@ namespace Claims.ImportTools
                 throw;
             }
         }
-        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger,ConnectionStrings connectionStrings)
         {
 
 
@@ -284,7 +285,8 @@ namespace Claims.ImportTools
                 {
                     AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
-                    objDiary.CreateDiary(Globals);
+                    objDiary.CreateDiaryDataVerification(Globals);
+                    objDiary.CreateDiaryForValidation(Globals, connectionStrings);//psable added for dairy send changes
                 }
             }
 
@@ -381,7 +383,7 @@ namespace Claims.ImportTools
 
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.GetOptionset", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 ImportToolsOptionset ImportToolsOptionset=null;
-                string soptionset = string.Empty;
+                string soptionset;
                 dynamic optionset = null;
                 if (!Globals.IsSilentmode)
                 {
@@ -414,6 +416,10 @@ namespace Claims.ImportTools
                 Globals.AllowParallelProcessing = ImportToolsOptionset.AllowParallelProcessing;
                 Globals.OptionsetName = ImportToolsOptionset.OptionsetName;
                 Globals.PerformDataVerification = ImportToolsOptionset.PerformDataVerification;
+                //psable added for RMA-102437
+                Globals.DiaryNotification = ImportToolsOptionset.DiaryNotification;
+                Globals.DiaryNotificationToAdj = ImportToolsOptionset.DiaryNotificationToAdj;
+                
 
                 if (Globals.DataVerification)
                 {

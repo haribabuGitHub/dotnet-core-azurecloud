@@ -86,6 +86,9 @@ namespace ImportTools.Models
         public string S3AccessKey { get; set; }
         public string S3SecretKey { get; set; }
         public string LanguageCode { get; set; }
+        public bool DiaryNotification { get; set; }
+        public bool DiaryNotificationToAdj { get; set; }
+        
 
     }
 }
