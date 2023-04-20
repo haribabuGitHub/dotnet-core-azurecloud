@@ -218,7 +218,7 @@ namespace Utilities.API.Helpers.TaskManager
             ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
-            DiarySettings diarySettings = new DiarySettings();
+            optionSet.DiarySettings = new DiarySettings();
             Dictionary<string, object> dictParams;
             int entityId = 0;
             int firstLOB = 0;
@@ -278,8 +278,8 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
-            diarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
-            diarySettings.SendDiaryNotification = mmsea.DiaryNotification;
+            optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
+            optionSet.DiarySettings.SendDiaryNotification = mmsea.DiaryNotification;
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
