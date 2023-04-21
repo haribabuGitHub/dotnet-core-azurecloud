@@ -5057,6 +5057,255 @@
         }
       ]
     },
+    "MMSEA-CLAIM": {
+      "ExportDetails": [
+        {
+          "exportformat": "FIXEDLENGTH",
+          "exportfolder": "",
+          "exportfilename": "Claim Input",
+          "appendDateTime": true,
+          "exportFileExtention": "",
+          "createjobfolder": false,
+          "copyjoblogs": false
+        }
+      ],
+      "displayColumnHeads": false,
+      "searchCategory": "claim",
+      "searchName": "",
+      "DisplayHeaderRecord": true,
+      "DisplayTrailerRecord": false,
+      "preextractruleengine": true,
+      "postextractruleengine": false,
+      "sortcolumns": "",
+      "headerRecords": [
+        {
+          "headerFields": [
+            {
+              "key": "RecordIdentifierConstant",
+              "source": "",
+              "fieldLink": "",
+              "profile": "RecordIdentifierConstant"
+            },
+            {
+              "key": "RREID",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "RREID",
+              "valueFn": "self",
+              "profile": "Fixed9LengthRRE"
+            },
+            {
+              "key": "FileType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultClaimFileType"
+            },
+            {
+              "fieldLink": "",
+              "key": "CurrentDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "profile": "Fixed8LengthYYYYMMDD"
+            },
+            {
+              "key": "Filler2192",
+              "fieldLink": "",
+              "profile": "FixedLength2192"
+            }
+          ]
+        }
+      ],
+      "displayFields": [
+
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->HIC",
+          "text": "HIC",
+          "profile": "Fixed12Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
+          "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
+          "Text": "PatLastName",
+          "profile": "Fixed6Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
+          "fieldDescription": "Claim Search->Claimant->Claimant First Name",
+          "Text": "PatFirstName",
+          "profile": "Fixed1LengthFN"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
+          "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
+          "Text": "DOB",
+          "profile": "Fixed8LengthYYYYMMDD"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
+          "fieldDescription": "Claim Search->Claimant->Claimant Gender",
+          "Text": "Gender",
+          "profile": "Fixed1LengthMMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
+          "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
+          "Text": "PatientSSN",
+          "profile": "Fixed9LengthTaxIdMMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+          "Text": "ClaimantRowId",
+          "profile": "Fixed30LengthRRE",
+          "IsPrimaryField": true
+        },
+        {
+          "fieldLink": "",
+          "Text": "RRE DCN 2",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "",
+          "Text": "Filler",
+          "profile": "Fixed103Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4053891bf876c46567c35e12d890a5dccd",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Date Medicare Confirmed as Beneficiary",
+          "text": "DateMedicareConfirmedasBeneficiary",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2290fccb106d8c454dfdcf2bc443e8e21",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Date Closed",
+          "Text": "DateClosed",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40ddb10eb7dde869767f30aff57979d627",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary",
+          "Text": "IsClaimantMedicareBeneficiary",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4016b2737f96b64ab3fade996fb04bddc3",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical",
+          "Text": "IsNonMedicalPayments",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "fa28b2b575784bed58b3316ad3f67d8e804a763060ba80f0",
+          "fieldDescription": "Claim Search->POLICY->Policy Insurer->Insurer EID",
+          "Text": "InsurerPolicyEID",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "fa28b2b575784bed476fd688dcd0a3638873a8888f291b63d47892ca270bcca1",
+          "fieldDescription": "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID",
+          "Text": "InsurerPolicyEnhEID",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "f565d419006c2a54a83baeab64f9ff67ae10263ce426d52f",
+          "fieldDescription": "Claim Search->EVENT->Event Info->Department",
+          "Text": "Department",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
+          "Text": "ClaimNumber",
+          "profile": "IgnoreFieldInExtract"
+        }
+      ],
+      "SearchFields": [
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f0a7cc1dd48f49c5bb70c32c68198f77c",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Type",
+          "CodeValues": [
+            {
+              "ShortCode": "PROD",
+              "CodeId": ""
+            },
+            {
+              "ShortCode": "VL",
+              "CodeId": ""
+            }
+          ],
+          "CodeTable": "CLAIM_TYPE"
+        },
+        {
+          "fieldLink": "d10d87e2add259a27a948337147b3b7e37710b29346afc68c0d681e03655e6edaf5c29a97352a326",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Primary Claimant?",
+          "Text": "Primary Claimant?",
+          "Operation": "=",
+          "SearchInputValue": "false"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "text": "Line of Business",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "CodeValues": [
+            {
+              "ShortCode": "",
+              "CodeId": "241"
+            }
+          ],
+          "CodeTable": "LINE_OF_BUSINESS"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
+          "fieldDescription": "Claim Search->Claimant->Claimant->Claimant Row Id",
+          "Text": "ClaimantRowId",
+          "Operation": "<>",
+          "SearchInputValue": "0"
+        }
+      ],
+      "trailerRecords": [
+        {
+          "trailerfields": [
+            {
+              "key": "ConstantTrailerT0",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultConstantTrailerT0"
+            },
+            {
+              "key": "RREID",
+              "source": "OptionSet.AdditionalSettings",
+              "fieldLink": "RREID",
+              "valueFn": "self",
+              "profile": "Fixed9LengthRRE"
+            },
+            {
+              "key": "FileType",
+              "source": "",
+              "fieldLink": "",
+              "profile": "DefaultFileType"
+            },
+            {
+              "fieldLink": "",
+              "key": "CurrentDate",
+              "source": "system",
+              "valueFn": "currentdate",
+              "profile": "Fixed8LengthYYYYMMDD"
+            },
+            {
+              "key": "RecordCount",
+              "source": "ExtractList",
+              "fieldLink": "",
+              "ValueFn": "count",
+              "profile": "Fixed9Pad0"
+            },
+            {
+              "key": "Filler168",
+              "fieldLink": "",
+              "profile": "FixedLength168"
+            }
+          ]
+        }
+      ]
+    },
     "RSCLAIM-FP": {
       "exportType": "ADVANCEDJSON",
       "displayColumnHeads": false,
@@ -7154,6 +7403,11 @@
         "chartoappend": " ",
         "position": "append"
       },
+      "FixedLength2192": {
+        "length": 2192,
+        "chartoappend": " ",
+        "position": "append"
+      },
       "FixedLength168": {
         "length": 168,
         "chartoappend": " ",
@@ -7281,12 +7535,18 @@
         "length": 2,
         "DefaultValue": "T0"
       },
-
+      "RecordIdentifierConstant": {
+        "length": 4,
+        "DefaultValue": "NGCH"
+      },
       "DefaultFileType": {
         "length": 4,
         "DefaultValue": "NGHQ"
       },
-
+      "DefaultClaimFileType": {
+        "length": 7,
+        "DefaultValue": "NGHPCLM"
+      },
       "Fixed6DateFormatCiti": {
         "length": 6,
         "dateformat": "yyMMdd"
