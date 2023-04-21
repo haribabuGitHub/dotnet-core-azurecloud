@@ -1,4 +1,5 @@
 ﻿
+using Claims.Models;
 using ImportTools.Models;
 
 namespace ImportTools.Interfaces
@@ -6,6 +7,9 @@ namespace ImportTools.Interfaces
   public  interface IDiary
     {
         //sbose34 added a parameter of Globals class object
-        void CreateDiary(Globals Globals);
+        void CreateDiaryDataVerification(Globals Globals);
+       
+        //psable added for RMA-102437
+        void CreateDiaryForValidation(Globals Globals, ConnectionStrings connectionStrings);
     }
 }
