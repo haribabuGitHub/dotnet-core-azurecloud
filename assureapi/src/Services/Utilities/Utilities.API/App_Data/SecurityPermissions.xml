@@ -2322,7 +2322,10 @@
   </loggedinuserlist>
 	<ControlRequest funcid="1202500"/>
 	<FiscalYearSetup funcid="1202600"/>
-	<TaxAndOffsetMapping funcid="1203300"/>
+	<taxoffset funcid="1203300">
+		<item id="view" funcid="1203301" />
+		<item id="update" funcid="1203302" />
+	</taxoffset>
 	<FixSoundexValues funcid="1203400"/>
 	<CustomizeRMXPortal funcid="1203500"/>
 	<RSWCustomization funcid="1203600"/>
