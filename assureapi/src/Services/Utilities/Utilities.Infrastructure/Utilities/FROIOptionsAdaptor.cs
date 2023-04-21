@@ -45,11 +45,7 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("FROIOptionsAdaptor.GetFROIOptions.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFROIOptions = null;
-			}
+			}			
 			return true;
 		}
 		
@@ -81,10 +77,6 @@ namespace Utilities.Infrastructure
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objFROIOptions = null;
-			}
 		}
 
 		/// <summary>
@@ -114,10 +106,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("FROIOptionsAdaptor.Delete.Error", base.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFROIOptions = null;
 			}
 		}
 		
@@ -149,10 +137,6 @@ namespace Utilities.Infrastructure
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objFROIOptions = null;
-			}
 		}		
 
 		/// <summary>
@@ -182,10 +166,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("FROIOptionsAdaptor.GetFROIHistory.Error", base.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFROIOptions = null;
 			}
 		}		
 		

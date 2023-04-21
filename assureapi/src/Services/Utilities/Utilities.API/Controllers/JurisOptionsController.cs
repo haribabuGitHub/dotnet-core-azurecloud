@@ -11,7 +11,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Utilities.API.Helpers;
-    using Utilities.Application.Models;
     using Utilities.Application.Models.JurisOptions;
 
     /// <summary>
@@ -29,8 +28,7 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="JurisOptionsController"/> class.
         /// </summary>
-        
-  /// <param name="sharedServices">The shared services.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="logger">Logger.</param>
         /// <param name="commonService">The commonService.</param>
         public JurisOptionsController(ISharedServices sharedServices, ILogger<JurisOptionsController> logger, ICommonService commonService)
@@ -50,7 +48,7 @@ namespace Utilities.API.Controllers
         {
             JurisOptionsModel jurisOptions = new JurisOptionsModel();
             FroiJursiOptionsHelper.LoadDropDownListsJurisOptions(jurisOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
-            return new OkObjectResult(jurisOptions);
+            return this.Ok(jurisOptions);
         }
 
         /// <summary>
@@ -73,7 +71,7 @@ namespace Utilities.API.Controllers
 
             FroiJursiOptionsHelper.LoadDropDownListsJurisOptions(jurisOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
             JurisOptionsHelper.FillJurisOptionModel(jurisOptions, sreturnValue, this.UserLogin);
-            return new OkObjectResult(jurisOptions);
+            return this.Ok(jurisOptions);
         }
 
         /// <summary>
@@ -97,7 +95,7 @@ namespace Utilities.API.Controllers
 
             JurisOptionsHelper.SetSearchItem(jurisOption, sreturnValue);
             JurisOptionsHelper.SetALLJurisOrg(jurisOption);
-            return new OkObjectResult(jurisOption);
+            return this.Ok(jurisOption);
         }
 
         /// <summary>
@@ -119,7 +117,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
 
         /// <summary>
@@ -140,7 +138,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
 
         /// <summary>
@@ -161,7 +159,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
     }
 }

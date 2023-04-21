@@ -4,7 +4,6 @@
 
 namespace Utilities.API.Controllers
 {
-    using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
@@ -63,7 +62,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptionsModel = new FroiOptionsModel();
             FroiJursiOptionsHelper.LoadDropDownListsFroiOptions(froiOptionsModel, this.UserLogin, this.Configuration, this.AuthenticationToken);
-            return new OkObjectResult(froiOptionsModel);
+            return this.Ok(froiOptionsModel);
         }
 
         /// <summary>
@@ -86,7 +85,7 @@ namespace Utilities.API.Controllers
 
             FroiJursiOptionsHelper.LoadDropDownListsFroiOptions(froiOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
             FroiOptionsHelper.FillFroiOptionModel(froiOptions, sreturnValue, this.UserLogin);
-            return new OkObjectResult(froiOptions);
+            return this.Ok(froiOptions);
         }
 
         /// <summary>
@@ -110,7 +109,7 @@ namespace Utilities.API.Controllers
             }
 
             FroiOptionsHelper.FillFroiOptionModel(froiOptions, sreturnValue, this.UserLogin);
-            return new OkObjectResult(froiOptions);
+            return this.Ok(froiOptions);
         }
 
         /// <summary>
@@ -134,7 +133,7 @@ namespace Utilities.API.Controllers
 
             FroiOptionsHelper.SetSearchItem(froiOptions, sreturnValue);
             FroiOptionsHelper.SetALLJurisOrg(froiOptions);
-            return new OkObjectResult(froiOptions);
+            return this.Ok(froiOptions);
         }
 
         /// <summary>
@@ -149,7 +148,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateWithKey(rowId);
-            this.CallCWS("FROIOptionsAdaptor.Delete", xmlTemplate, out string sreturnValue, false, false, froiOptions);
+            this.CallCWS("FROIOptionsAdaptor.Delete", xmlTemplate, out _, false, false, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -180,7 +179,7 @@ namespace Utilities.API.Controllers
             }
 
             froiOptions.Embedded.FroiHistoryList = FroiOptionsHelper.FillFroiHistoryModel(sreturnValue, this.UserLogin);
-            return new OkObjectResult(froiOptions);
+            return this.Ok(froiOptions);
         }
 
         /// <summary>
@@ -202,7 +201,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
 
         /// <summary>
@@ -223,7 +222,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
     }
 }

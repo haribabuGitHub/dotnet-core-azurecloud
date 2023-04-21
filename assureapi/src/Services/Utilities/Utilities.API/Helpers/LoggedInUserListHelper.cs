@@ -115,29 +115,6 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
-        /// Delete multiple Logged In User.
-        /// </summary>
-        /// <param name="objUserLogin">The Userlogin.</param>
-        /// <param name="loggedInUserListAdaptor">The LoggedInUserListAdaptor.</param>
-        /// <param name="users">Session ID.</param>
-        /// <returns>Whether multiple Logged In User are deleted.</returns>
-        internal static bool DeleteMultipleSession(UserLogin objUserLogin, ILoggedInUserListAdaptor loggedInUserListAdaptor, List<string> users)
-        {
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            string sessionID = string.Join(", ", users);
-            XmlDocument xmlTemplate = GetMessageTemplateForDelete(sessionID, "deleteSession");
-            bool success = loggedInUserListAdaptor.DeleteMultipleSession(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
-
-            if (businessAdaptorErrors.Count > 0)
-            {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
-            }
-
-            return success;
-        }
-
-        /// <summary>
         /// Delete Session Manager Logs.
         /// </summary>
         /// <param name="objUserLogin">The Userlogin.</param>
