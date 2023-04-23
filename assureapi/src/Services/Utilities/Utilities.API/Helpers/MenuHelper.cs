@@ -802,7 +802,7 @@ namespace Utilities.API.Helpers
                 "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken, UPLOADCONFIGSETTINGFUNCID),
                 "incidentConfig" => objHelper.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
                 "MedicalMgmtSetup" => objHelper.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
-                "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, authenticationToken, ERRORTRACERFUNCID),
+                "errortracer" => objHelper.CheckErrorTracerPermission(authenticationToken, ERRORTRACERFUNCID),
                 "Tokens" => objHelper.GetSecuritySettings(TOKENFUNCID, 0, userLogin.ClientId, userLogin),
                 "CanvasImages" => objHelper.GetSecuritySettings(CANVASIMAGESFUNCID, 0, userLogin.ClientId, userLogin),
                 "configsettings" => objHelper.GetSecuritySettings(CONFIGSETTINGSFUNCID, 0, userLogin.ClientId, userLogin),
