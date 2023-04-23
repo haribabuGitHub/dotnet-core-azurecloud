@@ -63,16 +63,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         #endregion
 
-        #region Properties
-        /// <summary>
-        /// Connection string
-        /// </summary>
-        public string DSN
-        {
-            get; set;
-        }
-        #endregion
-
         #region Constructor
 
         /// <summary>
