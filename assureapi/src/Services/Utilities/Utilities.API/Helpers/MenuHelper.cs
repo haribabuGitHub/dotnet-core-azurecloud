@@ -634,8 +634,9 @@ namespace Utilities.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
         /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
         /// <returns>Menu List.</returns>
-        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authenticationToken)
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
@@ -671,7 +672,7 @@ namespace Utilities.API.Helpers
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
-                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin, objSettings))
+                    else if (item.SystemName.ToLower().Equals("riskmasterux", StringComparison.InvariantCultureIgnoreCase) && this.IsAllowedRiskmasterUX(item.SystemModuleName, userLogin, objSettings, authenticationToken))
                     {
                         lastMenuItem.SubMenu.Add(item);
                     }
@@ -771,8 +772,9 @@ namespace Utilities.API.Helpers
         /// <param name="systemModuleName">systemModuleName.</param>
         /// <param name="userLogin">UserLogin.</param>
         /// <param name="objSettings"> System Settings.</param>
+        /// <param name="authenticationToken"> Authentication Token.</param>
         /// <returns>Is Allowed.</returns>
-        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin, SysSettings objSettings)
+        private bool IsAllowedRiskmasterUX(string systemModuleName, UserLogin userLogin, SysSettings objSettings, string authenticationToken)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             bool isAllowed = systemModuleName switch
@@ -791,16 +793,16 @@ namespace Utilities.API.Helpers
                 "TMScheduledView" => objHelper.GetSecuritySettings(VIEWSCHEDULEDSTASKSFUNCID, 0, userLogin.ClientId, userLogin),
                 "EntityCleanUp" => objHelper.CheckEntityCleanUpTool(objSettings, ENTITYCLEANUPFUNCID, userLogin),
                 "RuleEngineScriptEditor" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINESCRIPTEDITORFUNCID),
-                "logfiles" => objHelper.CheckLogFile(userLogin, LOGFILEFUNCID),
+                "logfiles" => objHelper.CheckLogFile(userLogin, authenticationToken, LOGFILEFUNCID),
                 "ruleenginemapping" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINEMMAPPINGFUNCID),
                 "RuleEngineConfig" => objHelper.CheckRuleEnginePermission(objSettings, userLogin, RULEENGINECONFIGFUNCID),
                 "incidentReport" => objHelper.CheckIncidentReportPermission(userLogin, objSettings, INCIDENTREPORTFUNCID),
                 "proceedcalcoptions" => objHelper.CheckProceedCalculationOptionPermission(objSettings, userLogin, PROCEEDCALCULATIONOPTIONFUNCID),
                 "FraudScoreSetup" => objHelper.CheckFraudScoreSetupPermission(objSettings, userLogin, FRAUDSCORESETUPFUNCID),
-                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, UPLOADCONFIGSETTINGFUNCID),
+                "UploadConfigSetting" => objHelper.CheckUploadConfigSettingPermission(userLogin, authenticationToken, UPLOADCONFIGSETTINGFUNCID),
                 "incidentConfig" => objHelper.CheckIncidentConfigPermission(objSettings, userLogin, DATACOLLECTIONACCESSFUNCID),
                 "MedicalMgmtSetup" => objHelper.CheckMedicalManagmentSetupPermission(userLogin, objSettings, MEDICALMANAGEMENTSETUPFUNCID),
-                "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, ERRORTRACERFUNCID),
+                "errortracer" => objHelper.CheckErrorTracerPermission(userLogin, authenticationToken, ERRORTRACERFUNCID),
                 "Tokens" => objHelper.GetSecuritySettings(TOKENFUNCID, 0, userLogin.ClientId, userLogin),
                 "CanvasImages" => objHelper.GetSecuritySettings(CANVASIMAGESFUNCID, 0, userLogin.ClientId, userLogin),
                 "configsettings" => objHelper.GetSecuritySettings(CONFIGSETTINGSFUNCID, 0, userLogin.ClientId, userLogin),
