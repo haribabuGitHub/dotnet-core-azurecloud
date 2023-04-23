@@ -172,8 +172,7 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         {
             TaxoffsetList taxoffsetList = new TaxoffsetList()
             {
-                CountryId = 70,
-                Country = "usa",
+                Country = "USA_70",
                 Offsets = new List<Offset>(),
                 FederalsTaxList = new List<Federal>(),
             };
@@ -189,8 +188,7 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         {
             TaxoffsetList taxoffsetList = new TaxoffsetList()
             {
-                CountryId = 70,
-                Country = "usa",
+                Country = "USA_70",
                 Offsets = new List<Offset>(),
                 FederalsTaxList = new List<Federal>(),
             };

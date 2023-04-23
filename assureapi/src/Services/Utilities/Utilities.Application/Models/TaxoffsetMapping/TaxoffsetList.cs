@@ -6,20 +6,16 @@ namespace Utilities.Application.Models.TaxoffsetMapping
 {
     using System.Collections.Generic;
     using Utilities.Application.Models.Common;
+
     /// <summary>
     /// The TaxoffsetList class.
     /// </summary>
     public class TaxoffsetList
     {
         /// <summary>
-        /// Country.
+        /// Country .
         /// </summary>
-        public int CountryId { get; set; }
-
-        /// <summary>
-        /// Country Name.
-        /// </summary>
-        public string Country;
+        public string Country { get; set; }
 
         /// <summary>
         /// The CountryList.

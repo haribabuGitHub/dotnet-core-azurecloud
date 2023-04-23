@@ -102,7 +102,7 @@ namespace Utilities.API.Helpers
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<TaxMapping>");
             sXml.Append("<Country>");
-            sXml.Append(taxoffsetList.CountryId);
+            sXml.Append(taxoffsetList.Country.Split("_")[1]);
             sXml.Append("</Country>");
             sXml.Append("<TaxMapValues>");
             for (int i = 0; i < taxoffsetList.FederalsTaxList.Count; i++)
@@ -493,7 +493,7 @@ namespace Utilities.API.Helpers
                 throw new RMAppException(Globalization.GetString("Validation.lbloffsetsValidForm.Error", objUserLogin.ClientId));
             }
 
-            if (taxoffsetList.Country.Equals("usa", StringComparison.InvariantCultureIgnoreCase))
+            if (taxoffsetList.Country.Split("_")[0].Equals("usa", StringComparison.InvariantCultureIgnoreCase))
             {
                 ValidFederalTax(taxoffsetList, objUserLogin);
             }
