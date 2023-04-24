@@ -136,12 +136,7 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
         public bool DiaryNotificationToAdj { get; set; } = false;
 
-        /// <summary>
-        /// Gets or set DiaryNotification.
-        /// </summary>
-        [OptionsetPropertyAttribute]
-        [ImportOptionsetPropertyAttribute]//sbose34 changes for RMA 100727
-        public bool DiaryNotification { get; set; } = false;
+        
 
         /// <summary>
         /// Gets or set AllowParallelProcessing.

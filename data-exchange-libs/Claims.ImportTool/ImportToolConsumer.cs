@@ -417,7 +417,7 @@ namespace Claims.ImportTools
                 Globals.OptionsetName = ImportToolsOptionset.OptionsetName;
                 Globals.PerformDataVerification = ImportToolsOptionset.PerformDataVerification;
                 //psable added for RMA-102437
-                Globals.DiaryNotification = ImportToolsOptionset.DiaryNotification;
+                
                 Globals.DiaryNotificationToAdj = ImportToolsOptionset.DiaryNotificationToAdj;
                 
 
