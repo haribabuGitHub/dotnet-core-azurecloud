@@ -9,8 +9,11 @@ namespace Claims.ExtractTool.Interfaces
         void DeepCopy(object src, object dest);
         object ProcessProfile(Profile profile, JToken token);
         string ProcessProfile(Profile profile, string value);
-        void UpdateJsonProperty(JProperty property, object value);        
-        public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue);
+        void UpdateJsonProperty(JProperty property, object value);
+        //public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue);
+
+        public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string, string> PrimaryKeyValues);
+
         public string GetPrimaryFieldValue(JObject obj, string primaryFieldHeader);
         public string GetPrimaryFieldValue(Dictionary<string, object> obj, string primaryFieldHeader);
         public string GetPropertryValue(JObject objProperty, string PropertyName, Profile profile);
@@ -27,8 +30,9 @@ namespace Claims.ExtractTool.Interfaces
         public bool CheckForRequiredField(DisplayField x, string value, List<string> missingValues);
         public string ProcessHeaderProfile(List<string> _headers, string Text, Profile profile, bool ApplyHeadingProfile);
         public string GetPropertryValueByName(Dictionary<string, object> row, string PropertyName);
-        public void AddCustomLog(Dictionary<string, object> row, string PropertyName);
+        public void AddCustomLog(Dictionary<string, object> row, string primaryFieldValue);
         void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord);
         bool IsValidRecord(Dictionary<string, object> row);
+        public void CreateDiary(Dictionary<string, object> CurrentInputObject);
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using Amazon.DynamoDBv2.DocumentModel;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
@@ -67,6 +68,7 @@ namespace Claims.ExtractTool.Services
             Dictionary<string, AssureClaimsResponse<SearchResult>> dSerachAPIResults = new Dictionary<string, AssureClaimsResponse<SearchResult>>();
             _mappingCollection.MappingArray.ForEach(_mapping =>
                 {
+                    _Globals.CurrentMappingObject = _mapping;
                     ExportFormatters = new Dictionary<string, IFormatterService>();
                     if (_mapping.ExportDetails == null || _mapping.ExportDetails.Count == 0)
                     {
@@ -328,17 +330,17 @@ namespace Claims.ExtractTool.Services
             WriteDocument(_mapping, ExportFormmaters);
         }
 
-        private void AddScriptValidationLogs(Dictionary<string,List<string>> logs)
+        private void AddScriptValidationLogs(Dictionary<string, List<string>> logs)
         {
-            foreach(var logKey  in logs.Select(logKey => logKey.Key))
+            foreach (var logKey in logs.Select(logKey => logKey.Key))
             {
-                if(logKey.ToLower() == "PreExtractValidationLogs".ToLower() || logKey.ToLower() == "PostExtractValidationLogs".ToLower())
+                //if(logKey.ToLower() == "PreExtractValidationLogs".ToLower() || logKey.ToLower() == "PostExtractValidationLogs".ToLower())
+                //{
+                foreach (var log in logs[logKey])
                 {
-                    foreach(var log in logs[logKey])
-                    {
-                        _logService.AddValidationLog(log);
-                    }                    
+                    _logService.AddValidationLog(log, logKey);
                 }
+                //}
             }
         }
         private bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
@@ -444,16 +446,7 @@ namespace Claims.ExtractTool.Services
                     OptionSet = _Globals.OptionSet,
                     Errors = new Dictionary<string, List<string>>()
                 };
-                if (_mapping.DataManipulatiOnRuleEngine)
-                {
-                    var reResponse = _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttooldatamanipulation", HttpMethod.Post, ruleEngine).Result;
-
-                    if (reResponse != null && reResponse.InputObject != null)
-                    {
-                        InputObject = reResponse.InputObject;
-                    }
-                    WriteScriptErrorsForDataManipulation(reResponse);
-                }
+                
                 JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
                 Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);
                
@@ -465,8 +458,8 @@ namespace Claims.ExtractTool.Services
                     });
                 e["IsValidRecord"] = IsValidRecord;
                 // copy the formatted object/row back to orignal list so that a final updated list is available at end. note that profile formatted values are not updated back to orignal list.
-                _helper.DeepCopyJObjects(dInputObject, (JObject)e);
-                _helper.AddCustomLog(dInputObject, "ValidationMessage");
+                _helper.DeepCopyJObjects(dInputObject, (JObject)e);                
+                _helper.CreateDiary(dInputObject);                
             }
         }
 
@@ -571,6 +564,9 @@ namespace Claims.ExtractTool.Services
                 ExportFormmaters[x.ExportFormat].MergeStaticTrailorsWithGroupedData();
             });
         }
+
+
+       
 
     }
 }

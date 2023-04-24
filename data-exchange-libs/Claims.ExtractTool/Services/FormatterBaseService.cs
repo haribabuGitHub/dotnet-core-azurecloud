@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Amazon.Runtime.Internal.Transform;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Options;
@@ -17,14 +18,13 @@ namespace Claims.ExtractTool.Services
         private readonly ModificationProfile _profile;
         private readonly StringBuilder _stringBuilder;
         private readonly List<string> _headers = null;
-        private readonly IFileService _fileService;
-        private readonly string primaryFieldHeader;
-        private string primaryFieldValue;
+        private readonly IFileService _fileService;       
         private readonly StringBuilder _headerString;
         private readonly StringBuilder _trailerString;
         private readonly StringBuilder _allData;
-        private readonly Globals Globals;
-        
+        private readonly Globals Globals;        
+      
+
         /// <summary>
         /// FormatterBaseService is basically a base implementation for FIXED Length and CSV file formats. all methods are same for both the 
         /// service except the join chanracter and the file extention. So we created a common base implementation for both of these file formats.
@@ -49,28 +49,18 @@ namespace Claims.ExtractTool.Services
             _allData = new StringBuilder();
             _headers = new List<string>();
             Globals = globals;
+           
             if (string.IsNullOrEmpty(_mapping.JoinCharactor))
             {
                 _mapping.JoinCharactor = "";
-            }
-            var primaryField =  _mapping.DisplayFields.Where(x => x.IsPrimaryField).Select(x => x.Text).FirstOrDefault();
-
-            if(primaryField != null)
-            {
-                primaryFieldHeader = primaryField.ToString();
-            }
-            else
-            {
-                primaryFieldHeader = string.Empty;
-            }
+            }            
         }
         public virtual void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
         {
             List<string> values = new List<string>();
-            List<string> missingValues = new List<string>();
-            primaryFieldValue = _helper.GetPrimaryFieldValue(obj, primaryFieldHeader);
+            List<string> missingValues = new List<string>();            
             bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
-            AddFinalResultRow(addRow, values, missingValues);
+            AddFinalResultRow(addRow, values, missingValues, obj);
             IsValidRecord = addRow;
         }
         
@@ -182,7 +172,7 @@ namespace Claims.ExtractTool.Services
                 _allData.Insert(0, Environment.NewLine);//prepand                                                        
                 _allData.Insert(0, sbHeadings.ToString());
             }
-if (Globals.IsAPIExport)
+            if (Globals.IsAPIExport)
             {
                 if (Globals.APIResponse.ContainsKey(Globals.Module))
                 {
@@ -201,7 +191,7 @@ if (Globals.IsAPIExport)
 			}
         }
 
-        private void AddFinalResultRow(bool addRow, List<string> values, List<string> missingValues)
+        private void AddFinalResultRow(bool addRow, List<string> values, List<string> missingValues, Dictionary<string, object> obj)
         {
             if (addRow)
             {
@@ -214,7 +204,13 @@ if (Globals.IsAPIExport)
             }
             else
             {
-                _helper.AddLog(missingValues, primaryFieldHeader, primaryFieldValue);
+                Dictionary<string, string> primaryFieldValues = new Dictionary<string, string>();
+                foreach(string primarykey in _mapping.PrimaryFields)
+                {                    
+                    primaryFieldValues.Add(primarykey, _helper.GetPrimaryFieldValue(obj, primarykey));
+                }
+                
+                _helper.AddValidationLogForMissingValues(missingValues, primaryFieldValues);                
             }
         }
         private void AddHeaderRow(List<string> values)

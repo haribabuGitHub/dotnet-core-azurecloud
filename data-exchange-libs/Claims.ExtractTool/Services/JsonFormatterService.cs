@@ -41,7 +41,7 @@ namespace Claims.ExtractTool.Services
             List<string> missingValues = new List<string>();
             string primaryFieldValue = _helper.GetPrimaryFieldValue(obj, primaryFieldHeader);
             bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
-            AddFinalResultRow(addRow, JRow, missingValues, primaryFieldValue);
+            AddFinalResultRow(addRow, JRow, missingValues, obj);
             IsValidRecord = addRow;
         }
 
@@ -168,7 +168,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private void AddFinalResultRow(bool addRow, JObject JRow, List<string> missingValues, string primaryFieldValue)
+        private void AddFinalResultRow(bool addRow, JObject JRow, List<string> missingValues, Dictionary<string, object> obj)
         {
             if (addRow)
             {                                
@@ -177,7 +177,13 @@ namespace Claims.ExtractTool.Services
             }
             else
             {
-                _helper.AddLog(missingValues, primaryFieldHeader, primaryFieldValue);
+                Dictionary<string, string> primaryFieldValues = new Dictionary<string, string>();
+                foreach (string primarykey in _mapping.PrimaryFields)
+                {
+                    primaryFieldValues.Add(primarykey, _helper.GetPrimaryFieldValue(obj, primarykey));
+                }
+
+                _helper.AddValidationLogForMissingValues(missingValues, primaryFieldValues);                
             }
         }
 
