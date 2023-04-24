@@ -12,7 +12,6 @@ namespace Utilities.API.Helpers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
-    using Microsoft.Extensions.Primitives;
     using Utilities.Application.Models.Common;
     using Utilities.Application.Models.TaxoffsetMapping;
     using Utilities.Infrastructure;
