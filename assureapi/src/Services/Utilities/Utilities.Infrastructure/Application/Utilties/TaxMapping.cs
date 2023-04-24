@@ -303,24 +303,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    using DbTransaction objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < arrlstSql.Count; i++)
                     {
-                        objConn.Open();
-                        objCommand = objConn.CreateCommand();
-                        using (DbTransaction objTran = objConn.BeginTransaction())
-                        {
-                            objCommand.Transaction = objTran;
-                            objCommand.CommandType = CommandType.Text;
-                            for (int i = 0; i < arrlstSql.Count; i++)
-                            {
-                                objCommand.CommandText = arrlstSql[i].ToString();
-                                objCommand.ExecuteNonQuery();
-                            }
-                            objTran.Commit();
-
-                            objCommand = null;
-                        }
+                        objCommand.CommandText = arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
                     }
+                    objTran.Commit();
+
+                    objCommand = null;
 
                 }
             }
@@ -382,25 +378,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    using DbTransaction objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < arrlstSql.Count; i++)
                     {
-                        objConn.Open();
-                        objCommand = objConn.CreateCommand();
-                        using (DbTransaction objTran = objConn.BeginTransaction())
-                        {
-                            objCommand.Transaction = objTran;
-                            objCommand.CommandType = CommandType.Text;
-                            for (int i = 0; i < arrlstSql.Count; i++)
-                            {
-                                objCommand.CommandText = arrlstSql[i].ToString();
-                                objCommand.ExecuteNonQuery();
+                        objCommand.CommandText = arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
 
-                            }
-                            objTran.Commit();
-
-                            objCommand = null;
-                        }
                     }
+                    objTran.Commit();
+
+                    objCommand = null;
 
                 }
             }
@@ -494,22 +486,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (arrlstSql.Count > 0)
                 {
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    using DbTransaction objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < arrlstSql.Count; i++)
                     {
-                        objConn.Open();
-                        objCommand = objConn.CreateCommand();
-                        using (DbTransaction objTran = objConn.BeginTransaction())
-                        {
-                            objCommand.Transaction = objTran;
-                            objCommand.CommandType = CommandType.Text;
-                            for (int i = 0; i < arrlstSql.Count; i++)
-                            {
-                                objCommand.CommandText = arrlstSql[i].ToString();
-                                objCommand.ExecuteNonQuery();
-                            }
-                            objTran.Commit();
-                        }
+                        objCommand.CommandText = arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
                     }
+                    objTran.Commit();
                 }
             }
             catch (Exception p_objEx)
@@ -549,24 +537,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    using DbTransaction objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < arrlstSql.Count; i++)
                     {
-                        objConn.Open();
-                        objCommand = objConn.CreateCommand();
-                        using (DbTransaction objTran = objConn.BeginTransaction())
-                        {
-                            objCommand.Transaction = objTran;
-                            objCommand.CommandType = CommandType.Text;
-                            for (int i = 0; i < arrlstSql.Count; i++)
-                            {
-                                objCommand.CommandText = arrlstSql[i].ToString();
-                                objCommand.ExecuteNonQuery();
-                            }
-                            objTran.Commit();
-
-                            objCommand = null;
-                        }
+                        objCommand.CommandText = arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
                     }
+                    objTran.Commit();
+
+                    objCommand = null;
 
                 }
             }
@@ -630,25 +614,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 sTransType = Conversion.ConvertObjToStr(objCache.GetTableId("TRANS_TYPES"));
 
-                using (DataSet objDs = UTILITY.GetCodeList(sTransType, m_sDSN, m_iClientId, true))
+                using DataSet objDs = UTILITY.GetCodeList(sTransType, m_sDSN, m_iClientId, true);
+
+                if (objDs.Tables[0] != null)
                 {
-
-                    if (objDs.Tables[0] != null)
+                    objDOM = new XmlDocument();
+                    objElemParent = objDOM.CreateElement("Transactions");
+                    objDOM.AppendChild(objElemParent);
+                    foreach (DataRow dr in objDs.Tables[0].Rows)
                     {
-                        objDOM = new XmlDocument();
-                        objElemParent = objDOM.CreateElement("Transactions");
-                        objDOM.AppendChild(objElemParent);
-                        foreach (DataRow dr in objDs.Tables[0].Rows)
-                        {
-                            objElemTemp = objDOM.CreateElement("Transaction");
-                            objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"] + " - " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
-                            objDOM.FirstChild.AppendChild(objElemTemp);
-                        }
-
+                        objElemTemp = objDOM.CreateElement("Transaction");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"] + " - " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
+                        objDOM.FirstChild.AppendChild(objElemTemp);
                     }
-                    return objDOM;
+
                 }
+                return objDOM;
             }
             catch (RMAppException)
             {

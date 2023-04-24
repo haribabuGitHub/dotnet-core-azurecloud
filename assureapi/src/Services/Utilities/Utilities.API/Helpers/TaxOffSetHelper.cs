@@ -12,6 +12,7 @@ namespace Utilities.API.Helpers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Security;
+    using Microsoft.Extensions.Primitives;
     using Utilities.Application.Models.Common;
     using Utilities.Application.Models.TaxoffsetMapping;
     using Utilities.Infrastructure;
@@ -60,7 +61,7 @@ namespace Utilities.API.Helpers
             sXml.Append(countryId);
             sXml.Append("</Country>");
             sXml.Append("<TaxMapValues>");
-            sXml.Append("<StateTax taxPercent='" + stateTax.TaxPercent + @"' transTypeid='" + stateTax.TransId + @"' payeeid='" + stateTax.PayeeId.Id + @"' value='STATE' type='combobox' name='STATE' payee='" + stateTax.PayeeId.Desc + @"' stateId='" + stateTax.State + @"' state='" + stateTax.State + @"'/>");
+            sXml.AppendFormat("<StateTax taxPercent='{0}' transTypeid='{1}' payeeid='{2}' value='{3}' type='{4}' name='{5}' payee='{6}' stateId='{7}' state='{8}'/>", stateTax.TaxPercent, stateTax.TransId, stateTax.PayeeId.Id, "STATE", "combobox", "STATE", stateTax.PayeeId.Desc, stateTax.State, stateTax.State);
             sXml.Append("</TaxMapValues>");
             sXml.Append("</TaxMapping>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -107,14 +108,14 @@ namespace Utilities.API.Helpers
             sXml.Append("<TaxMapValues>");
             for (int i = 0; i < taxoffsetList.FederalsTaxList.Count; i++)
             {
-                sXml.Append("<FederalTaxes taxPercent='" + taxoffsetList.FederalsTaxList[i].TaxPercent + @"' transTypeid='" + taxoffsetList.FederalsTaxList[i].TransId + @"' transType='" + taxoffsetList.FederalsTaxList[i].TransId + @"' payeeid='" + taxoffsetList.FederalsTaxList[i].PayeeId.Id + @"' payee='" + taxoffsetList.FederalsTaxList[i].PayeeId.Desc + @"' value='" + taxoffsetList.FederalsTaxList[i].Value + @"' type='text' name='" + taxoffsetList.FederalsTaxList[i].Value + @"'/>");
+                sXml.AppendFormat("<FederalTaxes taxPercent='{0}' transTypeid='{1}' transType='{2}' payeeid='{3}' payee='{4}' value='{5}' type='{6}' name='{7}'/>", taxoffsetList.FederalsTaxList[i].TaxPercent, taxoffsetList.FederalsTaxList[i].TransId, taxoffsetList.FederalsTaxList[i].TransId, taxoffsetList.FederalsTaxList[i].PayeeId.Id, taxoffsetList.FederalsTaxList[i].PayeeId.Desc, taxoffsetList.FederalsTaxList[i].Value, "text", taxoffsetList.FederalsTaxList[i].Value);
             }
 
             sXml.Append("</TaxMapValues>");
             sXml.Append("<Offsets>");
             for (int i = 0; i < taxoffsetList.Offsets.Count; i++)
             {
-                sXml.Append("<Offset type='combobox' name='" + taxoffsetList.Offsets[i].Name + @"'>");
+                sXml.AppendFormat("<Offset type='{0}' name='{1}'>", "combobox", taxoffsetList.Offsets[i].Name);
                 sXml.Append(taxoffsetList.Offsets[i].TransId);
                 sXml.Append("</Offset>");
             }
@@ -239,8 +240,7 @@ namespace Utilities.API.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             ValidateStateTax(stateTax, objUserLogin);
             XmlDocument xmlTemplate = SaveStateTaxTemplate(stateTax, countryId);
-            bool success;
-            success = taxmappingAdaptor.SaveStateTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            bool success = taxmappingAdaptor.SaveStateTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);
@@ -261,8 +261,7 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = DeleteStateTaxTemplate(viewId);
-            bool success;
-            success = taxmappingAdaptor.DeleteStateTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            bool success = taxmappingAdaptor.DeleteStateTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);
@@ -284,8 +283,7 @@ namespace Utilities.API.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             ValidateBeforeSave(taxoffsetList, objUserLogin);
             XmlDocument xmlTemplate = SaveTemplate(taxoffsetList);
-            bool success;
-            success = taxmappingAdaptor.SaveFederalTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            bool success = taxmappingAdaptor.SaveFederalTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);
@@ -307,8 +305,7 @@ namespace Utilities.API.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SaveTemplate(taxoffsetList);
             ValidateBeforeSave(taxoffsetList, objUserLogin);
-            bool success;
-            success = taxmappingAdaptor.SaveOffsets(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+            bool success = taxmappingAdaptor.SaveOffsets(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.Message);

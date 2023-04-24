@@ -1,4 +1,4 @@
-// <copyright file="TaxOffSetTest.cs" company="DXC">
+// <copyright file="TaxOffsetTest.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -115,7 +115,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         [Test]
         public void Test_GetTaxOffSetList()
         {
-            OkObjectResult? result = this.controller.GetTaxOffSetList() as OkObjectResult;
+            OkObjectResult result = this.controller.GetTaxOffSetList() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
 
@@ -125,7 +126,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         [Test]
         public void Test_GetTaxOffSet()
         {
-            OkObjectResult? result = this.controller.GetTaxOffSet(70) as OkObjectResult;
+            OkObjectResult result = this.controller.GetTaxOffSet(70) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
 
@@ -150,7 +152,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
                 },
                 StateLabel = "14 - 422178 - 7642",
             };
-            OkObjectResult? result = this.controller.SaveStateTax(stateTax, 70) as OkObjectResult;
+            OkObjectResult result = this.controller.SaveStateTax(stateTax, 70) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
 
@@ -160,7 +163,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         [Test]
         public void Test_DeleteStateTax()
         {
-            OkObjectResult? result = this.controller.DeleteStateTax("14 - 422178 - 7642") as OkObjectResult;
+            OkObjectResult result = this.controller.DeleteStateTax("14 - 422178 - 7642") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
 
@@ -176,7 +180,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
                 Offsets = new List<Offset>(),
                 FederalsTaxList = new List<Federal>(),
             };
-            OkObjectResult? result = this.controller.SaveFederalTaxInfo(taxoffsetList) as OkObjectResult;
+            OkObjectResult result = this.controller.SaveFederalTaxInfo(taxoffsetList) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
 
@@ -193,7 +198,8 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
                 FederalsTaxList = new List<Federal>(),
             };
 
-            OkObjectResult? result = this.controller.SaveOffsets(taxoffsetList) as OkObjectResult;
+            OkObjectResult result = this.controller.SaveOffsets(taxoffsetList) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
     }
