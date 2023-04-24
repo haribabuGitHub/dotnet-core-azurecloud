@@ -11,10 +11,10 @@ namespace Utilities.Infrastructure
 	/// <summary>
 	/// This class is used to call the application layer component for FROI Options
 	/// </summary>
-	public class FROIOptionsAdaptor: BusinessAdaptorBase
+	public class FroiOptionsAdaptor: BusinessAdaptorBase
 	{
 		#region Constructor
-		public FROIOptionsAdaptor()
+		public FroiOptionsAdaptor()
 		{
 		}
 		#endregion

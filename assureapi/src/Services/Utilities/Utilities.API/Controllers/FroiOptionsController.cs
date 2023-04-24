@@ -76,7 +76,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplate();
-            this.CallCWS("FROIOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, froiOptions, "froioptions");
+            this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, froiOptions, "froioptions");
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -101,7 +101,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateForFilter(orgId, jurisId);
-            this.CallCWS("FROIOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
+            this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -124,7 +124,7 @@ namespace Utilities.API.Controllers
         {
             FroiOption froiOptions = new FroiOption();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateWithKey(rowId);
-            this.CallCWS("FROIOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
+            this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -148,7 +148,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateWithKey(rowId);
-            this.CallCWS("FROIOptionsAdaptor.Delete", xmlTemplate, out _, false, false, froiOptions);
+            this.CallCWS("FroiOptionsAdaptor.Delete", xmlTemplate, out _, false, false, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -171,7 +171,7 @@ namespace Utilities.API.Controllers
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             froiOptions.Embedded = new FroiOptionList();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateForFroiHistory(formId);
-            this.CallCWS("FROIOptionsAdaptor.GetFROIHistory", xmlTemplate, out string sreturnValue, false, true, froiOptions);
+            this.CallCWS("FroiOptionsAdaptor.GetFROIHistory", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -194,7 +194,7 @@ namespace Utilities.API.Controllers
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
             XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateForNew(froiOptionsModel);
-            this.CallCWS("FROIOptionsAdaptor.New", xmlTemplate, out string sreturnValue, true, false, froiOptions);
+            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, froiOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -215,7 +215,7 @@ namespace Utilities.API.Controllers
         public IActionResult SaveFroiOptions([FromBody] FroiOption froiOption)
         {
             XElement xmlHelper = FroiOptionsHelper.GetMessageTemplateForEdit(froiOption);
-            this.CallCWS("FROIOptionsAdaptor.Save", xmlHelper, out string sreturnValue, true, false, froiOption);
+            this.CallCWS("FroiOptionsAdaptor.Save", xmlHelper, out _, true, false, froiOption);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);

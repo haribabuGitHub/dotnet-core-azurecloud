@@ -62,7 +62,7 @@ namespace Utilities.API.Helpers
             sXml.Append("<Document>");
             sXml.Append("<form>");
             sXml.Append("<OrgHierEntity>");
-            sXml.Append(jurisOptionsModel.OrgHierEntity.ToString());
+            sXml.Append(jurisOptionsModel.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
             if (jurisOptionsModel.SelOrgHier != null)
             {

@@ -162,7 +162,7 @@ namespace Utilities.API.Helpers
             sXml.Append("<Document>");
             sXml.Append("<form>");
             sXml.Append("<OrgHierEntity>");
-            sXml.Append(froiOptionsModel.OrgHierEntity.ToString());
+            sXml.Append(froiOptionsModel.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
             if (froiOptionsModel.SelOrgHier != null)
             {

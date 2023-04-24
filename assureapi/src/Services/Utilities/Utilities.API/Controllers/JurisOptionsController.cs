@@ -62,7 +62,7 @@ namespace Utilities.API.Controllers
         {
             JurisOptionsModel jurisOptions = new JurisOptionsModel();
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplate();
-            this.CallCWS("FROIOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, jurisOptions);
+            this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, jurisOptions);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -86,7 +86,7 @@ namespace Utilities.API.Controllers
         {
             JurisOption jurisOption = new JurisOption();
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateWithKey(rowId);
-            this.CallCWS("FROIOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, jurisOption);
+            this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, jurisOption);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -110,7 +110,7 @@ namespace Utilities.API.Controllers
         {
             JurisOptionsModel jurisOptionsModel = new JurisOptionsModel();
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateWithKey(rowId);
-            this.CallCWS("FROIOptionsAdaptor.Delete", xmlTemplate, out string sreturnValue, false, false, jurisOptionsModel);
+            this.CallCWS("FroiOptionsAdaptor.Delete", xmlTemplate, out _, false, false, jurisOptionsModel);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -131,7 +131,7 @@ namespace Utilities.API.Controllers
         public IActionResult SaveNewJurisOptions([FromBody] JurisOptionsModel jurisOptionsModel)
         {
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForNew(jurisOptionsModel);
-            this.CallCWS("FROIOptionsAdaptor.New", xmlTemplate, out string sreturnValue, true, false, jurisOptionsModel);
+            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, jurisOptionsModel);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);
@@ -152,7 +152,7 @@ namespace Utilities.API.Controllers
         public IActionResult SaveJurisOptions([FromBody] JurisOption jurisOption)
         {
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForEdit(jurisOption);
-            this.CallCWS("FROIOptionsAdaptor.Save", xmlTemplate, out string sreturnValue, true, false, jurisOption);
+            this.CallCWS("FroiOptionsAdaptor.Save", xmlTemplate, out _, true, false, jurisOption);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError(this.Errors[0].ErrorDescription);

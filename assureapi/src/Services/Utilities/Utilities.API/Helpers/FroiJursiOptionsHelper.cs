@@ -6,10 +6,12 @@ namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Drawing.Text;
     using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Threading.Tasks;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -39,73 +41,65 @@ namespace Utilities.API.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             if (configKeys.GetValue<string>("ResourceAPIBaseUrl") != null)
             {
-                using (var httpClient = new HttpClient())
+                var response = GetResourceRequestResponse(objUserLogin, authToken);
+                if (response != null)
                 {
-                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty, StringComparison.InvariantCultureIgnoreCase));
-                    if (configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                    }
-
-                    var response = httpClient.GetAsync("pages/740/resources?format=all");
-                    {
-                        GetResponseObjectJuris(jurisOptionsModel, objUserLogin, ref jobject, response);
-                    }
+                    GetResponseObjectJuris(jurisOptionsModel, objUserLogin, ref jobject, response);
                 }
 
-                var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+                if (jobject != null)
+                {
+                    var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
 
-                jurisOptionsModel.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
+                    jurisOptionsModel.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
 
-                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("reportDescription")).ToDictionary(x => x.Key, x => x.Value);
-                GetDescriptionList(filteredResoureItem, lstItem);
-                jurisOptionsModel.ReportDescriptionOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("reportDescription")).ToDictionary(x => x.Key, x => x.Value);
+                    GetDescriptionList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.ReportDescriptionOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimNumber")).ToDictionary(x => x.Key, x => x.Value);
-                GetClaimNumberList(filteredResoureItem, lstItem);
-                jurisOptionsModel.ClaimNumberOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimNumber")).ToDictionary(x => x.Key, x => x.Value);
+                    GetClaimNumberList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.ClaimNumberOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
-                GetClaimAdministratorList(filteredResoureItem, lstItem);
-                jurisOptionsModel.ClaimsAdministratorOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
+                    GetClaimAdministratorList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.ClaimsAdministratorOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
-                GetCarrierList(filteredResoureItem, lstItem);
-                jurisOptionsModel.CarrierOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
+                    GetCarrierList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.CarrierOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("financialReport")).ToDictionary(x => x.Key, x => x.Value);
-                GetFinancialReportingList(filteredResoureItem, lstItem);
-                jurisOptionsModel.FinancialReportingOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("financialReport")).ToDictionary(x => x.Key, x => x.Value);
+                    GetFinancialReportingList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.FinancialReportingOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
-                GetAttachToClaimList(filteredResoureItem, lstItem);
-                jurisOptionsModel.AttachToClaimOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
+                    GetAttachToClaimList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.AttachToClaimOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("sourceOfPreparer")).ToDictionary(x => x.Key, x => x.Value);
-                GetSourcePreparerList(filteredResoureItem, lstItem);
-                jurisOptionsModel.SourcePreparerOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("sourceOfPreparer")).ToDictionary(x => x.Key, x => x.Value);
+                    GetSourcePreparerList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.SourcePreparerOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("selectTPA")).ToDictionary(x => x.Key, x => x.Value);
-                GetSelectTPAOptionList(filteredResoureItem, lstItem);
-                jurisOptionsModel.SelectTPAOptionsList = lstItem;
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("selectTPA")).ToDictionary(x => x.Key, x => x.Value);
+                    GetSelectTPAOptionList(filteredResoureItem, lstItem);
+                    jurisOptionsModel.SelectTPAOptionsList = lstItem;
+                    filteredResoureItem.Clear();
+                }
             }
         }
 
@@ -123,110 +117,102 @@ namespace Utilities.API.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             if (configKeys.GetValue<string>("ResourceAPIBaseUrl") != null)
             {
-                using (var httpClient = new HttpClient())
+                var response = GetResourceRequestResponse(objUserLogin, authToken);
+                if (response != null)
                 {
-                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty, StringComparison.InvariantCultureIgnoreCase));
-                    if (configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                    }
-
-                    var response = httpClient.GetAsync("pages/730/resources?format=all");
-                    {
-                        GetResponseObjectFroi(froiOptionsModel, objUserLogin, ref jobject, response);
-                    }
+                    GetResponseObjectFroi(froiOptionsModel, objUserLogin, ref jobject, response);
                 }
 
-                var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
-                froiOptionsModel.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
+                if (jobject != null)
+                {
+                    var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+                    froiOptionsModel.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
 
-                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("reportDescription")).ToDictionary(x => x.Key, x => x.Value);
+                    var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("reportDescription")).ToDictionary(x => x.Key, x => x.Value);
 
-                GetDescriptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.ReportDescriptionOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    GetDescriptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.ReportDescriptionOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
-                GetClaimAdministratorList(filteredResoureItem, lstItem);
-                froiOptionsModel.ClaimsAdministratorOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
+                    GetClaimAdministratorList(filteredResoureItem, lstItem);
+                    froiOptionsModel.ClaimsAdministratorOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
-                GetCarrierList(filteredResoureItem, lstItem);
-                froiOptionsModel.CarrierOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
+                    GetCarrierList(filteredResoureItem, lstItem);
+                    froiOptionsModel.CarrierOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("contactInformation")).ToDictionary(x => x.Key, x => x.Value);
-                GetContactInfoList(filteredResoureItem, lstItem);
-                froiOptionsModel.ContactInformationOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("contactInformation")).ToDictionary(x => x.Key, x => x.Value);
+                    GetContactInfoList(filteredResoureItem, lstItem);
+                    froiOptionsModel.ContactInformationOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("titlePosition")).ToDictionary(x => x.Key, x => x.Value);
-                GetTitlePositionOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.TitlePositionOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("titlePosition")).ToDictionary(x => x.Key, x => x.Value);
+                    GetTitlePositionOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.TitlePositionOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("sourceOfPreparer")).ToDictionary(x => x.Key, x => x.Value);
-                GetSourcePreparerList(filteredResoureItem, lstItem);
-                froiOptionsModel.SourcePreparerOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("sourceOfPreparer")).ToDictionary(x => x.Key, x => x.Value);
+                    GetSourcePreparerList(filteredResoureItem, lstItem);
+                    froiOptionsModel.SourcePreparerOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
-                GetAttachToClaimList(filteredResoureItem, lstItem);
-                froiOptionsModel.AttachToClaimOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
+                    GetAttachToClaimList(filteredResoureItem, lstItem);
+                    froiOptionsModel.AttachToClaimOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printClaimNumber")).ToDictionary(x => x.Key, x => x.Value);
-                GetPrintClaimNumberOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.PrintClaimNumberOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printClaimNumber")).ToDictionary(x => x.Key, x => x.Value);
+                    GetPrintClaimNumberOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.PrintClaimNumberOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimNumber")).ToDictionary(x => x.Key, x => x.Value);
-                GetClaimNumberList(filteredResoureItem, lstItem);
-                froiOptionsModel.ClaimNumberOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimNumber")).ToDictionary(x => x.Key, x => x.Value);
+                    GetClaimNumberList(filteredResoureItem, lstItem);
+                    froiOptionsModel.ClaimNumberOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printNCCI")).ToDictionary(x => x.Key, x => x.Value);
-                GetPrintNCCIOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.PrintNCCIOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printNCCI")).ToDictionary(x => x.Key, x => x.Value);
+                    GetPrintNCCIOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.PrintNCCIOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("selectTPA")).ToDictionary(x => x.Key, x => x.Value);
-                GetSelectTPAOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.SelectTPAOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("selectTPA")).ToDictionary(x => x.Key, x => x.Value);
+                    GetSelectTPAOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.SelectTPAOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("workLoss")).ToDictionary(x => x.Key, x => x.Value);
-                GetWorkLossOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.WorkLossOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("workLoss")).ToDictionary(x => x.Key, x => x.Value);
+                    GetWorkLossOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.WorkLossOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionNebraskaTennessesse")).ToDictionary(x => x.Key, x => x.Value);
-                GetJurisdictionOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.JurisdictionNebraskaOptionsList = lstItem;
-                froiOptionsModel.JurisdictionTennessesseOptionsList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionNebraskaTennessesse")).ToDictionary(x => x.Key, x => x.Value);
+                    GetJurisdictionOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.JurisdictionNebraskaOptionsList = lstItem;
+                    froiOptionsModel.JurisdictionTennessesseOptionsList = lstItem;
+                    lstItem = new List<IDictionary<string, object>>();
+                    filteredResoureItem.Clear();
 
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionVirginia")).ToDictionary(x => x.Key, x => x.Value);
-                GetJurisdictionVirginiaOptionList(filteredResoureItem, lstItem);
-                froiOptionsModel.JurisdictionVirginiaOptionsList = lstItem;
-                filteredResoureItem.Clear();
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionVirginia")).ToDictionary(x => x.Key, x => x.Value);
+                    GetJurisdictionVirginiaOptionList(filteredResoureItem, lstItem);
+                    froiOptionsModel.JurisdictionVirginiaOptionsList = lstItem;
+                    filteredResoureItem.Clear();
+                }
             }
         }
 
@@ -242,14 +228,7 @@ namespace Utilities.API.Helpers
             string description = string.Empty;
             if (optionList != null)
             {
-                foreach (var keyValuePairs in optionList)
-                {
-                    if (Conversion.ConvertObjToInt(keyValuePairs["value"], objUserLogin.ClientId) == id)
-                    {
-                        description = Conversion.ConvertObjToStr(keyValuePairs["label"]);
-                        break;
-                    }
-                }
+                description = optionList.Where(option => Conversion.ConvertObjToInt(option["value"], objUserLogin.ClientId) == id).Select(option => Conversion.ConvertObjToStr(option["label"])).FirstOrDefault();
             }
 
             return description;
@@ -781,6 +760,27 @@ namespace Utilities.API.Helpers
                         break;
                 }
             }
+        }
+
+        private static Task<HttpResponseMessage> GetResourceRequestResponse(UserLogin objUserLogin, string authToken)
+        {
+            Task<HttpResponseMessage> httpResponseMessage = null;
+            IConfiguration configKeys = objUserLogin.Configuration;
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty, StringComparison.InvariantCultureIgnoreCase));
+                if (configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
+                }
+
+                httpResponseMessage = httpClient.GetAsync("pages/740/resources?format=all");
+            }
+
+            return httpResponseMessage;
         }
     }
 }
