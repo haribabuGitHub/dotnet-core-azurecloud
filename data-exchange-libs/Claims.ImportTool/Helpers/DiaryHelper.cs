@@ -58,39 +58,17 @@ namespace ImportTools.Helpers
         //psable added for dairy send changes
         public void CreateDiaryForValidation(Globals Globals, ConnectionStrings connectionStrings)
         {
-            string sdiarynotes;
-            string AttachTableId;
-            string entryName;
+            
 
             try
             {
-                if (Globals.DiaryNotification)
+                if (Globals.DiaryNotificationToAdj)
                 {
                     List<ImportToolDataModel> importcountlist = _DbLayer.GetStagingRecordsForJobId(Globals);
 
                     foreach (ImportToolDataModel list in importcountlist)
                     {
-                        if (list.Errors.ContainsKey(Globals.ValidationErrors) && (list.Errors[Globals.ValidationErrors].Count > 0) && (((IDictionary<string, object>)list.InputObject).ContainsKey("dairyRecordId") && ((IDictionary<string, object>)list.InputObject).ContainsKey((string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"])))
-                        {
-                            AttachTableId = (string)((IDictionary<string, object>)list.InputObject)[(string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"]];
-
-                            sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
-
-                            entryName = (string)((IDictionary<string, object>)list.InputObject)["diaryEntryName"];
-                            if (string.IsNullOrEmpty(entryName))
-                            {
-                                entryName = Globals.ImportTaskType + " Job for Job Id " + Globals.JobId + "  failed.";
-                            }
-                            if (Globals.DiaryNotificationToAdj)
-                            {
-                                string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
-                                if (rmUserID != "0")
-                                {
-                                    string loginName = GetUserName(connectionStrings, Convert.ToInt32(rmUserID));
-                                    SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, loginName);
-                                }
-                            }
-                        }
+                        CreateDairy(Globals, list, connectionStrings);
                     }
                 }
                 
@@ -102,6 +80,33 @@ namespace ImportTools.Helpers
                 throw;
             }
 
+        }
+
+        public void CreateDairy(Globals Globals, ImportToolDataModel list, ConnectionStrings connectionStrings)
+        {
+            string sdiarynotes;
+            string AttachTableId;
+            string entryName;
+            if (list.Errors.ContainsKey(Globals.ValidationErrors) && (list.Errors[Globals.ValidationErrors].Count > 0) && (((IDictionary<string, object>)list.InputObject).ContainsKey("dairyRecordId") && ((IDictionary<string, object>)list.InputObject).ContainsKey((string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"])))
+            {
+                AttachTableId = (string)((IDictionary<string, object>)list.InputObject)[(string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"]];
+
+                sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
+
+                entryName = (string)((IDictionary<string, object>)list.InputObject)["diaryEntryName"];
+                if (string.IsNullOrEmpty(entryName))
+                {
+                    entryName = Globals.ImportTaskType + " Job for Job Id " + Globals.JobId + "  failed.";
+                }
+
+                string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
+                if (rmUserID != "0")
+                {
+                    string loginName = GetUserName(connectionStrings, Convert.ToInt32(rmUserID));
+                    SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, loginName);
+                }
+
+            }
         }
 
         public void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser)
