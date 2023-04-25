@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
 using System.Data;
@@ -164,14 +163,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objCache != null)
-				{
-					objCache.Dispose();
-				}
-				if (objReader != null)
-				{
-					objReader.Close();
-				}
+				objCache?.Dispose();
+				objReader?.Close();				
 			}
 			return p_objXmlDoc;
 		}
@@ -283,14 +276,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objReader != null)
-				{
-					objReader.Dispose();
-				}
-				if (objConn != null)
-				{
-					objConn.Dispose();
-				}
+				objReader?.Dispose();
+				objConn?.Dispose();
 			}
 
 			return p_objXmlDoc;
@@ -356,10 +343,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objConn != null)
-				{
-					objConn.Dispose();
-				}
+				objConn?.Dispose();
 			}
 
 			return p_objXmlDoc;
@@ -483,14 +467,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objReader != null)
-				{
-					objReader.Dispose();
-				}
-				if (objConn != null)
-				{
-					objConn.Dispose();
-				}
+				objReader?.Dispose();
+				objConn?.Dispose();
 			}
 			return p_objXmlDoc;
 		}
@@ -561,10 +539,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objReader != null)
-				{
-					objReader.Dispose();
-				}
+				objReader?.Dispose();
 			}
 			return p_objXmlDoc;
 		}
@@ -593,11 +568,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				if (filter)
 				{
-					sSql = GetformQuery(m_sFormName, iFilterEntity, iFilterJurisID);
+					sSql = GetFormQuery(m_sFormName, iFilterEntity, iFilterJurisID);
 				}
 				else
 				{
-					sSql = GetformQuery(m_sFormName);
+					sSql = GetFormQuery(m_sFormName);
 				}
 				objReader = DbFactory.GetDbReader(m_sConnectionString, sSql);
 
@@ -617,10 +592,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objReader != null)
-				{
-					objReader.Dispose();
-				}
+				objReader?.Dispose();
 			}
 			return p_objXmlDoc;
 		}
@@ -1002,7 +974,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				throw new RMAppException(Globalization.GetString("FROIOptions.Initialize.Error", m_iClientId), p_objEx);
 			}
 		}
-		private string GetSelectedEId(XmlDocument p_objXmlDoc, string sSelectedEID, string nodeName)
+		private static string GetSelectedEId(XmlDocument p_objXmlDoc, string sSelectedEID, string nodeName)
 		{
 
 			if (sSelectedEID != "-1" && nodeName.Equals("SelOrgHier")) // In case sone entity is selected
@@ -1022,7 +994,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return sSelectedEID;
 		}
 
-		private string GetQuery(string m_sFormName)
+		private static string GetQuery(string m_sFormName)
 		{
 			string sSql;
 
@@ -1147,7 +1119,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return p_objXmlDoc;
 		}
 
-		private string GetformQuery(string m_sFormName, int filterEntityId, int filterJurisId)
+		private static string GetFormQuery(string m_sFormName, int filterEntityId, int filterJurisId)
 		{
 			string sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS WHERE JURIS_ROW_ID = "
 					+ filterJurisId
@@ -1157,13 +1129,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return sSql;
 		}
 
-		private string GetformQuery(string m_sFormName)
+		private static string GetFormQuery(string m_sFormName)
 		{
 			string sSql = "SELECT * FROM " + m_sFormName + "_OPTIONS";
 			return sSql;
 		}
 
-		private string GetNodevalue(XmlDocument p_objXmlDoc, string key)
+		private static string GetNodevalue(XmlDocument p_objXmlDoc, string key)
 		{
 			string skey = "";
 			if (p_objXmlDoc.SelectSingleNode(key) != null)
@@ -1275,7 +1247,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			objparams.Add("sFroiTpaEid", sFroiTpaEid);
 			return objparams;
 		}
-		private Dictionary<string, string> GetClaimAdministrator(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
+		private static Dictionary<string, string> GetClaimAdministrator(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			if (p_objXmlDoc.SelectSingleNode("//ClaimAdministrator") != null)
 			{
@@ -1295,7 +1267,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return objparams;
 		}
-		private Dictionary<string, string> GetClaimCarrier(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
+		private static Dictionary<string, string> GetClaimCarrier(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			if (p_objXmlDoc.SelectSingleNode("//Carrier") != null)
 			{
@@ -1310,7 +1282,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return objparams;
 		}
-		private Dictionary<string, string> GetParentOptions(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
+		private static Dictionary<string, string> GetParentOptions(XmlDocument p_objXmlDoc, Dictionary<string, string> objparams)
 		{
 			// Nebraska
 			if (p_objXmlDoc.SelectSingleNode("//NEParentOption") != null)

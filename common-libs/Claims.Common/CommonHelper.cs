@@ -4,12 +4,17 @@
 
 namespace Claims.Common
 {
+    using Claims.Security.Encryption;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net.Http.Headers;
+    using System.Net.Http;
     using System.Reflection;
+    using System.Threading.Tasks;
     using System.Xml.Serialization;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// CommonHelper.
@@ -65,6 +70,26 @@ namespace Claims.Common
             }
 
             return t;
+        }
+
+        public static Task<HttpResponseMessage> GetResourceRequestResponse(IConfiguration configKeys, int clientId, string authToken, string url, string baseAddressKey)
+        {
+            Task<HttpResponseMessage> httpResponseMessage = null;
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>(baseAddressKey));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty, StringComparison.InvariantCultureIgnoreCase));
+                if (configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
+                }
+
+                httpResponseMessage = httpClient.GetAsync(url);
+            }
+
+            return httpResponseMessage;
         }
 
     }

@@ -79,7 +79,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, froiOptions, "froioptions");
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -104,7 +104,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -127,7 +127,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -151,11 +151,11 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.Delete", xmlTemplate, out _, false, false, froiOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            return new OkObjectResult(true);
+            return this.Ok(true);
         }
 
         /// <summary>
@@ -174,7 +174,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIHistory", xmlTemplate, out string sreturnValue, false, true, froiOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -197,7 +197,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, froiOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -218,7 +218,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.Save", xmlHelper, out _, true, false, froiOption);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 

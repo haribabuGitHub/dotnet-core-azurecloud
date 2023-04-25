@@ -9,7 +9,6 @@ namespace Utilities.API.Helpers
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
-    using Claims.Models;
     using Claims.Security;
     using Utilities.Application.Models.Common;
     using Utilities.Application.Models.FroiOptions;

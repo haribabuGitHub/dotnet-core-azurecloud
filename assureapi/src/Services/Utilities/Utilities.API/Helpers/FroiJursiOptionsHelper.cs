@@ -4,18 +4,13 @@
 
 namespace Utilities.API.Helpers
 {
-    using System;
     using System.Collections.Generic;
-    using System.Drawing.Text;
     using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Threading.Tasks;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
@@ -41,7 +36,7 @@ namespace Utilities.API.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             if (configKeys.GetValue<string>("ResourceAPIBaseUrl") != null)
             {
-                var response = GetResourceRequestResponse(objUserLogin, authToken);
+                var response = CommonHelper.GetResourceRequestResponse(objUserLogin.Configuration, objUserLogin.ClientId, authToken, "ResourceAPIBaseUrl", "pages/740/resources?format=all");
                 if (response != null)
                 {
                     GetResponseObjectJuris(jurisOptionsModel, objUserLogin, ref jobject, response);
@@ -117,7 +112,7 @@ namespace Utilities.API.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             if (configKeys.GetValue<string>("ResourceAPIBaseUrl") != null)
             {
-                var response = GetResourceRequestResponse(objUserLogin, authToken);
+                var response = CommonHelper.GetResourceRequestResponse(objUserLogin.Configuration, objUserLogin.ClientId, authToken, "ResourceAPIBaseUrl", "pages/730/resources?format=all");
                 if (response != null)
                 {
                     GetResponseObjectFroi(froiOptionsModel, objUserLogin, ref jobject, response);
@@ -760,27 +755,6 @@ namespace Utilities.API.Helpers
                         break;
                 }
             }
-        }
-
-        private static Task<HttpResponseMessage> GetResourceRequestResponse(UserLogin objUserLogin, string authToken)
-        {
-            Task<HttpResponseMessage> httpResponseMessage = null;
-            IConfiguration configKeys = objUserLogin.Configuration;
-            using (var httpClient = new HttpClient())
-            {
-                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
-                httpClient.DefaultRequestHeaders.Accept.Clear();
-                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty, StringComparison.InvariantCultureIgnoreCase));
-                if (configKeys.GetValue<bool>("CloudDeployed"))
-                {
-                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                }
-
-                httpResponseMessage = httpClient.GetAsync("pages/740/resources?format=all");
-            }
-
-            return httpResponseMessage;
         }
     }
 }

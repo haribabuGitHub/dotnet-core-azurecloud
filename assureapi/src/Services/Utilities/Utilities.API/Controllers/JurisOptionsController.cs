@@ -65,7 +65,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, true, true, jurisOptions);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -89,7 +89,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.GetFROIOptions", xmlTemplate, out string sreturnValue, false, true, jurisOption);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -113,7 +113,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.Delete", xmlTemplate, out _, false, false, jurisOptionsModel);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -134,7 +134,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, jurisOptionsModel);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
@@ -155,7 +155,7 @@ namespace Utilities.API.Controllers
             this.CallCWS("FroiOptionsAdaptor.Save", xmlTemplate, out _, true, false, jurisOption);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
+                this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 

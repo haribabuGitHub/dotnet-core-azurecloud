@@ -59,7 +59,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions; // Application layer component			
+			FroiOptions objFROIOptions;			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -119,7 +119,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions; // Application layer component			
+			FroiOptions objFROIOptions;			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
@@ -149,7 +149,7 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool GetFROIHistory(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FroiOptions objFROIOptions; // Application layer component			
+			FroiOptions objFROIOptions;			
 			try
 			{
                 objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
