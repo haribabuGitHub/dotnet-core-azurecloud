@@ -67,7 +67,7 @@ namespace ClaimsUtilitiesFroiOptionsTestProject
             this.mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
             this.mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
             this.hostingEnv = new Mock<IWebHostEnvironment>();
-            this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
+            this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\net7.0");
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
             List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "froioptions" };

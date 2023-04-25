@@ -8,6 +8,7 @@ namespace Utilities.API.Helpers
     using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
+    using System.Threading.Tasks;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -66,7 +67,7 @@ namespace Utilities.API.Helpers
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier") || x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
                     GetCarrierList(filteredResoureItem, lstItem);
                     jurisOptionsModel.CarrierOptionsList = lstItem;
                     lstItem = new List<IDictionary<string, object>>();
@@ -136,7 +137,7 @@ namespace Utilities.API.Helpers
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("carrier") || x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
                     GetCarrierList(filteredResoureItem, lstItem);
                     froiOptionsModel.CarrierOptionsList = lstItem;
                     lstItem = new List<IDictionary<string, object>>();
@@ -166,7 +167,7 @@ namespace Utilities.API.Helpers
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printClaimNumber")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
                     GetPrintClaimNumberOptionList(filteredResoureItem, lstItem);
                     froiOptionsModel.PrintClaimNumberOptionsList = lstItem;
                     lstItem = new List<IDictionary<string, object>>();
@@ -178,7 +179,7 @@ namespace Utilities.API.Helpers
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printNCCI")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("attachToClaim")).ToDictionary(x => x.Key, x => x.Value);
                     GetPrintNCCIOptionList(filteredResoureItem, lstItem);
                     froiOptionsModel.PrintNCCIOptionsList = lstItem;
                     lstItem = new List<IDictionary<string, object>>();
@@ -196,14 +197,14 @@ namespace Utilities.API.Helpers
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionNebraskaTennessesse")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionNebraskaTennessesse") || x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
                     GetJurisdictionOptionList(filteredResoureItem, lstItem);
                     froiOptionsModel.JurisdictionNebraskaOptionsList = lstItem;
                     froiOptionsModel.JurisdictionTennessesseOptionsList = lstItem;
                     lstItem = new List<IDictionary<string, object>>();
                     filteredResoureItem.Clear();
 
-                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionVirginia")).ToDictionary(x => x.Key, x => x.Value);
+                    filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisdictionNebraskaTennessesse") || x.Key.Contains("claimAdministrator")).ToDictionary(x => x.Key, x => x.Value);
                     GetJurisdictionVirginiaOptionList(filteredResoureItem, lstItem);
                     froiOptionsModel.JurisdictionVirginiaOptionsList = lstItem;
                     filteredResoureItem.Clear();
@@ -236,7 +237,7 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">The Userlogin Object.</param>
         /// <param name="jobject">The Json Object.</param>
         /// <param name="response">The respons of object.</param>
-        private static void GetResponseObjectJuris(JurisOptionsModel jurisOptionsModel, UserLogin objUserLogin, ref JObject jobject, System.Threading.Tasks.Task<HttpResponseMessage> response)
+        private static void GetResponseObjectJuris(JurisOptionsModel jurisOptionsModel, UserLogin objUserLogin, ref JObject jobject, Task<HttpResponseMessage> response)
         {
             if (response.Result.IsSuccessStatusCode)
             {
@@ -260,7 +261,7 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">The Userlogin Object.</param>
         /// <param name="jobject">The Json Object.</param>
         /// <param name="response">The respons of object.</param>
-        private static void GetResponseObjectFroi(FroiOptionsModel froiOptionsModel, UserLogin objUserLogin, ref JObject jobject, System.Threading.Tasks.Task<HttpResponseMessage> response)
+        private static void GetResponseObjectFroi(FroiOptionsModel froiOptionsModel, UserLogin objUserLogin, ref JObject jobject, Task<HttpResponseMessage> response)
         {
             if (response.Result.IsSuccessStatusCode)
             {
@@ -398,7 +399,7 @@ namespace Utilities.API.Helpers
                 dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "carrier_option1":
+                    case "claimAdministrator_option2":
                         objItem.value = 1;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
@@ -619,12 +620,12 @@ namespace Utilities.API.Helpers
                 dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "printClaimNumber_option1":
+                    case "attachToClaim_option2":
                         objItem.value = 0;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
-                    case "printClaimNumber_option2":
+                    case "attachToClaim_option1":
                         objItem.value = 1;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
@@ -647,12 +648,12 @@ namespace Utilities.API.Helpers
                 dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "printNCCI_option1":
+                    case "attachToClaim_option2":
                         objItem.value = 2;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
-                    case "printNCCI_option2":
+                    case "attachToClaim_option1":
                         objItem.value = 1;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
@@ -708,7 +709,7 @@ namespace Utilities.API.Helpers
                 dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "jurisdictionNebraskaTennessesse_option1":
+                    case "claimAdministrator_option2":
                         objItem.value = 1;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
@@ -741,12 +742,12 @@ namespace Utilities.API.Helpers
                 dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "jurisdictionVirginia_option1":
+                    case "claimAdministrator_option2":
                         objItem.value = 1;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
-                    case "jurisdictionVirginia_option2":
+                    case "jurisdictionNebraskaTennessesse_option2":
                         objItem.value = 2;
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);

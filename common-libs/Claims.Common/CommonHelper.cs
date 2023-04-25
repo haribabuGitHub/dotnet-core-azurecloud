@@ -72,9 +72,9 @@ namespace Claims.Common
             return t;
         }
 
-        public static Task<HttpResponseMessage> GetResourceRequestResponse(IConfiguration configKeys, int clientId, string authToken, string url, string baseAddressKey)
+        public static async Task<HttpResponseMessage> GetResourceRequestResponse(IConfiguration configKeys, int clientId, string authToken, string baseAddressKey, string url)
         {
-            Task<HttpResponseMessage> httpResponseMessage = null;
+            HttpResponseMessage httpResponseMessage = null;
             using (var httpClient = new HttpClient())
             {
                 httpClient.BaseAddress = new Uri(configKeys.GetValue<string>(baseAddressKey));
@@ -86,7 +86,7 @@ namespace Claims.Common
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
                 }
 
-                httpResponseMessage = httpClient.GetAsync(url);
+                httpResponseMessage = await httpClient.GetAsync(url);
             }
 
             return httpResponseMessage;

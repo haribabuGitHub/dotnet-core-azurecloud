@@ -43,7 +43,7 @@ namespace Utilities.API.Controllers
         /// <returns>The Juris Options Drop Down Details.</returns>
         [Route("JurisOptionsDetails", Name = "jurisoptions_view2")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "froiOptions")]
         public IActionResult GetJurisOptionsDropDownDetails()
         {
             JurisOptionsModel jurisOptions = new JurisOptionsModel();
@@ -57,7 +57,7 @@ namespace Utilities.API.Controllers
         /// <returns>The juris Options Details.</returns>
         [Route("", Name = "jurisoptions_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "froiOptions")]
         public IActionResult GetJurisOptions()
         {
             JurisOptionsModel jurisOptions = new JurisOptionsModel();
@@ -81,7 +81,7 @@ namespace Utilities.API.Controllers
         /// <returns>Get the Juris Option.</returns>
         [Route("{rowId}", Name = "jurisoptions_view3")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "froiOptions")]
         public IActionResult GetJurisOption([FromRoute] string rowId)
         {
             JurisOption jurisOption = new JurisOption();
@@ -105,7 +105,7 @@ namespace Utilities.API.Controllers
         /// <returns>Delete the Juris Option Row.</returns>
         [Route("{rowId}", Name = "jurisoptions_update3")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "froiOptions")]
         public IActionResult DeleteJurisOption([FromRoute] string rowId)
         {
             JurisOptionsModel jurisOptionsModel = new JurisOptionsModel();
@@ -127,7 +127,7 @@ namespace Utilities.API.Controllers
         /// <returns>Get the Juris History.</returns>
         [Route("New", Name = "jurisoptions_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "froiOptions")]
         public IActionResult SaveNewJurisOptions([FromBody] JurisOptionsModel jurisOptionsModel)
         {
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForNew(jurisOptionsModel);
@@ -148,7 +148,7 @@ namespace Utilities.API.Controllers
         /// <returns>The Juris Options Details save.</returns>
         [Route("", Name = "jurisoptions_update1")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "froiOptions")]
         public IActionResult SaveJurisOptions([FromBody] JurisOption jurisOption)
         {
             XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForEdit(jurisOption);
