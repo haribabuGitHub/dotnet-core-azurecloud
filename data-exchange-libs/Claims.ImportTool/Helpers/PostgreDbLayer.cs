@@ -356,7 +356,7 @@ namespace ImportTools.Helpers
         {
             Dictionary<string, dynamic> dicParam = new Dictionary<string, dynamic>
             {
-                { "@JobId", Globals.JobId }
+                { "@JobId", Globals.JobId.ToString() }
             };
             string cmdst = "Select Data from " + Globals.ImportType + " Where jobid =@JobId";
             return this.ImportToolDataModelPostgreDbHelper.GetRecords(cmdst, dicParam);
