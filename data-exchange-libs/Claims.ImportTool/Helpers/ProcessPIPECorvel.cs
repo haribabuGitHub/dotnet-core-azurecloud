@@ -1,6 +1,7 @@
 ﻿using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -27,7 +28,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <returns></returns>
         /// //sbose34 added a parameter of Globals class object
-        public void ProcessData(char separator, Globals Globals)
+        public bool ProcessData(char separator, Globals Globals)
         {
 
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
@@ -59,6 +60,7 @@ namespace ImportTools.Helpers
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
+            return true;
         }
         //sbose34 added a parameter of Globals class object
         public void CreateJson(DataRow objrow, BaseHelper objBasehelp, Globals Globals)
@@ -111,8 +113,9 @@ namespace ImportTools.Helpers
                     AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, Globals);
 
                 }
-
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
+                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
+                RowObj.Add("Sourceobject", SourceObject);
+                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals, RowObj["Sourceobject"]);
 
             }
             catch (Exception e)
@@ -129,7 +132,7 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
-            Tuple<string, string> parentProperty = null;
+            Tuple<string, string> parentProperty = new Tuple<string, string>(string.Empty, string.Empty);
 
             Globals.RawConfig.ForEach(
                     config =>

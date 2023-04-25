@@ -127,6 +127,19 @@ namespace ImportTools.Models
         public string AttachTableToDiary { get; set; }
 
     }
+    public class HeaderMappingConfigMedataContent
+    {
+        public string SourceFieldname { get; set; }
+
+        public string Sourcekeyname { get; set; }
+    }
+
+    public class TrailerMappingConfigMedataContent
+    {
+        public string SourceFieldname { get; set; }
+
+        public string Sourcekeyname { get; set; }
+    }
 
     public class FieldMapping
     {

@@ -231,6 +231,7 @@ namespace ImportTools.Helpers
             //sbose34 created common class object
             CommonService Common = null;
             Common = new CommonService();
+            RmAApi rmAApi = new RmAApi();
             try
             {
                 objDynamic = JsonConvert.DeserializeObject<dynamic>(sresponse);
@@ -247,12 +248,12 @@ namespace ImportTools.Helpers
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportErrors) && (importToolDataModel.Errors[Globals.ImportErrors].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.Sourceobject, Globals);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportErrors], Globals.ImportErrors, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
 
                 if (importToolDataModel.Errors.ContainsKey(Globals.ImportWarnings) && (importToolDataModel.Errors[Globals.ImportWarnings].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals);
+                    _Logger.LogErrorsinStaging(importToolDataModel.Errors[Globals.ImportWarnings], Globals.ImportWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
             }
             catch (Exception)
@@ -431,11 +432,11 @@ namespace ImportTools.Helpers
 
                 if (finaloutputobject.Errors.ContainsKey(Globals.ImportErrors) && (finaloutputobject.Errors[Globals.ImportErrors].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals);
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportErrors], Globals.ImportErrors, finaloutputobject.InputObject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
                 if (finaloutputobject.Errors.ContainsKey(Globals.ImportWarnings) && (finaloutputobject.Errors[Globals.ImportWarnings].Count > 0))
                 {
-                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals);
+                    _Logger.LogErrorsinStaging(finaloutputobject.Errors[Globals.ImportWarnings], Globals.ImportWarnings, finaloutputobject.Sourceobject, Globals, RmAApi.GetSourceErrorField(Globals), Convert.ToString(RmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                 }
 
             }

@@ -106,6 +106,10 @@ namespace ImportTools.Helpers
                     metadata_section = metadata_section.GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Metadata");
                 }
                 Globals.Metadata = metadata_section.Get<MappingConfigMetadataContent>();
+                var header_metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Header").GetSection("Metadata");
+                Globals.HeaderMetadata = header_metadata_section.Get<HeaderMappingConfigMedataContent>();
+                var trailer_metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Trailer").GetSection("Metadata");
+                Globals.TrailerMetadata = trailer_metadata_section.Get<TrailerMappingConfigMedataContent>();
             }
             catch (Exception ex)
             {
@@ -134,7 +138,7 @@ namespace ImportTools.Helpers
             {
                 fileextention = "xml"; //sbose34 added for BEAKON
             }
-            if (string.Equals(Globals.FileFormat, "QUERY"))
+            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
             {
                 fileextention = "txt"; //sbose34 added for MMSEA
             }
@@ -404,6 +408,28 @@ namespace ImportTools.Helpers
                 var fieldmappingsection = m_oConfig.GetSection("Mapping").GetSection("FieldMapping").GetSection(Globals.ImportType).GetSection("Fields");
                 List<FieldMapping> lstFieldMapping = fieldmappingsection.Get<List<FieldMapping>>();
 
+                //sbose34 added for RMA-99987 -start
+                var headersection = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Header").GetSection("Fields");
+                Globals.HeaderRawConfig = headersection.Get<List<MappingConfigField>>();
+
+                var trailersection = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Trailer").GetSection("Fields");
+                Globals.TrailerRawConfig = trailersection.Get<List<MappingConfigField>>();
+
+                var header_metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Header").GetSection("Metadata");
+                Globals.HeaderMetadata = header_metadata_section.Get<HeaderMappingConfigMedataContent>();
+
+                var trailer_metadata_section = m_oConfig.GetSection("Mapping").GetSection("Tools").GetSection(Globals.ImportTaskType).GetSection(Globals.FileFormat).GetSection(Globals.ImportType).GetSection("Trailer").GetSection("Metadata");
+                Globals.TrailerMetadata = trailer_metadata_section.Get<TrailerMappingConfigMedataContent>();
+
+                if (Globals.HeaderRawConfig != null)
+                {
+                    HeaderConfigBuilder(lstFieldMapping, Globals);
+                }
+                if (Globals.TrailerRawConfig != null)
+                {
+                    TrailerConfigBuilder(lstFieldMapping, Globals);
+                }
+                //sbose34 added for RMA-99987 -end
                 ConfigBuilder(lstFieldMapping, Globals);
 
             }
@@ -416,6 +442,47 @@ namespace ImportTools.Helpers
 
         }
 
+        //sbose34 added for Header Record - RMA - 99987 -start
+        private void HeaderConfigBuilder(List<FieldMapping> lstFieldMapping, Globals Globals)
+        {
+            Globals.HeaderRawConfig.AsParallel().ForAll(record =>
+            {
+                if (!string.IsNullOrEmpty(record.Fieldlink))
+                {
+                    foreach (string fieldlink in record.Fieldlink.Split(','))
+                    {
+                        FieldMapping mappingobject = lstFieldMapping.FirstOrDefault(x => !string.IsNullOrEmpty(x.FieldName) && string.Equals(x.FieldName.Trim(), fieldlink.Trim(), StringComparison.InvariantCultureIgnoreCase));
+                        if (mappingobject != null)
+                        {
+                            GetParentProperty(record, mappingobject);
+
+                        }
+                    }
+                }
+            });
+        }
+        //sbose34 added for Header Record - RMA - 99987 -end
+
+        //sbose34 added for Trailer Record- RMA - 99987 -start
+        private void TrailerConfigBuilder(List<FieldMapping> lstFieldMapping, Globals Globals)
+        {
+            Globals.TrailerRawConfig.AsParallel().ForAll(record =>
+            {
+                if (!string.IsNullOrEmpty(record.Fieldlink))
+                {
+                    foreach (string fieldlink in record.Fieldlink.Split(','))
+                    {
+                        FieldMapping mappingobject = lstFieldMapping.FirstOrDefault(x => !string.IsNullOrEmpty(x.FieldName) && string.Equals(x.FieldName.Trim(), fieldlink.Trim(), StringComparison.InvariantCultureIgnoreCase));
+                        if (mappingobject != null)
+                        {
+                            GetParentProperty(record, mappingobject);
+
+                        }
+                    }
+                }
+            });
+        }
+        //sbose34 added for Header Record - RMA - 99987 -end
         private void ConfigBuilder(List<FieldMapping> lstFieldMapping, Globals Globals)
         {
             Globals.RawConfig.AsParallel().ForAll(record =>
@@ -462,12 +529,13 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
             string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+            RmAApi rmAApi = new RmAApi();
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
             if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
             {
-                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
+                _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
             else
             {
@@ -479,13 +547,14 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added a paramter Globals class 
-        public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals)
+        public void InsertfileDataintoStaging(ExpandoObject rowObj, List<string> requiredfieldvalidation, Globals Globals, List<MappingConfigField> SourceObject)
         {
             //sbose34 created common and RmAApi class object
             CommonService Common = null;
             Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
+            ImportToolDataModel importToolDataModel = new ImportToolDataModel();
             try
             {
                 ImportToolDataModel details = new ImportToolDataModel
@@ -499,7 +568,7 @@ namespace ImportTools.Helpers
                     DataVerification = Globals.PerformDataVerification,
                     JobId = Globals.JobId,
                     ClaimsDsnName = Globals.DSNName,
-                    Sourceobject = Globals.RawConfig,
+                    Sourceobject = SourceObject,
                     TaskType = Globals.ImportTaskType,
                     ImportType = Globals.ImportType,
                     ValidationDone = false,
@@ -577,6 +646,7 @@ namespace ImportTools.Helpers
             //sbose34 created common class object
             CommonService Common = null;
             Common = new CommonService();
+            RmAApi rmAApi = new RmAApi();
             try
             {
                 string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolImportData";
@@ -585,7 +655,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else
@@ -608,6 +678,7 @@ namespace ImportTools.Helpers
             //sbose34 created common class object
             CommonService Common = null;
             Common = new CommonService();
+            RmAApi rmAApi = new RmAApi();
             try
             {
                 string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolPostImportData";
@@ -616,7 +687,7 @@ namespace ImportTools.Helpers
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
                 {
-                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals);
+                    _Logger.WriteLoginStaging(aPIMessage.Message, Globals.ProcessLog, importToolDataModel.InputObject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
                     return null;
                 }
                 else
@@ -632,6 +703,61 @@ namespace ImportTools.Helpers
                 throw;
             }
 
+        }
+
+        //sbose34 added for HeaderTrailer File Process- RMA-99987
+        public bool CallruleEngineforFileAuthentication(ImportToolDataModel importToolDataModel, Globals Globals, IdatabaseCommonLayer _dbLayer)
+        {
+            CommonService Common = null;
+            Common = new CommonService();
+            RmAApi rmAApi = new RmAApi();
+            string sresponse;
+            string sURL = string.Empty;
+            bool result = true;
+            LoggingProcess loggingProcess = new LoggingProcess(_dbLayer);
+            List<string> Errors = new List<string>();
+
+            try
+            {
+                // Calling Rule Engine for Header Record
+                sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolFileAuthentication";
+                sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+                ApiMessage aPIMessageHeader = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
+
+                if ((aPIMessageHeader.Message != null) && (aPIMessageHeader.Type != null))
+                {
+                    result = false;
+                    _Logger.WriteLoginStaging(aPIMessageHeader.Message, Globals.ProcessLog, importToolDataModel.HeaderJson, Globals, Globals.HeaderMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname)));
+                }
+                else
+                {
+                    ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(sresponse);
+                    response.Id = importToolDataModel.Id;
+                    if (response.Errors.Count > 0)
+                    {
+                        if (response.Errors.Keys.Contains("headerValidationerrors"))
+                        {
+                            loggingProcess.LogErrorsinStaging(response.Errors["headerValidationerrors"], Globals.ValidationErrors, importToolDataModel.HeaderJson, Globals, Globals.HeaderMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname)));
+                            result = false;
+                            Common.ProcesslogforHeaderTrailer(Globals, Globals.HeaderMetadata.SourceFieldname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.HeaderJson, Globals.HeaderMetadata.SourceFieldname).ToString()), Globals.HeaderMetadata.Sourcekeyname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname).ToString()), "Invalid Header Record File. Please refer validation log file for more details.");
+                        }
+                        if (response.Errors.Keys.Contains("trailerValidationerrors"))
+                        {
+                            loggingProcess.LogErrorsinStaging(response.Errors["trailerValidationerrors"], Globals.ValidationErrors, importToolDataModel.TrailerJson, Globals, Globals.TrailerMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.TrailerJson, Globals.TrailerMetadata.Sourcekeyname)));
+                            result = false;
+                            Common.ProcesslogforHeaderTrailer(Globals, Globals.TrailerMetadata.SourceFieldname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.TrailerJson, Globals.TrailerMetadata.SourceFieldname).ToString()), Globals.TrailerMetadata.Sourcekeyname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.TrailerJson, Globals.TrailerMetadata.Sourcekeyname).ToString()), "Invalid Trailer Record File. Please refer validation log file for more details.");
+                        }
+                    }
+                }
+
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
+                throw;
+            }
         }
     }
 }
