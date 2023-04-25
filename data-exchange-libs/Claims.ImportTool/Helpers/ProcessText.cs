@@ -230,7 +230,7 @@ namespace ImportTools.Helpers
             }
             catch (Exception e)
             {
-                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading headertrailer file: " + e.Message, errorreported: "true");
+                Common.AddProcessLog(Globals, "", RowObj, message: "Error occured while reading input file: " + e.Message, errorreported: "true");
                 throw;
             }
         }
