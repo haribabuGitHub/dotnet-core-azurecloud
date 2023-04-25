@@ -195,6 +195,33 @@ namespace ImportTools.Helpers
             return srecordname;
         }
 
+        //sbose34 added for Header Trailer Record -RMA- 99987
+
+        public void ProcesslogforHeaderTrailer(Globals Globals, string fieldname, string srecordname, string sourcekeyname, string sourcekeyvalue, string message = "")
+        {
+            ProcessLogObject ProcessLogObject = null;
+            RmAApi rmAApi = new RmAApi();
+            string recordimported = "false", recordvalid = "false", errorreported = "true";
+
+            ProcessLogList(Globals);
+            ProcessLogObject = new ProcessLogObject()
+            {
+                Recordimported = recordimported,
+                Recordvalid = recordvalid,
+
+                Fieldname = fieldname,
+                Recordname = srecordname,
+                Message = message,
+                Sourcekeyname = sourcekeyname,
+                Sourcekeyvalue = sourcekeyvalue,
+
+                Errorreported = errorreported,
+                Jobid = Globals.JobId
+            };
+
+            Globals.ProcessLogList.Add(message, ProcessLogObject);
+
+        }
 
         public bool PropertyExists(dynamic obj, string name)
         {

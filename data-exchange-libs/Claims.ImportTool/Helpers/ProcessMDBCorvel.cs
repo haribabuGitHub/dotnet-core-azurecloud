@@ -1,6 +1,7 @@
 ﻿using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -24,7 +25,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <returns></returns>
         /// //sbose34 added a parameter of Globals class object
-        public void ProcessData(char separator, Globals Globals)
+        public bool ProcessData(char separator, Globals Globals)
         {
             string ConnectionString = string.Empty;
 
@@ -79,6 +80,7 @@ namespace ImportTools.Helpers
                 throw;
             }
 
+            return true;
         }
 
         //sbose34 added a parameter of Globals class object
@@ -136,7 +138,7 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             List<IDictionary<string, dynamic>> childRecordList = new List<IDictionary<string, dynamic>>();
             IDictionary<string, dynamic> childRecord = new ExpandoObject();
-            Tuple<string, string> parentProperty = null;
+            Tuple<string, string> parentProperty = new Tuple<string, string>(string.Empty, string.Empty);
             Globals.RawConfig.ForEach(
                 config =>
                 {
@@ -162,8 +164,9 @@ namespace ImportTools.Helpers
             childRecordList.Add(childRecord);
             childRecord = new ExpandoObject();
             Common.AddChildProperty(RowObj as ExpandoObject, string.Empty, parentProperty.Item1, childRecordList, Convert.ToBoolean(parentProperty.Item2), null, Globals);
-
-            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals);
+            var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
+            RowObj.Add("Sourceobject", SourceObject);
+            objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals, RowObj["Sourceobject"]);
 
         }
     }

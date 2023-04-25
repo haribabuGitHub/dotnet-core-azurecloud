@@ -36,8 +36,7 @@ namespace ImportTools.Helpers
                 serviceCollection.AddScoped<IDiary, DiaryHelper>();
                 serviceCollection.AddTransient<Consumer>();
 
-
-                switch (Globals.DatabaseType)
+                switch (Globals.DatabaseType.ToUpper())
                 {
                     case "POSTGRE":
                         serviceCollection.AddSingleton<IdatabaseCommonLayer, PostgreDbLayer>();
@@ -49,7 +48,7 @@ namespace ImportTools.Helpers
                 }
                 serviceCollection.AddTransient<CommonService.ServiceResolver>(serviceProvider => key =>
                 {
-                    switch (key)
+                    switch (key.ToUpper())
                     {
                         case "MDB":
                             return serviceProvider.GetService<ProcessMdb>();
@@ -71,6 +70,8 @@ namespace ImportTools.Helpers
                             return serviceProvider.GetService<ProcessXml>(); //sbose34 added for BEAKON
                         case "QUERY":
                             return serviceProvider.GetService<ProcessText>(); //sbose34 added for PPY
+                        case "CLAIM":
+                            return serviceProvider.GetService<ProcessText>();
                         default:
                             Exception ex = new Exception(Globalization.GetString("Claims.Scheduler.ImportTool.FileFormatError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()));
                             LoggingProcess.ProcessLogger(ex.Message, (int)LoggingProcess.LogType.Error, Globals);
