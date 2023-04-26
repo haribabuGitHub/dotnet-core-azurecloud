@@ -214,7 +214,7 @@ namespace ImportTools.Helpers
             {
                 fileextention = "xml"; //sbose34 added for BEAKON
             }
-            if (string.Equals(Globals.FileFormat, "QUERY"))
+            if (string.Equals(Globals.FileFormat, "QUERY") || string.Equals(Globals.FileFormat.ToUpper(), "CLAIM"))
             {
                 fileextention = "txt"; //sbose34 added for MMSEA
             }
@@ -276,6 +276,7 @@ namespace ImportTools.Helpers
                         fileextention = "xml";
                         break;
                     case "QUERY":
+                    case "CLAIM":
                         fileextention = "txt"; //sbose34 added for MMSEA
                         break;
 
@@ -554,7 +555,7 @@ namespace ImportTools.Helpers
             Common = new CommonService();
             RmAApi RmAApi = null;
             RmAApi = new RmAApi();
-            ImportToolDataModel importToolDataModel = new ImportToolDataModel();
+            
             try
             {
                 ImportToolDataModel details = new ImportToolDataModel
@@ -715,7 +716,7 @@ namespace ImportTools.Helpers
             string sURL = string.Empty;
             bool result = true;
             LoggingProcess loggingProcess = new LoggingProcess(_dbLayer);
-            List<string> Errors = new List<string>();
+            
 
             try
             {
