@@ -5,11 +5,11 @@ repositoryName: "dxc-assure-claims"
 # Artifactory complete path without repository name and branch
 artifactPath: "riskmaster-jenkins-ci-docker/build-assure-claims-base-API"
 # Name of the descriptor file that we create in artifactory
-artifactoryFileName: "scheduler"
+artifactoryFileName: "identity"
 # Docker tag: this version will be composed by artifactoryTag + build_number
 artifactoryTag: "1.0.0"
 # Name of the docker file to be used for build. Include path if it's required
-buildFromDockerFile: "scheduler/src/claims.jobs/Dockerfile"
+buildFromDockerFile: "assureapi/src/Services/Identity/Dockerfile"
 # Path where docker will be built. Default "."
 buildTarget: "."
 
