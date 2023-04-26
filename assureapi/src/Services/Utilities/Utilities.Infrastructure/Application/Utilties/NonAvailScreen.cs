@@ -1,15 +1,15 @@
-﻿using System;using Microsoft.Extensions.Configuration;
-using System.Xml;
-using Claims.Common;
-using Claims.ExceptionTypes;
-using Claims.Db;
-using System.Data;
-using System.Collections.Generic;
-using System.Text;
-using Claims.Models;
-
-namespace Utilities.Infrastructure.UtilitiesAdaptor
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using System;
+    using Microsoft.Extensions.Configuration;
+    using System.Xml;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
+    using Claims.Db;
+    using System.Collections.Generic;
+    using System.Text;
+    using Claims.Models;
+
     /// <summary>
     ///Purpose :   NonAvailScreen form
     /// </summary>
@@ -25,37 +25,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"EndDateTime","ENTITY_NON_AVL_END"}
           };
         
-        private readonly string DsnName = "";
-        private readonly string m_Password = "";
-        private readonly string m_UserName = "";
+
         private readonly int m_iClientId = 0;
-        private readonly string m_LangCode = string.Empty;
 
-        /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List property
-        /// </summary>
-        private readonly ConnectionStrings connectionStrings;
         
         /// <summary>
         /// Default constructor with connection string
         /// </summary>
         /// <param name="p_sConnString">Connection String</param>        
-        public NonAvailScreen(string p_UserName, string p_Password, string p_sDatabaseName, string p_sConnString, int p_iClientId, string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) // rgulati9
+        public NonAvailScreen( string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
-            m_UserName = p_UserName;
-            m_Password = p_Password;
-            DsnName = p_sDatabaseName;
             ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
-            m_LangCode = p_LangCode;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
             this.Initialize();
         }
 
@@ -95,10 +77,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
             XmlElement objElm;
-            string sSQL = "";
-            string sValueStartDate = "";
-            string sValueEndDate = "";
-            string strRowID = string.Empty;
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -106,20 +84,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (objElm != null && objElm.InnerText != "")
                 {
-                    strRowID = objElm.InnerText;
-                    sSQL = String.Format("SELECT * FROM ENTITY_NON_AVL WHERE ROW_ID = {0}", "~ROW_ID~");
-                    Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                    dictParams.Add("ROW_ID", strRowID);
-
-                    using (DbReader objDbReader = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams))
+                    string strRowID = objElm.InnerText;
+                    string sSQL = String.Format("SELECT * FROM ENTITY_NON_AVL WHERE ROW_ID = {0}", "~ROW_ID~");
+                    Dictionary<string, object> dictParams = new Dictionary<string, object>
                     {
-                        if (objDbReader.Read())
-                        {
-                            sValueStartDate = objDbReader["ENTITY_NON_AVL_START"].ToString();
-                            sValueEndDate = objDbReader["ENTITY_NON_AVL_END"].ToString();
-                            
-                            SetDateTimeElement(p_objXmlDocument, sValueStartDate, sValueEndDate);
-                        }
+                        { "ROW_ID", strRowID }
+                    };
+
+                    using DbReader objDbReader = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
+                    if (objDbReader.Read())
+                    {
+                        string sValueStartDate = objDbReader["ENTITY_NON_AVL_START"].ToString();
+                        string sValueEndDate = objDbReader["ENTITY_NON_AVL_END"].ToString();
+
+                        SetDateTimeElement(p_objXmlDocument, sValueStartDate, sValueEndDate);
                     }
                 }                
                 return p_objXmlDocument;
@@ -128,11 +106,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("NAGetError", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objElm = null; 
-            }
-
         }
 
         /// <summary>
@@ -141,7 +114,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDocument"></param>
         /// <param name="sValueStartDate"></param>
         /// <param name="sValueEndDate"></param>
-        public void SetDateTimeElement(XmlDocument p_objXmlDocument,string sValueStartDate, string sValueEndDate)
+        public static void SetDateTimeElement(XmlDocument p_objXmlDocument,string sValueStartDate, string sValueEndDate)
         {
             XmlElement objElm;
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='sDate']");
@@ -167,25 +140,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Delete(XmlDocument p_objXmlDocument)
         {
             XMLDoc = p_objXmlDocument;
-            AdjusterScreen objAdjScreen = new AdjusterScreen(m_UserName, m_Password, DsnName, ConnectString, m_iClientId, m_LangCode, configKeys, connectionStrings);  
-            XmlElement objElm = null;
+
             try
             {
                 base.Delete();
-                objElm = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='blnPostBack']");
-                if (objElm != null)
-                    objElm.SetAttribute("value", "No");
-                XMLDoc = objAdjScreen.ReloadNonAvailPlan(XMLDoc);
                 return XMLDoc;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("NADeleteError", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objElm = null;
-                objAdjScreen = null;
             }
         }
 
@@ -202,17 +165,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sStartTime = "";
             string sEndDate = "";
             string sEndTime = "";
-            DateTime dtmStart = new DateTime();
-            DateTime dtmEnd = new DateTime();
-            string sSQL = "";
-            XmlElement objElm = null;
             DbConnection objConn = null;
-
-            
-            StringBuilder strSQL = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            DbCommand objCmd = null;
-            
+            XmlElement objElm;
             try
             {
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterID']");
@@ -245,28 +200,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sEndTime = "23:59:00";
                 }
 
-                dtmStart = Conversion.ToDate(Conversion.GetDate(sStartDate) + Conversion.GetTime(sStartTime));
-                dtmEnd = Conversion.ToDate(Conversion.GetDate(sEndDate) + Conversion.GetTime(sEndTime));
+                DateTime dtmStart = Conversion.ToDate(Conversion.GetDate(sStartDate) + Conversion.GetTime(sStartTime));
+                DateTime dtmEnd = Conversion.ToDate(Conversion.GetDate(sEndDate) + Conversion.GetTime(sEndTime));
+                if (dtmEnd < dtmStart)
+                {
+                    throw new RMAppException(Globalization.GetString("NAStartEndError", m_iClientId));
+                }
                 objConn = DbFactory.GetDbConnection(ConnectString);
                 objConn.Open();
 
-                
-                objCmd = objConn.CreateCommand();
-                
+
+                DbCommand objCmd = objConn.CreateCommand();
                 if (!dictParams.ContainsKey("ROW_ID"))
                     dictParams.Add("ROW_ID", sRowId);
                 if (sRowId != "")
-                { 
-                    
-                    sSQL = string.Format("DELETE FROM ENTITY_NON_AVL WHERE ROW_ID ={0}", "~ROW_ID~");
+                {
+
+                    string sSQL = string.Format("DELETE FROM ENTITY_NON_AVL WHERE ROW_ID ={0}", "~ROW_ID~");
                     DbFactory.ExecuteNonQuery(ConnectString, sSQL, dictParams);
                     objCmd.Parameters.Clear();
                 }
 
                 long lngRowID = Claims.Common.Utilities.GetNextUID(ConnectString, "ENTITY_NON_AVL", m_iClientId);
 
-                
-                strSQL = new StringBuilder();
+
+                StringBuilder strSQL = new StringBuilder();
                 strSQL.Append("INSERT INTO ENTITY_NON_AVL(ROW_ID,ENTITY_ID,ENTITY_NON_AVL_START,ENTITY_NON_AVL_END)");
                 strSQL.Append(string.Format(" VALUES ( {0},{1},{2},{3} )", "~ENTITY_ROW_ID~", "~ENTITY_ID~", "~ENTITY_NON_AVL_START~", "~ENTITY_NON_AVL_END~"));
                 objCmd.CommandText = strSQL.ToString();
@@ -280,7 +238,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 strSqlTemp = string.Format("INSERT INTO ENTITY_NON_AVL(ROW_ID,ENTITY_ID,ENTITY_NON_AVL_START,ENTITY_NON_AVL_END) VALUES ( {0},{1},{2},{3} )", lngRowID, Convert.ToInt32(sAdjID), Conversion.ToDbDateTime(dtmStart), Conversion.ToDbDateTime(dtmEnd));
                 DbFactory.ExecuteNonQuery(ConnectString, strSqlTemp);
                 objCmd.Parameters.Clear();
-                return p_objXmlDocument; 
+                return p_objXmlDocument;
             }
             catch (Exception p_objEx)
             {
@@ -288,12 +246,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objElm = null;
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                    objConn = null;
-                }
+                objConn?.Dispose();
             }
         }
 

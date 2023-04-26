@@ -6,12 +6,13 @@
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
 
     /// <summary>
     /// This class is used to call the application layer component.
     /// which implements the functionality of Adjuster List.
     /// </summary>
-    internal class AdjusterScreensAdaptor : BusinessAdaptorBase
+    public class AdjusterScreensAdaptor : BusinessAdaptorBase, IAdjusterScreensAdaptor
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="AdjusterScreensAdaptor"/> class.
@@ -27,12 +28,12 @@
         /// </param>
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
-            AdjusterScreens objAdjLst = null; 			
+            AdjusterScreens objAdjLst;
             try
             {
-                objAdjLst = new AdjusterScreens(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objAdjLst = new AdjusterScreens(userLogin);
                 p_objXmlOut = objAdjLst.Get(p_objXmlIn);
                 return true;
             }
@@ -43,12 +44,8 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("AdjusterScreensAdaptorErrorGet", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("AdjusterScreensAdaptorErrorGet", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAdjLst = null;
             }
         }
 
