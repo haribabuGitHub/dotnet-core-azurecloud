@@ -80,7 +80,7 @@
 		<item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Adjuster Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adjusterTransfer' href='/RiskmasterUX/claimtools/#/adjusterTransfer'/>
 			<item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True'/>
-			<item title='Auto Assign Adjuster' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='AdjusterScreens' recordId='0' href='UI/Utilities/Manager/AdjusterScreens'/>
+			<item title='Auto Assign Adjuster' visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjuster" params="" href="/utilities/autoassignadjuster"/>
 			<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
 			<item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
 			<item title="HIPAA Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs"/>
