@@ -123,7 +123,7 @@ namespace Claims.Security
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
-            this.securityConnectionString = this.connectionStrings.RMXSecurity;
+            securityConnectionString = this.connectionStrings.RMXSecurity;
             sqlParameters.Add("strDatabaseName", strDatabaseName);
             sqlParameters.Add("strUserName", strUserName);
             StringBuilder strSQL = new StringBuilder();
@@ -154,6 +154,7 @@ namespace Claims.Security
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.securityConnectionString = connectionStrings.RMXSecurity;
             StringBuilder strSQL = new StringBuilder();
             sqlParameters.Add("databaseName", databaseName);
             sqlParameters.Add("username", username);
