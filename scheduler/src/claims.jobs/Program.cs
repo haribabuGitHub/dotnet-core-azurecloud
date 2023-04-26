@@ -5,7 +5,6 @@ namespace Claims.Scheduler
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
-    using Steeltoe.Management.Endpoint;
     using Steeltoe.Management.Endpoint.Health;
     using Steeltoe.Management.Endpoint.Info;
     using Steeltoe.Management.Endpoint.Loggers;

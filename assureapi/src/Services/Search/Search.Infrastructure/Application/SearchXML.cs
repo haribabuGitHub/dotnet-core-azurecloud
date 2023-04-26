@@ -364,7 +364,7 @@ namespace Search.Infrastructure.Helpers
             const string searchKey = "srh";
 
             using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
-                {
+            {
                 while (objReaderSupp.Read())
                 {
                     Field field = new Field();
@@ -434,7 +434,7 @@ namespace Search.Infrastructure.Helpers
                     { "FNAME", searchfield.Name.ToUpper().ToString() },
                 };
 
-                    this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams,  searchfield, lstSearchDisplayFields);
+                    this.GetSuppleResourceSearchfield(query.ToString(), strDictResourceValues, dictParams, searchfield, lstSearchDisplayFields);
                 }
 
                 foreach (DisplayField displayfield in objSearchRun.DisplayFields)
@@ -584,7 +584,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 case 2:
                     fields.Type = "currency";
-                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
+                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
                 case 3:
                     fields.Type = "date";
@@ -823,7 +823,7 @@ namespace Search.Infrastructure.Helpers
                     break;
                 case 2:
                     fields.Type = "currency";
-                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
+                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
                 case 3:
                     fields.Type = "codelookuptext";
@@ -1203,7 +1203,7 @@ namespace Search.Infrastructure.Helpers
                     lstSearchDisplayFields.Add(field);
                 }
             }
-       }
+        }
 
         private void BindSearchFields(Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, SearchRun objSearchRun)
         {

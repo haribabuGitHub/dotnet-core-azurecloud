@@ -352,7 +352,7 @@ namespace Claims.DataModel
                     }
                     else
                     {
-                        this.MailToAddressId = CommonFunctions.CheckAddressDuplication(searchString, this.Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.DbConnLookup);
+                        this.MailToAddressId = CommonFunctions.CheckAddressDuplication(searchString, this.Context.ClientId, this.Context.DbConnLookup);
                         this.MailToAddress.AddressId = this.MailToAddressId;
 
                         if (this.MailToAddressId == 0)

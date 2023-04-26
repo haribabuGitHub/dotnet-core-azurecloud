@@ -761,6 +761,8 @@ namespace Utilities.API.Helpers
                 "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 1, userLogin.ClientId, userLogin),
                 "taxoffset" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "automailmerge" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 1, userLogin.ClientId, userLogin),
+                "autoassignadjuster" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -811,7 +813,6 @@ namespace Utilities.API.Helpers
                 "PVList" => objHelper.GetSecuritySettings(POWERVIEWFUNCID, 0, userLogin.ClientId, userLogin),
                 "GmailSyncSetup" => objHelper.GetSecuritySettings(GMAILSYNCSETUP, 0, userLogin.ClientId, userLogin),
                 "signatureupload" => objHelper.GetSecuritySettings(SIGNATUREFUNCID, 0, userLogin.ClientId, userLogin),
-                "AdjusterScreens" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 0, userLogin.ClientId, userLogin),
                 "BRSSettings" => objHelper.BRSPermission(userLogin, objSettings, BRSSETTINGFNCID),
                 "BRSFeeTable" => objHelper.BRSPermission(userLogin, objSettings, BRSFEESCHEDULEFNCID),
                 "BRSImportSchedule1" => objHelper.BRSPermission(userLogin, objSettings,  BRSIMPORTFEESCHEDULEFNCID),
@@ -829,7 +830,6 @@ namespace Utilities.API.Helpers
                 "RSWCustomization" => objHelper.GetSecuritySettings(RESERVEWORKSHEETFUNCID, 0, userLogin.ClientId, userLogin),
                 "WebLinksSetup" => objHelper.GetSecuritySettings(WEBLINKSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
-                "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,

@@ -271,7 +271,7 @@ namespace Claims.DataModel
                 UserLogin objUserlogin = new UserLogin(this.AssigningUser, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, this.Context.ClientId, this.Context.Configuration, this.Context.ConnectionStrings);
                 slangCode = objUserlogin.objUser.NlsCode.ToString();
                 int iUserId = objUserlogin.GetUserIdAndGroupId(this.AssigningUser, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, out int iGroupId);
-                COLORCODE = CommonFunctions.GetColorCode(iUserId, iGroupId, Context.DbConn.ConnectionString, CommonFunctions.ColorCodeNotesDiary.Diary);
+                COLORCODE = CommonFunctions.GetColorCode(iUserId, iGroupId, Context.DbConn.ConnectionString, ColorCodeNotesDiary.Diary);
             }
             else
             {

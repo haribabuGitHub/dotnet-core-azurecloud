@@ -1,6 +1,5 @@
 ﻿namespace Claims.Common
 {
-    using Claims.Cache;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -24,43 +23,6 @@
     {
         private static CacheTable m_Cache = null;
 
-        public enum ColorCodeNotesDiary
-        {
-            Notes = 1,
-            Diary = 2
-        }
-
-        public enum CurrencyTypeSelected
-        {
-            None = 1,
-            BaseCurrencyTypeSelected = 2,
-            ClaimCurrencyTypeSelected = 3,
-            PolicyCurrencyTypeSelected = 4,
-            All = 5
-        }
-
-        public enum FileType
-        {
-            None = 0,
-            Import = 1,
-            Attachment = 2
-        }
-
-        public enum NavFormType
-        {
-            None = 1,
-            Reserve = 2,
-            Claim = 3,
-            Funds = 4,
-            Auto = 5,
-            PolicyCurrencyCode = 6
-        }
-
-        public enum StorageType
-        {
-            Temporary = 1,
-            Permanent = 2
-        }
         public static bool AutoCalcDescAdj(string sConnStr, int iCountryID, int clientid)
         {
             bool usegst = false;
@@ -77,6 +39,8 @@
             return usegst;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public static double CalculateClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -87,7 +51,7 @@
             double incurredAmount4Recoveryreserve = 0.0;
             try
             {
-                StringBuilder sbSQL = new StringBuilder();
+                StringBuilder sbSQL = new();
                 objConn = DbFactory.GetDbConnection(sConnectionString);
                 objConn.Open();
                 sbSQL.Remove(0, sbSQL.Length);
@@ -139,8 +103,7 @@
             }
             finally
             {
-                if (objConn != null)
-                    objConn.Dispose();
+                objConn?.Dispose();
             }
 
             return incurredAmount;
@@ -148,8 +111,8 @@
 
         public static int CheckAddressDuplication(string sSearchString, string sConnectionString)
         {
-            StringBuilder sbSql = new StringBuilder();
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            StringBuilder sbSql = new();
+            Dictionary<string, object> sqlParameters = new();
             if (!string.IsNullOrEmpty(sSearchString))
             {
                 sqlParameters.Add("sSearchString", sSearchString);
@@ -164,11 +127,11 @@
             return iAddressID;
         }
 
-        public static int CheckAddressDuplication(string sSearchString, string sConnectionString, int iClientId, DbConnection objDBConn)
+        public static int CheckAddressDuplication(string sSearchString, int iClientId, DbConnection objDBConn)
         {
-            StringBuilder sbSql = new StringBuilder();
-            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-            if (objDBConn.State != System.Data.ConnectionState.Open)
+            StringBuilder sbSql = new();
+            Dictionary<string, object> sqlParameters = new();
+            if (objDBConn.State != ConnectionState.Open)
             {
                 objDBConn.Open();
             }
@@ -198,15 +161,16 @@
             string sServiceAssembly = "RiskmasterService";
 
             var script = frames.FirstOrDefault(s => s.GetMethod().DeclaringType.Assembly.ToString().Contains(Key) || s.GetMethod().DeclaringType.Assembly.ToString().Contains(sServiceAssembly));
-            return script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
+            return script is not null && script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
         }
 
-        public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, int p_holdreservecode, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int RcRowID, string iCurrentReserveTypeCode)
+#pragma warning disable S107 // Methods should not have too many parameters
+        public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
             if (CheckCallingStack("Riskmaster.Scripting"))
             {
-                return CheckClaimIncurredLimits(p_iClaimId, p_dAmount, p_holdreservecode, recoverycode, p_iUserId, p_iGroupId, p_iLOB, b_AddRecoveryReservetoTotalIncurredAmount, p_sConnString, 0, RcRowID, iCurrentReserveTypeCode);
+                return CheckClaimIncurredLimits(p_iClaimId, p_dAmount, recoverycode, p_iUserId, p_iGroupId, p_iLOB, b_AddRecoveryReservetoTotalIncurredAmount, p_sConnString, 0, RcRowID, iCurrentReserveTypeCode);
             }
             else
             {
@@ -214,7 +178,9 @@
             }
         }
 
-        public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, int p_holdreservecode, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
+        public static bool CheckClaimIncurredLimits(int p_iClaimId, double p_dAmount, string recoverycode, int p_iUserId, int p_iGroupId, int p_iLOB, bool b_AddRecoveryReservetoTotalIncurredAmount, string p_sConnString, int p_iClientId, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
@@ -290,7 +256,7 @@
                                 {
                                     iLOBMgr = Convert.ToInt32(objReader.GetValue("USER_ID").ToString());
 
-                                    if (!(objReader.GetValue("CLAIM_INCURRED_MAX") is DBNull))
+                                    if (objReader.GetValue("CLAIM_INCURRED_MAX") is not DBNull)
                                         dLobMaxAmount = Convert.ToDouble(objReader.GetValue("CLAIM_INCURRED_MAX").ToString());
                                 }
                                 objReader.Close();
@@ -339,16 +305,15 @@
             }
             finally
             {
-                if (objReader != null)
-                    objReader.Dispose();
-
-                if (objConn != null)
-                    objConn.Dispose();
+                objReader?.Dispose();
+                objConn?.Dispose();
             }
 
             return bReturnValue;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckCodeXCodeValidation(string p_connString, int iRoleTableId, int iClaimID, int iEntityID, bool bUseEntityRole, string sIncludedRole, string sEntityName, int p_iClientId, string sFromPage)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -495,6 +460,8 @@
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public static bool CheckReserveLimits(int p_iClaimId, int p_iReserveTypeCode, double p_dAmount, int p_iUserId, int p_iGroupId, int p_iLOB, string p_sConnString, int p_iClientId)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -533,7 +500,7 @@
                             sList.Append(objReaderRec.GetValue("CODE_ID"));
                         else
                         {
-                            sList.Append(",");
+                            sList.Append(',');
                             sList.Append(objReaderRec.GetValue("CODE_ID"));
                         }
                     }
@@ -648,11 +615,8 @@
             }
             finally
             {
-                if (objReader != null)
-                    objReader.Dispose();
-
-                if (objConn != null)
-                    objConn.Dispose();
+                objReader?.Dispose();
+                objConn?.Dispose();
             }//End finally
 
             return bReturnValue;
@@ -764,10 +728,7 @@
         {
             string sRet = string.Format("{0:c}", p_dAmt);
             string sKey = string.Format("CUL_{0}", iCurrCode);
-            if (m_Cache is null)
-            {
-                m_Cache = new CacheTable(p_iClientId, configJson);
-            }
+            m_Cache ??= new CacheTable(p_iClientId, configJson);
 
             object sCulture;
             if (m_Cache.ContainsKey(sKey))
@@ -779,7 +740,6 @@
                 sCulture = DbFactory.ExecuteScalar(p_sConnString, "SELECT CODE_DESC FROM CODES_TEXT WHERE CODE_ID=" + iCurrCode);
                 m_Cache.Add(sKey, sCulture);
             }
-            // akaushik5 Changed for MITS 35846 Ends
 
             string sCurrCulture = System.Threading.Thread.CurrentThread.CurrentCulture.Name;
             if (!string.IsNullOrEmpty(Convert.ToString(sCulture)))
@@ -1035,6 +995,7 @@
             }
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateLogForPolicyInterface(string p_connString, int iActivityRowId, string p_userName, int p_iClaimId, int p_iForeignTableId, int p_iForeignTableKey, int iCheckBatchId, int iPolicySystemId, int iActivityType, int iAccountId, double iReserveAmount, int iReserveStatus, double iChangeAmount, int iCheckStatus, int iVoidFlag, int iIsCollection, bool bSetUploadToZero, int p_iClientId, int iMoveHistKey, int iMoveHistTableId, string sUploadData, int iReserveHistID) //aaggarwal29 : MITS 35586 changes //Add ReserveHistoryID  parameter JIRA -23318
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1097,6 +1058,7 @@
             }
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateLogForPolicyInterface(DbConnection objConn, DbTransaction objTrans, int iActivityRowId, string p_userName, int p_iClaimId, int p_iForeignTableId, int p_iForeignTableKey, int iCheckBatchId, int iPolicySystemId, int iActivityType, int iAccountId, double iReserveAmount, int iReserveStatus, double iChangeAmount, int iCheckStatus, int iVoidFlag, int iIsCollection, bool bSetUploadToZero, int p_iClientId, int iMoveHistKey, int iMoveHistTableId, string sUploadData, int iRsvHistId) //aaggarwal29 : MITS 35586 changes//RMA-23318 - add iRsvHistId parameter
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1176,6 +1138,7 @@
             }
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateWPADiary(string s_connString, string s_entryName, string s_entryNotes, int i_priority, int i_statusOpen, string s_assignedUser, string s_assigningUser, string s_assignedGroup, int i_isAttached, string s_attachTable, int i_attachRecordID, string s_regarding, string s_completeTime, string s_completeDate, string s_pipeSepValues)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1187,6 +1150,7 @@
                 throw new RMAppException("CreateWPADiary" + " - " + Globalization.GetString("CommonFunctions.ScriptingError", 0));
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static void CreateWPADiary(string s_connString, string s_entryName, string s_entryNotes, int i_priority, int i_statusOpen, string s_assignedUser, string s_assigningUser, string s_assignedGroup, int i_isAttached, string s_attachTable, int i_attachRecordID, string s_regarding, string s_completeTime, string s_completeDate, string s_pipeSepValues, int p_iClientId)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1549,10 +1513,7 @@
             }
             finally
             {
-                if (objReaderLOB != null)
-                {
-                    objReaderLOB.Dispose();
-                }
+                objReaderLOB?.Dispose();
             }
             return iApproverID;
         }
@@ -1751,8 +1712,7 @@
                     iReserveSubType,
                 };
 
-                if (m_Cache == null)
-                    m_Cache = new CacheTable(p_iClientId, null);
+                m_Cache ??= new CacheTable(p_iClientId, null);
                 m_Cache.Add(sKey, alRecoveryDetails);
             }
             iDedReserveType = Conversion.ConvertObjToInt(alRecoveryDetails[0], p_iClientId);
@@ -1787,12 +1747,7 @@
                     }
                 }
                 sDedReserveValues = string.Join(",", columnData);
-
-#pragma warning disable S1135 // Track uses of "TODO" tags
-                // TODO: Need to set IConfiguration.
-                if (m_Cache == null)
-#pragma warning restore S1135 // Track uses of "TODO" tags
-                    m_Cache = new CacheTable(p_iClientId, null);
+                m_Cache ??= new CacheTable(p_iClientId, null);
                 m_Cache.Add(sKey, sDedReserveValues);
             }
             sDedReserveValues = Conversion.ConvertObjToStr(m_Cache[sKey]);
@@ -1916,6 +1871,7 @@
             }
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerID(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -1928,6 +1884,8 @@
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerID(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClientId, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
 #pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
@@ -2008,6 +1966,7 @@
             return iApproverID;
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerIDForClaimInc(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2020,6 +1979,7 @@
             // this function overload is available to Scripting assembly (or RMXCustomScripts) only
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int GetLobOrTopLevelManagerIDForClaimInc(int iLOBCode, bool bNotifyImmediateSup, string p_sConnString, int p_iUserId, double p_dAmount, int p_iClientId, int p_iClaimId, string p_sRecoverycode, bool b_AddRecoveryReservetoTotalIncurredAmount, int RcRowID, string iCurrentReserveTypeCode)
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -2174,8 +2134,7 @@
 
                 iPaymentReserve = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sDSN, sSql), p_iClientId);
                 // need to populate IConfiguration
-                if (m_Cache == null)
-                    m_Cache = new CacheTable(p_iClientId, null);
+                m_Cache ??= new CacheTable(p_iClientId, null);
                 m_Cache.Add(sKey, iPaymentReserve);
             }
             iPaymentReserve = Conversion.ConvertObjToInt(m_Cache[sKey], p_iClientId);
@@ -2213,7 +2172,7 @@
                     sList.Append(objReader.GetValue("EXCLUDED_ID"));
                 else
                 {
-                    sList.Append(",");
+                    sList.Append(',');
                     sList.Append(objReader.GetValue("EXCLUDED_ID"));
                 }
             }
@@ -2395,12 +2354,10 @@
 
         public static int GetReserveLockedPayment(int iRcRowId, DbConnection dbConnection)
         {
-            using (DbReader objrdr = dbConnection.ExecuteReader("SELECT TRANS_ID,IS_LOCKED FROM RSV_SUP_APPROVAL_HIST WHERE RC_ROW_ID=" + iRcRowId + "  ORDER BY RSV_HIST_ROW_ID DESC"))
+            using DbReader objrdr = dbConnection.ExecuteReader("SELECT TRANS_ID,IS_LOCKED FROM RSV_SUP_APPROVAL_HIST WHERE RC_ROW_ID=" + iRcRowId + "  ORDER BY RSV_HIST_ROW_ID DESC");
+            if (objrdr.Read() && objrdr.GetBoolean("IS_LOCKED"))
             {
-                if (objrdr.Read() && objrdr.GetBoolean("IS_LOCKED"))
-                {
-                    return objrdr.GetInt("TRANS_ID");
-                }
+                return objrdr.GetInt("TRANS_ID");
             }
 
             return 0;
@@ -2488,33 +2445,15 @@
 
         public static string GetUnitTypeIndicatorText(Constants.UNIT_TYPE_INDICATOR UnitTypeInd)
         {
-            string sUnitType;
-            switch (UnitTypeInd)
+            string sUnitType = UnitTypeInd switch
             {
-                case Constants.UNIT_TYPE_INDICATOR.VEHICLE:
-                    sUnitType = "V";
-                    break;
-
-                case Constants.UNIT_TYPE_INDICATOR.PROPERTY:
-                    sUnitType = "P";
-                    break;
-
-                case Constants.UNIT_TYPE_INDICATOR.SITE:
-                    sUnitType = "S";
-                    break;
-
-                case Constants.UNIT_TYPE_INDICATOR.STAT:
-                    sUnitType = "SU";
-                    break;
-
-                case Constants.UNIT_TYPE_INDICATOR.INSURED:
-                    sUnitType = "I";
-                    break;
-
-                default:
-                    sUnitType = string.Empty;
-                    break;
-            }
+                Constants.UNIT_TYPE_INDICATOR.VEHICLE => "V",
+                Constants.UNIT_TYPE_INDICATOR.PROPERTY => "P",
+                Constants.UNIT_TYPE_INDICATOR.SITE => "S",
+                Constants.UNIT_TYPE_INDICATOR.STAT => "SU",
+                Constants.UNIT_TYPE_INDICATOR.INSURED => "I",
+                _ => string.Empty,
+            };
             return sUnitType;
         }
 
@@ -2562,8 +2501,7 @@
             }
             finally
             {
-                if (objDS != null)
-                    objDS.Dispose();
+                objDS?.Dispose();
             }
         }
 
@@ -2677,6 +2615,7 @@
             }
             return iRowId;
         }
+
         /// <summary>
         /// Overloaded function for passing byte[]
         /// </summary>
@@ -2830,8 +2769,6 @@
             string sGroupCmd = string.Empty;
             string[] arrOrderByQueries = null;
             string sOrderBy = string.Empty;
-            string sOrderByQuery = string.Empty;
-            int iOrderIndex = -1;
             p_sSQLNew = p_sSQL;
             if (iIndex > 0)
             {
@@ -2844,9 +2781,9 @@
                     int i = 1;
                     foreach (string sQuery in arrOrderByQueries)
                     {
-                        sOrderByQuery = sQuery.Replace("ORDER BY", "");
+                        string sOrderByQuery = sQuery.Replace("ORDER BY", "");
                         sOrderByQuery = sOrderByQuery.Trim();
-                        iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
+                        int iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
                         sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
                         p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
                         p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
@@ -2973,6 +2910,8 @@
                 throw new RMAppException(Globalization.GetString("CommonFunctions.RetreiveTempFileFromDB", p_iClientId), p_objEx);
             }
         }
+
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, string p_sConnString, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -3023,6 +2962,7 @@
             return iRSVHistId;
         }
 
+#pragma warning disable S107 // Methods should not have too many parameters
         public static int SaveToSupHistTable(int p_iRSVHistRowId, int p_iSubmittedTo, int p_iSubmittedBy, int p_iResStatusCode, DbConnection dbConnection, int p_iRcRowId, int p_iOrigStatusCode, double p_dOrigStatusAmount, string p_sEnteredByUser, string p_sDttmRcdAdded, string p_sDateEntered, string p_sApprovedBy, double p_dReserveAmount, string p_sApproveRejectReason, StringBuilder sbText, int p_ClaimId, int p_iActType, int p_iClientId, bool p_bUseClaimActivityLog, bool bNotHold, double p_dOrigStatusClaimCurrAmount, double p_dOrigStatusPolicyCurrAmount, double p_dClaimToBaseCurrRate, double p_dClaimToPolicyCurrRate, int islocked = 0, int iTransId = 0)//mbahl3 Reserve Approval Enhancement Mits 32471
 #pragma warning restore S107 // Methods should not have too many parameters
         {
@@ -3505,10 +3445,7 @@
         private static int GetMultiCurrencyValue(string p_sConnString, string sKey, int p_iClientId, IConfiguration configJson)
         {
             int iReturnValue = 0;
-            if (m_Cache == null)
-            {
-                m_Cache = new CacheTable(p_iClientId, configJson);
-            }
+            m_Cache ??= new CacheTable(p_iClientId, configJson);
             object oUseMultiCurr = DbFactory.ExecuteScalar(p_sConnString, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_MULTI_CURRENCY'");
             if (oUseMultiCurr != null)
             {
@@ -3553,139 +3490,5 @@
 
             return GetMultiCurrencyValue(p_sConnString, sKey, p_iClientId, null);
         }
-
-        public class CacheTable
-        {
-            private readonly int m_iClientId = 0;
-
-            private readonly CacheCommonFunctions objCacheCommonFunctions;
-
-            public CacheTable(int p_iClientId, IConfiguration configJson)
-            {
-                m_iClientId = p_iClientId;
-                objCacheCommonFunctions = new CacheCommonFunctions(configJson);
-            }
-
-            public object this[string sKey]
-            {
-                get { return objCacheCommonFunctions.RetreiveValueFromCache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId); }
-                set { objCacheCommonFunctions.UpdateValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, value); }
-            }
-
-            public void Add(object sKey, object objValue)
-            {
-                try { objCacheCommonFunctions.AddValue2Cache<object>(String.Format("$$|MC|$$_{0}", sKey), m_iClientId, objValue); }
-                // Don't throw exception in case of failure.
-                catch
-                {
-                    // Don't throw exception in case of failure.
-                }
-            }
-
-            public bool ContainsKey(object sKey)
-            {
-                return objCacheCommonFunctions.CheckIfKeyExists(String.Format("$$|MC|$$_{0}", sKey), m_iClientId);
-            }
-            public void Remove(object sKey)
-            {
-                try
-                {
-                    objCacheCommonFunctions.RemoveValueFromCache($"$$|MC|$$_{sKey}", m_iClientId);
-                }
-                // Don't throw exception in case of failure.
-                catch
-                {
-                    // Don't throw exception in case of failure.
-                }
-            }
-        }
-        //JIRA RMA-16539 ajohari2
-        /// Scripting assembly overload for CheckClaimIncurredLimits
-        /// </summary>
-#pragma warning disable S107 // Methods should not have too many parameters
-        //npadhy  jira RMA-6416
-
-        //Jira 6385- Incurred Limit Start
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-        ///  npadhy implement the optional Client Id logic for Incurred Limits as well
-        /// <summary>
-        //JIRA RMA-16539 ajohari2
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-        //mbahl3 jira RMA-8486
-
-        /// <summary>
-        /// Mgaba2: R8: SuperVisory Approval:Shifted Code from ReserveCurrent.cs
-        /// </summary>
-        /// <param name="p_iClaimId"></param>
-        /// <param name="p_iReserveTypeCode"></param>
-        /// <param name="p_dAmount"></param>
-        /// <param name="p_iUserId"></param>
-        /// <param name="p_iGroupId"></param>
-        /// <param name="p_iLOB"></param>
-        /// <param name="p_sConnString"></param>
-        /// <returns></returns>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-        //mbahl3 jira RMA-8486
-#pragma warning disable S107 // Methods should not have too many parameters
-#pragma warning disable S107 // Methods should not have too many parameters
-#pragma warning disable S107 // Methods should not have too many parameters
-        //mbahl3 jira RMA-8486
-
-        /// <summary>
-        /// Diray Creation
-        /// </summary>
-        /// <param name="s_connString">s_connString</param>
-        /// <param name="s_entryName">s_entryName</param>
-        /// <param name="s_entryNotes">s_entryNotes</param>
-        /// <param name="i_priority">1,2,3</param>
-        /// <param name="i_statusOpen">-1,0,1</param>
-        /// <param name="s_assignedUser">s_assignedUser</param>
-        /// <param name="s_assigningUser">s_assigningUser</param>
-        /// <param name="s_assignedGroup">s_assignedGroup</param>
-        /// <param name="i_isAttached">-1,0,1</param>
-        /// <param name="s_attachTable">s_attachTable</param>
-        /// <param name="i_attachRecordID">i_attachRecordID</param>
-        /// <param name="s_regarding">s_regarding</param>
-        /// <param name="s_completeTime">s_completeTime</param>
-        /// <param name="s_completeDate">s_completeDate</param>
-        /// <param name="s_pipeSepValues">AUTO_CONFIRM|ATT_FORM_CODE|ATT_SEC_REC_ID|DIARY_VOID|DIARY_DELETED|NOTIFY_FLAG|ROUTE_FLAG|ESTIMATE_TIME|AUTO_ID</param>
-#pragma warning disable S107 // Methods should not have too many parameters
-#pragma warning disable S107 // Methods should not have too many parameters
-        //mbahl3 jira RMA-8486
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="iLOBCode"></param>
-        /// <param name="bNotifyImmediateSup"></param>
-        /// <param name="p_sConnString"></param>
-        /// <param name="p_iUserId"></param>
-        /// <param name="p_dAmount"></param>
-        /// <returns></returns>
-#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
-#pragma warning disable S107 // Methods should not have too many parameters
-        ///  npadhy Overload to be called from scripts
-        /// <summary>
-        /// Scripting assembly overload for GetLobOrTopLevelManagerIDForClaimInc
-        /// </summary>
-#pragma warning disable S107 // Methods should not have too many parameters
-        //Jira 6385//JIRA RMA-16539 ajohari2
-#pragma warning disable S107 // Methods should not have too many parameters
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="p_iRSVHistRowId"></param>
-        /// <param name="p_sReason"></param>
-        /// <param name="p_iSubmittedTo"></param>
-        /// <param name="p_iSubmittedBy"></param>
-        /// <param name="p_ResStatusCode"></param>
-        /// <param name="p_sConnString"></param>
-        //mbahl3 Reserve Approval Enhancement Mits 32471//JIRA RMA-13983 (RMA-18339) ajohari2
-#pragma warning disable S107 // Methods should not have too many parameters
-#pragma warning disable S107 // Methods should not have too many parameters
     }
 }

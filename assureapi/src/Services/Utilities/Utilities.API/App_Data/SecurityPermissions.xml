@@ -2339,7 +2339,6 @@
 		<item id="view" funcid="1202101" />
 		<item id="update" funcid="1202102" />
 	</autoassignadjuster>
-		<automailmerge funcid="1204100">
 	<froioptions funcid="1203800">
 		<item id="view" funcid="1203801" />
 		<item id="update" funcid="1203802" />

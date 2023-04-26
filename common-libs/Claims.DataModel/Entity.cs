@@ -1272,7 +1272,7 @@ namespace Claims.DataModel
                             {
                                 objEntityXAddressesInfo.Address.AddressId = this.Context.DbTrans == null
                                     ? CommonFunctions.CheckAddressDuplication(sSearchString, Context.LocalCache.DbConnectionString)
-                                    : CommonFunctions.CheckAddressDuplication(sSearchString, Context.LocalCache.DbConnectionString, this.Context.ClientId, this.Context.DbConnLookup);
+                                    : CommonFunctions.CheckAddressDuplication(sSearchString, this.Context.ClientId, this.Context.DbConnLookup);
                                 if (objEntityXAddressesInfo.Address.DataChanged && this.AddressId != objEntityXAddressesInfo.Address.AddressId)
                                 {
                                     objEntityXAddressesInfo.Address.AddressId = this.AddressId;
@@ -1320,7 +1320,7 @@ namespace Claims.DataModel
                     {
                         objEntityXAddressesInfo.Address.AddressId = this.Context.DbTrans == null
                             ? CommonFunctions.CheckAddressDuplication(sSearchString, Context.LocalCache.DbConnectionString)
-                            : CommonFunctions.CheckAddressDuplication(sSearchString, Context.LocalCache.DbConnectionString, this.Context.ClientId, this.Context.DbConnLookup);
+                            : CommonFunctions.CheckAddressDuplication(sSearchString, this.Context.ClientId, this.Context.DbConnLookup);
                     }
                     else
                     {
