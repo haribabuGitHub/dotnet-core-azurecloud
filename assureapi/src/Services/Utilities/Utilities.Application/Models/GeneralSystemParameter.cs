@@ -3651,5 +3651,70 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FrancoPwd']")]
         public string FrancoPwd { get; set; }
 
+
+        /// <summary>
+        /// Ivans starts
+        /// Gets or sets the UseIvans.
+        /// </summary>
+        /// <value>
+        /// UseIvans.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseIvans']")]
+        public bool UseIvans { get; set; }
+
+        /// <summary>
+        /// UseIvansActivationCode
+        /// </summary>
+        public string UseIvansActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IvansAuthToken.
+        /// </summary>
+        /// <value>
+        /// IvansAuthToken.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansAuthToken']")]
+        public string IvansAuthToken { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IvansCarrierID.
+        /// </summary>
+        /// <value>
+        /// IvansCarrierID.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansCarrierID']")]
+        public string IvansCarrierID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IvansPassword.
+        /// </summary>
+        /// <value>
+        /// IvansPassword.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansPassword']")]
+        public string IvansPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IvansUrl.
+        /// </summary>
+        /// <value>
+        /// IvansUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansUrl']")]
+        public string IvansUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IvansMicroserviceUrl.
+        /// </summary>
+        /// <value>
+        /// IvansMicroserviceUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IvansMicroserviceUrl']")]
+        public string IvansMicroserviceUrl { get; set; }
+
+
+        //ivans ends
+
+
     }
 }
