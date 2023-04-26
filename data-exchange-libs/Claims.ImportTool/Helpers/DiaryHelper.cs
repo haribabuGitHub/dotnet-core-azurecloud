@@ -82,15 +82,14 @@ namespace ImportTools.Helpers
 
         }
 
-        public void CreateDairy(Globals Globals, ImportToolDataModel list, ConnectionStrings connectionStrings)
+        public static void CreateDairy(Globals Globals, ImportToolDataModel list, ConnectionStrings connectionStrings)
         {
             string sdiarynotes;
             string AttachTableId;
             string entryName;
-            if (list.Errors.ContainsKey(Globals.ValidationErrors) && (list.Errors[Globals.ValidationErrors].Count > 0) && (((IDictionary<string, object>)list.InputObject).ContainsKey("dairyRecordId") && ((IDictionary<string, object>)list.InputObject).ContainsKey((string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"])))
+            if (list.Errors.TryGetValue(Globals.ValidationErrors, out List<string> value) && (value.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object dairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)dairyRecordId, out object RecordId)))
             {
-                AttachTableId = (string)((IDictionary<string, object>)list.InputObject)[(string)((IDictionary<string, object>)list.InputObject)["dairyRecordId"]];
-
+                AttachTableId = (string)RecordId;
                 sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
 
                 entryName = (string)((IDictionary<string, object>)list.InputObject)["diaryEntryName"];
@@ -109,7 +108,7 @@ namespace ImportTools.Helpers
             }
         }
 
-        public void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser)
+        public static void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -152,7 +151,7 @@ namespace ImportTools.Helpers
             Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals);
         }
 
-        public string GetUserName(ConnectionStrings connectionStrings, int rmUserID)
+        public static string GetUserName(ConnectionStrings connectionStrings, int rmUserID)
         {
             string sSQL = "SELECT DISTINCT LOGIN_NAME FROM USER_DETAILS_TABLE WHERE USER_ID = " + rmUserID;
             string loginName = Convert.ToString(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, sSQL));
