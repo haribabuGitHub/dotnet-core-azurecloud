@@ -121,6 +121,17 @@ namespace Utilities.API.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            // ivans starts
+            if (objGeneralSystemParameter.UseIvans && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_IVANS")) != objGeneralSystemParameter.UseIvans && this.CheckActivationCode("USEIVANS", objGeneralSystemParameter.UseIvansActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEIVANS";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseIvansActivationCode;
+                objGeneralSystemParameter.UseIvansActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            // ivans ends
             return lstLicenseModule;
         }
 
@@ -261,6 +272,13 @@ namespace Utilities.API.Helpers
                 case "USERISKSTREAM":
                     methodName = "SystemParameterAdaptor.UseRiskStream";
                     break;
+					
+					// ivasns starts
+                case "USEIVANS":
+                    methodName = "SystemParameterAdaptor.UseIvans";
+                    break;
+
+                // ivans ends
                 default:
                     break;
             }

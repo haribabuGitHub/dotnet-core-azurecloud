@@ -431,7 +431,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "UseFrancoSignor", "USE_FRANCO_SIGNOR" },
                 {"FrancoEndPointUrl", "FRANCO_ENDPOINT_URL" },
                 {"FrancoUser", "FRANCO_USER" },
-                { "FrancoPwd", "FRANCO_PWD" },
+                { "FrancoPwd", "FRANCO_PWD" }
+                ,
+                {"UseIvans", "USE_IVANS"}, //Ivans start
+                {"IvansAuthToken", "IVANS_AUTH_TOKEN"},
+                {"IvansCarrierID", "IVANS_CARRIER_ID"},
+                {"IvansPassword", "IVANS_PASSWORD"},
+                {"IvansUrl", "IVANS_URL"},
+                {"IvansMicroserviceUrl", "IMICROSERVICE_URL"},
             };
         }
         public void GetTextData(string Data, XmlElement objElm)
@@ -5174,6 +5181,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseVerisk.Err", m_iClientId), p_objEx);
             }
         }
+
+        /// ivans starts
+        /// Use Ivans Using Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseIvans(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSIVANS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Ivans license";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseIvans.Err", m_iClientId), p_objEx);
+            }
+        }
+        /// ivans ends
 
         /// Use UseWorkflow Using Licensing
         /// </summary>
