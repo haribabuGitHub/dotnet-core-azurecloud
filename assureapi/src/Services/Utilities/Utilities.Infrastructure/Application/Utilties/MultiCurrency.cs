@@ -645,7 +645,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sISql = new StringBuilder();
             int iNextUID = 0;
             int iNextUIDHist = 0;
-            CommonFunctions.CacheTable m_Cache = null;
+            CacheTable m_Cache = null;
 
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
@@ -715,7 +715,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         DbFactory.ExecuteNonQuery(m_sConnectString, sISQL, strDictParams);
                     }
 
-                    m_Cache = new CommonFunctions.CacheTable(m_iClientId, configKeys);
+                    m_Cache = new CacheTable(m_iClientId, configKeys);
                     m_Cache.Remove(String.Format("{0}_{1}_{2}", multiParamStruct.sSourceCurrencyId, multiParamStruct.sDestinationCurrencyId, m_sConnectString));
                 }
         }

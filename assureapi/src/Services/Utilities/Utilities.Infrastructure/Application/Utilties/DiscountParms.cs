@@ -257,7 +257,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (objSysSettings.UseMultiCurrency != 0)
                     {
-                        oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("amount", CommonFunctions.ConvertCurrency(0, objDiscountRange.Amount, CommonFunctions.NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
+                        oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("amount", CommonFunctions.ConvertCurrency(0, objDiscountRange.Amount, NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
                         oElement.SetAttribute("Amount", objDiscountRange.Amount.ToString());
                         objDiscountRangeXMLEle.AppendChild(oElement);
                     }
@@ -277,7 +277,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (objSysSettings.UseMultiCurrency != 0)
                 {
-                    oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("beginningrange", CommonFunctions.ConvertCurrency(0, objDiscountRange.BeginningRange, CommonFunctions.NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
+                    oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("beginningrange", CommonFunctions.ConvertCurrency(0, objDiscountRange.BeginningRange, NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
                     oElement.SetAttribute("Amount", objDiscountRange.BeginningRange.ToString());
                     objDiscountRangeXMLEle.AppendChild(oElement);
                 }
@@ -315,7 +315,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (objSysSettings.UseMultiCurrency != 0)
                 {
-                    oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("endrange", CommonFunctions.ConvertCurrency(0, objDiscountRange.EndRange, CommonFunctions.NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
+                    oElement = (XmlElement)p_objInputXMLDoc.ImportNode(UTILITY.GetNewEleWithValue("endrange", CommonFunctions.ConvertCurrency(0, objDiscountRange.EndRange, NavFormType.None, m_sConnectString, m_iClientId, localConfig)), true);
                     oElement.SetAttribute("Amount", objDiscountRange.EndRange.ToString());
                     objDiscountRangeXMLEle.AppendChild(oElement);
                 }

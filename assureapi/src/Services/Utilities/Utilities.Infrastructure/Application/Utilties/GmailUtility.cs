@@ -483,7 +483,7 @@
                     { "clientid", clientId }
                 };
                 CommonFunctions.InsertTempFileIntoDB(parameters,
-                    CommonFunctions.StorageType.Permanent, "", CommonFunctions.FileType.None, 0, File.ReadAllBytes(filePath + strbkSlash + sGmailAuthFileName));
+                    StorageType.Permanent, "", FileType.None, 0, File.ReadAllBytes(filePath + strbkSlash + sGmailAuthFileName));
                
             }
         }
@@ -502,7 +502,7 @@
             string sConnStr = this.objrmaUtility.GetConnectionString();
             string sFileName = ("Client_" + RMCryptography.EncryptString(iClientId.ToString()) + "_" + sDSNId);
             MemoryStream fileMemoryStream = CommonFunctions.RetreiveTempFileFromDB(configKeys, sFileName, sConnStr, iClientId,
-                CommonFunctions.StorageType.Permanent, "");
+                StorageType.Permanent, "");
             if (fileMemoryStream != null && !bFileExistLocal)
             {
                 FileStream file = new FileStream((sFilePath + strbkSlash + sGmailAuthFileName), FileMode.Create, FileAccess.Write);
