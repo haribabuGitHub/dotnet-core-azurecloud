@@ -261,7 +261,7 @@ namespace Search.Infrastructure.Helpers
             objAdditionalParamters.GridID = gridID;
             objSearchResultList.AdditionalParams = objAdditionalParamters;
 
-            this.JsonResultSubMethod2(objSearchResultList, state, lstColDef);
+            JsonResultSubMethod2(objSearchResultList, state, lstColDef);
 
             objSearchResultList.State = new ClaimsGridState();
             if (state == string.Empty)
@@ -576,7 +576,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void JsonResultSubMethod2(Application.Models.Results objSearchResultList, string state, List<ClaimsGridColumns> lstColDef)
+        private static void JsonResultSubMethod2(Application.Models.Results objSearchResultList, string state, List<ClaimsGridColumns> lstColDef)
         {
             if (objSearchResultList.List.Count > 0 && state == string.Empty && lstColDef.FirstOrDefault() != null)
             {

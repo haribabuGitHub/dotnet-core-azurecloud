@@ -17,7 +17,7 @@ namespace Search.API.Helpers
     using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Helpers;
     using Search.Infrastructure.Interface;
-    using Results = Application.Models.Results;
+    using Results = Search.Application.Models.Results;
 
     /// <summary>
     /// SearchHelper class.
