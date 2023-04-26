@@ -10,7 +10,6 @@ using System.Xml;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
-using Utilities = Claims.Common.Utilities;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -22,7 +21,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Database fields mapping string array
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
             {"RowId", "AUTO_ASSIGN_ID"},
             {"AutoAssignID","AUTO_ASSIGN_ID"},
             {"AdjusterEID","ADJ_EID"},
@@ -38,24 +37,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"JurisdictionCodes","JURISDICTION_CODES"}
           };
 
-        private int m_iClientId = 0;
-        private string m_LangCode = string.Empty;
+        private readonly int m_iClientId = 0;
+        private readonly string m_LangCode;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default constructor with connection string
         /// </summary>
         /// <param name="p_sConnString">Connection String</param>
-        public AdjusterScreen(string p_UserName, string p_Password, string p_sDatabaseName, string p_sConnString, int p_iClientId, string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public AdjusterScreen( string p_sConnString, int p_iClientId, string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
             localConfig = configJson;
@@ -101,9 +100,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>xml data and structure</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlNodeList objNodeList = null;
-            string sControlType = "";
-            string sValue = "";
+            XmlNodeList objNodeList;
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -113,8 +110,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (objXmlElement.GetAttribute("name") == "AdjusterEID")
                     {
-                        sValue = objXmlElement.InnerText;
-                        sControlType = objXmlElement.GetAttribute("type").ToLower();
+                        string sValue = objXmlElement.InnerText;
+                        string sControlType = objXmlElement.GetAttribute("type").ToLower();
                         switch (sControlType)
                         {
                             case "entitylookup":
@@ -131,10 +128,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("AdjusterGetError", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objNodeList = null;
-            }
 
         }
 
@@ -145,7 +138,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>next record if any</returns>
         public XmlDocument Delete(XmlDocument p_objXmlDocument)
         {
-            XmlElement objElm = null;
+            XmlElement objElm;
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -161,10 +154,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("AdjusterDeleteError", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objElm = null;
-            }
         }
 
         /// <summary>
@@ -175,47 +164,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Saved data alogn with its xml structure</returns>
         public XmlDocument Save(XmlDocument p_objXmlDocument, string strLoggedInUser)
         {
-            string sAutoAdjID = string.Empty;
-            string sOrgId = string.Empty;
-            string sSkipWorkItems = string.Empty;
-            string sForceWorkItems = string.Empty;
-            string sAdjEId = string.Empty;
-            string sDeptEIds = string.Empty;
-            string sLOBCodes = string.Empty;
-            string sClaimTypeCodes = string.Empty;
-            string sJurisdictionCodes = string.Empty;
             StringBuilder strSQL = new StringBuilder();
-            string sSQL = string.Empty;
-            XmlElement objElm = null;
             bool bIsOracle = DbFactory.IsOracleDatabase(ConnectString);
-            DbReader objDbReader = null;
-
-
-            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoAssignID']");
-            sAutoAdjID = GetNodeValue(objElm);
+            XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoAssignID']");
+            string sAutoAdjID = GetNodeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='SkipWorkItems']");
-            sSkipWorkItems = GetNodeValue(objElm);
+            string sSkipWorkItems = GetNodeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ForceWorkItems']");
-            sForceWorkItems = GetNodeValue(objElm);
+            string sForceWorkItems = GetNodeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterEID']");
-            
-            sAdjEId = GetNodeAttribute(objElm);
+
+            string sAdjEId = GetNodeAttribute(objElm);
 
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='LOBCodes']");
-            sLOBCodes = GetNodeAttributeValue(objElm);
+            string sLOBCodes = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='DeptEIds']");
-            sDeptEIds = GetNodeAttributeValue(objElm);
+            string sDeptEIds = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='ClaimTypeCodes']");
-            sClaimTypeCodes = GetNodeAttributeValue(objElm);
+            string sClaimTypeCodes = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='JurisdictionCodes']");
-            sJurisdictionCodes = GetNodeAttributeValue(objElm);
+            string sJurisdictionCodes = GetNodeAttributeValue(objElm);
 
             if (string.IsNullOrEmpty(sSkipWorkItems))
             {
@@ -261,6 +236,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             bool throwException = false;
+            DbReader objDbReader;
             using (objDbReader = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
             {
                 if (objDbReader != null && objDbReader.Read())
@@ -321,22 +297,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument ReloadNonAvailPlan(XmlDocument p_objXmlDocument)
         {
             string sAdjusterID = string.Empty;
-            DataSet objDs = null;
-            XmlDocument subDoc = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
-            XmlNode objNode = null;
-            XmlNodeList objNodLst = null;
-            XmlElement objElm = null;
-            LocalCache objLocalCache = null;
-            string sSQL = "";
-            string sDeptEIds = string.Empty;
-            string sLOBCodes = string.Empty;
-            string sClaimTypeCodes = string.Empty;
-            string sJurisdictionCodes = string.Empty;
+            XmlDocument subDoc;
+            XmlElement objRowTxt;
+            XmlElement objLstRow;
+            XmlNode objNode;
+            XmlNodeList objNodLst;
+            XmlElement objElm;
             try
             {
-                objLocalCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
+                LocalCache objLocalCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
                 subDoc = new XmlDocument();
                 subDoc.LoadXml("<NonAvailPlan><listhead><RowId>Rowid</RowId><StartDateTime type='Date'>Start Date Time</StartDateTime><EndDateTime type='Date'>End Date Time</EndDateTime></listhead></NonAvailPlan>");
 
@@ -349,37 +318,40 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DeptEIds']");
                 if (HasChildNode(objElm))
                 {
-                    sDeptEIds = objElm.GetAttribute("codeid");
+                    string sDeptEIds = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sDeptEIds, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='LOBCodes']");
                 if (HasChildNode(objElm))
                 {
-                    sLOBCodes = objElm.GetAttribute("codeid");
+                    string sLOBCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sLOBCodes, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ClaimTypeCodes']");
                 if (HasChildNode(objElm))
                 {
-                    sClaimTypeCodes = objElm.GetAttribute("codeid");
+                    string sClaimTypeCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sClaimTypeCodes, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionCodes']");
                 if (HasChildNode(objElm))
                 {
-                    sJurisdictionCodes = objElm.GetAttribute("codeid");
+                    string sJurisdictionCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sJurisdictionCodes, ref objLocalCache, m_iClientId);
                 }
 
                 if (sAdjusterID != "")
                 {
-                    sSQL = string.Format("SELECT ROW_ID, ENTITY_NON_AVL_START, ENTITY_NON_AVL_END FROM ENTITY_NON_AVL WHERE ENTITY_ID = {0}", "~ENTITY_ID~");
-                    Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                    dictParams.Add("ENTITY_ID", sAdjusterID);
+                    string sSQL = string.Format("SELECT ROW_ID, ENTITY_NON_AVL_START, ENTITY_NON_AVL_END FROM ENTITY_NON_AVL WHERE ENTITY_ID = {0}", "~ENTITY_ID~");
+                    Dictionary<string, object> dictParams = new Dictionary<string, object>
+                    {
+                        { "ENTITY_ID", sAdjusterID },
+                    };
 
+                    DataSet objDs;
                     using (objDs = DbFactory.ExecuteDataSet(ConnectString, sSQL, dictParams, m_iClientId))
                     {
                         objNode = p_objXmlDocument.SelectSingleNode("//*[name()='NonAvailPlan']");
@@ -391,26 +363,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             if (objTempNode.Name == "listrow")
                             {
                                 objTempNode.ParentNode.RemoveChild(objTempNode);
-                                i = i - 1;
+                                i--;
                             }
-                            i = i + 1;
+                            i++;
                         }
 
                         subDoc.DocumentElement.InnerXml = objNode.InnerXml;
 
                         foreach (DataRow objRow in objDs.Tables[0].Rows)
                         {
+                            string sValueStartDate = objRow["ENTITY_NON_AVL_START"].ToString();
+                            string sValueEndDate = objRow["ENTITY_NON_AVL_END"].ToString();
                             objLstRow = subDoc.CreateElement("listrow");
                             objRowTxt = subDoc.CreateElement("RowId");
                             objRowTxt.InnerText = objRow["ROW_ID"].ToString();
                             objLstRow.AppendChild(objRowTxt);
                             objRowTxt = subDoc.CreateElement("StartDateTime");
-                            objRowTxt.InnerText = objRow["ENTITY_NON_AVL_START"].ToString();
-                            objRowTxt.InnerText = Conversion.GetUIDate((objRowTxt.InnerText).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings) + " " + Conversion.GetUITime((objRowTxt.InnerText).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings);
+                            objRowTxt.InnerText = Conversion.GetUIDate((sValueStartDate).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings) + " " + Conversion.GetUITime((sValueStartDate).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings);
                             objLstRow.AppendChild(objRowTxt);
                             objRowTxt = subDoc.CreateElement("EndDateTime");
-                            objRowTxt.InnerText = objRow["ENTITY_NON_AVL_END"].ToString();
-                            objRowTxt.InnerText = Conversion.GetUIDate((objRowTxt.InnerText).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings) + " " + Conversion.GetUITime((objRowTxt.InnerText).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings);
+                            objRowTxt.InnerText = Conversion.GetUIDate((sValueEndDate).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings) + " " + Conversion.GetUITime((sValueEndDate).ToString(), m_LangCode, m_iClientId, localConfig, connectionStrings);
+                            objLstRow.AppendChild(objRowTxt);
+                            objRowTxt = subDoc.CreateElement("sDate");
+                            objRowTxt.InnerText = Conversion.GetDate(sValueStartDate.Substring(0, 8).ToString());
+                            objLstRow.AppendChild(objRowTxt);
+                            objRowTxt = subDoc.CreateElement("sTime");
+                            objRowTxt.InnerText = Conversion.GetTime(sValueStartDate.Substring(8).ToString()).ToString();
+                            objLstRow.AppendChild(objRowTxt);
+                            objRowTxt = subDoc.CreateElement("eDate");
+                            objRowTxt.InnerText = Conversion.GetDate(sValueEndDate.Substring(0, 8).ToString());
+                            objLstRow.AppendChild(objRowTxt);
+                            objRowTxt = subDoc.CreateElement("eTime");
+                            objRowTxt.InnerText = Conversion.GetTime(sValueEndDate.Substring(8).ToString()).ToString();
                             objLstRow.AppendChild(objRowTxt);
                             subDoc.DocumentElement.AppendChild((XmlNode)objLstRow);
                         }
@@ -428,99 +412,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("AdjusterReloadError", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objLstRow = null;
-                objRowTxt = null;
-                objNode = null;
-                objNodLst = null;
-                objElm = null;
-                subDoc = null;
-            }
         }
 
-        private void GetXmlMultiCodeInfo(ref XmlElement objXmlElement, ref XmlDocument objXmlDoc, string sValue, ref LocalCache objLocalCache)
+        private static object SortCodes(string sCodes)
         {
-            StringBuilder serializedStr = new StringBuilder();
-            XmlElement objTempXmlElement = null;
-            string[] splitItems = null;
-            string sType = string.Empty;
-            string sShortCode = string.Empty;
-            string sDesc = string.Empty;
-            if (!string.IsNullOrEmpty(sValue))
-            {
-                sType = objXmlElement.GetAttribute("type").ToLower();
-                objXmlElement.SetAttribute("codeid", sValue);
-                splitItems = sValue.Split((char)32);
-                for (int i = 0; i < splitItems.Length; i++)
-                {
-                    if (serializedStr.Length > 0)
-                    {
-                        serializedStr.Remove(0, serializedStr.Length);
-                    }
-                    switch (sType)
-                    {
-                        case "multilob":
-                        case "multiclaimtype":
-                            objLocalCache.GetCodeInfo(Claims.Common.Conversion.ConvertObjToInt(splitItems[i], m_iClientId), ref sShortCode, ref sDesc);
-                            serializedStr.Append(String.Format("{0} {1}", sShortCode, sDesc));
-                            break;
-                        case "multijurisdiction":
-                            objLocalCache.GetStateInfo(Claims.Common.Conversion.ConvertObjToInt(splitItems[i], m_iClientId), ref sShortCode, ref sDesc);
-                            serializedStr.Append(String.Format("{0} {1}", sShortCode, sDesc));
-                            break;
-                        case "multiorg":
-                            serializedStr.Append(UTILITY.GetOrgName(splitItems[i], objLocalCache.DbConnectionString, m_iClientId, localConfig, connectionStrings));
-                            break;
-                        case "default":
-                        case "":
-                        default:
-                            serializedStr.Append(splitItems[i]);
-                            break;
-                    }
-
-                    objTempXmlElement = objXmlDoc.CreateElement("Types");
-                    objTempXmlElement.SetAttribute("value", splitItems[i]);
-                    objTempXmlElement.InnerText = serializedStr.ToString();
-
-                    objXmlElement.AppendChild(objTempXmlElement);
-
-                }
-            }
-        }
-
-        private object SortCodes(string sCodes)
-        {
-            string[] splitItems = null;
+            StringBuilder codes = new StringBuilder();
             if (string.IsNullOrEmpty(sCodes))
             {
                 return System.DBNull.Value;
             }
             else
             {
-                splitItems = sCodes.Split(' ');
+                string[] splitItems = sCodes.Split(' ');
                 Array.Sort(splitItems);
                 for (int i = 0; i < splitItems.Length; i++)
                 {
+
                     if (i == 0)
                     {
-                        sCodes = splitItems[i];
+                        codes = codes.Append(splitItems[i]);
                     }
                     else
                     {
-                        sCodes = sCodes + ' ' + splitItems[i];
+                        codes = codes.Append(" " + splitItems[i]);
                     }
                 }
             }
-            return sCodes;
+            return codes;
         }
 
-        private bool HasChildNode(XmlElement objElm)
+        private static bool HasChildNode(XmlElement objElm)
         {
             return objElm != null && objElm.ChildNodes.Count == 0;
         }
 
-        private string GetNodeValue(XmlElement objElm)
+        private static string GetNodeValue(XmlElement objElm)
         {
             if (objElm != null)
             {
@@ -532,7 +458,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private string GetNodeAttribute(XmlElement objElm)
+        private static string GetNodeAttribute(XmlElement objElm)
         {
             if (objElm != null)
             {
@@ -544,7 +470,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private string GetNodeAttributeValue(XmlElement objElm)
+        private static string GetNodeAttributeValue(XmlElement objElm)
         {
             if (objElm != null && objElm.Attributes["codeid"] != null)
             {

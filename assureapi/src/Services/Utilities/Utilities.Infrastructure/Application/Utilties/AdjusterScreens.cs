@@ -53,12 +53,12 @@
         /// Initializes a new instance of the <see cref="AdjusterScreens"/> class.
         /// </summary>
         /// <param name="p_sConnString">Input Connection String parameter</param>
-        public AdjusterScreens(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+        public AdjusterScreens(UserLogin userLogin) : base(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin, userLogin.Configuration, userLogin.ConnectionStrings)
         {
-            ConnectString = p_sConnString;
-            m_iClientId = p_iClientId;
-            localConfig = configJson;
-            connectionStrings = ConnectionStringKeys;
+            ConnectString = userLogin.objRiskmasterDatabase.ConnectionString;
+            m_iClientId = userLogin.ClientId;
+            localConfig = userLogin.Configuration;
+            connectionStrings = userLogin.ConnectionStrings;
             this.Initialize();
         }
 
@@ -94,40 +94,7 @@
                 LocalCache objCache;
                 using (objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings))
                 {
-                    foreach (XmlElement objElm in objNodLst)
-                    {
-                        foreach (XmlElement objChildElement in objElm.ChildNodes)
-                        {
-                            switch (objChildElement.Name)
-                            {
-                                case "AdjusterEID":
-                                    string sAdjID = objChildElement.InnerText;
-                                    int lAdjID = sAdjID.Length;
-                                    objChildElement.InnerText = lAdjID > 0 && sAdjID.Substring(0, 1) == "*"
-                                        ? UTILITY.GetEmpDetails(objChildElement.InnerText[1..lAdjID], base.ConnectString, m_iClientId) + " *"
-                                        : UTILITY.GetEmpDetails(objChildElement.InnerText, base.ConnectString, m_iClientId);
-                                    break;
-                                case "RowId":
-                                    break;
-                                case "Departments":
-                                    objChildElement.InnerText = UTILITY.GetMultiCodeInfo("orgh", objChildElement.InnerText, ref objCache, m_iClientId);
-                                    this.SetInnerTextToAll(objChildElement);
-                                    break;
-                                case "LOBs":
-                                    objChildElement.InnerText = UTILITY.GetMultiCodeInfo("LINE_OF_BUSINESS", objChildElement.InnerText, ref objCache, m_iClientId);
-                                    this.SetInnerTextToAll(objChildElement);
-                                    break;
-                                case "ClaimTypes":
-                                    objChildElement.InnerText = UTILITY.GetMultiCodeInfo("CLAIM_TYPE", objChildElement.InnerText, ref objCache, m_iClientId);
-                                    this.SetInnerTextToAll(objChildElement);
-                                    break;
-                                case "Jurisdictions":
-                                    objChildElement.InnerText = UTILITY.GetMultiCodeInfo("STATES", objChildElement.InnerText, ref objCache, m_iClientId);
-                                    this.SetInnerTextToAll(objChildElement);
-                                    break;
-                            }
-                        }
-                    }
+                    SetScreenXML(ref objNodLst, ref objCache);
                 }
                 return p_objXmlDocument;
             }
@@ -141,7 +108,58 @@
             }
         }
 
-        private void SetInnerTextToAll(XmlElement objChildElement)
+        private void SetScreenXML(ref XmlNodeList objNodLst, ref LocalCache objCache)
+        {
+            foreach (XmlElement objElm in objNodLst)
+            {
+                bool skipToNext = false;
+                foreach (XmlElement objChildElement in objElm.ChildNodes)
+                {
+                    switch (objChildElement.Name)
+                    {
+                        case "AdjusterEID":
+                            string sAdjID = objChildElement.InnerText;
+                            int lAdjID = sAdjID.Length;
+                            objChildElement.InnerText = GetAdjusterEID(sAdjID, lAdjID, objChildElement);
+                            break;
+                        case "RowId":
+                            if (objChildElement.InnerText == "0")
+                                skipToNext = true;
+                            break;
+                        case "Departments":
+                            objChildElement.InnerText = UTILITY.GetMultiCodeInfo("orgh", objChildElement.InnerText, ref objCache, m_iClientId);
+                        SetInnerTextToAll(objChildElement);
+                            break;
+                        case "LOBs":
+                            objChildElement.InnerText = UTILITY.GetMultiCodeInfo("LINE_OF_BUSINESS", objChildElement.InnerText, ref objCache, m_iClientId);
+                        SetInnerTextToAll(objChildElement);
+                            break;
+                        case "ClaimTypes":
+                            objChildElement.InnerText = UTILITY.GetMultiCodeInfo("CLAIM_TYPE", objChildElement.InnerText, ref objCache, m_iClientId);
+                        SetInnerTextToAll(objChildElement);
+                            break;
+                        case "Jurisdictions":
+                            objChildElement.InnerText = UTILITY.GetMultiCodeInfo("STATES", objChildElement.InnerText, ref objCache, m_iClientId);
+                        SetInnerTextToAll(objChildElement);
+                            break;
+                    }
+                    if (skipToNext)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        private string GetAdjusterEID(string sAdjID, int lAdjID, XmlElement objChildElement)
+        {
+            string returnValue = lAdjID > 0 && sAdjID.Substring(0, 1) == "*"
+                                 ? UTILITY.GetEmpDetails(objChildElement.InnerText[1..lAdjID], base.ConnectString, m_iClientId) + " *"
+                                 : UTILITY.GetEmpDetails(objChildElement.InnerText, base.ConnectString, m_iClientId);
+            return returnValue;
+        }
+
+        private static void SetInnerTextToAll(XmlElement objChildElement)
         {
             if (string.IsNullOrEmpty(objChildElement.InnerText))
             {
@@ -183,7 +201,7 @@
                     sSqlConcatenationIdentifier = sSqlOracleConcatenationIdentifier;
                 }
                 sbSQL.Append("SELECT AUTO_ASSIGN_ID, ADJ_EID, SKIP_WORK_ITEMS, FORCE_WORK_ITEMS, LOB_CODES, DEPT_EIDS, CLAIM_TYPE_CODES, JURISDICTION_CODES");
-                this.GetClaimAdjusterCountQuery(sbSQL, bIsOracle);
+                GetClaimAdjusterCountQuery(sbSQL, bIsOracle);
 
                 sbSQL.Append(string.Format(", ( SELECT LAST_NAME {0} ', ' {0} FIRST_NAME FROM ENTITY EN WHERE EN.ENTITY_ID=ADJ.ADJ_EID) ADJ_NAME", sSqlConcatenationIdentifier));
                 sbSQL.Append(string.Format(" FROM AUTO_ASSIGN_ADJ ADJ ORDER BY {0}", sDefaultOrderBy));
@@ -211,7 +229,7 @@
                             long lastDTTM = 0;
                             int SWI = 0;
                             sUniqueCombination = sDept_EIds + sClaimType_Codes + sLOB_Codes + sJurisdiction_Codes + " ";
-                            this.CreateListRow(p_objXmlDocument, objNode, objNodLst, strSql);
+                            CreateListRow(p_objXmlDocument, objNode, objNodLst, strSql);
 
                             strSql.AppendFormat("SELECT {0}, {1}, {2}, {3}, {4} FROM {5} WHERE ({6} OR {7}) AND ({8} OR {9}) AND ({8} OR {9}) AND ({10} OR {11}) AND ({12} OR {13}) AND {1} NOT IN"
                                 , "AUTO_ASSIGN_ID" //0
@@ -252,7 +270,7 @@
                         {
                             XmlElement objElm = (XmlElement)objNodLst[i];
                             objRowTxt = p_objXmlDocument.CreateElement(objNodLst[i].Name);
-                            adjEId = this.CheckCurrentAvailibility(objDs2, m_FieldList, sNextAdj, objRow, objRowTxt, adjEId, objElm);
+                            adjEId = CheckCurrentAvailibility(objDs2, m_FieldList, sNextAdj, objRow, objRowTxt, adjEId, objElm);
                             objLstRow.AppendChild(objRowTxt);
                         }
 
@@ -268,14 +286,14 @@
             }
         }
 
-        private string CheckCurrentAvailibility(DataSet objDs2, DataFieldList m_FieldList, string sNextAdj, DataRow objRow, XmlElement objRowTxt, string adjEId, XmlElement objElm)
+        private static string CheckCurrentAvailibility(DataSet objDs2, DataFieldList m_FieldList, string sNextAdj, DataRow objRow, XmlElement objRowTxt, string adjEId, XmlElement objElm)
         {
             if (m_FieldList.ContainsField(objElm.Name))
             {
                 if (objElm.Name == "CurrentlyAvailable")
                 {
-                    GetAvailability(objDs2, objRowTxt, adjEId);
-                    this.SetInnerTextToYes(objRowTxt);
+                    GetAvailabilityFromDataSet(objDs2, objRowTxt, adjEId);
+                    SetInnerTextToYes(objRowTxt);
                 }
                 else
                 {
@@ -286,7 +304,7 @@
             return adjEId;
         }
 
-        private void SetInnerTextToYes(XmlElement objRowTxt)
+        private static void SetInnerTextToYes(XmlElement objRowTxt)
         {
             if (string.IsNullOrEmpty(objRowTxt.InnerText))
             {
@@ -294,19 +312,19 @@
             }
         }
 
-        private void GetAvailability(DataSet objDs2, XmlElement objRowTxt, string adjEId)
+        private static void GetAvailabilityFromDataSet(DataSet objDs2, XmlElement objRowTxt, string adjEId)
         {
             foreach (DataRow objRow2 in objDs2.Tables[0].Rows)
             {
                 if (objRow2[0].ToString() == adjEId)
                 {
-                    this.GetAvailability(objRowTxt, objRow2);
+                    GetAvailability(objRowTxt, objRow2);
                     break;
                 }
             }
         }
 
-        private void GetAvailability(XmlElement objRowTxt, DataRow objRow2)
+        private static void GetAvailability(XmlElement objRowTxt, DataRow objRow2)
         {
             string availability = objRow2[1].ToString();
             if (availability.Length > 14)
@@ -320,7 +338,7 @@
             }
         }
 
-        private void CreateListRow(XmlDocument p_objXmlDocument, XmlNode objNode, XmlNodeList objNodLst, StringBuilder strSql)
+        private static void CreateListRow(XmlDocument p_objXmlDocument, XmlNode objNode, XmlNodeList objNodLst, StringBuilder strSql)
         {
             if (strSql.Length > 0)
             {
@@ -340,7 +358,7 @@
 
         
 
-        private string SetAdjusterEid(DataFieldList m_FieldList, string sNextAdj, DataRow objRow, XmlElement objRowTxt, string adjEId, XmlElement objElm)
+        private static string SetAdjusterEid(DataFieldList m_FieldList, string sNextAdj, DataRow objRow, XmlElement objRowTxt, string adjEId, XmlElement objElm)
         {
             objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
             if (objElm.Name == "AdjusterEID")
@@ -355,7 +373,7 @@
             return adjEId;
         }
 
-        private void GetClaimAdjusterCountQuery(StringBuilder sbSQL, bool bIsOracle)
+        private static void GetClaimAdjusterCountQuery(StringBuilder sbSQL, bool bIsOracle)
         {
             if (!bIsOracle)
             {
@@ -377,7 +395,7 @@
                 {
                     if (!Claims.Common.Conversion.ConvertObjToBool(objReader[1], m_iClientId))
                     {
-                        bSeparateSameCriteria = this.RemoveChildNode(objNode, bSeparateSameCriteria, objReader[0].ToString());
+                        bSeparateSameCriteria = RemoveChildNode(objNode, bSeparateSameCriteria, objReader[0].ToString());
                     }
                 }
             }
@@ -427,7 +445,7 @@
             }
         }
 
-        private bool RemoveChildNode(XmlNode objNode, bool bSeparateSameCriteria, string paramName)
+        private static bool RemoveChildNode(XmlNode objNode, bool bSeparateSameCriteria, string paramName)
         {
             switch (paramName)
             {
