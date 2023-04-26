@@ -427,6 +427,22 @@
         "detailtype":"1"
         }
       </xsl:when>
+	  <xsl:when test=".= 'singlesearch'">
+			"type": "search",
+			"selectionType": 0,
+			"mode": 1,
+			"viewMode": 1,
+			"params": {
+			"viewid": "4",
+			"formname": "TAX_ENTITY",
+			}
+		</xsl:when>
+		<xsl:when test=".= 'calculatortext'">
+			"type": "calculator",
+			"params": {
+			"fieldmark": "<xsl:value-of select="$fieldmark" />",
+			}
+		</xsl:when>
       <xsl:when test=".= 'entitylookup'">
         "type": "entitylookuptext",
         "params": {

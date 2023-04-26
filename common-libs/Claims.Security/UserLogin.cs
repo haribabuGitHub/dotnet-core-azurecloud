@@ -136,7 +136,10 @@ namespace Claims.Security
             ClientId = p_iClientId;
             m_objUser = new User(ClientId, this.connectionStrings);
             m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-            PopulateUserLoginData(strSQL.ToString());
+            if (!string.IsNullOrEmpty(this.connectionStrings.RMXSecurity))
+            {
+                PopulateUserLoginData(strSQL.ToString());
+            }
         } // constructor
 
         /// <summary>
@@ -183,7 +186,10 @@ namespace Claims.Security
             ClientId = p_iClientId;
             m_objUser = new User(ClientId, this.connectionStrings);
             m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-            PopulateUserLoginData(strSQL.ToString());
+            if (!string.IsNullOrEmpty(this.connectionStrings.RMXSecurity))
+            {
+                PopulateUserLoginData(strSQL.ToString());
+            }
         }
 
         /// <summary>

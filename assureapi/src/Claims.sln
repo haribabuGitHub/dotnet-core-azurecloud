@@ -210,6 +210,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesAutoMailMerg
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesJurisOptionsTestProject", "Tests\ClaimsUtilitiesJurisOptionsTestProject\ClaimsUtilitiesJurisOptionsTestProject.csproj", "{1A04C60C-332B-4438-A459-7EF146E408C5}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesTaxOffsetTestProject", "Tests\ClaimsUtilitiesTaxOffsetTestProject\ClaimsUtilitiesTaxOffsetTestProject.csproj", "{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesAutoAssignAdjusterTestProject", "Tests\ClaimsUtilitiesAutoAssignAdjusterTestProject\ClaimsUtilitiesAutoAssignAdjusterTestProject.csproj", "{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}"
 EndProject
 Global
@@ -876,6 +878,14 @@ Global
 		{1A04C60C-332B-4438-A459-7EF146E408C5}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1A04C60C-332B-4438-A459-7EF146E408C5}.Release|x64.ActiveCfg = Release|Any CPU
 		{1A04C60C-332B-4438-A459-7EF146E408C5}.Release|x64.Build.0 = Release|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Debug|x64.Build.0 = Debug|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Release|x64.ActiveCfg = Release|Any CPU
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}.Release|x64.Build.0 = Release|Any CPU
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -985,6 +995,7 @@ Global
 		{7F1D46E1-DDD4-4F11-AB14-FFFD173E9583} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{5C2AEC4B-74DC-4163-BC42-1EA55DB57DD9} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{1A04C60C-332B-4438-A459-7EF146E408C5} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
