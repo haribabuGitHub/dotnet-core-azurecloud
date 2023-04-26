@@ -626,7 +626,7 @@ namespace Claims.DataModel
                     }
                     else
                     {
-                        this.MailToAddressId = CommonFunctions.CheckAddressDuplication(searchString, this.Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.DbConnLookup);
+                        this.MailToAddressId = CommonFunctions.CheckAddressDuplication(searchString, this.Context.ClientId, this.Context.DbConnLookup);
                         this.MailToAddress.AddressId = this.MailToAddressId;
 
                         if (this.MailToAddressId == 0)
@@ -3845,7 +3845,7 @@ namespace Claims.DataModel
                 int iUserId = 0;
                 int COLORCODE = 0;
                 iUserId = objUserlogin.GetUserIdAndGroupId(sSenderLoginName, this.Context.RMUser.objRiskmasterDatabase.DataSourceName, out int iGroupId);
-                COLORCODE = CommonFunctions.GetColorCode(iUserId, iGroupId, Context.RMDatabase.ConnectionString, CommonFunctions.ColorCodeNotesDiary.Diary);
+                COLORCODE = CommonFunctions.GetColorCode(iUserId, iGroupId, Context.RMDatabase.ConnectionString, ColorCodeNotesDiary.Diary);
                 //pgupta93: RMA-34790 END
 
                 if (sSenderLoginName.Trim() != "" && sRecipientLoginName.Trim() != "" && sSenderLoginName.Trim() != sRecipientLoginName.Trim())

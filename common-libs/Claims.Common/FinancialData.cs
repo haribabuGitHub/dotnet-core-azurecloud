@@ -362,15 +362,15 @@ namespace Claims.Common.Financials
                 return 0;
             }
         }
-        public double GetReserveBalanceFromDb(int p_iRCRowID, Claims.Common.CommonFunctions.CurrencyTypeSelected objCurrSelected)
+        public double GetReserveBalanceFromDb(int p_iRCRowID, CurrencyTypeSelected objCurrSelected)
         {
             try
             {
                 string sSQL = objCurrSelected switch
                 {
-                    CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected => " SELECT BALANCE_AMOUNT ",
-                    CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected => " SELECT CLAIM_CURRENCY_BALANCE_AMOUNT ",
-                    CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected => " SELECT POLICY_CURRENCY_BALANCE_AMOUNT ",
+                    CurrencyTypeSelected.BaseCurrencyTypeSelected => " SELECT BALANCE_AMOUNT ",
+                    CurrencyTypeSelected.ClaimCurrencyTypeSelected => " SELECT CLAIM_CURRENCY_BALANCE_AMOUNT ",
+                    CurrencyTypeSelected.PolicyCurrencyTypeSelected => " SELECT POLICY_CURRENCY_BALANCE_AMOUNT ",
                     _ => " SELECT BALANCE_AMOUNT ",
                 };
                 sSQL += " FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + p_iRCRowID.ToString();
@@ -439,7 +439,7 @@ namespace Claims.Common.Financials
             }
 
         }
-        public double GetReserveBalance(IConfiguration configJson, ConnectionStrings ConnectionStringKeys, Dictionary<string, int> parameters, Claims.Common.CommonFunctions.CurrencyTypeSelected objCurrSelected = Claims.Common.CommonFunctions.CurrencyTypeSelected.None, int p_iAutoBatchId = 0)
+        public double GetReserveBalance(IConfiguration configJson, ConnectionStrings ConnectionStringKeys, Dictionary<string, int> parameters, CurrencyTypeSelected objCurrSelected = CurrencyTypeSelected.None, int p_iAutoBatchId = 0)
         {
             int p_iRCRowID = parameters["rcrowid"];
             int p_iTransID = parameters["transid"];
@@ -456,17 +456,17 @@ namespace Claims.Common.Financials
                 ColLobSettings objColLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
                 switch (objCurrSelected)
                 {
-                    case CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected:
-                    case CommonFunctions.CurrencyTypeSelected.None:
+                    case CurrencyTypeSelected.BaseCurrencyTypeSelected:
+                    case CurrencyTypeSelected.None:
                         sSQL = " SELECT RESERVE_AMOUNT, RESERVE_TYPE_CODE, CLAIM_CURR_CODE,RC_ROW_ID,CLAIM_ID FROM RESERVE_CURRENT"
                     + " WHERE RC_ROW_ID = " + p_iRCRowID.ToString();
                         break;
-                    case CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected:
+                    case CurrencyTypeSelected.ClaimCurrencyTypeSelected:
                         sSQL = " SELECT CLAIM_CURRENCY_RESERVE_AMOUNT, RESERVE_TYPE_CODE, CLAIM_CURR_CODE,RC_ROW_ID,CLAIM_ID FROM RESERVE_CURRENT"
                     + " WHERE RC_ROW_ID = " + p_iRCRowID.ToString();
 
                         break;
-                    case CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected:
+                    case CurrencyTypeSelected.PolicyCurrencyTypeSelected:
                         sSQL = " SELECT POLICY_CURR_RESERVE_AMOUNT, RESERVE_TYPE_CODE, CLAIM_CURR_CODE,RC_ROW_ID,CLAIM_ID FROM RESERVE_CURRENT"
                     + " WHERE RC_ROW_ID = " + p_iRCRowID.ToString();
                         break;
@@ -531,7 +531,7 @@ namespace Claims.Common.Financials
             return (dblReserveBalance);
         }
 
-        public double GetCurrentReserveAmount(int p_iRcRowId, Claims.Common.CommonFunctions.CurrencyTypeSelected objCurrSelected)
+        public double GetCurrentReserveAmount(int p_iRcRowId, CurrencyTypeSelected objCurrSelected)
         {
             DbReader objReader = null;
 
@@ -542,14 +542,14 @@ namespace Claims.Common.Financials
             {
                 switch (objCurrSelected)
                 {
-                    case Claims.Common.CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected:
-                    case Claims.Common.CommonFunctions.CurrencyTypeSelected.None:
+                    case CurrencyTypeSelected.BaseCurrencyTypeSelected:
+                    case CurrencyTypeSelected.None:
                         sSQL = " SELECT SUM(RESERVE_AMOUNT) FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + p_iRcRowId.ToString();
                         break;
-                    case Claims.Common.CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected:
+                    case CurrencyTypeSelected.ClaimCurrencyTypeSelected:
                         sSQL = " SELECT SUM(CLAIM_CURRENCY_RESERVE_AMOUNT) FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + p_iRcRowId.ToString();
                         break;
-                    case Claims.Common.CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected:
+                    case CurrencyTypeSelected.PolicyCurrencyTypeSelected:
                         sSQL = " SELECT SUM(POLICY_CURR_RESERVE_AMOUNT) FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + p_iRcRowId.ToString();
                         break;
                 }
@@ -606,8 +606,8 @@ namespace Claims.Common.Financials
                     }
                 }
 
-                string sSQLPayment = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, true, p_iTransID, CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected);
-                string sSQLCollect = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, false, p_iTransID, CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected);
+                string sSQLPayment = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, true, p_iTransID, CurrencyTypeSelected.BaseCurrencyTypeSelected);
+                string sSQLCollect = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, false, p_iTransID, CurrencyTypeSelected.BaseCurrencyTypeSelected);
                 using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQLPayment))
                 {
                     if (objReader != null && objReader.Read())
@@ -618,7 +618,7 @@ namespace Claims.Common.Financials
 
                 if (objColLobSettings[iLOB].AllocateAutoChecks)
                 {
-                    sSQLPayment = GetQueryForFundsAutoAmount(p_iRCRowID, CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected, p_iAutoBatchId);
+                    sSQLPayment = GetQueryForFundsAutoAmount(p_iRCRowID, CurrencyTypeSelected.BaseCurrencyTypeSelected, p_iAutoBatchId);
                     using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQLPayment))
                     {
                         if (objReader != null && objReader.Read())
@@ -926,15 +926,15 @@ namespace Claims.Common.Financials
         /// </summary>
         /// <param name="RcRowId"></param>
         /// <returns></returns>
-        public double GetPaidTotalFromDb(int p_iRCRowID, Claims.Common.CommonFunctions.CurrencyTypeSelected objSelected)
+        public double GetPaidTotalFromDb(int p_iRCRowID, CurrencyTypeSelected objSelected)
         {
             try
             {
                 string sSQL = objSelected switch
                 {
-                    CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected => " SELECT PRINT_TOTAL+ ALLOCATED_AMOUNT ",
-                    CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected => " SELECT CLAIM_CURR_PRINT_TOTAL + CLAIM_CURR_ALLOCATED_TOTAL ",
-                    CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected => " SELECT POLICY_CURR_PRINT_TOTAL + POLICY_CURR_ALLOCATED_TOTAL ",
+                    CurrencyTypeSelected.BaseCurrencyTypeSelected => " SELECT PRINT_TOTAL+ ALLOCATED_AMOUNT ",
+                    CurrencyTypeSelected.ClaimCurrencyTypeSelected => " SELECT CLAIM_CURR_PRINT_TOTAL + CLAIM_CURR_ALLOCATED_TOTAL ",
+                    CurrencyTypeSelected.PolicyCurrencyTypeSelected => " SELECT POLICY_CURR_PRINT_TOTAL + POLICY_CURR_ALLOCATED_TOTAL ",
                     _ => " SELECT PRINT_TOTAL+ALLOCATED_AMOUNT ",
                 };
                 sSQL += " FROM RESERVE_CURRENT WHERE RC_ROW_ID = " + p_iRCRowID.ToString();
@@ -992,7 +992,7 @@ namespace Claims.Common.Financials
                         p_iReserveTypeCode = Common.Conversion.ConvertObjToInt(objReader.GetValue("RESERVE_TYPE_CODE"), m_iClientId);
                     }
                 }
-                string sSQLPayment = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, true, p_iTransID, Claims.Common.CommonFunctions.CurrencyTypeSelected.All);
+                string sSQLPayment = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, true, p_iTransID, CurrencyTypeSelected.All);
                 using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQLPayment))
                 {
                     if (objReader != null && objReader.Read())
@@ -1005,7 +1005,7 @@ namespace Claims.Common.Financials
                 ColLobSettings clobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
                 if (clobSettings[iLOB].AllocateAutoChecks)
                 {
-                    sSQLPayment = GetQueryForFundsAutoAmount(p_iRCRowID, Claims.Common.CommonFunctions.CurrencyTypeSelected.All, p_iAutoBatchId);
+                    sSQLPayment = GetQueryForFundsAutoAmount(p_iRCRowID, CurrencyTypeSelected.All, p_iAutoBatchId);
                     using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQLPayment))
                     {
                         if (objReader != null && objReader.Read())
@@ -1017,7 +1017,7 @@ namespace Claims.Common.Financials
                     }
                 }
 
-                string sSQLCollect = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, false, p_iTransID, Claims.Common.CommonFunctions.CurrencyTypeSelected.All);
+                string sSQLCollect = GetQueryForFundsPaidAndCollectionAmount(p_iRCRowID, false, p_iTransID, CurrencyTypeSelected.All);
                 using (objReader = DbFactory.GetDbReader(m_sConnStr, sSQLCollect))
                 {
                     if (objReader != null && objReader.Read())
@@ -1045,25 +1045,25 @@ namespace Claims.Common.Financials
             }
         }
 
-        private string GetQueryForFundsPaidAndCollectionAmount(int p_iRCRowID, bool p_bPayment, int p_iTransId, Claims.Common.CommonFunctions.CurrencyTypeSelected objCurrSelected)
+        private string GetQueryForFundsPaidAndCollectionAmount(int p_iRCRowID, bool p_bPayment, int p_iTransId, CurrencyTypeSelected objCurrSelected)
         {
             StringBuilder sbSQL = new StringBuilder();
             switch (objCurrSelected)
             {
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected:
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.None:
+                case CurrencyTypeSelected.BaseCurrencyTypeSelected:
+                case CurrencyTypeSelected.None:
                     sbSQL.Append("SELECT SUM(FTS.AMOUNT) AMOUNT FROM FUNDS INNER JOIN ");
                     sbSQL.Append("(SELECT TRANS_ID,SUM(AMOUNT) AMOUNT ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected:
+                case CurrencyTypeSelected.ClaimCurrencyTypeSelected:
                     sbSQL.Append("SELECT SUM(FTS.CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT FROM FUNDS INNER JOIN ");
                     sbSQL.Append("(SELECT TRANS_ID,SUM(CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected:
+                case CurrencyTypeSelected.PolicyCurrencyTypeSelected:
                     sbSQL.Append("SELECT SUM(FTS.POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT FROM FUNDS INNER JOIN ");
                     sbSQL.Append("(SELECT TRANS_ID,SUM(POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.All:
+                case CurrencyTypeSelected.All:
                     sbSQL.Append(" SELECT SUM(FTS.AMOUNT) AMOUNT,SUM(FTS.CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT, SUM(FTS.POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT FROM FUNDS INNER JOIN ");
                     sbSQL.Append(" (SELECT TRANS_ID,SUM(AMOUNT) AMOUNT,SUM(CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT,SUM(POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT ");
                     break;
@@ -1084,22 +1084,22 @@ namespace Claims.Common.Financials
             return sbSQL.ToString();
         }
 
-        private string GetQueryForFundsAutoAmount(int p_iRCRowID, Claims.Common.CommonFunctions.CurrencyTypeSelected objCurrSelected, int p_iAutoBatchId = 0)
+        private string GetQueryForFundsAutoAmount(int p_iRCRowID, CurrencyTypeSelected objCurrSelected, int p_iAutoBatchId = 0)
         {
             StringBuilder sbSQL = new StringBuilder();
             switch (objCurrSelected)
             {
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.BaseCurrencyTypeSelected:
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.None:
+                case CurrencyTypeSelected.BaseCurrencyTypeSelected:
+                case CurrencyTypeSelected.None:
                     sbSQL.Append("SELECT SUM(FTS.AMOUNT) AMOUNT FROM FUNDS_AUTO INNER JOIN ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.ClaimCurrencyTypeSelected:
+                case CurrencyTypeSelected.ClaimCurrencyTypeSelected:
                     sbSQL.Append("SELECT SUM(FTS.CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT FROM FUNDS_AUTO INNER JOIN ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.PolicyCurrencyTypeSelected:
+                case CurrencyTypeSelected.PolicyCurrencyTypeSelected:
                     sbSQL.Append("SELECT SUM(FTS.POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT FROM FUNDS_AUTO INNER JOIN ");
                     break;
-                case Claims.Common.CommonFunctions.CurrencyTypeSelected.All:
+                case CurrencyTypeSelected.All:
                     sbSQL.Append(" SELECT SUM(FTS.AMOUNT) AMOUNT,SUM(FTS.CLAIM_CURRENCY_AMOUNT) CLAIM_CURRENCY_AMOUNT, SUM(FTS.POLICY_CURRENCY_AMOUNT) POLICY_CURRENCY_AMOUNT FROM FUNDS_AUTO INNER JOIN ");
                     break;
             }

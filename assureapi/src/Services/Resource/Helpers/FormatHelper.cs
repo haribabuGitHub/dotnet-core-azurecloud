@@ -130,7 +130,7 @@ namespace Claims.ResourceAPI.Helpers
                     baseCurrency.ShortCode = Convert.ToString(objReader["SHORT_CODE"]);
                     baseCurrency.CodeId = Convert.ToInt32(objReader["CODE_ID"]);
                     baseCurrency.Description = Convert.ToString(objReader["CODE_DESC"]);
-                    string culture = CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, connectionString);
+                    string culture = CommonFunctions.GetCulture(0, NavFormType.None, connectionString);
                     baseCurrency.CurrencySymbol = CultureInfo.CreateSpecificCulture(culture).NumberFormat.CurrencySymbol;
                 }
 
