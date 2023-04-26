@@ -1,4 +1,4 @@
-﻿namespace Utilities.Application.Models
+﻿namespace Claims.Models
 {
     public class PrinterEntity
     {

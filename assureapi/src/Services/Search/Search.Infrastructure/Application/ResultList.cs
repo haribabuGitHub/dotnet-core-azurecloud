@@ -27,8 +27,6 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
-    using Utilities.Application.Models;
-    using Utilities.Infrastructure.Application.Utilties;
     using Field = Search.Application.Models.Field;
 
     /// <summary>
