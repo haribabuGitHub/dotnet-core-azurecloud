@@ -193,8 +193,7 @@ namespace ImportTools.Helpers
             object propertyvalue = null;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             List<string> requiredfieldvalidation = new List<string>();
-            ImportToolDataModel importToolDataModel = new ImportToolDataModel();
-
+            
             try
             {
                 RawConfig.ForEach(

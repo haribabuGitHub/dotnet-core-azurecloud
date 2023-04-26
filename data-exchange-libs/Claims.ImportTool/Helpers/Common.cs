@@ -200,7 +200,7 @@ namespace ImportTools.Helpers
         public void ProcesslogforHeaderTrailer(Globals Globals, string fieldname, string srecordname, string sourcekeyname, string sourcekeyvalue, string message = "")
         {
             ProcessLogObject ProcessLogObject = null;
-            RmAApi rmAApi = new RmAApi();
+            
             string recordimported = "false", recordvalid = "false", errorreported = "true";
 
             ProcessLogList(Globals);
