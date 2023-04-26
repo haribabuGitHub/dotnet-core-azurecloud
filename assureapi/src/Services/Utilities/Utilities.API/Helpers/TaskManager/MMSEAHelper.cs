@@ -272,6 +272,9 @@ namespace Utilities.API.Helpers.TaskManager
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT|PRIMARY_CLMNT_FLAG", "=", "Claim Search->Claimant->Claimant->Primary Claimant?", TMConstants.BooleanFieldType, mmsea.ExportOnlyPrimaryClaimant.ToString(), string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|CURRENT_ADJ_FLAG", "=", "Claim Search->Adjuster->Current Adjuster?", TMConstants.BooleanFieldType, "true", string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ENTITY_TABLE_ID", entityTableId));
@@ -302,6 +305,9 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_TYPE", mmsea.ClaimType));
 
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT|PRIMARY_CLMNT_FLAG", "=", "Claim Search->Claimant->Claimant->Primary Claimant?", TMConstants.BooleanFieldType, mmsea.ExportOnlyPrimaryClaimant.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|CURRENT_ADJ_FLAG", "=", "Claim Search->Adjuster->Current Adjuster?", TMConstants.BooleanFieldType, "true", string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
 
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.TextFieldType, entityId.ToString(), string.Empty);
