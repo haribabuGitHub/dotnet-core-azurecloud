@@ -2,7 +2,7 @@
 
 #Note Please Donot remove commented lines they are for our reference 
 
-FROM mcr.microsoft.com/dotnet/runtime:7.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:7.0 AS base
 WORKDIR /app
 EXPOSE 80
 
