@@ -1,5 +1,4 @@
 ﻿using Claims.Common;
-using Claims.Models;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
 using ImportTools.Models;
@@ -290,7 +289,7 @@ namespace Claims.ImportTools
                 baseHelper.InsertfileDataintoStaging(rowobj, item["RequiredFields"], Globals, item["Sourceobject"]);
             }
         }
-        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger,ConnectionStrings connectionStrings)
+        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
 
 
@@ -349,7 +348,7 @@ namespace Claims.ImportTools
                     AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
                     objDiary.CreateDiaryDataVerification(Globals);
-                    objDiary.CreateDiaryForValidation(Globals, connectionStrings);//psable added for dairy send changes
+                    objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
                 }
             }
 

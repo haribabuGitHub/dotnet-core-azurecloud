@@ -2473,8 +2473,9 @@
               "SourceErrorField": "claimantRowId",
               "SourceErrorValue": "rreDcn1",
               "Bodykey": "",
-              "AttachTableToDiary": "CLAIM"
-             
+              "AttachTableToDiary": "CLAIM",
+              "DiaryActivityDesc": "Follow Up Investigation"
+
             },
             "Fields": [
               {

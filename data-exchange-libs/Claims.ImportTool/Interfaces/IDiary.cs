@@ -1,5 +1,4 @@
 ﻿
-using Claims.Models;
 using ImportTools.Models;
 
 namespace ImportTools.Interfaces
@@ -10,6 +9,6 @@ namespace ImportTools.Interfaces
         void CreateDiaryDataVerification(Globals Globals);
        
         //psable added for RMA-102437
-        void CreateDiaryForValidation(Globals Globals, ConnectionStrings connectionStrings);
+        void CreateDiaryForValidation(Globals Globals);
     }
 }
