@@ -1271,7 +1271,7 @@ namespace Search.Infrastructure.Helpers
             if (objEField != null)
             {
                 objEField.Operation = "=";
-                this.SetCodes(systemCodes, objEField);
+                SetCodes(systemCodes, objEField);
                 objEField.FieldType = "3";
                 this.SetCodeValues(objEField);
             }
@@ -1281,7 +1281,7 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void SetCodes(string[] systemCodes, Field objEField)
+        private static void SetCodes(string[] systemCodes, Field objEField)
         {
             CodeValue objCode;
             foreach (string code in systemCodes)
@@ -1343,7 +1343,7 @@ namespace Search.Infrastructure.Helpers
             objField.ItemType = "0";
             objField.Id = "0";
             objField.CodeValues = new List<CodeValue>();
-            this.SetCodes(systemCodes, objField);
+            SetCodes(systemCodes, objField);
             objField.FieldType = "3";
             this.SetCodeValues(objField);
             objField.FieldDescription = "People/Entity Search->ENTTITY CATEGORY->Entity/People Info->Category";

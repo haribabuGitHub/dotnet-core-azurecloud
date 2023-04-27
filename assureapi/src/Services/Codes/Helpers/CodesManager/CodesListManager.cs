@@ -3048,12 +3048,12 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    this.GetLookUptext(ref sText, dr, ref sHoldValue, sReaderValue, ref code);
+                    GetLookUptext(ref sText, dr, ref sHoldValue, sReaderValue, ref code);
                 }
             }
         }
 
-        private void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
+        private static void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
         {
             sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
             switch (sReaderValue)
