@@ -4,7 +4,6 @@
 
 namespace Claims.Common
 {
-    using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.Extensions.Configuration;

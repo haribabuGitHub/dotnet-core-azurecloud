@@ -2568,7 +2568,6 @@ namespace Claims.DataModel
 
                 objReaderLOB.Close();
                 string recoverycode = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
-                int holdreservecode = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("H", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId);
                 ColLobSettings objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
                 if (objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1)
                 {

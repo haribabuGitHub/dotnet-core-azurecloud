@@ -1,6 +1,5 @@
 using System;
 using Claims.ExceptionTypes;
-using Claims.Common;
 using System.IO;
 using GrapeCity.Documents.Pdf;
 using GDT = GrapeCity.Documents.Text;

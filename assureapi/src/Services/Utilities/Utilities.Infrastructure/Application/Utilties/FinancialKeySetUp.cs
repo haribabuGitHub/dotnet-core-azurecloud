@@ -590,7 +590,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void CheckDefaultMLData(ref XmlElement objXmlElement, string labelText)
+        private static void CheckDefaultMLData(ref XmlElement objXmlElement, string labelText)
         {
             if (labelText.Contains("|^|"))
             {
