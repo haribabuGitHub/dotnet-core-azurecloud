@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="GrapeCity.Documents.Pdf" Version="6.0.6" />
+    <PackageReference Include="GrapeCity.Documents.Pdf" Version="$(GrapeCityDocumentsPdf)" />
     <PackageReference Include="HtmlSanitizer" Version="$(HtmlSanitizer)" />
     <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJson)" />
   </ItemGroup>
