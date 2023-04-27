@@ -4,8 +4,6 @@ using ImportTools.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Claims.Models;
-using Claims.Db;
 
 namespace ImportTools.Helpers
 {
@@ -56,7 +54,7 @@ namespace ImportTools.Helpers
             }
         }
         //psable added for dairy send changes
-        public void CreateDiaryForValidation(Globals Globals, ConnectionStrings connectionStrings)
+        public void CreateDiaryForValidation(Globals Globals)
         {
             
 
@@ -68,7 +66,7 @@ namespace ImportTools.Helpers
 
                     foreach (ImportToolDataModel list in importcountlist)
                     {
-                        CreateDairy(Globals, list, connectionStrings);
+                        CreateDairy(Globals, list);
                     }
                 }
                 
@@ -82,7 +80,7 @@ namespace ImportTools.Helpers
 
         }
 
-        public static void CreateDairy(Globals Globals, ImportToolDataModel list, ConnectionStrings connectionStrings)
+        public static void CreateDairy(Globals Globals, ImportToolDataModel list)
         {
             string sdiarynotes;
             string AttachTableId;
@@ -101,8 +99,7 @@ namespace ImportTools.Helpers
                 string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
                 if (rmUserID != "0")
                 {
-                    string loginName = GetUserName(connectionStrings, Convert.ToInt32(rmUserID));
-                    SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, loginName);
+                    SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, rmUserID);
                 }
 
             }
@@ -119,6 +116,18 @@ namespace ImportTools.Helpers
                 AttachTable = table,
                 attachRecordid = recordId,
             };
+            LookupAssignedUser objuser = new LookupAssignedUser();
+            objuser.userID = AssignedUser;
+            objuser.type = "U";
+            sysExData.AssignedUserList = new List<LookupAssignedUser>();
+            sysExData.AssignedUserList.Add(objuser);
+
+            sysExData.ActivityList = new List<LookupValue>();
+            LookupValue lookupWorkActivity = new LookupValue();
+            lookupWorkActivity.Id = "0";
+            lookupWorkActivity.desc = Globals.Metadata.DiaryActivityDesc;
+            sysExData.ActivityList.Add(lookupWorkActivity);
+            sysExData.CalledBy = "creatediary";
 
             WpaDiaryEntry wpaDiaryEntry = new WpaDiaryEntry
             {
@@ -151,12 +160,5 @@ namespace ImportTools.Helpers
             Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals);
         }
 
-        public static string GetUserName(ConnectionStrings connectionStrings, int rmUserID)
-        {
-            string sSQL = "SELECT DISTINCT LOGIN_NAME FROM USER_DETAILS_TABLE WHERE USER_ID = " + rmUserID;
-            string loginName = Convert.ToString(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, sSQL));
-
-            return loginName;
-        }
     }
 }

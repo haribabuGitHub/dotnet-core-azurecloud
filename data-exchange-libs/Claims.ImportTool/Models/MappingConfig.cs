@@ -126,6 +126,7 @@ namespace ImportTools.Models
         //psable added for RMA-102437
         public string AttachTableToDiary { get; set; }
 
+        public string DiaryActivityDesc { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {
