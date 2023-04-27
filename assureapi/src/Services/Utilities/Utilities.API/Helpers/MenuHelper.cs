@@ -761,8 +761,6 @@ namespace Utilities.API.Helpers
                 "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 1, userLogin.ClientId, userLogin),
                 "taxoffset" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
-                "automailmerge" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 1, userLogin.ClientId, userLogin),
-                "autoassignadjuster" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -832,6 +830,8 @@ namespace Utilities.API.Helpers
                 "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "AdjusterScreens" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 0, userLogin.ClientId, userLogin),
+                "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
