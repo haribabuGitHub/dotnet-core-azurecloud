@@ -2,18 +2,17 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Utilities.Infrastructure.Application.Utilties
+namespace Claims.Common
 {
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Microsoft.Extensions.Configuration;
     using System;
     using System.Collections;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
-    using Utilities.Application.Models;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     public class PrinterUtility
     {

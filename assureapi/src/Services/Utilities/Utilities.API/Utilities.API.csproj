@@ -63,7 +63,6 @@
     <PackageReference Include="Serilog.AspNetCore" Version="$(SerilogAspNetCore)" />
     <PackageReference Include="Serilog.Enrichers.Environment" Version="$(SerilogEnrichersEnvironment)" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="$(SerilogSettingsConfiguration)" />
-    <PackageReference Include="GrapeCity.Documents.Pdf" Version="$(GrapeCityDocumentsPdf)" />
     <PackageReference Include="HtmlSanitizer" Version="$(HtmlSanitizer)" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftAspNetCoreAuthenticationJwtBearer)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensionsLoggingDebug)" />

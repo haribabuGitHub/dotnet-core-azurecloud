@@ -8,7 +8,7 @@ using System.Drawing;
 using GrapeCity.Documents.Drawing;
 using GrapeCity.Documents.Text;
 
-namespace Utilities.Infrastructure.UtilitiesAdaptor
+namespace Claims.Common
 {
 
 	public class PrintWrapper
