@@ -736,15 +736,15 @@ namespace ImportTools.Helpers
                     response.Id = importToolDataModel.Id;
                     if (response.Errors.Count > 0)
                     {
-                        if (response.Errors.Keys.Contains("headerValidationerrors"))
+                        if (response.Errors.TryGetValue("headerValidationerrors", out List<string> headervalue))
                         {
-                            loggingProcess.LogErrorsinStaging(response.Errors["headerValidationerrors"], Globals.ValidationErrors, importToolDataModel.HeaderJson, Globals, Globals.HeaderMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname)));
+                            loggingProcess.LogErrorsinStaging(headervalue, Globals.ValidationErrors, importToolDataModel.HeaderJson, Globals,Globals.HeaderMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname)));
                             result = false;
                             Common.ProcesslogforHeaderTrailer(Globals, Globals.HeaderMetadata.SourceFieldname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.HeaderJson, Globals.HeaderMetadata.SourceFieldname).ToString()), Globals.HeaderMetadata.Sourcekeyname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.HeaderJson, Globals.HeaderMetadata.Sourcekeyname).ToString()), "Invalid Header Record File. Please refer validation log file for more details.");
                         }
-                        if (response.Errors.Keys.Contains("trailerValidationerrors"))
+                        if (response.Errors.TryGetValue("trailerValidationerrors", out List<string> trailervalue))
                         {
-                            loggingProcess.LogErrorsinStaging(response.Errors["trailerValidationerrors"], Globals.ValidationErrors, importToolDataModel.TrailerJson, Globals, Globals.TrailerMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.TrailerJson, Globals.TrailerMetadata.Sourcekeyname)));
+                            loggingProcess.LogErrorsinStaging(trailervalue, Globals.ValidationErrors, importToolDataModel.TrailerJson, Globals,Globals.TrailerMetadata.Sourcekeyname, Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.TrailerJson, Globals.TrailerMetadata.Sourcekeyname)));
                             result = false;
                             Common.ProcesslogforHeaderTrailer(Globals, Globals.TrailerMetadata.SourceFieldname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.TrailerJson, Globals.TrailerMetadata.SourceFieldname).ToString()), Globals.TrailerMetadata.Sourcekeyname, (rmAApi.GetPropertyValue(Globals.ImportToolDataModel.TrailerJson, Globals.TrailerMetadata.Sourcekeyname).ToString()), "Invalid Trailer Record File. Please refer validation log file for more details.");
                         }
