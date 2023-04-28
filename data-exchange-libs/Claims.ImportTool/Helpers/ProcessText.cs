@@ -144,7 +144,7 @@ namespace ImportTools.Helpers
         }
 
         //Json creation for HeaderTrailer Data
-        private ImportToolDataModel CreateJsonforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals)
+        private static ImportToolDataModel CreateJsonforRuleEngine(IDictionary<string, dynamic> HeaderObject, IDictionary<string, dynamic> TrailerObject, List<IDictionary<string, dynamic>> DetailsJson, Globals Globals)
         {
             RmAApi RmAApi = new RmAApi();
             ImportToolDataModel Json = new ImportToolDataModel
@@ -165,7 +165,7 @@ namespace ImportTools.Helpers
             return Json;
         }
         //Creation of Header Trailer Row Data from import file
-        private DataRow RowData(List<MappingConfigField> RawConfig, CsvRow row, DataRow dr)
+        private static DataRow RowData(List<MappingConfigField> RawConfig, CsvRow row, DataRow dr)
         {
             int pos = 0;
             int rows = 0;
@@ -192,7 +192,7 @@ namespace ImportTools.Helpers
         }
 
         //Creation of Header trailer ExpandoObject from Header-Trailer Data table
-        private IDictionary<string, dynamic> RowObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)
+        private static IDictionary<string, dynamic> RowObject(List<MappingConfigField> RawConfig, DataRow row, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -239,7 +239,7 @@ namespace ImportTools.Helpers
                 throw;
             }
         }
-        private dynamic ReadImportFile(Globals Globals)
+        private static dynamic ReadImportFile(Globals Globals)
         {
             dynamic textdata = null;
             if ((Globals.HeaderRawConfig != null) && (Globals.TrailerRawConfig != null))
@@ -261,7 +261,7 @@ namespace ImportTools.Helpers
             return textdata;
         }
 
-        private void AddDetailsJson(Globals Globals, DataTable DataTableDetails, DataSet ds, List<IDictionary<string, dynamic>> DetailsJson)
+        private static void AddDetailsJson(Globals Globals,DataTable DataTableDetails,DataSet ds, List<IDictionary<string, dynamic>> DetailsJson)
         {
             if (Globals.AllowParallelProcessing)
             {
