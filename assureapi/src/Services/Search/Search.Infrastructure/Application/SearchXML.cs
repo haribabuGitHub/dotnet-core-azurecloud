@@ -241,6 +241,18 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
+        private static void SetCodes(string[] systemCodes, Field objEField)
+        {
+            CodeValue objCode;
+            foreach (string code in systemCodes)
+            {
+                objCode = new CodeValue();
+                objCode.ShortCode = "ADJ";
+                objCode.CodeId = code;
+                objEField.CodeValues.Add(objCode);
+            }
+        }
+
         private void PrepareSearchandDisplayField(bool bisDynamicSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, dynamic objExp, List<Field> lstSearchDisplayFields, int caseSen)
         {
             if (bisDynamicSearch)
@@ -1278,18 +1290,6 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 lstSearchDisplayFields.Add(this.GetCategoryFieldForEron(systemCodes));
-            }
-        }
-
-        private static void SetCodes(string[] systemCodes, Field objEField)
-        {
-            CodeValue objCode;
-            foreach (string code in systemCodes)
-            {
-                objCode = new CodeValue();
-                objCode.ShortCode = "ADJ";
-                objCode.CodeId = code;
-                objEField.CodeValues.Add(objCode);
             }
         }
 
