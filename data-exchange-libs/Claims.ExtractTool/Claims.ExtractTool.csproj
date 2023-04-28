@@ -17,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\common-libs\Claims.Security\Claims.Security.csproj" />
-	  <ProjectReference Include="..\..\scheduler\src\data-exchange-libs\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj" />
+	  <ProjectReference Include="..\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj" />
   </ItemGroup>
 
   <ItemGroup>
