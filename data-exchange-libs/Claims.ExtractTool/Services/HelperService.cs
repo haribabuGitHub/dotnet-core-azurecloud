@@ -5,11 +5,13 @@ using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Claims.ImportExtract.Models;
 
 namespace Claims.ExtractTool.Services
 {
@@ -18,11 +20,14 @@ namespace Claims.ExtractTool.Services
         private readonly IAssureClaimsService _claimsService;        
         private readonly Globals _globals;
         private readonly LogService LogService;
-        public HelperService(IAssureClaimsService claimsService, LogService logService, Globals globals)
+        private readonly ICommon _common;
+        public HelperService(IAssureClaimsService claimsService, LogService logService, Globals globals, ICommon common)
         {            
             _claimsService = claimsService;
             _globals = globals;            
             LogService = logService;
+            _common = common;
+
         }
 
         public void DeepCopy(object src, object dest)
@@ -82,20 +87,34 @@ namespace Claims.ExtractTool.Services
             return obj.ContainsKey(key) ? Convert.ToString(obj[key]) : string.Empty;
         }
 
-        public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue)
+        public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string,string> PrimaryKeyValues)
         {
             if (missingValues.Count > 0)
             {
-                LogService.AddValidationLog(string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode), primaryFieldHeader, primaryFieldValue, GetCommaSeparatedString(missingValues)));
+                string baseMessage = Globalization.GetString("Claims.Scheduler.ExtractTool.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
+                List<string> LstPrimaryKeyMsg = new List<string>();
+                List<string> LstPrimaryValues = new List<string>();
+                foreach (KeyValuePair<string,string> primaryValues in PrimaryKeyValues)
+                {
+                    LstPrimaryKeyMsg.Add(primaryValues.Key + ": " + primaryValues.Value);
+                    LstPrimaryValues.Add(primaryValues.Value);
+                }
+                
+                string PrimaryKeyMsg = string.Join(",", LstPrimaryKeyMsg);
+                string CommaSepartedPrimaryKeyValues = string.Join(",", LstPrimaryValues);
+                string message = string.Format(baseMessage, PrimaryKeyMsg, GetCommaSeparatedString(missingValues));
+                LogService.AddValidationLog(message, CommaSepartedPrimaryKeyValues);
+                
             }
         }
 
-        public void AddCustomLog(Dictionary<string, object> row, string PropertyName)
+        public void AddCustomLog(Dictionary<string, object> row, string primaryFieldValue)
         {
+            string PropertyName = "CustomValidationMessage";
             string message = GetPropertryValueByName(row, PropertyName);
             if (!string.IsNullOrEmpty(message))
-            {
-                LogService.AddValidationLog(message);
+            {                
+                LogService.AddValidationLog(message, primaryFieldValue);
             }
         }
 
@@ -752,7 +771,7 @@ namespace Claims.ExtractTool.Services
 
         private string GetValueFromExtractListForSelf(string FieldLink, JArray List)
         {
-            return List.Where(x=>x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault().ToString();
+            return Convert.ToString( List.Where(x=>Convert.ToString( x["IsValidRecord"]).ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault());
         }
 
         private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string,object> RuleEngineObject)
@@ -780,5 +799,99 @@ namespace Claims.ExtractTool.Services
         {
             return GetValueFromAdditionalSettingsForSelf(ProfilePropertyName);            
         }
+
+        public void CreateDiary(Dictionary<string, object> CurrentInputObject)
+        {
+            bool isValidRecord =Convert.ToBoolean(GetPropertryValueByName(CurrentInputObject, "IsValidRecord"));
+            if (!isValidRecord && _globals.OptionSet.DiarySettings.SendDiaryCurrentAdj)
+            {
+                string AttatchTable = _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchTable;
+                string DiaryName = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryName;
+                ReplacePropertyWithDynamicValue(ref DiaryName, CurrentInputObject);
+                string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);                
+                string DiaryNotes = string.Join("", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
+                string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
+                string rmUserID = Convert.ToString(GetPropertryValueByName(CurrentInputObject, "rmUserID"));
+                if (rmUserID != "0")
+                {
+                    SendDairy(DiaryNotes, AttatchTable, Int32.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserID);
+                }
+                
+            }
+        }
+        private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, string rmUserID)
+        {
+            SysExData sysExData = new SysExData
+            {
+                AttachTable = table,
+                AttachRecordid = recordId,
+            };
+            LookupAssignedUser objuser = new LookupAssignedUser();
+            objuser.UserID = rmUserID;
+            objuser.Type = "U";
+            sysExData.AssignedUserList = new List<LookupAssignedUser>();
+            sysExData.AssignedUserList.Add(objuser);
+
+            sysExData.ActivityList = new List<LookupValue>();
+            LookupValue lookupWorkActivity = new LookupValue();
+
+            lookupWorkActivity.Id = "0";
+            lookupWorkActivity.Desc = WorkActDesc;
+            sysExData.ActivityList.Add(lookupWorkActivity);
+            sysExData.CalledBy = "creatediary";
+
+            WpaDiaryEntry wpaDiaryEntry = new WpaDiaryEntry
+            {
+                EntryName = entryName,
+                EntryNotes = sdiarynotes,
+                CreateDate = DateTime.Now.ToShortDateString(),
+                CompleteDate = DateTime.Now.ToShortDateString(),
+                CompleteTime = DateTime.Now.ToShortTimeString(),
+                Priority = 1,
+                StatusOpen = true,
+                AutoConfirm = false,
+                AssigningUser = _globals.OptionSet.Module + " " +"Extract Tool",
+                IsAttached = true,
+                AttachTable = table,
+                AttachRecordid = recordId,
+                Regarding = _globals.OptionSet.Module + " "  + " Extract Tool job",
+                TeTracked = false,
+                AttFormCode = 0,
+                AttSecRecId = 0,
+                AttParentCode = 0,
+                DiaryVoid = false,
+                DiaryDeleted = false,
+                AttFormScrty = 0,
+                AutoId = 0,
+                RouteFlag = false,
+                NotifyFlag = false,
+                sysExData = sysExData
+            };
+            string sURL = "DiaryEntry/diaryrecord";
+            _common.CallAPI(sURL, "POST", wpaDiaryEntry);
+        }
+
+        public void ReplacePropertyWithDynamicValue(ref string str, Dictionary<string, object> CurrentInputObject)
+        {
+            Regex regex = new Regex("{(.*?)}");
+            var matches = regex.Matches(str);
+            foreach (Match mt in matches)
+            {
+                str = str.Replace(mt.Value, GetPropertryValueByName(CurrentInputObject, mt.Groups[1].Value));
+            }
+        }
+
+    public string GetUniqueIdentifierValueForValidationLog(Dictionary<string, object> CurrentInputObject)
+        {
+            List<string> lstPrimaryFieldValues = new List<string>();
+            string CommaSepartedPrimaryKeyValues = string.Empty;
+            foreach (string primarykey in _globals.CurrentMappingObject.PrimaryFields)
+            {
+                lstPrimaryFieldValues.Add(GetPrimaryFieldValue(CurrentInputObject, primarykey));
+                CommaSepartedPrimaryKeyValues = string.Join(",", lstPrimaryFieldValues);
+            }
+            return CommaSepartedPrimaryKeyValues;
+        }
     }
+
 }

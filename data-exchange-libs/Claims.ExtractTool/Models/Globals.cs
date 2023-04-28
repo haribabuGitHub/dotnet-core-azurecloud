@@ -68,6 +68,11 @@ namespace Claims.ExtractTool.Models
         /// holds the response, processlogs and validationlogs data
         /// </summary>
         public Dictionary<string, ExtractToolResponse> APIResponse { get; set; }
+
+        /// <summary>
+        /// Stores the instance of current mapping object from mapping collection
+        /// </summary>
+        public Mapping CurrentMappingObject { get; set; }
     }
 
 }

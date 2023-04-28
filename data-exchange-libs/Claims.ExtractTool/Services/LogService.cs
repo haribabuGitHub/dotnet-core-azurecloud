@@ -11,7 +11,7 @@ namespace Claims.ExtractTool.Services
     public class LogService: ILogService
     {        
         private readonly List<string> ProcessLogCollection;
-        private readonly List<string> ValidationLogCollection;
+        private readonly Dictionary<string, List<string>> ValidationLogCollection;        
         private readonly Globals _globals;
         public ILogger Logger { get; set; }
         public LogService(Globals globals, ILogger logger)
@@ -19,7 +19,7 @@ namespace Claims.ExtractTool.Services
             Logger = logger;
             _globals = globals;            
             ProcessLogCollection = _globals.ProcessLogCollection;
-            ValidationLogCollection = new List<string>();
+            ValidationLogCollection = new Dictionary<string, List<string>>();            
         }        
         
         private string AppendDateTimeToFileName(string FileNameWithExtension, ExportDetails ExportDetails)
@@ -73,6 +73,7 @@ namespace Claims.ExtractTool.Services
 
         public void WriteValidationLog(ExportDetails exportDetails)
         {
+            
             if (_globals.IsAPIExport)
             {
                 if (_globals.APIResponse.ContainsKey(_globals.Module))
@@ -99,7 +100,9 @@ namespace Claims.ExtractTool.Services
                     FileName = FileName = AppendDateTimeToFileName(_globals.ValidationLogFileName, exportDetails);
                 }
                 var outfile = Path.Join(OutputLogDirectory, FileName);
-                File.AppendAllLines(outfile, ValidationLogCollection);
+                List<string> validationLogs = GetValidationLogCollectionFromDictionary();
+                //File.AppendAllLines(outfile, ValidationLogCollection);
+                File.AppendAllLines(outfile, validationLogs);
                 if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
                 {
                     _globals.ExtractFileDetails.Add(new FileDetails() { FileName = FileName, FileTypeEnum = Enums.FileType.LOG, FullFilePath = outfile });
@@ -108,6 +111,16 @@ namespace Claims.ExtractTool.Services
                 ValidationLogCollection.Clear();
                 WriteProcessLog(exportDetails);
             }
+        }
+
+        private List<string> GetValidationLogCollectionFromDictionary()
+        {
+            List<string> validationLogs = new List<string>();
+            foreach(KeyValuePair<string,List<string>> logs in ValidationLogCollection)
+            {
+                validationLogs.AddRange(logs.Value);
+            }
+            return validationLogs;
         }
 
         /// <summary>
@@ -140,14 +153,34 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public void AddValidationLog(string content)
+        /// <summary>
+        /// Generates validation log. 
+        /// </summary>
+        /// <param name="content">the validation message.</param>
+        /// <param name="UniqueKeyValue">the unique key or primary key or unique identifier for which the log is being generated.</param>
+        public void AddValidationLog(string content, string UniqueKeyValue)
         {
             if (Logger != null)
             {
                 Logger.LogWarning(System.DateTime.Now.ToString() + "---" + content + " ");
             }
-            ValidationLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
-        }
-        
+            if(ValidationLogCollection.ContainsKey(UniqueKeyValue))
+            {
+                List<string> validationLogs = ValidationLogCollection[UniqueKeyValue];
+                validationLogs.Add(content);
+            }
+            else
+            {                
+                ValidationLogCollection.Add(UniqueKeyValue, new List<string>() { content });
+            }
+            
+            //ValidationLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
+        }        
+
+        public List<string> GetValidationLogs(string UniqueValue)
+        {
+            return ValidationLogCollection.ContainsKey(UniqueValue) ? ValidationLogCollection[UniqueValue] : new List<string>();
+        }       
+
     }
 }

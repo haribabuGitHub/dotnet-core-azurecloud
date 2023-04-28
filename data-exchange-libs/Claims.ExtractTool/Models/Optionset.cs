@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
-{   
+{
     public class Optionset
     {
         public string Identifier { get; set; }
@@ -10,7 +10,7 @@ namespace Claims.ExtractTool.Models
         public List<FilterCriteria> FilterCriteria { get; set; }
         public DiarySettings DiarySettings { get; set; }
     }
-    
+
     public class OptionSetCollection
     {
         public List<Optionset> OptionSetArray { get; set; }

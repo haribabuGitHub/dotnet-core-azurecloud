@@ -50,7 +50,8 @@ namespace Claims.ExtractTool.Models
         public string JoinCharactor { get; set; }
         public bool IsGroupHeader { get; set; }
         public string ApiLink { get; set; }
-        public string ExportFileName { get; set; }        
+        public string ExportFileName { get; set; }
+        public List<string> PrimaryFields { get; set; } = new List<string>();
+        public ExportToolDiaryDetails ExportToolDiaryDetails { get; set; } = new ExportToolDiaryDetails();
     }
-
 }

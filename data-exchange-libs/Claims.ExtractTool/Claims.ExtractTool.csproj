@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
+    <CodeAnalysisRuleSet>..\..\scheduler\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AWSSDK.Core" Version="$(AWSSDKCore)" />
@@ -16,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\common-libs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+	  <ProjectReference Include="..\..\scheduler\src\data-exchange-libs\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,9 +25,14 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\scheduler\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
   
   <ItemGroup>
 	  <Folder Include="ExtractResources\" />
 	</ItemGroup>
+  
 
 </Project>

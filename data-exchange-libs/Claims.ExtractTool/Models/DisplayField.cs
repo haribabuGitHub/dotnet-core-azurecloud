@@ -10,7 +10,6 @@
         public string FieldLink { get; set; }
         public bool Visible { get; set; } 
         public bool IsRequiredField { get; set; }
-        public bool IsPrimaryField { get; set; }
         public bool IsValidRecord { get; set; }
         public string Source { get; set; }
         public string ValueFn { get; set; }
