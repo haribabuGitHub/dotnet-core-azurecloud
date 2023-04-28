@@ -123,7 +123,7 @@ namespace Claims.Security
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
-            this.securityConnectionString = this.connectionStrings.RMXSecurity;
+            securityConnectionString = this.connectionStrings.RMXSecurity;
             sqlParameters.Add("strDatabaseName", strDatabaseName);
             sqlParameters.Add("strUserName", strUserName);
             StringBuilder strSQL = new StringBuilder();
@@ -136,7 +136,10 @@ namespace Claims.Security
             ClientId = p_iClientId;
             m_objUser = new User(ClientId, this.connectionStrings);
             m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-            PopulateUserLoginData(strSQL.ToString());
+            if (!string.IsNullOrEmpty(this.connectionStrings.RMXSecurity))
+            {
+                PopulateUserLoginData(strSQL.ToString());
+            }
         } // constructor
 
         /// <summary>
@@ -154,6 +157,7 @@ namespace Claims.Security
         {
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
+            this.securityConnectionString = connectionStrings.RMXSecurity;
             StringBuilder strSQL = new StringBuilder();
             sqlParameters.Add("databaseName", databaseName);
             sqlParameters.Add("username", username);
@@ -182,7 +186,10 @@ namespace Claims.Security
             ClientId = p_iClientId;
             m_objUser = new User(ClientId, this.connectionStrings);
             m_objRMDB = new RiskmasterDatabase(ClientId, this.connectionStrings);
-            PopulateUserLoginData(strSQL.ToString());
+            if (!string.IsNullOrEmpty(this.connectionStrings.RMXSecurity))
+            {
+                PopulateUserLoginData(strSQL.ToString());
+            }
         }
 
         /// <summary>

@@ -53,6 +53,13 @@ namespace ImportTools.Models
         public MappingConfigMetadataContent Metadata { get; set; }
         public List<MappingConfigField> RawConfig { get; set; }
 
+        //sbose34 added for RMA-RMA-99987 -start
+        public HeaderMappingConfigMedataContent HeaderMetadata { get; set; }
+        public TrailerMappingConfigMedataContent TrailerMetadata { get; set; }
+        public List<MappingConfigField> HeaderRawConfig { get; set; }
+        public List<MappingConfigField> TrailerRawConfig { get; set; }
+        //sbose34 added for RMA-RMA-99987 -end
+
         public bool ImportTaskSpecific { get; set; }
         public string ClientId { get; set; }
         public string FileLocation { get; set; }
@@ -86,6 +93,9 @@ namespace ImportTools.Models
         public string S3AccessKey { get; set; }
         public string S3SecretKey { get; set; }
         public string LanguageCode { get; set; }
+        public bool DiaryNotificationToAdj { get; set; }
+        public ImportToolDataModel ImportToolDataModel { get; set; }
+
 
     }
 }

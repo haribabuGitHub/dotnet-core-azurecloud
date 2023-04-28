@@ -2320,16 +2320,27 @@
 	<item id="view" funcid="720001" />
 	<item id="update" funcid="720002" />
   </loggedinuserlist>
-	<AdjusterScreens funcid="1202100"/>
 	<ControlRequest funcid="1202500"/>
 	<FiscalYearSetup funcid="1202600"/>
-	<TaxAndOffsetMapping funcid="1203300"/>
+	<taxoffset funcid="1203300">
+		<item id="view" funcid="1203301" />
+		<item id="update" funcid="1203302" />
+	</taxoffset>
 	<FixSoundexValues funcid="1203400"/>
 	<CustomizeRMXPortal funcid="1203500"/>
 	<RSWCustomization funcid="1203600"/>
-	<WebLinksSetup funcid="1203700"/>
-	<FROIOptions funcid="1203800"/>
-	<JurisOptions funcid="1203900"/>
+	<WebLinksSetup funcid="1203700"/>	
 	<TransactionTypeChange funcid="1204000"/>
-	<AutoMailMergeSetup funcid="1204100"/>
+	<automailmerge funcid="1204100">
+		<item id="view" funcid="1204101" />
+		<item id="update" funcid="1204102" />
+	</automailmerge>
+	<autoassignadjuster funcid="1202100">
+		<item id="view" funcid="1202101" />
+		<item id="update" funcid="1202102" />
+	</autoassignadjuster>
+	<froioptions funcid="1203800">
+		<item id="view" funcid="1203801" />
+		<item id="update" funcid="1203802" />
+	</froioptions>
 </rm>

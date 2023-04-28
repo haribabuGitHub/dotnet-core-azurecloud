@@ -100,7 +100,7 @@ namespace Claims.DataModel
                 case "Address":
                     if ((childValue as Address).Isdupeoverride != "IsSaveDup") // RMA-8753 for Dup popup(RMA-14262) nshah28
                     {
-                        this.AddressId = CommonFunctions.CheckAddressDuplication(this.Address.SearchString, this.Context.DbConn.ConnectionString, this.Context.ClientId, this.Context.DbConnLookup);
+                        this.AddressId = CommonFunctions.CheckAddressDuplication(this.Address.SearchString, this.Context.ClientId, this.Context.DbConnLookup);
                         this.Address.AddressId = this.AddressId;
                     }
                     string county = this.Address.County;

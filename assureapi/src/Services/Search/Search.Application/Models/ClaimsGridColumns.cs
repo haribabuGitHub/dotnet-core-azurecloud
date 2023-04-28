@@ -122,11 +122,13 @@ namespace Search.Application.Models
         /// <summary>
         /// Gets or sets a value indicating whether cellrenderer flag set or not.
         /// </summary>
+        [JsonProperty("cellRenderer")]
         public string CellRenderer { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether celleditor flag set or not.
         /// </summary>
+        [JsonProperty("cellEditor")]
         public string CellEditor { get; set; }
 
         /// <summary>

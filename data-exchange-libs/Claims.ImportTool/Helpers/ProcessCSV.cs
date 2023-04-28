@@ -1,6 +1,7 @@
 ﻿using Claims.Common;
 using ImportTools.Interfaces;
 using ImportTools.Models;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -26,7 +27,7 @@ namespace ImportTools.Helpers
         /// </summary>
         /// <returns></returns>
         /// //sbose34 added a parameter of Globals class object
-        public void ProcessData(char separator, Globals Globals)
+        public bool ProcessData(char separator, Globals Globals)
         {
             BaseHelper objBasehelp = new BaseHelper(true, _DbLayer, _Logger, Globals);
             DataTable DataTable = null;
@@ -55,6 +56,7 @@ namespace ImportTools.Helpers
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ReadingFileError", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
+            return true;
         }
 
         //sbose34 added a parameter of Globals class object
@@ -91,8 +93,8 @@ namespace ImportTools.Helpers
                                IndexPos++;
                            });
 
-
-                objBasehelp.InsertfileDataintoStaging(RowObj, requiredfieldvalidation, Globals);
+                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
+                objBasehelp.InsertfileDataintoStaging(RowObj, requiredfieldvalidation, Globals, SourceObject);
                 RowObj = new ExpandoObject();
             }
             catch (Exception e)

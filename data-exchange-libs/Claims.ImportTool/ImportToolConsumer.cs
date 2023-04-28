@@ -12,10 +12,17 @@ using System.IO;
 
 namespace Claims.ImportTools
 {
+    enum Separator
+    {
+        Comma = ',',
+        Pipe = '|',
+        Space = ' '
+    }
     //sbose34 changes static class to non static class
     public class ImportToolConsumer
     {
         readonly Globals Globals = new Globals();
+        bool result = true;
         private void InitiateProcess(ServiceProvider serviceProvider, ILoggingProcess _Logger, Globals Globals)
         {
             try
@@ -34,7 +41,7 @@ namespace Claims.ImportTools
                 var _DbLayer = serviceProvider.GetService<IdatabaseCommonLayer>();
 
                 BaseHelper baseHelper = new BaseHelper(false, _DbLayer, _Logger, Globals);
-                switch (Globals.Mode)
+                switch (Globals.Mode.ToUpper())
                 {
                     case "READFILE":
 
@@ -45,47 +52,57 @@ namespace Claims.ImportTools
                             case "MDB":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDB", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessMdbData(' ', Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
                                 break;
                             case "CSV":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessCSV", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessCsvData(',', Globals); break;
+                                objConsumer.ProcessData((char)Separator.Comma, Globals); break;
                             case "PIPE":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessCsvData('|', Globals); break;
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals); break;
                             case "PIPEMULTIPLESPLITS":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPEMULTIPLESPILITS", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals); break; //sbose34 changes for pipe
                             case "ACCOUNT_NUMBER_LENGTH_10":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process10DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
+                                break; //sbose34 added for PPY
                             case "MDBCORVEL":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDBCorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessMdbCorvel(' ', Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
                                 break;
                             case "PIPECORVEL":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPECorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessPIPECorvel('|', Globals);
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals);
                                 break;
                             case "ACCOUNT_NUMBER_LENGTH_13":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process13DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
+                                break; //sbose34 added for PPY
                             case "XML":
 
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.CustomImport.ProcessXMLFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessXML(' ', Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
                                 break; // sbose34 added for BEAKON
                             case "QUERY":
                                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                objConsumer.ProcessTextData(' ', Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
                                 break; //sbose34 added of MMSEA for Query Response
+                            case "CLAIM":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessCLAIMFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                baseHelper.ReadMetaData(Globals); //sbose34 added for claim response RMA- 99987 -start
+                                result = FileAuthentication(Globals, objConsumer, baseHelper);
+                                break;//sbose34 added of MMSEA for Claim Response -end
 
                         }
                         break;
@@ -107,39 +124,49 @@ namespace Claims.ImportTools
                             {
                                 case "MDB":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDB", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessMdbData(' ', Globals);
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
                                     break;
                                 case "CSV":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessCSV", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessCsvData(',', Globals); break;
+                                    objConsumer.ProcessData((char)Separator.Comma, Globals); break;
                                 case "PIPE":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessCsvData('|', Globals); break;
+                                    objConsumer.ProcessData((char)Separator.Pipe, Globals); break;
                                 case "PIPEMULTIPLESPLITS":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPEMULTIPLESPILITS", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
+
+                                    objConsumer.ProcessData((char)Separator.Pipe, Globals); break;
                                 case "ACCOUNT_NUMBER_LENGTH_10":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process10DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals); break; ////sbose34 added for PPY
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
+                                    InsertStagingData(baseHelper);
+                                    break; ////sbose34 added for PPY
                                 case "MDBCORVEL":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDBCorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessMdbCorvel(' ', Globals);
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
                                     break;
                                 case "PIPECORVEL":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPECorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessPIPECorvel('|', Globals);
+                                    objConsumer.ProcessData((char)Separator.Pipe, Globals);
                                     break;
                                 case "ACCOUNT_NUMBER_LENGTH_13":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process13DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals); break; //sbose34 added for PPY
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
+                                    InsertStagingData(baseHelper);
+                                    break; //sbose34 added for PPY
                                 case "XML":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.CustomImport.ProcessXMLFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessXML(' ', Globals);
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
                                     break; // sbose34 added for BEAKON
                                 case "QUERY":
                                     LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals);
+                                    objConsumer.ProcessData((char)Separator.Space, Globals);
+                                    InsertStagingData(baseHelper);
                                     break; //sbose34 added of MMSEA for Query Response
+                                case "CLAIM":
+                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessCLAIMFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                    result = FileAuthentication(Globals, objConsumer, baseHelper);
+                                    break;//sbose34 added of MMSEA for Claim Response -end
 
                             }
                             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.FileProcessed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
@@ -163,57 +190,64 @@ namespace Claims.ImportTools
                     case "BOTH":
                         Globals.ImportTaskSpecific = true;
                         LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidationMode", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                        //if (!Globals.IsSilentmode)
+
+                        switch (Globals.FileFormat.ToUpper())
                         {
-                            switch (Globals.FileFormat)
-                            {
-                                case "MDB":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDB", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessMdbData(' ', Globals);
-                                    break;
-                                case "CSV":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessCSV", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessCsvData(',', Globals); break;
-                                case "PIPE":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessCsvData('|', Globals); break;
-                                case "PIPEMULTIPLESPLITS":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPEMULTIPLESPILITS", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessPipeHL('|', Globals); break; //sbose34 changes for pipe
-                                case "ACCOUNT_NUMBER_LENGTH_10":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process10DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals);
-                                    break; ////sbose34 added for PPY
-                                case "MDBCORVEL":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDBCorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessMdbCorvel(' ', Globals);
-                                    break;
-                                case "PIPECORVEL":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPECorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessPIPECorvel('|', Globals);
-                                    break;
-                                case "ACCOUNT_NUMBER_LENGTH_13":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process13DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals);
-                                    break; //sbose34 added for PPY
-                                case "XML":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.CustomImport.ProcessXMLFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessXML(' ', Globals);
-                                    break; // sbose34 added for BEAKON
-                                case "QUERY":
-                                    LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                                    objConsumer.ProcessTextData(' ', Globals);
-                                    break; //sbose34 added of MMSEA for Query Response
-
-
-                            }
-                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.FileProcessed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                            case "MDB":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDB", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                break;
+                            case "CSV":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessCSV", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Comma, Globals); break;
+                            case "PIPE":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals); break;
+                            case "PIPEMULTIPLESPLITS":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPEMULTIPLESPILITS", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals); break; //sbose34 changes for pipe
+                            case "ACCOUNT_NUMBER_LENGTH_10":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process10DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
+                                break; ////sbose34 added for PPY
+                            case "MDBCORVEL":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessMDBCorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                break;
+                            case "PIPECORVEL":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MBR.ProcessPIPECorvel", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Pipe, Globals);
+                                break;
+                            case "ACCOUNT_NUMBER_LENGTH_13":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.PositivePay.Process13DigitAccountNumberFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
+                                break; //sbose34 added for PPY
+                            case "XML":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.CustomImport.ProcessXMLFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                break; // sbose34 added for BEAKON
+                            case "QUERY":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessQUERYFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                objConsumer.ProcessData((char)Separator.Space, Globals);
+                                InsertStagingData(baseHelper);
+                                break; //sbose34 added of MMSEA for Query Response
+                            case "CLAIM":
+                                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.MMSEA.ProcessCLAIMFILE", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                                result = FileAuthentication(Globals, objConsumer, baseHelper);
+                                break;
+                        }
+                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.FileProcessed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                        if (result)
+                        {
                             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidateData", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                             objConsumer.ValidateData(Globals);
                             LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ValidationDone", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.DataImportMode", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                            objConsumer.SaveDatatormA(Globals);
                         }
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.DataImportMode", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
-                        objConsumer.SaveDatatormA(Globals);
+
                         break;
                 }
 
@@ -224,6 +258,35 @@ namespace Claims.ImportTools
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
+            }
+        }
+        //sbose34 added for RMA-99987
+        public bool FileAuthentication(Globals Globals, Consumer objConsumer, BaseHelper baseHelper)
+        {
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessHeaderTrailerFileforAuthentication", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+            result = objConsumer.ProcessData((char)Separator.Space, Globals);
+
+            if (result)
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessHeaderTrailerFileAuthenticationPassed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessFile", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+                InsertStagingData(baseHelper);
+            }
+            else
+            {
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessHeaderTrailerFileAuthenticationFailed", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Error, Globals);
+            }
+            return result;
+        }
+
+        private void InsertStagingData(BaseHelper baseHelper)
+        {
+            ExpandoObject rowobj;
+
+            foreach (var item in Globals.ImportToolDataModel.DetailsJson)
+            {
+                rowobj = (ExpandoObject)item;
+                baseHelper.InsertfileDataintoStaging(rowobj, item["RequiredFields"], Globals, item["Sourceobject"]);
             }
         }
         public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
@@ -284,7 +347,8 @@ namespace Claims.ImportTools
                 {
                     AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
-                    objDiary.CreateDiary(Globals);
+                    objDiary.CreateDiaryDataVerification(Globals);
+                    objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
                 }
             }
 
@@ -381,7 +445,7 @@ namespace Claims.ImportTools
 
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.GetOptionset", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
                 ImportToolsOptionset ImportToolsOptionset=null;
-                string soptionset = string.Empty;
+                string soptionset;
                 dynamic optionset = null;
                 if (!Globals.IsSilentmode)
                 {
@@ -414,6 +478,10 @@ namespace Claims.ImportTools
                 Globals.AllowParallelProcessing = ImportToolsOptionset.AllowParallelProcessing;
                 Globals.OptionsetName = ImportToolsOptionset.OptionsetName;
                 Globals.PerformDataVerification = ImportToolsOptionset.PerformDataVerification;
+                //psable added for RMA-102437
+                
+                Globals.DiaryNotificationToAdj = ImportToolsOptionset.DiaryNotificationToAdj;
+                
 
                 if (Globals.DataVerification)
                 {

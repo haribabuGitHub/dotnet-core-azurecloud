@@ -27,7 +27,11 @@ namespace Claims.Models
         /// FilterCriteria
         /// </summary>
         public List<FilterCriteria> filterCriteria { get; set; }
-        public DiarySettings diarySettings { get; set; }
+
+        /// <summary>
+        /// DiarySettings
+        /// </summary>
+        public DiarySettings DiarySettings { get; set; }
     }
 
     public class ExtractToolOptionSetCollection

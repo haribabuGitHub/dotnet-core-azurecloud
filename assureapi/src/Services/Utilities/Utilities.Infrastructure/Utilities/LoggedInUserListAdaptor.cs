@@ -88,15 +88,15 @@ namespace Utilities.Infrastructure
 				return false;
 			}
 		}
-        
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="p_objXmlIn"></param>
-        /// <param name="p_objXmlOut"></param>
-        /// <param name="p_objErrOut"></param>
-        /// <returns></returns>
-        public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="p_objXmlIn"></param>
+		/// <param name="p_objXmlOut"></param>
+		/// <param name="p_objErrOut"></param>
+		/// <returns></returns>
+		public bool ExternalLogOutDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin)
         {
             LoggedInUserList objList;
             try

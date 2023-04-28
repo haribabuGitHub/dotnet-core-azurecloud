@@ -50,13 +50,13 @@
         public async Task<string> ProcessClaimsJob(CancellationToken token)
         {
             string response = "success";
-            await Task.Run(() => this.claimsJob.ProcessClaimsJob());
+            await Task.Run(() => this.claimsJob.ProcessClaimsJob(), token);
             return response;
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
-            _backgroundTask = Task.Run(BackgroundProceessing);
+            _backgroundTask = Task.Run(BackgroundProceessing, cancellationToken);
             return Task.CompletedTask;
         }
 
@@ -88,7 +88,7 @@
                 {
                     TaskQueue.QueueBackgroundWorkItem(async token =>
                     {
-                        _logger.LogInformation($"Worker running at: {DateTimeOffset.Now}");
+                        _logger.LogInformation("Worker running at: {DateTime}", DateTimeOffset.Now);
                         await ProcessClaimsJob(token);
                     });
 
@@ -100,13 +100,13 @@
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError($"An error occured - {ex.StackTrace}");
+                        _logger.LogError("An error occured - {StackTrace}", ex.StackTrace);
                     }
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"An error occured - {ex.StackTrace}");
+                _logger.LogError("An error occured - {StackTrace}", ex.StackTrace);
             }
         }
     }

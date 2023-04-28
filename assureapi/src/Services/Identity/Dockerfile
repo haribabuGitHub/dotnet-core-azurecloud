@@ -2,11 +2,11 @@
 
 #Note Please Donot remove commented lines they are for our reference 
 
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+FROM mcr.microsoft.com/dotnet/aspnet:7.0 AS base
 WORKDIR /app
 EXPOSE 80
 
-FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
+FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 ARG NPM_USER
 ARG NPM_PASSWORD
 #RUN echo "$NPM_USER"

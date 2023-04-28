@@ -14,6 +14,7 @@
         public bool BypassScriptEditor { get; set; }
         public bool BypassActivityLogs { get; set; }
         public bool PerformDataVerification { get; set; }
+        public bool DiaryNotificationToAdj { get; set; }
     }
     public class Codes
     {

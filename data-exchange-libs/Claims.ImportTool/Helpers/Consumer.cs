@@ -18,45 +18,11 @@ namespace ImportTools.Helpers
             _depIValidateRecord = depIValidateRecord;
             _depIDataVerification = depIDataVerification;
         }
-        //sbose34 added a paramter Globals class
-        public void ProcessMdbData(char separator, Globals Globals)
+
+        public bool ProcessData(char separator, Globals Globals)
         {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 added a paramter Globals class
-        public void ProcessCsvData(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 changes for pipe
-        //sbose34 added a paramter Globals class
-        public void ProcessPipeHL(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 added for PPY TEXT
-        //sbose34 added a paramter Globals class
-        public void ProcessTextData(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 added for MDBCorvel
-        //sbose34 added a paramter Globals class
-        public void ProcessMdbCorvel(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 added for PIPECorvel
-        //sbose34 added a paramter Globals class
-        public void ProcessPIPECorvel(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
-        }
-        //sbose34 added for BEAKON
-        //sbose34 added a paramter Globals class
-        public void ProcessXML(char separator, Globals Globals)
-        {
-            _dependencyfile.ProcessData(separator, Globals);
+            bool result = _dependencyfile.ProcessData(separator, Globals);
+            return result;
         }
         //sbose34 added a paramter Globals class
         public void ValidateData(Globals Globals)

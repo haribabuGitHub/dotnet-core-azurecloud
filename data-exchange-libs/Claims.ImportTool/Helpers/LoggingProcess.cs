@@ -62,24 +62,10 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a paramter Globals class 
-        public void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject, Globals Globals)
+        public void WriteLoginStaging(string Errs, string errortype, dynamic sourceobject, Globals Globals, string fieldname, string srecordname)
         {
-            //sbose34 created RmAApi class object
-            RmAApi RmAApi = null;
-            RmAApi = new RmAApi();
 
-            string srecordname = string.Empty;
             StagingErrorJson stagingErrorJson;
-            string fieldname = string.Empty;
-            try
-            {
-                fieldname = RmAApi.GetSourceErrorField(Globals);
-                srecordname = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
-            }
-            catch
-            {
-                //do nothing
-            }
 
             try
             {
@@ -217,11 +203,11 @@ namespace ImportTools.Helpers
 
         }
         //sbose34 added a paramter Globals class 
-        public void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject, Globals Globals)
+        public void LogErrorsinStaging(List<string> Errs, string errortype, dynamic sourceobject, Globals Globals, string fieldname, string srecordname)
         {
             foreach (string serror in Errs)
             {
-                WriteLoginStaging(serror, errortype, sourceobject, Globals);
+                WriteLoginStaging(serror, errortype, sourceobject, Globals, fieldname, srecordname);
             }
         }
 
@@ -232,10 +218,11 @@ namespace ImportTools.Helpers
             //sbose34 created common class object
             CommonService Common = null;
             Common = new CommonService();
+            RmAApi rmAApi = new RmAApi();
             if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && (importToolDataModel.Errors[Globals.ValidationErrors].Count > 0))
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
-                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals);
+                LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
             else if (!importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && Globals.Mode == "VALIDATION")
             {

@@ -40,7 +40,6 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">Appsetting Keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authentication Token.</param>
-        /// <param name="logger">Logger Instance to log Errors.</param>
         internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
@@ -223,7 +222,7 @@ namespace Utilities.API.Helpers
 
         private bool ProcessAudience(bool useWorkFlow, string audienceName, string allowedOrigin, string connectionString)
         {
-            bool success = false;
+            bool success;
             StringBuilder sSQL = new StringBuilder();
             try
             {
@@ -320,11 +319,9 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">The object user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            dynamic objItem = null;
 
             try
             {
@@ -454,7 +451,7 @@ namespace Utilities.API.Helpers
 
         private void OrgLevelList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
         {
-            dynamic objItem = null;
+            dynamic objItem;
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             foreach (var item in filteredResoureItem)
             {

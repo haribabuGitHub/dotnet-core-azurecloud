@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private readonly int clientId;
         private readonly UserLogin userLogin;
         private readonly ConnectionStrings connectionstringkeys;
-        private StorageType m_DocPathType;
+        private FileStorage.StorageType m_DocPathType;
         private readonly IConfiguration configKeys;
 
         ///<Summary>
@@ -275,15 +275,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sGlobalDocpath = userLogin.objRiskmasterDatabase.GlobalDocPath;
             if (iDocPathType == 1)
             {
-                m_DocPathType = StorageType.DatabaseStorage;
+                m_DocPathType = FileStorage.StorageType.DatabaseStorage;
             }
             else if (iDocPathType == 2)
             {
-                m_DocPathType = StorageType.S3BucketStorage;
+                m_DocPathType = FileStorage.StorageType.S3BucketStorage;
             }
             else
             {
-                m_DocPathType = StorageType.FileSystemStorage;
+                m_DocPathType = FileStorage.StorageType.FileSystemStorage;
             }
 
             bCloudDeployed = configKeys.GetValue<bool>("CloudDeployed");   

@@ -1,4 +1,6 @@
-﻿namespace ImportTools.Models
+﻿using System.Collections.Generic;
+
+namespace ImportTools.Models
 {
     public class WpaDiaryEntry 
     {
@@ -56,9 +58,33 @@
         public string DttmRcdLastUpd { get; set; }
         //JIRA rmA-12160 Raman Bhatia : End
         public int DIARYSTATUS { get; set; }//RMA-16768
+        
+        public SysExData sysExData { get; set; }
 
 
+    }
 
+    public class SysExData
+    {
+        public string AttachTable { get; set; }
+        public int attachRecordid { get; set; }
+        public List<LookupAssignedUser> AssignedUserList { get; set; }
+        public List<LookupValue> ActivityList { get; set; }
+        public string CalledBy { get; set; }
+    }
 
+    public class LookupAssignedUser
+    {
+        public string name { get; set; }
+        public string userID { get; set; }
+        public string groupID { get; set; }
+        public string email { get; set; }
+        public string type { get; set; }
+    }
+
+    public class LookupValue
+    {
+        public string Id { get; set; }
+        public string desc { get; set; }
     }
 }

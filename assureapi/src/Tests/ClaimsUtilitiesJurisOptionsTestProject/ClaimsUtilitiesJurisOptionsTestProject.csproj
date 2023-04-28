@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
+
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<WarningsNotAsErrors>SA0001</WarningsNotAsErrors>
+	</PropertyGroup>
+  <ItemGroup>
+	  <PackageReference Include="Moq" Version="$(Moq)" />
+	  <PackageReference Include="nunit" Version="$(nunit)" />
+	  <PackageReference Include="NUnit3TestAdapter" Version="$(NUnit3TestAdapter)" />
+	  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdk)" />
+	  <PackageReference Include="StyleCop.Analyzers" Version="$(StyleCopAnalyzers)"/>
+  </ItemGroup>
+
+  <ItemGroup>
+	  <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
+	</ItemGroup>
+
+</Project>

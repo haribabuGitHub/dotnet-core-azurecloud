@@ -123,6 +123,23 @@ namespace ImportTools.Models
         //sbose34 added for RMA-97360
         public string PostRuleEngineMethod { get; set; }
 
+        //psable added for RMA-102437
+        public string AttachTableToDiary { get; set; }
+
+        public string DiaryActivityDesc { get; set; }
+    }
+    public class HeaderMappingConfigMedataContent
+    {
+        public string SourceFieldname { get; set; }
+
+        public string Sourcekeyname { get; set; }
+    }
+
+    public class TrailerMappingConfigMedataContent
+    {
+        public string SourceFieldname { get; set; }
+
+        public string Sourcekeyname { get; set; }
     }
 
     public class FieldMapping

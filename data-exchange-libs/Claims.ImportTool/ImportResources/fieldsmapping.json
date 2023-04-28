@@ -2472,7 +2472,10 @@
               "Keyname": "beneficiarydetailsId",
               "SourceErrorField": "claimantRowId",
               "SourceErrorValue": "rreDcn1",
-              "Bodykey": ""
+              "Bodykey": "",
+              "AttachTableToDiary": "CLAIM",
+              "DiaryActivityDesc": "Follow Up Investigation"
+
             },
             "Fields": [
               {
@@ -4904,117 +4907,116 @@
 
             ]
           }
-        }
-      },
-      //sbose34 added for RMA-102451-start
-      "CLAIM": {
-        "CLAIMANTMMSEA": {
-          "Metadata": {
-            "sURL": "",
-            "HTTPMethods": "",
-            "Keyname": "",
-            "SourceErrorField": "",
-            "SourceErrorValue": "",
-            "Bodykey": ""
-          },
-          "Header": {
+        },
+        //sbose34 added for RMA-102451-start
+        "CLAIM": {
+          "CLAIMANTMMSEA": {
             "Metadata": {
-              "SourceFieldname": "",
-              "Sourcekeyname": ""
+              "sURL": "",
+              "HTTPMethods": "",
+              "Keyname": "",
+              "SourceErrorField": "",
+              "SourceErrorValue": "",
+              "Bodykey": ""
             },
-            "Fields": [
-              //Claim Response Header
-              {
-                "SourceFieldName": "Header.Record_Identifier",
-                "Fieldlink": "recordIdentifier",
-                "Type": "string",
-                "Required": "true",
-                "Length": "4"
+            "Header": {
+              "Metadata": {
+                "SourceFieldname": "recordIdentifier",
+                "Sourcekeyname": "RREID"
               },
-              {
-                "SourceFieldName": "Header.Section111_RRE_ID",
-                "Fieldlink": "RREID",
-                "Type": "string",
-                "Required": "true",
-                "Length": "13"
-              },
-              {
-                "SourceFieldName": "Header.Section111_Reporting_File_Type",
-                "Fieldlink": "headersection111ReportingFileType",
-                "Type": "string",
-                "Required": "true",
-                "Length": "20"
-              },
-              {
-                "SourceFieldName": "Header.File_Submission_Date",
-                "Fieldlink": "headerfileSubmissionDate",
-                "Type": "Date",
-                "Format": "yyyyMMdd",
-                "Required": "true",
-                "Length": "28"
-              },
-              {
-                "SourceFieldName": "Header.Reserved_for_Future_Use1",
-                "Fieldlink": "headerreservedforFutureUse1",
-                "Type": "string",
-                "Required": "true",
-                "Length": "460"
-              }
-            ]
-          },
-          "Trailer": {
-            "Metadata": {
-              "SourceFieldname": "",
-              "Sourcekeyname": ""
+              "Fields": [
+                //Claim Response Header
+                {
+                  "SourceFieldName": "Header.Record_Identifier",
+                  "Fieldlink": "recordIdentifier",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "4"
+                },
+                {
+                  "SourceFieldName": "Header.Section111_RRE_ID",
+                  "Fieldlink": "RREID",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "13"
+                },
+                {
+                  "SourceFieldName": "Header.Section111_Reporting_File_Type",
+                  "Fieldlink": "headersection111ReportingFileType",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "20"
+                },
+                {
+                  "SourceFieldName": "Header.File_Submission_Date",
+                  "Fieldlink": "headerfileSubmissionDate",
+                  "Type": "Date",
+                  "Format": "yyyyMMdd",
+                  "Required": "true",
+                  "Length": "28"
+                },
+                {
+                  "SourceFieldName": "Header.Reserved_for_Future_Use1",
+                  "Fieldlink": "headerreservedforFutureUse1",
+                  "Type": "string",
+                  "Required": "false",
+                  "Length": "460"
+                }
+              ]
             },
-            "Fields": [
-              //claim response trailer
-              {
-                "SourceFieldName": "Trailer.Record_Identifier",
-                "Fieldlink": "recordIdentifier",
-                "Type": "string",
-                "Required": "true",
-                "Length": "4"
+            "Trailer": {
+              "Metadata": {
+                "SourceFieldname": "recordIdentifier",
+                "Sourcekeyname": "RREID"
               },
-              {
-                "SourceFieldName": "Trailer.Section111_RRE_ID",
-                "Fieldlink": "RREID",
-                "Type": "string",
-                "Required": "true",
-                "Length": "13"
-              },
-              {
-                "SourceFieldName": "Trailer.Section111_Reporting_File_Type",
-                "Fieldlink": "trailersection111ReportingFileType",
-                "Type": "string",
-                "Required": "true",
-                "Length": "20"
-              },
-              {
-                "SourceFieldName": "Trailer.File_Submission_Date",
-                "Fieldlink": "trailerfileSubmissionDate",
-                "Type": "Date",
-                "Format": "yyyyMMdd",
-                "Required": "true",
-                "Length": "28"
-              },
-              {
-                "SourceFieldName": "Trailer.File_Record_Count",
-                "Fieldlink": "trailerfileRecordCount",
-                "Type": "int",
-                "Required": "true",
-                "Length": "35"
-              },
-              {
-                "SourceFieldName": "Trailer.Reserved_for_Future_Use2",
-                "Fieldlink": "trailerreservedforFutureUse2",
-                "Type": "string",
-                "Required": "true",
-                "Length": "460"
-              }
-            ]
-          },
-          //sbose34 added for RMA-102451-end
+              "Fields": [
+                //claim response trailer
+                {
+                  "SourceFieldName": "Trailer.Record_Identifier",
+                  "Fieldlink": "recordIdentifier",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "4"
+                },
+                {
+                  "SourceFieldName": "Trailer.Section111_RRE_ID",
+                  "Fieldlink": "RREID",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "13"
+                },
+                {
+                  "SourceFieldName": "Trailer.Section111_Reporting_File_Type",
+                  "Fieldlink": "trailersection111ReportingFileType",
+                  "Type": "string",
+                  "Required": "true",
+                  "Length": "20"
+                },
+                {
+                  "SourceFieldName": "Trailer.File_Submission_Date",
+                  "Fieldlink": "trailerfileSubmissionDate",
+                  "Type": "Date",
+                  "Format": "yyyyMMdd",
+                  "Required": "true",
+                  "Length": "28"
+                },
+                {
+                  "SourceFieldName": "Trailer.File_Record_Count",
+                  "Fieldlink": "trailerfileRecordCount",
+                  "Type": "int",
+                  "Required": "true",
+                  "Length": "35"
+                },
+                {
+                  "SourceFieldName": "Trailer.Reserved_for_Future_Use2",
+                  "Fieldlink": "trailerreservedforFutureUse2",
+                  "Type": "string",
+                  "Required": "false",
+                  "Length": "460"
+                }
+              ]
+            },
+            //sbose34 added for RMA-102451-end
 
           //sbose34 added for RMA-102453-start
           "Fields": [
@@ -5403,9 +5405,10 @@
               "Required": "false",
               "Length": "460"
 
-            }
-          ]
-          //sbose34 added for RMA-102453-end
+              }
+            ]
+            //sbose34 added for RMA-102453-end
+          }
         }
       }
     },
@@ -6967,6 +6970,24 @@
 
             "FieldName": "ParentformName",
             "propertyname": "ParentformName"
+          },
+          {
+
+            "FieldName": "dairyRecordId",
+            "propertyname": "dairyRecordId"
+          },
+          {
+
+            "FieldName": "claimId",
+            "propertyname": "claimId"
+          },
+          {
+            "FieldName": "rmUserID",
+            "propertyname": "rmUserID"
+          },
+          {
+            "FieldName": "diaryEntryName",
+            "propertyname": "diaryEntryName"
           },
           {
 

@@ -220,7 +220,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             try
             {
-                string culture = CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, m_sConnectString);
+                string culture = CommonFunctions.GetCulture(0, NavFormType.None, m_sConnectString);
                 Thread.CurrentThread.CurrentCulture = new CultureInfo(culture, false);
                 objLocalCache = new LocalCache(m_sConnectString, m_iClientId, configKeys, connectionStrings);
                 objXMLDocument = new XmlDocument();

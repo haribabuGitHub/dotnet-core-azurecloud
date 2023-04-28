@@ -1345,11 +1345,11 @@ namespace Claims.DataModel
                         b_AddRecoveryReservetoTotalIncurredAmount = true;
                     }
 
-                    if (bClaimIncLimit && !FinancialData.ClaimIncLimitsforFNF() && CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, this.IncurredAmount, holdreservecode, recoverycode, this.UserId, this.GroupId, iLOB, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, iThisRCRowId, this.ReserveTypeCode.ToString()))
+                    if (bClaimIncLimit && !FinancialData.ClaimIncLimitsforFNF() && CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, this.IncurredAmount, recoverycode, this.UserId, this.GroupId, iLOB, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, iThisRCRowId, this.ReserveTypeCode.ToString()))
                     {
                         throw new RMAppException(Globalization.GetString("ReserveFunds.ModifyReservesClaimInc.PermissionErr", this.Context.ClientId));
                     }
-                    else if (bClaimIncLimit && FinancialData.ClaimIncLimitsforFNF() && CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, this.IncurredAmount, holdreservecode, recoverycode, this.UserId, this.GroupId, iLOB, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, iThisRCRowId, this.ReserveTypeCode.ToString()) && !BypassReserveLimitCheck && this.IsFirstFinalReserve != -1)
+                    else if (bClaimIncLimit && FinancialData.ClaimIncLimitsforFNF() && CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, this.IncurredAmount, recoverycode, this.UserId, this.GroupId, iLOB, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, iThisRCRowId, this.ReserveTypeCode.ToString()) && !BypassReserveLimitCheck && this.IsFirstFinalReserve != -1)
                     {
                         if (!objColLOB[iLOB].UseReserveWorkSheet || FinancialData.FinancialKey.PolicyCvgRowId || FinancialData.FinancialKey.ReserveSubTypeCode) //RMA-31841 smishra54
                         {
@@ -2568,7 +2568,6 @@ namespace Claims.DataModel
 
                 objReaderLOB.Close();
                 string recoverycode = Convert.ToString(this.Context.LocalCache.GetChildCodeIds(this.Context.LocalCache.GetTableId("RESERVE_TYPE"), this.Context.LocalCache.GetCodeId("R", "MASTER_RESERVE")));
-                int holdreservecode = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(Context.DbConn.ConnectionString, "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + Context.LocalCache.GetTableId("RESERVE_STATUS") + " AND RELATED_CODE_ID= " + Context.LocalCache.GetCodeId("H", "RESERVE_STATUS_PARENT") + "  AND DELETED_FLAG=0"), this.Context.ClientId);
                 ColLobSettings objColLobSettings = new ColLobSettings(Context.DbConn.ConnectionString, this.Context.ClientId);
                 if (objColLobSettings[iLOBCode].AddRecoveryReservetoTotalIncurredAmount == -1)
                 {
@@ -2584,7 +2583,7 @@ namespace Claims.DataModel
                 }
                 else
                 {
-                    bool bClaimIncUnderLimit = CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, iIncurredValue, holdreservecode, recoverycode, iThisManagerID, p_iGroupId, iLOBCode, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, RcRowId, this.ReserveTypeCode.ToString());
+                    bool bClaimIncUnderLimit = CommonFunctions.CheckClaimIncurredLimits(this.ClaimId, iIncurredValue, recoverycode, iThisManagerID, p_iGroupId, iLOBCode, b_AddRecoveryReservetoTotalIncurredAmount, Context.DbConn.ConnectionString, this.Context.ClientId, RcRowId, this.ReserveTypeCode.ToString());
 
                     if (!bClaimIncUnderLimit)
                     {
@@ -3111,7 +3110,7 @@ namespace Claims.DataModel
                     {
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWAPP_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWAPP_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {
@@ -3133,7 +3132,7 @@ namespace Claims.DataModel
                         //mbahl3 jira RMACLOUD-2383
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWREJ_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWREJ_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {
@@ -3154,7 +3153,7 @@ namespace Claims.DataModel
                         //mbahl3 jira RMACLOUD-2383 
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWSUB_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSWSUB_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {
@@ -3179,7 +3178,7 @@ namespace Claims.DataModel
                         //mbahl3 jira RMACLOUD-2383
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVSUB_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVSUB_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {
@@ -3200,7 +3199,7 @@ namespace Claims.DataModel
                         //mbahl3 jira RMACLOUD-2383
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVAPP_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVAPP_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {
@@ -3222,7 +3221,7 @@ namespace Claims.DataModel
                         //mbahl3 jira RMACLOUD-2383
                         MemoryStream objReturnValue = null;
                         if (this.Context.ClientId > 0)
-                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVREJ_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, CommonFunctions.StorageType.Permanent);
+                            objReturnValue = CommonFunctions.RetreiveTempFileFromDB(Context.Configuration, "RSVREJ_EMAIL.txt", this.Context.DbConn.ConnectionString, this.Context.ClientId, StorageType.Permanent);
 
                         if (objReturnValue == null)
                         {

@@ -100,7 +100,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return bReturn;
         }
-
+       
         /// <summary>
         /// Deletes Session information
         /// </summary>

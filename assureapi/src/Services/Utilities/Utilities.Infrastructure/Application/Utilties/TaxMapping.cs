@@ -11,6 +11,7 @@ using System.Text;
 using System.Xml;
 using Claims.Models;
 using Claims.Cache;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -41,7 +42,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection string
         /// </summary>
-        private string m_sDSN;
+        private readonly string m_sDSN;
         private readonly int m_iClientId = 0;
         private readonly int m_iLangCode = 0;
 
@@ -55,22 +56,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
-        #endregion
-
-        #region Properties
         /// <summary>
-        /// Connection string
+        /// Get LocalCache.
         /// </summary>
-        public string DSN
-        {
+        private readonly LocalCache objCache;
 
-            set
-            {
-                m_sDSN = value;
-            }
-            get { return m_sDSN; }
-
-        }
         #endregion
 
         #region Constructor
@@ -80,22 +70,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_sUserName">Current Login User Name</param>
         /// <param name="p_sConnectString">Connection string</param>        
-        public TaxMapping(string p_sConnectString, int p_iClientId, int iLangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public TaxMapping(UserLogin userLogin)
         {
-            m_sDSN = p_sConnectString;
-            m_iClientId = p_iClientId;
-            m_iLangCode = iLangCode;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
-        }
-
-        public TaxMapping(string p_sUserName, string p_sConnectString, string p_sDsnName, string p_sPassword, int p_iClientId, int iLangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-        {
-            m_sDSN = p_sConnectString;
-            m_iClientId = p_iClientId;
-            m_iLangCode = iLangCode;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
+            m_sDSN = userLogin.objRiskmasterDatabase.ConnectionString;
+            m_iClientId = userLogin.ClientId;
+            m_iLangCode = userLogin.objUser.NlsCode;
+            configKeys = userLogin.Configuration;
+            connectionStrings = userLogin.ConnectionStrings;
+            objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
         }
 
         #endregion
@@ -105,71 +87,72 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Create DOM element for Tax mapping data
         /// </summary>
         /// <returns>Xml containing Tax mapping data</returns>
-        private void CreateElementTaxInfo(DbReader objReader, ref XmlElement objElemTemp, ref XmlDocument objDOM, ref XmlElement objElemChild)
+        private void CreateElementTaxInfo(ref XmlElement objElemTemp, ref XmlDocument objDOM, ref XmlElement objElemChild, StringBuilder objSql)
         {
             string sFname = string.Empty;
             string sLname = string.Empty;
-            string sEname = string.Empty;
-            string sStateId = string.Empty;
-            string sTaxName = string.Empty;
+            StringBuilder sEname;
+            string sStateId;
+            string sTaxName;
             string sShortCode = string.Empty;
             string sShortDesc = string.Empty;
-            LocalCache objCache = null;
+            DbReader objReader;
 
-            objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
-
-            while (objReader.Read())
+            using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
             {
-                objCache.GetEntityInfo(Conversion.ConvertObjToInt64(objReader.GetValue("TAX_EID"), m_iClientId), ref sFname, ref sLname);
-                sEname = sLname;
-                if (!sFname.Trim().Equals(""))
+
+                while (objReader.Read())
                 {
-                    sEname += ", " + sFname;
-                }
-                sStateId = Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"));
-                if (sStateId == "-1")
-                {
-                    sTaxName = Conversion.ConvertObjToStr(objReader.GetValue("TAX_NAME")).Trim().ToUpper();
-                    if (sTaxName.Equals("FEDERAL")
-                        || sTaxName.Equals("SOCIAL_SECURITY")
-                        || sTaxName.Equals("MEDICARE") ||
-                        sTaxName.Equals("PAYGWITHHOLD")
-                        || sTaxName.Equals("SFSSWITHHOLD")
-                        || sTaxName.Equals("TSLWITHHOLD")
-                        )
+                    objCache.GetEntityInfo(Conversion.ConvertObjToInt64(objReader.GetValue("TAX_EID"), m_iClientId), ref sFname, ref sLname);
+                    sEname = new StringBuilder(sLname);
+                    if (!sFname.Trim().Equals(""))
                     {
-                        objElemTemp = objDOM.CreateElement("FederalTaxes");
-                        objElemTemp.SetAttribute("value", sTaxName);
-                        objElemTemp.SetAttribute("stateId", "");
-                        objElemTemp.SetAttribute("payee", sEname);
-                        objElemTemp.SetAttribute("transTypeid", "");
+                        sEname.Append(sFname);
+                    }
+                    sStateId = Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"));
+                    if (sStateId == "-1")
+                    {
+                        sTaxName = Conversion.ConvertObjToStr(objReader.GetValue("TAX_NAME")).Trim().ToUpper();
+                        if (sTaxName.Equals("FEDERAL")
+                            || sTaxName.Equals("SOCIAL_SECURITY")
+                            || sTaxName.Equals("MEDICARE") ||
+                            sTaxName.Equals("PAYGWITHHOLD")
+                            || sTaxName.Equals("SFSSWITHHOLD")
+                            || sTaxName.Equals("TSLWITHHOLD")
+                            )
+                        {
+                            objElemTemp = objDOM.CreateElement("FederalTaxes");
+                            objElemTemp.SetAttribute("value", sTaxName);
+                            objElemTemp.SetAttribute("stateId", "");
+                            objElemTemp.SetAttribute("payee", sEname.ToString());
+                            objElemTemp.SetAttribute("transTypeid", "");
+                            objElemTemp.SetAttribute("payeeid", Conversion.ConvertObjToStr(objReader.GetValue("TAX_EID")));
+                            objElemTemp.SetAttribute("transType", Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID")));
+                            objElemTemp.SetAttribute("taxPercent", Conversion.ConvertObjToStr(objReader.GetValue("TAX_PERCENTAGE")));
+                            objElemChild.AppendChild(objElemTemp);
+                        }
+                    }
+                    else
+                    {
+                        objElemTemp = objDOM.CreateElement("StateTax");
+                        objElemTemp.SetAttribute("value", "STATE");
+                        objElemTemp.SetAttribute("payee", sEname.ToString());
                         objElemTemp.SetAttribute("payeeid", Conversion.ConvertObjToStr(objReader.GetValue("TAX_EID")));
-                        objElemTemp.SetAttribute("transType", Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID")));
+                        objElemTemp.SetAttribute("transTypeid", Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID")));
+                        objElemTemp.SetAttribute("transType", objCache.GetCodeDesc(Conversion.ConvertObjToInt(objReader.GetValue("TRANS_TYPE_CODE_ID"), m_iClientId)));
                         objElemTemp.SetAttribute("taxPercent", Conversion.ConvertObjToStr(objReader.GetValue("TAX_PERCENTAGE")));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"))
+                            + "-" + Conversion.ConvertObjToStr(objReader.GetValue("TAX_EID"))
+                            + "-" + Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID"));
+                        objCache.GetStateInfo(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"))), ref sShortCode, ref sShortDesc);
+                        objElemTemp.SetAttribute("stateId", sShortDesc);
                         objElemChild.AppendChild(objElemTemp);
                     }
+
                 }
-                else
-                {
-                    objElemTemp = objDOM.CreateElement("StateTax");
-                    objElemTemp.SetAttribute("value", "STATE");
-                    objElemTemp.SetAttribute("payee", sEname);
-                    objElemTemp.SetAttribute("payeeid", Conversion.ConvertObjToStr(objReader.GetValue("TAX_EID")));
-                    objElemTemp.SetAttribute("transTypeid", Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID")));
-                    objElemTemp.SetAttribute("transType", objCache.GetCodeDesc(Conversion.ConvertObjToInt(objReader.GetValue("TRANS_TYPE_CODE_ID"), m_iClientId)));
-                    objElemTemp.SetAttribute("taxPercent", Conversion.ConvertObjToStr(objReader.GetValue("TAX_PERCENTAGE")));
-                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"))
-                        + "-" + Conversion.ConvertObjToStr(objReader.GetValue("TAX_EID"))
-                        + "-" + Conversion.ConvertObjToStr(objReader.GetValue("TRANS_TYPE_CODE_ID"));
-                    objCache.GetStateInfo(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objReader.GetValue("STATE_ID"))), ref sShortCode, ref sShortDesc);
-                    objElemTemp.SetAttribute("stateId", sShortDesc);
-                    objElemChild.AppendChild(objElemTemp);
-                }
+
 
             }
-
-
-
 
         }
         #endregion
@@ -182,17 +165,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing Tax mapping data</returns>
         public XmlDocument Get(int iCountryCode)
         {
-            XmlDocument objDOM = null;
-            XmlNode objNode = null;
-            XmlElement objElemParent = null;
-            XmlElement objElemChild = null;
-            XmlElement objElemTemp = null;
-            XmlDocument objDocTemp = null;
-            StringBuilder objSql = null;
+            XmlDocument objDOM;
+            XmlNode objNode;
+            XmlElement objElemParent;
+            XmlElement objElemChild;
+            XmlElement objElemTemp;
+            XmlDocument objDocTemp;
+            StringBuilder objSql;
             objSql = new StringBuilder();
-            DbReader objReader = null;
-            LocalCache objCache = null;
-            SysSettings sysSettings = null;
+            DbReader objReader;
+            SysSettings sysSettings;
             try
             {
                 if (iCountryCode == 0)
@@ -205,7 +187,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM = new XmlDocument();
                 objElemParent = objDOM.CreateElement("TaxMapping");
                 objDOM.AppendChild(objElemParent);
-                objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
                 objElemChild = objDOM.CreateElement("CountryList");
                 objElemParent.AppendChild(objElemChild);
 
@@ -238,12 +219,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
 
                 objElemChild = objDOM.CreateElement("TaxMapValues");
-                using (objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
-                {
-                    CreateElementTaxInfo(objReader, ref objElemTemp, ref objDOM, ref objElemChild);
-                }
 
 
+                CreateElementTaxInfo(ref objElemTemp, ref objDOM, ref objElemChild, objSql);
 
                 objDOM.FirstChild.AppendChild(objElemChild);
                 objDocTemp = GetTransTypes();
@@ -282,18 +260,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.Get.Error", m_iClientId), p_objEx);//sonali
             }
-            finally
-            {
-                objDOM = null;
-                objNode = null;
-                objElemParent = null;
-                objElemChild = null;
-                objElemTemp = null;
-                objDocTemp = null;
-                objSql = null;
-                if (objCache != null)
-                    objCache.Dispose();
-            }
 
         }
 
@@ -305,14 +271,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>boolean</returns>
         public bool DeleteStateTaxInfo(XmlDocument p_objDOC)
         {
-            string sSql = null;
-            ArrayList arrlstSql = null;
-            DbConnection objConn = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
-            XmlNode objNode = null;
-            XmlDocument objDOM = null;
+            string sSql;
+            ArrayList arrlstSql;
+            DbCommand objCommand;
+            XmlNode objNode;
+            XmlDocument objDOM;
             string[] arrValues = null;
+
             try
             {
                 arrlstSql = new ArrayList();
@@ -338,10 +303,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
                     objConn.Open();
                     objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
+                    using DbTransaction objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
                     for (int i = 0; i < arrlstSql.Count; i++)
@@ -363,18 +328,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.DeleteStateTaxInfo.Error", m_iClientId), p_objEx);//sonali
             }
-            finally
-            {
-                arrlstSql = null;
-                if (objConn != null)
-                    objConn.Dispose();
-                if (objTran != null)
-                    objTran.Dispose();
-                objCommand = null;
-                objNode = null;
-                objDOM = null;
-                arrValues = null;
-            }
+            
             return true;
         }
 
@@ -385,23 +339,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>bool</returns>
         public bool SaveStateTaxInfo(XmlDocument p_objDOC)
         {
-            string sSql = null;
-            ArrayList arrlstSql = null;
-            DbConnection objConn = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
-            XmlNodeList objNodeList = null;
-            DbReader objDBReader = null;
-            XmlDocument objDOM = null;
+            string sSql;
+            ArrayList arrlstSql;
+            DbCommand objCommand;
+            XmlNodeList objNodeList;
+            XmlDocument objDOM;
 
-            string sPayeeId = string.Empty;
-            LocalCache objCache = null;
-            int iCountryCode = 0;
+            string sPayeeId;
+            int iCountryCode;
 
             try
             {
-
-                objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
                 arrlstSql = new ArrayList();
                 objDOM = p_objDOC;
                 iCountryCode = Conversion.ConvertStrToInteger(objDOM.SelectSingleNode("//TaxMapping/Country").InnerText);
@@ -410,12 +358,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sSql = "SELECT TAX_NAME FROM TAX_MAPPING WHERE TAX_NAME = 'STATE' AND COUNTRY_CODE=" + iCountryCode + " AND TAX_EID ='" + objTmpNode.Attributes["payeeid"].Value + "' AND TRANS_TYPE_CODE_ID='" +
                         objTmpNode.Attributes["transTypeid"].Value + "'";
-                    objDBReader = DbFactory.GetDbReader(m_sDSN, sSql);
-                    if (objDBReader.Read())
+                    using (DbReader objDBReader = DbFactory.GetDbReader(m_sDSN, sSql))
                     {
-                        throw new RMAppException(Globalization.GetString("TaxMapping.SaveStateTaxInfo.AlreadyExists", m_iClientId));
+                        if (objDBReader.Read())
+                        {
+                            throw new RMAppException(Globalization.GetString("TaxMapping.SaveStateTaxInfo.AlreadyExists", m_iClientId));
+                        }
                     }
-                    objDBReader.Close();
 
                     sPayeeId = objTmpNode.Attributes["payeeid"].Value;
                     if (!sPayeeId.Trim().Equals(""))
@@ -429,10 +378,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
                     objConn.Open();
                     objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
+                    using DbTransaction objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
                     for (int i = 0; i < arrlstSql.Count; i++)
@@ -455,22 +404,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.SaveStateTaxInfo.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                arrlstSql = null;
-                if (objConn != null)
-                    objConn.Dispose();
-                if (objTran != null)
-                    objTran.Dispose();
-                objCommand = null;
-                objNodeList = null;
-                objDOM = null;
-                if (objDBReader != null)
-                {
-                    objDBReader.Close();
-                    objDBReader.Dispose();
-                }
-            }
+
             return true;
         }
 
@@ -481,21 +415,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public bool SaveFederalTaxInfo(XmlDocument p_objDOC)
         {
-            string sSql = null;
-            ArrayList arrlstSql = null;
-            XmlNodeList objNodeList = null;
-            XmlDocument objDOM = null;
+            string sSql;
+            ArrayList arrlstSql;
+            XmlNodeList objNodeList;
+            XmlDocument objDOM;
 
-            string sPayeeId = string.Empty;
-            LocalCache objCache = null;
-            int iCountryCode = 0;
+            string sPayeeId;
+            int iCountryCode;
 
-            string spercent = string.Empty;
-            ArrayList taxarray = null;
+            string spercent;
+            ArrayList taxarray;
             try
             {
-
-                objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
                 arrlstSql = new ArrayList();
                 objDOM = p_objDOC;
                 iCountryCode = Conversion.ConvertStrToInteger(objDOM.SelectSingleNode("//TaxMapping/Country").InnerText);
@@ -545,31 +476,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.SaveFederalTaxInfo.Error", m_iClientId), p_objEx);//sonali
             }
-            finally
-            {
-                arrlstSql = null;
 
-                objNodeList = null;
-                objDOM = null;
-            }
             return true;
         }
         private void ConnectionTransaction(ArrayList arrlstSql)
         {
-            DbConnection objConn = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
+            DbCommand objCommand;
             try
             {
-
-
-
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
                     objConn.Open();
                     objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
+                    using DbTransaction objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
                     for (int i = 0; i < arrlstSql.Count; i++)
@@ -578,26 +498,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objCommand.ExecuteNonQuery();
                     }
                     objTran.Commit();
-
-
-
                 }
             }
-
-
-
-            finally
+            catch (Exception p_objEx)
             {
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                }
-                if (objTran != null)
-                {
-                    objTran.Dispose();
-                }
-
-
+                throw new RMAppException(p_objEx.Message);
             }
 
         }
@@ -608,14 +513,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public bool SaveOffsets(XmlDocument p_objDOC)
         {
-            string sSql = null;
-            ArrayList arrlstSql = null;
-            DbConnection objConn = null;
-            DbTransaction objTran = null;
-            DbCommand objCommand = null;
-            XmlNodeList objNodeList = null;
-            XmlDocument objDOM = null;
-            int iCountrycode = 0;
+            string sSql;
+            ArrayList arrlstSql;
+            DbCommand objCommand;
+            XmlNodeList objNodeList;
+            XmlDocument objDOM;
+            int iCountrycode;
             try
             {
                 arrlstSql = new ArrayList();
@@ -634,10 +537,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (arrlstSql.Count > 0)
                 {
-                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    using DbConnection objConn = DbFactory.GetDbConnection(m_sDSN);
                     objConn.Open();
                     objCommand = objConn.CreateCommand();
-                    objTran = objConn.BeginTransaction();
+                    using DbTransaction objTran = objConn.BeginTransaction();
                     objCommand.Transaction = objTran;
                     objCommand.CommandType = CommandType.Text;
                     for (int i = 0; i < arrlstSql.Count; i++)
@@ -659,17 +562,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.SaveFederalTaxInfo.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                arrlstSql = null;
-                if (objConn != null)
-                    objConn.Dispose();
-                if (objTran != null)
-                    objTran.Dispose();
-                objCommand = null;
-                objNodeList = null;
-                objDOM = null;
-            }
+            
             return true;
         }
         #endregion
@@ -677,11 +570,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #region Private Functions
         private XmlDocument GetStates(string sCountryCode)
         {
-            XmlDocument objDOM = null;
-            XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;
-            string sSQL = "";
-            DbReader objReader = null;
+            XmlDocument objDOM;
+            XmlElement objElemParent;
+            XmlElement objElemTemp;
+            string sSQL;
 
             try
             {
@@ -689,17 +581,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElemParent = objDOM.CreateElement("States");
                 objDOM.AppendChild(objElemParent);
                 sSQL = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ROW_ID > 0 AND STATE_ROW_ID NOT IN(SELECT STATE_ID FROM TAX_MAPPING WHERE STATE_ID > 0) AND COUNTRY_ID='" + sCountryCode + "' AND (DELETED_FLAG=0 OR DELETED_FLAG IS NULL) ORDER BY STATE_ID ASC";
-                objReader = DbFactory.GetDbReader(m_sDSN, sSQL);
-                while (objReader.Read())
+                using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
-                    objElemTemp = objDOM.CreateElement("State");
-                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue(0)));
-                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue(1)) + " - " + Conversion.ConvertObjToStr(objReader.GetValue(2));
-                    objDOM.FirstChild.AppendChild(objElemTemp);
-                }
-                if (!objReader.IsClosed)
-                {
-                    objReader.Close();
+                    while (objReader.Read())
+                    {
+                        objElemTemp = objDOM.CreateElement("State");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue(0)));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue(1)) + " - " + Conversion.ConvertObjToStr(objReader.GetValue(2));
+                        objDOM.FirstChild.AppendChild(objElemTemp);
+                    }
                 }
                 return objDOM;
             }
@@ -711,35 +601,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.GetStates.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objDOM = null;
-                objElemParent = null;
-                objElemTemp = null;
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-
-            }
-
+           
         }
 
         private XmlDocument GetTransTypes()
         {
-            DataSet objDs = null;
             XmlDocument objDOM = null;
-            XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;
-            string sTransType = "";
-            LocalCache objCache = null;
+            XmlElement objElemParent;
+            XmlElement objElemTemp;
+            string sTransType;
             try
             {
-                objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
                 sTransType = Conversion.ConvertObjToStr(objCache.GetTableId("TRANS_TYPES"));
-                objCache.Dispose();
-                objDs = UTILITY.GetCodeList(sTransType, m_sDSN, m_iClientId, true);
+
+                using DataSet objDs = UTILITY.GetCodeList(sTransType, m_sDSN, m_iClientId, true);
 
                 if (objDs.Tables[0] != null)
                 {
@@ -765,16 +640,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TaxMapping.GetTransTypes.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (objDs != null)
-                    objDs.Dispose();
-                objDOM = null;
-                objElemParent = null;
-                objElemTemp = null;
-                objCache = null;
-            }
-
         }
         #endregion
 
