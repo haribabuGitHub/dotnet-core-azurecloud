@@ -212,7 +212,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesJurisOptions
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesTaxOffsetTestProject", "Tests\ClaimsUtilitiesTaxOffsetTestProject\ClaimsUtilitiesTaxOffsetTestProject.csproj", "{3DB3007F-E225-41B4-97C7-EF2EDB30E90C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesAutoAssignAdjusterTestProject", "Tests\ClaimsUtilitiesAutoAssignAdjusterTestProject\ClaimsUtilitiesAutoAssignAdjusterTestProject.csproj", "{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesAutoAssignAdjusterTestProject", "Tests\ClaimsUtilitiesAutoAssignAdjusterTestProject\ClaimsUtilitiesAutoAssignAdjusterTestProject.csproj", "{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.ImportExtract.Models", "..\..\data-exchange-libs\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj", "{186573C1-45FE-4292-8DEA-40A595B07601}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -894,6 +896,14 @@ Global
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Release|x64.ActiveCfg = Release|Any CPU
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D}.Release|x64.Build.0 = Release|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Debug|x64.Build.0 = Debug|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|Any CPU.Build.0 = Release|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|x64.ActiveCfg = Release|Any CPU
+		{186573C1-45FE-4292-8DEA-40A595B07601}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -997,6 +1007,7 @@ Global
 		{1A04C60C-332B-4438-A459-7EF146E408C5} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{3DB3007F-E225-41B4-97C7-EF2EDB30E90C} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{3E63F16F-DD0D-4BA3-85B0-74957B47E23D} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{186573C1-45FE-4292-8DEA-40A595B07601} = {1DC6693D-2AF9-4EE1-B4C1-42C859D5AAA6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}
