@@ -11,6 +11,7 @@ namespace Utilities.Application.Models.TaskManager
     }
 
     //sbose34 changes for RMA-100727
+    [AttributeUsage(AttributeTargets.All)]
     public class ImportOptionsetPropertyAttribute : Attribute
     {
         public string JsonProertyName { get { return m_name; } }
