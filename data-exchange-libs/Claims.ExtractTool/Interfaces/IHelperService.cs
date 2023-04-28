@@ -10,8 +10,6 @@ namespace Claims.ExtractTool.Interfaces
         object ProcessProfile(Profile profile, JToken token);
         string ProcessProfile(Profile profile, string value);
         void UpdateJsonProperty(JProperty property, object value);
-        //public void AddLog(List<string> missingValues, string primaryFieldHeader, string primaryFieldValue);
-
         public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string, string> PrimaryKeyValues);
 
         public string GetPrimaryFieldValue(JObject obj, string primaryFieldHeader);

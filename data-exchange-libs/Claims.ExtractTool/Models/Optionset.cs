@@ -19,7 +19,6 @@ namespace Claims.ExtractTool.Models
 
     public class DiarySettings
     {
-        public bool SendDiaryNotifications { get; set; }
-        public bool SendDiaryToAdjuster { get; set; }
+        public bool SendDiaryCurrentAdj { get; set; }
     }
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using Amazon.DynamoDBv2.DocumentModel;
 using Claims.Common;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
@@ -334,13 +333,12 @@ namespace Claims.ExtractTool.Services
         {
             foreach (var logKey in logs.Select(logKey => logKey.Key))
             {
-                //if(logKey.ToLower() == "PreExtractValidationLogs".ToLower() || logKey.ToLower() == "PostExtractValidationLogs".ToLower())
-                //{
+              
                 foreach (var log in logs[logKey])
                 {
                     _logService.AddValidationLog(log, logKey);
                 }
-                //}
+                
             }
         }
         private bool ShouldAddDisplayField(string FieldLink, bool SendToSearchApi)
@@ -458,8 +456,8 @@ namespace Claims.ExtractTool.Services
                     });
                 e["IsValidRecord"] = IsValidRecord;
                 // copy the formatted object/row back to orignal list so that a final updated list is available at end. note that profile formatted values are not updated back to orignal list.
-                _helper.DeepCopyJObjects(dInputObject, (JObject)e);                
-                _helper.CreateDiary(dInputObject);                
+                _helper.DeepCopyJObjects(dInputObject, (JObject)e);
+                _helper.CreateDiary((Dictionary<string, object>)e.ToObject<IDictionary<string, object>>());                
             }
         }
 
@@ -541,13 +539,7 @@ namespace Claims.ExtractTool.Services
                 }
             });
         }
-        private void WriteScriptErrorsForDataManipulation(RuleEngine reResponse)
-        {            
-            if (reResponse != null && reResponse.Errors != null && reResponse.Errors.Count > 0 && reResponse.Errors.ContainsKey("validationerrors"))
-            {
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExecutingRuleEngine", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(reResponse.Errors)));
-            }
-        }
+       
         private void MergeGroupStaticHeaders(JArray list, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
             ProcessHeaderRecord(list, _mapping, ExportFormmaters, false);

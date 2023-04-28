@@ -4762,11 +4762,12 @@
       "preextractruleengine": true,
       "postextractruleengine": true,
       "sortcolumns": "",
-      "PrimaryFields": [ "ClaimantRowId" ],
+      "PrimaryFields": [ "ClaimNumber" ],
       "ExportToolDiaryDetails": {
         "AttatchTable": "CLAIM",
         "AttatchRecordProperty": "ClaimId",
-        "DiaryName": "Job Failed for {ClaimNumber} "
+        "DiaryName": "MMSEA query input validation failed for Claim Number : {ClaimNumber}",
+        "WorkActivity": "Follow Up Investigation"
       },
       "headerRecords": [
         {
@@ -4806,7 +4807,18 @@
         }
       ],
       "displayFields": [
-
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0f37d2fc41510d67de",
+          "fieldDescription": "Claim Search->Claim Info->Claim Id",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "ClaimId"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0df54c57f5335cea6c945b1c2a2c2a889e",
+          "fieldDescription": "Claim Search->Adjuster->RM User Id",
+          "profile": "IgnoreFieldInExtract",
+          "Text": "rmUserID"
+        },
         {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",
           "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->HIC",
@@ -4823,13 +4835,17 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
           "fieldDescription": "Claim Search->Claimant->Claimant First Name",
           "Text": "PatFirstName",
-          "profile": "Fixed1LengthFN"
+          "profile": "Fixed1LengthFN",
+          "IsRequiredField": true
+
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
           "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
           "Text": "DOB",
-          "profile": "Fixed8LengthYYYYMMDD"
+          "profile": "Fixed8LengthYYYYMMDD",
+          "IsRequiredField": true
+
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929acbe5e918eb8cccb224382e15f65a529",
@@ -4841,7 +4857,8 @@
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
           "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
           "Text": "PatientSSN",
-          "profile": "Fixed9LengthTaxIdMMSEA"
+          "profile": "Fixed9LengthTaxIdMMSEA",
+          "IsRequiredField": true
         },
         {
           "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
