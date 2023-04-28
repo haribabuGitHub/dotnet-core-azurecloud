@@ -2592,6 +2592,46 @@ namespace Claims.CodesAPI.Helpers
             return objCodeList;
         }
 
+        private static void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
+        {
+            sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+            switch (sReaderValue)
+            {
+                case "BIRTH_DATE":
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    sText = sText + " " + sHoldValue.Substring(5, 2) + "/" + sHoldValue.Substring(sHoldValue.Length - 2, 2) + "/" + sHoldValue.Substring(0, 4);
+                    break;
+                case "ADDR1":
+                case "ADDR2":
+                case "ADDR3":
+                case "ADDR4":
+                    code.Addr = sHoldValue;
+                    break;
+                case "CITY":
+                    code.City = sHoldValue;
+                    break;
+                case "STATE_NAME":
+                    code.State = sHoldValue;
+                    break;
+                case "COUNTRY":
+                case "COUNTRY_NAME":
+                    code.Country = sHoldValue;
+                    break;
+                case "ZIP_CODE":
+                    code.ZipCode = sHoldValue;
+                    break;
+                case "LAST_NAME":
+                case "FIRST_NAME":
+                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
+                    if (sHoldValue != string.Empty && sHoldValue != null)
+                    {
+                        sText = sText + sHoldValue + " ";
+                    }
+
+                    break;
+            }
+        }
+
         private void GetMultiLingualQuery(CodeTypeRequestParam p_objRequest, ref StringBuilder sSQL)
         {
             CodeListType objCodeList = new CodeListType();
@@ -3050,46 +3090,6 @@ namespace Claims.CodesAPI.Helpers
                 {
                     GetLookUptext(ref sText, dr, ref sHoldValue, sReaderValue, ref code);
                 }
-            }
-        }
-
-        private static void GetLookUptext(ref string sText, DataRow dr, ref string sHoldValue, string sReaderValue, ref QuickCodeType code)
-        {
-            sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-            switch (sReaderValue)
-            {
-                case "BIRTH_DATE":
-                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-                    sText = sText + " " + sHoldValue.Substring(5, 2) + "/" + sHoldValue.Substring(sHoldValue.Length - 2, 2) + "/" + sHoldValue.Substring(0, 4);
-                    break;
-                case "ADDR1":
-                case "ADDR2":
-                case "ADDR3":
-                case "ADDR4":
-                    code.Addr = sHoldValue;
-                    break;
-                case "CITY":
-                    code.City = sHoldValue;
-                    break;
-                case "STATE_NAME":
-                    code.State = sHoldValue;
-                    break;
-                case "COUNTRY":
-                case "COUNTRY_NAME":
-                    code.Country = sHoldValue;
-                    break;
-                case "ZIP_CODE":
-                    code.ZipCode = sHoldValue;
-                    break;
-                case "LAST_NAME":
-                case "FIRST_NAME":
-                    sHoldValue = Conversion.ConvertObjToStr(dr[sReaderValue]);
-                    if (sHoldValue != string.Empty && sHoldValue != null)
-                    {
-                        sText = sText + sHoldValue + " ";
-                    }
-
-                    break;
             }
         }
 
