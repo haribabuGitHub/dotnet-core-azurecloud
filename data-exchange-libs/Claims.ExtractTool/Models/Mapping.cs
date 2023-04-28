@@ -54,13 +54,4 @@ namespace Claims.ExtractTool.Models
         public List<string> PrimaryFields { get; set; } = new List<string>();
         public ExportToolDiaryDetails ExportToolDiaryDetails { get; set; } = new ExportToolDiaryDetails();
     }
-
-    public class ExportToolDiaryDetails
-    {
-        public string AttatchTable { get; set; }
-        public string AttatchRecordProperty { get; set; }
-        public string DiaryName { get; set; }
-        public string WorkActivity { get; set; }
-    }
-
 }

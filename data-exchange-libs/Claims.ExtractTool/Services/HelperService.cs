@@ -771,7 +771,7 @@ namespace Claims.ExtractTool.Services
 
         private string GetValueFromExtractListForSelf(string FieldLink, JArray List)
         {
-            return List.Where(x=>x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault().ToString();
+            return Convert.ToString( List.Where(x=>Convert.ToString( x["IsValidRecord"]).ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault());
         }
 
         private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string,object> RuleEngineObject)

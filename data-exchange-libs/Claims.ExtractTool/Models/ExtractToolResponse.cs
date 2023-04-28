@@ -6,7 +6,6 @@ namespace Claims.ExtractTool.Models
     {
         public dynamic Response { get; set; }
         public List<string> ProcessLogs { get; set; }
-        //public List<string> ValidationLogs { get; set; }
         public Dictionary<string, List<string>> ValidationLogs { get; set; }
     }
 }

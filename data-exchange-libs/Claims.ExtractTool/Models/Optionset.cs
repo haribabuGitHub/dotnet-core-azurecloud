@@ -15,9 +15,4 @@ namespace Claims.ExtractTool.Models
     {
         public List<Optionset> OptionSetArray { get; set; }
     }
-
-    public class DiarySettings
-    {
-        public bool SendDiaryCurrentAdj { get; set; }
-    }
 }
