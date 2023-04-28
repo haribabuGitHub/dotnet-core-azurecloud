@@ -574,6 +574,11 @@ namespace Utilities.API.Helpers
         private const int FROIOPTIONFUNCID = 1203800;
 
         /// <summary>
+        /// Juris Options.
+        /// </summary>
+        private const int JURISOPTIONFUNCID = 1203900;
+
+        /// <summary>
         /// Transaction Type Change.
         /// </summary>
         private const int TRANSACTIONTYPECHANGEFUNCID = 1204000;
@@ -759,8 +764,6 @@ namespace Utilities.API.Helpers
                 "policyconfiguration" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "historytracking" => UtilitiesHelper.GetHistoryTrackingEnabledConfigSetting(userLogin) && objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
-                "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 1, userLogin.ClientId, userLogin),
-                "taxoffset" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -823,11 +826,14 @@ namespace Utilities.API.Helpers
                 "FileMarkMappings" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FILEMARKMAPPINGFUNCID),
                 "PolicySearchDataMapping" => objHelper.PolicySearchDataMappingPermission(userLogin, objSettings, POLICYSEARCHDATAMAPPINGFUNCID),
                 "FUPFileLayout" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FUPFILELAYOUTFUNCID),
+                "TaxAndOffsetMapping" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 0, userLogin.ClientId, userLogin),
                 "FixSoundexValues" => objHelper.GetSecuritySettings(REBUILDSOUNDEXVALUESFUNCID, 0, userLogin.ClientId, userLogin),
                 "CustomizeRMXPortal" => objHelper.GetSecuritySettings(CUSTOMIZERMXPORTALFUNCID, 0, userLogin.ClientId, userLogin),
                 "RSWCustomization" => objHelper.GetSecuritySettings(RESERVEWORKSHEETFUNCID, 0, userLogin.ClientId, userLogin),
                 "WebLinksSetup" => objHelper.GetSecuritySettings(WEBLINKSETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 "TransactionTypeChange" => objHelper.GetSecuritySettings(TRANSACTIONTYPECHANGEFUNCID, 0, userLogin.ClientId, userLogin),
+                "JurisOptions" => objHelper.GetSecuritySettings(JURISOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
+                "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 0, userLogin.ClientId, userLogin),
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "AdjusterScreens" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 0, userLogin.ClientId, userLogin),

@@ -75,12 +75,12 @@
 			<item title='Fiscal Year Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FiscalYearSetup' recordId='0' href='UI/Utilities/Manager/FiscalYearSetup'/>
 			<item title='Transaction Type Change' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TransactionTypeChange' recordId='0' href='UI/Utilities/ToolsDesigners/TransactionTypeChange'/>
 			<item title='Reserve Worksheet' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='RSWCustomization' recordId='0' href='UI/Utilities/RSWSheetCustomization/RSWCustomization' params='?sClaimId=0'/>
-			<item title='Tax and Offset Mapping' visible="True" active="True" sysName='UTILITIES' sysModuleName="taxoffset" params="" href="/utilities/taxoffset"/>
+			<item title='Tax and Offset Mapping' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TaxAndOffsetMapping' recordId='0' href='UI/Utilities/Manager/TaxAndOffsetMapping'/>
 		</item>
 		<item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Adjuster Transfer" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adjusterTransfer' href='/RiskmasterUX/claimtools/#/adjusterTransfer'/>
 			<item title='Admin Exec Summary Config' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='ExecSummConfig' recordId='0' href='/RiskmasterUX/executiveSummaryConfig/#/executiveSummaryConfig?IsAdmin=True' params='?IsAdmin=True'/>
-			<item title='Auto Assign Adjuster' visible="True" active="True" sysName='UTILITIES' sysModuleName="autoassignadjuster" params="" href="/utilities/autoassignadjuster"/>
+			<item title='Auto Assign Adjuster' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='AdjusterScreens' recordId='0' href='UI/Utilities/Manager/AdjusterScreens'/>			
 			<item title='Data Collection List' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='incidentReport' recordId='0' href='/RiskmasterUX/ux2/#/incidentcollection/report'/>
 			<item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities' cssClass="d-none d-md-none d-lg-block d-sm-block"></item>
 			<item title="HIPAA Activity Log" visible="True" active="True" sysName='UTILITIES' sysModuleName="hippaactivitylog" params="" href="/utilities/hippaactivitylogs"/>
@@ -102,7 +102,7 @@
 			<item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
 			<item title="TM Jobs View" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMView' href='UI/Utilities/ToolsDesigners/TaskManager/TMView'/>
 			<item title="View Scheduled Tasks" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMScheduledView' href='UI/Utilities/ToolsDesigners/TaskManager/TMScheduledView'/>
-			<item title='Auto Mail Merge Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="automailmerge" params="" href="/utilities/automailmerge"/>
+			<item title='Auto Mail Merge Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='AutoMailMergeSetup' recordId='0' href='UI/Utilities/ToolsDesigners/AutoMailMergeSetUp/AutoMailMergeSetup'/>		
 		</item>
 		<item title='Regulatory Compliance' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
@@ -116,7 +116,8 @@
 			<item title='View all OSHA Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
 			<item title='View all Scheduled OSHA Reports' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adminschedulelist' recordId='0' href='UI/SortMaster/ReportAdminScheduleList.aspx' params='?smpage=adminschedulelist'/>
 			<item title='View the XML of an Available OSHA Report' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshaavailablereport' href='/utilities/oshaavailablereport'/>
-			<item title='First Report of Injury Options' visible='True' active='True' sysName='UTILITIES' sysModuleName='FROIOptions' recordId='0' href='/utilities/froioptions'/>
+			<item title='First Report of Injury Options' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='FROIOptions' recordId='0' href='UI/Utilities/ToolsDesigners/JurisdictionalOptions/FROIOptions'/>
+			<item title='Jurisdictional Forms Options' visible='True' active='True'  sysName='RISKMASTERUX' sysModuleName='JurisOptions' recordId='0' href='UI/Utilities/ToolsDesigners/JurisdictionalOptions/JurisOptions'/>
 		</item>
 	</item>
 	<item zone="document" title="Document" visible="True" active="True" sysName="DocumentRoot" root="true">
