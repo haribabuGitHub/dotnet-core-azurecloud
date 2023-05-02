@@ -38,8 +38,7 @@ namespace Claims.ExtractTool.Services
         public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
         {
             JObject JRow = new JObject();
-            List<string> missingValues = new List<string>();
-            string primaryFieldValue = _helper.GetPrimaryFieldValue(obj, primaryFieldHeader);
+            List<string> missingValues = new List<string>();            
             bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
             AddFinalResultRow(addRow, JRow, missingValues, obj);
             IsValidRecord = addRow;

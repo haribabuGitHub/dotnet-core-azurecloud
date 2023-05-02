@@ -6,7 +6,7 @@ namespace Claims.ExtractTool.Interfaces
         public void WriteProcessLog(ExportDetails exportDetails);
         public void WriteValidationLog(ExportDetails exportDetails);
         public void AddProcessLog(string content, int MessageCode = 0);
-        public void AddValidationLog(string content, string key);
+        public void AddValidationLog(string content, string UniqueKeyValue);
 
     }
 }

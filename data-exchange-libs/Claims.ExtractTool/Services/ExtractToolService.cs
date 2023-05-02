@@ -437,13 +437,7 @@ namespace Claims.ExtractTool.Services
                 {
                     continue;
                 }
-                var InputObject = e;
-                var ruleEngine = new RuleEngine
-                {
-                    InputObject = InputObject,
-                    OptionSet = _Globals.OptionSet,
-                    Errors = new Dictionary<string, List<string>>()
-                };
+                var InputObject = e;               
                 
                 JObject json = (JObject)JsonConvert.DeserializeObject(InputObject.ToString());
                 Dictionary<string, object> dInputObject = new Dictionary<string, object>(json.ToObject<IDictionary<string, object>>(), StringComparer.CurrentCultureIgnoreCase);

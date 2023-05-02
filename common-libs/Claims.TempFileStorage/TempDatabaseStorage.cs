@@ -326,7 +326,7 @@ namespace Claims.TempFileStorage
             return sSource;
         }
 
-        private void OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
+        private static void OracleBlobWriter(Stream sourceStream, string connString, string declarationCmd, string declarationParameterName, string updateCmd, string updateParameterName)
         {
             OracleConnection orclCon = null;
             OracleCommand orclCmd = null;

@@ -100,8 +100,7 @@ namespace Claims.ExtractTool.Services
                     FileName = FileName = AppendDateTimeToFileName(_globals.ValidationLogFileName, exportDetails);
                 }
                 var outfile = Path.Join(OutputLogDirectory, FileName);
-                List<string> validationLogs = GetValidationLogCollectionFromDictionary();
-                //File.AppendAllLines(outfile, ValidationLogCollection);
+                List<string> validationLogs = GetValidationLogCollectionFromDictionary();                
                 File.AppendAllLines(outfile, validationLogs);
                 if (!_globals.ExtractFileDetails.Any(x => x.FileName.Contains(FileName)))
                 {
@@ -172,14 +171,13 @@ namespace Claims.ExtractTool.Services
             else
             {                
                 ValidationLogCollection.Add(UniqueKeyValue, new List<string>() { content });
-            }
+            }            
             
-            //ValidationLogCollection.Add(System.DateTime.Now.ToString() + " " + content);
         }        
 
         public List<string> GetValidationLogs(string UniqueValue)
         {
-            return ValidationLogCollection.ContainsKey(UniqueValue) ? ValidationLogCollection[UniqueValue] : new List<string>();
+            return ValidationLogCollection.TryGetValue(UniqueValue, out List<string> value) ? value : new List<string>();
         }       
 
     }
