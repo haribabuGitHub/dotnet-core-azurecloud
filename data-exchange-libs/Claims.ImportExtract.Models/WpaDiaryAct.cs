@@ -9,7 +9,7 @@ namespace Claims.ImportExtract.Models
         /// <value>
         /// The legacy unique identifier.
         /// </value>
-        public string LegacyUniqueIdentifier { get; set; }
+        public string? LegacyUniqueIdentifier { get; set; }
 
         /// <summary>
         /// Gets or sets the activity identifier.
@@ -41,6 +41,6 @@ namespace Claims.ImportExtract.Models
         /// <value>
         /// The act text.
         /// </value>
-        public string ActText { get; set; }
+        public string? ActText { get; set; }
     }
 }

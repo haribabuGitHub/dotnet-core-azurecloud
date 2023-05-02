@@ -15,16 +15,16 @@ using Claims.ImportExtract.Models;
 
 namespace Claims.ExtractTool.Services
 {
-    class HelperService : IHelperService
-    {        
-        private readonly IAssureClaimsService _claimsService;        
+    partial class HelperService : IHelperService
+    {
+        private readonly IAssureClaimsService _claimsService;
         private readonly Globals _globals;
         private readonly LogService LogService;
         private readonly ICommon _common;
         public HelperService(IAssureClaimsService claimsService, LogService logService, Globals globals, ICommon common)
-        {            
+        {
             _claimsService = claimsService;
-            _globals = globals;            
+            _globals = globals;
             LogService = logService;
             _common = common;
 
@@ -39,9 +39,9 @@ namespace Claims.ExtractTool.Services
                 if (destprop != null)
                 {
                     destprop.SetValue(dest, prop.GetValue(src));
-                }                
+                }
             }
-        }        
+        }
 
         public object ProcessProfile(Profile profile, JToken token)
         {
@@ -49,7 +49,7 @@ namespace Claims.ExtractTool.Services
             {
                 case JTokenType.String:
                     {
-                        return this.ProcessStringProfile(profile, token.ToString());
+                        return ProcessStringProfile(profile, token.ToString());
                     }
                 default:
                     {
@@ -65,15 +65,15 @@ namespace Claims.ExtractTool.Services
             {
                 case "number":
                     {
-                        return this.ProcessNumberProfile(profile, value);
+                        return ProcessNumberProfile(profile, value);
                     }
                 default:
                     {
-                        return this.ProcessStringProfile(profile, value);
+                        return ProcessStringProfile(profile, value);
                     }
-            }            
+            }
         }
-               
+
         public string GetPrimaryFieldValue(JObject obj, string primaryFieldHeader)
         {
             var property = obj.Property(ReplaceSpecialCharacterToWords(primaryFieldHeader));
@@ -81,30 +81,30 @@ namespace Claims.ExtractTool.Services
             return value;
         }
 
-        public string GetPrimaryFieldValue(Dictionary<string,object> obj, string primaryFieldHeader)
+        public string GetPrimaryFieldValue(Dictionary<string, object> obj, string primaryFieldHeader)
         {
             string key = ReplaceSpecialCharacterToWords(primaryFieldHeader);
             return obj.ContainsKey(key) ? Convert.ToString(obj[key]) : string.Empty;
         }
 
-        public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string,string> PrimaryKeyValues)
+        public void AddValidationLogForMissingValues(List<string> missingValues, Dictionary<string, string> PrimaryKeyValues)
         {
             if (missingValues.Count > 0)
             {
                 string baseMessage = Globalization.GetString("Claims.Scheduler.ExtractTool.ValidationFailed", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode);
                 List<string> LstPrimaryKeyMsg = new List<string>();
                 List<string> LstPrimaryValues = new List<string>();
-                foreach (KeyValuePair<string,string> primaryValues in PrimaryKeyValues)
+                foreach (KeyValuePair<string, string> primaryValues in PrimaryKeyValues)
                 {
                     LstPrimaryKeyMsg.Add(primaryValues.Key + ": " + primaryValues.Value);
                     LstPrimaryValues.Add(primaryValues.Value);
                 }
-                
+
                 string PrimaryKeyMsg = string.Join(",", LstPrimaryKeyMsg);
                 string CommaSepartedPrimaryKeyValues = string.Join(",", LstPrimaryValues);
                 string message = string.Format(baseMessage, PrimaryKeyMsg, GetCommaSeparatedString(missingValues));
                 LogService.AddValidationLog(message, CommaSepartedPrimaryKeyValues);
-                
+
             }
         }
 
@@ -113,7 +113,7 @@ namespace Claims.ExtractTool.Services
             string PropertyName = "CustomValidationMessage";
             string message = GetPropertryValueByName(row, PropertyName);
             if (!string.IsNullOrEmpty(message))
-            {                
+            {
                 LogService.AddValidationLog(message, primaryFieldValue);
             }
         }
@@ -220,7 +220,7 @@ namespace Claims.ExtractTool.Services
             }
             catch (Exception ex)
             {
-                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromExtractListSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode)+ ex.Message, FieldLink, ValueFn);
+                string message = string.Format(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorFromExtractListSource", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, FieldLink, ValueFn);
                 LogService.AddProcessLog(message, (int)LogType.Error);
             }
             return string.Empty;
@@ -294,11 +294,11 @@ namespace Claims.ExtractTool.Services
         }
         public double GetValueFromExtractListForSum(string FieldLink, JArray List)
         {
-            return List.Where(x => x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower()).Sum(x => Convert.ToDouble(x[FieldLink].ToString().Trim()));
+            return List.Where(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower()).Sum(x => Convert.ToDouble(x[FieldLink].ToString().Trim()));
         }
         public int GetValueFromExtractListForTotalCount(JArray List)
         {
-            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == Boolean.TrueString.ToLower());
+            return List.Count(x => x["IsValidRecord"].ToString().ToLower() == bool.TrueString.ToLower());
         }
         public string GetHeaderTrailerValuesForRow(HeaderTrailerFields _field, ModificationProfile _profile, JArray _list, Dictionary<string, object> RuleEngineObject)
         {
@@ -424,12 +424,12 @@ namespace Claims.ExtractTool.Services
         {
             if (!string.IsNullOrEmpty(strReplace))
             {
-            string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
-                    .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
-                    .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
-                    .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
-                    .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
-            return strRepalceString;
+                string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
+                        .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
+                        .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
+                        .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
+                        .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
+                return strRepalceString;
             }
             else
             {
@@ -512,10 +512,10 @@ namespace Claims.ExtractTool.Services
             }
             else if (profile.Length > 0 && sb.Length > profile.Length)
             {
-                int StartIndex = 0;                
+                int StartIndex = 0;
                 if (profile.LeftTrim)
                 {
-                    StartIndex = sb.Length - profile.Length;                    
+                    StartIndex = sb.Length - profile.Length;
                 }
                 string result = sb.ToString().Substring(StartIndex, profile.Length);
                 return ProcessWrapStringCharacter(profile, result);
@@ -599,7 +599,7 @@ namespace Claims.ExtractTool.Services
                 if (arr.Length >= 1)
                 {
                     return arr[0].Trim();
-                }                
+                }
             }
             return value;
         }
@@ -677,7 +677,7 @@ namespace Claims.ExtractTool.Services
         {
             if (profile.MultiplyWith != 0 && !string.IsNullOrEmpty(value))
             {
-                value = Convert.ToInt64((Convert.ToDouble(value) * profile.MultiplyWith)).ToString();
+                value = Convert.ToInt64(Convert.ToDouble(value) * profile.MultiplyWith).ToString();
             }
 
             return value;
@@ -695,14 +695,14 @@ namespace Claims.ExtractTool.Services
                 fractionNumber = arr[1];
             }
             int TotalLength = fractionNumber.Length > 0 ? wholeNumber.Length + fractionNumber.Length : wholeNumber.Length + FractionLength;
-            if ((TotalLength > Length || (MaxLength > 0 && TotalLength > MaxLength)) && !string.IsNullOrEmpty(profile.InvalidNumberFormat))
+            if ((TotalLength > Length || MaxLength > 0 && TotalLength > MaxLength) && !string.IsNullOrEmpty(profile.InvalidNumberFormat))
             {
                 returnVal = profile.InvalidNumberFormat;
             }
             else if (WholeNumberLength > 0 && FractionLength > 0)
             {
                 Profile newProfile = new Profile();
-                this.DeepCopy(profile, newProfile);
+                DeepCopy(profile, newProfile);
                 newProfile.Length = WholeNumberLength;
                 string processedWholeNumberValue = ProcessStringProfile(newProfile, wholeNumber);
                 newProfile.Length = FractionLength;
@@ -734,7 +734,7 @@ namespace Claims.ExtractTool.Services
         private string ProcessDateTimeFormat(Profile profile, string value)
         {
             if (!string.IsNullOrEmpty(profile.DateTimeFormat) && !string.IsNullOrEmpty(value))
-            {                
+            {
                 DateTime dtValue = DateTime.ParseExact(value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture);
                 value = dtValue.ToString(profile.DateTimeFormat);
             }
@@ -758,23 +758,23 @@ namespace Claims.ExtractTool.Services
             }
             return value;
         }
-        
+
         private string GetCurrentDate()
         {
-            return System.DateTime.Now.ToString("yyyyMMdd");
+            return DateTime.Now.ToString("yyyyMMdd");
         }
 
         private string GetCurrentTime()
         {
-            return System.DateTime.Now.ToString("yyyyMMddHHmmss");
+            return DateTime.Now.ToString("yyyyMMddHHmmss");
         }
 
         private string GetValueFromExtractListForSelf(string FieldLink, JArray List)
         {
-            return Convert.ToString( List.Where(x=>Convert.ToString( x["IsValidRecord"]).ToLower() == Boolean.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault());
+            return Convert.ToString(List.Where(x => Convert.ToString(x["IsValidRecord"]).ToLower() == bool.TrueString.ToLower()).Select(x => x[FieldLink]).FirstOrDefault());
         }
 
-        private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string,object> RuleEngineObject)
+        private string GetValueFromRuleEngineForSelf(string FieldLink, Dictionary<string, object> RuleEngineObject)
         {
             string value = string.Empty;
             if (RuleEngineObject != null)
@@ -783,7 +783,7 @@ namespace Claims.ExtractTool.Services
             }
             return value;
         }
-        
+
         public void UpdateProfilePropertyFromOptionSet(Profile profile)
         {
             foreach (PropertyInfo prop in profile.GetType().GetProperties())
@@ -792,31 +792,31 @@ namespace Claims.ExtractTool.Services
                 if (!string.IsNullOrEmpty(ProfileProp))
                 {
                     prop.SetValue(prop.Name, ProfileProp);
-                }                
-            }            
+                }
+            }
         }
         public string GetProfilePropertyFromOptionSet(string ProfilePropertyName)
         {
-            return GetValueFromAdditionalSettingsForSelf(ProfilePropertyName);            
+            return GetValueFromAdditionalSettingsForSelf(ProfilePropertyName);
         }
 
         public void CreateDiary(Dictionary<string, object> CurrentInputObject)
         {
-            bool isValidRecord =Convert.ToBoolean(GetPropertryValueByName(CurrentInputObject, "IsValidRecord"));
+            bool isValidRecord = Convert.ToBoolean(GetPropertryValueByName(CurrentInputObject, "IsValidRecord"));
             if (!isValidRecord && _globals.OptionSet.DiarySettings.SendDiaryCurrentAdj)
             {
                 string AttatchTable = _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchTable;
                 string DiaryName = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryName;
                 ReplacePropertyWithDynamicValue(ref DiaryName, CurrentInputObject);
-                string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);                
+                string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);
                 string DiaryNotes = string.Join("", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
                 string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
                 string rmUserID = Convert.ToString(GetPropertryValueByName(CurrentInputObject, "rmUserID"));
                 if (rmUserID != "0")
                 {
-                    SendDairy(DiaryNotes, AttatchTable, Int32.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserID);
+                    SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserID);
                 }
-                
+
             }
         }
         private void SendDairy(string sdiarynotes, string table, int recordId, string entryName, string WorkActDesc, string rmUserID)
@@ -850,11 +850,11 @@ namespace Claims.ExtractTool.Services
                 Priority = 1,
                 StatusOpen = true,
                 AutoConfirm = false,
-                AssigningUser = _globals.OptionSet.Module + " " +"Extract Tool",
+                AssigningUser = _globals.OptionSet.Module + " " + "Extract Tool",
                 IsAttached = true,
                 AttachTable = table,
                 AttachRecordid = recordId,
-                Regarding = _globals.OptionSet.Module + " "  + " Extract Tool job",
+                Regarding = _globals.OptionSet.Module + " " + " Extract Tool job",
                 TeTracked = false,
                 AttFormCode = 0,
                 AttSecRecId = 0,
@@ -873,7 +873,7 @@ namespace Claims.ExtractTool.Services
 
         public void ReplacePropertyWithDynamicValue(ref string str, Dictionary<string, object> CurrentInputObject)
         {
-            Regex regex = new Regex("{(.*?)}");
+            Regex regex = MyRegex();
             var matches = regex.Matches(str);
             foreach (Match mt in matches)
             {
@@ -881,7 +881,7 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-    public string GetUniqueIdentifierValueForValidationLog(Dictionary<string, object> CurrentInputObject)
+        public string GetUniqueIdentifierValueForValidationLog(Dictionary<string, object> CurrentInputObject)
         {
             List<string> lstPrimaryFieldValues = new List<string>();
             string CommaSepartedPrimaryKeyValues = string.Empty;
@@ -892,6 +892,9 @@ namespace Claims.ExtractTool.Services
             }
             return CommaSepartedPrimaryKeyValues;
         }
+
+        [GeneratedRegex("{(.*?)}")]
+        private static partial Regex MyRegex();
     }
 
 }

@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using Amazon.Runtime.Internal.Transform;
 using Claims.ExtractTool.Interfaces;
 using Claims.ExtractTool.Models;
 using Microsoft.Extensions.Options;

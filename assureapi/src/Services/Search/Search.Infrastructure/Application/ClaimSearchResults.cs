@@ -50,6 +50,21 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         internal string DatabaseType { get; set; }
 
+        private static void AddClaimantMMSEAinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
+            objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
+            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
+            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA");
+            objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC");
+            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS");
+            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10");
+        }
+
         /// <summary>
         /// Does the claim search.
         /// </summary>
@@ -172,22 +187,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
-            this.AddClaimantMMSEAinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-        }
-
-        private void AddClaimantMMSEAinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
-        {
-            objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
-            objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA");
-            objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS");
-            objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10");
+            AddClaimantMMSEAinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
         }
 
         private void AddAdjusterinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
