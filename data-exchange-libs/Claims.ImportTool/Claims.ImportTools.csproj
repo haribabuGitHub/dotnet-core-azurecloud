@@ -37,6 +37,7 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\..\common-libs\Claims.Common\Claims.Common.csproj" />
 	  <ProjectReference Include="..\..\common-libs\Claims.Security\Claims.Security.csproj" />
+	  <ProjectReference Include="..\Claims.ImportExtract.Models\Claims.ImportExtract.Models.csproj" />
 	</ItemGroup>
 
 </Project>
