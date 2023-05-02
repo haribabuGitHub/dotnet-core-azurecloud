@@ -163,9 +163,9 @@ namespace Claims.ExtractTool.Services
             {
                 Logger.LogWarning(System.DateTime.Now.ToString() + "---" + content + " ");
             }
-            if(ValidationLogCollection.ContainsKey(UniqueKeyValue))
+            if(ValidationLogCollection.TryGetValue(UniqueKeyValue, out List<string> value))
             {
-                List<string> validationLogs = ValidationLogCollection[UniqueKeyValue];
+                List<string> validationLogs = value;
                 validationLogs.Add(content);
             }
             else
