@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Claims.ImportExtract.Models;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
@@ -114,18 +115,18 @@ namespace ImportTools.Helpers
             SysExData sysExData = new SysExData
             {
                 AttachTable = table,
-                attachRecordid = recordId,
+                AttachRecordid = recordId,
             };
             LookupAssignedUser objuser = new LookupAssignedUser();
-            objuser.userID = AssignedUser;
-            objuser.type = "U";
+            objuser.UserID = AssignedUser;
+            objuser.Type = "U";
             sysExData.AssignedUserList = new List<LookupAssignedUser>();
             sysExData.AssignedUserList.Add(objuser);
 
             sysExData.ActivityList = new List<LookupValue>();
             LookupValue lookupWorkActivity = new LookupValue();
             lookupWorkActivity.Id = "0";
-            lookupWorkActivity.desc = Globals.Metadata.DiaryActivityDesc;
+            lookupWorkActivity.Desc = Globals.Metadata.DiaryActivityDesc;
             sysExData.ActivityList.Add(lookupWorkActivity);
             sysExData.CalledBy = "creatediary";
 
