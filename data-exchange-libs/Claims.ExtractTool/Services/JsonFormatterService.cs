@@ -13,8 +13,7 @@ namespace Claims.ExtractTool.Services
         private readonly IHelperService _helper;
         private readonly ModificationProfile _profile;        
         private readonly List<string> _headers = null;
-        internal readonly IFileService _fileService;
-        private readonly string primaryFieldHeader = string.Empty;
+        internal readonly IFileService _fileService;        
         private readonly JArray jHeaderList;
         private readonly JArray jDetailList;
         private readonly JArray jTrailerList;

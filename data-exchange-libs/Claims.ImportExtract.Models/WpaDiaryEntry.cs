@@ -44,14 +44,14 @@ namespace Claims.ImportExtract.Models
         public string? CalledBy { get; set; }
         public int IssuePeriod { get; set; }
         public int IssueTillDays { get; set; }
-        public string?[] ActivityList { get; set; }
+        public string?[]? ActivityList { get; set; }
         public string? EmailNotifyFlag { get; set; }
         public string? AddedByUser { get; set; }
         public string? UpdatedByUser { get; set; }
         public string? DttmRcdAdded { get; set; }
         public string? DttmRcdLastUpd { get; set; }
         public int DIARYSTATUS { get; set; }
-        public SysExData sysExData { get; set; }
+        public SysExData? sysExData { get; set; }
 
     }
    
