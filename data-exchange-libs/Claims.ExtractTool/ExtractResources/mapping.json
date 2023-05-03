@@ -4925,14 +4925,44 @@
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "Text": "DBA Also Known As",
-          "profile": "Fixed9LengthDBAKnownAsMMSEA"
-        }
+          "Text": "SelfInsuredIndicator",
+          "profile": "Fixed1SpaceProfile"
+        },
         {
           "fieldLink": "",
           "fieldDescription": "",
-          "Text": "Legal Also Known As",
-          "profile": "Fixed9LengthLegalKnownAsMMSEA"
+          "Text": "SelfInsuredType",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "PolicyholderLastName",
+          "profile": "Fixed40LengthPolicyholderLastNameMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "PolicyholderFirstName",
+          "profile": "Fixed30LengthPolicyholderFirstNameMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "DBAAlsoKnownAs",
+          "profile": "Fixed70LengthDBAKnownAsMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "LegalAlsoKnownAs",
+          "profile": "Fixed70LengthDBAKnownAsMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "ReservedforFutureUse",
+          "profile": "Fixed20LengthReservedforFutureUseMMSEA"
         }
 
       ],
@@ -8119,13 +8149,28 @@
         "chartoappend": " ",
         "position": "prepend"
       },
-      "Fixed9LengthDBAKnownAsMMSEA": {
+      "Fixed70LengthDBAKnownAsMMSEA": {
         "length": 70,
         "chartoappend": " ",
         "position": "prepend"
       },
-      "Fixed9LengthLegalKnownAsMMSEA": {
+      "Fixed70LengthLegalKnownAsMMSEA": {
         "length": 70,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed40LengthPolicyholderLastNameMMSEA": {
+        "length": 40,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed30LengthPolicyholderFirstNameMMSEA": {
+        "length": 30,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed20LengthReservedforFutureUseMMSEA": {
+        "length": 20,
         "chartoappend": " ",
         "position": "prepend"
       },
@@ -8135,15 +8180,15 @@
       "RSShortCode": {
         "displayshortcodeonly": true
       },
-	  
-	  "RSPhoneTypeCodeDesc": {
-       "DisplayCodeDescOnly":true,
-	   "DisplayUpperChar":true
+
+      "RSPhoneTypeCodeDesc": {
+        "DisplayCodeDescOnly": true,
+        "DisplayUpperChar": true
       },
-	  "RSUpperChar": {
-	   "DisplayUpperChar":true
+      "RSUpperChar": {
+        "DisplayUpperChar": true
       },
-	
+
       "Fixed10LengthYYYYMMDD": {
         "length": 10,
         "dateformat": "yyyy-MM-dd"
@@ -8152,7 +8197,7 @@
         "length": 8,
         "DefaultValue": "UNKNOWN"
       },
-      
+
       "FixedYESUNKNOWN": {
         "length": 7,
         "Replace": [
