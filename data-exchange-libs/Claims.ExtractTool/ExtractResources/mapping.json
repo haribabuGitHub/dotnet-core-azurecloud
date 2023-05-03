@@ -4762,7 +4762,7 @@
       "preextractruleengine": true,
       "postextractruleengine": true,
       "sortcolumns": "",
-      "PrimaryFields": [ "ClaimNumber" ],
+      "PrimaryFields": [ "ClaimantRowId"],
       "ExportToolDiaryDetails": {
         "AttatchTable": "CLAIM",
         "AttatchRecordProperty": "ClaimId",
@@ -4828,23 +4828,21 @@
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a99294eb82359803f420821233698eec4c20b",
           "fieldDescription": "Claim Search->Claimant->Claimant Last Name",
-          "Text": "PatLastName",
+          "Text": "ClaimantLastName",
           "profile": "Fixed6Length"
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929ce5c0f75d824bac72f5c617012aa95cb",
           "fieldDescription": "Claim Search->Claimant->Claimant First Name",
-          "Text": "PatFirstName",
-          "profile": "Fixed1LengthFN",
-          "IsRequiredField": true
+          "Text": "ClaimantFirstName",
+          "profile": "Fixed1LengthFN"
 
         },
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929820ffa8fe46258d72d27710435631d21",
           "fieldDescription": "Claim Search->Claimant->Claimant Birth Date",
           "Text": "DOB",
-          "profile": "Fixed8LengthYYYYMMDD",
-          "IsRequiredField": true
+          "profile": "Fixed8LengthYYYYMMDD"
 
         },
         {
@@ -4856,9 +4854,8 @@
         {
           "fieldLink": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
           "fieldDescription": "Claim Search->Claimant->Claimant SSN/Tax ID",
-          "Text": "PatientSSN",
-          "profile": "Fixed9LengthTaxIdMMSEA",
-          "IsRequiredField": true
+          "Text": "ClaimantSSN",
+          "profile": "Fixed9LengthTaxIdMMSEA"
         },
         {
           "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",

@@ -40,7 +40,7 @@ namespace Claims.ExtractTool.Services
             currentSearchResultRow = obj;
             List<string> missingValues = new List<string>();
             bool addRow = this.GenerateRowForExtract(obj, missingValues, JData);
-            IsValidRecord = addRow;
+            IsValidRecord = addRow && IsValidRecord;
         }
 
         public bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, IDictionary<string, dynamic> RowObj)

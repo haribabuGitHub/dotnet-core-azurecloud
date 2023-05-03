@@ -19,7 +19,7 @@ namespace Claims.ExtractTool.Services
             Logger = logger;
             _globals = globals;            
             ProcessLogCollection = _globals.ProcessLogCollection;
-            ValidationLogCollection = new Dictionary<string, List<string>>();            
+            ValidationLogCollection = new Dictionary<string, List<string>>(StringComparer.CurrentCultureIgnoreCase);            
         }        
         
         private string AppendDateTimeToFileName(string FileNameWithExtension, ExportDetails ExportDetails)

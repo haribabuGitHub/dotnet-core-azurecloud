@@ -59,7 +59,7 @@ namespace Claims.ExtractTool.Services
             List<string> missingValues = new List<string>();            
             bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
             AddFinalResultRow(addRow, values, missingValues, obj);
-            IsValidRecord = addRow;
+            IsValidRecord = addRow && IsValidRecord;
         }
         
         public virtual void FormatTrailer(JArray List, bool IsGroupTrailor)
