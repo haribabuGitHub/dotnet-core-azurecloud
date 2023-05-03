@@ -40,7 +40,7 @@ namespace Claims.ExtractTool.Services
             List<string> missingValues = new List<string>();            
             bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
             AddFinalResultRow(addRow, JRow, missingValues, obj);
-            IsValidRecord = addRow;
+            IsValidRecord = addRow && IsValidRecord;
         }
 
         public void FormatHeader(JArray List, bool IsGroupHeader)

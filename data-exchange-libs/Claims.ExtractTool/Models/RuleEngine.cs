@@ -11,5 +11,6 @@ namespace Claims.ExtractTool.Models
         public dynamic OptionSet { get; set; }
         public Dictionary<string, List<string>> Errors { get; set; }
         public dynamic tmpRuleEngineObject { get; set; }
+        public dynamic Mapping { get; set; }
     }
 }

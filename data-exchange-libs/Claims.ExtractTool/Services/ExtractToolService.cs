@@ -371,7 +371,8 @@ namespace Claims.ExtractTool.Services
                     OptionSet = _Globals.OptionSet,
                     ResultList = result.Response.List,
                     Errors = new Dictionary<string, List<string>>(),
-                    tmpRuleEngineObject = tmpRuleEngineObject
+                    tmpRuleEngineObject = tmpRuleEngineObject,
+                    Mapping= _mapping
                 };
                 ruleEnginePreExtract.Errors.Add("PreExtractValidationErrors", new List<string>());
                 return _claimsService.CallRiskmasterAPI<RuleEngine>("/extracttoolpreextract", HttpMethod.Post, ruleEnginePreExtract).Result;
@@ -446,6 +447,10 @@ namespace Claims.ExtractTool.Services
                 _mapping.ExportDetails.ForEach(formatter =>
                     {                        
                         _Globals.CurrentExportFormat = formatter.ExportFormat;
+                        if (dInputObject.TryGetValue("IsValidRecord", out object value))
+                        {
+                            IsValidRecord = Convert.ToBoolean(value);
+                        }
                         ExportFormmaters[formatter.ExportFormat].FormatDocument(dInputObject, ref IsValidRecord);
                     });
                 e["IsValidRecord"] = IsValidRecord;
