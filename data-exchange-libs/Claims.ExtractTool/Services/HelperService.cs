@@ -803,7 +803,7 @@ namespace Claims.ExtractTool.Services
         public void CreateDiary(Dictionary<string, object> CurrentInputObject)
         {
             bool isValidRecord = Convert.ToBoolean(GetPropertryValueByName(CurrentInputObject, "IsValidRecord"));
-            if (!isValidRecord && _globals.OptionSet.DiarySettings.SendDiaryCurrentAdj)
+            if (!isValidRecord && _globals.OptionSet.DiarySettings != null && _globals.OptionSet.DiarySettings.SendDiaryCurrentAdj)
             {
                 string AttatchTable = _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchTable;
                 string DiaryName = _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryName;
