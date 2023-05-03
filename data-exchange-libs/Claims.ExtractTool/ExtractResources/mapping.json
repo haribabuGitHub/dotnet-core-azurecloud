@@ -4921,7 +4921,20 @@
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
           "Text": "ClaimNumber",
           "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "DBA Also Known As",
+          "profile": "Fixed9LengthDBAKnownAsMMSEA"
         }
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "Legal Also Known As",
+          "profile": "Fixed9LengthLegalKnownAsMMSEA"
+        }
+
       ],
       "SearchFields": [
         {
@@ -8103,6 +8116,16 @@
       },
       "Fixed9LengthTaxIdMMSEA": {
         "length": 9,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed9LengthDBAKnownAsMMSEA": {
+        "length": 70,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed9LengthLegalKnownAsMMSEA": {
+        "length": 70,
         "chartoappend": " ",
         "position": "prepend"
       },
