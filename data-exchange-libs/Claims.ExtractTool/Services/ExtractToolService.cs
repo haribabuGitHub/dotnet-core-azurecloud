@@ -447,9 +447,9 @@ namespace Claims.ExtractTool.Services
                 _mapping.ExportDetails.ForEach(formatter =>
                     {                        
                         _Globals.CurrentExportFormat = formatter.ExportFormat;
-                        if (dInputObject.ContainsKey("IsValidRecord"))
+                        if (dInputObject.TryGetValue("IsValidRecord", out object value))
                         {
-                            IsValidRecord = Convert.ToBoolean(dInputObject["IsValidRecord"]);
+                            IsValidRecord = Convert.ToBoolean(value);
                         }
                         ExportFormmaters[formatter.ExportFormat].FormatDocument(dInputObject, ref IsValidRecord);
                     });
