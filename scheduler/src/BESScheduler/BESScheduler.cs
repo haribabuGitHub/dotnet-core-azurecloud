@@ -696,17 +696,18 @@
                             try
                             {
                                 CreateCommand(iGroupID, ref objParamout, sSubordinateList, sUID, sPassword, iPwd_Changed, sBes_Role);
-                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMap", this.m_iClientId, languageCode.ToString())), sGroup_name, iGroupID);
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMap", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
 
                                 m_objCmd.ExecuteNonQuery();
                                 serr_msg = objParamout?.Value.ToString();
                                 if (!string.IsNullOrEmpty(serr_msg))
                                 {
+                                    jobLogger.LogError(serr_msg);
                                     throw new RMAppException(serr_msg);
                                 }
 
                                 bBesProcessed = true;
-                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapSuccessfull", this.m_iClientId, languageCode.ToString())), sGroup_name, iGroupID);
+                                jobLogger.LogInformation(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapSuccessfull", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
                                 if (iPwd_Changed == -1)
                                 {
                                     sSQL = "UPDATE USER_ORGSEC SET PWD_CHANGED_FLAG = 0 WHERE GROUP_ID =" + iGroupID + " AND DSN_ID = " + m_sDSNID;
@@ -719,7 +720,7 @@
                                 RunSql(sSQL, m_objDbConnectionGlobal);
                                 sSQL = "UPDATE ORG_SECURITY SET STATUS_FLAG = -1 WHERE GROUP_ID = " + iSuperGroupId;
                                 RunSql(sSQL, m_objDbConnectionGlobal);
-                                jobLogger.LogError(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapError", this.m_iClientId, languageCode.ToString())), sGroup_name, iGroupID);
+                                jobLogger.LogError(string.Format(Globalization.GetString("Claims.Scheduler.BesScheduler.BuildEntityMapError", this.m_iClientId, languageCode.ToString()), sGroup_name, iGroupID));
                                 throw;
                             }
                         }
