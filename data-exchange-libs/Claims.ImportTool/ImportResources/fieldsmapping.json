@@ -4912,8 +4912,8 @@
         "CLAIM": {
           "CLAIMANTMMSEA": {
             "Metadata": {
-              "sURL": "",
-              "HTTPMethods": "",
+              "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
+              "HTTPMethods": "PUT",
               "Keyname": "",
               "SourceErrorField": "",
               "SourceErrorValue": "",
@@ -7316,8 +7316,30 @@
 
             "FieldName": "reservedforFutureUse4",
             "propertyname": "reservedforFutureUse4"
-          }
+          },
           //sbose34 added for RMA-102453-end(Details section)
+          //sboser34 added for RMA-102483 start(API handling)
+          {
+
+            "FieldName": "mspEffectiveDate",
+            "propertyname": "mspEffectiveDate"
+          },
+          {
+
+            "FieldName": "mspTerminationDate",
+            "propertyname": "mspTerminationDate"
+          },
+          {
+
+            "FieldName": "mspTypeIndicator",
+            "propertyname": "mspTypeIndicator"
+          },
+          {
+
+            "FieldName": "dispositionCode",
+            "propertyname": "dispositionCode"
+          }
+          //sbose34 added for RMA-102483 end(API handling)
         ]
 
       },
