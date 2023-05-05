@@ -4927,48 +4927,6 @@
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
           "Text": "ClaimNumber",
           "profile": "IgnoreFieldInExtract"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "SelfInsuredIndicator",
-          "profile": "Fixed1SpaceProfile"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "SelfInsuredType",
-          "profile": "Fixed1SpaceProfile"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "PolicyholderLastName",
-          "profile": "Fixed40LengthPolicyholderLastNameMMSEA"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "PolicyholderFirstName",
-          "profile": "Fixed30LengthPolicyholderFirstNameMMSEA"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "DBAAlsoKnownAs",
-          "profile": "Fixed70LengthDBAKnownAsMMSEA"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "LegalAlsoKnownAs",
-          "profile": "Fixed70LengthDBAKnownAsMMSEA"
-        },
-        {
-          "fieldLink": "",
-          "fieldDescription": "",
-          "Text": "ReservedforFutureUse",
-          "profile": "Fixed20LengthReservedforFutureUseMMSEA"
         }
 
       ],
@@ -5237,6 +5195,48 @@
           "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number",
           "Text": "ClaimNumber",
           "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "SelfInsuredIndicator",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "SelfInsuredType",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "PolicyholderLastName",
+          "profile": "Fixed40LengthPolicyholderLastNameMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "PolicyholderFirstName",
+          "profile": "Fixed30LengthPolicyholderFirstNameMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "DBAAlsoKnownAs",
+          "profile": "Fixed70LengthDBAKnownAsMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "LegalAlsoKnownAs",
+          "profile": "Fixed70LengthLegalKnownAsMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "",
+          "Text": "ReservedforFutureUse",
+          "profile": "Fixed20LengthReservedforFutureUseMMSEA"
         }
       ],
       "SearchFields": [
@@ -8158,27 +8158,21 @@
       "Fixed70LengthDBAKnownAsMMSEA": {
         "length": 70,
         "chartoappend": " ",
-        "position": "prepend"
+        "position": "append"
       },
       "Fixed70LengthLegalKnownAsMMSEA": {
         "length": 70,
         "chartoappend": " ",
-        "position": "prepend"
+        "position": "append"
       },
       "Fixed40LengthPolicyholderLastNameMMSEA": {
-        "length": 40,
-        "chartoappend": " ",
-        "position": "prepend"
+        "length": 40
       },
       "Fixed30LengthPolicyholderFirstNameMMSEA": {
-        "length": 30,
-        "chartoappend": " ",
-        "position": "prepend"
+        "length": 30
       },
       "Fixed20LengthReservedforFutureUseMMSEA": {
-        "length": 20,
-        "chartoappend": " ",
-        "position": "prepend"
+        "length": 20
       },
       "Fixed1LengthMMSEA": {
         "length": 1
