@@ -159,6 +159,7 @@ namespace ImportTools.Helpers
             };
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "DiaryEntry/diaryrecord";
             Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals);
+            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.DiaryCreationSuccessful", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
         }
 
     }
