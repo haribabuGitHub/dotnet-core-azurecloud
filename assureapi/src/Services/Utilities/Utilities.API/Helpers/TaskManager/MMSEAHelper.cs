@@ -322,9 +322,6 @@ namespace Utilities.API.Helpers.TaskManager
 
             if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
             {
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|ADJUSTER_ENTITY|CURRENT_ADJ_FLAG", "=", "Claim Search->Adjuster->Current Adjuster?", TMConstants.BooleanFieldType, "true", string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
-
                 dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_BENEFIY_CODE", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary", TMConstants.CodeFieldType, string.Empty, string.Empty);
                 filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
 
@@ -341,6 +338,19 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
+
+            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POLICY"));
+            }
+            else if (entityId == -2)
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POOL_RISK"));
+            }
+            else
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "SELF_INSURED"));
+            }
         }
     }
 }
