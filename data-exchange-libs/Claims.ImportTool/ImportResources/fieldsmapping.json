@@ -7338,8 +7338,21 @@
 
             "FieldName": "dispositionCode",
             "propertyname": "dispositionCode"
-          }
+          },
           //sbose34 added for RMA-102483 end(API handling)
+          //psable added for API handling start
+          {
+
+            "FieldName": "lastExtractDate",
+            "propertyname": "lastExtractDate"
+          },
+          {
+
+            "FieldName": "firstExtractDate",
+            "propertyname": "firstExtractDate"
+          }
+
+          //psable added for API handling end
         ]
 
       },
