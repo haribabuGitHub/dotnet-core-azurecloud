@@ -8416,13 +8416,22 @@
         "position": "append"
       },
       "Fixed40LengthPolicyholderLastNameMMSEA": {
-        "length": 40
+        "length": 40,
+        "chartoappend": " ",
+        "position": "append"
+
+
       },
       "Fixed30LengthPolicyholderFirstNameMMSEA": {
-        "length": 30
+        "length": 30,
+        "chartoappend": " ",
+        "position": "append"
+
       },
       "Fixed20LengthReservedforFutureUseMMSEA": {
-        "length": 20
+        "length": 20,
+        "chartoappend": " ",
+        "position": "append"
       },
       "Fixed1LengthMMSEA": {
         "length": 1
