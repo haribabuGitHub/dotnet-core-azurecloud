@@ -78,7 +78,8 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>27551b50-b2f4-4381-a669-d514e21ce3cf</Authorization>");
             sXml.Append("<Call><Function></Function></Call><Document>");
-            sXml.Append("<FROI><FROIOptionsRowList>");
+            sXml.Append("<FROI>");
+            sXml.Append("<FROIOptionsRowList>");
             sXml.Append("<listrow>");
             if (froiOption.ClAdmTPAEID != null)
             {
@@ -147,9 +148,9 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Gets the Message Template for New Froi .
         /// </summary>
-        /// <param name="froiOptionsModel">Froi Option Model.</param>
+        /// <param name="froiOption">Froi Option.</param>
         /// <returns>Get the message template for new Froi.</returns>
-        internal static XElement GetMessageTemplateForNew(FroiOptionsModel froiOptionsModel)
+        internal static XElement GetMessageTemplateForNew(FroiOption froiOption)
         {
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>");
@@ -159,14 +160,16 @@ namespace Utilities.API.Helpers
             sXml.Append("<Function></Function>");
             sXml.Append("</Call>");
             sXml.Append("<Document>");
-            sXml.Append("<form>");
+            sXml.Append("<FROI>");
+            sXml.Append("<FROIOptionsRowList>");
+            sXml.Append("<listrow>");
             sXml.Append("<OrgHierEntity>");
-            sXml.Append(froiOptionsModel.OrgHierEntity);
+            sXml.Append(froiOption.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
-            if (froiOptionsModel.SelOrgHier != null)
+            if (froiOption.SelOrgHier != null)
             {
-                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", froiOptionsModel.SelOrgHier.Id);
-                sXml.Append(froiOptionsModel.SelOrgHier.Desc);
+                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", froiOption.SelOrgHier.Id);
+                sXml.Append(froiOption.SelOrgHier.Desc);
                 sXml.Append("</SelOrgHier>");
             }
             else
@@ -175,10 +178,10 @@ namespace Utilities.API.Helpers
             }
 
             sXml.Append("<Jurisdictions/>");
-            if (froiOptionsModel.JurisState != null)
+            if (froiOption.JurisState != null)
             {
-                sXml.AppendFormat("<JurisState codeid='{0}'>", froiOptionsModel.JurisState.Id);
-                sXml.Append(froiOptionsModel.JurisState.Desc);
+                sXml.AppendFormat("<JurisState codeid='{0}'>", froiOption.JurisState.Id);
+                sXml.Append(froiOption.JurisState.Desc);
                 sXml.Append("</JurisState>");
             }
             else
@@ -192,7 +195,65 @@ namespace Utilities.API.Helpers
             sXml.Append("<FormName>");
             sXml.Append("FROI");
             sXml.Append("</FormName>");
-            sXml.Append("</form>");
+            if (froiOption.ClAdmTPAEID != null)
+            {
+                sXml.AppendFormat("<ClAdmTPAEID codeid='{0}'>", froiOption.ClAdmTPAEID.Id);
+                sXml.Append(froiOption.ClAdmTPAEID.Desc);
+                sXml.Append("</ClAdmTPAEID>");
+            }
+
+            if (froiOption.ClAdmDefEID != null)
+            {
+                sXml.AppendFormat("<ClAdmDefEID codeid='{0}'>", froiOption.ClAdmDefEID.Id);
+                sXml.Append(froiOption.ClAdmDefEID.Desc);
+                sXml.Append("</ClAdmDefEID>");
+            }
+
+            if (froiOption.CarrierDefEID != null)
+            {
+                sXml.AppendFormat("<CarrierDefEID codeid='{0}'>", froiOption.CarrierDefEID.Id);
+                sXml.Append(froiOption.CarrierDefEID.Desc);
+                sXml.Append("</CarrierDefEID>");
+            }
+
+            if (froiOption.FROITPAEID != null)
+            {
+                sXml.AppendFormat("<FROITPAEID codeid='{0}'>", froiOption.FROITPAEID.Id);
+                sXml.Append(froiOption.FROITPAEID.Desc);
+                sXml.Append("</FROITPAEID>");
+            }
+
+            if (froiOption.NEDefID != null)
+            {
+                sXml.AppendFormat("<NEDefID codeid='{0}'>", froiOption.NEDefID.Id);
+                sXml.Append(froiOption.NEDefID.Desc);
+                sXml.Append("</NEDefID>");
+            }
+
+            if (froiOption.TNDefID != null)
+            {
+                sXml.AppendFormat("<TNDefID codeid='{0}'>", froiOption.TNDefID.Id);
+                sXml.Append(froiOption.TNDefID.Desc);
+                sXml.Append("</TNDefID>");
+            }
+
+            if (froiOption.VADefID != null)
+            {
+                sXml.AppendFormat("<VADefID codeid='{0}'>", froiOption.VADefID.Id);
+                sXml.Append(froiOption.VADefID.Desc);
+                sXml.Append("</VADefID>");
+            }
+
+            if (froiOption.TPAEID != null)
+            {
+                sXml.AppendFormat("<TPAEID codeid='{0}'>", froiOption.TPAEID.Id);
+                sXml.Append(froiOption.TPAEID.Desc);
+                sXml.Append("</TPAEID>");
+            }
+
+            sXml.Append("</listrow>");
+            sXml.Append("</FROIOptionsRowList>");
+            sXml.Append("</FROI>");
             sXml.Append("</Document>");
             sXml.Append("</Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());

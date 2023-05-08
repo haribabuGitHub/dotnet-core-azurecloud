@@ -365,49 +365,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sJurisRowID = string.Empty;
 			string sLastUpdateDateTime;
 			string sAddedUser;
+            Dictionary<string, string> objParams;
 
-			#region Default Values
-			string sBaseLevel = "0";
-			string sPrintDesc = "1"; // OSHA Description
-			string sClmAdmOrgLvl = "0"; // Claim Admin Org Hier - Not selected
-			string sCarrClmNumOpt = "1";
-			string sDefClmAdm = "0"; // Def Claim Adm - Not selected
-			string sClaimAdmin = "1"; // By default 'Nothing' is selected
-			string sClmAdmTPA = "0"; // not selected
-			string sCarOrgLvl = "0"; // Carrier Org Hier - not selected
-			string sDefCarr = "0"; // Def Carrier - not selected
-			string sCarrier = "3"; // By default 'Linked by policy numer' is selected
-			string sConOpt = "1"; // By default first entry is selected
-			string sUseTitle = "0"; // First entry
-			string sPreparer = "3"; // First entry
-			string sAttachToClm = "0"; // First entry
-			string sPrintClmTop = "1"; // First entry
-			string sNCCI = "1"; // First entry
-			string sEmployer = "1005"; // 'Client' is selected
-			string sWorkLoss = "1"; // First entry
-			string sNE = "3"; // 'Linked by poilicy' selected by default
-			string sNEOrgHier = "0";
-			string sNEDefID = "0";
-			string sTN = "3"; // 'Linked by poilicy' selected by default
-			string sTNOrgHier = "0";
-			string sTNDefID = "0";
-			string sVA = "1"; // 'Client/Company name' selected by default
-			string sVADefID = "0";
-			string sVAOrgHier = "1012"; // 'Department' by default
+            #region Default Values
+            string sBaseLevel = "0";
 			string sAcordCopies = "0";
 			string sPrintAcordForms = "0";
-			string sSuspresDefTime = "0";
 			string sPerNotOpt = "0";
 			string sTPAEID = "0";
 			#endregion
 			try
 			{
 				m_sFormName = p_objXmlDoc.SelectSingleNode("//FormName").InnerText;
-				if (m_sFormName == "JURIS")
+                objParams = FetchXMLValue(p_objXmlDoc);
+                if (m_sFormName == "JURIS")
 				{
 					//Change in the default values
-					sBaseLevel = "1005";
-					sVAOrgHier = "1005";
+					sBaseLevel = "1005";					
 				}
 				sSelectedEID = p_objXmlDoc.SelectSingleNode("//OrgHierEntity").InnerText;
 				if (sSelectedEID != "")
@@ -429,16 +403,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sSql = GetQuery(m_sFormName);
 
 						sSql = sSql + "VALUES (" + sBaseLevel + ", " + sSelectedEID + ", " + sJurisRowID + ", "
-							+ sPrintDesc + ", " + sClmAdmOrgLvl + ", " + sDefClmAdm + ", " + sClaimAdmin + ", "
-							+ sClmAdmTPA + ", " + sCarOrgLvl + ", " + sDefCarr + ", " + sCarrier + ", "
-							+ sPreparer + ", " + sAttachToClm + ", " + sEmployer + ", " + sVAOrgHier + ", '"
+							+ objParams["sPrintDesc"] + ", " + objParams["sClmAdmOrgLvl"] + ", " + objParams["sDefClmAdm"] + ", " + objParams["sClaimAdmin"] + ", "
+							+ objParams["sClmAdmTPA"] + ", " + objParams["sCarOrgLvl"] + ", " + objParams["sDefCarr"] + ", " + objParams["sCarrier"] + ", "
+							+ objParams["sPreparer"] + ", " + objParams["sAttachToClm"] + ", " + objParams["sEmployer"] + ", " + objParams["sVAOrgHier"] + ", '"
 							+ sLastUpdateDateTime + "', '" + sAddedUser + "', '" + sLastUpdateDateTime + "', '" + sAddedUser + "', "
-							+ sAcordCopies + ", " + sPrintAcordForms + ", " + sCarrClmNumOpt + ", ";
+							+ sAcordCopies + ", " + sPrintAcordForms + ", " + objParams["sCarrClmNumOpt"] + ", ";
 						if (m_sFormName == "FROI")
-							sSql = sSql + sConOpt + ", " + sUseTitle + ", " + sPrintClmTop + ", " + sNCCI + ", "
-								+ sWorkLoss + ", " + sNE + ", " + sNEOrgHier + ", " + sNEDefID + ", "
-								+ sTN + ", " + sTNOrgHier + ", " + sTNDefID + ", "
-								+ sVA + ", " + sVADefID + ", " + sSuspresDefTime + ", " + sPerNotOpt + ")";
+							sSql = sSql + objParams["sConOpt"] + ", " + objParams["sUseTitle"] + ", " + objParams["sPrintClmTop"] + ", " + objParams["sNCCI"] + ", "
+								+ objParams["sWorkLoss"] + ", " + objParams["sNE"] + ", " + objParams["sNEOrgHier"] + ", " + objParams["sNEDefID"] + ", "
+								+ objParams["sTN"] + ", " + objParams["sTNOrgHier"] + ", " + objParams["sTNDefID"] + ", "
+								+ objParams["sVA"] + ", " + objParams["sVADefID"] + ", " + objParams["sSuspresDefTime"] + ", " + sPerNotOpt + ")";
 						else
 							sSql = sSql + sTPAEID + ")";
 

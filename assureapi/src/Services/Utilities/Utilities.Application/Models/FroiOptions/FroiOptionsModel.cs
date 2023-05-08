@@ -18,23 +18,6 @@ namespace Utilities.Application.Models.FroiOptions
             FroiOptionsGridList = new List<FroiOptionsGridList>();
             Embedded = new FroiOptionList();
         }
-        public int OrgHierEntity { get; set; }
-
-        [Mapping(rmARef = "/Document/FROI/GetValueForKey")]
-        public string GetValueForKey { get; set; }
-
-        [Mapping(rmARef = "/Document/FROI/SelOrgHier")]
-        public Codes SelOrgHier { get; set; }
-
-        [Mapping(rmARef = "/Document/FROI/JurisState")]
-        public Codes JurisState { get; set; }
-
-        [Mapping(rmARef = "/Document/FROI/RecordCount")]
-        public int RecordCount { get; set; }
-
-        [Mapping(rmARef = "/Document/FROI/Form")]
-        public string Form { get; set; }       
-
         public List<FroiOptionsGridList> FroiOptionsGridList { get; set; }
 
         /// <summary>

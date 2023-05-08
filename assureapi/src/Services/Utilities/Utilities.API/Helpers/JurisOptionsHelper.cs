@@ -3,6 +3,7 @@
 // </copyright>
 namespace Utilities.API.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
@@ -47,9 +48,9 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Gets the Message Template for New Juris .
         /// </summary>
-        /// <param name="jurisOptionsModel">Juris Option Model.</param>
+        /// <param name="jurisOptions">Juris Option.</param>
         /// <returns>Get the message template for new Juris.</returns>
-        internal static XElement GetMessageTemplateForNew(JurisOptionsModel jurisOptionsModel)
+        internal static XElement GetMessageTemplateForNew(JurisOption jurisOptions)
         {
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>");
@@ -59,14 +60,17 @@ namespace Utilities.API.Helpers
             sXml.Append("<Function></Function>");
             sXml.Append("</Call>");
             sXml.Append("<Document>");
+            sXml.Append("<Juris>");
+            sXml.Append("<JURISOptionsRowList>");
+            sXml.Append("<listrow>");
             sXml.Append("<form>");
             sXml.Append("<OrgHierEntity>");
-            sXml.Append(jurisOptionsModel.OrgHierEntity);
+            sXml.Append(jurisOptions.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
-            if (jurisOptionsModel.SelOrgHier != null)
+            if (jurisOptions.SelOrgHier != null)
             {
-                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", jurisOptionsModel.SelOrgHier.Id);
-                sXml.Append(jurisOptionsModel.SelOrgHier.Desc);
+                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", jurisOptions.SelOrgHier.Id);
+                sXml.Append(jurisOptions.SelOrgHier.Desc);
                 sXml.Append("</SelOrgHier>");
             }
             else
@@ -75,10 +79,10 @@ namespace Utilities.API.Helpers
             }
 
             sXml.Append("<Jurisdictions/>");
-            if (jurisOptionsModel.JurisState != null)
+            if (jurisOptions.JurisState != null)
             {
-                sXml.AppendFormat("<JurisState codeid='{0}'>", jurisOptionsModel.JurisState.Id);
-                sXml.Append(jurisOptionsModel.JurisState.Desc);
+                sXml.AppendFormat("<JurisState codeid='{0}'>", jurisOptions.JurisState.Id);
+                sXml.Append(jurisOptions.JurisState.Desc);
                 sXml.Append("</JurisState>");
             }
             else
@@ -92,7 +96,66 @@ namespace Utilities.API.Helpers
             sXml.Append("<FormName>");
             sXml.Append("Juris");
             sXml.Append("</FormName>");
+            if (jurisOptions.ClAdmTPAEID != null)
+            {
+                sXml.AppendFormat("<ClAdmTPAEID codeid='{0}'>", jurisOptions.ClAdmTPAEID.Id);
+                sXml.Append(jurisOptions.ClAdmTPAEID.Desc);
+                sXml.Append("</ClAdmTPAEID>");
+            }
+
+            if (jurisOptions.ClAdmDefEID != null)
+            {
+                sXml.AppendFormat("<ClAdmDefEID codeid='{0}'>", jurisOptions.ClAdmDefEID.Id);
+                sXml.Append(jurisOptions.ClAdmDefEID.Desc);
+                sXml.Append("</ClAdmDefEID>");
+            }
+
+            if (jurisOptions.CarrierDefEID != null)
+            {
+                sXml.AppendFormat("<CarrierDefEID codeid='{0}'>", jurisOptions.CarrierDefEID.Id);
+                sXml.Append(jurisOptions.CarrierDefEID.Desc);
+                sXml.Append("</CarrierDefEID>");
+            }
+
+            if (jurisOptions.FROITPAEID != null)
+            {
+                sXml.AppendFormat("<FROITPAEID codeid='{0}'>", jurisOptions.FROITPAEID.Id);
+                sXml.Append(jurisOptions.FROITPAEID.Desc);
+                sXml.Append("</FROITPAEID>");
+            }
+
+            if (jurisOptions.NEDefID != null)
+            {
+                sXml.AppendFormat("<NEDefID codeid='{0}'>", jurisOptions.NEDefID.Id);
+                sXml.Append(jurisOptions.NEDefID.Desc);
+                sXml.Append("</NEDefID>");
+            }
+
+            if (jurisOptions.TNDefID != null)
+            {
+                sXml.AppendFormat("<TNDefID codeid='{0}'>", jurisOptions.TNDefID.Id);
+                sXml.Append(jurisOptions.TNDefID.Desc);
+                sXml.Append("</TNDefID>");
+            }
+
+            if (jurisOptions.VADefID != null)
+            {
+                sXml.AppendFormat("<VADefID codeid='{0}'>", jurisOptions.VADefID.Id);
+                sXml.Append(jurisOptions.VADefID.Desc);
+                sXml.Append("</VADefID>");
+            }
+
+            if (jurisOptions.TPAEID != null)
+            {
+                sXml.AppendFormat("<TPAEID codeid='{0}'>", jurisOptions.TPAEID.Id);
+                sXml.Append(jurisOptions.TPAEID.Desc);
+                sXml.Append("</TPAEID>");
+            }
+
             sXml.Append("</form>");
+            sXml.Append("</listrow>");
+            sXml.Append("</JURISOptionsRowList>");
+            sXml.Append("</Juris>");
             sXml.Append("</Document>");
             sXml.Append("</Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());

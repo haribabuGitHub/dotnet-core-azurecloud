@@ -121,17 +121,17 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Get Juris Options History.
+        /// Save new Juris Option.
         /// </summary>
-        /// <param name="jurisOptionsModel">Juris Option Model.</param>
-        /// <returns>Get the Juris History.</returns>
+        /// <param name="jurisOption">Juris Option.</param>
+        /// <returns>Save the Juris History.</returns>
         [Route("New", Name = "jurisoptions_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update", smsFunctionName: "froiOptions")]
-        public IActionResult SaveNewJurisOptions([FromBody] JurisOptionsModel jurisOptionsModel)
+        public IActionResult SaveNewJurisOptions([FromBody] JurisOption jurisOption)
         {
-            XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForNew(jurisOptionsModel);
-            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, jurisOptionsModel);
+            XElement xmlTemplate = JurisOptionsHelper.GetMessageTemplateForNew(jurisOption);
+            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, jurisOption);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError("{error}", this.Errors[0].ErrorDescription);
