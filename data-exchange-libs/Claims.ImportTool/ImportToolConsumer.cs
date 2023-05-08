@@ -251,8 +251,9 @@ namespace Claims.ImportTools
                         break;
                 }
 
-
                 
+                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessCompleted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
+
             }
             catch (Exception ex)
             {
@@ -350,7 +351,6 @@ namespace Claims.ImportTools
                     objDiary.CreateDiaryDataVerification(Globals);
                     objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
                 }
-                LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.ProcessCompleted", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()), (int)LoggingProcess.LogType.Information, Globals);
             }
 
             catch (Exception ex)
