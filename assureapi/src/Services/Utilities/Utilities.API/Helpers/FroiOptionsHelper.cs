@@ -152,6 +152,22 @@ namespace Utilities.API.Helpers
         /// <returns>Get the message template for new Froi.</returns>
         internal static XElement GetMessageTemplateForNew(FroiOption froiOption)
         {
+            int jurisStateId = -1;
+            string jurisStateDesc = string.Empty;
+            int selOrgHier = -1;
+            string selOrgHierDesc = string.Empty;
+            if (froiOption.JurisState != null)
+            {
+                jurisStateId = froiOption.JurisState.Id;
+                jurisStateDesc = froiOption.JurisState.Desc;
+            }
+
+            if (froiOption.SelOrgHier != null)
+            {
+                selOrgHier = froiOption.SelOrgHier.Id;
+                selOrgHierDesc = froiOption.SelOrgHier.Desc;
+            }
+
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>");
             sXml.Append("27551b50-b2f4-4381-a669-d514e21ce3cf");
@@ -166,29 +182,13 @@ namespace Utilities.API.Helpers
             sXml.Append("<OrgHierEntity>");
             sXml.Append(froiOption.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
-            if (froiOption.SelOrgHier != null)
-            {
-                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", froiOption.SelOrgHier.Id);
-                sXml.Append(froiOption.SelOrgHier.Desc);
-                sXml.Append("</SelOrgHier>");
-            }
-            else
-            {
-                sXml.Append("<SelOrgHier/>");
-            }
-
+            sXml.AppendFormat("<SelOrgHier codeid='{0}'>", selOrgHier);
+            sXml.Append(selOrgHierDesc);
+            sXml.Append("</SelOrgHier>");
             sXml.Append("<Jurisdictions/>");
-            if (froiOption.JurisState != null)
-            {
-                sXml.AppendFormat("<JurisState codeid='{0}'>", froiOption.JurisState.Id);
-                sXml.Append(froiOption.JurisState.Desc);
-                sXml.Append("</JurisState>");
-            }
-            else
-            {
-                sXml.Append("<JurisState/>");
-            }
-
+            sXml.AppendFormat("<JurisState codeid='{0}'>", jurisStateId);
+            sXml.Append(jurisStateDesc);
+            sXml.Append("</JurisState>");
             sXml.Append("<FormMode>");
             sXml.Append("Close");
             sXml.Append("</FormMode>");
