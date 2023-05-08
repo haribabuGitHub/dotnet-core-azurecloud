@@ -69,7 +69,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper())
+            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper() || tMModel.ModuleName.ToString().ToUpper() == TMConstants.IvansConst.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
             }

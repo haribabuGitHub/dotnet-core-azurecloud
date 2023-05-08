@@ -379,6 +379,23 @@ namespace Utilities.API.Controllers.Taskmanager
                                         return this.Ok(scheduler);
                                     }
 
+                                case "ivans":
+                                    {
+                                        int optionSetId = 0;
+                                        taskTypeText = taskManagerHelper.GetTaskNameForSchedulerXML(taskTypeText, subTaskType);
+                                        viewXmlDoc.LoadXml(taskManagerHelper.GetXmlSchedulerTask(taskTypeText, this.UserLogin));
+                                        XDocument document = XDocument.Parse(viewXmlDoc.InnerXml);
+                                        JobsImplementation obj2 = new JobsImplementation(document);
+                                        xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
+                                        IvansHelper ivansHelper = new IvansHelper();
+                                        Ivans ivans = ivansHelper.GetIvansData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        DataIntegratorScheduler<Ivans> scheduler = new DataIntegratorScheduler<Ivans>(ivans);
+                                        scheduler.Models.Options.Links = this.UpdateLinks("ivans");
+                                        this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);
+                                        scheduler.View = Newtonsoft.Json.JsonConvert.DeserializeObject(Convert.ToString(sw).Replace("$$^^$$,", string.Empty));
+                                        return this.Ok(scheduler);
+                                    }
+
                                 default:
                                     {
                                         return this.Ok(true);
