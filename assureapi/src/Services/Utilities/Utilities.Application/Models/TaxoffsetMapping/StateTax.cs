@@ -26,7 +26,7 @@ namespace Utilities.Application.Models.TaxoffsetMapping
         /// <summary>
         /// The Tax Percent.
         /// </summary>
-        public int TaxPercent { get; set; }
+        public double TaxPercent { get; set; }
 
         /// <summary>
         /// The Trans Id.
@@ -42,6 +42,11 @@ namespace Utilities.Application.Models.TaxoffsetMapping
         /// The Payee Id.
         /// </summary>
         public SearchControlItem PayeeId { get; set; }
+
+        /// <summary>
+        /// The Payee.
+        /// </summary>
+        public string Payee { get; set; }
 
         /// <summary>
         /// The State Label.
