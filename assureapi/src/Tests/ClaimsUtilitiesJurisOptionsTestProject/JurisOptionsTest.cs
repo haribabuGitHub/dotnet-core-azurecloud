@@ -163,8 +163,8 @@ namespace ClaimsUtilitiesJurisOptionsTestProject
         [Test]
         public void Test_SaveJurisOptions()
         {
-            JurisOptionsModel jurisOptionsModel = new JurisOptionsModel();
-            OkObjectResult result = this.controller.SaveNewJurisOptions(jurisOptionsModel) as OkObjectResult;
+            JurisOption jurisOption = new JurisOption();
+            OkObjectResult result = this.controller.SaveNewJurisOptions(jurisOption) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }
