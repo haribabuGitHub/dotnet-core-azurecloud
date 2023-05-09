@@ -91,13 +91,10 @@ namespace Utilities.API.Helpers.TaskManager
                         ivans = new Ivans();
                     }
 
-                    // else do nothing as we are just trying to populate the object from saved config. if it fails deserializatio, means the saved config is not valid as of now
+                   
                 }
-            } 
-
+            }
             return ivans;
-
         }
     }
-
 }
