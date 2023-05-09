@@ -57,8 +57,7 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.IvansConst,
             };
 
-            importExtract.ProcessRequest(objTMModel, ivans.TaskManager.CronExpression, ivans.TaskManager.CronType, userLogin.Configuration);
-            return false;
+            return importExtract.ProcessRequest(objTMModel, ivans.TaskManager.CronExpression, ivans.TaskManager.CronType, userLogin.Configuration);
         }
 
         /// <summary>
