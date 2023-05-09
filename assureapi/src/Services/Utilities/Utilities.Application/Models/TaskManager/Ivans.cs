@@ -17,8 +17,6 @@ namespace Utilities.Application.Models.TaskManager
         [XmlIgnore]
         public TaskManagers TaskManager { get; set; }
 
-    
-
         /// <summary>
         /// Gets or Sets FromDate.
         /// </summary>
@@ -40,17 +38,11 @@ namespace Utilities.Application.Models.TaskManager
         [ImportOptionsetProperty]
         public string DiaryName { get; set; }
 
-    
-
         /// <summary>
         /// Gets or Sets FileFormat.
         /// </summary>
         [OptionsetPropertyAttribute]
         [ImportOptionsetPropertyAttribute] //sbose34 changes for RMA-100727
-        public List<Codes> NoteTypeIds { get; set; } = new List<Codes>();
-
-       
-
-       
-    }
+        public List<Codes> NoteTypeIds { get; set; } = new List<Codes>();    
+	}
 }
