@@ -21,16 +21,11 @@ namespace Utilities.API.Controllers.TaskManager
     [ApiController]
     public class IvansController : NonFdmBaseController
     {
-        /// <summary>
-        /// The Ivans.
-        /// </summary>
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="IvansController"/> class.
         /// </summary>
-        /// <param name="Ivans">Ivans.</param>
-        /// <param name="sharedServices">sharedServices.</param>
-        /// <param name="commonService">commonService.</param>
         private readonly IIvans ivans;
 
         /// <summary>
@@ -57,7 +52,7 @@ namespace Utilities.API.Controllers.TaskManager
         public IActionResult CreateIvans(Ivans oIvans)
         {
             int iScheduleId = 0;
-            this.ivans.SaveIvans(iScheduleId, oIvans, this.UserLogin, this.Configuration);
+            this.ivans.SaveIvans(iScheduleId, oIvans, this.UserLogin);
             return this.Ok(oIvans);
         }
 
@@ -73,7 +68,7 @@ namespace Utilities.API.Controllers.TaskManager
         public IActionResult UpdateIvavns([FromRoute] int scheduleId, Ivans oIvans)
         {
             UserLogin oUser = this.UserLogin;
-            this.ivans.SaveIvans(scheduleId, oIvans, oUser, this.Configuration);
+            this.ivans.SaveIvans(scheduleId, oIvans, oUser);
             return this.Ok(oIvans);
         }
 
@@ -87,7 +82,7 @@ namespace Utilities.API.Controllers.TaskManager
         [ModuleAuthorize(permissionType: "view", smsFunctionName: "taskmanager")]
         public IActionResult IvansData(int optionsetId)
         {
-            Ivans ivansObj = this.ivans.GetIvansData(optionsetId, this.UserLogin, string.Empty, string.Empty);
+            Ivans ivansObj = this.ivans.GetIvansData(optionsetId, this.UserLogin);
             return this.Ok(ivansObj);
         }
     }

@@ -388,7 +388,7 @@ namespace Utilities.API.Controllers.Taskmanager
                                         JobsImplementation obj2 = new JobsImplementation(document);
                                         xsltArgs.AddExtensionObject("urn:UXImpl", obj2);
                                         IvansHelper ivansHelper = new IvansHelper();
-                                        Ivans ivans = ivansHelper.GetIvansData(optionSetId, this.UserLogin, subTaskType, configName);
+                                        Ivans ivans = ivansHelper.GetIvansData(optionSetId, this.UserLogin );
                                         DataIntegratorScheduler<Ivans> scheduler = new DataIntegratorScheduler<Ivans>(ivans);
                                         scheduler.Models.Options.Links = this.UpdateLinks("ivans");
                                         this.XslJsonTransform.Transform(document.CreateReader(), xsltArgs, sw);

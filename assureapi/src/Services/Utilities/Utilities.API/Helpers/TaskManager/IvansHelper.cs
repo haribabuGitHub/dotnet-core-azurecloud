@@ -26,12 +26,12 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Saves Ivans Job.
         /// </summary>
-        /// <param name="scheduleId">ScheduleId.</param>
-        /// <param name="ivans">Ivans model.</param>
-        /// <param name="userLogin">user login.</param>
-        /// <param name="configKeys">config keys.</param>
-        /// <returns>return true or false.</returns>
-        public bool SaveIvans(int scheduleId, Ivans ivans, UserLogin userLogin, IConfiguration configKeys)
+        /// <param name="scheduleId"></param>
+        /// <param name="ivans"></param>
+        /// <param name="userLogin"></param>
+        /// <returns></returns>
+        /// <exception cref="RMAppException"></exception>
+        public bool SaveIvans(int scheduleId, Ivans ivans, UserLogin userLogin)
         {
             if (scheduleId != ivans.TaskManager.ScheduleId)
             {
@@ -57,23 +57,21 @@ namespace Utilities.API.Helpers.TaskManager
                 ConfigName = TMConstants.IvansConst,
             };
 
-            importExtract.ProcessRequest(objTMModel, ivans.TaskManager.CronExpression, ivans.TaskManager.CronType, configKeys);
+            importExtract.ProcessRequest(objTMModel, ivans.TaskManager.CronExpression, ivans.TaskManager.CronType, userLogin.Configuration);
             return false;
         }
 
         /// <summary>
         /// Get Ivans Data.
         /// </summary>
-        /// <param name="optionsetId">optionsetId.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="subTaskType">subtasktype.</param>
-        /// <param name="configName">configName.</param>
-        /// <returns>oject of Ivans class.</returns>
-        public Ivans GetIvansData(int optionsetId, UserLogin userLogin, string subTaskType, string configName)
+        /// <param name="optionsetId"></param>
+        /// <param name="userLogin"></param>
+        /// <returns></returns>
+        public Ivans GetIvansData(int optionsetId, UserLogin userLogin)
         {
             Ivans ivans = new Ivans();
             ImportExtractHelper helper = new ImportExtractHelper(userLogin);
-            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.IvansConst, subTaskType, userLogin.objRiskmasterDatabase.DataSourceId, configName);
+            ImportExtractOptions optionSet = helper.GetOptionsetConfigJson(optionsetId, TMConstants.IvansConst, string.Empty, userLogin.objRiskmasterDatabase.DataSourceId, string.Empty);
             if (optionSet != null && !string.IsNullOrEmpty(optionSet.ConfigJson))
             {
                 try
