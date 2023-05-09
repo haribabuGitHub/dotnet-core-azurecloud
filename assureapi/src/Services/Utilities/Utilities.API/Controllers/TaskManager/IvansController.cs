@@ -21,10 +21,8 @@ namespace Utilities.API.Controllers.TaskManager
     [ApiController]
     public class IvansController : NonFdmBaseController
     {
-
-
         /// <summary>
-        /// Initializes a new instance of the <see cref="IvansController"/> class.
+        /// The Ivans.
         /// </summary>
         private readonly IIvans ivans;
 
