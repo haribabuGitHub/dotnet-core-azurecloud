@@ -4914,7 +4914,8 @@
             "Metadata": {
               "sURL": "{formName}/{formId}/claimants/{parentId}/claimantmmsea",
               "HTTPMethods": "PUT",
-              "Keyname": "claimantRowID",
+              "PostRuleEngineMethod": "true",
+              "Keyname": "claimantRowId",
               "SourceErrorField": "submittedClaimNumber",
               "SourceErrorValue": "submittedClaimNumber",
               "Bodykey": ""
