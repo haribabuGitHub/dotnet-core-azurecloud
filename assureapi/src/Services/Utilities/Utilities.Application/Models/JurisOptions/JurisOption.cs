@@ -11,6 +11,8 @@ namespace Utilities.Application.Models.JurisOptions
         [Mapping(rmARef = "/Document/Juris/JURISOptionsRowList/listrow/Key")]
         public string Key { get; set; }
 
+        public int OrgHierEntity { get; set; }
+
         public string Entity { get; set; }
 
         public string OrgLevel { get; set; }
@@ -139,7 +141,7 @@ namespace Utilities.Application.Models.JurisOptions
         public string VAParentOptionText { get; set; }
 
         [Mapping(rmARef = "/Document/Juris/JURISOptionsRowList/listrow/VAOrgHier")]
-        public string VAOrgHier { get; set; }
+        public int VAOrgHier { get; set; }
 
         public SearchControlItem VADefID { get; set; }
 

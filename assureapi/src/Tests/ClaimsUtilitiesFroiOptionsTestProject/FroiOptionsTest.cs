@@ -22,7 +22,7 @@ namespace ClaimsUtilitiesFroiOptionsTestProject
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models.FroiOptions;
-
+    
     /// <summary>
     /// The FroiOptionsTest Class.
     /// </summary>
@@ -185,8 +185,8 @@ namespace ClaimsUtilitiesFroiOptionsTestProject
         [Test]
         public void Test_SaveFroiOptions()
         {
-            FroiOptionsModel froiOptionsModel = new FroiOptionsModel();
-            OkObjectResult result = this.controller.SaveNewFroiOptions(froiOptionsModel) as OkObjectResult;
+            FroiOption froiOptions = new FroiOption();
+            OkObjectResult result = this.controller.SaveNewFroiOptions(froiOptions) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

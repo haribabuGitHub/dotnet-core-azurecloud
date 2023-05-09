@@ -85,6 +85,7 @@ namespace Utilities.API.Controllers
 
             FroiJursiOptionsHelper.LoadDropDownListsFroiOptions(froiOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
             FroiOptionsHelper.FillFroiOptionModel(froiOptions, sreturnValue, this.UserLogin);
+            froiOptions.DefaultFroiOption = FroiOptionsHelper.SetDefaultOptionValues();
             return this.Ok(froiOptions);
         }
 
@@ -183,18 +184,18 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Get Froi Options History.
+        /// Save new Froi Option.
         /// </summary>
-        /// <param name="froiOptionsModel">Froi Option Model.</param>
-        /// <returns>Get the Froi History.</returns>
+        /// <param name="froiOption">Froi Option.</param>
+        /// <returns>New Froi Option.</returns>
         [Route("New", Name = "froioptions_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveNewFroiOptions([FromBody] FroiOptionsModel froiOptionsModel)
+        public IActionResult SaveNewFroiOptions([FromBody] FroiOption froiOption)
         {
             FroiOptionsModel froiOptions = new FroiOptionsModel();
-            XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateForNew(froiOptionsModel);
-            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, froiOptions);
+            XElement xmlTemplate = FroiOptionsHelper.GetMessageTemplateForNew(froiOption);
+            this.CallCWS("FroiOptionsAdaptor.New", xmlTemplate, out _, true, false, froiOption);
             if (this.Errors.Count > 0)
             {
                 this.logger.LogError("{error}", this.Errors[0].ErrorDescription);

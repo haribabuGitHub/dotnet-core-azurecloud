@@ -18,23 +18,6 @@ namespace Utilities.Application.Models.JurisOptions
 
         public List<FroiOptionsGridList> JurisOptionsGridList { get; set; }
 
-        public int OrgHierEntity { get; set; }
-
-        [Mapping(rmARef = "/Document/Juris/GetValueForKey")]
-        public string GetValueForKey { get; set; }
-
-        [Mapping(rmARef = "/Document/Juris/SelOrgHier")]
-        public Codes SelOrgHier { get; set; }
-
-        [Mapping(rmARef = "/Document/Juris/JurisState")]
-        public Codes JurisState { get; set; }
-
-        [Mapping(rmARef = "/Document/Juris/RecordCount")]
-        public int RecordCount { get; set; }
-
-        [Mapping(rmARef = "/Document/Juris/Form")]
-        public string Form { get; set; }
-
         /// <summary>
         /// The IAIABCFunds list.
         /// </summary>
@@ -58,6 +41,8 @@ namespace Utilities.Application.Models.JurisOptions
         public List<IDictionary<string, object>> AttachToClaimOptionsList { get; set; }
                
         public List<IDictionary<string, object>> SelectTPAOptionsList { get; set; }
+
+        public JurisOption DefaultJurisOption { get; set; }
     }
 
 }

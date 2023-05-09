@@ -14,7 +14,9 @@ namespace Utilities.Application.Models.FroiOptions
     {
         [Mapping(rmARef = "/Document/FROI/FROIOptionsRowList/listrow/Description")]
         public int Description { get; set; }
-        
+
+        public int OrgHierEntity { get; set; }
+
         public string DescriptionText { get; set; }
 
         [Mapping(rmARef = "/Document/FROI/FROIOptionsRowList/listrow/Key")]
@@ -143,7 +145,7 @@ namespace Utilities.Application.Models.FroiOptions
         public string VAParentOptionText { get; set; }
 
         [Mapping(rmARef = "/Document/FROI/FROIOptionsRowList/listrow/VAOrgHier")]
-        public string VAOrgHier { get; set; }
+        public int VAOrgHier { get; set; }
 
         public SearchControlItem VADefID { get; set; }
     }

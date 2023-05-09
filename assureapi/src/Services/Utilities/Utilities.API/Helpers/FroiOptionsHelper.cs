@@ -78,7 +78,8 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>27551b50-b2f4-4381-a669-d514e21ce3cf</Authorization>");
             sXml.Append("<Call><Function></Function></Call><Document>");
-            sXml.Append("<FROI><FROIOptionsRowList>");
+            sXml.Append("<FROI>");
+            sXml.Append("<FROIOptionsRowList>");
             sXml.Append("<listrow>");
             if (froiOption.ClAdmTPAEID != null)
             {
@@ -147,10 +148,26 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// Gets the Message Template for New Froi .
         /// </summary>
-        /// <param name="froiOptionsModel">Froi Option Model.</param>
+        /// <param name="froiOption">Froi Option.</param>
         /// <returns>Get the message template for new Froi.</returns>
-        internal static XElement GetMessageTemplateForNew(FroiOptionsModel froiOptionsModel)
+        internal static XElement GetMessageTemplateForNew(FroiOption froiOption)
         {
+            int jurisStateId = -1;
+            string jurisStateDesc = string.Empty;
+            int selOrgHier = -1;
+            string selOrgHierDesc = string.Empty;
+            if (froiOption.JurisState != null)
+            {
+                jurisStateId = froiOption.JurisState.Id;
+                jurisStateDesc = froiOption.JurisState.Desc;
+            }
+
+            if (froiOption.SelOrgHier != null)
+            {
+                selOrgHier = froiOption.SelOrgHier.Id;
+                selOrgHierDesc = froiOption.SelOrgHier.Desc;
+            }
+
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Authorization>");
             sXml.Append("27551b50-b2f4-4381-a669-d514e21ce3cf");
@@ -159,40 +176,84 @@ namespace Utilities.API.Helpers
             sXml.Append("<Function></Function>");
             sXml.Append("</Call>");
             sXml.Append("<Document>");
-            sXml.Append("<form>");
+            sXml.Append("<FROI>");
+            sXml.Append("<FROIOptionsRowList>");
+            sXml.Append("<listrow>");
             sXml.Append("<OrgHierEntity>");
-            sXml.Append(froiOptionsModel.OrgHierEntity);
+            sXml.Append(froiOption.OrgHierEntity);
             sXml.Append("</OrgHierEntity>");
-            if (froiOptionsModel.SelOrgHier != null)
-            {
-                sXml.AppendFormat("<SelOrgHier codeid='{0}'>", froiOptionsModel.SelOrgHier.Id);
-                sXml.Append(froiOptionsModel.SelOrgHier.Desc);
-                sXml.Append("</SelOrgHier>");
-            }
-            else
-            {
-                sXml.Append("<SelOrgHier/>");
-            }
-
+            sXml.AppendFormat("<SelOrgHier codeid='{0}'>", selOrgHier);
+            sXml.Append(selOrgHierDesc);
+            sXml.Append("</SelOrgHier>");
             sXml.Append("<Jurisdictions/>");
-            if (froiOptionsModel.JurisState != null)
-            {
-                sXml.AppendFormat("<JurisState codeid='{0}'>", froiOptionsModel.JurisState.Id);
-                sXml.Append(froiOptionsModel.JurisState.Desc);
-                sXml.Append("</JurisState>");
-            }
-            else
-            {
-                sXml.Append("<JurisState/>");
-            }
-
+            sXml.AppendFormat("<JurisState codeid='{0}'>", jurisStateId);
+            sXml.Append(jurisStateDesc);
+            sXml.Append("</JurisState>");
             sXml.Append("<FormMode>");
             sXml.Append("Close");
             sXml.Append("</FormMode>");
             sXml.Append("<FormName>");
             sXml.Append("FROI");
             sXml.Append("</FormName>");
-            sXml.Append("</form>");
+            if (froiOption.ClAdmTPAEID != null)
+            {
+                sXml.AppendFormat("<ClAdmTPAEID codeid='{0}'>", froiOption.ClAdmTPAEID.Id);
+                sXml.Append(froiOption.ClAdmTPAEID.Desc);
+                sXml.Append("</ClAdmTPAEID>");
+            }
+
+            if (froiOption.ClAdmDefEID != null)
+            {
+                sXml.AppendFormat("<ClAdmDefEID codeid='{0}'>", froiOption.ClAdmDefEID.Id);
+                sXml.Append(froiOption.ClAdmDefEID.Desc);
+                sXml.Append("</ClAdmDefEID>");
+            }
+
+            if (froiOption.CarrierDefEID != null)
+            {
+                sXml.AppendFormat("<CarrierDefEID codeid='{0}'>", froiOption.CarrierDefEID.Id);
+                sXml.Append(froiOption.CarrierDefEID.Desc);
+                sXml.Append("</CarrierDefEID>");
+            }
+
+            if (froiOption.FROITPAEID != null)
+            {
+                sXml.AppendFormat("<FROITPAEID codeid='{0}'>", froiOption.FROITPAEID.Id);
+                sXml.Append(froiOption.FROITPAEID.Desc);
+                sXml.Append("</FROITPAEID>");
+            }
+
+            if (froiOption.NEDefID != null)
+            {
+                sXml.AppendFormat("<NEDefID codeid='{0}'>", froiOption.NEDefID.Id);
+                sXml.Append(froiOption.NEDefID.Desc);
+                sXml.Append("</NEDefID>");
+            }
+
+            if (froiOption.TNDefID != null)
+            {
+                sXml.AppendFormat("<TNDefID codeid='{0}'>", froiOption.TNDefID.Id);
+                sXml.Append(froiOption.TNDefID.Desc);
+                sXml.Append("</TNDefID>");
+            }
+
+            if (froiOption.VADefID != null)
+            {
+                sXml.AppendFormat("<VADefID codeid='{0}'>", froiOption.VADefID.Id);
+                sXml.Append(froiOption.VADefID.Desc);
+                sXml.Append("</VADefID>");
+            }
+
+            if (froiOption.TPAEID != null)
+            {
+                sXml.AppendFormat("<TPAEID codeid='{0}'>", froiOption.TPAEID.Id);
+                sXml.Append(froiOption.TPAEID.Desc);
+                sXml.Append("</TPAEID>");
+            }
+
+            sXml.Append("</listrow>");
+            sXml.Append("</FROIOptionsRowList>");
+            sXml.Append("</FROI>");
             sXml.Append("</Document>");
             sXml.Append("</Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
@@ -314,8 +375,8 @@ namespace Utilities.API.Helpers
                 {
                     froiFormsList = new FroiFormsList()
                     {
-                      FormName = objElement.SelectSingleNode("FormName").InnerText,
-                      FormID = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("FormID").InnerText),
+                        FormName = objElement.SelectSingleNode("FormName").InnerText,
+                        FormID = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("FormID").InnerText),
                     };
                     fillList.Add(froiFormsList);
                 }
@@ -432,6 +493,34 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Set the Default Form Values.
+        /// </summary>
+        /// <returns>Default form Values</returns>
+        internal static FroiOption SetDefaultOptionValues()
+        {
+            FroiOption froiOption = new FroiOption();
+            froiOption.Description = 1;
+            froiOption.ClaimAdministrator = 1;
+            froiOption.Carrier = 3;
+            froiOption.CheckStatusOpt = 1;
+            froiOption.ContactInfo = 1;
+            froiOption.UseTitle = 0;
+            froiOption.PreparerInfo = 3;
+            froiOption.AttachToClaim = 0;
+            froiOption.PrintClaimNum = 1;
+            froiOption.CarrClmNumOpt = 1;
+            froiOption.PrintNCCI = 1;
+            froiOption.EmployerLevel = 1005;
+            froiOption.TpaUseOpt = 0;
+            froiOption.WorkLoss = 1;
+            froiOption.NEParentOption = 3;
+            froiOption.TNParentOption = 3;
+            froiOption.VAParentOption = 1;
+            froiOption.VAOrgHier = 1012;
+            return froiOption;
+        }
+
+        /// <summary>
         /// Populate the Froi History list.
         /// </summary>
         /// <param name="objList">The XML List.</param>
@@ -524,7 +613,7 @@ namespace Utilities.API.Helpers
                             Desc = objElement.SelectSingleNode("TNDefID").InnerText,
                         },
                         VAParentOption = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VAParentOption").InnerText),
-                        VAOrgHier = objElement.SelectSingleNode("VAOrgHier").InnerText,
+                        VAOrgHier = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VAOrgHier").InnerText),
                         VADefID = new SearchControlItem()
                         {
                             Id = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VADefID").Attributes["codeid"].Value),
