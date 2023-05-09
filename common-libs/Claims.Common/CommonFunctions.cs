@@ -2724,7 +2724,7 @@
                     else
                     {
                         sSqlEdition = dbRdr.GetString("EDITION").ToLower();
-                        bValidEdition = sSqlEdition.Contains("enterprise") || sSqlEdition.Contains("developer") || sSqlEdition.Contains("evaluation");
+                        bValidEdition = sSqlEdition.Contains("enterprise") || sSqlEdition.Contains("developer") || sSqlEdition.Contains("evaluation") || sSqlEdition.Contains("standard");
                     }
 
                     if (blnParsed && (dblDbVersion >= sQL_DB_VERSION) && bValidEdition)
