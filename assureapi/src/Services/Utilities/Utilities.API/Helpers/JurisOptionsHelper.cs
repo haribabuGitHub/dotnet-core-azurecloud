@@ -239,6 +239,34 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Set the Default.
+        /// </summary>
+        /// <returns>Default form Values</returns>
+        internal static JurisOption SetDefaultOptionValues()
+        {
+            JurisOption jurisOption = new JurisOption();
+            jurisOption.Description = 1;
+            jurisOption.ClaimAdministrator = 1;
+            jurisOption.Carrier = 3;
+            jurisOption.CheckStatusOpt = 1;
+            jurisOption.ContactInfo = 1;
+            jurisOption.UseTitle = 0;
+            jurisOption.PreparerInfo = 3;
+            jurisOption.AttachToClaim = 0;
+            jurisOption.PrintClaimNum = 1;
+            jurisOption.CarrClmNumOpt = 1;
+            jurisOption.PrintNCCI = 1;
+            jurisOption.EmployerLevel = 1005;
+            jurisOption.TpaUseOpt = 0;
+            jurisOption.WorkLoss = 1;
+            jurisOption.NEParentOption = 3;
+            jurisOption.TNParentOption = 3;
+            jurisOption.VAParentOption = 1;
+            jurisOption.VAOrgHier = 1012;
+            return jurisOption;
+        }
+
+        /// <summary>
         /// Gets the Message Template for Delete .
         /// </summary>
         /// <param name="rowKey"> Row Key.</param>

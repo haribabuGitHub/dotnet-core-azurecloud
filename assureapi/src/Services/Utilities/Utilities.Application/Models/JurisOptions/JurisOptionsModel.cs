@@ -41,6 +41,8 @@ namespace Utilities.Application.Models.JurisOptions
         public List<IDictionary<string, object>> AttachToClaimOptionsList { get; set; }
                
         public List<IDictionary<string, object>> SelectTPAOptionsList { get; set; }
+
+        public JurisOption DefaultJurisOption { get; set; }
     }
 
 }

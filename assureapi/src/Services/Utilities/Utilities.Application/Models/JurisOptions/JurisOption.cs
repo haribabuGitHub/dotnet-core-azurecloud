@@ -141,7 +141,7 @@ namespace Utilities.Application.Models.JurisOptions
         public string VAParentOptionText { get; set; }
 
         [Mapping(rmARef = "/Document/Juris/JURISOptionsRowList/listrow/VAOrgHier")]
-        public string VAOrgHier { get; set; }
+        public int VAOrgHier { get; set; }
 
         public SearchControlItem VADefID { get; set; }
 

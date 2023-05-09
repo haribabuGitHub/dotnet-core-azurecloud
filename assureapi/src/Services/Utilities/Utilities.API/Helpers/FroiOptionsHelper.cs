@@ -375,8 +375,8 @@ namespace Utilities.API.Helpers
                 {
                     froiFormsList = new FroiFormsList()
                     {
-                      FormName = objElement.SelectSingleNode("FormName").InnerText,
-                      FormID = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("FormID").InnerText),
+                        FormName = objElement.SelectSingleNode("FormName").InnerText,
+                        FormID = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("FormID").InnerText),
                     };
                     fillList.Add(froiFormsList);
                 }
@@ -493,6 +493,34 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Set the Default Form Values.
+        /// </summary>
+        /// <returns>Default form Values</returns>
+        internal static FroiOption SetDefaultOptionValues()
+        {
+            FroiOption froiOption = new FroiOption();
+            froiOption.Description = 1;
+            froiOption.ClaimAdministrator = 1;
+            froiOption.Carrier = 3;
+            froiOption.CheckStatusOpt = 1;
+            froiOption.ContactInfo = 1;
+            froiOption.UseTitle = 0;
+            froiOption.PreparerInfo = 3;
+            froiOption.AttachToClaim = 0;
+            froiOption.PrintClaimNum = 1;
+            froiOption.CarrClmNumOpt = 1;
+            froiOption.PrintNCCI = 1;
+            froiOption.EmployerLevel = 1005;
+            froiOption.TpaUseOpt = 0;
+            froiOption.WorkLoss = 1;
+            froiOption.NEParentOption = 3;
+            froiOption.TNParentOption = 3;
+            froiOption.VAParentOption = 1;
+            froiOption.VAOrgHier = 1012;
+            return froiOption;
+        }
+
+        /// <summary>
         /// Populate the Froi History list.
         /// </summary>
         /// <param name="objList">The XML List.</param>
@@ -585,7 +613,7 @@ namespace Utilities.API.Helpers
                             Desc = objElement.SelectSingleNode("TNDefID").InnerText,
                         },
                         VAParentOption = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VAParentOption").InnerText),
-                        VAOrgHier = objElement.SelectSingleNode("VAOrgHier").InnerText,
+                        VAOrgHier = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VAOrgHier").InnerText),
                         VADefID = new SearchControlItem()
                         {
                             Id = Conversion.ConvertStrToInteger(objElement.SelectSingleNode("VADefID").Attributes["codeid"].Value),

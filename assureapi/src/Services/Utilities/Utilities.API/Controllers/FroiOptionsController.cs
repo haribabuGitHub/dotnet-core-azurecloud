@@ -85,6 +85,7 @@ namespace Utilities.API.Controllers
 
             FroiJursiOptionsHelper.LoadDropDownListsFroiOptions(froiOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
             FroiOptionsHelper.FillFroiOptionModel(froiOptions, sreturnValue, this.UserLogin);
+            froiOptions.DefaultFroiOption = FroiOptionsHelper.SetDefaultOptionValues();
             return this.Ok(froiOptions);
         }
 

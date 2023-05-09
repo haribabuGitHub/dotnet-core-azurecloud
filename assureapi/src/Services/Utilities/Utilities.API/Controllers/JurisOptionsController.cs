@@ -71,6 +71,7 @@ namespace Utilities.API.Controllers
 
             FroiJursiOptionsHelper.LoadDropDownListsJurisOptions(jurisOptions, this.UserLogin, this.Configuration, this.AuthenticationToken);
             JurisOptionsHelper.FillJurisOptionModel(jurisOptions, sreturnValue, this.UserLogin);
+            jurisOptions.DefaultJurisOption = JurisOptionsHelper.SetDefaultOptionValues();
             return this.Ok(jurisOptions);
         }
 

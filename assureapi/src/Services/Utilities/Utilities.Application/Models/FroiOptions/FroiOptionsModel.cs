@@ -57,5 +57,7 @@ namespace Utilities.Application.Models.FroiOptions
         public List<IDictionary<string, object>> JurisdictionTennessesseOptionsList { get; set; }
 
         public List<IDictionary<string, object>> JurisdictionVirginiaOptionsList { get; set; }
+
+        public FroiOption DefaultFroiOption { get; set; }
     }
 }
