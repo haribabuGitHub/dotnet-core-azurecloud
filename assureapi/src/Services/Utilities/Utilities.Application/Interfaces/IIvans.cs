@@ -9,17 +9,17 @@
         /// <summary>
         /// Saves Ivans Job.
         /// </summary>
-        /// <param name="scheduleId"></param>
-        /// <param name="ivans"></param>
-        /// <param name="userLogin"></param>
+        /// <param name="scheduleId">scheduleId.</param>
+        /// <param name="ivans">ivans.</param>
+        /// <param name="userLogin">userLogin.</param>
         /// <returns></returns>
         public bool SaveIvans(int scheduleId, Ivans ivans, UserLogin userLogin);
 
         /// <summary>
         /// Get Ivans Data.
         /// </summary>
-        /// <param name="optionsetId"></param>
-        /// <param name="userLogin"></param>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="userLogin">userLogin.</param>
         /// <returns></returns>
         public Ivans GetIvansData(int optionsetId, UserLogin userLogin);
     }

@@ -26,11 +26,11 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Saves Ivans Job.
         /// </summary>
-        /// <param name="scheduleId"></param>
-        /// <param name="ivans"></param>
-        /// <param name="userLogin"></param>
-        /// <returns></returns>
-        /// <exception cref="RMAppException"></exception>
+        /// <param name="scheduleId">scheduleId.</param>
+        /// <param name="ivans">ivans.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>false.</returns>
+        /// <exception cref="RMAppException">exception.</exception>
         public bool SaveIvans(int scheduleId, Ivans ivans, UserLogin userLogin)
         {
             if (scheduleId != ivans.TaskManager.ScheduleId)
@@ -64,9 +64,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <summary>
         /// Get Ivans Data.
         /// </summary>
-        /// <param name="optionsetId"></param>
-        /// <param name="userLogin"></param>
-        /// <returns></returns>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>ivans</returns>
         public Ivans GetIvansData(int optionsetId, UserLogin userLogin)
         {
             Ivans ivans = new Ivans();
@@ -90,10 +90,9 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         ivans = new Ivans();
                     }
-
-                   
                 }
             }
+
             return ivans;
         }
     }
