@@ -87,5 +87,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// MMSEA Constant.
         /// </summary>
         public const string MMSEAConst = "MMSEA";
+
+        /// <summary>
+        /// Ivans Constant.
+        /// </summary>
+        public const string IvansConst = "Ivans";
     }
 }

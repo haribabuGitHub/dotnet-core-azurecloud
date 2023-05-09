@@ -65,7 +65,7 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.SaveOptionSetSettings(tMModel);
 
-            if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper())
+            if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper() || tMModel.ModuleName.ToString().ToUpper() == TMConstants.IvansConst.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
