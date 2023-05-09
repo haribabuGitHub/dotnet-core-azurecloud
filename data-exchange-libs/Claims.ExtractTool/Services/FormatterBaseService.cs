@@ -58,6 +58,7 @@ namespace Claims.ExtractTool.Services
             List<string> values = new List<string>();
             List<string> missingValues = new List<string>();            
             bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
+            addRow = addRow && IsValidRecord;
             AddFinalResultRow(addRow, values, missingValues, obj);
             IsValidRecord = addRow && IsValidRecord;
         }
