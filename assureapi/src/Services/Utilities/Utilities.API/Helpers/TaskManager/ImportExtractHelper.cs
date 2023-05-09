@@ -65,11 +65,11 @@ namespace Utilities.API.Helpers.TaskManager
 
             this.SaveOptionSetSettings(tMModel);
 
-            if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper())
+            if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskExtract)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.TenMISC.ToUpper() || tMModel.ModuleName.ToString().ToUpper() == TMConstants.IvansConst.ToUpper())
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForExtract(tMModel);
             }
-            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper() || tMModel.ModuleName.ToString().ToUpper() == TMConstants.IvansConst.ToUpper())
+            else if ((!string.IsNullOrEmpty(tMModel.SubTaskNameId) && (tMModel.SubTaskNameId.ToUpper() == TMConstants.SubTaskImport)) || tMModel.ModuleName.ToString().ToUpper() == TMConstants.CustomImport.ToUpper() )
             {
                 tMModel.OptionSetId = this.SaveTMOptionsetForImport(tMModel);
             }
