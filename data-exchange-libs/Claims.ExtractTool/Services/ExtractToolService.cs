@@ -431,9 +431,9 @@ namespace Claims.ExtractTool.Services
         }      
         private void ProcessEachRecordManipulation(JArray List, string GroupByFieldValue, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {
-            bool IsValidRecord = true;
             foreach (var e in List)
             {
+                bool IsValidRecord = true;
                 if (!string.IsNullOrEmpty(GroupByFieldValue) && e.Value<string>(_mapping.GroupBy) != GroupByFieldValue)
                 {
                     continue;

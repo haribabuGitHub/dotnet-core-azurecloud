@@ -39,6 +39,7 @@ namespace Claims.ExtractTool.Services
             JObject JRow = new JObject();
             List<string> missingValues = new List<string>();            
             bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
+            addRow = addRow && IsValidRecord;
             AddFinalResultRow(addRow, JRow, missingValues, obj);
             IsValidRecord = addRow && IsValidRecord;
         }
