@@ -60,7 +60,7 @@ namespace Claims.ExtractTool.Services
             bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
             addRow = addRow && IsValidRecord;
             AddFinalResultRow(addRow, values, missingValues, obj);
-            IsValidRecord = addRow && IsValidRecord;
+            IsValidRecord = addRow;
         }
         
         public virtual void FormatTrailer(JArray List, bool IsGroupTrailor)
