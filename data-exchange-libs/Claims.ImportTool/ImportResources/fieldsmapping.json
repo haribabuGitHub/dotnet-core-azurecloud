@@ -5130,7 +5130,7 @@
               "SourceFieldName": "Details.Submitted_Claim_Number",
               "Fieldlink": "submittedClaimNumber",
               "Type": "string",
-              "Required": "false",
+              "Required": "true",
               "Length": "199"
 
             },
