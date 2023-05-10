@@ -8,6 +8,8 @@
 			<item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
 			<item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
 			<item title='Medical Management Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='MedicalMgmtSetup' recordId='0' href='/RiskmasterUX/utilities/#/medicalmgmtsetup'/>
+			<item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
+			<item title="Life Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
 			<item title="Non-Occupational Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
 			<item title='Occurrence Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName='occurenceparameter' href='/utilities/occurenceparameter'></item>
 			<item title='Policy Interface Setting' visible='True' active='True' sysName='UTILITIES' sysModuleName='policyconfiguration' href='/utilities/policyinterface'/>
