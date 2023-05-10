@@ -36,7 +36,7 @@
     <AWSSDKS3>3.7.103.36</AWSSDKS3>
     <DocumentFormatOpenXml>2.19.0</DocumentFormatOpenXml>
     <MicrosoftExtensionsHosting>7.0.1</MicrosoftExtensionsHosting>
-	<MicrosoftVisualStudioAzureContainersToolsTargets>1.18.1</MicrosoftVisualStudioAzureContainersToolsTargets>
+	 <MicrosoftVisualStudioAzureContainersToolsTargets>1.18.1</MicrosoftVisualStudioAzureContainersToolsTargets>
     <MicrosoftExtensionsHttp>7.0.0</MicrosoftExtensionsHttp>
     <SSHNET>2020.0.2</SSHNET>
     <MongoDBDriver>2.19.0</MongoDBDriver>
