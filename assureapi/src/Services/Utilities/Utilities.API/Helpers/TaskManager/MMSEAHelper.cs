@@ -233,7 +233,7 @@ namespace Utilities.API.Helpers.TaskManager
                 {
                     entityId = objReader.GetInt("ENTITY_ID");
                     firstLOB = objReader.GetInt("LINE_OF_BUS_CODE");
-                    if (firstLOB != -3)
+                    if (firstLOB != -3 || firstLOB != 1)
                     {
                         lobCodes.Add(new Codes() { Id = firstLOB });
                     }
@@ -255,7 +255,7 @@ namespace Utilities.API.Helpers.TaskManager
                 }
             }
 
-            if (firstLOB == -3)
+            if (firstLOB == -3 || firstLOB == 1)
             {
                 lobCodes.Add(new Codes() { Id = 243 });
                 lobCodes.Add(new Codes() { Id = 241 });
