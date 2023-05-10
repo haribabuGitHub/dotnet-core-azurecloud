@@ -3715,6 +3715,33 @@ namespace Utilities.Application.Models
 
         //ivans ends
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [ExecSummaryinOfflineMode].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ExecSummaryinOfflineMode]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ExecSummaryinOfflineMode']")]
+        public bool ExecSummaryinOfflineMode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Executive Summary Notes Threshold.
+        /// </summary>
+        /// <value>
+        /// The MemoHeight.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ExecSummaryNotesThreshold']")]
+        public int ExecSummaryNotesThreshold { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Executive Summary Split Threshold.
+        /// </summary>
+        /// <value>
+        /// The MemoHeight.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ExecSummarySplitThreshold']")]
+        public int ExecSummarySplitThreshold { get; set; }
+
 
     }
 }

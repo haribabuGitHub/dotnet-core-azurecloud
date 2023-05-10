@@ -439,7 +439,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {"IvansPassword", "IVANS_PASSWORD"},
                 {"IvansUrl", "IVANS_URL"},
                 {"IvansMicroserviceUrl", "IMICROSERVICE_URL"},
-            };
+                { "ExecSummaryinOfflineMode", "EXECSUMMARY_OFFLINE" },
+                { "ExecSummaryNotesThreshold", "EXECSUMM_NOTE_LIMIT" },
+                { "ExecSummarySplitThreshold", "EXECSUMM_SPLIT_LIMIT" },
+        };
         }
         public void GetTextData(string Data, XmlElement objElm)
         {
