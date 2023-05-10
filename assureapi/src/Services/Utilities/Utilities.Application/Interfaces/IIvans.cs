@@ -1,7 +1,6 @@
 ﻿namespace Utilities.Application.Interfaces
 {
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.TaskManager;
 
     public interface IIvans
