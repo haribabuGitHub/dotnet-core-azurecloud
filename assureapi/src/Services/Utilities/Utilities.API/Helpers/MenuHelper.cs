@@ -760,6 +760,7 @@ namespace Utilities.API.Helpers
                 "historytracking" => UtilitiesHelper.GetHistoryTrackingEnabledConfigSetting(userLogin) && objHelper.GetSecuritySettings(HISTORYTRACKINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 1, userLogin.ClientId, userLogin),
+                "automailmerge" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -831,7 +832,6 @@ namespace Utilities.API.Helpers
                 "adminschedulelist" => objHelper.GetSecuritySettings(ADMINSCHEDULELISTFUNCID, 0, userLogin.ClientId, userLogin),
                 "LossCodeMapping" => objSettings.UsePolicyInterface && objHelper.GetSecuritySettings(POLICYINTERFACESETTINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "AdjusterScreens" => objHelper.GetSecuritySettings(AUTOASSIGNADJUSTERFNCID, 0, userLogin.ClientId, userLogin),
-                "AutoMailMergeSetup" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 0, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

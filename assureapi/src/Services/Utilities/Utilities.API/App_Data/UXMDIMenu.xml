@@ -104,7 +104,7 @@
 			<item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
 			<item title="TM Jobs View" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMView' href='UI/Utilities/ToolsDesigners/TaskManager/TMView'/>
 			<item title="View Scheduled Tasks" visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='TMScheduledView' href='UI/Utilities/ToolsDesigners/TaskManager/TMScheduledView'/>
-			<item title='Auto Mail Merge Setup' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='AutoMailMergeSetup' recordId='0' href='UI/Utilities/ToolsDesigners/AutoMailMergeSetUp/AutoMailMergeSetup'/>		
+			<item title='Auto Mail Merge Setup' visible="True" active="True" sysName='UTILITIES' sysModuleName="automailmerge" params="" href="/utilities/automailmerge"/>
 		</item>
 		<item title='Regulatory Compliance' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
 			<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
