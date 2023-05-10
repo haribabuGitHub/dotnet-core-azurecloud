@@ -3,7 +3,6 @@
 // </copyright>
 namespace Utilities.Application.Models.JurisOptions
 {
-    using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;   
     using Utilities.Application.Models.FroiOptions;

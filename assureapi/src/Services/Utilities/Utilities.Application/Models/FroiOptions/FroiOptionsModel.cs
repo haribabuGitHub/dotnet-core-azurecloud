@@ -4,7 +4,6 @@
 
 namespace Utilities.Application.Models.FroiOptions
 {
-    using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
 
