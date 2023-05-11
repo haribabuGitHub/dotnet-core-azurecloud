@@ -56,6 +56,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
             objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS");
             objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
+            objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_MMSEA");
             objSearchResults.Tablelist.Add("CLMT_MMSEA_TPOC");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC.CLAIMANT_ROW_ID", "CLMT_MMSEA_TPOC");
@@ -63,6 +64,8 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS");
             objSearchResults.Tablelist.Add("CT_MMS_X_DIAGNOSIS_ICD10");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10.CLAIMANT_ROW_ID", "CT_MMS_X_DIAGNOSIS_ICD10");
+            objSearchResults.Tablelist.Add("MMSEA_CLAIMANT_REP_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.MMSEA_CLMT_REP_EID", "MMSEA_CLAIMANT_REP_ENTITY.ENTITY_ID", "ENTITY MMSEA_CLAIMANT_REP_ENTITY");
         }
 
         /// <summary>
@@ -177,6 +180,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("CLAIMANT");
             objSearchResults.Tablelist.Add("CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY");
+            objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY_FIRM_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_EMPLOYEE");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
@@ -185,6 +189,8 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
+            objSearchResults.Tablelist.Add("CLAIMANT_ATTORNEY_FIRM_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_ATTORNEY.PARENT_EID", "CLAIMANT_ATTORNEY_FIRM_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY_FIRM_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_SUPP");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
             AddClaimantMMSEAinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
