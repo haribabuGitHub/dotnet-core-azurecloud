@@ -132,6 +132,17 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
         }
 
         /// <summary>
+        /// GetTaxOffSet.
+        /// </summary>
+        [Test]
+        public void Test_GetStateTaxList()
+        {
+            OkObjectResult result = this.controller.GetStateTaxList() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        /// <summary>
         /// SaveStateTax.
         /// </summary>
         [Test]
@@ -152,7 +163,7 @@ namespace ClaimsUtilitiesTaxOffsetTestProject
                 },
                 StateLabel = "14 - 422178 - 7642",
             };
-            OkObjectResult result = this.controller.SaveStateTax(stateTax, 70) as OkObjectResult;
+            OkObjectResult result = this.controller.SaveStateTax(stateTax, "USA_70") as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

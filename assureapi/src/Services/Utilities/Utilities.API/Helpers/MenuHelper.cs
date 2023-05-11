@@ -761,6 +761,7 @@ namespace Utilities.API.Helpers
                 "loggedinuserlist" => objHelper.GetSecuritySettings(LOGGEDINUSERS, 1, userLogin.ClientId, userLogin),
                 "FROIOptions" => objHelper.GetSecuritySettings(FROIOPTIONFUNCID, 1, userLogin.ClientId, userLogin),
                 "automailmerge" => objHelper.GetSecuritySettings(AUTOMAILMERGESETUPFUNCID, 1, userLogin.ClientId, userLogin),
+                "taxoffset" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
@@ -823,7 +824,6 @@ namespace Utilities.API.Helpers
                 "FileMarkMappings" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FILEMARKMAPPINGFUNCID),
                 "PolicySearchDataMapping" => objHelper.PolicySearchDataMappingPermission(userLogin, objSettings, POLICYSEARCHDATAMAPPINGFUNCID),
                 "FUPFileLayout" => objHelper.FileMarkMappingMappingPermission(userLogin, objSettings, FUPFILELAYOUTFUNCID),
-                "TaxAndOffsetMapping" => objHelper.GetSecuritySettings(TAXOFFSETMAPPINGFUNCID, 0, userLogin.ClientId, userLogin),
                 "FixSoundexValues" => objHelper.GetSecuritySettings(REBUILDSOUNDEXVALUESFUNCID, 0, userLogin.ClientId, userLogin),
                 "CustomizeRMXPortal" => objHelper.GetSecuritySettings(CUSTOMIZERMXPORTALFUNCID, 0, userLogin.ClientId, userLogin),
                 "RSWCustomization" => objHelper.GetSecuritySettings(RESERVEWORKSHEETFUNCID, 0, userLogin.ClientId, userLogin),
