@@ -61,18 +61,31 @@ namespace Utilities.API.Controllers
             return this.Ok(objTaxoffsetMapping);
         }
 
+        /// <summary>Gets the GetStateTaxList.</summary>
+        /// <returns>
+        /// GetStateTax list.
+        /// </returns>
+        [Route("stateTax", Name = "taxoffset_view3")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetStateTaxList()
+        {
+            StateTaxMapping objStateTaxOffsetMapping = TaxOffSetHelper.GetStateTaxList(this.UserLogin, this.taxmappingAdaptor);
+            return this.Ok(objStateTaxOffsetMapping);
+        }
+
         /// <summary>
         /// Save StateTax.
         /// </summary>
         /// <param name="stateTax">The StateTax.</param>
-        /// <param name="countryId">The countryId.</param>
+        /// <param name="country">The country.</param>
         /// <returns>Save the StateTax.</returns>
-        [Route("{countryId:int}", Name = "taxoffset_update")]
+        [Route("{country}", Name = "taxoffset_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveStateTax([FromBody] StateTax stateTax, [FromRoute] int countryId)
+        public IActionResult SaveStateTax([FromBody] StateTax stateTax, [FromRoute] string country)
         {
-            bool success = TaxOffSetHelper.SaveStateTax(this.UserLogin, this.taxmappingAdaptor, stateTax, countryId);
+            bool success = TaxOffSetHelper.SaveStateTax(this.UserLogin, this.taxmappingAdaptor, stateTax, country);
             return this.Ok(success);
         }
 

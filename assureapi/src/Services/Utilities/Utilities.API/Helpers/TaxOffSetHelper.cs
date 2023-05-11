@@ -50,14 +50,14 @@ namespace Utilities.API.Helpers
 
         /// <summary>Save State Tax Template .</summary>
         /// <param name="stateTax">The StateTaxList.</param>
-        /// <param name="countryId">The CountryId.</param>
+        /// <param name="country">The Country.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument SaveStateTaxTemplate(StateTax stateTax, int countryId)
+        internal static XmlDocument SaveStateTaxTemplate(StateTax stateTax, string country)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<TaxMapping>");
             sXml.Append("<Country>");
-            sXml.Append(countryId);
+            sXml.Append(country.Split("_")[1]);
             sXml.Append("</Country>");
             sXml.Append("<TaxMapValues>");
             sXml.AppendFormat("<StateTax taxPercent='{0}' transTypeid='{1}' payeeid='{2}' value='{3}' type='{4}' name='{5}' payee='{6}' stateId='{7}' state='{8}'/>", stateTax.TaxPercent, stateTax.TransId, stateTax.PayeeId.Id, "STATE", "combobox", "STATE", stateTax.PayeeId.Desc, stateTax.State, stateTax.State);
@@ -195,22 +195,10 @@ namespace Utilities.API.Helpers
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 Taxoffset taxOffset = new Taxoffset();
 
-                if (xmlServiceDoc.SelectNodes("//TaxMapValues/StateTax") != null)
-                {
-                    XmlNodeList xmlStateTaxesList = xmlServiceDoc.SelectNodes("//TaxMapValues/StateTax");
-                    taxOffset.StateTaxList = PopulateStateTaxList(xmlStateTaxesList);
-                }
-
                 if (xmlServiceDoc.SelectNodes("//CountryList/Country") != null)
                 {
                     XmlNodeList xmlCountryList = xmlServiceDoc.SelectNodes("//CountryList/Country");
                     taxOffset.CountryList = PopulateCountryList(xmlCountryList);
-                }
-
-                if (xmlServiceDoc.SelectNodes("//States/State") != null)
-                {
-                    XmlNodeList xmlStates = xmlServiceDoc.SelectNodes("//States/State");
-                    taxOffset.States = PopulateTaxoffsetList(xmlStates);
                 }
 
                 if (xmlServiceDoc.SelectNodes("//Transactions/Transaction") != null)
@@ -225,20 +213,68 @@ namespace Utilities.API.Helpers
             return objTaxoffsetListMapping;
         }
 
+        /// <summary>GetStateTaxList list .</summary>
+        /// <param name="objUserLogin">The UserLogin.</param>
+        /// <param name="taxmappingAdaptor">The taxmappingAdaptor.</param>
+        /// <returns>GetStateTaxList list.</returns>
+        internal static StateTaxMapping GetStateTaxList(UserLogin objUserLogin, ITaxMappingAdaptor taxmappingAdaptor)
+        {
+            StateTaxMapping objStateTaxOffsetMapping = new StateTaxMapping();
+
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlTemplate = GetMessageTemplate();
+            taxmappingAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
+            if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
+            {
+                XmlDocument xmlServiceDoc = new XmlDocument();
+                xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
+                StateTaxLists stateTaxOffset = new StateTaxLists();
+
+                if (xmlServiceDoc.SelectNodes("//TaxMapValues/StateTax") != null)
+                {
+                    XmlNodeList xmlStateTaxesList = xmlServiceDoc.SelectNodes("//TaxMapValues/StateTax");
+                    stateTaxOffset.StateTaxList = PopulateStateTaxList(xmlStateTaxesList);
+                }
+
+                if (xmlServiceDoc.SelectNodes("//States/State") != null)
+                {
+                    XmlNodeList xmlStates = xmlServiceDoc.SelectNodes("//States/State");
+                    stateTaxOffset.States = PopulateTaxoffsetList(xmlStates);
+                }
+
+                if (xmlServiceDoc.SelectNodes("//Transactions/Transaction") != null)
+                {
+                    XmlNodeList xmlTransactions = xmlServiceDoc.SelectNodes("//Transactions/Transaction");
+                    stateTaxOffset.Transactions = PopulateTaxoffsetList(xmlTransactions);
+                }
+
+                objStateTaxOffsetMapping.Embedded = stateTaxOffset;
+            }
+
+            return objStateTaxOffsetMapping;
+        }
+
         /// <summary>
         /// Save StateTax.
         /// </summary>
         /// <param name="objUserLogin">The ObjUserLogin.</param>
         /// <param name="taxmappingAdaptor">The TaxmappingAdaptor.</param>
         /// <param name="stateTax">The StateTaxList.</param>
-        /// <param name="countryId">The countryId.</param>
+        /// <param name="country">The country.</param>
         /// <returns>Save the StateTax.</returns>
-        internal static bool SaveStateTax(UserLogin objUserLogin, ITaxMappingAdaptor taxmappingAdaptor, StateTax stateTax, int countryId)
+        internal static bool SaveStateTax(UserLogin objUserLogin, ITaxMappingAdaptor taxmappingAdaptor, StateTax stateTax, string country)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            ValidateStateTax(stateTax, objUserLogin);
-            XmlDocument xmlTemplate = SaveStateTaxTemplate(stateTax, countryId);
+            ValidateStateTax(stateTax, objUserLogin, country);
+            XmlDocument xmlTemplate = SaveStateTaxTemplate(stateTax, country);
             bool success = taxmappingAdaptor.SaveStateTaxInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -515,7 +551,7 @@ namespace Utilities.API.Helpers
             }
         }
 
-        private static void ValidateStateTax(StateTax stateTax, UserLogin objUserLogin)
+        private static void ValidateStateTax(StateTax stateTax, UserLogin objUserLogin, string country)
         {
             if (stateTax.PayeeId == null || stateTax.PayeeId.Id == 0)
             {
@@ -525,6 +561,11 @@ namespace Utilities.API.Helpers
             if (stateTax.TaxPercent == 0)
             {
                 throw new RMAppException(Globalization.GetString("StateTaxPercentage.Error", objUserLogin.ClientId));
+            }
+
+            if (!country.Split("_")[0].Equals("usa", StringComparison.InvariantCultureIgnoreCase))
+            {
+                throw new RMAppException(Globalization.GetString("Validation.lblStateTaxValidForm.Error", objUserLogin.ClientId));
             }
             else if (stateTax.TaxPercent > 100)
             {
