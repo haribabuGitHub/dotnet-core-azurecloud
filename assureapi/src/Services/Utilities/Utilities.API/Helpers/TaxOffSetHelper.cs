@@ -417,7 +417,7 @@ namespace Utilities.API.Helpers
                         StateValue = objElement.GetAttribute("value"),
                         StateId = Conversion.ConvertStrToInteger(objElement.InnerText.Split("-")[0]),
                         State = objElement.GetAttribute("stateId"),
-                        TaxPercent = Conversion.ConvertStrToInteger(objElement.GetAttribute("taxPercent")),
+                        TaxPercent = Conversion.ConvertStrToDouble(objElement.GetAttribute("taxPercent")),
                         TransId = Conversion.ConvertStrToInteger(objElement.GetAttribute("transTypeid")),
                         TransType = objElement.GetAttribute("transType"),
                         PayeeId = new SearchControlItem()
@@ -425,6 +425,7 @@ namespace Utilities.API.Helpers
                             Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("payeeid")),
                             Desc = objElement.GetAttribute("payee"),
                         },
+                        Payee = objElement.GetAttribute("payee"),
                         StateLabel = objElement.InnerText,
                     };
                     fillList.Add(stateTaxList);
@@ -450,7 +451,7 @@ namespace Utilities.API.Helpers
                     federalList = new Federal()
                     {
                         Value = objElement.GetAttribute("value"),
-                        TaxPercent = Conversion.ConvertStrToInteger(objElement.GetAttribute("taxPercent")),
+                        TaxPercent = Conversion.ConvertStrToDouble(objElement.GetAttribute("taxPercent")),
                         TransId = Conversion.ConvertStrToInteger(objElement.GetAttribute("transType")),
                         PayeeId = new SearchControlItem()
                         {
@@ -492,7 +493,7 @@ namespace Utilities.API.Helpers
 
         private static void ValidateBeforeSave(TaxoffsetList taxoffsetList, UserLogin objUserLogin)
         {
-            int taxsum = 0;
+            double taxsum = 0;
             for (int i = 0; i < taxoffsetList.FederalsTaxList.Count; i++)
             {
                 if (taxoffsetList.FederalsTaxList[i].TaxPercent < 0)

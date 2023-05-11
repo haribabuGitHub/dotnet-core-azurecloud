@@ -12,7 +12,7 @@ namespace Utilities.Application.Models.TaxoffsetMapping
         /// <summary>
         /// The TaxPercent.
         /// </summary>
-        public int TaxPercent { get; set; }
+        public double TaxPercent { get; set; }
 
         /// <summary>
         /// The TransTypeId.
