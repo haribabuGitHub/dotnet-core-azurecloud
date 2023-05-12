@@ -5037,6 +5037,8 @@
       "DisplayTrailerRecord": false,
       "preextractruleengine": true,
       "postextractruleengine": false,
+	  "DoNotFormatCurrencyAmount": true,
+
       "sortcolumns": "",
       "PrimaryFields": [ "DocControlNumber" ],
       "ExportToolDiaryDetails": {
@@ -5489,6 +5491,96 @@
           "profile": "Fixed20LengthReservedforFutureUseMMSEA"
         },
         {
+          "fieldLink": "",
+          "fieldDescription": "(Field 51)",
+          "Text": "PlanInsuranceType",
+          "profile": "Fixed1LengthFN"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 52)",
+          "Text": "FederalTaxIDNo",
+          "profile": "Fixed9LengthTINMMSEA"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 53)",
+          "Text": "OfficeCodeSiteID",
+          "profile": "Fixed9SpaceProfile"
+        },
+        {
+          "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
+          "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number(Field 54)",
+          "Text": "PolicyNumber",
+          "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Claim Number(Field 55)",
+          "Text": "ClaimNumber",
+          "profile": "Fixed30SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 56)",
+          "Text": "PlanContactDepartmentName",
+          "profile": "Fixed70SpaceProfile"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d347c9e840bf2306d9356f4294cc0b840",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name(Field 57)",
+          "Text": "PlanContractLastName",
+          "profile": "Fixed40Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster First Name(Field 58)",
+          "Text": "PlanContractFirstName",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 59)",
+          "Text": "PlanContactPhone",
+          "profile": "Fixed10LengthPhone"
+        },
+        {
+          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
+          "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
+          "Text": "PlanContactPhoneExtension",
+          "profile": "Fixed5LengthPhoneExt"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c6c1855ba9585cfd431058216026742df6",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 61)",
+          "Text": "MMSEANoFaultInsuranceLimit",
+          "profile": "Fixed11Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c4787063f1f823e39f34a8a332e55d78acbde5673da528c7931",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 62)",
+          "Text": "ExhaustDateforTotalAmountforNoFaultInsurance",
+          "profile": "Fixed8LengthMMSEAExhaustDate"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c60808fe62144ef0f1",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Indicator",
+          "Text": "NoFaultIndicator",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
+          "Text": "ClaimLOB",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 63)",
+          "Text": "ReservedForFutureUse",
+          "profile": "Fixed20SpaceProfile"
+        },
+        {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f400e05002168dcead96ea694c169d059a5",
           "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Claimant Representative Type(Field 64)",
           "Text": "MMSEAClaimantRepresentativeIndicator",
@@ -5506,6 +5598,7 @@
           "Text": "MMSEAClaimantRepresentativeFirstName",
           "profile": "Fixed30Length"
         },
+
         {
           "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f7124069911246c8e4e4496e26f6f4f4e836823344",
           "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm First Name(Field 67)",
