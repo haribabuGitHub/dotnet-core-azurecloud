@@ -333,7 +333,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					else
 					{
 						throw new RMAppException(Globalization.GetString("FROIOptions.DefaultDelete.Error", m_iClientId));
-
                     }
 				}
 			}
