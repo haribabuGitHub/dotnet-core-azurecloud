@@ -330,6 +330,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						objCommand.CommandText = sSql;
 						objCommand.ExecuteNonQuery();
 					}
+					else
+					{
+						throw new RMAppException(Globalization.GetString("FROIOptions.DefaultDelete.Error", m_iClientId));
+
+                    }
 				}
 			}
 			catch (RMAppException p_objEx)
