@@ -5487,6 +5487,150 @@
           "fieldDescription": "",
           "Text": "ReservedforFutureUse",
           "profile": "Fixed20LengthReservedforFutureUseMMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f400e05002168dcead96ea694c169d059a5",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Claimant Representative Type(Field 64)",
+          "Text": "MMSEAClaimantRepresentativeIndicator",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aace47e12c6093f956a4ae1e9c05b1e4b",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Last Name(Field 65)",
+          "Text": "MMSEAClaimantRepresentativeLastName",
+          "profile": "Fixed40Length"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa0c2e1d590fbe3f82bf0aa5b9c45918c",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative First Name(Field 66)",
+          "Text": "MMSEAClaimantRepresentativeFirstName",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f7124069911246c8e4e4496e26f6f4f4e836823344",
+          "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm First Name(Field 67)",
+          "Text": "AttorneyFirmFirstName",
+          "profile": "Fixed70SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676a9bd433fb16489e736296f71240699100e66f8cc6078d2da26a1f5bb554f821",
+          "fieldDescription": "Claim Search->Claimant Attorney->Attorney Firm Last Name(Field 67)",
+          "Text": "AttorneyFirmLastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a17ab224af27150af",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Tax Id(Field 68)",
+          "Text": "MMSEAClaimantRepresentativeTaxId",
+          "profile": "Fixed9LengthTaxIdMMSEA"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a6118daa0a24c5aff",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line1(Field 69)",
+          "Text": "MMSEAClaimantRepresentativeAddress1",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33ac14a505f5e311645",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Address Line2(Field 70)",
+          "Text": "MMSEAClaimantRepresentativeAddress2",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a98430842de7ac9b5",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative City(Field 71)",
+          "Text": "MMSEAClaimantRepresentativeCity",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa083d76c79945a29",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative State(Field 72)",
+          "Text": "MMSEAClaimantRepresentativeState",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 73)",
+          "Text": "MMSEAClaimantRepresentativeMailZipCode",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 74)",
+          "Text": "MMSEAClaimantRepresentativeMailZip+4",
+          "profile": "Fixed4SpaceProfile"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 75)",
+          "Text": "MMSEAClaimantRepresentativeOfficePhone",
+          "profile": "Fixed10LengthPhone"
+        },
+        {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a80476006cec1c227",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Office Phone(Field 76)",
+          "Text": "MMSEAClaimantRepresentativeOfficePhoneExt",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8071440433e634622b82f144b35cee25c0",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Last Name",
+          "Text": "ClaimantAttorneyLastName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e7a53d2a693292af2f82cae2b5f1aca3",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney First Name",
+          "Text": "ClaimantAttorneyFirstName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80bacbe53d605e3b12",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney SSN/Tax ID",
+          "Text": "ClaimantAttorneyTIN",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac8055b777d9ed2253eb",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 1",
+          "Text": "ClaimantAttorneyAddress1",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80c36dc87afc6c0338",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Address 2",
+          "Text": "ClaimantAttorneyAddress2",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80562e82a74eda8354",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney City",
+          "Text": "ClaimantAttorneyCity",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80fa00acb2b06c2390",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney State",
+          "Text": "ClaimantAttorneyState",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e8b211ee6690e438",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney ZIP Code",
+          "Text": "ClaimantAttorneyZipCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80e35eab76b3f6f7fe",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Office Phone",
+          "Text": "ClaimantAttorneyOfficePhone",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 77)",
+          "Text": "ReservedForFutureUse",
+          "profile": "Fixed20SpaceProfile"
         }
       ],
       "SearchFields": [
@@ -8523,6 +8667,16 @@
       },
       "Fixed200SpaceProfile": {
         "length": 200,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed70SpaceProfile": {
+        "length": 70,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed10LengthPhone": {
+        "length": 10,
         "chartoappend": " ",
         "position": "append"
       }
