@@ -30,6 +30,7 @@ namespace ImportTools.Models
         public const string ImportWarnings = "importwarnings";
         public const string ProcessLog = "processlog";
         public const string ValidationErrors = "validationerrors";
+        public const string ValidationWarnings = "validationwarnings";
         public string Inputfilename { get; set; }
 
         public int importerrorcount { get; set; }

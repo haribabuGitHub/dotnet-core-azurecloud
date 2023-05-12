@@ -4918,7 +4918,9 @@
               "Keyname": "claimantRowId",
               "SourceErrorField": "submittedClaimNumber",
               "SourceErrorValue": "submittedClaimNumber",
-              "Bodykey": ""
+              "Bodykey": "",
+              "AttachTableToDiary": "CLAIM",
+              "DiaryActivityDesc": "Follow Up Investigation"
             },
             "Header": {
               "Metadata": {
@@ -6987,8 +6989,12 @@
             "propertyname": "rmUserID"
           },
           {
-            "FieldName": "diaryEntryName",
-            "propertyname": "diaryEntryName"
+            "FieldName": "validationEntryName",
+            "propertyname": "validationEntryName"
+          },
+          {
+            "FieldName": "warningEntryName",
+            "propertyname": "warningEntryName"
           },
           {
 
