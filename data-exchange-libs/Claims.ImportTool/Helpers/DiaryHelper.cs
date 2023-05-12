@@ -84,25 +84,37 @@ namespace ImportTools.Helpers
         public static void CreateDairy(Globals Globals, ImportToolDataModel list)
         {
             string sdiarynotes;
-            string AttachTableId;
-            string entryName;
+            ((IDictionary<string, object>)list.InputObject).TryGetValue("validationEntryName", out object validationEntryName);
+            ((IDictionary<string, object>)list.InputObject).TryGetValue("warningEntryName", out object warningEntryName);
+
+
             if (list.Errors.TryGetValue(Globals.ValidationErrors, out List<string> value) && (value.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object dairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)dairyRecordId, out object RecordId)))
             {
-                AttachTableId = (string)RecordId;
                 sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
+                SendDiaryForValidationWarning(Globals, list, RecordId, sdiarynotes, (string)validationEntryName);
+            }
+            if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object WarningdairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)WarningdairyRecordId, out object WarningRecordId)))
+            {
+                sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
+                SendDiaryForValidationWarning(Globals, list, WarningRecordId, sdiarynotes, (string)warningEntryName);
+            }
+        }
 
-                entryName = (string)((IDictionary<string, object>)list.InputObject)["diaryEntryName"];
-                if (string.IsNullOrEmpty(entryName))
-                {
-                    entryName = Globals.ImportTaskType + " Job for Job Id " + Globals.JobId + "  failed.";
-                }
+        public static void SendDiaryForValidationWarning(Globals Globals, ImportToolDataModel list, object RecordId, string sdiarynotes, string entryName)
+        {
+            string AttachTableId;
+            AttachTableId = (string)RecordId;
 
-                string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
-                if (rmUserID != "0")
-                {
-                    SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, rmUserID);
-                }
 
+            if (string.IsNullOrEmpty(entryName))
+            {
+                entryName = Globals.ImportTaskType + " Job for Job Id " + Globals.JobId + "  failed.";
+            }
+
+            string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
+            if (rmUserID != "0")
+            {
+                SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, rmUserID);
             }
         }
 
