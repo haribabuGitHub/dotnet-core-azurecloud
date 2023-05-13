@@ -223,9 +223,10 @@ namespace Utilities.API.Helpers.TaskManager
             int entityId = 0;
             int firstLOB = 0;
             int secondLOB = 0;
+            string sMMSEAOFESTE_TEXT = string.Empty;
             int entityTableId = 0;
             List<Codes> lobCodes = new List<Codes>();
-            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
+            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
@@ -243,6 +244,8 @@ namespace Utilities.API.Helpers.TaskManager
                     {
                         lobCodes.Add(new Codes() { Id = secondLOB });
                     }
+
+                    sMMSEAOFESTE_TEXT = objReader.GetString("MMSEA_OFE_STE_TEXT");
                 }
             }
 
@@ -263,7 +266,7 @@ namespace Utilities.API.Helpers.TaskManager
                 lobCodes.Add(new Codes() { Id = 847 });
             }
 
-            this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId);
+            this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId, sMMSEAOFESTE_TEXT);
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
@@ -281,7 +284,7 @@ namespace Utilities.API.Helpers.TaskManager
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria = new FilterCriteria();
-                this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId);
+                this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId, sMMSEAOFESTE_TEXT);
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
                 optionSet.filterCriteria.Add(filterCriteria);
             }
@@ -294,7 +297,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="mmsea">optionsetId.</param>
         /// <param name="objUser">userLogin.</param>
-        private void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, List<Codes> lobCodes, int entityId, int entityTableId)
+        private void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, List<Codes> lobCodes, int entityId, int entityTableId, string sMMSEAOFESTE_TEXT)
         {
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
             ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
@@ -336,6 +339,8 @@ namespace Utilities.API.Helpers.TaskManager
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ENTITY_TABLE_ID", entityTableId));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT));
+
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
 

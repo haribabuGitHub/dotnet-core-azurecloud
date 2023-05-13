@@ -5569,8 +5569,8 @@
           "profile": "IgnoreFieldInExtract"
         },
         {
-          "fieldLink": "d10d87e2add259a238ec65303bea7a2be9868d1ebb61f01d281ff761464f91ba",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Policy LOB",
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
           "Text": "ClaimLOB",
           "profile": "IgnoreFieldInExtract"
         },
