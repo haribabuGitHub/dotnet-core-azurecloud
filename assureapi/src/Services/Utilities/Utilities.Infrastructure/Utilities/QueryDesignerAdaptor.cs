@@ -2,9 +2,7 @@ namespace Utilities.Infrastructure
 {
     using Claims.Common;
     using Claims.ExceptionTypes;
-    using Claims.Models;
     using Claims.Security;
-    using Microsoft.Extensions.Configuration;
     using System;
     using System.Xml;
     using Utilities.Infrastructure.Common;

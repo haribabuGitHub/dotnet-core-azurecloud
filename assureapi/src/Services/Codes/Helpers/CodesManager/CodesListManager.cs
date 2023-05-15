@@ -166,7 +166,7 @@ namespace Claims.CodesAPI.Helpers
             try
             {
                 sysSettings = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
-                bOracleCaseInSensitive = this.m_bIsOracle && ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
+                bOracleCaseInSensitive = this.m_bIsOracle && (sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1);
                 objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 bool p_bDescriptionSearch = false;
 
@@ -368,7 +368,7 @@ namespace Claims.CodesAPI.Helpers
                     this.sqlParameters.Add("p_sTableName", p_sTableName);
                 }
 
-                objCodeList = this.Helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lPageNumber, p_sTableName, p_objRequest, bShowCodesInMultiplePages, this.maxCodesPerPage, this.iPolSystemId,this.bIsMobileAdjuster, this.m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters,bOracleCaseInSensitive, this.m_bIsOracle);
+                objCodeList = this.Helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lPageNumber, p_sTableName, p_objRequest, bShowCodesInMultiplePages, this.maxCodesPerPage, this.iPolSystemId, this.bIsMobileAdjuster, this.m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters, bOracleCaseInSensitive, this.m_bIsOracle);
 
                 this.sqlParameters.Clear();
             }
@@ -1244,8 +1244,6 @@ namespace Claims.CodesAPI.Helpers
                 string sGetReserveExternalSql = string.Empty;
                 int iIncludeClaimType = Int32.MinValue;
                 this.PolicyQuery(p_objRequest, objConn, objCache, out sTableID, out iIncludeClaimType);
-                objColLobSettings = new ColLobSettings(this.m_sConnectionString, this.m_iClientId);
-
                 this.SessionClaimIdQuery(p_objRequest, sessionClaimId, objConn, querySQL);
                 this.ClaimTypeCodeQuery(p_objRequest, iIncludeClaimType, sessionClaimId, objConn, querySQL, sTableID);
                 this.PolicyQueryFirstFinal(p_objRequest, bIsFirstFinal, querySQL, lClaimantEid);
