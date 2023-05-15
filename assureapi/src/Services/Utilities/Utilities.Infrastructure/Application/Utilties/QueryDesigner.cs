@@ -175,8 +175,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, authToken).ToString(), out bool bMobileSearchOnUI);
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, authToken).ToString(), out bool bMobilityWindowsSearchOnUI);
+                bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, authToken).ToString());
+                bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, authToken).ToString());
                 sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
 
                 sSQL = GetWorkflowQuery(sSQL);
