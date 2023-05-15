@@ -556,7 +556,7 @@ namespace Utilities.API.Helpers
         {
             if (stateTax.PayeeId == null || stateTax.PayeeId.Id == 0)
             {
-                throw new RMAppException(Globalization.GetString("Validation.FederalTaxPercentage.Error", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("Validation.FederalTaxEntityPayee.Error", objUserLogin.ClientId));
             }
 
             if (stateTax.TaxPercent == 0)
