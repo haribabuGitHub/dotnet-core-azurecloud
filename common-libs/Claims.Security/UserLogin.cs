@@ -76,8 +76,6 @@ namespace Claims.Security
         /// <summary>
         /// Default class constructor
         /// </summary>
-        /// 
-        // TODO: UserLogin const need to be removed.
         public UserLogin(int p_iClientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             ClientId = p_iClientId;

@@ -34,7 +34,6 @@ namespace Claims.CodesAPI.Helpers
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
         private readonly int clientId;
-        private readonly int langCode;
         private readonly string authToken;
         private LocalCache localCache;
 
@@ -66,7 +65,6 @@ namespace Claims.CodesAPI.Helpers
             this.connectionStrings = connectionStrings;
             this.connectionString = connectionString;
             this.clientId = clientId;
-            this.langCode = langCode;
             this.authToken = authToken;
         }
 
