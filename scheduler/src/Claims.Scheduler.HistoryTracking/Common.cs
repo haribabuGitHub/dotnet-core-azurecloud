@@ -217,11 +217,6 @@
 
         }
 
-        //internal static string GetValueFromConfigFile(string p_sTagName, AppGlobal global)
-        //{
-        //    return RMConfigurationManager.GetAppSetting(global.ConfigJson, p_sTagName, global.ClientId, global.UserLogin.AuthToken);
-        //}
-
         /// <summary>
         /// Get list of Columns with datatype
         /// </summary>

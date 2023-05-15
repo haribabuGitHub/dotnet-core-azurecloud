@@ -39,6 +39,11 @@ namespace Claims.CodesAPI.Helpers
 
         private CodesHelper Helper { get => new CodesHelper(this.configuration, this.connectionStrings, this.m_sConnectionString, this.m_iClientId, this.m_userLogin.objUser.NlsCode, this.authToken); }
 
+        public CodesListManager()
+        {
+            // default constructor is needed to inject dependency
+        }
+
         public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings, int maxRecordOnPage)
         {
             this.connectionStrings = connStrings;
