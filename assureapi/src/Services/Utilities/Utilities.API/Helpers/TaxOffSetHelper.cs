@@ -556,12 +556,12 @@ namespace Utilities.API.Helpers
         {
             if (stateTax.PayeeId == null || stateTax.PayeeId.Id == 0)
             {
-                throw new RMAppException(Globalization.GetString("FederalTaxEntityPayee.Error", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("Validation.FederalTaxPercentage.Error", objUserLogin.ClientId));
             }
 
             if (stateTax.TaxPercent == 0)
             {
-                throw new RMAppException(Globalization.GetString("StateTaxPercentage.Error", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("Validation.StateTaxPercentage.Error", objUserLogin.ClientId));
             }
 
             if (!country.Split("_")[0].Equals("usa", StringComparison.InvariantCultureIgnoreCase))
