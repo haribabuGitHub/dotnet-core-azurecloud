@@ -36,12 +36,12 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.QueryDesigner.xml
 		/// <param name="errorOutput">C, ollection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput,  UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public bool Get(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput,  UserLogin userLogin)
 		{
 			QueryDesigner queryObject; 			
 			try
 			{//dvatsa
-				queryObject = new QueryDesigner(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
+				queryObject = new QueryDesigner(userLogin);
 				xmlOutput = queryObject.Get(xmlInput);
 				return true;
 			}
@@ -52,7 +52,7 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception exceptionObject)
 			{
-				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Get.Error",clientId),
+				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Get.Error", userLogin.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
@@ -68,13 +68,13 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.QueryDesigner.xml
 		/// <param name="errorOutput">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Delete(ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys,  string viewId)
+		public bool Delete(ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, string viewId)
 		{
 			QueryDesigner queryObject; 	
 			try
 			{
               
-				queryObject = new QueryDesigner(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
+				queryObject = new QueryDesigner(userLogin);
 				queryObject.Delete(viewId);
 				return true;
 			}
@@ -85,7 +85,7 @@ namespace Utilities.Infrastructure
 			}
 			catch(Exception exceptionObject)
 			{
-				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Delete.Error",clientId),
+				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Delete.Error", userLogin.ClientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}

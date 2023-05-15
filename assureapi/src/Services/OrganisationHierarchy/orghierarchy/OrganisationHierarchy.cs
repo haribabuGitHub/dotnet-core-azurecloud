@@ -975,12 +975,12 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 objChild.UpdatedByUser = Convert.ToString(reader["UPDATED_BY_USER"]);
                 if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_ADDED"])))
                 {
-                    objChild.AddDate = Conversion.ToDate(reader.GetString("DTTM_RCD_ADDED").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                    objChild.AddDate = Conversion.ToDate(reader.GetString("DTTM_RCD_ADDED").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys, this.userLogin.AuthToken);
                 }
 
                 if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_LAST_UPD"])))
                 {
-                    objChild.UpdateDate = Conversion.ToDate(reader.GetString("DTTM_RCD_LAST_UPD").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                    objChild.UpdateDate = Conversion.ToDate(reader.GetString("DTTM_RCD_LAST_UPD").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys, this.userLogin.AuthToken);
                 }
 
                 objReturn.List.Add(objChild);
@@ -999,12 +999,12 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         {
             if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])))
             {
-                objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys, this.userLogin.AuthToken);
             }
 
             if (!string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
             {
-                objChild.ExpirationDate = Conversion.ToDate(reader.GetString("EXPIRATION_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                objChild.ExpirationDate = Conversion.ToDate(reader.GetString("EXPIRATION_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys, this.userLogin.AuthToken);
             }
 
             if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])) && !string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))

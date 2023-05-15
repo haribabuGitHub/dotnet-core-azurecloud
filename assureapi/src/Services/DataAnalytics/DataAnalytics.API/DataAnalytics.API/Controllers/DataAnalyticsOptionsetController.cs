@@ -25,6 +25,11 @@ namespace DataAnalytics.API.Controllers
         private readonly IConfiguration configKeys;
 
         /// <summary>
+        /// Auth Token.
+        /// </summary>
+        private string authToken;
+
+        /// <summary>
         /// User Name.
         /// </summary>
         private string userName = string.Empty;
@@ -61,10 +66,27 @@ namespace DataAnalytics.API.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
                 }
 
                 return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
             }
         }
 

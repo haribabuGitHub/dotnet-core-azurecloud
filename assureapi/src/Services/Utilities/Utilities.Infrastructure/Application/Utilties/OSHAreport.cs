@@ -292,7 +292,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sFileName = p_objXmlDocIn.SelectSingleNode("//FileName").InnerText;
             if (bCloudDeployed)
             {
-                FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys);
+                FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys, userLogin);
                 obj_mstream = objFileStorage.RetrieveFile(sFileName);
                 memoryStream = obj_mstream.Result;
                 p_objDocOut.ReportName = sFileName;

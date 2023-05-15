@@ -189,7 +189,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                    this.userLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
                 }
 
                 return this.userLogin;

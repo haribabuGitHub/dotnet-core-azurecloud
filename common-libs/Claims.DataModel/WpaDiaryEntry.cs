@@ -565,7 +565,7 @@ namespace Claims.DataModel
         {
             // rkulavil : MITS 38526 / RMA-12842 starts
             if (string.IsNullOrEmpty(sLangCode))
-                sLangCode = RMConfigurationManager.GetAppSetting(this.Context.Configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
+                sLangCode = RMConfigurationManager.GetAppSetting(this.Context.Configuration, "RMABaseLangCodeWithCulture", this.Context.ClientId, this.Context.RMUser.AuthToken).ToString().Split('|')[0];
             // rkulavil : MITS 38526 / RMA-12842 ends
 
             const string rowFormat = "<tr><td width=\"20%\" style=\"text-align:left;width:20%;background-color:#f5f5f5;\">{0}</td><td width=\"80%\" style=\"text-align:left;width:80%;background-color:#f5f5f5;font-weight:bold;\">{1}</td></tr>";
@@ -633,7 +633,7 @@ namespace Claims.DataModel
         {
             // rkulavil : MITS 38526 / RMA-12842 starts
             if (string.IsNullOrEmpty(sLangCode))
-                sLangCode = RMConfigurationManager.GetAppSetting(this.Context.Configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
+                sLangCode = RMConfigurationManager.GetAppSetting(this.Context.Configuration, "RMABaseLangCodeWithCulture", this.Context.ClientId, this.Context.RMUser.AuthToken).ToString().Split('|')[0];
             // rkulavil : MITS 38526 / RMA-12842 ends
             const string rowFormat = "<tr><td width=\"20%\" style=\"text-align:left;width:20%;background-color:#f5f5f5;\">{0}</td><td width=\"80%\" style=\"text-align:left;width:80%;background-color:#f5f5f5;font-weight:bold;\">{1}</td></tr>";
 

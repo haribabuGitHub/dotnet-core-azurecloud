@@ -18,6 +18,7 @@ namespace Utilities.API.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// MdiMenu class.
@@ -208,7 +209,7 @@ namespace Utilities.API.Helpers
             DbReader objReader = null;
             LocalCache objCache = null;
             this.GetSetCachingData(sLangCode, clientId, localCache, hostEnvironment);
-            bool isCloudDeployed = Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed").ToLower());
+            bool isCloudDeployed = userLogin.Configuration.GetValue<bool>("CloudDeployed");
             try
             {
                 this.bIsUPSPermittedUser = smsPermissions.IsSMSAndUPSPermittedUser(userLogin.UserId, out this.bIsSMSPermittedUser, userLogin.ClientId, userLogin.ConnectionStrings.RMXSecurity);
@@ -987,18 +988,18 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("EntityCleanUp");
             }
 
-            if (!smsPermissions.IsPwdPolEnabled(userLogin.Configuration) || !bIsSMSPermittedUser)
+            if (!smsPermissions.IsPwdPolEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.AuthToken) || !bIsSMSPermittedUser)
             {
                 this.MDIRemoveBySysName("PasswordPolicyParameters");
                 this.MDIRemoveBySysName("PwdPolUnlockUserAccnt");
             }
 
-            if (!smsPermissions.IsSMDesignerEnabled(userLogin.Configuration))
+            if (!smsPermissions.IsSMDesignerEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.AuthToken))
             {
                 this.MDIRemoveBySysName("StdReportsDesigners");
             }
 
-            if (!smsPermissions.IsSMReportEnabled(userLogin.Configuration))
+            if (!smsPermissions.IsSMReportEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.AuthToken))
             {
                 this.MDIRemoveBySysName("StdReportsQueue");
                 this.MDIRemoveBySysName("ReportCustom");
@@ -1087,7 +1088,7 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("logfiles");
                 this.MDIRemoveBySysName("UploadConfigSetting");
             }
-            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() != "filelog")
+            else if (RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() != "filelog")
             {
                 this.MDIRemoveBySysName("logfiles");
             }
@@ -1098,7 +1099,7 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("stoppaychecks");
             }
 
-            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName")?.ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(RmoErrorTracer) || (isCloudDeployed && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() == "filelog"))
             {
                 this.MDIRemoveBySysName("errortracer");
             }

@@ -69,8 +69,8 @@
 		{
 			localConfig = configJson;
 			connectionStrings = ConnectionStringKeys;
-			bCloudDeployed = Conversion.CastToType<bool>(RMConfigurationManager.GetAppSetting(configJson, "CloudDeployed"), out bIsSucess);
-			m_sConnStr = p_sConnStr;
+            bCloudDeployed = configJson.GetValue<bool>("CloudDeployed");
+            m_sConnStr = p_sConnStr;
 			m_objXmlDoc = p_objXmlDoc;
 			RMConfigurator objRMConfig = new RMConfigurator(configJson);
 			m_strBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
@@ -84,8 +84,8 @@
 		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, string p_sUserName, string p_sDataSource, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			localConfig = configJson;
-			bCloudDeployed = Conversion.CastToType<bool>(RMConfigurationManager.GetAppSetting(configJson, "CloudDeployed"), out bIsSucess);
-			m_sConnStr = p_sConnStr;
+            bCloudDeployed = configJson.GetValue<bool>("CloudDeployed");
+            m_sConnStr = p_sConnStr;
 			connectionStrings = ConnectionStringKeys;
 			m_objXmlDoc = p_objXmlDoc;
 			RMConfigurator objRMConfig = new RMConfigurator(configJson);

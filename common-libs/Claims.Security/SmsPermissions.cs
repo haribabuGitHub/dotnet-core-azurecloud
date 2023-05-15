@@ -52,19 +52,18 @@
            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppkeys("IsHistTrackInstalled", connectionString, clientId, configuration));
         }
 
-        public bool IsPwdPolEnabled(IConfiguration configuration)
+        public bool IsPwdPolEnabled(IConfiguration configuration, int clientId, string authToken)
         { 
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "PasswordPolicy"));
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "PasswordPolicy", clientId, authToken));
         }
-        public bool IsSMDesignerEnabled(IConfiguration configuration)
+        public bool IsSMDesignerEnabled(IConfiguration configuration, int clientId, string authToken)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "SMDesigner"));
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "SMDesigner", clientId, authToken));
         }
       
-        public bool IsSMReportEnabled(IConfiguration configuration)//RMA-57212
+        public bool IsSMReportEnabled(IConfiguration configuration, int cliendId, string authToken)//RMA-57212
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "SMReport"));
-
+            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configuration, "SMReport", cliendId, authToken));
         }
 
         public bool IsEnhPolEnabled(string p_sConnectionString, int p_iClientId)

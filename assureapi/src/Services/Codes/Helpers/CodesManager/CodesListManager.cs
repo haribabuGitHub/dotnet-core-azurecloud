@@ -29,6 +29,7 @@ namespace Claims.CodesAPI.Helpers
     {
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+        private readonly string authToken = string.Empty;
         readonly Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
 
         /// <summary>
@@ -42,7 +43,8 @@ namespace Claims.CodesAPI.Helpers
         {
             // default constructor is needed to inject dependency
         }
-        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings, int maxRecordOnPage, string AuthToken)
+
+        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings, int maxRecordOnPage)
         {
             this.connectionStrings = connStrings;
             this.m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
@@ -52,15 +54,13 @@ namespace Claims.CodesAPI.Helpers
             this.m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
             this.configuration = configuration;
             this.m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
-            this.authToken = AuthToken;
+            this.authToken = oLogin.AuthToken;
         }
 
-        
         /// <summary>
         /// The user login.
         /// </summary>
         protected UserLogin m_userLogin;
-        
         private string m_sConnectionString = string.Empty;
         private int m_iClientId = 0;
         private int DedTransType = 0;
@@ -73,7 +73,6 @@ namespace Claims.CodesAPI.Helpers
         private const int Stop_Pay_Approval = 9706;
         private const int Stop_Pay_Initiation = 9705;
         private bool allCodes = false;
-        private string authToken = string.Empty;
         private string useMultiLingual = string.Empty;
 
         public bool CodesTable { get; set; } = false;
@@ -115,21 +114,15 @@ namespace Claims.CodesAPI.Helpers
         /// <summary>
         /// Gets the codes list for the entity according to page number.
         /// </summary>
-        /// <param name="p_lDeptEId">Department Id.</param>
+        /// <param name="p_objRequest"> CodeTypeRequestParam code.</param>
         /// <param name="p_sTableName">Table Name for the Codes.</param>
-        /// <param name="p_sLOB">Line Of Business.</param>
-        /// <param name="p_sTypeLimits">Limits for Claim_Types or Event_Types.</param>
-        /// <param name="p_sFormName">FormName on which the code is required.</param>
-        /// <param name="p_sTriggerDate">Date for filtering.</param>
         /// <param name="p_sSessionDsnId">DSN Id stored in the session.</param>
-        /// <param name="p_sSessionLOB">LOB stored in the session.</param>
-        /// <param name="p_sSessionClaimId">Claim Id stored in the session.</param>
-        /// <param name="p_lRecordCount">Record Count.</param>
         /// <param name="p_lPageNumber">Current Page Number.</param>
-        /// <param name="p_sInsuredEid">Insured ID.</param>
+        /// <param name="iLangCode"> Lang Code.</param>
+        /// <param name="bShowCodesInMultiplePages">Show Codes in Multiple Pages.</param>
+        /// <param name="sysTableName">System Table Name.</param>
         /// <returns>XML Document containing the codes list.</returns>
-        public CodeListType GetCodes(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber,
-                                     int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null)
+        public CodeListType GetCodes(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber, int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null)
         {
             this.GetDetailsFromDb(ref p_objRequest);
             long p_lDeptEId = Conversion.ConvertStrToLong(p_objRequest.DeptEId);
@@ -172,9 +165,9 @@ namespace Claims.CodesAPI.Helpers
 
             try
             {
-                sysSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
-                bOracleCaseInSensitive = m_bIsOracle && ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
-                objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
+                sysSettings = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
+                bOracleCaseInSensitive = this.m_bIsOracle && ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
+                objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 bool p_bDescriptionSearch = false;
 
                 this.AddLookupParameters(ref p_objRequest, sysSettings, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
@@ -185,13 +178,13 @@ namespace Claims.CodesAPI.Helpers
                 iDay = DateTime.Now.Day;
 
                 sToday = DateTime.Now.Year.ToString();
-                objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
+                objColLobSettings = new ColLobSettings(this.m_sConnectionString, this.m_iClientId);
 
-                objFinancialData = new FinancialData(m_iClientId, m_sConnectionString);
+                objFinancialData = new FinancialData(this.m_iClientId, this.m_sConnectionString);
 
                 objFinancialData.GetFinancialKeyForClaim(sessionClaimId, Conversion.ConvertStrToBool(sysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
 
-                p_objRequest.PolicyDate = Helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB, configuration, connectionStrings);
+                p_objRequest.PolicyDate = this.Helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB, this.configuration, this.connectionStrings);
 
                 this.SetFieldNameLob(ref p_objRequest, out iLOB);
 
@@ -201,7 +194,7 @@ namespace Claims.CodesAPI.Helpers
 
                 lClaimantEid = this.SetClaimantEid(p_objRequest);
 
-                Helper.GetOrgEid(p_lDeptEId, ref lFacEId, ref lLocEId, ref lDivEId, ref lRegEId, ref lOprEId, ref lComEId, ref lCliEId);
+                this.Helper.GetOrgEid(p_lDeptEId, ref lFacEId, ref lLocEId, ref lDivEId, ref lRegEId, ref lOprEId, ref lComEId, ref lCliEId);
 
                 if (p_sTableName.Equals(string.Empty))
                 {
@@ -210,7 +203,7 @@ namespace Claims.CodesAPI.Helpers
 
                 querySQL = new StringBuilder();
                 string tmpTableName = string.Empty;
-                sInsParentEid = Helper.GetParentEid(p_objRequest.InsuredEid);
+                sInsParentEid = this.Helper.GetParentEid(p_objRequest.InsuredEid);
                 this.SetTableName(ref p_sTableName, ref tmpTableName);
 
                 switch (p_sTableName.ToLower())
@@ -226,9 +219,7 @@ namespace Claims.CodesAPI.Helpers
                         break;
                     case "event_type":
                     case "claim_type":
-                        this.EventClaimQuery(sToday, querySQL, p_objRequest, p_sTableName,
-                                            p_bDescriptionSearch, escapeSequence, bOracleCaseInSensitive, sLookupTemp, m_bIsOracle, sLookupDesc,
-                                            sysSettings, objCache, p_lDeptEId, lFacEId, lLocEId, lDivEId, lRegEId, lOprEId, lComEId, lCliEId);
+                        this.EventClaimQuery(sToday, querySQL, p_objRequest, p_sTableName, p_bDescriptionSearch, escapeSequence, bOracleCaseInSensitive, sLookupTemp, this.m_bIsOracle, sLookupDesc, sysSettings, objCache, p_lDeptEId, lFacEId, lLocEId, lDivEId, lRegEId, lOprEId, lComEId, lCliEId);
                         break;
                     case "account":
                         querySQL.Append(" SELECT ACCOUNT_ID, ACCOUNT_NUMBER, ACCOUNT_NAME, NULL ");
@@ -239,10 +230,10 @@ namespace Claims.CodesAPI.Helpers
                         this.ClaimQuery(bOracleCaseInSensitive, p_objRequest, querySQL, escapeSequence);
                         break;
                     case "rm_sys_users":
-                        m_bIsSecurityDatabase = true;
+                        this.m_bIsSecurityDatabase = true;
                         querySQL.Append(" SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME");
                         querySQL.Append(" FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID");
-                        querySQL.Append(" AND USER_DETAILS_TABLE.DSNID = " + m_userLogin.objRiskmasterDatabase.DataSourceId.ToString());
+                        querySQL.Append(" AND USER_DETAILS_TABLE.DSNID = " + this.m_userLogin.objRiskmasterDatabase.DataSourceId.ToString());
                         this.AppendSysUsersLookupQuery(bOracleCaseInSensitive, p_objRequest, querySQL, escapeSequence);
 
                         querySQL.Append(" ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
@@ -253,7 +244,7 @@ namespace Claims.CodesAPI.Helpers
                         break;
                     case "trans_types":
                         this.sqlParameters.Clear();
-                        Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+                        this.Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
                         this.CodesTable = true;
                         querySQL.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC,C2.SHORT_CODE");
@@ -269,22 +260,19 @@ namespace Claims.CodesAPI.Helpers
                         querySQL.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
                         querySQL.Append(" AND CODES_TEXT.LANGUAGE_CODE = 1033 ");
                         querySQL.Append(" AND (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL) ");
-                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
+                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, this.m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
                         this.TransTypeLOBQuery(p_objRequest, querySQL);
                         this.TransTypeResFilterQuery(p_objRequest, querySQL, sysSettings, bIsFirstFinal, objFinancialData);
                         this.AppendOrghGroupDetailsQuery(querySQL, p_lDeptEId, lFacEId, lLocEId, lDivEId, lRegEId, lOprEId, lComEId, lCliEId);
                         CodesHelper.EvaluateTriggerDatesFunds(querySQL, p_objRequest, sToday, p_objRequest.SessionClaimId, this.sqlParameters);
                         this.RemoveFromQuery(querySQL);
                         this.TransTypeSessionClaimQuery(sessionClaimId, p_objRequest, querySQL);
-                        this.ParentCodeIDQuery(ref p_objRequest, querySQL, ref DedTransType, ref DedTransTrue);
+                        this.ParentCodeIDQuery(ref p_objRequest, querySQL, ref this.DedTransType, ref this.DedTransTrue);
                         this.SplitTransFilterQuery(p_objRequest, querySQL, p_sTableName);
                         querySQL.Append(" ORDER BY CODES.SHORT_CODE");
                         break;
                     case "reserve_type":
-                        this.ReserveTypeQuery(p_objRequest, querySQL, escapeSequence, p_bDescriptionSearch, sLookupTemp, sLookupDesc,
-                                            bOracleCaseInSensitive, sysSettings, p_sTableName, objCache, iLOB, objColLobSettings,
-                                            objConn, sessionClaimId, p_lDeptEId, lFacEId, lLocEId, lDivEId, lRegEId, lOprEId, lComEId, lCliEId, sToday, objFinancialData, lClaimantEid);
-
+                        this.ReserveTypeQuery(p_objRequest, querySQL, escapeSequence, p_bDescriptionSearch, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, sysSettings, p_sTableName, objCache, iLOB, objColLobSettings, objConn, sessionClaimId, p_lDeptEId, lFacEId, lLocEId, lDivEId, lRegEId, lOprEId, lComEId, lCliEId, sToday, objFinancialData, lClaimantEid);
                         querySQL.Append(" ORDER BY CODES.SHORT_CODE");
                         break;
                     case "reserve_sub_type":
@@ -318,14 +306,14 @@ namespace Claims.CodesAPI.Helpers
                         querySQL.Append("SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST");
                         break;
                     default:
-                        Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+                        this.Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
                         this.CodesTable = true;
                         sLOBSQL = this.CodesTableLobQuery(p_objRequest, p_sTableName);
 
-                        this.CodesTablePolicyIdQuery(p_objRequest, p_sTableName, querySQL, objConn, objCache, bIsFirstFinal, ref iPolSystemId);
+                        this.CodesTablePolicyIdQuery(p_objRequest, p_sTableName, querySQL, objConn, objCache, bIsFirstFinal, ref this.iPolSystemId);
 
-                        this.CodesTableCoverageTypeQuery(p_objRequest, p_sTableName, querySQL, sessionClaimId, lClaimantEid, bIsFirstFinal, iPolSystemId);
+                        this.CodesTableCoverageTypeQuery(p_objRequest, p_sTableName, querySQL, sessionClaimId, lClaimantEid, bIsFirstFinal, this.iPolSystemId);
 
                         this.CodesTableMasterReserveQuery(ref p_objRequest, p_sTableName);
 
@@ -338,7 +326,7 @@ namespace Claims.CodesAPI.Helpers
                         querySQL.Append(" AND CODES_TEXT.LANGUAGE_CODE = 1033 ");
                         querySQL.Append(" AND (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL) ");
 
-                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
+                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, this.m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
 
                         this.CodesTablesLobQuery(sLOBSQL, p_objRequest, querySQL);
 
@@ -352,15 +340,15 @@ namespace Claims.CodesAPI.Helpers
 
                         this.CodesTableCurrencyQuery(p_sTableName, sysSettings, querySQL);
 
-                        this.CodesTableLossCodeQuery(p_objRequest, sysSettings, lClaimantEid, p_sTableName, objConn, bIsFirstFinal, querySQL, ref iPolSystemId);
+                        this.CodesTableLossCodeQuery(p_objRequest, sysSettings, lClaimantEid, p_sTableName, objConn, bIsFirstFinal, querySQL, ref this.iPolSystemId);
 
                         this.CodesTableDisabilityCategoryQuery(p_objRequest, lClaimantEid, p_sTableName, objConn, bIsFirstFinal, querySQL);
 
                         this.CodesTableDisabilityTypeQuery(p_objRequest, lClaimantEid, p_sTableName, objConn, bIsFirstFinal, querySQL);
 
-                        if (OrgSec)
+                        if (this.OrgSec)
                         {
-                            CodesHelper.GetExtraFilter(p_sTableName, querySQL, m_sConnectionString, m_userid);
+                            CodesHelper.GetExtraFilter(p_sTableName, querySQL, this.m_sConnectionString, this.m_userid);
                         }
 
                         this.CodesTableClaimTypeCodeQuery(p_objRequest, querySQL, p_sTableName, objCache);
@@ -376,24 +364,21 @@ namespace Claims.CodesAPI.Helpers
                 this.AmaliRecoveryReserve(p_objRequest, querySQL, p_bDescriptionSearch, escapeSequence, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, sysSettings);
                 if (this.CodesTable && this.Helper.IsMultiLingual(this.configuration))
                 {
-                    querySQL = this.Helper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, m_sLanguageCode, m_iClientId, this.authToken);
+                    querySQL = this.Helper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, this.m_sLanguageCode, this.m_iClientId);
                     this.sqlParameters.Add("p_sTableName", p_sTableName);
                 }
 
-                objCodeList = this.Helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lPageNumber, p_sTableName, p_objRequest
-                                                    , bShowCodesInMultiplePages, maxCodesPerPage, iPolSystemId,
-                                                    bIsMobileAdjuster, m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters, 
-                                                    bOracleCaseInSensitive, m_bIsOracle);
+                objCodeList = this.Helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lPageNumber, p_sTableName, p_objRequest, bShowCodesInMultiplePages, this.maxCodesPerPage, this.iPolSystemId,this.bIsMobileAdjuster, this.m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters,bOracleCaseInSensitive, this.m_bIsOracle);
 
                 this.sqlParameters.Clear();
             }
-            catch (RMAppException p_objExp)
+            catch (RMAppException)
             {
-                throw p_objExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
-                throw new RMAppException(Globalization.GetString("CodesListManager.GetCodes.Error", m_iClientId), p_objExp);
+                throw new RMAppException(Globalization.GetString("CodesListManager.GetCodes.Error", this.m_iClientId), p_objExp);
             }
             finally
             {
@@ -421,7 +406,7 @@ namespace Claims.CodesAPI.Helpers
         {
             if (!string.IsNullOrEmpty(p_objRequest.ClaimId) && Conversion.ConvertStrToInteger(p_objRequest.ClaimId) > 0)
             {
-                p_objRequest = Helper.GetDetailsByID<CodeTypeRequestParam>(p_objRequest, p_objRequest.ClaimId);
+                p_objRequest = this.Helper.GetDetailsByID<CodeTypeRequestParam>(p_objRequest, p_objRequest.ClaimId);
             }
         }
 
@@ -491,9 +476,9 @@ namespace Claims.CodesAPI.Helpers
         /// <summary>
         /// Create Today Date.
         /// </summary>
-        /// <param name="iMonthNow"></param>
-        /// <param name="iDay"></param>
-        /// <param name="sToday"></param>
+        /// <param name="iMonthNow">Selected Month.</param>
+        /// <param name="iDay">Selected Day.</param>
+        /// <param name="sToday">Selected Today.</param>
         private void CreateTodayDate(int iMonthNow, int iDay, ref string sToday)
         {
             if (iMonthNow < 10)
@@ -522,12 +507,11 @@ namespace Claims.CodesAPI.Helpers
                 int iEventId = Conversion.ConvertStrToInteger(p_objRequest.EventId);
                 Dictionary<string, object> sqlParam = new Dictionary<string, object>();
                 sqlParam.Add("p_EventId", iEventId);
-                using (DbReader objRdr = DbFactory.ExecuteReader(m_sConnectionString,
-                              "SELECT DEPT_EID FROM EVENT WHERE EVENT_ID =~p_EventId~", sqlParam))
+                using (DbReader objRdr = DbFactory.ExecuteReader(this.m_sConnectionString, "SELECT DEPT_EID FROM EVENT WHERE EVENT_ID =~p_EventId~", sqlParam))
                 {
                     if (objRdr != null && objRdr.Read())
                     {
-                        long lDeptEId = Conversion.ConvertObjToInt64(objRdr["DEPT_EID"], m_iClientId);
+                        long lDeptEId = Conversion.ConvertObjToInt64(objRdr["DEPT_EID"], this.m_iClientId);
                         if (lDeptEId > 0)
                         {
                             return lDeptEId;
@@ -545,11 +529,11 @@ namespace Claims.CodesAPI.Helpers
             {
                 Dictionary<string, object> sqlParam = new Dictionary<string, object>();
                 sqlParam.Add("p_TransId", p_objRequest.TransId);
-                using (DbReader objRdr = DbFactory.ExecuteReader(m_sConnectionString, "SELECT RESERVE_CURRENT.CLAIMANT_EID FROM FUNDS_TRANS_SPLIT,RESERVE_CURRENT WHERE TRANS_ID =~p_TransId~ AND FUNDS_TRANS_SPLIT.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID ", sqlParam))
+                using (DbReader objRdr = DbFactory.ExecuteReader(this.m_sConnectionString, "SELECT RESERVE_CURRENT.CLAIMANT_EID FROM FUNDS_TRANS_SPLIT,RESERVE_CURRENT WHERE TRANS_ID =~p_TransId~ AND FUNDS_TRANS_SPLIT.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID ", sqlParam))
                 {
                     if (objRdr != null && objRdr.Read())
                     {
-                        return Conversion.ConvertObjToInt64(objRdr["CLAIMANT_EID"], m_iClientId);
+                        return Conversion.ConvertObjToInt64(objRdr["CLAIMANT_EID"], this.m_iClientId);
                     }
                 }
             }
@@ -559,7 +543,7 @@ namespace Claims.CodesAPI.Helpers
 
         private void SetTableName(ref string p_sTableName, ref string tmpTableName)
         {
-            if ((p_sTableName.Length > 8) && (p_sTableName.ToLower().Substring(0, 9).Equals("glossary_")))
+            if ((p_sTableName.Length > 8) && p_sTableName.ToLower().Substring(0, 9).Equals("glossary_"))
             {
                 tmpTableName = p_sTableName.ToLower();
                 p_sTableName = "tempglossary_";
@@ -567,14 +551,14 @@ namespace Claims.CodesAPI.Helpers
         }
 
         /// <summary>
-        /// 
+        ///  State Query.
         /// </summary>
-        /// <param name="bOracleCaseInSensitive"></param>
-        /// <param name="p_objRequest"></param>
-        /// <param name="sysSettings"></param>
-        /// <param name="querySQL"></param>
-        /// <param name="escapeSequence"></param>
-        /// <param name="objCache"></param>
+        /// <param name="bOracleCaseInSensitive"> Oracle Case In Sensitive.</param>
+        /// <param name="p_objRequest">CodeTypeRequestParam object.</param>
+        /// <param name="sysSettings"> System Settings.</param>
+        /// <param name="querySQL"> SQL query.</param>
+        /// <param name="escapeSequence"> Escape Sequence.</param>
+        /// <param name="objCache">Local Cache.</param>
         private void StatesQuery(bool bOracleCaseInSensitive, CodeTypeRequestParam p_objRequest, SysSettings sysSettings, StringBuilder querySQL, string escapeSequence, LocalCache objCache)
         {
             if (bOracleCaseInSensitive)
@@ -606,7 +590,7 @@ namespace Claims.CodesAPI.Helpers
         {
             string sDateOfPolicy = string.Empty;
             int iLangcode = 0;
-            iLangcode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0]);
+            iLangcode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, this.authToken).ToString().Split('|')[0]);
             if (sessionClaimId > 0 && !(string.IsNullOrEmpty(p_objRequest.SessionClaimId) || string.Compare(p_objRequest.SessionClaimId.Trim(), "undefined", true) == 0) && (string.Compare(p_objRequest.PolicyId, "0") != 0) && !string.IsNullOrEmpty(p_objRequest.PolicyId))
             {
                 sDateOfPolicy = DbFactory.ExecuteAsType<string>(this.m_sConnectionString, string.Format("SELECT EFFECTIVE_DATE FROM POLICY WHERE POLICY_ID = {0}", p_objRequest.PolicyId));
@@ -707,9 +691,7 @@ namespace Claims.CodesAPI.Helpers
             querySQL.Append(" AND CODES_TEXT.LANGUAGE_CODE=1033");
             querySQL.Append(" AND  (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL)");
 
-            CodesHelper.AppendSearchLobLimit(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sLOBSQL,
-                                    sLimitsSQL, bOracleCaseInSensitive, querySQL, sLookupTemp,
-                                    m_bIsOracle, sLookupDesc, sysSettings, p_objRequest, this.sqlParameters);
+            CodesHelper.AppendSearchLobLimit(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sLOBSQL, sLimitsSQL, bOracleCaseInSensitive, querySQL, sLookupTemp, m_bIsOracle, sLookupDesc, sysSettings, p_objRequest, this.sqlParameters);
 
             if (p_objRequest.IsIncident)
             {
@@ -801,9 +783,9 @@ namespace Claims.CodesAPI.Helpers
                 using (DbConnection objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                 {
                     objConn.Open();
-                    iPolSystemId = objConn.ExecuteInt(sPolSql);
+                    this.iPolSystemId = objConn.ExecuteInt(sPolSql);
 
-                    string sSQLCovg = PolicyCoverageQuery(iPolSystemId, p_objRequest);
+                    string sSQLCovg = this.PolicyCoverageQuery(this.iPolSystemId, p_objRequest);
                     lPolCvgRoWId = objConn.ExecuteInt(sSQLCovg);
                 }
 
@@ -871,9 +853,9 @@ namespace Claims.CodesAPI.Helpers
 
         private void ParentCodeIDQuery(ref CodeTypeRequestParam p_objRequest, StringBuilder querySQL, ref int DedTransType, ref bool DedTransTrue)
         {
-            if (string.IsNullOrEmpty(p_objRequest.ParentCodeID) && !(string.IsNullOrEmpty(p_objRequest.RcRowId)))
+            if (string.IsNullOrEmpty(p_objRequest.ParentCodeID) && !string.IsNullOrEmpty(p_objRequest.RcRowId))
             {
-                p_objRequest.ParentCodeID = Helper.GetResTypeCodeId(p_objRequest.RcRowId);
+                p_objRequest.ParentCodeID = this.Helper.GetResTypeCodeId(p_objRequest.RcRowId);
             }
 
             if ((p_objRequest.ParentCodeID != "") && (p_objRequest.ParentCodeID != null) && (p_objRequest.ParentCodeID != "0"))
@@ -883,7 +865,7 @@ namespace Claims.CodesAPI.Helpers
 
             if (p_objRequest.Filter == "CODES.RELATED_CODE_ID IN(dedtranstype)")
             {
-                DedTransType = Convert.ToInt32(DbFactory.ExecuteScalar(m_sConnectionString, "SELECT DISTINCT DED_TRANS_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE=" + p_objRequest.ParentCodeID));
+                DedTransType = Convert.ToInt32(DbFactory.ExecuteScalar(this.m_sConnectionString, "SELECT DISTINCT DED_TRANS_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE=" + p_objRequest.ParentCodeID));
                 DedTransTrue = true;
             }
         }
@@ -993,8 +975,7 @@ namespace Claims.CodesAPI.Helpers
             this.RecoveryQueryReserveType(bExcludeRecovery, bOnlyRecovery, querySQL);
 
 
-            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc,
-                bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
+            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, this.m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
 
             this.ExcludeRecoveryReserves(p_objRequest, querySQL);
 
@@ -1006,7 +987,7 @@ namespace Claims.CodesAPI.Helpers
 
             if (!string.IsNullOrEmpty(p_objRequest.Filter))
             {
-                if (IsInORFilter(p_objRequest))
+                if (this.IsInORFilter(p_objRequest))
                 {
                     int index = p_objRequest.Filter.LastIndexOf("IN");
                     string sTemp = p_objRequest.Filter.Substring(index + 2);
@@ -1052,7 +1033,7 @@ namespace Claims.CodesAPI.Helpers
             if (((!string.IsNullOrEmpty(p_objRequest.Filter)) && (p_objRequest.Filter.Equals("LOBRSVMLTCD") || p_objRequest.Filter.Equals("LOBINCRMLTCD"))) || (p_objRequest.PayCol.Equals("payment") && bIsFirstFinal))
             {
                 bExcludeRecovery = true;
-                p_objRequest.Filter = "";
+                p_objRequest.Filter = string.Empty;
             }
 
             if (p_objRequest.PayCol.Equals("collection") && bIsFirstFinal)
@@ -1086,7 +1067,7 @@ namespace Claims.CodesAPI.Helpers
             if (p_sTableName.ToUpper().Equals("RESERVE_TYPE") && (!string.IsNullOrEmpty(p_objRequest.Filter)) && p_objRequest.Filter.ToUpper() == "RESERVE_TYPE_DED_FILTER")
             {
                 querySQL.Append("AND CODES.CODE_ID IN (SELECT CODE_ID FROM CODES WHERE CODES.RELATED_CODE_ID  NOT IN (SELECT CODE_ID FROM CODES_TEXT WHERE SHORT_CODE = 'R'))");
-                p_objRequest.Filter = "";
+                p_objRequest.Filter = string.Empty;
             }
             else if (p_objRequest.FormName.ToUpper().Equals("LOBPARAMETERS") && p_sTableName.ToUpper().Equals("RESERVE_TYPE") && p_objRequest.FieldName == "lstMedicalReserveTypes_multicode")
             {
@@ -1115,7 +1096,7 @@ namespace Claims.CodesAPI.Helpers
                     }
                 }
 
-                p_objRequest.Filter = "";
+                p_objRequest.Filter = string.Empty;
             }
         }
 
@@ -1135,7 +1116,7 @@ namespace Claims.CodesAPI.Helpers
                     }
                 }
 
-                p_objRequest.Filter = "";
+                p_objRequest.Filter = string.Empty;
             }
         }
 
@@ -1156,7 +1137,7 @@ namespace Claims.CodesAPI.Helpers
 
                 if (objCache == null)
                 {
-                    objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
+                    objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 }
 
                 sTableID = objCache.GetTableId("RESERVE_TYPE").ToString();
@@ -1263,7 +1244,7 @@ namespace Claims.CodesAPI.Helpers
                 string sGetReserveExternalSql = string.Empty;
                 int iIncludeClaimType = Int32.MinValue;
                 this.PolicyQuery(p_objRequest, objConn, objCache, out sTableID, out iIncludeClaimType);
-                objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
+                objColLobSettings = new ColLobSettings(this.m_sConnectionString, this.m_iClientId);
 
                 this.SessionClaimIdQuery(p_objRequest, sessionClaimId, objConn, querySQL);
                 this.ClaimTypeCodeQuery(p_objRequest, iIncludeClaimType, sessionClaimId, objConn, querySQL, sTableID);
@@ -1282,21 +1263,21 @@ namespace Claims.CodesAPI.Helpers
                 string sPolicySystemCd = string.Empty;
                 if (objCache == null)
                 {
-                    objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
+                    objCache = new LocalCache(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
                 }
 
                 sTableID = objCache.GetTableId("RESERVE_TYPE").ToString();
 
                 sPolSql = "SELECT POLICY.POLICY_SYSTEM_ID, POLICY_X_WEB.POLICY_SYSTEM_CODE FROM POLICY, POLICY_X_WEB";
                 sPolSql = sPolSql + " WHERE POLICY_ID=" + p_objRequest.PolicyId + " AND POLICY_X_WEB.POLICY_SYSTEM_ID=POLICY.POLICY_SYSTEM_ID";
-                using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                using (objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                 {
                     objConn.Open();
                     using (DbReader objRdr = objConn.ExecuteReader(sPolSql))
                     {
                         if (objRdr.Read())
                         {
-                            iPolSystemId = Conversion.ConvertObjToInt(objRdr["POLICY_SYSTEM_ID"], m_iClientId);
+                            this.iPolSystemId = Conversion.ConvertObjToInt(objRdr["POLICY_SYSTEM_ID"], this.m_iClientId);
                             sPolicySystemCd = Conversion.ConvertObjToStr(objRdr["POLICY_SYSTEM_CODE"]);
                         }
                     }
@@ -1407,7 +1388,7 @@ namespace Claims.CodesAPI.Helpers
 
                 if (!string.IsNullOrEmpty(p_objRequest.CoverageKey))
                 {
-                    sSQLCovg = string.Concat(sSQLCovg, " AND COVERAGE_KEY = '" + p_objRequest.CoverageKey + "'"); 
+                    sSQLCovg = string.Concat(sSQLCovg, " AND COVERAGE_KEY = '" + p_objRequest.CoverageKey + "'");
                 }
             }
 
@@ -2856,7 +2837,7 @@ namespace Claims.CodesAPI.Helpers
         {
             if (string.IsNullOrEmpty(this.useMultiLingual))
             {
-                this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual").ToString(); // RMA-57212
+                this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual", this.m_iClientId, this.authToken).ToString(); // RMA-57212
             }
 
             if (this.useMultiLingual == "false")
@@ -2872,7 +2853,7 @@ namespace Claims.CodesAPI.Helpers
         private StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName)
         {
             StringBuilder sReturn = new StringBuilder();
-            int sBaseLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0]);
+            int sBaseLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, this.authToken).ToString().Split('|')[0]);
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL.Substring(iIndex);

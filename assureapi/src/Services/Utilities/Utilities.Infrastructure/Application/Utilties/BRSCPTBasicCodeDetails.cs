@@ -149,7 +149,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sCPTCodeComp;
 			DbConnection objCn=null;
 			LocalCache objCache=null;
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", p_objUserLogin.ClientId, p_objUserLogin.AuthToken).ToString().Split('|')[0];
             int iLangCode = p_objUserLogin.objUser.NlsCode;
 			try
 			{

@@ -134,7 +134,7 @@ namespace Claims.Common
         /// <param name="strAppSettingKey">string containing the application setting key</param>
         /// <returns>application setting value</returns>
         /// ClientID will remain optional as not all keys will be moved to customer specific db 
-        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, int ClientId = 0, int LangCode = 0, string authToken = "")
+        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, int ClientId, string authToken)
         {
             localAuthToken = authToken;
             localJsonConfig = configKeys;
@@ -147,6 +147,7 @@ namespace Claims.Common
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", localAuthToken.Replace("bearer", string.Empty));
+
                 if (localJsonConfig.GetValue<bool>("CloudDeployed"))
                 {
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(localClientId.ToString()));
@@ -170,7 +171,7 @@ namespace Claims.Common
             }
             catch
             {
-                // Don't throw the exception incase if exception.
+               throw new RMAppException($"Unable to Retrieve Setting {strAppSettingKey}");
             }
             return sAppSettingValue;
         }

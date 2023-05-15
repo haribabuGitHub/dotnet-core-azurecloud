@@ -35,7 +35,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchTemplate(pageId, objUserLogin.objUser.NlsCode.ToString());
-            queryDesignerAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            queryDesignerAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 querySearchListResponse = SearchTemplateHelper.LoadSearchlistResponse(xmlDocumentOut.OuterXml);
@@ -63,7 +63,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             bool success;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            success = queryDesignerAdaptor.Delete(ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys, viewId);
+            success = queryDesignerAdaptor.Delete(ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, viewId);
 
             if (businessAdaptorErrors.Count > 0)
             {

@@ -924,9 +924,9 @@ namespace Utilities.API.Helpers
         /// <param name="rmoErrorTracer">RMO Error Tracer.</param>
         /// <param name="authToken"> Auth Token.</param>
         /// <returns>Error Tracer.</returns>
-        internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer, string authToken)
+        internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer)
         {
-            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() == "filelog"))
             {
                 return false;
             }
@@ -938,24 +938,22 @@ namespace Utilities.API.Helpers
         /// Method will used to return whether log file screen permission.
         /// </summary>
         /// <param name="userLogin">User Login.</param>
-        /// <param name="authToken">Auth Token.</param>
         /// <param name="functionId">Function ID.</param>
         /// <returns>Log file screen.</returns>
-        internal bool CheckLogFile(UserLogin userLogin, string authToken, int functionId)
+        internal bool CheckLogFile(UserLogin userLogin, int functionId)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower() == "filelog" && userLogin.IsAllowedEx(functionId);
+            return userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() == "filelog" && userLogin.IsAllowedEx(functionId);
         }
 
         /// <summary>
         /// Method will used to return Upload Config Setting Permission.
         /// </summary>
         /// <param name="userLogin">User Login.</param>
-        /// <param name="authToken">Auth Token.</param>
         /// <param name="uploadConfigFuncId">Upload Config Func Id.</param>
         /// <returns>Log file screen.</returns>
-        internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, string authToken, int uploadConfigFuncId)
+        internal bool CheckUploadConfigSettingPermission(UserLogin userLogin, int uploadConfigFuncId)
         {
-            return Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "CloudDeployed", userLogin.ClientId, userLogin.objUser.NlsCode, authToken)?.ToLower()) && userLogin.IsAllowedEx(uploadConfigFuncId);
+            return userLogin.Configuration.GetValue<bool>("CloudDeployed") && userLogin.IsAllowedEx(uploadConfigFuncId);
         }
 
         /// <summary>
