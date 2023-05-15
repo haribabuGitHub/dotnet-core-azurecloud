@@ -118,7 +118,7 @@
 			<item title='View all OSHA Reports in Queue' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshareportqueue' href='/utilities/oshareportqueue'/>
 			<item title='View all Scheduled OSHA Reports' visible='True' active='True' sysName='RISKMASTERUX' sysModuleName='adminschedulelist' recordId='0' href='UI/SortMaster/ReportAdminScheduleList.aspx' params='?smpage=adminschedulelist'/>
 			<item title='View the XML of an Available OSHA Report' visible='True' active='True' sysName='UTILITIES' sysModuleName='oshaavailablereport' href='/utilities/oshaavailablereport'/>
-			<item title='First Report of Injury Options' visible='True' active='True' sysName='UTILITIES' sysModuleName='FROIOptions' recordId='0' href='/utilities/froioptions'/>
+			<item title='FROI &amp; Jurisdictional Forms' visible='True' active='True' sysName='UTILITIES' sysModuleName='FROIOptions' recordId='0' href='/utilities/froioptions'/>
 		</item>
 	</item>
 	<item zone="document" title="Document" visible="True" active="True" sysName="DocumentRoot" root="true">
