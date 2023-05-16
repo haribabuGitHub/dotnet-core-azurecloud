@@ -1067,7 +1067,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
         /// <summary>
-        /// ScheduleIvansToolTask.
+        /// ScheduleIvansToolTask
         /// </summary>
         /// <param name="xmlConfig">objXmlDoc.</param>
         /// <param name="inXML">inXML.</param>
@@ -1081,11 +1081,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             //silenmt mode
-            XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
-        
+            _ = xmlConfig.CreateElement("arg");
+
 
             //login name
-            objNestedArgElement = xmlConfig.CreateElement("arg");
+            XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "username");
             objNestedArgElement.InnerText = this.loginName;
             ArgsElement.AppendChild(objNestedArgElement);
