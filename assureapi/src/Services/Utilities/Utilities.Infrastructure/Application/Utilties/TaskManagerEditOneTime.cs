@@ -1215,6 +1215,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor{
                     oNode.SetAttribute("Name", "ExtractTool");
                     ScheduleExtractToolTask(xmlConfig, inXML, ArgsElement);
                     break;
+                case "ivans":
+                    oNode.SetAttribute("Name", "Ivans");
+                    ScheduleIvansToolTask(xmlConfig, inXML, ArgsElement);
+                    break;
             }
         }
     }
