@@ -5500,7 +5500,7 @@
           "fieldLink": "",
           "fieldDescription": "(Field 52)",
           "Text": "FederalTaxIDNo",
-          "profile": "Fixed9LengthTINMMSEA"
+          "profile": "Fixed9SpaceProfile"
         },
         {
           "fieldLink": "",
@@ -5512,7 +5512,7 @@
           "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
           "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number(Field 54)",
           "Text": "PolicyNumber",
-          "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
+          "profile": "Fixed30SpaceProfile"
         },
         {
           "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
@@ -5548,7 +5548,7 @@
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
           "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
           "Text": "PlanContactPhoneExtension",
-          "profile": "Fixed5LengthPhoneExt"
+          "profile": "Fixed5SpaceProfile"
         },
         {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c6c1855ba9585cfd431058216026742df6",
@@ -5560,7 +5560,7 @@
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c4787063f1f823e39f34a8a332e55d78acbde5673da528c7931",
           "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA No Fault Insurance Limit(Field 62)",
           "Text": "ExhaustDateforTotalAmountforNoFaultInsurance",
-          "profile": "Fixed8LengthMMSEAExhaustDate"
+          "profile": "Fixed8Length"
         },
         {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c60808fe62144ef0f1",
@@ -8772,7 +8772,13 @@
         "length": 10,
         "chartoappend": " ",
         "position": "append"
+      },
+      "Fixed11Length": {
+        "length": 11,
+        "chartoappend": " ",
+        "position": "append"
       }
+
     }
   },
   "JsonMappingConfig": {
