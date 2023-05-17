@@ -2107,13 +2107,21 @@
         /// <param name="pageName">Name of the page.</param>
         /// <param name="clientId">The client identifier.</param>
         /// <returns></returns>
-        public static int GetPageId(string connString, string pageName, int clientId)
+        public static int GetPageId(string connString, string pageName)
         {
             int pageId = default;
+            Dictionary<string, string> sqlParameter = new Dictionary<string, string>
+            {
+               { "PageName", pageName }
+            };
             if (!string.IsNullOrEmpty(pageName))
             {
-                string sSql = string.Format("SELECT PAGE_ID FROM PAGE_INFO WHERE PAGE_NAME='{0}'", pageName);
-                pageId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connString, sSql), clientId);
+                string sSql = "SELECT PAGE_ID FROM PAGE_INFO WHERE PAGE_NAME= ~PageName~";
+                DbReader objReader = DbFactory.ExecuteReader(connString, sSql, sqlParameter);
+                if (objReader.Read())
+                {
+                    pageId = objReader.GetInt("PAGE_ID");
+                }
             }
             return pageId;
         }

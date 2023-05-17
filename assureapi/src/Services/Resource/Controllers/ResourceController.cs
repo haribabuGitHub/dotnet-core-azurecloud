@@ -8,6 +8,7 @@ namespace Claims.ResourceAPI.Controllers
     using System.Net.Http;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Models;
@@ -336,7 +337,12 @@ namespace Claims.ResourceAPI.Controllers
             int pageSize, start;
             this.ProcessQueryData(out format, out pageSize, out start);
             ResourceHelper helper = new ResourceHelper();
-            int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
+            int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename);
+            if (pageId.Equals(0))
+            {
+                throw new RMAppException(Globalization.GetString("InValidPage", this.ClientId));
+            }
+
             Dictionary<string, object> resources = this.resource.GetLocalResourcesForPage(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys, pageId, string.Empty, this.LanguageCode);
             switch (format)
             {
