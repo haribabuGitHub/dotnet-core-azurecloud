@@ -2107,7 +2107,7 @@
         /// <param name="pageName">Name of the page.</param>
         /// <param name="clientId">The client identifier.</param>
         /// <returns></returns>
-        public static int GetPageId(string connString, string pageName, int clientId)
+        public static int GetPageId(string connString, string pageName)
         {
             int pageId = default;
             Dictionary<string, string> sqlParameter = new Dictionary<string, string>
@@ -2120,7 +2120,7 @@
                 DbReader objReader = DbFactory.ExecuteReader(connString, sSql, sqlParameter);
                 if (objReader.Read())
                 {
-                    pageId = Conversion.ConvertObjToInt(objReader.GetValue(0), clientId);
+                    pageId = objReader.GetInt("PAGE_ID");
                 }
             }
             return pageId;
