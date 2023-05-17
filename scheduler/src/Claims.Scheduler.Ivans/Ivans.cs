@@ -6,29 +6,14 @@ namespace Claims.Scheduler.Ivans
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.Security;
-    using Jil;
-    using Microsoft.AspNetCore.DataProtection.KeyManagement;
+    using Claims.Security;        
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.IdentityModel.Tokens;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
-    using Renci.SshNet.Security;
-    using SharpCompress.Common;
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Text;
-    using System.Xml;
-    using static Claims.Scheduler.Ivans.Address;
-    using static Claims.Scheduler.Ivans.ClaimantParty;
-    using static Claims.Scheduler.Ivans.ClaimsInjury;
-    using static Claims.Scheduler.Ivans.ClaimsPartyInfo;
-    using static Claims.Scheduler.Ivans.Communication;
-    using static Claims.Scheduler.Ivans.GeneralPartyInfo;
+    using Microsoft.Extensions.Logging;    
+    using Newtonsoft.Json;    
+    using System;    
+    using System.Collections.Generic;        
+    using System.Text; 
+    
 
     public class Ivans
     {
