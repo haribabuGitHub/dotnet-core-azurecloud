@@ -1079,13 +1079,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 xmlConfig.SelectSingleNode("//Path").InnerText = "Ivans.exe";
             }
-
-            //silenmt mode
-            _ = xmlConfig.CreateElement("arg");
-
+            
+            XmlElement objNestedArgElement;
 
             //login name
-            XmlElement objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement = xmlConfig.CreateElement("arg");
             objNestedArgElement.SetAttribute("key", "username");
             objNestedArgElement.InnerText = this.loginName;
             ArgsElement.AppendChild(objNestedArgElement);
