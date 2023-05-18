@@ -79,7 +79,7 @@
                 else
                 {
                     String Result = JsonConvert.SerializeObject(objRoot);
-                    jobLogger.LogInformation(Convert.ToString(Result));
+					jobLogger.LogInformation("Ivans Json {Json}", Convert.ToString(Result));
                     Response = "success";
                 }
 
