@@ -55,7 +55,7 @@ namespace Claims.Scheduler.Ivans
 
             int argCount = (this.parms == null) ? 0 : this.parms.Count;
             int languageCode;
-            string Response = "failed";
+            string Response ;
             if (argCount > 0)
             {
                 GetParameters();
@@ -72,13 +72,16 @@ namespace Claims.Scheduler.Ivans
 
             if (oUserLogin != null)
             {
-                string JsonResponse = IvansMain(oUserLogin, iClientId, iOptionSetId, connectionStringKeys.TaskManagerDataSource, this.jobLogger);
+                Root objRoot = new();
+                string JsonResponse = IvansMain(oUserLogin,  iOptionSetId, connectionStringKeys.TaskManagerDataSource,ref objRoot);
                 if (JsonResponse == null || JsonResponse == "")
                 {
                     Response = "no record found";
                 }
                 else 
                 {
+                    String Result= JsonConvert.SerializeObject(objRoot);
+                    jobLogger.LogInformation(Convert.ToString(Result));
                     Response = "success";
                 }
 
@@ -185,7 +188,7 @@ namespace Claims.Scheduler.Ivans
             return sSQLForClaims;
 
         }
-        private  string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, int iClientId)
+        private  string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate,ref Root objRoot)
         {
             string sClaimNumber = string.Empty;
             StringBuilder sbSQL = new StringBuilder();
@@ -210,15 +213,15 @@ namespace Claims.Scheduler.Ivans
                         }
                     }
 
-                    Root objRoot = new();
+                    
                     objRoot.ClaimNumber = sClaimNumber;
 
-                    json.Append(JsonConvert.SerializeObject(objRoot.ClaimNumber).Substring(1, JsonConvert.SerializeObject(objRoot.ClaimNumber).Length - 2));
+                    json.Append(JsonConvert.SerializeObject(objRoot));
                     json.Append(",");
 
                     if (FromDate != null && iClaimId > 0)
                     {
-                        json.AppendLine(GetClaimant(oUserLogin, iClaimId));
+                        json.AppendLine(GetClaimant(oUserLogin, iClaimId,ref objRoot));
                         json.Append(",");
                     }
                 }
@@ -236,7 +239,7 @@ namespace Claims.Scheduler.Ivans
         /// <param name="TaskManagerDataSource"></param>
         /// <param name="jobLogger"></param>
         /// <returns></returns>
-        private  string IvansMain(UserLogin oUserLogin, int iClientId, int iOptionSetId, string TaskManagerDataSource, Microsoft.Extensions.Logging.ILogger jobLogger)
+        private  string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource,ref Root objRoot)
         {
             string? sConfigJson = string.Empty;
             string? FromDate = string.Empty;
@@ -271,9 +274,9 @@ namespace Claims.Scheduler.Ivans
                 }
                 if (FromDate != null)
                 {
-                    jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, iClientId);
+                    jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate,  ref objRoot);
                 }
-                jobLogger.LogInformation(Convert.ToString(jsonForIvans));
+                
             }
             return Convert.ToString(jsonForIvans);
         }
@@ -288,7 +291,7 @@ namespace Claims.Scheduler.Ivans
         /// <param name="FromDate"></param>
         /// <param name="iClaimId"></param>
         /// <returns></returns>
-        private  string GetClaimant(UserLogin oUserLogin, int iClaimId)
+        private  string GetClaimant(UserLogin oUserLogin, int iClaimId,ref Root objRoot)
         {
             string sSQL = string.Empty;
             string json = string.Empty;
@@ -313,6 +316,7 @@ namespace Claims.Scheduler.Ivans
                     {
                         ClaimantParty claimantParties = new ClaimantParty();
                         ClaimsPartyInfo ClaimsPartyInfo = new ClaimsPartyInfo();
+                        GeneralPartyInfo GeneralPartyInfo = new GeneralPartyInfo();
                         sSQL = "SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = " + iClaimId;
                         using (DbReader objRdrEid = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                         {
@@ -379,8 +383,15 @@ namespace Claims.Scheduler.Ivans
                         objName.PersonalFirst = objRdr.GetString("FIRST_NAME");
                         objName.PersonalLast = objRdr.GetString("LAST_NAME");
                         objName.PersonalOther = "";
-                        claimantParties.ClaimsPartyInfo = ClaimsPartyInfo;                        
+                        claimantParties.ClaimsPartyInfo = ClaimsPartyInfo;
+                        GeneralPartyInfo.Address = Address;
+                        GeneralPartyInfo.Communication = Communication;
+
+                        claimantParties.GeneralPartyInfo = GeneralPartyInfo;
+                        claimantParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
+                        claimantParties.GeneralPartyInfo.Name = objName;
                         claimantPartiesList.Add(claimantParties);
+                        objRoot.ClaimantParties= claimantPartiesList;
                     }
                 }
                 json = JsonConvert.SerializeObject(claimantPartiesList);
@@ -393,7 +404,7 @@ namespace Claims.Scheduler.Ivans
                 this.jobLogger.LogError(ex.Message);
                 throw;
             }
-            return json.Substring(1, json.Length - 2);
+            return json;
         }
 
         
