@@ -1,19 +1,17 @@
-﻿using Claims.ImportTools;
-namespace Claims.Scheduler.Ivans
+﻿namespace Claims.Scheduler.Ivans
 {
-    using Amazon.DynamoDBv2;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.Security;        
+    using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;    
-    using Newtonsoft.Json;    
-    using System;    
-    using System.Collections.Generic;        
-    using System.Text; 
-    
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
 
     public class Ivans
     {
@@ -55,7 +53,7 @@ namespace Claims.Scheduler.Ivans
 
             int argCount = (this.parms == null) ? 0 : this.parms.Count;
             int languageCode;
-            string Response ;
+            string Response;
             if (argCount > 0)
             {
                 GetParameters();
@@ -73,15 +71,15 @@ namespace Claims.Scheduler.Ivans
             if (oUserLogin != null)
             {
                 Root objRoot = new();
-                string JsonResponse = IvansMain(oUserLogin,  iOptionSetId, connectionStringKeys.TaskManagerDataSource,ref objRoot);
+                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot);
                 if (JsonResponse == null || JsonResponse == "")
                 {
                     Response = "no record found";
                 }
-                else 
+                else
                 {
-                    String Result= JsonConvert.SerializeObject(objRoot);
-                    jobLogger.LogInformation(Convert.ToString(Result));
+                    String Result = JsonConvert.SerializeObject(objRoot);
+					jobLogger.LogInformation("Ivans Json {Json}", Convert.ToString(Result));
                     Response = "success";
                 }
 
@@ -111,7 +109,7 @@ namespace Claims.Scheduler.Ivans
 
                 }
             }
-            return sConfigJson;
+            return sConfigJson!;
         }
         /// <summary>
         /// GetActivityNoteType
@@ -126,7 +124,8 @@ namespace Claims.Scheduler.Ivans
                 for (int i = 0; i < NoteTypeIds.Count; i++)
                 {
                     Codes? note = NoteTypeIds[i];
-                    if (ActivityNoteTypeIds.Length>0) {
+                    if (ActivityNoteTypeIds.Length > 0)
+                    {
                         ActivityNoteTypeIds.Append("," + Convert.ToString(note.Id));
                     }
                     else
@@ -148,14 +147,14 @@ namespace Claims.Scheduler.Ivans
         public static string GetAllClaimIds(Dictionary<string, object> objConfig, Codes item, string FromDate)
         {
             string sSQLForClaims = string.Empty;
-            string DiaryActitvity = string.Empty;
+            string ? DiaryActitvity ;
             string ActivityNoteType = string.Empty;
             if (item.ShortCode.Equals("N"))
             {
 
-                if (objConfig.ContainsKey("NoteTypeIds"))
+                if (objConfig.TryGetValue("NoteTypeIds", out object ? value))
                 {
-                    string sNoteTypeIds = JsonConvert.SerializeObject(objConfig["NoteTypeIds"]);
+                    string ? sNoteTypeIds = JsonConvert.SerializeObject(value);
                     List<Codes>? NoteTypeIds = JsonConvert.DeserializeObject<List<Codes>>(sNoteTypeIds);
                     if (NoteTypeIds != null)
                     {
@@ -167,9 +166,9 @@ namespace Claims.Scheduler.Ivans
             }
             else if (item.ShortCode.Equals("D"))
             {
-                if (objConfig.ContainsKey("DiaryName"))
+                if (objConfig.TryGetValue("DiaryName", out object ? value))
                 {
-                    DiaryActitvity = Convert.ToString(objConfig["DiaryName"]);
+                    DiaryActitvity = Convert.ToString(value);
                     sSQLForClaims = " SELECT ATTACH_RECORDID FROM WPA_DIARY_ENTRY Where ENTRY_NAME = '" + DiaryActitvity + "' AND DTTM_RCD_ADDED> " + "'" + FromDate + "'" + " GROUP BY ATTACH_RECORDID UNION ";
                 }
             }
@@ -188,47 +187,52 @@ namespace Claims.Scheduler.Ivans
             return sSQLForClaims;
 
         }
-        private  string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate,ref Root objRoot)
+        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot)
         {
             string sClaimNumber = string.Empty;
-            StringBuilder sbSQL = new StringBuilder();
-            StringBuilder? json = new StringBuilder();
-            int iClaimId = 0;
-            using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims.Substring(1, sSQLForClaims.Length - 7)))
+            StringBuilder sbSQL = new();
+            StringBuilder? json = new();
+            json.AppendLine("Job Started, ");
+            int iClaimId ;
+            if (!string.IsNullOrEmpty(sSQLForClaims))
             {
-
-                while (objRdr.Read())
+                using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims.Substring(1, sSQLForClaims.Length - 7)))
                 {
-                    sbSQL.Clear();
-                    iClaimId = objRdr.GetInt("CLAIM_ID");
 
-                    sbSQL.Append("SELECT CLAIM_NUMBER FROM CLAIM WHERE CLAIM_ID = " + iClaimId);
-
-                    using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
+                    while (objRdr.Read())
                     {
-                        if (objRdrNum.Read())
-                        {
+                        sbSQL.Clear();
+                        iClaimId = objRdr.GetInt("CLAIM_ID");
 
-                            sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
+                        sbSQL.Append("SELECT CLAIM_NUMBER FROM CLAIM WHERE CLAIM_ID = " + iClaimId);
+
+                        using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
+                        {
+                            if (objRdrNum.Read())
+                            {
+
+                                sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
+                            }
+                        }
+
+                        if (sClaimNumber != "")
+                        {
+                            objRoot.ClaimNumber = sClaimNumber;
+                            json.Append("Claim Executed, ");                           
+
+                            if (FromDate != null && iClaimId > 0)
+                            {
+                                GetClaimant(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Claimant Executed, ");
+
+                            }
                         }
                     }
 
-                    
-                    objRoot.ClaimNumber = sClaimNumber;
 
-                    json.Append(JsonConvert.SerializeObject(objRoot));
-                    json.Append(",");
-
-                    if (FromDate != null && iClaimId > 0)
-                    {
-                        json.AppendLine(GetClaimant(oUserLogin, iClaimId,ref objRoot));
-                        json.Append(",");
-                    }
                 }
-
-
             }
-            return Convert.ToString(json);
+                return Convert.ToString(json)!;
         }
         /// <summary>
         /// Preparing Json for Ivans.
@@ -239,13 +243,13 @@ namespace Claims.Scheduler.Ivans
         /// <param name="TaskManagerDataSource"></param>
         /// <param name="jobLogger"></param>
         /// <returns></returns>
-        private  string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource,ref Root objRoot)
+        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot)
         {
             string? sConfigJson = string.Empty;
-            string? FromDate = string.Empty;
+            string? FromDate ;
             string? jsonForIvans = string.Empty;
             string? DttmLastRun = string.Empty;
-            StringBuilder sSQL = new StringBuilder();
+            StringBuilder sSQL = new();
             Dictionary<string, object>? objConfig;
 
             sConfigJson = GetConfigJson(sSQL, sConfigJson, TaskManagerDataSource, iOptionSetId);
@@ -255,34 +259,36 @@ namespace Claims.Scheduler.Ivans
             {
                 objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(sConfigJson);
 
-                FromDate = (objConfig != null && objConfig.ContainsKey("FromDate") && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(objConfig["FromDate"]) : DttmLastRun;
-
-                if (objConfig != null && objConfig.ContainsKey("ActivityIds"))
+                if (objConfig != null)
                 {
-                    string sActivityIds = JsonConvert.SerializeObject(objConfig["ActivityIds"]);
-                    List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
-                    sSQL.Clear();
-
-                    if (ActivityIds != null && FromDate !=null)
+                    FromDate = (objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun;
+                    if (FromDate != null)
                     {
-                        for (int i1 = 0; i1 < ActivityIds.Count; i1++)
+                        if (objConfig.TryGetValue("ActivityIds", out object? valueActivityIds))
+                    {
+                        string? sActivityIds = JsonConvert.SerializeObject(valueActivityIds);
+                        List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
+                        sSQL.Clear();
+
+                        if (ActivityIds != null)
                         {
-                            Codes? item = ActivityIds[i1];
-                            sSQL.Append(GetAllClaimIds(objConfig, item, FromDate));
+                            for (int i1 = 0; i1 < ActivityIds.Count; i1++)
+                            {
+                                Codes? item = ActivityIds[i1];
+                                sSQL.Append(GetAllClaimIds(objConfig, item, FromDate));
+                            }
                         }
                     }
+                    
+                        jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot);
+                    }
                 }
-                if (FromDate != null)
-                {
-                    jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate,  ref objRoot);
-                }
-                
             }
             return Convert.ToString(jsonForIvans);
         }
 
         #region IvansJsonMethods
-       
+
         /// <summary>
         /// GetClaimant.
         /// </summary>
@@ -291,21 +297,17 @@ namespace Claims.Scheduler.Ivans
         /// <param name="FromDate"></param>
         /// <param name="iClaimId"></param>
         /// <returns></returns>
-        private  string GetClaimant(UserLogin oUserLogin, int iClaimId,ref Root objRoot)
+        private void GetClaimant(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            string sSQL = string.Empty;
-            string json = string.Empty;
-            int iClaimantEid = 0;
-            int state = 0;
+            string sSQL ;
+            int iClaimantEid ;
+            int state ;
 
             try
             {
-
-                json = string.Empty;
-
                 sSQL = "SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, AP.PHONE_NO,E.FIRST_NAME,E.LAST_NAME FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID LEFT JOIN ADDRESS_X_PHONEINFO AP ON AP.ENTITY_ID = CL.CLAIMANT_EID INNER JOIN CLAIM C ON C.CLAIM_ID = CL.CLAIM_ID WHERE C.CLAIM_ID =" + iClaimId;
                 state = 0;
-                
+
                 List<ClaimantParty> claimantPartiesList = new List<ClaimantParty>();
 
 
@@ -338,8 +340,8 @@ namespace Claims.Scheduler.Ivans
                                 ClaimsPartyInfo.ReportedDate = objRdrDt.GetString("DATE_REPORTED");
                             }
                         }
-                        
-                        Address Address = new Address();
+
+                        Address Address = new();
 
                         iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
 
@@ -361,7 +363,7 @@ namespace Claims.Scheduler.Ivans
                                         Address.StateProvCd = objRdrState.GetString("STATE_ID");
                                     }
                                 }
-                            
+
                                 Address.Addr1 = objRdrAd.GetString("ADDR1");
                                 Address.Addr2 = objRdrAd.GetString("ADDR2");
                                 Address.Addr3 = objRdrAd.GetString("ADDR3");
@@ -391,25 +393,18 @@ namespace Claims.Scheduler.Ivans
                         claimantParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
                         claimantParties.GeneralPartyInfo.Name = objName;
                         claimantPartiesList.Add(claimantParties);
-                        objRoot.ClaimantParties= claimantPartiesList;
+                        objRoot.ClaimantParties = claimantPartiesList;
                     }
                 }
-                json = JsonConvert.SerializeObject(claimantPartiesList);
-               
-
             }
 
             catch (Exception ex)
             {
-                this.jobLogger.LogError(ex.Message);
+                this.jobLogger.LogError("Exception Details {Message}",ex.Message);
                 throw;
             }
-            return json;
-        }
-
-        
+            
+        }       
         #endregion IvansJsonMethods
     }
-
-
 }

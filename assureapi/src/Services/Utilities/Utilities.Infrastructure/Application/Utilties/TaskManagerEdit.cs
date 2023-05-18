@@ -1073,8 +1073,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="inXML">inXML.</param>
         public void ScheduleIvansToolTask(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
         {
-           
-            SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+                       
             if (xmlConfig.SelectSingleNode("//Path") != null)
             {
                 xmlConfig.SelectSingleNode("//Path").InnerText = "Ivans.exe";
@@ -1093,10 +1092,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNestedArgElement.SetAttribute("key", "dsn");
             objNestedArgElement.InnerText = this.dataSourceName;
             ArgsElement.AppendChild(objNestedArgElement);
-
-           
-
-
         }
     }
 }
