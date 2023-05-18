@@ -7720,7 +7720,9 @@
         "length": 30
       },
       "Fixed10LengthPlanContactPhone": {
-        "length": 10
+        "length": 10,
+        "chartoappend": " ",
+        "position": "prepend"
       },
       "Fixed9LengthTINMMSEA": {
         "length": 9
