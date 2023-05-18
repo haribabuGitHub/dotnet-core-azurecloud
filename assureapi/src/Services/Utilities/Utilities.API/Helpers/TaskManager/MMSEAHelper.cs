@@ -130,6 +130,7 @@ namespace Utilities.API.Helpers.TaskManager
             List<string> importTypeSCodes = new List<string>();
             tasktypeSCodes.Add("MMSEA");
             importTypeSCodes.Add("CLAIMANTMMSEA");
+            importTypeSCodes.Add("TINMMSEA");
 
             ImportExtractHelper objHelper = new ImportExtractHelper(userLogin);
             LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, userLogin.Configuration, userLogin.ConnectionStrings);
