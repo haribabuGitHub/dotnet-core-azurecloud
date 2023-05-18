@@ -166,7 +166,7 @@ namespace Search.Infrastructure.Helpers
             else
             {
                 tableRestrict = formname;
-                if (tableRestrict.ToLower() == "adjusters")
+                if (tableRestrict.ToLower() == "adjusters" || tableRestrict.ToLower() == "claim_admin_tpa" || tableRestrict.ToLower() == "wc_def_claim_admin" || tableRestrict.ToLower() == "insurer" || tableRestrict.ToLower() == "default_parent" || tableRestrict.ToLower() == "tax_entity")
                 {
                     formname = "entity";
                 }
@@ -719,7 +719,7 @@ namespace Search.Infrastructure.Helpers
 
         private static bool GetIgnoreField(string tableRestrict, string fieldname, string fieldtype, bool ignoreFields, string sFieldTable)
         {
-            if (tableRestrict != string.Empty && tableRestrict.ToLower() == "adjusters" && ((fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9")) || (sFieldTable.ToUpper().Equals("ENTITY_X_CATEGORY") && fieldname.Equals("CODE_ID") && fieldtype.Equals("3"))))
+            if (tableRestrict != string.Empty && (tableRestrict.ToLower() == "adjusters" || tableRestrict.ToLower() == "claim_admin_tpa" || tableRestrict.ToLower() == "wc_def_claim_admin" || tableRestrict.ToLower() == "insurer" || tableRestrict.ToLower() == "default_parent" || tableRestrict.ToLower() == "tax_entity") && ((fieldname.ToUpper().Equals("ENTITY_TABLE_ID") && fieldtype.Equals("9")) || (sFieldTable.ToUpper().Equals("ENTITY_X_CATEGORY") && fieldname.Equals("CODE_ID") && fieldtype.Equals("3"))))
             {
                 ignoreFields = true;
             }

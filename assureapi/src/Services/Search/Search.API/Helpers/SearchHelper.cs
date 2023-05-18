@@ -276,6 +276,26 @@ namespace Search.API.Helpers
                     catID = ConstGlobals.ENTITYSEARCH;
                     formname = "ADJUSTERS";
                     break;
+                case "WC_DEF_CLAIM_ADMIN":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "WC_DEF_CLAIM_ADMIN";
+                    break;
+                case "CLAIM_ADMIN_TPA":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "CLAIM_ADMIN_TPA";
+                    break;
+                case "INSURER":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "INSURER";
+                    break;
+                case "DEFAULT_PARENT":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "DEFAULT_PARENT";
+                    break;
+                case "TAX_ENTITY":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "TAX_ENTITY";
+                    break;
                 default:
                     catID = ConstGlobals.ENTITYSEARCH;
                     break;

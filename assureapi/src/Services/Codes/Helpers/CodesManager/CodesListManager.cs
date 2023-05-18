@@ -2544,7 +2544,7 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("EMPLOYEE"))
+                    if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("EMPLOYEE") || p_objRequest.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || p_objRequest.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || p_objRequest.FormName.ToUpper().Equals("INSURER") || p_objRequest.FormName.ToUpper().Equals("DEFAULT_PARENT") || p_objRequest.FormName.ToUpper().Equals("TAX_ENTITY"))
                     {
                         objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
                         sSystemTableName = this.GetTableName(p_objRequest);
