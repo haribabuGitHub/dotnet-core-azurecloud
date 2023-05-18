@@ -1066,5 +1066,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArgsElement.AppendChild(objNestedArgElement);
 
         }
+        /// <summary>
+        /// ScheduleIvansToolTask
+        /// </summary>
+        /// <param name="xmlConfig">objXmlDoc.</param>
+        /// <param name="inXML">inXML.</param>
+        public void ScheduleIvansToolTask(XmlDocument xmlConfig, XmlDocument inXML, XmlElement ArgsElement)
+        {
+           
+            SysSettings objSettings = new SysSettings(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
+            if (xmlConfig.SelectSingleNode("//Path") != null)
+            {
+                xmlConfig.SelectSingleNode("//Path").InnerText = "Ivans.exe";
+            }
+            
+            XmlElement objNestedArgElement;
+
+            //login name
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "username");
+            objNestedArgElement.InnerText = this.loginName;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+            //dsn name
+            objNestedArgElement = xmlConfig.CreateElement("arg");
+            objNestedArgElement.SetAttribute("key", "dsn");
+            objNestedArgElement.InnerText = this.dataSourceName;
+            ArgsElement.AppendChild(objNestedArgElement);
+
+           
+
+
+        }
     }
 }
