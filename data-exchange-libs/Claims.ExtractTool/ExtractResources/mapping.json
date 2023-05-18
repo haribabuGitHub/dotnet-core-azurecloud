@@ -5037,7 +5037,7 @@
       "DisplayTrailerRecord": false,
       "preextractruleengine": true,
       "postextractruleengine": false,
-	  "DoNotFormatCurrencyAmount": true,
+      "DoNotFormatCurrencyAmount": true,
 
       "sortcolumns": "",
       "PrimaryFields": [ "DocControlNumber" ],
@@ -5500,19 +5500,19 @@
           "fieldLink": "",
           "fieldDescription": "(Field 52)",
           "Text": "FederalTaxIDNo",
-          "profile": "Fixed9SpaceProfile"
+          "profile": "Fixed9LengthTINMMSEA"
         },
         {
           "fieldLink": "",
           "fieldDescription": "(Field 53)",
           "Text": "OfficeCodeSiteID",
-          "profile": "Fixed9SpaceProfile"
+          "profile": "Fixed9LengthTINMMSEA"
         },
         {
           "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
           "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number(Field 54)",
           "Text": "PolicyNumber",
-          "profile": "Fixed30SpaceProfile"
+          "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
         },
         {
           "fieldLink": "d10d87e2add259a2775c8e4c548aed0fcc0bbd30ec022f1f",
@@ -5542,13 +5542,13 @@
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
           "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 59)",
           "Text": "PlanContactPhone",
-          "profile": "Fixed10LengthPhone"
+          "profile": "Fixed10LengthPlanContactPhone"
         },
         {
           "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
           "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
           "Text": "PlanContactPhoneExtension",
-          "profile": "Fixed5SpaceProfile"
+          "profile": "Fixed5LengthPhoneExt"
         },
         {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f33776b9983c70c47a172274dc56368c6c1855ba9585cfd431058216026742df6",
@@ -7710,6 +7710,20 @@
         "length": 9,
         "chartoappend": " ",
         "position": "append"
+      },
+      "Fixed5LengthPhoneExt": {
+        "length": 5,
+        "chartoappend": " ",
+        "position": "prepend"
+      },
+      "Fixed30SpaceProfilePolicyNumMMSEA": {
+        "length": 30
+      },
+      "Fixed10LengthPlanContactPhone": {
+        "length": 10
+      },
+      "Fixed9LengthTINMMSEA": {
+        "length": 9
       },
       "Fixed12SpaceProfile": {
         "length": 12,
