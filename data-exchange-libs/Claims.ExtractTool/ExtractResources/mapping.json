@@ -7721,8 +7721,8 @@
       },
       "Fixed10LengthPlanContactPhone": {
         "length": 10,
-        "chartoappend": " ",
-        "position": "prepend"
+        "chartoappend": "0",
+        "position": "append"
       },
       "Fixed9LengthTINMMSEA": {
         "length": 9
