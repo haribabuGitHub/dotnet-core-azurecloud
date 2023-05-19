@@ -2152,10 +2152,6 @@
 		<item id="view" funcid="724501" />
 		<item id="update" funcid="724502" />
 	</exchangeratesetup>
-	<fundsdormancy funcid="797200">
-		<item id="view" funcid="797201" />
-		<item id="update" funcid="797202" />
-	</fundsdormancy>
 		<worklossrestrictions funcid="79540">
 		<item id="view" funcid="79541" />
 		<item id="update" funcid="79542" />
@@ -2230,6 +2226,10 @@
     <item id="view" funcid="900001" />
     <item id="update" funcid="900002" />
   </froipreparerinfo>
+	<holidaysetup funcid="724700">
+		<item id="view" funcid="724701" />
+		<item id="update" funcid="724702" />
+	</holidaysetup>
 	<flmaxrate funcid="7500000">
 		<item id="view" funcid="7500001" />
 		<item id="update" funcid="7500002" />
@@ -2254,6 +2254,10 @@
 		<item id="view" funcid="8200001" />
 		<item id="update" funcid="8200002" />
 	</claimtypevsacordform>
+	<lssinterfacelog funcid="79650">
+		<item id="view" funcid="79651" />
+		<item id="update" funcid="79652" />
+	</lssinterfacelog>
  <oshareportqueue funcid="9200000">
     <item id="view" funcid="9200001" />
     <item id="update" funcid="9200002" />
@@ -2272,21 +2276,33 @@
     <item id="view" funcid="920001" />
     <item id="update" funcid="920002" />
   </workerscomptransmapping>
-  <TMView funcid="1100000">
+  <customtasks funcid="59180">
+    <item id="view" funcid="59181" />
+    <item id="update" funcid="59182" />
+  </customtasks>
+  <policyconfiguration funcid="9400000">
+    <item id="view" funcid="9400001" />
+    <item id="update" funcid="9400002" />
+  </policyconfiguration>
+  <historytracking funcid="94000050">
+    <item id="view" funcid="94000051" />
+    <item id="update" funcid="94000052" />
+  </historytracking>
+  <TMView funcid="1100000">   
   </TMView>
   <TMScheduledView funcid="1100100">
   </TMScheduledView>
-  <gridstates funcid="1100200">
+  <gridstates funcid="1100200">		
   </gridstates>
-  <gridconfig funcid="1100300">
+  <gridconfig funcid="1100300">		
   </gridconfig>
   <mpconfigsetting funcid="1100400">
   </mpconfigsetting>
   <adjusterTransfer funcid="1100500">
   </adjusterTransfer>
-  <supervisorTransfer funcid="1100600">
+  <supervisorTransfer funcid="1100600">		
   </supervisorTransfer>
-  <temporaryaccesslinks funcid="1100700">
+  <temporaryaccesslinks funcid="1100700">		
   </temporaryaccesslinks>
   <ExecSummConfig funcid="1100800">
   </ExecSummConfig>
