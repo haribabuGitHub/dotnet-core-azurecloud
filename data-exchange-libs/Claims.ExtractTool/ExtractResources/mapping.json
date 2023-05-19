@@ -5724,6 +5724,102 @@
           "fieldDescription": "(Field 77)",
           "Text": "ReservedForFutureUse",
           "profile": "Fixed20SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c06225062f70e39815541b09de0406a6e0a",
+          "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Beneficiary Type(Field 84)",
+          "Text": "PartiesToClaimRelationshipToBeneficiaryType",
+          "profile": "Fixed1LengthMMSEAShortCode"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f22bab7b10eff0b2c30fca5a89bf9f97d",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Tax Id(Field 85)",
+          "Text": "PartiesToClaimBeneficiaryTaxId",
+          "profile": "Fixed9LengthTaxIdMMSEA"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4faaa11007c6e8f494da295ef666dec927",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Last Name(Field 86)",
+          "Text": "PartiesToClaimBeneficiaryLastName",
+          "profile": "Fixed40Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f6367151afc71b28fb0abf17929494e4f",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary First Name(Field 87)",
+          "Text": "PartiesToClaimBeneficiaryFirstName",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f0f24de996480e4889e68712a8af64f45",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Middle Name(Field 88)",
+          "Text": "PartiesToClaimBeneficiaryMiddleName",
+          "profile": "Fixed1SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4faaa11007c6e8f494da295ef666dec927",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Last Name(Field 89)",
+          "Text": "PartiesToClaimBeneficiaryOrganizationName",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fa6c26307a340a86f576fdf8d8ca57903",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Address Line 1(Field 90)",
+          "Text": "PartiesToClaimBeneficiaryAddressLine1",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fa6c26307a340a86f73517f4c04e04297",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Address Line 2(Field 91)",
+          "Text": "PartiesToClaimBeneficiaryAddressLine2",
+          "profile": "Fixed50SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f9aa41c0f647cb3c0",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary City(Field 92)",
+          "Text": "PartiesToClaimBeneficiaryCity",
+          "profile": "Fixed30Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f242b759f6aa97e61effd0d2caf2e01c8",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary State(Field 93)",
+          "Text": "PartiesToClaimBeneficiaryState",
+          "profile": "Fixed2SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f5e4c2740ae05682a6aa086dfb7369322",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Zip Code(Field 94)",
+          "Text": "PartiesToClaimBeneficiaryZipCode",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f5e4c2740ae05682a6aa086dfb7369322",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Zip Code(Field 95)",
+          "Text": "PartiesToClaimBeneficiaryZip+4",
+          "profile": "Fixed4SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fe2ce20fa72d757505cd29c8dc6bc536b",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Office Phone(Field 96)",
+          "Text": "PartiesToClaimBeneficiaryOfficePhone",
+          "profile": "Fixed10LengthPhone"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fe2ce20fa72d75750e3be56b22ca2e4a9",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Home Phone",
+          "Text": "PartiesToClaimBeneficiaryHomePhone",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fe2ce20fa72d757505cd29c8dc6bc536b",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Office Phone(Field 97)",
+          "Text": "PartiesToClaimBeneficiaryOfficePhoneExtension",
+          "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 98)",
+          "Text": "ReservedForFutureUse",
+          "profile": "Fixed20SpaceProfile"
         }
       ],
       "SearchFields": [
@@ -8751,6 +8847,12 @@
       "Fixed40Length": {
         "length": 40,
         "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1LengthMMSEAShortCode": {
+        "length": 1,
+        "chartoappend": " ",
+        "displayshortcodeonly": true,
         "position": "append"
       },
       "Fixed1LengthMiddleName": {
