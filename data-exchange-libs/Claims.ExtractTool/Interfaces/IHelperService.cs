@@ -32,5 +32,6 @@ namespace Claims.ExtractTool.Interfaces
         void ShouldAddRow(List<string> missingValues, ref bool addRow, bool isValidRecord);
         bool IsValidRecord(Dictionary<string, object> row);
         public void CreateDiary(Dictionary<string, object> CurrentInputObject);
+        public void ReplacePropertyWithDynamicValue(ref string StringToReplace);
     }
 }
