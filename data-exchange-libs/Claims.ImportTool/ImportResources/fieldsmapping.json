@@ -9821,8 +9821,49 @@
           }
         ]
 
+      },
+      //sbose34 added for RMA-102501-start
+      "TINMMSEA": {
+        "Fields": [
+          {
+            "FieldName": "recordIdentifier",
+            "propertyname": "recordIdentifier"
+          },
+          {
+            "FieldName": "RREID",
+            "propertyname": "RREID"
+          },
+          {
+            "FieldName": "headersection111ReportingFileType",
+            "propertyname": "headersection111ReportingFileType"
+          },
+          {
+            "FieldName": "headerfileSubmissionDate",
+            "propertyname": "headerfileSubmissionDate"
+          },
+          {
+            "FieldName": "headerreservedforFutureUse1",
+            "propertyname": "headerreservedforFutureUse1"
+          },
+          {
+            "FieldName": "trailersection111ReportingFileType",
+            "propertyname": "trailersection111ReportingFileType"
+          },
+          {
+            "FieldName": "trailerfileSubmissionDate",
+            "propertyname": "trailerfileSubmissionDate"
+          },
+          {
+            "FieldName": "trailerfileRecordCount",
+            "propertyname": "trailerfileRecordCount"
+          },
+          {
+            "FieldName": "trailerreservedforFutureUse2",
+            "propertyname": "trailerreservedforFutureUse2"
+          }
+        ]
       }
-
+      // sbose34 added for RMA-102501-end
     }
   }
 }
