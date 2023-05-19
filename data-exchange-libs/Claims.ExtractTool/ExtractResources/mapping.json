@@ -5639,7 +5639,7 @@
           "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33aa083d76c79945a29",
           "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative State(Field 72)",
           "Text": "MMSEAClaimantRepresentativeState",
-          "profile": "Fixed2SpaceProfile"
+          "profile": "Fixed2Lengthstate"
         },
         {
           "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
