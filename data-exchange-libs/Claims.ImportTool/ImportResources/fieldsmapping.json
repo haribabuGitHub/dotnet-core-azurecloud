@@ -5424,8 +5424,8 @@
             },
             "Header": {
               "Metadata": {
-                "SourceFieldname": "",
-                "Sourcekeyname": ""
+                "SourceFieldname": "recordIdentifier",
+                "Sourcekeyname": "RREID"
               },
               "Fields": [
                 //TIN Response Header
@@ -5469,8 +5469,8 @@
             },
             "Trailer": {
               "Metadata": {
-                "SourceFieldname": "",
-                "Sourcekeyname": ""
+                "SourceFieldname": "recordIdentifier",
+                "Sourcekeyname": "RREID"
               },
               "Fields": [
                 //TIN response trailer
