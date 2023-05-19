@@ -5034,7 +5034,7 @@
       "searchCategory": "claim",
       "searchName": "",
       "DisplayHeaderRecord": true,
-      "DisplayTrailerRecord": false,
+      "DisplayTrailerRecord": true,
       "preextractruleengine": true,
       "postextractruleengine": false,
       "DoNotFormatCurrencyAmount": true,
@@ -5773,10 +5773,10 @@
         {
           "trailerfields": [
             {
-              "key": "ConstantTrailerT0",
+              "key": "ConstantTrailerNGCT",
               "source": "",
               "fieldLink": "",
-              "profile": "DefaultConstantTrailerT0"
+              "profile": "DefaultConstantTrailerNGCT"
             },
             {
               "key": "RREID",
@@ -5789,7 +5789,7 @@
               "key": "FileType",
               "source": "",
               "fieldLink": "",
-              "profile": "DefaultFileType"
+              "profile": "DefaultClaimFileType"
             },
             {
               "fieldLink": "",
@@ -5803,12 +5803,12 @@
               "source": "ExtractList",
               "fieldLink": "",
               "ValueFn": "count",
-              "profile": "Fixed9Pad0"
+              "profile": "Fixed7Pad0"
             },
             {
-              "key": "Filler168",
+              "key": "Filler2185",
               "fieldLink": "",
-              "profile": "FixedLength168"
+              "profile": "FixedLength2185"
             }
           ]
         }
@@ -7833,6 +7833,12 @@
         "position": "prepend",
         "lefttrim": true
       },
+      "Fixed7Pad0": {
+        "length": 7,
+        "chartoappend": "0",
+        "position": "prepend",
+        "lefttrim": true
+      },
       "Fixed10PadLeftBlankSpace": {
         "length": 10,
         "chartoappend": " ",
@@ -7934,6 +7940,11 @@
       },
       "FixedLength168": {
         "length": 168,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "FixedLength2185": {
+        "length": 2185,
         "chartoappend": " ",
         "position": "append"
       },
@@ -8058,6 +8069,10 @@
       "DefaultConstantTrailerT0": {
         "length": 2,
         "DefaultValue": "T0"
+      },
+      "DefaultConstantTrailerNGCT": {
+        "length": 4,
+        "DefaultValue": "NGCT"
       },
       "RecordIdentifierConstant": {
         "length": 4,
