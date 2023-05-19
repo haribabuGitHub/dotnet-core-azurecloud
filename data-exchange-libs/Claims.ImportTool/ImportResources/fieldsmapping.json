@@ -5519,7 +5519,433 @@
                 }
               ]
               //sbose34 for added RMA-102501-end
-            }
+            },
+            //sbose34 added for RMA-RMA-102503-start
+            "Fields": [
+              //TIN Response Details
+              {
+                "SourceFieldName": "Details.Record_Identifier_Details",
+                "Fieldlink": "recordIdentifier",
+                "Type": "string",
+                "Required": "true",
+                "Length": "4"
+              },
+              {
+                "SourceFieldName": "Details.Section111_RRE_ID",
+                "Fieldlink": "RREID",
+                "Type": "string",
+                "Required": "true",
+                "Length": "13"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN",
+                "Fieldlink": "submittedTIN",
+                "Type": "int",
+                "Required": "false",
+                "Length": "22"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted OfficeCode/SiteID",
+                "Fieldlink": "officeCode",
+                "Type": "string",
+                "Required": "false",
+                "Length": "31"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeMailingName",
+                "Fieldlink": "officecodeMailingName",
+                "Type": "string",
+                "Required": "true",
+                "Length": "101"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeMailingAddressLine1",
+                "Fieldlink": "officecodeMailingAddressLine1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "151"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeMailingAddressLine2",
+                "Fieldlink": "officecodeMailingAddressLine2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "201"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficecodeCity",
+                "Fieldlink": "submittedofficeCodeCity",
+                "Type": "string",
+                "Required": "false",
+                "Length": "231"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeState",
+                "Fieldlink": "submittedofficeCodeState",
+                "Type": "string",
+                "Required": "false",
+                "Length": "233"
+
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeZip",
+                "Fieldlink": "submittedofficeCodeZip",
+                "Type": "int",
+                "Required": "false",
+                "Length": "238"
+              },
+              {
+                "SourceFieldName": "Details.Submitted TIN/OfficeCodeZip+4",
+                "Fieldlink": "submittedofficeCodeZip+4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "242"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeMailingAddressLine1",
+                "Fieldlink": "AppliedofficeCodeMailingAddressLine1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "292"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeMailingAddressLine2",
+                "Fieldlink": "AppliedofficeCodeMailingAddressLine2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "342"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeCity",
+                "Fieldlink": "AppliedofficeCodeCity",
+                "Type": "string",
+                "Required": "false",
+                "Length": "372"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeState",
+                "Fieldlink": "AppliedofficeCodeState",
+                "Type": "string",
+                "Required": "false",
+                "Length": "374"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeZip",
+                "Fieldlink": "AppliedofficeCodeZip",
+                "Type": "string",
+                "Required": "false",
+                "Length": "379"
+
+              },
+              {
+                "SourceFieldName": "Details.Applied TIN/OfficeCodeZip+4",
+                "Fieldlink": "AppliedofficeCodeZip+4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "383"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedForeignRREAddressLine1",
+                "Fieldlink": "submittedforeignadddr1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "415"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedForeignRREAddressLine2",
+                "Fieldlink": "submittedforeignadddr2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "447"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedForeignRREAddressLine3",
+                "Fieldlink": "submittedforeignadddr3",
+                "Type": "string",
+                "Required": "false",
+                "Length": "479"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedForeignRREAddressLine4",
+                "Fieldlink": "submittedforeignadddr4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "511"
+
+              },
+              {
+                "SourceFieldName": "Details.TINDispCode",
+                "Fieldlink": "TINDispCode",
+                "Type": "string",
+                "Required": "false",
+                "Length": "513"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code1",
+                "Fieldlink": "TINErrorCode1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "517"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code2",
+                "Fieldlink": "TINErrorCode2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "521"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code3",
+                "Fieldlink": "TINErrorCode3",
+                "Type": "string",
+                "Required": "false",
+                "Length": "525"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code4",
+                "Fieldlink": "TINErrorCode4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "529"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code5",
+                "Fieldlink": "TINErrorCode5",
+                "Type": "string",
+                "Required": "false",
+                "Length": "533"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code6",
+                "Fieldlink": "TINErrorCode6",
+                "Type": "string",
+                "Required": "false",
+                "Length": "537"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code7",
+                "Fieldlink": "TINErrorCode7",
+                "Type": "string",
+                "Required": "false",
+                "Length": "541"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code8",
+                "Fieldlink": "TINErrorCode8",
+                "Type": "string",
+                "Required": "false",
+                "Length": "545"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code9",
+                "Fieldlink": "TINErrorCode9",
+                "Type": "string",
+                "Required": "false",
+                "Length": "549"
+              },
+              {
+                "SourceFieldName": "Details.TIN_Error_Code10",
+                "Fieldlink": "TINErrorCode10",
+                "Type": "string",
+                "Required": "false",
+                "Length": "553"
+
+              },
+              {
+                "SourceFieldName": "Details.TIN/OfficeCodeAddressChangeFlag",
+                "Fieldlink": "officeCodeAddrChangeFlag",
+                "Type": "string",
+                "Required": "false",
+                "Length": "554"
+
+              },
+              {
+                "SourceFieldName": "Details.RecoveryAgentAddressChangeFlag",
+                "Fieldlink": "RecorveryAgentAddrChangeFlag",
+                "Type": "string",
+                "Required": "false",
+                "Length": "555"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentMailingName",
+                "Fieldlink": "submiitedRecorveryAgentmailingName",
+                "Type": "string",
+                "Required": "false",
+                "Length": "625"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentMailingAddressLine1",
+                "Fieldlink": "submittedRecoveAgentMailingAddressLine1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "675"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentMailingAddressLine2",
+                "Fieldlink": "submittedRecoveAgentMailingAddressLine2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "725"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentCity",
+                "Fieldlink": "SubmittedRecoveryAgentCity",
+                "Type": "string",
+                "Required": "false",
+                "Length": "755"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentState",
+                "Fieldlink": "SubmittedRecoveryAgentState",
+                "Type": "string",
+                "Required": "false",
+                "Length": "757"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentZip",
+                "Fieldlink": "SubmittedRecoveryAgentZip",
+                "Type": "string",
+                "Required": "false",
+                "Length": "762"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentZip+4",
+                "Fieldlink": "SubmittedRecoveryAgentZip+4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "766"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentMailingAddressLine1",
+                "Fieldlink": "AppliedRecoveryAgentMailingAddressLine1",
+                "Type": "string",
+                "Required": "false",
+                "Length": "816"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentMailingAddressLine2",
+                "Fieldlink": "AppliedRecoveryAgentMailingAddressLine2",
+                "Type": "string",
+                "Required": "false",
+                "Length": "866"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentCity",
+                "Fieldlink": "AppliedRecoveryAgentCity",
+                "Type": "string",
+                "Required": "false",
+                "Length": "896"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentState",
+                "Fieldlink": "AppliedRecoveryAgentState",
+                "Type": "string",
+                "Required": "false",
+                "Length": "898"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentZip",
+                "Fieldlink": "AppliedRecoveryAgentZip",
+                "Type": "string",
+                "Required": "false",
+                "Length": "903"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentZip+4",
+                "Fieldlink": "AppliedRecoveryAgentZip+4",
+                "Type": "string",
+                "Required": "false",
+                "Length": "907"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedTIN/OfficeCodePaperlessIndicator",
+                "Fieldlink": "SubmittedTIN/OfficeCodePaperlessIndicator",
+                "Type": "string",
+                "Required": "false",
+                "Length": "908"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedTIN/OfficeCodePaperlessIndicator",
+                "Fieldlink": "AppliedTIN/OfficeCodePaperlessIndicator",
+                "Type": "string",
+                "Required": "false",
+                "Length": "909"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentPaperlessIndicator",
+                "Fieldlink": "SubmittedRecoveryAgentPaperlessIndicator",
+                "Type": "string",
+                "Required": "false",
+                "Length": "910"
+
+              },
+              {
+                "SourceFieldName": "Details.SubmittedRecoveryAgentTIN",
+                "Fieldlink": "SubmittedRecoveryAgentTIN",
+                "Type": "string",
+                "Required": "false",
+                "Length": "919"
+
+              },
+              {
+                "SourceFieldName": "Details.AppliedRecoveryAgentPaperlessIndicator",
+                "Fieldlink": "AppliedRecoveryAgentPaperlessIndicator",
+                "Type": "string",
+                "Required": "false",
+                "Length": "920"
+
+              },
+              {
+                "SourceFieldName": "Details.ReserveForFutureUse3",
+                "Fieldlink": "ReserveForFutureUse3",
+                "Type": "string",
+                "Required": "false",
+                "Length": "1000"
+
+              }
+            ]
+            ////sbose34 added for RMA-RMA-102503-end
           }
         }
       }
@@ -5528,7 +5954,7 @@
       "CLAIMANTMMSEA": {
         "Fields": [
           //sbose34 added for MMSEA of Query Response
-          
+
           {
 
             "FieldName": "medicareId",
@@ -9860,10 +10286,217 @@
           {
             "FieldName": "trailerreservedforFutureUse2",
             "propertyname": "trailerreservedforFutureUse2"
+          },
+          // sbose34 added for RMA-102501-end
+          // sbose34 added for RMA-102503-start
+          {
+            "FieldName": "submittedTIN",
+            "propertyname": "submittedTIN"
+          },
+          {
+            "FieldName": "officeCode",
+            "propertyname": "officeCode"
+          },
+          {
+            "FieldName": "officecodeMailingName",
+            "propertyname": "officecodeMailingName"
+          },
+          {
+            "FieldName": "officecodeMailingAddressLine1",
+            "propertyname": "officecodeMailingAddressLine1"
+          },
+          {
+            "FieldName": "officecodeMailingAddressLine2",
+            "propertyname": "officecodeMailingAddressLine2"
+          },
+          {
+            "FieldName": "submittedofficeCodeCity",
+            "propertyname": "submittedofficeCodeCity"
+          },
+          {
+            "FieldName": "submittedofficeCodeState",
+            "propertyname": "submittedofficeCodeState"
+          },
+          {
+            "FieldName": "submittedofficeCodeZip",
+            "propertyname": "submittedofficeCodeZip"
+          },
+          {
+            "FieldName": "submittedofficeCodeZip+4",
+            "propertyname": "submittedofficeCodeZip+4"
+          },
+          {
+            "FieldName": "AppliedofficeCodeMailingAddressLine1",
+            "propertyname": "AppliedofficeCodeMailingAddressLine1"
+          },
+          {
+            "FieldName": "AppliedofficeCodeMailingAddressLine2",
+            "propertyname": "AppliedofficeCodeMailingAddressLine2"
+          },
+          {
+            "FieldName": "AppliedofficeCodeCity",
+            "propertyname": "AppliedofficeCodeCity"
+          },
+          {
+            "FieldName": "AppliedofficeCodeState",
+            "propertyname": "AppliedofficeCodeState"
+          },
+          {
+            "FieldName": "AppliedofficeCodeZip",
+            "propertyname": "AppliedofficeCodeZip"
+          },
+          {
+            "FieldName": "AppliedofficeCodeZip+4",
+            "propertyname": "AppliedofficeCodeZip+4"
+          },
+          {
+            "FieldName": "submittedforeignadddr1",
+            "propertyname": "submittedforeignadddr1"
+          },
+          {
+            "FieldName": "submittedforeignadddr2",
+            "propertyname": "submittedforeignadddr2"
+          },
+          {
+            "FieldName": "submittedforeignadddr3",
+            "propertyname": "submittedforeignadddr3"
+          },
+          {
+            "FieldName": "submittedforeignadddr4",
+            "propertyname": "submittedforeignadddr4"
+          },
+          {
+            "FieldName": "TINDispCode",
+            "propertyname": "TINDispCode"
+          },
+          {
+            "FieldName": "TINErrorCode1",
+            "propertyname": "TINErrorCode1"
+          },
+          {
+            "FieldName": "TINErrorCode2",
+            "propertyname": "TINErrorCode2"
+          },
+          {
+            "FieldName": "TINErrorCode3",
+            "propertyname": "TINErrorCode3"
+          },
+          {
+            "FieldName": "TINErrorCode4",
+            "propertyname": "TINErrorCode4"
+          },
+          {
+            "FieldName": "TINErrorCode5",
+            "propertyname": "TINErrorCode5"
+          },
+          {
+            "FieldName": "TINErrorCode6",
+            "propertyname": "TINErrorCode6"
+          },
+          {
+            "FieldName": "TINErrorCode7",
+            "propertyname": "TINErrorCode7"
+          },
+          {
+            "FieldName": "TINErrorCode8",
+            "propertyname": "TINErrorCode8"
+          },
+          {
+            "FieldName": "TINErrorCode9",
+            "propertyname": "TINErrorCode9"
+          },
+          {
+            "FieldName": "TINErrorCode10",
+            "propertyname": "TINErrorCode10"
+          },
+          {
+            "FieldName": "officeCodeAddrChangeFlag",
+            "propertyname": "officeCodeAddrChangeFlag"
+          },
+          {
+            "FieldName": "RecorveryAgentAddrChangeFlag",
+            "propertyname": "RecorveryAgentAddrChangeFlag"
+          },
+          {
+            "FieldName": "submiitedRecorveryAgentmailingName",
+            "propertyname": "submiitedRecorveryAgentmailingName"
+          },
+          {
+            "FieldName": "submittedRecoveAgentMailingAddressLine1",
+            "propertyname": "submittedRecoveAgentMailingAddressLine1"
+          },
+          {
+            "FieldName": "submittedRecoveAgentMailingAddressLine2",
+            "propertyname": "submittedRecoveAgentMailingAddressLine2"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentCity",
+            "propertyname": "SubmittedRecoveryAgentCity"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentState",
+            "propertyname": "SubmittedRecoveryAgentState"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentZip",
+            "propertyname": "SubmittedRecoveryAgentZip"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentZip+4",
+            "propertyname": "SubmittedRecoveryAgentZip+4"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentMailingAddressLine1",
+            "propertyname": "AppliedRecoveryAgentMailingAddressLine1"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentMailingAddressLine2",
+            "propertyname": "AppliedRecoveryAgentMailingAddressLine2"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentCity",
+            "propertyname": "AppliedRecoveryAgentCity"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentState",
+            "propertyname": "AppliedRecoveryAgentState"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentZip",
+            "propertyname": "AppliedRecoveryAgentZip"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentZip+4",
+            "propertyname": "AppliedRecoveryAgentZip+4"
+          },
+          {
+            "FieldName": "SubmittedTIN/OfficeCodePaperlessIndicator",
+            "propertyname": "SubmittedTIN/OfficeCodePaperlessIndicator"
+          },
+          {
+            "FieldName": "AppliedTIN/OfficeCodePaperlessIndicator",
+            "propertyname": "AppliedTIN/OfficeCodePaperlessIndicator"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentPaperlessIndicator",
+            "propertyname": "SubmittedRecoveryAgentPaperlessIndicator"
+          },
+          {
+            "FieldName": "SubmittedRecoveryAgentTIN",
+            "propertyname": "SubmittedRecoveryAgentTIN"
+          },
+          {
+            "FieldName": "AppliedRecoveryAgentPaperlessIndicator",
+            "propertyname": "AppliedRecoveryAgentPaperlessIndicator"
+          },
+          {
+            "FieldName": "ReserveForFutureUse3",
+            "propertyname": "ReserveForFutureUse3"
           }
+          // sbose34 added for RMA-102503-end
         ]
       }
-      // sbose34 added for RMA-102501-end
+      
     }
   }
 }
