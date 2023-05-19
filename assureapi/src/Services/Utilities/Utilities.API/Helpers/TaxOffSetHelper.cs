@@ -519,9 +519,9 @@ namespace Utilities.API.Helpers
                 }
             }
 
-            var hasOffsetsduplicates = taxoffsetList.Offsets.GroupBy(x => x.TransId).Where(g => g.Count() > 1).Select(y => y.Key).ToList();
+            var hasOffsetsduplicates = taxoffsetList.Offsets.Where(x => x.TransId != 0).GroupBy(x => x.TransId).Any(g => g.Count() > 1);
 
-            if (hasOffsetsduplicates.Any())
+            if (hasOffsetsduplicates)
             {
                 throw new RMAppException(Globalization.GetString("Validation.lbloffsetsValidForm.Error", objUserLogin.ClientId));
             }
