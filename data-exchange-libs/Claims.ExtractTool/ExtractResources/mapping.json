@@ -4747,7 +4747,7 @@
         {
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
-          "exportfilename": "Query Input",
+          "exportfilename": "{Optionset.AdditionalSettings.RREID}Query Input",
           "appendDateTime": true,
           "exportFileExtention": "",
           "createjobfolder": false,
@@ -4761,7 +4761,7 @@
       "DisplayTrailerRecord": true,
       "preextractruleengine": true,
       "postextractruleengine": true,
-      "sortcolumns": "",
+      "sortcolumns": "d10d87e2add259a2317cf6207d6a9929f4ac56ace11408e0afefeed75ea7647c",
       "PrimaryFields": [ "ClaimantRowId"],
       "ExportToolDiaryDetails": {
         "AttatchTable": "CLAIM",

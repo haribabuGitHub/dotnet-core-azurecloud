@@ -524,6 +524,9 @@ namespace Claims.ExtractTool.Services
         {
             _mapping.ExportDetails.ForEach(x =>
             {
+                string FileNAme = x.ExportFileName;
+                _helper.ReplacePropertyWithDynamicValue(ref FileNAme);
+                x.ExportFileName = FileNAme;
                 ExportFormmaters[x.ExportFormat].WriteDocument(x);
                 if (!string.IsNullOrEmpty(x.LogFileName))
                 {

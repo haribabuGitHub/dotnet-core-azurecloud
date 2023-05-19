@@ -893,6 +893,26 @@ namespace Claims.ExtractTool.Services
             return CommaSepartedPrimaryKeyValues;
         }
 
+        public void ReplacePropertyWithDynamicValue(ref string StringToReplace)
+        {
+            Regex regex = MyRegex();
+            var matches = regex.Matches(StringToReplace);
+            foreach (Match mt in matches)
+            {
+                string ValueSource = mt.Value.ToLower().Substring(0, mt.Value.LastIndexOf("."));
+                ValueSource = ValueSource.Replace("{", "");
+                ValueSource = ValueSource.Replace("}", "");
+                string Key = mt.Value.Substring(mt.Value.LastIndexOf(".") + 1);
+                Key = Key.Replace("{", "");
+                Key = Key.Replace("}", "");
+                switch (ValueSource)
+                {
+                    case "optionset.additionalsettings":                        
+                        StringToReplace = StringToReplace.Replace(mt.Value, GetValueFromAdditionalSettingsForSelf(Key));
+                        break;
+                }
+            }
+        }
         [GeneratedRegex("{(.*?)}")]
         private static partial Regex MyRegex();
     }
