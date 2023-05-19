@@ -5542,7 +5542,7 @@
                 "SourceFieldName": "Details.Submitted TIN",
                 "Fieldlink": "submittedTIN",
                 "Type": "int",
-                "Required": "false",
+                "Required": "true",
                 "Length": "22"
 
               },
@@ -5693,7 +5693,7 @@
                 "SourceFieldName": "Details.TINDispCode",
                 "Fieldlink": "TINDispCode",
                 "Type": "string",
-                "Required": "false",
+                "Required": "true",
                 "Length": "513"
 
               },
