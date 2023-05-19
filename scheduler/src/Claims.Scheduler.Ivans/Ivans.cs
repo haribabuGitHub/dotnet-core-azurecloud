@@ -220,19 +220,42 @@
                             objRoot.ClaimNumber = sClaimNumber;
                             json.Append("Claim Executed, ");                           
 
-                            if (FromDate != null && iClaimId > 0)
-                            {
-                                GetClaimant(oUserLogin, iClaimId, ref objRoot);
-                                json.AppendLine("Claimant Executed, ");
-
-                            }
-                        }
+                    if (FromDate != null && iClaimId > 0)
+                    {
+                        GetClaimant(oUserLogin, iClaimId, ref objRoot);
+                        json.AppendLine("Claimant Executed, ");
+                        
+                        GetAdjuster(oUserLogin, iClaimId, ref objRoot);
+                        json.AppendLine("Adjuster Executed, ");
+                        
                     }
+                }
+                }
 
 
                 }
             }
                 return Convert.ToString(json)!;
+        }
+        /// <summary>
+        /// GetAllClaimsAccordingNodes
+        /// </summary>
+        /// <param name="ActivityIds"></param>
+        /// <param name="objConfig"></param>
+        /// <param name="FromDate"></param>
+        /// <returns></returns>
+        private static string GetAllClaimsAccordingNodes(List<Codes> ActivityIds, Dictionary<string, object> objConfig,string FromDate) 
+        {
+            StringBuilder sSQLClaimsNodes = new();
+            if (ActivityIds != null)
+            {
+                for (int i1 = 0; i1 < ActivityIds.Count; i1++)
+                {
+                    Codes? item = ActivityIds[i1];
+                    sSQLClaimsNodes.Append(GetAllClaimIds(objConfig, item, FromDate));
+                }
+            }
+            return sSQLClaimsNodes.ToString();
         }
         /// <summary>
         /// Preparing Json for Ivans.
@@ -246,43 +269,37 @@
         private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot)
         {
             string? sConfigJson = string.Empty;
-            string? FromDate ;
+            string? FromDate= string.Empty;
             string? jsonForIvans = string.Empty;
             string? DttmLastRun = string.Empty;
             StringBuilder sSQL = new();
-            Dictionary<string, object>? objConfig;
+            Dictionary<string, object>? objConfig= new();
 
             sConfigJson = GetConfigJson(sSQL, sConfigJson, TaskManagerDataSource, iOptionSetId);
 
 
             if (!string.IsNullOrEmpty(sConfigJson))
             {
-                objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(sConfigJson);
-
-                if (objConfig != null)
+                objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(sConfigJson);               
+            }
+            if (objConfig != null)
+            {
+                FromDate = (objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun;
+               
+            }
+            if (FromDate != null)
+            {
+                if (objConfig != null && objConfig.TryGetValue("ActivityIds", out object? valueActivityIds))
                 {
-                    FromDate = (objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun;
-                    if (FromDate != null)
-                    {
-                        if (objConfig.TryGetValue("ActivityIds", out object? valueActivityIds))
-                    {
-                        string? sActivityIds = JsonConvert.SerializeObject(valueActivityIds);
-                        List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
-                        sSQL.Clear();
-
-                        if (ActivityIds != null)
-                        {
-                            for (int i1 = 0; i1 < ActivityIds.Count; i1++)
-                            {
-                                Codes? item = ActivityIds[i1];
-                                sSQL.Append(GetAllClaimIds(objConfig, item, FromDate));
-                            }
-                        }
-                    }
+                    string? sActivityIds = JsonConvert.SerializeObject(valueActivityIds);
+                    List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
+                    sSQL.Clear();
                     
-                        jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot);
-                    }
+                    sSQL.Append(GetAllClaimsAccordingNodes(ActivityIds!, objConfig, FromDate));
+                  
                 }
+
+                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot);
             }
             return Convert.ToString(jsonForIvans);
         }
@@ -404,7 +421,105 @@
                 throw;
             }
             
-        }       
+        }
+
+        /// <summary>
+        /// GetAdjuster
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="iClaimId"></param>
+        /// <param name="objRoot"></param>
+        /// <returns></returns>
+        private void GetAdjuster(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        {
+            string sSQL;
+            int state;
+            try
+            {
+                sSQL = "SELECT ADJUSTER_EID FROM CLAIM_ADJUSTER WHERE CLAIM_ID = " + iClaimId;
+
+
+                List<AdjusterPartyInfo> AdjusterPartiesInfoList = new List<AdjusterPartyInfo>();
+                List<AdjusterParty>  adjusterPartiesList = new List<AdjusterParty>();
+                state = 0;
+                using (DbReader objRdrr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                {
+
+                    if (objRdrr.Read())
+                    {
+                        sSQL = "SELECT CA.ADJUSTER_EID,CA.DTTM_RCD_LAST_UPD,E.CITY,E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4,E.EMAIL_ADDRESS, AP.PHONE_NO,E.FIRST_NAME,E.LAST_NAME FROM CLAIM_ADJUSTER CA INNER JOIN CLAIM C ON C.CLAIM_ID=CA.CLAIM_ID INNER JOIN ENTITY E ON E.ENTITY_ID=CA.ADJUSTER_EID LEFT JOIN ENTITY_X_ADDRESSES EA ON EA.ENTITY_ID = E.ENTITY_ID INNER JOIN ADDRESS A ON A.ADDRESS_ID = EA.ADDRESS_ID LEFT JOIN ADDRESS_X_PHONEINFO AP ON AP.ENTITY_ID = EA.ENTITY_ID WHERE C.CLAIM_ID = " + iClaimId + " AND CA.CURRENT_ADJ_FLAG = -1 AND " + " CA.ADJUSTER_EID = " + objRdrr.GetInt("ADJUSTER_EID");
+                        using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                        {
+
+                            if (objRdr.Read())
+                            {
+                                AdjusterParty adjusterParties = new AdjusterParty();
+                                AdjusterPartyInfo AdjusterPartyInfo = new AdjusterPartyInfo();
+                                AdjusterPartyInfo.AdjusterId = Convert.ToString(objRdr.GetInt("ADJUSTER_EID"));
+                                DateTime assignedDate = Conversion.ToDate(objRdr.GetString("DTTM_RCD_LAST_UPD"));
+                                AdjusterPartyInfo.AssignedDt = assignedDate.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
+                                GeneralPartyInfo GeneralPartyInfo = new GeneralPartyInfo();
+                                Address Address = new Address();
+                                Address.City = objRdr.GetString("CITY");
+                                Address.PostalCd = objRdr.GetString("ZIP_CODE");
+                                state = objRdr.GetInt("STATE_ID");
+                                sSQL = "SELECT STATE_ID FROM STATES WHERE STATE_ROW_ID = " + state;
+                                using (DbReader objRdrState = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                                {
+
+                                    if (objRdrState.Read())
+                                    {
+                                        Address.StateProvCd = objRdrState.GetString("STATE_ID");
+                                    }
+                                }
+
+
+                                Address.Addr1 = objRdr.GetString("ADDR1");
+                                Address.Addr2 = objRdr.GetString("ADDR2");
+                                Address.Addr3 = objRdr.GetString("ADDR3");
+                                Address.Addr4 = objRdr.GetString("ADDR4");
+
+                                Communication Communication = new Communication();
+                                Communication.Email = objRdr.GetString("EMAIL_ADDRESS");
+                                List<Phone> PhoneInfoList = new List<Phone>();
+                                Phone phoneInfo = new Phone();
+                                phoneInfo.CommunicationUseCd = "";
+                                phoneInfo.PhoneType = "Phone";
+                                phoneInfo.PhoneNumber = objRdr.GetString("PHONE_NO");
+                                PhoneInfoList.Add(phoneInfo);
+                                Communication.Phone = PhoneInfoList;
+
+                                Name objName = new Name();
+                                objName.CommercialName = "";
+                                objName.PersonalFirst = objRdr.GetString("FIRST_NAME");
+                                objName.PersonalLast = objRdr.GetString("LAST_NAME");
+                                objName.PersonalOther = "";
+
+
+                                GeneralPartyInfo.Address = Address;
+                                GeneralPartyInfo.Communication = Communication;
+
+                                adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
+                                adjusterParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
+                                adjusterParties.GeneralPartyInfo.Name = objName;
+                                AdjusterPartyInfo.Communication= Communication;
+                                
+                                adjusterParties.AdjusterPartyInfo=AdjusterPartyInfo;
+                                AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
+                                adjusterPartiesList.Add(adjusterParties);
+                                objRoot.AdjusterParties= adjusterPartiesList;
+
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError(ex.Message);
+                throw;
+            }
+        }
         #endregion IvansJsonMethods
     }
 }
