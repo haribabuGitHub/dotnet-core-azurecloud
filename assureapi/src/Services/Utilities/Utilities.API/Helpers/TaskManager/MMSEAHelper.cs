@@ -179,7 +179,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             List<SubTaskType> lstItem = new List<SubTaskType>();
 
-            string sql = "SELECT ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT FROM ENTITY_X_MMSEA "
+            string sql = "SELECT DISTINCT ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT FROM ENTITY_X_MMSEA "
                     + " LEFT OUTER JOIN ENTITY ON ENTITY_X_MMSEA.ENTITY_ID=ENTITY.ENTITY_ID";
 
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
