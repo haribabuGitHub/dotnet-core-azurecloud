@@ -5726,6 +5726,60 @@
           "profile": "Fixed20SpaceProfile"
         },
         {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40fb89663e45137059490346d0ad02192c",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Code(Field 78)",
+          "Text": "ORMIndicator",
+          "profile": "Fixed1LengthFN"
+        },
+        {
+          "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f40f73fdb0fd10d2790e4c27075c2686dfe",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA ORM Date(Field 79)",
+          "Text": "ORMTerminationDate",
+          "profile": "Fixed8LengthORMDate"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "Claim Search->Claimant MMSEA->TPOC (Total Payment Obligation to the Claimant)) Start Date (Field 80)",
+          "Text": "TPOCPaymentStartDate",
+          "profile": "Fixed8LengthORMDate"
+        },
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b204935b269824419c7f1",
+          "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Amount (Field 81)",
+          "Text": "TPOCAmount",
+          "profile": "Fixed11Length"
+        },
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471d5dcbda30c11f124a9d30ad56ee1b20493ac492554649286f",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
+          "Text": "FundingDelayedBeyondTPOCStartDate",
+          "profile": "Fixed8LengthORMDate"
+        },        
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471dc04017173ceea8530cd12d68248effcc161d4e46f5ef8ee7",
+          "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Judgement Date",
+          "Text": "TPOCJudgmentDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471d40cbe6cb34efef8a8de40315f2dda1ef11a6ed0e5cb36580",
+          "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Payment Date",
+          "Text": "TPOCPaymentDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471d7d1b53a4ae6fb92c737f06b786cd54f19668e02f12db275d",
+          "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Agreement Date",
+          "Text": "TPOCAgreementDate",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "",
+          "fieldDescription": "(Field 83)",
+          "Text": "ReservedForFutureUse",
+          "profile": "Fixed20SpaceProfile"
+        },
+        {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c06225062f70e39815541b09de0406a6e0a",
           "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Beneficiary Type(Field 84)",
           "Text": "PartiesToClaimRelationshipToBeneficiaryType",
