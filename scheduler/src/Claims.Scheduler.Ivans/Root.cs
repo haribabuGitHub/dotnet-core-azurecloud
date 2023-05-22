@@ -2,12 +2,11 @@
 {
     internal class Root
     {
-        
+        public List<AdjusterParty> ? AdjusterParties { get; set; }
         public string ? ClaimNumber { get; set; }
         public string ? ClaimReportedDt { get; set; }
         public string ? ClaimStatusCd { get; set; }
-        public List<ClaimantParty>? ClaimantParties { get; set; }
-        
+        public List<ClaimantParty>? ClaimantParties { get; set; }        
         public string? ClaimsActivityCd { get; set; }
 
         
