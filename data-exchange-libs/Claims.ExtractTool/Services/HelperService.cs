@@ -881,18 +881,6 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        public string GetUniqueIdentifierValueForValidationLog(Dictionary<string, object> CurrentInputObject)
-        {
-            List<string> lstPrimaryFieldValues = new List<string>();
-            string CommaSepartedPrimaryKeyValues = string.Empty;
-            foreach (string primarykey in _globals.CurrentMappingObject.PrimaryFields)
-            {
-                lstPrimaryFieldValues.Add(GetPrimaryFieldValue(CurrentInputObject, primarykey));
-                CommaSepartedPrimaryKeyValues = string.Join(",", lstPrimaryFieldValues);
-            }
-            return CommaSepartedPrimaryKeyValues;
-        }
-
         public void ReplacePropertyWithDynamicValue(ref string StringToReplace)
         {
             Regex regex = MyRegex();
@@ -907,12 +895,25 @@ namespace Claims.ExtractTool.Services
                 Key = Key.Replace("}", "");
                 switch (ValueSource)
                 {
-                    case "optionset.additionalsettings":                        
+                    case "optionset.additionalsettings":
                         StringToReplace = StringToReplace.Replace(mt.Value, GetValueFromAdditionalSettingsForSelf(Key));
                         break;
                 }
             }
         }
+
+        public string GetUniqueIdentifierValueForValidationLog(Dictionary<string, object> CurrentInputObject)
+        {
+            List<string> lstPrimaryFieldValues = new List<string>();
+            string CommaSepartedPrimaryKeyValues = string.Empty;
+            foreach (string primarykey in _globals.CurrentMappingObject.PrimaryFields)
+            {
+                lstPrimaryFieldValues.Add(GetPrimaryFieldValue(CurrentInputObject, primarykey));
+                CommaSepartedPrimaryKeyValues = string.Join(",", lstPrimaryFieldValues);
+            }
+            return CommaSepartedPrimaryKeyValues;
+        }
+        
         [GeneratedRegex("{(.*?)}")]
         private static partial Regex MyRegex();
     }
