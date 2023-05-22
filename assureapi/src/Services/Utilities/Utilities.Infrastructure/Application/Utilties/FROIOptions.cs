@@ -1281,7 +1281,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				string sTN = GetNodevalue(p_objXmlDoc, "//TNParentOption");
 				objparams.Add("sTN", sTN);
 
-				string sTNOrgHier = sTN.Equals("1") ? GetNodevalue(p_objXmlDoc, "//TNParentOption") : "0";
+				string sTNOrgHier = sTN.Equals("1") ? GetNodevalue(p_objXmlDoc, "//TNOrgHier") : "0";
 				objparams.Add("sTNOrgHier", sTNOrgHier);
 
 				string sTNDefID = sTN.Equals("2") ? p_objXmlDoc.SelectSingleNode("//TNDefID").Attributes.GetNamedItem("codeid").InnerText : "0";
