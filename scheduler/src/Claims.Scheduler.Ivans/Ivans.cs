@@ -249,14 +249,26 @@
             StringBuilder sSQLClaimsNodes = new();
             if (ActivityIds != null)
             {
-                for (int i1 = 0; i1 < ActivityIds.Count; i1++)
+                for (int iCounter = 0; iCounter < ActivityIds.Count; iCounter++)
                 {
-                    Codes? item = ActivityIds[i1];
+                    Codes? item = ActivityIds[iCounter];
                     sSQLClaimsNodes.Append(GetAllClaimIds(objConfig, item, FromDate));
                 }
             }
             return sSQLClaimsNodes.ToString();
         }
+
+        /// <summary>
+        /// GetFromDate
+        /// </summary>
+        /// <param name="objConfig"></param>
+        /// <param name="DttmLastRun"></param>
+        /// <returns></returns>
+        private static string GetFromDate(Dictionary<string, object> objConfig, string? DttmLastRun)
+        {
+            return ((objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun)!;
+        }
+
         /// <summary>
         /// Preparing Json for Ivans.
         /// </summary>
@@ -284,7 +296,7 @@
             }
             if (objConfig != null)
             {
-                FromDate = (objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun;
+                FromDate = GetFromDate(objConfig, DttmLastRun);
 
             }
             if (FromDate != null)
@@ -477,7 +489,7 @@
                             object objRdrState = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
                             if (objRdrState != null)
                             {
-                                Address.StateProvCd = objRdrState.ToString();                                
+                                Address.StateProvCd = objRdrState.ToString();
 
                             }
 
