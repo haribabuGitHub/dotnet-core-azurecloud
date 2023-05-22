@@ -709,6 +709,7 @@ namespace Search.Infrastructure.Helpers
                         }
 
                         result = tmp + filler + tmpResult;
+                        codeId = moduleSpecificData;
                         break;
                     case GlobalConstants.ENTITY_LIST:
                     case GlobalConstants.ENTITY:
