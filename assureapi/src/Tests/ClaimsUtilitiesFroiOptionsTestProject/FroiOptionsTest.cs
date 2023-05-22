@@ -22,7 +22,7 @@ namespace ClaimsUtilitiesFroiOptionsTestProject
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models.FroiOptions;
-    
+
     /// <summary>
     /// The FroiOptionsTest Class.
     /// </summary>
