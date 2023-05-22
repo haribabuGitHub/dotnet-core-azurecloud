@@ -456,8 +456,7 @@
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new List<AdjusterPartyInfo>();
-                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();
-                state = 0;
+                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();                
                 object objRdrr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
                 if (objRdrr != null)
                 {
@@ -535,7 +534,7 @@
             }
             catch (Exception ex)
             {
-                this.jobLogger.LogError(ex.Message);
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
                 throw;
             }
         }
