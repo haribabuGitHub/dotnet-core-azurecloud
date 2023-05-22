@@ -248,7 +248,7 @@ namespace Utilities.API.Helpers
             jurisOption.Description = 1;
             jurisOption.ClaimAdministrator = 1;
             jurisOption.Carrier = 3;
-            jurisOption.CheckStatusOpt = 1;
+            jurisOption.CheckStatusOpt = 0;
             jurisOption.ContactInfo = 1;
             jurisOption.UseTitle = 0;
             jurisOption.PreparerInfo = 3;
