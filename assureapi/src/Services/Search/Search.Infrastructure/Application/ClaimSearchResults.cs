@@ -78,8 +78,10 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT.MMSEA_CLAIMANT_EID", "CLAIMANT_X_MMS_CLT_BEN_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_BEN_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_ENTITY");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_MMSEA.CLAIMANT_ROW_ID", "CLAIMANT_X_MMS_CLT.CLAIMANT_ROW_ID", "CLAIMANT_X_MMS_CLT");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_ENTITY");
+            objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT.MMSEA_CLMNT_RP_EID", "CLAIMANT_X_MMS_CLT_REP_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_REP_ENTITY");
             objSearchResults.Tablelist.Add("CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT_REP_ENTITY.PARENT_EID", "CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
