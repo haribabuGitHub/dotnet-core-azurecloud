@@ -456,7 +456,7 @@ namespace Claims.CodesAPI.Controllers
         /// The Codes Action.
         /// </summary>
         /// <returns>Codes.</returns>
-        [Route("userlookup/{codetablename}/{formname}", Name = "QuickLookUpUser")]
+        [Route("entities/{codetablename}/{formname}", Name = "QuickLookUpUser")]
         [HttpGet]
         public async Task<IActionResult> GetQuickUserLookupList()
         {
