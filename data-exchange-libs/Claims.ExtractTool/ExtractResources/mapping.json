@@ -5509,8 +5509,8 @@
           "profile": "Fixed9LengthTINMMSEA"
         },
         {
-          "fieldLink": "fa28b2b575784bedcd0b70aa12e0482a9846948d882ae5b10eff42dc90f6a839",
-          "fieldDescription": "Claim Search->POLICY->Policy Info->Policy Number(Field 54)",
+          "fieldLink": "d10d87e2add259a2ec1708d1fafda9bf0e619ff3be3f2ea0698e1d2d49d9a326",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Primary Policy Id(Field 54)",
           "Text": "PolicyNumber",
           "profile": "Fixed30SpaceProfilePolicyNumMMSEA"
         },
@@ -7958,7 +7958,9 @@
         "position": "prepend"
       },
       "Fixed30SpaceProfilePolicyNumMMSEA": {
-        "length": 30
+        "length": 30,
+        "chartoappend": "0",
+        "position": "append"
       },
       "Fixed10LengthPlanContactPhone": {
         "length": 10,
@@ -8302,6 +8304,12 @@
       },
       "Fixed8LengthYYYYMMDD": {
         "length": 8,
+        "dateformat": "yyyyMMdd"
+      },
+      "Fixed8LengthORMDate": {
+        "length": 8,
+        "chartoappend": "0",
+        "position": "append",
         "dateformat": "yyyyMMdd"
       },
       "DefaultConstantR": {
