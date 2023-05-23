@@ -5898,33 +5898,32 @@
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b76995805b25d4a949663139d92beb2b2d90880",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Last Name(Field 100)",
-          "Text": "PartiesToClaim-RepresentativeLastName",
+          "Text": "PartiesToClaimRepresentativeLastName",
           "profile": "Fixed40Length"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b76995834a372b33c7bcefa6cb506c6f26f799b",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative First Name(Field 101)",
           "Text": "PartiesToClaimRepresentativeFirstName",
-          "profile": "Fixed30Length"
+          "profile": "Fixed30SpaceProfile"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb440409ded7cc308d6a5c98aca8ac0af504aeec49ebb7d35c52b0d0a0bcb2f4b25b",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Firm First Name(Field 102)",
           "Text": "PartiesToClaimRepresentativeFirmFirstName",
-          "profile": "Fixed70Length"
+          "profile": "Fixed70SpaceProfile"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb440409ded7cc308d6a5c98aca8ac0af5044d92877be1a0167b42222c80145e43ed",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Firm Last Name(Field 102)",
-          "Text": "PartiesToClaimRepresentativeLastName",
+          "Text": "PartiesToClaimRepresentativeFirmLastName",
           "profile": "IgnoreFieldInExtract"
         },
-
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699584ff9ff4b947488738cc3f823a0e16162",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Tax Id(Field 103)",
           "Text": "PartiesToClaimRepresentativeTaxId",
-          "profile": "Fixed9LengthTaxIdMMSEA"
+          "profile": "Fixed9LengthTaxId"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699588e8ba88a53604c4886d9c1b9962632b7",
@@ -5949,6 +5948,12 @@
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative State(Field 107)",
           "Text": "PartiesToClaimRepresentativeState",
           "profile": "Fixed2Lengthstate"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b7699580fba703930ebd51ae503fc234b963d18",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Representative Country",
+          "Text": "PartiesToClaimRepresentativeCountryCode",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4400eaee259b769958deebe91988687c11ddd94b7928e4bf99",
