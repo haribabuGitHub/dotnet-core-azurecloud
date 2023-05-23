@@ -5023,7 +5023,7 @@
         {
           "exportformat": "FIXEDLENGTH",
           "exportfolder": "",
-          "exportfilename": "Claim Input",
+          "exportfilename": "{Optionset.AdditionalSettings.RREID}Claim Input",
           "appendDateTime": true,
           "exportFileExtention": "",
           "createjobfolder": false,
@@ -5795,7 +5795,7 @@
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb4402d1846ca4ab3c06225062f70e39815541b09de0406a6e0a",
           "fieldDescription": "Claim Search->MMSEA Claimant->Claimant MMSEA->Parties To Claim - Beneficiary Type(Field 84)",
           "Text": "PartiesToClaimRelationshipToBeneficiaryType",
-          "profile": "Fixed1LengthMMSEAShortCode"
+          "profile": "Fixed1SpaceProfile"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f22bab7b10eff0b2c30fca5a89bf9f97d",
@@ -5806,26 +5806,22 @@
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4faaa11007c6e8f494da295ef666dec927",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Last Name(Field 86)",
-          "Text": "PartiesToClaimBeneficiaryLastName",
-          "profile": "Fixed40Length"
+          "Text": "PartiesToClaimBeneficiaryLastName"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f6367151afc71b28fb0abf17929494e4f",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary First Name(Field 87)",
-          "Text": "PartiesToClaimBeneficiaryFirstName",
-          "profile": "Fixed30Length"
+          "Text": "PartiesToClaimBeneficiaryFirstName"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f0f24de996480e4889e68712a8af64f45",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Middle Name(Field 88)",
-          "Text": "PartiesToClaimBeneficiaryMiddleName",
-          "profile": "Fixed1SpaceProfile"
+          "Text": "PartiesToClaimBeneficiaryMiddleName"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4faaa11007c6e8f494da295ef666dec927",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Last Name(Field 89)",
-          "Text": "PartiesToClaimBeneficiaryOrganizationName",
-          "profile": "IgnoreFieldInExtract"
+          "Text": "PartiesToClaimBeneficiaryOrganizationName"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fa6c26307a340a86f576fdf8d8ca57903",
@@ -5849,7 +5845,7 @@
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f242b759f6aa97e61effd0d2caf2e01c8",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary State(Field 93)",
           "Text": "PartiesToClaimBeneficiaryState",
-          "profile": "Fixed2SpaceProfile"
+          "profile": "Fixed2Lengthstate"
         },
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f5e4c2740ae05682a6aa086dfb7369322",
@@ -5866,7 +5862,7 @@
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fe2ce20fa72d757505cd29c8dc6bc536b",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Office Phone(Field 96)",
-          "Text": "PartiesToClaimBeneficiaryOfficePhone",
+          "Text": "PartiesToClaimBeneficiaryPhone",
           "profile": "Fixed10LengthPhone"
         },
         {
@@ -5878,8 +5874,14 @@
         {
           "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4fe2ce20fa72d757505cd29c8dc6bc536b",
           "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Office Phone(Field 97)",
-          "Text": "PartiesToClaimBeneficiaryOfficePhoneExtension",
+          "Text": "PartiesToClaimBeneficiaryPhoneExtension",
           "profile": "Fixed5SpaceProfile"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23a7959126655ae660fe17ed6f963bb44568ed75dbbe86f4f2c3aec013acc8e0fbb76f17b3d65c221",
+          "fieldDescription": "Claim Search->Claimant MMSEA->Parties To Claim - Beneficiary Country",
+          "Text": "PartiesToClaimBeneficiaryCountry",
+          "profile": "IgnoreFieldInExtract"
         },
         {
           "fieldLink": "",
@@ -9017,12 +9019,6 @@
       "Fixed40Length": {
         "length": 40,
         "chartoappend": " ",
-        "position": "append"
-      },
-      "Fixed1LengthMMSEAShortCode": {
-        "length": 1,
-        "chartoappend": " ",
-        "displayshortcodeonly": true,
         "position": "append"
       },
       "Fixed1LengthMiddleName": {
