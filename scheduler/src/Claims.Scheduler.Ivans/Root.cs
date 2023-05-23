@@ -8,7 +8,6 @@
         public string ? ClaimStatusCd { get; set; }
         public List<ClaimantParty>? ClaimantParties { get; set; }        
         public string? ClaimsActivityCd { get; set; }
-
-        
+        public List<ReserveAdjustment> ? ReserveAdjustments  { get; set; }
     }
 }

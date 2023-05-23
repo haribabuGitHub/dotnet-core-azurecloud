@@ -71,14 +71,15 @@
             if (oUserLogin != null)
             {
                 Root objRoot = new();
-                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot);
+                IvansJson objIvansJson = new();
+                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot, ref objIvansJson);
                 if (JsonResponse == null || JsonResponse == "")
                 {
                     Response = "no record found";
                 }
                 else
                 {
-                    String Result = JsonConvert.SerializeObject(objRoot);
+                    String Result = JsonConvert.SerializeObject(objIvansJson);
                     jobLogger.LogInformation("Ivans Json {Json}", Convert.ToString(Result));
                     Response = "success";
                 }
@@ -187,13 +188,14 @@
             return sSQLForClaims;
 
         }
-        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot)
+        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot, ref IvansJson objIvansJson)
         {
             string sClaimNumber = string.Empty;
             StringBuilder sbSQL = new();
             StringBuilder? json = new();
             json.AppendLine("Job Started, ");
-            int iClaimId;
+            int iClaimId;            
+            List<Root> RootList = new();
             if (!string.IsNullOrEmpty(sSQLForClaims))
             {
                 using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims.Substring(1, sSQLForClaims.Length - 7)))
@@ -228,6 +230,11 @@
                                 GetAdjuster(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Adjuster Executed, ");
 
+                                GetReserveAdjustment(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Reserve Adjustment Executed, ");
+                               
+                                RootList.Add(objRoot);                               
+
                             }
                         }
                     }
@@ -235,6 +242,7 @@
 
                 }
             }
+            objIvansJson.IvansRoot = RootList;
             return Convert.ToString(json)!;
         }
         /// <summary>
@@ -278,7 +286,7 @@
         /// <param name="TaskManagerDataSource"></param>
         /// <param name="jobLogger"></param>
         /// <returns></returns>
-        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot)
+        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot, ref IvansJson objIvansJson)
         {
             string? sConfigJson = string.Empty;
             string? FromDate = string.Empty;
@@ -311,7 +319,7 @@
 
                 }
 
-                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot);
+                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
         }
@@ -456,7 +464,8 @@
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new List<AdjusterPartyInfo>();
-                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();                
+                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();
+
                 object objRdrr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
                 if (objRdrr != null)
                 {
@@ -536,6 +545,44 @@
             {
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
                 throw;
+            }
+        }
+        /// <summary>
+        /// GetReserveAdjustment
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="iClaimId"></param>
+        /// <param name="objRoot"></param>
+        private void GetReserveAdjustment(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+
+                List<ReserveAdjustment> ReserveAdjustmentList = new List<ReserveAdjustment>();
+
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH INNER JOIN CLAIM C ON C.CLAIM_ID=RH.CLAIM_ID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+
+                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                {
+                    while (objRdr.Read())
+                    {
+                        ReserveAdjustment reserveAdjustment = new ReserveAdjustment();
+                        reserveAdjustment.ReserveAdjustmentAmount = objRdr.GetDouble("RESERVE_AMOUNT");
+                        string reserveadjdt = Conversion.ToDate(objRdr.GetString("DATE_ENTERED")).ToString("yyyy-MM-ddThh:mm:ss.fffZ");
+                        reserveAdjustment.ReserveAdjustmentDt = reserveadjdt;
+                        ReserveAdjustmentList.Add(reserveAdjustment);
+                    }
+                    objRoot.ReserveAdjustments = ReserveAdjustmentList;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
             }
         }
         #endregion IvansJsonMethods
