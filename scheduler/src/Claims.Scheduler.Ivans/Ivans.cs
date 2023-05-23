@@ -50,7 +50,6 @@
         /// <exception cref="RMAppException"></exception>
         public string Execute()
         {
-
             int argCount = (this.parms == null) ? 0 : this.parms.Count;
             int languageCode;
             string Response;
@@ -63,22 +62,20 @@
                 {
                     throw new RMAppException(Globalization.GetString("Claims.Scheduler.Ivans.AuthenticationFailure", iClientId, languageCode.ToString()));
                 }
-
-
             }
-
 
             if (oUserLogin != null)
             {
                 Root objRoot = new();
-                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot);
+                IvansJson objIvansJson = new();
+                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot, ref objIvansJson);
                 if (JsonResponse == null || JsonResponse == "")
                 {
                     Response = "no record found";
                 }
                 else
                 {
-                    String Result = JsonConvert.SerializeObject(objRoot);
+                    String Result = JsonConvert.SerializeObject(objIvansJson);
                     jobLogger.LogInformation("Ivans Json {Json}", Convert.ToString(Result));
                     Response = "success";
                 }
@@ -187,13 +184,14 @@
             return sSQLForClaims;
 
         }
-        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot)
+        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot, ref IvansJson objIvansJson)
         {
             string sClaimNumber = string.Empty;
             StringBuilder sbSQL = new();
             StringBuilder? json = new();
             json.AppendLine("Job Started, ");
             int iClaimId;
+            List<Root> RootList = new();
             if (!string.IsNullOrEmpty(sSQLForClaims))
             {
                 using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQLForClaims.Substring(1, sSQLForClaims.Length - 7)))
@@ -217,6 +215,7 @@
 
                         if (sClaimNumber != "")
                         {
+
                             objRoot.ClaimNumber = sClaimNumber;
                             json.Append("Claim Executed, ");
 
@@ -228,6 +227,11 @@
                                 GetAdjuster(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Adjuster Executed, ");
 
+                                GetReserveAdjustment(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Reserve Adjustment Executed, ");
+
+                                RootList.Add(objRoot);
+
                             }
                         }
                     }
@@ -235,6 +239,7 @@
 
                 }
             }
+            objIvansJson.IvansRoot = RootList;
             return Convert.ToString(json)!;
         }
         /// <summary>
@@ -278,7 +283,7 @@
         /// <param name="TaskManagerDataSource"></param>
         /// <param name="jobLogger"></param>
         /// <returns></returns>
-        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot)
+        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot, ref IvansJson objIvansJson)
         {
             string? sConfigJson = string.Empty;
             string? FromDate = string.Empty;
@@ -311,7 +316,7 @@
 
                 }
 
-                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot);
+                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
         }
@@ -328,19 +333,20 @@
         /// <returns></returns>
         private void GetClaimant(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
-            string sSQL;
             int iClaimantEid;
             int state;
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
 
             try
             {
-                sSQL = "SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, AP.PHONE_NO,E.FIRST_NAME,E.LAST_NAME FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID LEFT JOIN ADDRESS_X_PHONEINFO AP ON AP.ENTITY_ID = CL.CLAIMANT_EID INNER JOIN CLAIM C ON C.CLAIM_ID = CL.CLAIM_ID WHERE C.CLAIM_ID =" + iClaimId;
-                state = 0;
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                sSQL.Append("SELECT CL.CLAIMANT_EID, E.EMAIL_ADDRESS, AP.PHONE_NO,E.FIRST_NAME,E.LAST_NAME FROM CLAIMANT CL INNER JOIN ENTITY E ON E.ENTITY_ID = CL.CLAIMANT_EID LEFT JOIN ADDRESS_X_PHONEINFO AP ON AP.ENTITY_ID = CL.CLAIMANT_EID INNER JOIN CLAIM C ON C.CLAIM_ID = CL.CLAIM_ID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
 
                 List<ClaimantParty> claimantPartiesList = new List<ClaimantParty>();
 
 
-                using (DbReader objRdr = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
 
                     while (objRdr.Read())
@@ -348,49 +354,53 @@
                         ClaimantParty claimantParties = new ClaimantParty();
                         ClaimsPartyInfo ClaimsPartyInfo = new ClaimsPartyInfo();
                         GeneralPartyInfo GeneralPartyInfo = new GeneralPartyInfo();
-                        sSQL = "SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = " + iClaimId;
-                        using (DbReader objRdrEid = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                        sSQL.Clear();
+                        dictParamns.Clear();
+                        dictParamns.Add("CLAIM_ID", iClaimId);
+                        sSQL.Append("SELECT PI.PI_EID FROM CLAIM_X_POLICY CP INNER JOIN PERSON_INVOLVED PI ON PI.PARENT_ROW_ID=CP.POLICY_ID WHERE PI.PARENT_TABLE_NAME='POLICY' AND CP.CLAIM_ID = ~CLAIM_ID~ ");
+                        object objRdrEid = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+                        if (objRdrEid != null)
                         {
-
-                            while (objRdrEid.Read())
-                            {
-                                ClaimsPartyInfo.ClaimsPartyReferenceNumber = objRdrEid.GetInt("PI_EID");
-                            }
+                            ClaimsPartyInfo.ClaimsPartyReferenceNumber = Convert.ToInt32(objRdrEid);
                         }
 
-
+                        sSQL.Clear();
+                        dictParamns.Clear();
+                        dictParamns.Add("CLAIM_ID", iClaimId);
                         //Place code for claimantParties.claimsPartyInfo.reportedBy here after confirmation
-                        sSQL = "SELECT DATE_REPORTED FROM EVENT E INNER JOIN CLAIM C ON E.EVENT_ID=C.EVENT_ID WHERE C.CLAIM_ID = " + iClaimId;
-                        using (DbReader objRdrDt = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                        {
+                        sSQL.Append("SELECT DATE_REPORTED FROM EVENT E INNER JOIN CLAIM C ON E.EVENT_ID=C.EVENT_ID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+                        object objRdrDt = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
 
-                            if (objRdrDt.Read())
-                            {
-                                ClaimsPartyInfo.ReportedDate = objRdrDt.GetString("DATE_REPORTED");
-                            }
+                        if (objRdrDt != null)
+                        {
+                            ClaimsPartyInfo.ReportedDate = Convert.ToString(objRdrDt);
                         }
 
                         Address Address = new();
 
                         iClaimantEid = objRdr.GetInt("CLAIMANT_EID");
+                        sSQL.Clear();
+                        dictParamns.Clear();
+                        dictParamns.Add("CLAIMANT_EID", iClaimantEid);
 
-                        sSQL = "SELECT E.CITY,E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4 FROM ENTITY E WHERE E.ENTITY_ID = " + iClaimantEid;
+                        sSQL.Append("SELECT E.CITY,E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4 FROM ENTITY E WHERE E.ENTITY_ID = ~CLAIMANT_EID~ ");
 
-                        using (DbReader objRdrAd = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                        using (DbReader objRdrAd = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                         {
-
                             if (objRdrAd.Read())
                             {
                                 Address.City = objRdrAd.GetString("CITY");
                                 Address.PostalCd = objRdrAd.GetString("ZIP_CODE");
                                 state = objRdrAd.GetInt("STATE_ID");
-                                sSQL = "SELECT STATE_ID FROM STATES WHERE STATE_ROW_ID = " + state;
-                                using (DbReader objRdrState = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                                sSQL.Clear();
+                                dictParamns.Clear();
+                                dictParamns.Add("STATE_ROW_ID", state);
+                                sSQL.Append("SELECT STATE_ID FROM STATES WHERE STATE_ROW_ID = ~STATE_ROW_ID~ ");
+                                object objRdrState = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+
+                                if (objRdrState != null)
                                 {
-                                    if (objRdrState.Read())
-                                    {
-                                        Address.StateProvCd = objRdrState.GetString("STATE_ID");
-                                    }
+                                    Address.StateProvCd = Convert.ToString(objRdrState);
                                 }
 
                                 Address.Addr1 = objRdrAd.GetString("ADDR1");
@@ -456,7 +466,8 @@
 
 
                 List<AdjusterPartyInfo> AdjusterPartiesInfoList = new List<AdjusterPartyInfo>();
-                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();                
+                List<AdjusterParty> adjusterPartiesList = new List<AdjusterParty>();
+
                 object objRdrr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
                 if (objRdrr != null)
                 {
@@ -536,6 +547,44 @@
             {
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
                 throw;
+            }
+        }
+        /// <summary>
+        /// GetReserveAdjustment
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="iClaimId"></param>
+        /// <param name="objRoot"></param>
+        private void GetReserveAdjustment(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+
+                List<ReserveAdjustment> ReserveAdjustmentList = new List<ReserveAdjustment>();
+
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH WHERE RH.CLAIM_ID = ~CLAIM_ID~ ");
+
+                using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                {
+                    while (objRdr.Read())
+                    {
+                        ReserveAdjustment reserveAdjustment = new ReserveAdjustment();
+                        reserveAdjustment.ReserveAdjustmentAmount = objRdr.GetDouble("RESERVE_AMOUNT");
+                        string reserveadjdt = Conversion.ToDate(objRdr.GetString("DATE_ENTERED")).ToString("yyyy-MM-ddThh:mm:ss.fffZ");
+                        reserveAdjustment.ReserveAdjustmentDt = reserveadjdt;
+                        ReserveAdjustmentList.Add(reserveAdjustment);
+                    }
+                    objRoot.ReserveAdjustments = ReserveAdjustmentList;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
             }
         }
         #endregion IvansJsonMethods
