@@ -7958,7 +7958,9 @@
         "position": "prepend"
       },
       "Fixed30SpaceProfilePolicyNumMMSEA": {
-        "length": 30
+        "length": 30,
+        "chartoappend": "0",
+        "position": "append"
       },
       "Fixed10LengthPlanContactPhone": {
         "length": 10,
