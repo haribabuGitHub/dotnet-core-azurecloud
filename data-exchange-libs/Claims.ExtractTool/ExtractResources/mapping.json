@@ -5642,6 +5642,12 @@
           "profile": "Fixed2Lengthstate"
         },
         {
+          "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33a57ba10d3dc0f76fd4e0fed2447786db8",
+          "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Country",
+          "Text": "MMSEAClaimantRepresentativeCountryCode",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "651d63f50a42a6b2a0d08ade9bcb61a07586a774d23cbf5161c14b90a1f7a33af52933795db58f64",
           "fieldDescription": "Claim Search->Claimant MMSEA->MMSEA Claimant Representative Zip Code(Field 73)",
           "Text": "MMSEAClaimantRepresentativeMailZipCode",
@@ -5705,6 +5711,12 @@
           "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac80fa00acb2b06c2390",
           "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney State",
           "Text": "ClaimantAttorneyState",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
+          "fieldLink": "d10d87e2add259a23f30ac44fadee8676954540f32a6ac808ab36e256b763d63",
+          "fieldDescription": "Claim Search->Claimant Attorney->Clmnt. Attorney Country",
+          "Text": "ClaimantAttorneyCountryCode",
           "profile": "IgnoreFieldInExtract"
         },
         {
