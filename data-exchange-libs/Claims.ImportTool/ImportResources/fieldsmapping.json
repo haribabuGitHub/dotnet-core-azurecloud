@@ -5116,7 +5116,7 @@
                 "SourceFieldName": "Details.Submitted_Plan_Office_Code/Site_ID",
                 "Fieldlink": "RREID",
                 "Type": "string",
-                "Required": "false",
+                "Required": "true",
                 "Length": "139"
 
               },
@@ -5550,7 +5550,7 @@
                 "SourceFieldName": "Details.Submitted OfficeCode/SiteID",
                 "Fieldlink": "officeCode",
                 "Type": "string",
-                "Required": "false",
+                "Required": "true",
                 "Length": "31"
 
               },
@@ -5558,7 +5558,7 @@
                 "SourceFieldName": "Details.Submitted TIN/OfficeCodeMailingName",
                 "Fieldlink": "officecodeMailingName",
                 "Type": "string",
-                "Required": "true",
+                "Required": "false",
                 "Length": "101"
 
               },
