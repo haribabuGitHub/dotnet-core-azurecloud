@@ -5116,7 +5116,7 @@
                 "SourceFieldName": "Details.Submitted_Plan_Office_Code/Site_ID",
                 "Fieldlink": "RREID",
                 "Type": "string",
-                "Required": "false",
+                "Required": "true",
                 "Length": "139"
 
               },
