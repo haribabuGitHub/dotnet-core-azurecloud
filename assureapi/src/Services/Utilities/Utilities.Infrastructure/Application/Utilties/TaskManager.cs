@@ -1240,7 +1240,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");
-            objArgElement.InnerText = RMConfigurationManager.GetAppSetting(this.configKeys, "SMDataPath", this.clientId, this.authToken);
+            objArgElement.InnerText = RMConfigurationManager.GetAppSetting(this.configKeys, "SMDataPath", this.clientId, Conversion.ConvertStrToInteger(this.languageCode), this.authToken);
             objTmpElement.AppendChild(objArgElement);
 
             objArgElement = objXmlDoc.CreateElement("arg");

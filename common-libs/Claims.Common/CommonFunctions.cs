@@ -2513,27 +2513,6 @@
             }
         }
 
-        /// <summary>
-        /// Gets the value of specified Key from config file
-        /// </summary>
-        /// <param name="p_sTagName">Tag Name whose value to be fetched</param>
-        /// <returns>Value from config file</returns>
-        public static string GetValueFromConfigFile(string p_sTagName, string p_sConnectionString, int p_iClientId, string p_sSectionName, IConfiguration appConfigKeys)
-        {
-            try
-            {
-                return RMConfigurationManager.GetNameValueSectionSettings(p_sSectionName, p_sConnectionString, p_iClientId, appConfigKeys)[p_sTagName];
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("FundManager.GetEOBDetailedInformation.Error", p_iClientId), p_objEx);
-            }
-        }
-
         public static string GetXmlNetFormViewsExt(string formName, string viewConnectionString)
         {
             Dictionary<string, object> parms = new Dictionary<string, object>

@@ -34,6 +34,7 @@ namespace Claims.CodesAPI.Helpers
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
         private readonly int clientId;
+        private readonly int langCode;
         private readonly string authToken;
         private LocalCache localCache;
 
@@ -66,6 +67,7 @@ namespace Claims.CodesAPI.Helpers
             this.connectionString = connectionString;
             this.clientId = clientId;
             this.authToken = authToken;
+            this.langCode = langCode;
         }
 
         /// <summary>
@@ -325,7 +327,7 @@ namespace Claims.CodesAPI.Helpers
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", clientId, this.authToken).ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", clientId, Conversion.ConvertStrToInteger(m_sLanguageCode), this.authToken).ToString().Split('|')[0];
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL[iIndex..];
@@ -2071,7 +2073,6 @@ namespace Claims.CodesAPI.Helpers
                         bEnhPolicySystem = true;
                     }
 
-
                     string sSQL;
                     if (bEnhPolicySystem)
                     {
@@ -2118,7 +2119,7 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>bool.</returns>
         internal bool IsMultiLingual(IConfiguration configuration)
         {
-            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.clientId, this.authToken).ToString();
+            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.clientId, this.langCode, this.authToken).ToString();
             return useMultiLingual == "true";
         }
     }

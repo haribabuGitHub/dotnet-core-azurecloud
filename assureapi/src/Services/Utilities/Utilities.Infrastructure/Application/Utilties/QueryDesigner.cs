@@ -33,6 +33,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private readonly int m_iClientId = 0;
 
         /// <summary>
+        /// Lang Code
+        /// </summary>
+        private readonly int langCode = 0;
+
+        /// <summary>
 		/// IConfiguration Service
 		/// </summary>
 		private readonly IConfiguration configKeys;
@@ -55,6 +60,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ConfigurationInfo objConf = new ConfigurationInfo(userLogin.Configuration, userLogin.ConnectionStrings);
             m_sViewConnString = objConf.GetViewConnectionString(m_iClientId);
             authToken = userLogin.AuthToken;
+            langCode = userLogin.objUser.NlsCode;
 		}
        
         /// <summary>
@@ -175,8 +181,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
-                bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, authToken).ToString(), m_iClientId);
-                bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, authToken).ToString(), m_iClientId);
+                bool bMobileSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
+                bool bMobilityWindowsSearchOnUI = Conversion.ConvertObjToBool(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_iClientId, langCode, authToken).ToString(), m_iClientId);
                 sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
 
                 sSQL = GetWorkflowQuery(sSQL);

@@ -1775,7 +1775,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <returns>NameValueCollection containing all of the available RISKMASTER Utility
         /// configuration settings</returns>
-        internal static NameValueCollection GetConfigUtilitySettings(string p_sConnStr, int p_iClientId, IConfiguration configJson, int LangCode = 0, string authToken = "")
+        internal static NameValueCollection GetConfigUtilitySettings(string p_sConnStr, int p_iClientId, IConfiguration configJson, int LangCode = 0, string authToken="")
         {
             return RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", p_sConnStr, p_iClientId, configJson, LangCode, authToken);
         }

@@ -110,9 +110,9 @@ namespace Claims.Common
         /// a configuration file
         /// </summary>
         /// <returns>Hashtable containing all of the configurable RISKMASTER Messages</returns>
-        public static Hashtable GetRMMessages(string sConnString, int iClientId, IConfiguration configJson, string authToken = "")
+        public static Hashtable GetRMMessages(string sConnString, int iClientId, IConfiguration configJson, int LangCode, string authToken)
         {
-            return RMConfigurationManager.GetDictionarySectionSettings("Messages", sConnString, iClientId, configJson, authToken: authToken);
+            return RMConfigurationManager.GetDictionarySectionSettings("Messages", sConnString, iClientId, configJson, LangCode, authToken);
         }
     }
 }

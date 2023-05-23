@@ -11,6 +11,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -23,21 +24,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Connection string variable
 		/// </summary>
-		string m_sConnStr="";
-        
-        string m_connectionString = "";
-        private int m_iClientId = 0;
-        NameValueCollection m_RMUtilSettings = null;
+		readonly string m_sConnStr;
+        readonly string m_connectionString;
+        private readonly int m_iClientId = 0;
+        readonly NameValueCollection m_RMUtilSettings = null;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
@@ -45,14 +45,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string parameter</param>
 		/// <param name="p_sConnString">RiskMaster Database Connection string parameter</param>
-		public RMAdminSettings(string p_sConnString, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public RMAdminSettings(string p_sConnString, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userlogin)
         {
             m_sConnStr = p_sConnString;
             m_connectionString = p_sConnectionString;
             m_iClientId = p_iClientId;
 			configKeys = configJson;
 			connectionStrings = ConnectionStringKeys;
-			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_connectionString, m_iClientId, configKeys);
+			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_connectionString, m_iClientId, configKeys, userlogin.objUser.NlsCode, userlogin.AuthToken);
         }
 
 		/// <summary>
@@ -63,7 +63,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument GetAdminConfig(string p_sFileName)
 		{
 			DbReader objRdr=null;
-			XmlDocument objXml=null;
+			XmlDocument objXml;
 			try
 			{
 				objXml = new XmlDocument(); 
@@ -81,7 +81,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objXml=null;
 				if(objRdr!=null)
 				{
 					objRdr.Dispose();
@@ -215,9 +214,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                
                 throw new RMAppException(Globalization.GetString("RMAdminSettings.SaveAdminConfig.Err", m_iClientId), p_objEx); 
             }
-            finally
-            {
-            }
+           
         }
 
 		/// <summary>
@@ -284,9 +281,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				objReader=DbFactory.GetDbReader(m_sConnStr,"SELECT * FROM CUSTOMIZE WHERE FILENAME='" + p_sFile + "'");
 				if (objReader.Read())
+				{
 					objWriter.Where.Add("FILENAME='" + sFileName + "'");
+				}
 				else
-					objWriter.Fields.Add("FILENAME",sFileName);
+				{
+					objWriter.Fields.Add("FILENAME", sFileName);
+				}
                 if(objReader!=null)
 				    objReader.Close();
 
@@ -384,8 +385,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objWriter.Fields.Add("ID",GetNextUID(m_sConnStr));
 					objWriter.Fields.Add("FILENAME",sFileName);
 				}
-                if(objReader!=null)
-				objReader.Close();
+				if (objReader != null)
+				{
+					objReader.Close();
+				}
 
 				objWriter.Execute();
 			}

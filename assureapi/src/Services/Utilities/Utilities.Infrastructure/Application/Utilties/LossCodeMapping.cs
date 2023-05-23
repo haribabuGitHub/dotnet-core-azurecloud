@@ -796,7 +796,7 @@
             objDOM = new XmlDocument();
             objElemParent = objDOM.CreateElement("ImportMapping");
 
-            iImportThreshold = Conversion.ConvertObjToInt(RMConfigurationManager.GetNameValueSectionSettings("PolicyInterface", m_sConnString, m_iClientId, localConfig)["LossCodeMappingTaskManagerImportCount"], m_iClientId);
+            iImportThreshold = Conversion.ConvertObjToInt(RMConfigurationManager.GetNameValueSectionSettings("PolicyInterface", m_sConnString, m_iClientId, localConfig, this.userLogin.objUser.NlsCode, this.userLogin.AuthToken)["LossCodeMappingTaskManagerImportCount"], m_iClientId);
             if ((oDataTable != null))
             {
                 if (((oDataTable.Rows.Count) * iCount) > iImportThreshold)

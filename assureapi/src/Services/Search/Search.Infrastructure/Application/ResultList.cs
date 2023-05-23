@@ -50,12 +50,12 @@ namespace Search.Infrastructure.Helpers
         /// <param name="configuration">The client ids.</param>
         /// <param name="connectionStrings">The connection strings.</param>
         /// <param name="authToken">The authentication token.</param>
-        public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string authToken = "")
+        public ResultList(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.objUserLogin = userLogin;
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
-            this.messageSettings = RMConfigurationSettings.GetRMMessages(userLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, authToken);
+            this.messageSettings = RMConfigurationSettings.GetRMMessages(userLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.objUserLogin.Configuration, this.objUserLogin.objUser.NlsCode, this.objUserLogin.AuthToken);
         }
 
         /// <summary>

@@ -90,7 +90,7 @@ namespace Search.Infrastructure.Adaptors
         {
             ResultList outResultList;
             Application.Models.Results objSearchResultList = null;
-            outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken);
+            outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
             outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
             MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
             var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
@@ -120,7 +120,7 @@ namespace Search.Infrastructure.Adaptors
             {
                 if (listData.Count > 0)
                 {
-                    outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings, authToken)
+                    outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings)
                     {
                         IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag,
                     };

@@ -590,7 +590,7 @@ namespace Claims.CodesAPI.Helpers
         {
             string sDateOfPolicy = string.Empty;
             int iLangcode = 0;
-            iLangcode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, this.authToken).ToString().Split('|')[0]);
+            iLangcode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, Conversion.ConvertStrToInteger(this.m_sLanguageCode), this.authToken).ToString().Split('|')[0]);
             if (sessionClaimId > 0 && !(string.IsNullOrEmpty(p_objRequest.SessionClaimId) || string.Compare(p_objRequest.SessionClaimId.Trim(), "undefined", true) == 0) && (string.Compare(p_objRequest.PolicyId, "0") != 0) && !string.IsNullOrEmpty(p_objRequest.PolicyId))
             {
                 sDateOfPolicy = DbFactory.ExecuteAsType<string>(this.m_sConnectionString, string.Format("SELECT EFFECTIVE_DATE FROM POLICY WHERE POLICY_ID = {0}", p_objRequest.PolicyId));
@@ -974,7 +974,6 @@ namespace Claims.CodesAPI.Helpers
 
             this.RecoveryQueryReserveType(bExcludeRecovery, bOnlyRecovery, querySQL);
 
-
             CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, this.m_bIsOracle, sysSettings, p_objRequest, this.sqlParameters);
 
             this.ExcludeRecoveryReserves(p_objRequest, querySQL);
@@ -1354,7 +1353,6 @@ namespace Claims.CodesAPI.Helpers
                     iPolSystemId = objConn.ExecuteInt(sPolSql);
                     string sSQLCovg = string.Empty;
                     sSQLCovg = PolicyCoverageQuery(iPolSystemId, p_objRequest);
-
 
                     lPolCvgRoWId = objConn.ExecuteInt(sSQLCovg);
                 }
@@ -2835,7 +2833,7 @@ namespace Claims.CodesAPI.Helpers
         {
             if (string.IsNullOrEmpty(this.useMultiLingual))
             {
-                this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual", this.m_iClientId, this.authToken).ToString(); // RMA-57212
+                this.useMultiLingual = RMConfigurationManager.GetAppSetting(this.configuration, "UseMultiLingual", this.m_iClientId, Conversion.ConvertStrToInteger(this.m_sLanguageCode), this.authToken).ToString(); // RMA-57212
             }
 
             if (this.useMultiLingual == "false")
@@ -2851,7 +2849,7 @@ namespace Claims.CodesAPI.Helpers
         private StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName)
         {
             StringBuilder sReturn = new StringBuilder();
-            int sBaseLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, this.authToken).ToString().Split('|')[0]);
+            int sBaseLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", this.m_iClientId, Conversion.ConvertStrToInteger(this.m_sLanguageCode), this.authToken).ToString().Split('|')[0]);
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL.Substring(iIndex);

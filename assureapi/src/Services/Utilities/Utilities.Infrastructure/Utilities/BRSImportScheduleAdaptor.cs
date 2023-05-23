@@ -1,7 +1,6 @@
 namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO; 
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
@@ -13,13 +12,13 @@ namespace Utilities.Infrastructure
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of BRS Import Schedule.
 	/// </summary>
-	public class BRSImportScheduleAdaptor :  BusinessAdaptorBase
+	public class BrsImportScheduleAdaptor :  BusinessAdaptorBase
 	{
 		#region Constructor
 		/// <summary>
 		/// Default Constructor
 		/// </summary>
-		public BRSImportScheduleAdaptor(){}
+		public BrsImportScheduleAdaptor(){}
 
 		#endregion
 
@@ -37,7 +36,7 @@ namespace Utilities.Infrastructure
 			BrsImportSchedule objBRSImp=null; 
 			try
 			{
-                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin.LoginName, base.userLogin.objRiskmasterDatabase.DataSourceName, configKeys, connectionStringKeys);
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.userLogin, configKeys, connectionStringKeys);
 				p_objXmlOut = objBRSImp.ImportSchedule();
 				return true;
 			}
@@ -51,13 +50,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSImportScheduleAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				if(objBRSImp != null)
-				{
-					objBRSImp=null;
-				}
-			}
 		}
 		public bool FileTransfer(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
@@ -65,7 +57,7 @@ namespace Utilities.Infrastructure
 			XmlElement objElement=null;	
 			string sFileContent = string.Empty;
 			string sFileName = string.Empty;
-			string strExt = string.Empty; 
+
 			try
 			{
 				objElement=(XmlElement)p_objXmlIn.SelectSingleNode("//FileContent");
@@ -86,7 +78,7 @@ namespace Utilities.Infrastructure
 					}					
 				}
 
-                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				//Tranfer contents
 				p_objXmlOut= objBRSImp.FileTranfer(sFileContent,sFileName);
 				return true; 
@@ -101,13 +93,7 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSImportScheduleAdaptor.FileTransfer.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				if(objBRSImp != null)
-				{
-					objBRSImp=null;
-				}
-			}
+			
 		}
 
         /// <summary>
@@ -119,8 +105,7 @@ namespace Utilities.Infrastructure
             BrsImportSchedule objBRSImp = null; 
             try
             {
-                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
-                //objBRSImp.DeleteFiles();
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
                 return true;
             }
             catch (RMAppException p_objException)
@@ -133,13 +118,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("BRSImportScheduleAdaptor.DeleteFiles.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-			{
-				if(objBRSImp != null)
-				{
-					objBRSImp=null;
-				}
-			}
         }
 		#endregion
 	}
