@@ -287,6 +287,8 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria = new FilterCriteria();
                 this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId, sMMSEAOFESTE_TEXT);
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.TextFieldType, entityId.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
                 optionSet.filterCriteria.Add(filterCriteria);
             }
 
