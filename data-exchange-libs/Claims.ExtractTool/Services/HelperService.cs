@@ -723,7 +723,7 @@ namespace Claims.ExtractTool.Services
 
         private string ProcessDateFormat(Profile profile, string value)
         {
-            if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value))
+            if (!string.IsNullOrEmpty(profile.DateFormat) && !string.IsNullOrEmpty(value) && value != "00000000")
             {
                 DateTime dtValue = DateTime.ParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture);
                 value = dtValue.ToString(profile.DateFormat, CultureInfo.InvariantCulture);
