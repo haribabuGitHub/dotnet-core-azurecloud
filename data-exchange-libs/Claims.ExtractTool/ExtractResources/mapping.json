@@ -7839,7 +7839,7 @@
       "Fixed12Length": {
         "length": 12,
         "chartoappend": " ",
-        "position": "prepend",
+        "position": "append",
         "Replace": [
           {
             "replacewhat": "No Data",
