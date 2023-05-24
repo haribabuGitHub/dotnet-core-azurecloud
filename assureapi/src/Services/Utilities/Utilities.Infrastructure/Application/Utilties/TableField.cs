@@ -2241,7 +2241,7 @@
 
                 fieldIdentifier = multiparam.fieldId;
                 helpId = multiparam.helpTextId;
-                sqlQuery = "UPDATE SUPP_DICTIONARY SET USER_PROMPT='" + multiparam.userFieldName + "',DELETE_FLAG=" + multiparam.deleteId +
+                sqlQuery = "UPDATE SUPP_DICTIONARY SET USER_PROMPT='" + multiparam.userFieldName + "',DELETE_FLAG=" + multiparam.deleteId + ",FIELD_TYPE=" + multiparam.fieldType +
                   ",REQUIRED_FLAG=" + multiparam.requiredId + ",FAS_REPORTABLE=" + multiparam.fasReportableId + ",IS_PATTERNED=" + multiparam.patternId + ", LOOKUP_FLAG=" + multiparam.lookupId +
                   ",CODE_FILE_ID=" + multiparam.codeFileId + ",HELP_CONTEXT_ID=" + helpId + ",GRP_ASSOC_FLAG=" + multiparam.groupAssociationId + ", HTMLTXTCNFG=" + multiparam.htmltextConfigId +
                   ",NETVISIBLE_FLAG=" + multiparam.netVisibleId + ",ASSOC_FIELD='" + multiparam.groupAssocField +
