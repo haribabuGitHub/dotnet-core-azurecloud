@@ -73,7 +73,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = "Job State Id";
                 objTmpElement.AppendChild(objTmp);
                 string sSQL;
-                sSQL = this.RunningJobSql(searchFilter, sortExpression, authenticationToken);
+                sSQL = this.RunningJobSql(searchFilter, sortExpression, langCode, authenticationToken);
                 DataSet objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
                 this.SetRunningData(langCode, xmlDocument, ref objTmpElement, ref objTmp, objDataset, pageNumber, pageSize);
@@ -113,7 +113,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp = xmlDocument.CreateElement("jobstateid");
                 objTmp.InnerText = "Job State Id";
                 objTmpElement.AppendChild(objTmp);
-                sSQL = this.SetJobsQuery(filterTaskTypeId, searchFilter, sortExpression, authenticationToken);
+                sSQL = this.SetJobsQuery(filterTaskTypeId, searchFilter, sortExpression, langCode, authenticationToken);
 
                 objDataset = DbFactory.GetDataSet(this.ConnectionString, sSQL, this.clientId);
 
@@ -322,10 +322,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private string SetJobsQuery(int filterTaskTypeId, string searchFilter, string sortExpression, string token)
+        private string SetJobsQuery(int filterTaskTypeId, string searchFilter, string sortExpression, string langCode, string token)
         {
             string sSQL;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken:token), "true", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, Conversion.ConvertStrToInteger(langCode), authToken:token), "true", StringComparison.OrdinalIgnoreCase))
             {
                 if (filterTaskTypeId.Equals(0))
                 {
@@ -364,10 +364,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-        private string RunningJobSql(string searchFilter, string sortExpression, string token)
+        private string RunningJobSql(string searchFilter, string sortExpression, string langCode, string token)
         {
             string sSQL;
-            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken:token), "true", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, Conversion.ConvertStrToInteger(langCode), authToken:token), "true", StringComparison.OrdinalIgnoreCase))
             {
                 sSQL = string.Format("SELECT JOB_ID, DESCRIPTION, TM_TASK_TYPE.TASK_TYPE_ID, JOB_STATE, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS INNER JOIN TM_TASK_TYPE ON TM_JOBS.TASK_TYPE_ID = TM_TASK_TYPE.TASK_TYPE_ID  INNER JOIN TM_JOB_STATE ON TM_JOBS.JOB_STATE_ID = TM_JOB_STATE.JOB_STATE_ID WHERE TM_JOBS.IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) ", this.dataSourceId);
             }
@@ -1036,7 +1036,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = string.Empty;
                 objTmpElement.AppendChild(objTmp);
                 string sSQL;
-                if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, authToken: authenticationToken), "true", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(RMConfigurationManager.GetAppSetting(this.configKeys, "ShowNonMigratedTMJobs", this.clientId, Conversion.ConvertStrToInteger(languageCode), authToken: authenticationToken), "true", StringComparison.OrdinalIgnoreCase))
                 {
                     sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME, CRON_DESCRIPTION, START_DATE, END_DATE FROM TM_SCHEDULE WHERE IS_UX_JOB =1 AND (TM_DSNID = {0} OR TM_DSNID = 0) ", this.dataSourceId);
                 }

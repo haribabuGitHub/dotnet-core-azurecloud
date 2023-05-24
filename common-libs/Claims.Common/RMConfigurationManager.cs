@@ -66,7 +66,7 @@ namespace Claims.Common
         }
 
         static IConfiguration localJsonConfig;
-        static readonly int localLangCode = 0;
+        static int localLangCode = 0;
         static int localClientId = 0;
         static string localAuthToken;
 
@@ -134,11 +134,12 @@ namespace Claims.Common
         /// <param name="strAppSettingKey">string containing the application setting key</param>
         /// <returns>application setting value</returns>
         /// ClientID will remain optional as not all keys will be moved to customer specific db 
-        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, int ClientId, string authToken)
+        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, int ClientId, int LangCode, string authToken)
         {
             localAuthToken = authToken;
             localJsonConfig = configKeys;
             localClientId = ClientId;
+            localLangCode = LangCode;
             string sAppSettingValue = string.Empty;
             try
             {
@@ -198,7 +199,7 @@ namespace Claims.Common
         /// </remarks>
         /// <seealso cref="SingleTagSectionHandler"/>
         /// <seealso cref="DictionarySectionHandler"/>
-        public static NameValueCollection GetNameValueSectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
+        public static NameValueCollection GetNameValueSectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode=0, string authToken="")
         {
             Hashtable hstNameValues = GetDictionarySectionSettings(strSectionName, sConnString, p_iClientId, jsonConfig, LangCode, authToken);
             NameValueCollection nvCollSettings = new NameValueCollection();
@@ -227,11 +228,12 @@ namespace Claims.Common
         /// <add key="mykey2" value="myvalue2" />
         /// </MyDictionarySection>
         /// </example>
-        public static Hashtable GetDictionarySectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
+        public static Hashtable GetDictionarySectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode, string authToken)
         {
             localAuthToken = authToken;
             localClientId = p_iClientId;
             localJsonConfig = jsonConfig;
+            localLangCode = LangCode;
             Hashtable objDictSection;
             try
             {
@@ -249,7 +251,6 @@ namespace Claims.Common
                 if (response.Result.IsSuccessStatusCode)
                 {
                     objDictSection = JsonConvert.DeserializeObject<Hashtable>(response.Result.Content.ReadAsStringAsync().Result);
-                    return objDictSection;
                 }
                 else
                 {
@@ -264,9 +265,10 @@ namespace Claims.Common
             catch
             {
                 // Don't throw in case of exception.
+                throw new RMAppException($"Unable to Retrieve Setting {strSectionName}");
             }
 
-            return new Hashtable();
+            return objDictSection;
         }
 
         /// <summary>
@@ -276,7 +278,7 @@ namespace Claims.Common
         /// <param name="strSectionName">string containing the custom configuration section</param>
         /// <returns>NameValueCollection containing all of the settings from the 
         /// custom configuration section</returns>
-        public static NameValueCollection GetSectionSettings(string strSectionName, string sConnString, int ClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
+        public static NameValueCollection GetSectionSettings(string strSectionName, string sConnString, int ClientId, IConfiguration jsonConfig, int LangCode, string authToken)
         {
             Hashtable hstNameValues = GetDictionarySectionSettings(strSectionName, sConnString, ClientId, jsonConfig, LangCode, authToken);
             NameValueCollection nvCollSettings = new NameValueCollection();

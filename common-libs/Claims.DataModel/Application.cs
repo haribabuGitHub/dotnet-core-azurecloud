@@ -599,7 +599,7 @@ namespace Claims.DataModel
 
 			try
 			{
-                Hashtable objScriptingEvents = RMConfigurationManager.GetDictionarySectionSettings("ScriptingEvents", this.RMDatabase.ConnectionString, this.ClientId, this.Configuration); //add by mbegum6 for MT-Cloud for runnuning scripts RMA-34442.//RMA-57212
+                Hashtable objScriptingEvents = RMConfigurationManager.GetDictionarySectionSettings("ScriptingEvents", this.RMDatabase.ConnectionString, this.ClientId, this.Configuration, m_objUserLogin.objUser.NlsCode, m_objUserLogin.AuthToken); //add by mbegum6 for MT-Cloud for runnuning scripts RMA-34442.//RMA-57212
 				m_runValidation = System.Convert.ToBoolean(objScriptingEvents["ValidationEnabled"]);
 				m_runInitialization = System.Convert.ToBoolean(objScriptingEvents["InitializationEnabled"]);
 				m_runCalculateData = System.Convert.ToBoolean(objScriptingEvents["CalculationEnabled"]);

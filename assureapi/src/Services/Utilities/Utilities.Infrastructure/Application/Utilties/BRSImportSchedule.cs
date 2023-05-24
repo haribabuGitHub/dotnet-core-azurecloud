@@ -6,6 +6,7 @@
 	using System.Xml;
 	using Claims.Common;
 	using Claims.Models;
+	using Claims.Security;
 
 	/// <summary>    
 	//Import Schedule Form Implementation
@@ -65,7 +66,7 @@
 		/// </summary>
 		/// <param name="p_sConnStr">Connection String</param>
 		/// <param name="p_objXmlDoc">xml document</param>
-		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			localConfig = configJson;
 			connectionStrings = ConnectionStringKeys;
@@ -75,13 +76,13 @@
 			RMConfigurator objRMConfig = new RMConfigurator(configJson);
 			m_strBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
 			m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
-			m_iClientId = p_iClientId;
-			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson);
-			NameValueCollection m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson);
+			m_iClientId = userLogin.ClientId;
+			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson, userLogin.objUser.NlsCode, userLogin.AuthToken);
+			NameValueCollection m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson, userLogin.objUser.NlsCode, userLogin.AuthToken);
 			InpPath = m_BRSSettings["ImportFeeSchedulePath"];
 		}
 
-		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, string p_sUserName, string p_sDataSource, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			localConfig = configJson;
             bCloudDeployed = configJson.GetValue<bool>("CloudDeployed");
@@ -92,25 +93,23 @@
 			m_strBRSSourcePath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
 			m_strBRSTargetPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSTargetFolder");
 			m_iClientId = p_iClientId;
-			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson);
-			NameValueCollection m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson);
+			m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson, userLogin.objUser.NlsCode, userLogin.AuthToken);
+			NameValueCollection m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson, userLogin.objUser.NlsCode, userLogin.AuthToken);
 			InpPath = m_BRSSettings["ImportFeeSchedulePath"];
-			m_sUserName = p_sUserName;
-			m_sDataSource = p_sDataSource;
+			m_sUserName = userLogin.LoginName;
+			m_sDataSource = userLogin.objRiskmasterDatabase.DataSourceName;
 		}
 
 		/// <summary>
 		/// Main method for the Import of the schedule. Starts a new thread
 		/// </summary>
 		/// <returns>xml document with data</returns>
-		[Obsolete("To Do : .Net Core Implementation")]
 		public XmlDocument ImportSchedule()
 		{
 			XmlDocument objXmlDocument = null;
 			return objXmlDocument;
 		}
 
-		[Obsolete("To Do : .Net Core Implementation")]
 		public XmlDocument FileTranfer(string p_sXml, string sExt)
 		{
 			XmlDocument objXmlDocument = null;

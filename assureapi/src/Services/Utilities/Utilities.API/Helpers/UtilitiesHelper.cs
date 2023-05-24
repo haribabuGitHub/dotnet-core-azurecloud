@@ -922,11 +922,10 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="userLogin">User Login.</param>
         /// <param name="rmoErrorTracer">RMO Error Tracer.</param>
-        /// <param name="authToken"> Auth Token.</param>
         /// <returns>Error Tracer.</returns>
         internal bool CheckErrorTracerPermission(UserLogin userLogin, int rmoErrorTracer)
         {
-            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() == "filelog"))
+            if (!userLogin.IsAllowedEx(rmoErrorTracer) || (userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)?.ToLower() == "filelog"))
             {
                 return false;
             }
@@ -942,7 +941,7 @@ namespace Utilities.API.Helpers
         /// <returns>Log file screen.</returns>
         internal bool CheckLogFile(UserLogin userLogin, int functionId)
         {
-            return userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.AuthToken)?.ToLower() == "filelog" && userLogin.IsAllowedEx(functionId);
+            return userLogin.Configuration.GetValue<bool>("CloudDeployed") && RMConfigurationManager.GetAppSetting(userLogin.Configuration, "loggerName", userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken)?.ToLower() == "filelog" && userLogin.IsAllowedEx(functionId);
         }
 
         /// <summary>

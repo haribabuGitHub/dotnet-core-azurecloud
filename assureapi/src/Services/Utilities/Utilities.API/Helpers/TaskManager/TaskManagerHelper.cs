@@ -178,7 +178,7 @@ namespace Utilities.API.Helpers.TaskManager
                         {
                             new DashboardJobData
                             {
-                                Data =  this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
+                                Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
                                 Label = "archivejobs",
                             },
                         },
@@ -249,7 +249,6 @@ namespace Utilities.API.Helpers.TaskManager
                     Datasets = lstJobData,
                     Labels = jobLabels.ToArray(),
                 };
-
             }
 
             return objDashBoardJobData;
@@ -992,7 +991,7 @@ namespace Utilities.API.Helpers.TaskManager
                 return this.showNonMigratedTMJobs.Value;
             }
 
-            this.showNonMigratedTMJobs = string.Equals(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowNonMigratedTMJobs", userLogin.ClientId, authToken: token), "true", StringComparison.OrdinalIgnoreCase);
+            this.showNonMigratedTMJobs = string.Equals(RMConfigurationManager.GetAppSetting(userLogin.Configuration, "ShowNonMigratedTMJobs", userLogin.ClientId, userLogin.objUser.NlsCode, authToken: token), "true", StringComparison.OrdinalIgnoreCase);
             return this.showNonMigratedTMJobs.Value;
         }
 

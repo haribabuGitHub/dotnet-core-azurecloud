@@ -14,15 +14,12 @@ namespace Utilities.Infrastructure
     /// </summary>
     public class RMAdminSettingsAdaptor : BusinessAdaptorBase
     {
-        private string m_strUtilityImagesPath = string.Empty;
-
         #region Constructor
         /// <summary>
         /// Default Constructor
         /// </summary>
         public RMAdminSettingsAdaptor()
         {
-            //m_strUtilityImagesPath = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", this.connectionString, base.ClientId)["RMUtilImagesPath"];// add by mbegum6 for jira RMA-37026 for MT-cloud
         }
 
         #endregion
@@ -57,8 +54,8 @@ namespace Utilities.Infrastructure
 
             }
             objElm = (XmlElement)p_objXmlOut.SelectSingleNode("//ImageTopAdmin");
-            objElm.SetAttribute("imagepath", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys)["RMUtilImagesPath"]);
-            objElm.SetAttribute("imageurl", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys)["RMUtilImagesPath"]);
+            objElm.SetAttribute("imagepath", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys, base.userLogin.objUser.NlsCode, base.userLogin.AuthToken)["RMUtilImagesPath"]);
+            objElm.SetAttribute("imageurl", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys, base.userLogin.objUser.NlsCode, base.userLogin.AuthToken)["RMUtilImagesPath"]);
 
             objElm = (XmlElement)p_objXmlOut.SelectSingleNode("//ImageTopAdmin/Top1/current");
             if (objElm.Attributes["name"].Value != string.Empty)
@@ -129,7 +126,7 @@ namespace Utilities.Infrastructure
                 objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//FileName");
                 if (objElm == null)
                     throw new RMAppException(Globalization.GetString("RMAdminSettingsAdaptor.MissingFileName", base.ClientId));
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 p_objXmlOut = objAdm.GetAdminConfig(objElm.InnerText);
 
                 objNodeList = p_objXmlIn.SelectNodes("//Images");
@@ -138,8 +135,8 @@ namespace Utilities.Infrastructure
                 if (objNodeList.Count > 0)
                 {
                     objElm = (XmlElement)p_objXmlOut.SelectSingleNode("//ImageTop");
-                    objElm.SetAttribute("imagepath", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys)["RMUtilImagesPath"]);
-                    objElm.SetAttribute("imageurl", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys)["RMUtilImagesPath"]);
+                    objElm.SetAttribute("imagepath", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys, base.m_userLogin.objUser.NlsCode, base.m_userLogin.AuthToken)["RMUtilImagesPath"]);
+                    objElm.SetAttribute("imageurl", RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", base.connectionString, base.ClientId, configKeys, base.m_userLogin.objUser.NlsCode, base.m_userLogin.AuthToken)["RMUtilImagesPath"]);
 
                     objElm = (XmlElement)p_objXmlOut.SelectSingleNode("//ImageTop/Top1/current");
                     if (objElm.Attributes["name"].Value != string.Empty)
@@ -198,7 +195,7 @@ namespace Utilities.Infrastructure
             RMAdminSettings objAdm = null;
             try
             {
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 return objAdm.GetImage(p_sFileName);
             }
             catch (RMAppException p_objException)
@@ -233,7 +230,7 @@ namespace Utilities.Infrastructure
             RMAdminSettings objAdm = null;
             try
             {
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 objAdm.SaveAdminConfig(p_objXmlIn);
                 return true;
             }
@@ -272,7 +269,7 @@ namespace Utilities.Infrastructure
                 objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//FileName");
                 if (objElm == null)
                     throw new RMAppException(Globalization.GetString("RMAdminSettingsAdaptor.MissingFileName", base.ClientId));
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 objAdm.GetImage(objElm.InnerText);
                 return true;
             }
@@ -311,7 +308,7 @@ namespace Utilities.Infrastructure
                 objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//file");
                 if (objElm == null)
                     throw new RMAppException(Globalization.GetString("RMAdminSettingsAdaptor.MissingFileName", base.ClientId));
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 objAdm.SetImage(objElm.Attributes["filename"].Value, objElm.InnerText);
                 return true;
             }
@@ -338,7 +335,7 @@ namespace Utilities.Infrastructure
             RMAdminSettings objAdm = null;
             try
             {
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 p_objXmlOut = objAdm.GetCustomFiles();
 
                 return true;
@@ -372,7 +369,7 @@ namespace Utilities.Infrastructure
                 if (objElm == null)
                     throw new RMAppException(Globalization.GetString("RMAdminSettingsAdaptor.MissingFileName", base.ClientId));
 
-                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAdm = new RMAdminSettings(connectionStringKeys.SessionDataSource, this.connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_userLogin);
                 objAdm.SetCustomFile(objElm.Attributes["filename"].Value, objElm.InnerText);
                 return true;
             }

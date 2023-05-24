@@ -213,9 +213,9 @@ namespace Claims.Settings
 			{
 				if (p_iLangCode == 0)
 				{
-					p_iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, authToken).ToString().Split('|')[0]);
+					p_iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, p_iLangCode, authToken).ToString().Split('|')[0]);
 				}
-                int iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, authToken).ToString().Split('|')[0]);
+                int iLangCode = Conversion.ConvertStrToInteger(RMConfigurationManager.GetAppSetting(configJson, "RMABaseLangCodeWithCulture", m_iClientId, p_iLangCode, authToken).ToString().Split('|')[0]);
                 using (DbReader rdr = DbFactory.GetDbReader(m_sConnectString, "SELECT CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT WHERE CODES.CODE_ID = " + p_iCode +
 							" AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = " + p_iLangCode))
 				{

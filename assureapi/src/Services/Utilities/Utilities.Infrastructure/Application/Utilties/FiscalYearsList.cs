@@ -13,6 +13,7 @@ using Claims.Cache;
 using RMConfigurationSettings = Claims.Common.RMConfigurationSettings;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurator = Claims.Common.RMConfigurator;
+using Claims.Security;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -123,7 +124,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Constructor
         /// </summary>
         /// <param name="p_sConnString">Connection string</param>
-        public FiscalYearsList(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public FiscalYearsList(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userLogin)
             : base(p_sConnString, p_iClientId)
 		{
 			try
@@ -134,7 +135,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				localConfig = configJson;
 				connectionStrings = ConnectionStringKeys;
 				SSecurityDSN = ConnectionStringKeys.RMXSecurity;
-                m_MessageSettings = RMConfigurationSettings.GetRMMessages(ConnectString, m_iClientId, configJson);
+                m_MessageSettings = RMConfigurationSettings.GetRMMessages(ConnectString, m_iClientId, configJson, userLogin.objUser.NlsCode, userLogin.AuthToken);
 				this.Initialize(); 
 			}
             catch(RMAppException)
@@ -602,10 +603,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objCache!=null)
-					objCache.Dispose();
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }
                 if (objConn != null)
+                {
                     objConn.Dispose();
+                }
                 if (objRead != null)
                     objRead.Dispose();
              }

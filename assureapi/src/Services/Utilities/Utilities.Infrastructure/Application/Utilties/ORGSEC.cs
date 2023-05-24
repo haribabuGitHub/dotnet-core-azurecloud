@@ -290,8 +290,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_sUserLogin = m_objUserLogin.LoginName;
                 m_sDBOUserId = m_objUserLogin.objRiskmasterDatabase.RMUserId;
                 m_sDBOPwd = m_objUserLogin.objRiskmasterDatabase.RMPassword;
-                sBESSynSetting = RMConfigurationManager.GetAppSetting(configKeys, "BESSetupSynchronously", m_iClientId, m_objUserLogin.AuthToken);
-                m_MessageSettings = RMConfigurationSettings.GetRMMessages(m_sConnString, m_iClientId, configKeys);
+                sBESSynSetting = RMConfigurationManager.GetAppSetting(configKeys, "BESSetupSynchronously", m_iClientId, m_objUserLogin.objUser.NlsCode, m_objUserLogin.AuthToken);
+                m_MessageSettings = RMConfigurationSettings.GetRMMessages(m_sConnString, m_iClientId, configKeys, m_objUserLogin.objUser.NlsCode, m_objUserLogin.AuthToken);
 
                 if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
                 {

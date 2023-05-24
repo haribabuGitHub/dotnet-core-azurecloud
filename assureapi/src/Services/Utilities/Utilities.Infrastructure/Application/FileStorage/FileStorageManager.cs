@@ -735,7 +735,7 @@ namespace Utilities.Infrastructure.FileStorage
             }
             else
             {
-                string attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig)["AttachmentSizeWithoutChunk"];
+                string attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig, userlogin.objUser.NlsCode, userlogin.AuthToken)["AttachmentSizeWithoutChunk"];
 
                 if (Convert.ToInt32(p_sFileSize) < Convert.ToInt32(attachSizeWithoutChunk))
                 {
@@ -927,7 +927,7 @@ namespace Utilities.Infrastructure.FileStorage
             try
             {
                 connectionString = m_sDestinationStoragePath[(m_sDestinationStoragePath.IndexOf(';') + 1)..];
-                attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig)["AttachmentSizeWithoutChunk"];
+                attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig, userlogin.objUser.NlsCode, userlogin.AuthToken)["AttachmentSizeWithoutChunk"];
                 iMaxSizeLimit = Convert.ToInt32(attachSizeWithoutChunk);
                 content = new Byte[p_sFileSize];
                 using (sqlCon = DbFactory.GetDbConnection(m_sDestinationStoragePath))
@@ -1372,10 +1372,10 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         CheckFileSpecified(m_sDestinationStoragePath, "FileStorageManager.RetrieveFile.DestPathNotSpecified");
 
-                        if (!System.IO.Directory.Exists(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\"))
-                            System.IO.Directory.CreateDirectory(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\");
+                        if (!System.IO.Directory.Exists(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.objUser.NlsCode, userlogin.AuthToken) + "\\uploadtemp\\"))
+                            System.IO.Directory.CreateDirectory(RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.objUser.NlsCode, userlogin.AuthToken) + "\\uploadtemp\\");
 
-                        string tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.AuthToken) + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
+                        string tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath", userlogin.ClientId, userlogin.objUser.NlsCode, userlogin.AuthToken) + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
 
                         if (DbFactory.IsOracleDatabase(m_sDestinationStoragePath))
                         {

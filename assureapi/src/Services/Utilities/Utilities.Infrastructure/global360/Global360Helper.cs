@@ -1190,7 +1190,7 @@ namespace Utilities.Infrastructure.Global360
             }
             if (meetingResponse.Data.Contacts.Count > 0)
             {
-                string duplicationcriteria = RMConfigurationManager.GetAppSetting(multiparam.configuration, "360EntityDuplicationCriteria", multiparam.userLogin.ClientId, multiparam.userLogin.AuthToken);
+                string duplicationcriteria = RMConfigurationManager.GetAppSetting(multiparam.configuration, "360EntityDuplicationCriteria", multiparam.userLogin.ClientId, multiparam.userLogin.objUser.NlsCode, multiparam.userLogin.AuthToken);
                 foreach (int templateid in templateidlist)
                 {
                     using (DataSet dataset = DbFactory.GetDataSet(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT GLOBAL360_DICTIONARY.FIELD_NAME, GLOBAL360_MAPPING.LABEL FROM GLOBAL360_MAPPING INNER JOIN GLOBAL360_DICTIONARY ON GLOBAL360_MAPPING.FIELD_ID=GLOBAL360_DICTIONARY.FIELD_ID  WHERE GLOBAL360_DICTIONARY.CHILD_OBJECT<>0 AND GLOBAL360_DICTIONARY.CHILD_OBJECT IS NOT NULL  AND  GLOBAL360_MAPPING.TEMPLATE_ID=" + templateid + " AND GLOBAL360_MAPPING.MAPPING_TYPE=" + multiparam.localCache.GetCodeId("CON", "360GLOBALNET_MAPPING_TYPE"), multiparam.userLogin.ClientId))

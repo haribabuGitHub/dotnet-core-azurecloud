@@ -52,6 +52,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             connectionStrings = userLogin.ConnectionStrings;
             localConfig = userLogin.Configuration;
             authToken = userLogin.AuthToken;
+            LanguageCode = userLogin.objUser.NlsCode;
         }
 
         private bool HasClaimCreated(int iPolicyLOB, int iClaimType, bool bUsePolicyLOBFilter, int iLOB)
@@ -635,7 +636,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sUserLangCode = LangCode.ToString();
             if (sUserLangCode == "0")
             {
-                sUserLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", m_iClientID, authToken).Split('|')[0].ToString();
+                sUserLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture", m_iClientID, LanguageCode, authToken).Split('|')[0].ToString();
             }
             return CommonFunctions.FilterBusinessMessage(Globalization.GetLocalResourceString(key, 0, sPageID, m_iClientID), sUserLangCode, localConfig);
         }
