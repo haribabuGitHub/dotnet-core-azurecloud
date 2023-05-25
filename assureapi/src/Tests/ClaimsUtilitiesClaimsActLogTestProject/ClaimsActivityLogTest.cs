@@ -142,6 +142,14 @@ namespace ClaimsUtilitiesActLogTestProject
             Assert.AreEqual(100, claimsActivityLogTest.TableId);
         }
 
+        /// <summary>Tests the get claims activity logs table.</summary>
+        [Test]
+        public void Test_GetClaimsActivityLogsTable()
+        {
+            OkObjectResult result = this.controller.GetClaimsActivityLogsTables() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+        }
+
         /// <summary>Tests the get claims activity log.</summary>
         [Test]
         public void Test_GetClaimsActivityLog()
