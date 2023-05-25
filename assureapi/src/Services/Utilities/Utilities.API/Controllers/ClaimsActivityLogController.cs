@@ -64,13 +64,12 @@ namespace Utilities.API.Controllers
         [Route("tables", Name = "claimsactivitylogtable_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
-
         public IActionResult GetClaimsActivityLogsTables()
         {
             ClaimsActivityLogMapping objClaimsActivityLogMapping = new ClaimsActivityLogMapping();
             List<ClaimsActivityLogTable> listClaimActivityLogSTable = this.claimsActivityLogSetup.GetClaimsActivityLogTables(this.UserLogin);
             objClaimsActivityLogMapping.Tables = new ClaimsTableList() { ClaimsTablelist = listClaimActivityLogSTable };
-            return new OkObjectResult(objClaimsActivityLogMapping);
+            return this.Ok(objClaimsActivityLogMapping);
          }
 
         /// <summary>Gets the claims activity log.</summary>
