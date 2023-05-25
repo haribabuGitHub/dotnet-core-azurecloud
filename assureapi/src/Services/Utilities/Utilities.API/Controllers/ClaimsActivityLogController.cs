@@ -50,14 +50,27 @@ namespace Utilities.API.Controllers
             ClaimsActivityLogMapping objClaimsActivityLogMapping = new ClaimsActivityLogMapping();
             LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
             List<ClaimsActivityLog> listClaimsActivityLogs = this.claimsActivityLogSetup.GetClaimsActivityLogs(this.UserLogin, objCache);
-            List<ClaimsActivityLogTable> listClaimActivityLogSTable = this.claimsActivityLogSetup.GetClaimsActivityLogTables(this.UserLogin);
             objClaimsActivityLogMapping.Embedded = new ClaimsActivityLogList() { ClaimsActivityLogs = listClaimsActivityLogs };
-            objClaimsActivityLogMapping.Tables = new ClaimsTableList() { ClaimsTablelist = listClaimActivityLogSTable };
             int listCount = (listClaimsActivityLogs != null) ? listClaimsActivityLogs.Count : 0;
             objClaimsActivityLogMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
             objClaimsActivityLogMapping.Options = this.CreateAccessLinks("claimsactivitylog");
             return new OkObjectResult(objClaimsActivityLogMapping);
         }
+
+        /// <summary>Gets the claims activity logs table.</summary>
+        /// <returns>
+        ///   ClaimsActivityLog List.
+        /// </returns>
+        [Route("tables", Name = "claimsactivitylogtable_view")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetClaimsActivityLogsTables()
+        {
+            ClaimsActivityLogMapping objClaimsActivityLogMapping = new ClaimsActivityLogMapping();
+            List<ClaimsActivityLogTable> listClaimActivityLogSTable = this.claimsActivityLogSetup.GetClaimsActivityLogTables(this.UserLogin);
+            objClaimsActivityLogMapping.Tables = new ClaimsTableList() { ClaimsTablelist = listClaimActivityLogSTable };
+            return this.Ok(objClaimsActivityLogMapping);
+         }
 
         /// <summary>Gets the claims activity log.</summary>
         /// <param name="logId">The log identifier.</param>
