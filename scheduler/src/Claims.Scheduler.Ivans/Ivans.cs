@@ -1,5 +1,6 @@
 ﻿namespace Claims.Scheduler.Ivans
 {
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -11,7 +12,6 @@
     using System;
     using System.Collections.Generic;
     using System.Text;
-
 
     public class Ivans
     {
@@ -183,6 +183,14 @@
             return sSQLForClaims;
 
         }
+        /// <summary>
+        /// GetIvansJson
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="sSQLForClaims"></param>
+        /// <param name="FromDate"></param>
+        /// <param name="objIvansJson"></param>
+        /// <returns></returns>
         private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref IvansJson objIvansJson)
         {
             string sClaimNumber = string.Empty;
@@ -532,8 +540,7 @@
 
                             adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
                             adjusterParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
-                            adjusterParties.GeneralPartyInfo.Name = objName;
-                            AdjusterPartyInfo.Communication = Communication;
+                            adjusterParties.GeneralPartyInfo.Name = objName;                            
 
                             adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
                             AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
@@ -590,9 +597,73 @@
 
             }
         }
+        /// <summary>
+        /// GetAddresses.
+        /// </summary>
+        /// <param name="EntityID"></param>
+        /// <param name="oUserLogin"></param>
+        /// <param name="objPayee"></param>
+        private void GetAddresses(int EntityID, UserLogin oUserLogin, ref Payee objPayee) 
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            string sStateCode = string.Empty;
+            string sStateDesc = string.Empty;
+            LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+            List<Address> addressList = new();
+            dictParamns.Add("ENTITY_ID", EntityID);
+            sSQL.Append("Select A.CITY,A.ZIP_CODE,A.STATE_ID, A.ADDR1, A.ADDR2, A.ADDR3, A.ADDR4 from ADDRESS A inner Join ENTITY_X_ADDRESSES EA on  EA.ADDRESS_ID=A.ADDRESS_ID where EA.ENTITY_ID = ~ENTITY_ID~ ");
+            using (DbReader objRdrAddress = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+            {
+                if (objRdrAddress.Read())
+                {
+                    Address address = new Address();
+                    address.Addr1 = objRdrAddress.GetString("ADDR1");
+                    address.Addr2 = objRdrAddress.GetString("ADDR2");
+                    address.Addr3 = objRdrAddress.GetString("ADDR3");
+                    address.Addr4 = objRdrAddress.GetString("ADDR4");
+                    address.City = objRdrAddress.GetString("CITY");
+                    address.PostalCd = objRdrAddress.GetString("ZIP_CODE");           
+
+                    objCache.GetStateInfo(objRdrAddress.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
+                    address.StateProvCd = sStateCode;                    
+                    addressList.Add(address);
+                }
+            }
+            objPayee.Address=addressList;
+        }
+        /// <summary>
+        /// GetPhoneInfo.
+        /// </summary>
+        /// <param name="EntityID"></param>
+        /// <param name="oUserLogin"></param>
+        /// <returns></returns>
+        private static List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin) 
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            List<Phone> PhoneInfoList = new();
+
+            dictParamns.Add("ENTITY_ID", EntityID);
+            sSQL.Append("SELECT PHONE_CODE,PHONE_NO, CT.CODE_DESC AS PHONE_TYPE from ADDRESS_X_PHONEINFO P  LEFT JOIN CODES_TEXT CT on CT.CODE_ID=P.PHONE_CODE WHERE ENTITY_ID = ~ENTITY_ID~ ");
+
+            using (DbReader objRdrPhone = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+            {
+                if (objRdrPhone.Read())
+                {
+                    Phone phoneInfo = new();
+                    phoneInfo.CommunicationUseCd = "";
+                    phoneInfo.PhoneType = objRdrPhone.GetString("PHONE_TYPE");
+                    phoneInfo.PhoneNumber = objRdrPhone.GetString("PHONE_NO");
+
+                    PhoneInfoList.Add(phoneInfo);
+                }
+            }
+            return PhoneInfoList;
+        }
 
         /// <summary>
-        /// GetPaymentDetails
+        /// GetPaymentDetails.
         /// </summary>
         /// <param name="oUserLogin"></param>
         /// <param name="iClaimId"></param>
@@ -600,17 +671,19 @@
         private void GetPaymentDetails(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
 
-            int payeeAEid;
-            int state;
-            int iTransId;
+            int payeeAEid;            
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
             try
             {
                 List<ClaimsPayment> claimPaymentsList = new List<ClaimsPayment>();
-
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                sSQL.Append("SELECT F.TRANS_NUMBER,F.CHECK_MEMO,F.DATE_OF_CHECK,F.AMOUNT,F.TRANS_ID,FP.PAYEE_EID,E.EMAIL_ADDRESS, AP.PHONE_NO,E.FIRST_NAME,E.LAST_NAME FROM  CLAIMANT CT INNER JOIN CLAIM C ON C.CLAIM_ID= CT.CLAIM_ID INNER JOIN  FUNDS_X_PAYEE FP ON FP.PAYEE_EID=CT.CLAIMANT_EID INNER JOIN FUNDS F  ON F.CLAIM_ID=C.CLAIM_ID and F.TRANS_ID=fp.FUNDS_TRANS_ID INNER JOIN ENTITY E ON E.ENTITY_ID = CT.CLAIMANT_EID LEFT JOIN ADDRESS_X_PHONEINFO AP ON AP.ENTITY_ID = CT.CLAIMANT_EID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+
+                sSQL.Append("SELECT F.TRANS_NUMBER,F.CHECK_MEMO,F.DATE_OF_CHECK,F.AMOUNT,F.TRANS_ID,FP.PAYEE_EID,E.EMAIL_ADDRESS, E.FIRST_NAME, E.LAST_NAME, SC.SHORT_CODE  FROM  FUNDS F");
+                sSQL.Append(" LEFT JOIN FUNDS_TRANS_SPLIT FS ON FS.TRANS_ID = F.TRANS_ID");
+                sSQL.Append(" LEFT JOIN FUNDS_X_PAYEE FP ON  F.TRANS_ID = FP.FUNDS_TRANS_ID");
+                sSQL.Append(" LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = FS.TRANS_TYPE_CODE");
+                sSQL.Append(" LEFT JOIN ENTITY E ON E.ENTITY_ID = FP.PAYEE_EID  WHERE F.CLAIM_ID = ~CLAIM_ID~");
                 using (DbReader objRdrPayee = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
                     while (objRdrPayee.Read())
@@ -621,47 +694,11 @@
                         claimPayments.CheckNumber = Convert.ToString(objRdrPayee.GetInt64("TRANS_NUMBER"));
                         payeeAEid = objRdrPayee.GetInt("PAYEE_EID");
 
-                        sSQL.Clear();
-                        dictParamns.Clear();
-                        dictParamns.Add("ENTITY_ID", payeeAEid);
-                        sSQL.Append("SELECT E.CITY,E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4 FROM ENTITY E WHERE E.ENTITY_ID = ~ENTITY_ID~ ");
-                        using (DbReader objRdrAddress = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
-                        {
-                            if (objRdrAddress.Read())
-                            {
-                                Address address = new Address();
-                                address.City = objRdrAddress.GetString("CITY");
-                                address.PostalCd = objRdrAddress.GetString("ZIP_CODE");
-                                state = objRdrAddress.GetInt("STATE_ID");
-                                sSQL.Clear();
-                                dictParamns.Clear();
-                                dictParamns.Add("STATE_ROW_ID", state);
-
-                                sSQL.Append("SELECT STATE_ID FROM STATES WHERE STATE_ROW_ID = ~STATE_ROW_ID~ ");
-                                object objRdrState = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                                if (objRdrState != null)
-                                {
-                                    address.StateProvCd = objRdrState.ToString();
-                                }
-
-                                address.Addr1 = objRdrAddress.GetString("ADDR1");
-                                address.Addr2 = objRdrAddress.GetString("ADDR2");
-                                address.Addr3 = objRdrAddress.GetString("ADDR3");
-                                address.Addr4 = objRdrAddress.GetString("ADDR4");
-                                objPayee.Address = address;
-                            }
-                        }
+                        GetAddresses(payeeAEid, oUserLogin, ref objPayee);
 
                         Communication communication = new();
-                        communication.Email = objRdrPayee.GetString("EMAIL_ADDRESS");
-                        List<Phone> PhoneInfoList = new();
-                        Phone phoneInfo = new();
-
-                        phoneInfo.CommunicationUseCd = "";
-                        phoneInfo.PhoneType = "Phone";
-                        phoneInfo.PhoneNumber = objRdrPayee.GetString("PHONE_NO");
-                        PhoneInfoList.Add(phoneInfo);
-                        communication.Phone = PhoneInfoList;
+                        communication.Email = objRdrPayee.GetString("EMAIL_ADDRESS");                        
+                        communication.Phone = GetPhoneInfo( payeeAEid, oUserLogin) ;
 
                         Name objName = new();
                         objName.CommercialName = "";
@@ -678,21 +715,11 @@
                         DateTime DateOfCheck = Conversion.ToDate(objRdrPayee.GetString("DATE_OF_CHECK"));
                         claimPayments.PaymentDt = DateOfCheck.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
 
-                        sSQL.Clear();
-                        dictParamns.Clear();
-                        dictParamns.Add("CLAIM_ID", iClaimId);
-                        iTransId = objRdrPayee.GetInt("TRANS_ID");
-
-                        dictParamns.Add("TRANS_ID", iTransId);
-
-                        sSQL.Append("SELECT SHORT_CODE FROM CODES_TEXT WHERE CODE_ID IN (SELECT FT.TRANS_TYPE_CODE FROM FUNDS_TRANS_SPLIT FT INNER JOIN FUNDS F ON FT.TRANS_ID = F.TRANS_ID WHERE F.CLAIM_ID = ~CLAIM_ID~ AND  FT.TRANS_ID = ~TRANS_ID~ )");
-                        object objRdrId = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
-                        if (objRdrId != null)
-                        {
-                            claimPayments.PaymentTypeCd = Convert.ToString(objRdrId);
-                        }
+                        claimPayments.PaymentTypeCd = objRdrPayee.GetString("SHORT_CODE");
+                        
 
                         claimPayments.TotalPaymentAmount = objRdrPayee.GetDouble("AMOUNT");
+                        claimPayments.Payee= objPayee;
                         claimPaymentsList.Add(claimPayments);
                     }
                 }
