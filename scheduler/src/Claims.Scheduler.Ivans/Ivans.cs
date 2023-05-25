@@ -165,7 +165,7 @@
                 if (objConfig.TryGetValue("DiaryName", out object? value))
                 {
                     DiaryActitvity = Convert.ToString(value);
-                    sSQLForClaims = " SELECT ATTACH_RECORDID FROM WPA_DIARY_ENTRY Where ENTRY_NAME = '" + DiaryActitvity + "' AND DTTM_RCD_ADDED> " + "'" + FromDate + "'" + " GROUP BY ATTACH_RECORDID UNION ";
+                    sSQLForClaims = " SELECT ATTACH_RECORDID AS CLAIM_ID FROM WPA_DIARY_ENTRY Where ENTRY_NAME = '" + DiaryActitvity + "' AND DTTM_RCD_ADDED> " + "'" + FromDate + "'" + " GROUP BY ATTACH_RECORDID UNION ";
                 }
             }
             else if (item.ShortCode.Equals("C"))
