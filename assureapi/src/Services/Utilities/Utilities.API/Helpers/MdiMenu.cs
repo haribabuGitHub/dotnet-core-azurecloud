@@ -988,23 +988,6 @@ namespace Utilities.API.Helpers
                 this.MDIRemoveBySysName("EntityCleanUp");
             }
 
-            if (!smsPermissions.IsPwdPolEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken) || !bIsSMSPermittedUser)
-            {
-                this.MDIRemoveBySysName("PasswordPolicyParameters");
-                this.MDIRemoveBySysName("PwdPolUnlockUserAccnt");
-            }
-
-            if (!smsPermissions.IsSMDesignerEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken))
-            {
-                this.MDIRemoveBySysName("StdReportsDesigners");
-            }
-
-            if (!smsPermissions.IsSMReportEnabled(userLogin.Configuration, userLogin.ClientId, userLogin.objUser.NlsCode, userLogin.AuthToken))
-            {
-                this.MDIRemoveBySysName("StdReportsQueue");
-                this.MDIRemoveBySysName("ReportCustom");
-            }
-
             if (!bIsSMSPermittedUser)
             {
                 this.MDIRemoveBySysName("PortalSettings");
