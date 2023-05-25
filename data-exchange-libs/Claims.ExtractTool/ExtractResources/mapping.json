@@ -5766,7 +5766,13 @@
           "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
           "Text": "FundingDelayedBeyondTPOCStartDate",
           "profile": "Fixed8LengthORMDate"
-        },        
+        },
+        {
+          "fieldLink": "d10d87e2add259a29bcbb774cf5b471d2e077c8640f52d2462e26b204bc7cecee2e6f32dc184571b",
+          "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC Deleted Flag",
+          "Text": "TPOCDeletedFlag",
+          "profile": "IgnoreFieldInExtract"
+        },
         {
           "fieldLink": "d10d87e2add259a29bcbb774cf5b471dc04017173ceea8530cd12d68248effcc161d4e46f5ef8ee7",
           "fieldDescription": "Claim Search->Claimant MMSEA->TPOC Judgement Date",
