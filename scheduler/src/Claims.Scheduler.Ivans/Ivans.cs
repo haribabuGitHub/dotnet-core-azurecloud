@@ -174,7 +174,7 @@
             }
             else if (item.ShortCode.Equals("R"))
             {
-                sSQLForClaims = " SELECT CLAIM_ID FROM RESERVE_HISTORY WHERE DATE_ENTERED>" + "'" + FromDate + "'" + " AND change_amount > 5000  GROUP BY CLAIM_ID UNION ";
+                sSQLForClaims = " SELECT CLAIM_ID FROM RESERVE_HISTORY WHERE DTTM_RCD_LAST_UPD>" + "'" + FromDate + "'" + " AND change_amount > 50000  GROUP BY CLAIM_ID UNION ";
             }
             else if (item.ShortCode.Equals("P"))
             {
@@ -575,7 +575,7 @@
                 List<ReserveAdjustment> ReserveAdjustmentList = new List<ReserveAdjustment>();
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH WHERE RH.CLAIM_ID = ~CLAIM_ID~ ");
+                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH WHERE  RH.CHANGE_AMOUNT > 50000 AND RH.CLAIM_ID = ~CLAIM_ID~ ");
 
                 using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
