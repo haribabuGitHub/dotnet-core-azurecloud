@@ -1,5 +1,6 @@
 ﻿namespace Claims.Scheduler.Ivans
 {
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -11,7 +12,6 @@
     using System;
     using System.Collections.Generic;
     using System.Text;
-
 
     public class Ivans
     {
@@ -66,9 +66,8 @@
 
             if (oUserLogin != null)
             {
-                Root objRoot = new();
                 IvansJson objIvansJson = new();
-                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objRoot, ref objIvansJson);
+                string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objIvansJson);
                 if (JsonResponse == null || JsonResponse == "")
                 {
                     Response = "no record found";
@@ -166,7 +165,7 @@
                 if (objConfig.TryGetValue("DiaryName", out object? value))
                 {
                     DiaryActitvity = Convert.ToString(value);
-                    sSQLForClaims = " SELECT ATTACH_RECORDID FROM WPA_DIARY_ENTRY Where ENTRY_NAME = '" + DiaryActitvity + "' AND DTTM_RCD_ADDED> " + "'" + FromDate + "'" + " GROUP BY ATTACH_RECORDID UNION ";
+                    sSQLForClaims = " SELECT ATTACH_RECORDID AS CLAIM_ID FROM WPA_DIARY_ENTRY Where ENTRY_NAME = '" + DiaryActitvity + "' AND DTTM_RCD_ADDED> " + "'" + FromDate + "'" + " GROUP BY ATTACH_RECORDID UNION ";
                 }
             }
             else if (item.ShortCode.Equals("C"))
@@ -175,7 +174,7 @@
             }
             else if (item.ShortCode.Equals("R"))
             {
-                sSQLForClaims = " SELECT CLAIM_ID FROM RESERVE_HISTORY WHERE DATE_ENTERED>" + "'" + FromDate + "'" + " AND change_amount > 5000  GROUP BY CLAIM_ID UNION ";
+                sSQLForClaims = " SELECT CLAIM_ID FROM RESERVE_HISTORY WHERE DTTM_RCD_LAST_UPD>" + "'" + FromDate + "'" + " AND change_amount > 50000  GROUP BY CLAIM_ID UNION ";
             }
             else if (item.ShortCode.Equals("P"))
             {
@@ -184,7 +183,15 @@
             return sSQLForClaims;
 
         }
-        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref Root objRoot, ref IvansJson objIvansJson)
+        /// <summary>
+        /// GetIvansJson
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="sSQLForClaims"></param>
+        /// <param name="FromDate"></param>
+        /// <param name="objIvansJson"></param>
+        /// <returns></returns>
+        private string GetIvansJson(UserLogin oUserLogin, string? sSQLForClaims, string FromDate, ref IvansJson objIvansJson)
         {
             string sClaimNumber = string.Empty;
             StringBuilder sbSQL = new();
@@ -215,7 +222,7 @@
 
                         if (sClaimNumber != "")
                         {
-
+                            Root objRoot = new();
                             objRoot.ClaimNumber = sClaimNumber;
                             json.Append("Claim Executed, ");
 
@@ -229,6 +236,9 @@
 
                                 GetReserveAdjustment(oUserLogin, iClaimId, ref objRoot);
                                 json.AppendLine("Reserve Adjustment Executed, ");
+
+                                GetPaymentDetails(oUserLogin, iClaimId, ref objRoot);
+                                json.AppendLine("Payment Details Executed, ");
 
                                 RootList.Add(objRoot);
 
@@ -283,7 +293,7 @@
         /// <param name="TaskManagerDataSource"></param>
         /// <param name="jobLogger"></param>
         /// <returns></returns>
-        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref Root objRoot, ref IvansJson objIvansJson)
+        private string IvansMain(UserLogin oUserLogin, int iOptionSetId, string TaskManagerDataSource, ref IvansJson objIvansJson)
         {
             string? sConfigJson = string.Empty;
             string? FromDate = string.Empty;
@@ -316,7 +326,7 @@
 
                 }
 
-                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objRoot, ref objIvansJson);
+                jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
             }
             return Convert.ToString(jsonForIvans);
         }
@@ -530,16 +540,16 @@
 
                             adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
                             adjusterParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
-                            adjusterParties.GeneralPartyInfo.Name = objName;
-                            AdjusterPartyInfo.Communication = Communication;
+                            adjusterParties.GeneralPartyInfo.Name = objName;                            
 
                             adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;
                             AdjusterPartiesInfoList.Add(AdjusterPartyInfo);
                             adjusterPartiesList.Add(adjusterParties);
-                            objRoot.AdjusterParties = adjusterPartiesList;
+
 
                         }
                     }
+                    objRoot.AdjusterParties = adjusterPartiesList;
                 }
 
             }
@@ -565,7 +575,7 @@
                 List<ReserveAdjustment> ReserveAdjustmentList = new List<ReserveAdjustment>();
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH WHERE RH.CLAIM_ID = ~CLAIM_ID~ ");
+                sSQL.Append("SELECT RESERVE_AMOUNT,DATE_ENTERED FROM RESERVE_HISTORY RH WHERE  RH.CHANGE_AMOUNT > 50000 AND RH.CLAIM_ID = ~CLAIM_ID~ ");
 
                 using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
@@ -581,6 +591,141 @@
                 }
 
             }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
+            }
+        }
+        /// <summary>
+        /// GetAddresses.
+        /// </summary>
+        /// <param name="EntityID"></param>
+        /// <param name="oUserLogin"></param>
+        /// <param name="objPayee"></param>
+        private void GetAddresses(int EntityID, UserLogin oUserLogin, ref Payee objPayee) 
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            string sStateCode = string.Empty;
+            string sStateDesc = string.Empty;
+            LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+            List<Address> addressList = new();
+            dictParamns.Add("ENTITY_ID", EntityID);
+            sSQL.Append("Select A.CITY,A.ZIP_CODE,A.STATE_ID, A.ADDR1, A.ADDR2, A.ADDR3, A.ADDR4 from ADDRESS A inner Join ENTITY_X_ADDRESSES EA on  EA.ADDRESS_ID=A.ADDRESS_ID where EA.ENTITY_ID = ~ENTITY_ID~ ");
+            using (DbReader objRdrAddress = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+            {
+                if (objRdrAddress.Read())
+                {
+                    Address address = new Address();
+                    address.Addr1 = objRdrAddress.GetString("ADDR1");
+                    address.Addr2 = objRdrAddress.GetString("ADDR2");
+                    address.Addr3 = objRdrAddress.GetString("ADDR3");
+                    address.Addr4 = objRdrAddress.GetString("ADDR4");
+                    address.City = objRdrAddress.GetString("CITY");
+                    address.PostalCd = objRdrAddress.GetString("ZIP_CODE");           
+
+                    objCache.GetStateInfo(objRdrAddress.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
+                    address.StateProvCd = sStateCode;                    
+                    addressList.Add(address);
+                }
+            }
+            objPayee.Address=addressList;
+        }
+        /// <summary>
+        /// GetPhoneInfo.
+        /// </summary>
+        /// <param name="EntityID"></param>
+        /// <param name="oUserLogin"></param>
+        /// <returns></returns>
+        private static List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin) 
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            List<Phone> PhoneInfoList = new();
+
+            dictParamns.Add("ENTITY_ID", EntityID);
+            sSQL.Append("SELECT PHONE_CODE,PHONE_NO, CT.CODE_DESC AS PHONE_TYPE from ADDRESS_X_PHONEINFO P  LEFT JOIN CODES_TEXT CT on CT.CODE_ID=P.PHONE_CODE WHERE ENTITY_ID = ~ENTITY_ID~ ");
+
+            using (DbReader objRdrPhone = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+            {
+                if (objRdrPhone.Read())
+                {
+                    Phone phoneInfo = new();
+                    phoneInfo.CommunicationUseCd = "";
+                    phoneInfo.PhoneType = objRdrPhone.GetString("PHONE_TYPE");
+                    phoneInfo.PhoneNumber = objRdrPhone.GetString("PHONE_NO");
+
+                    PhoneInfoList.Add(phoneInfo);
+                }
+            }
+            return PhoneInfoList;
+        }
+
+        /// <summary>
+        /// GetPaymentDetails.
+        /// </summary>
+        /// <param name="oUserLogin"></param>
+        /// <param name="iClaimId"></param>
+        /// <param name="objRoot"></param>
+        private void GetPaymentDetails(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        {
+
+            int payeeAEid;            
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+                List<ClaimsPayment> claimPaymentsList = new List<ClaimsPayment>();
+                dictParamns.Add("CLAIM_ID", iClaimId);
+
+                sSQL.Append("SELECT F.TRANS_NUMBER,F.CHECK_MEMO,F.DATE_OF_CHECK,F.AMOUNT,F.TRANS_ID,FP.PAYEE_EID,E.EMAIL_ADDRESS, E.FIRST_NAME, E.LAST_NAME, SC.SHORT_CODE  FROM  FUNDS F");
+                sSQL.Append(" LEFT JOIN FUNDS_TRANS_SPLIT FS ON FS.TRANS_ID = F.TRANS_ID");
+                sSQL.Append(" LEFT JOIN FUNDS_X_PAYEE FP ON  F.TRANS_ID = FP.FUNDS_TRANS_ID");
+                sSQL.Append(" LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = FS.TRANS_TYPE_CODE");
+                sSQL.Append(" LEFT JOIN ENTITY E ON E.ENTITY_ID = FP.PAYEE_EID  WHERE F.CLAIM_ID = ~CLAIM_ID~");
+                using (DbReader objRdrPayee = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
+                {
+                    while (objRdrPayee.Read())
+                    {
+                        ClaimsPayment claimPayments = new();
+                        Payee objPayee = new();
+
+                        claimPayments.CheckNumber = Convert.ToString(objRdrPayee.GetInt64("TRANS_NUMBER"));
+                        payeeAEid = objRdrPayee.GetInt("PAYEE_EID");
+
+                        GetAddresses(payeeAEid, oUserLogin, ref objPayee);
+
+                        Communication communication = new();
+                        communication.Email = objRdrPayee.GetString("EMAIL_ADDRESS");                        
+                        communication.Phone = GetPhoneInfo( payeeAEid, oUserLogin) ;
+
+                        Name objName = new();
+                        objName.CommercialName = "";
+                        objName.PersonalFirst = objRdrPayee.GetString("FIRST_NAME");
+                        objName.PersonalLast = objRdrPayee.GetString("LAST_NAME");
+                        objName.PersonalOther = "";
+
+                        objPayee.Communication = communication;
+                        objPayee.Name = objName;
+                        objPayee.CommercialName = objRdrPayee.GetString("FIRST_NAME");
+
+                        claimPayments.PaymentDesc = objRdrPayee.GetString("CHECK_MEMO");
+
+                        DateTime DateOfCheck = Conversion.ToDate(objRdrPayee.GetString("DATE_OF_CHECK"));
+                        claimPayments.PaymentDt = DateOfCheck.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
+
+                        claimPayments.PaymentTypeCd = objRdrPayee.GetString("SHORT_CODE");
+                        
+
+                        claimPayments.TotalPaymentAmount = objRdrPayee.GetDouble("AMOUNT");
+                        claimPayments.Payee= objPayee;
+                        claimPaymentsList.Add(claimPayments);
+                    }
+                }
+                objRoot.ClaimsPayment = claimPaymentsList;
+            }
+
             catch (Exception ex)
             {
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
