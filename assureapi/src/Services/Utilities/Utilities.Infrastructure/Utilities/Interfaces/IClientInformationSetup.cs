@@ -43,6 +43,16 @@ namespace Utilities.Infrastructure
         public bool CreateMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys);
 
         /// <summary>
+        /// Check RRE for All Lob.
+        /// </summary>
+        /// <param name="objMmsea">objMmsea.</param>
+        /// <param name="oUserLogin">oUserLogin.</param>
+        /// <param name="configJson">configJson.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <returns></returns>
+        public void CheckClientRRE(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
         /// Save MMSEAMedicare List.
         /// </summary>
         /// <param name="objMmsea">objMmsea.</param>
