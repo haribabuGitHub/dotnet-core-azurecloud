@@ -438,8 +438,7 @@
                         GeneralPartyInfo.Address = Address;
                         GeneralPartyInfo.Communication = Communication;
 
-                        claimantParties.GeneralPartyInfo = GeneralPartyInfo;
-                        claimantParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
+                        claimantParties.GeneralPartyInfo = GeneralPartyInfo;                        
                         claimantParties.GeneralPartyInfo.Name = objName;
                         claimantPartiesList.Add(claimantParties);
                         objRoot.ClaimantParties = claimantPartiesList;
@@ -538,8 +537,7 @@
                             GeneralPartyInfo.Address = Address;
                             GeneralPartyInfo.Communication = Communication;
 
-                            adjusterParties.GeneralPartyInfo = GeneralPartyInfo;
-                            adjusterParties.GeneralPartyInfo.Commercialname = objRdr.GetString("FIRST_NAME");
+                            adjusterParties.GeneralPartyInfo = GeneralPartyInfo;                            
                             adjusterParties.GeneralPartyInfo.Name = objName;                            
 
                             adjusterParties.AdjusterPartyInfo = AdjusterPartyInfo;

@@ -2,8 +2,7 @@
 {
     internal class ClaimantParty
     {
-        public ClaimsPartyInfo ? ClaimsPartyInfo { get; set; }
-        public ClaimsInjury ? ClaimsInjury { get; set; }
+        public ClaimsPartyInfo ? ClaimsPartyInfo { get; set; }        
         public GeneralPartyInfo ? GeneralPartyInfo { get; set; }
     }
 }
