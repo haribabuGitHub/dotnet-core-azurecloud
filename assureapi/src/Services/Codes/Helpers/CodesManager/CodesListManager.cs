@@ -2542,7 +2542,7 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("EMPLOYEE") || p_objRequest.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || p_objRequest.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || p_objRequest.FormName.ToUpper().Equals("INSURER") || p_objRequest.FormName.ToUpper().Equals("DEFAULT_PARENT") || p_objRequest.FormName.ToUpper().Equals("TAX_ENTITY"))
+                    if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("EMPLOYEE") || p_objRequest.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || p_objRequest.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || p_objRequest.FormName.ToUpper().Equals("INSURERS") || p_objRequest.FormName.ToUpper().Equals("DEFAULT_PARENT") || p_objRequest.FormName.ToUpper().Equals("TAX_ENTITY"))
                     {
                         objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
                         sSystemTableName = this.GetTableName(p_objRequest);
@@ -2710,7 +2710,7 @@ namespace Claims.CodesAPI.Helpers
             sSQL.Append(" LEFT OUTER JOIN CODES  C ON E.COUNTRY_CODE=C.CODE_ID AND C.TABLE_ID = " + objCache.GetTableId("COUNTRY").ToString()); // 35758
             sSQL.Append(" LEFT OUTER JOIN CODES_TEXT CT ON CT.CODE_ID =C.CODE_ID "); // 35758
 
-            if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURER") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
+            if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURERS") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
             {
                 sSQL.Append(" INNER JOIN ENTITY_X_CATEGORY EC ON E.ENTITY_ID = EC.ENTITY_ID");
             }
@@ -2740,7 +2740,7 @@ namespace Claims.CodesAPI.Helpers
         private string GetTableName(CodeTypeRequestParam p_objRequest)
         {
             string sSystemTableName;
-            if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || p_objRequest.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || p_objRequest.FormName.ToUpper().Equals("INSURER") || p_objRequest.FormName.ToUpper().Equals("DEFAULT_PARENT") || p_objRequest.FormName.ToUpper().Equals("TAX_ENTITY"))
+            if (p_objRequest.FormName.ToUpper().Equals("ADJUSTERS") || p_objRequest.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || p_objRequest.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || p_objRequest.FormName.ToUpper().Equals("INSURERS") || p_objRequest.FormName.ToUpper().Equals("DEFAULT_PARENT") || p_objRequest.FormName.ToUpper().Equals("TAX_ENTITY"))
             {
                 sSystemTableName = p_objRequest.FormName.ToUpper();
             }
@@ -2775,7 +2775,7 @@ namespace Claims.CodesAPI.Helpers
                 }
             }
 
-            if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURER") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
+            if (objSysSetting.UseEntityRole && (sSystemTableName.ToUpper() == "ADJUSTERS" || sSystemTableName.ToUpper().Equals("CLAIM_ADMIN_TPA") || sSystemTableName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || sSystemTableName.ToUpper().Equals("INSURERS") || sSystemTableName.ToUpper().Equals("DEFAULT_PARENT") || sSystemTableName.ToUpper().Equals("TAX_ENTITY")))
             {
                 this.GetFormSpecificErOnQuery(sSQL);
             }

@@ -1268,7 +1268,7 @@ namespace Search.Infrastructure.Helpers
 
                 // Form Specific Entity List for Entity Role On
                 SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
-                if ((objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") || objSearchRun.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || objSearchRun.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || objSearchRun.FormName.ToUpper().Equals("INSURER") || objSearchRun.FormName.ToUpper().Equals("DEFAULT_PARENT") || objSearchRun.FormName.ToUpper().Equals("TAX_ENTITY")) && objSysSettings.UseEntityRole)
+                if ((objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") || objSearchRun.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || objSearchRun.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || objSearchRun.FormName.ToUpper().Equals("INSURERS") || objSearchRun.FormName.ToUpper().Equals("DEFAULT_PARENT") || objSearchRun.FormName.ToUpper().Equals("TAX_ENTITY")) && objSysSettings.UseEntityRole)
                 {
                     string codeIds = this.GetCategoryCodeId();
                     string[] systemCodes = codeIds.Split(',');

@@ -284,9 +284,9 @@ namespace Search.API.Helpers
                     catID = ConstGlobals.ENTITYSEARCH;
                     formname = "CLAIM_ADMIN_TPA";
                     break;
-                case "INSURER":
+                case "INSURERS":
                     catID = ConstGlobals.ENTITYSEARCH;
-                    formname = "INSURER";
+                    formname = "INSURERS";
                     break;
                 case "DEFAULT_PARENT":
                     catID = ConstGlobals.ENTITYSEARCH;
