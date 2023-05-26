@@ -1312,12 +1312,9 @@ namespace Search.Infrastructure.Helpers
         private string GetCategoryCodeId()
         {
             StringBuilder codeIds = new StringBuilder();
-            StringBuilder sql;
-            Dictionary<string, object> dictParams;
-            dictParams = new Dictionary<string, object>();
-            sql = new StringBuilder();
-            sql.AppendFormat("SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = 'ADJ' ");
-            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString()))
+            string sql;
+            sql = "SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = 'ADJ' ";
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
             {
                 while (objReader.Read())
                 {
