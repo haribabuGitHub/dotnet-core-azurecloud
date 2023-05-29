@@ -129,6 +129,7 @@ namespace Utilities.Application.Models.TaskManager
         public DashboardJobData()
         {
             this.Data = new List<int>();
+            this.BackgroundColor = new List<string>();
         }
 
         /// <summary>
@@ -146,6 +147,8 @@ namespace Utilities.Application.Models.TaskManager
         /// The label.
         /// </value>
         public string Label { get; set; }
+
+        public List<string> BackgroundColor { get; set; }
     }
 
     public class JobData
