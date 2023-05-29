@@ -39,6 +39,14 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         private const int PageIdentifier = 650;
 
+        private readonly Dictionary<string, string> dashboardColor = new Dictionary<string, string>()
+        {
+            { "completed", "#198722" },
+            { "completedwitherror", "#DC3506" },
+            { "aborted", "#6C757D" },
+            { "archivejobs", "#0DCAF0" },
+        };
+
         /// <summary>
         /// JobDashboardColor.
         /// </summary>
@@ -166,6 +174,7 @@ namespace Utilities.API.Helpers.TaskManager
             jobStates.ForEach(jobState =>
             {
                 string state = this.GetMLText($"tm_{jobState.state.Replace(" ", "-")}", PageIdentifier, userLogin, localCache);
+                var backColor = this.dashboardColor.Where(e => e.Key == state.Trim().Replace(" ", string.Empty).ToLower()).ToDictionary(item => item.Key, item => item.Value).FirstOrDefault();
                 JobState objBindList = new JobState()
                 {
                     IsVisibleInDashboard = !state.Equals("running", StringComparison.InvariantCultureIgnoreCase),
@@ -180,6 +189,7 @@ namespace Utilities.API.Helpers.TaskManager
                             {
                                 Data = this.GetWeekJobsCountByJobStatus(jobState.jobStateId, userLogin, token),
                                 Label = "archivejobs",
+                                BackgroundColor = new List<string> { backColor.Value },
                             },
                         },
                         Labels = graphLabel,
@@ -205,6 +215,7 @@ namespace Utilities.API.Helpers.TaskManager
                             {
                                 Data = this.GetWeekJobsCountByJobStatus(0, userLogin, token),
                                 Label = "archivejobs",
+                                BackgroundColor = new List<string> { "#0DCAF0" },
                             },
                         },
                     Labels = graphLabel,
@@ -236,6 +247,7 @@ namespace Utilities.API.Helpers.TaskManager
                 List<int> lstStringData = new List<int>();
                 List<DashboardJobData> lstJobData = new List<DashboardJobData>();
                 List<string> jobLabels = new List<string>();
+                List<string> lstBackColor = new List<string>();
                 while (objDbReader.Read())
                 {
                     lstStringData.Add(this.GetJobsCountByTaskAndInterval(objDbReader.GetInt32("JOB_STATE_ID"), jobsInterval, userLogin, token, taskTypeId));
@@ -243,7 +255,7 @@ namespace Utilities.API.Helpers.TaskManager
                     objDashBoardJobData.FilteredJobsName.Add(objDbReader.GetString("JOB_STATE").Replace(" ", string.Empty).Trim().ToLower());
                 }
 
-                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource) });
+                lstJobData.Add(new DashboardJobData { Data = lstStringData, Label = this.GetTaskName(taskTypeId, userLogin.ConnectionStrings.TaskManagerDataSource), BackgroundColor = new List<string> { "#198722", "#DC3506", "#6C757D" } });
                 objDashBoardJobData.FilteredJobsData = new DashboardJobDatasets
                 {
                     Datasets = lstJobData,
