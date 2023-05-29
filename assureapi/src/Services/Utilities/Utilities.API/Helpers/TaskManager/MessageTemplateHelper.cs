@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.TaskManager
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net.Http;
     using System.Text;
     using System.Xml.Linq;
@@ -84,7 +85,8 @@ namespace Utilities.API.Helpers.TaskManager
             if (!string.IsNullOrEmpty(returnValue))
             {
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
-                taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
+                List<TaskTypeOption> taskTypeList = taskManagerSettings.Document.Details.TaskType;
+                taskManagers.TaskTypeList = taskTypeList.OrderBy(x => x.Label != "None").ThenBy(x => x.Label).ToList();
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
                 taskManagers.SendEmailOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
                 taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
