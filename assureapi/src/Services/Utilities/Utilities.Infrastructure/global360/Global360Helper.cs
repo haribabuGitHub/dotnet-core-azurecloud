@@ -1729,7 +1729,7 @@ namespace Utilities.Infrastructure.Global360
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
                 }
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
-                string urlParameters = string.Empty;
+                string urlParameters = apiurl;
                 HttpResponseMessage response = new HttpResponseMessage();
 
                 switch (httpVerb)
