@@ -7892,9 +7892,15 @@
 
             "FieldName": "firstExtractDate",
             "propertyname": "firstExtractDate"
-          }
-
+          },
           //psable added for API handling end
+          //sbose34 added for TPOC Handling for API-start
+          {
+
+            "FieldName": "sysExData.tpoc.gridState.dataField",
+            "propertyname": "sysExData.tpoc.gridState.dataField"
+          }
+          //sbose34 added for TPOC Handling for API-end
         ]
 
       },
