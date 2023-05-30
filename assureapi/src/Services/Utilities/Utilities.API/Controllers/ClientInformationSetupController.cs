@@ -114,7 +114,6 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult AddMMSEAMedicare([FromBody] CmmseaModel cmmseaModel)
         {
-            this.clientInformationSetup.CheckClientRRE(cmmseaModel, this.UserLogin, this.Configuration, this.ConnectionStrings);
             bool success = this.clientInformationSetup.CreateMMSEAMedicareList(cmmseaModel, this.UserLogin, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(success);
         }

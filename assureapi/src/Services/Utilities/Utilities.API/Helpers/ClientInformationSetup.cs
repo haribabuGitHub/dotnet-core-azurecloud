@@ -64,6 +64,7 @@ namespace Utilities.API.Helpers
         /// <returns>true/false.</returns>
         public bool CreateMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
+            this.CheckClientRRE(objMmsea, oUserLogin, configJson, connectionStringKeys);
             ClientInformation objClntInfo = new ClientInformation(oUserLogin, configJson, connectionStringKeys);
             return objClntInfo.CreateMMSEAMedicareList(objMmsea);
         }
@@ -78,12 +79,10 @@ namespace Utilities.API.Helpers
         public void CheckClientRRE(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
             List<CmmseaModel> lstMMSEAMedicare = this.GetMMSEAMedicareList(oUserLogin, configJson, connectionStringKeys);
-            foreach (var x in lstMMSEAMedicare)
+            if (lstMMSEAMedicare.Any(x => x.LineOfBusCodeValue == "All") || (objMmsea.LineOfBusCodeValue == "All" && lstMMSEAMedicare.Count() >= 1))
             {
-                if (x.LineOfBusCodeValue == "All" || objMmsea.LineOfBusCodeValue == "All")
-                {
-                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", oUserLogin.ClientId, oUserLogin.objUser.NlsCode.ToString()));
-                }
+                objMmsea = null;
+                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", oUserLogin.ClientId, oUserLogin.objUser.NlsCode.ToString()));
             }
         }
 
