@@ -10,6 +10,8 @@ namespace Utilities.API.Helpers
     using System.Net.Http;
     using System.Net.Http.Headers;
     using Claims.Cache;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -62,8 +64,25 @@ namespace Utilities.API.Helpers
         /// <returns>true/false.</returns>
         public bool CreateMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
+            this.CheckClientRRE(objMmsea, oUserLogin, configJson, connectionStringKeys);
             ClientInformation objClntInfo = new ClientInformation(oUserLogin, configJson, connectionStringKeys);
             return objClntInfo.CreateMMSEAMedicareList(objMmsea);
+        }
+
+        /// <summary>
+        /// Check RRE for All Lob.
+        /// </summary>
+        /// <param name="objMmsea">objMmsea.</param>
+        /// <param name="oUserLogin">The object user login.</param>
+        /// <param name="configJson">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        public void CheckClientRRE(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        {
+            List<CmmseaModel> lstMMSEAMedicare = this.GetMMSEAMedicareList(oUserLogin, configJson, connectionStringKeys);
+            if (lstMMSEAMedicare.Any(x => x.LineOfBusCodeValue == "All") || (objMmsea.LineOfBusCodeValue == "All" && lstMMSEAMedicare.Count() >= 1))
+            {
+                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", oUserLogin.ClientId, oUserLogin.objUser.NlsCode.ToString()));
+            }
         }
 
         /// <summary>
