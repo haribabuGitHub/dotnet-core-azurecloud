@@ -10,5 +10,10 @@
         public string? ClaimsActivityCd { get; set; }
         public List<ReserveAdjustment> ? ReserveAdjustments  { get; set; }
         public List<ClaimsPayment>? ClaimsPayment { get; set; }
+        public Insured? Insured { get; set; }
+        public Policy ? Policy { get; set; }
+        public string? LitigationStatusCd { get; set; }
+        public string? LossDt { get; set; }
+        
     }
 }
