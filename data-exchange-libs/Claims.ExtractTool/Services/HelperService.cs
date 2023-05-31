@@ -811,7 +811,8 @@ namespace Claims.ExtractTool.Services
                 string AttachRecordId = GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.AttatchRecordProperty);
                 string DiaryNotes = string.Join("", LogService.GetValidationLogs(GetUniqueIdentifierValueForValidationLog(CurrentInputObject)));
                 string WorkActDesc = _globals.CurrentMappingObject.ExportToolDiaryDetails.WorkActivity;
-                string rmUserID = Convert.ToString(GetPropertryValueByName(CurrentInputObject, "rmUserID"));
+                string rmUserID = Convert.ToString(GetPropertryValueByName(CurrentInputObject, _globals.CurrentMappingObject.ExportToolDiaryDetails.DiaryAssignToProperty));
+                rmUserID = string.IsNullOrEmpty(rmUserID) ? "0" : rmUserID;
                 if (rmUserID != "0")
                 {
                     SendDairy(DiaryNotes, AttatchTable, int.Parse(AttachRecordId), DiaryName, WorkActDesc, rmUserID);

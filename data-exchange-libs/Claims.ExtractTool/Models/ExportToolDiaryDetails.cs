@@ -7,5 +7,6 @@ namespace Claims.ExtractTool.Models
         public string AttatchRecordProperty { get; set; }
         public string DiaryName { get; set; }
         public string WorkActivity { get; set; }
+        public string DiaryAssignToProperty { get; set; }
     }
 }
