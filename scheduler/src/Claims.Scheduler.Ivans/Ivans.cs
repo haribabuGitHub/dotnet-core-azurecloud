@@ -688,7 +688,7 @@
 
                         objPayee.Communication = communication;
                         objPayee.Name = objName;
-                        objPayee.CommercialName = objRdrPayee.GetString("FIRST_NAME");
+                        
 
                         claimPayments.PaymentDesc = objRdrPayee.GetString("CHECK_MEMO");
 
