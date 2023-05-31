@@ -4814,16 +4814,10 @@
           "Text": "ClaimId"
         },
         {
-          "fieldLink": "665bf61d79259da91b4e8718f99c9e0df54c57f5335cea6c945b1c2a2c2a889e",
-          "fieldDescription": "Claim Search->Adjuster->RM User Id",
+          "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb005b1e8a358bfedd2c13ac3a162da23e",
+          "fieldDescription": "Claim Search->Current Adjuster if Available->RM User Id",
           "profile": "IgnoreFieldInExtract",
           "Text": "rmUserID"
-        },
-        {
-          "fieldLink": "665bf61d79259da91b4e8718f99c9e0d81b7551acc7c7d425ba7fa02e8208ca8161c49f49a392c8f",
-          "fieldDescription": "Claim Search->Adjuster->Current Adjuster?",
-          "profile": "IgnoreFieldInExtract",
-          "Text": "CurrentAdjuster"
         },
         {
           "fieldLink": "d10d87e2add259a2ebafe95acf68264f0a8028b00d451f4096aa068fe95803acf8587e5d23e639b0",

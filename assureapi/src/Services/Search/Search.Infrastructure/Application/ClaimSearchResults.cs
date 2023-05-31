@@ -114,6 +114,7 @@ namespace Search.Infrastructure.Helpers
                 this.AddEventinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
                 this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 this.AddAdjusterinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddCurrentAdjusetrInClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 this.AddUnitXclaiminClaimSearch(arrLstDisplayTables, arrLstQueryTables, criteriaQuery, objLocalCache, objSearchResults);
                 this.AddPropertyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
                 this.AddPropertyLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
@@ -228,7 +229,16 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("ADJUST_DATED_TEXT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "ADJUST_DATED_TEXT.ADJ_ROW_ID", "ADJUST_DATED_TEXT");
         }
-
+		
+        private void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
+        {
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CURRENT_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER CURRENT_ADJUSTER", " CURRENT_ADJUSTER.CURRENT_ADJ_FLAG = -1");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CURRENT_ADJUSTER.ADJUSTER_EID", "CURRENT_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY CURRENT_ADJUSTER_ENTITY");
+        }
+		
         private void AddUnitXclaiminClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string criteria, LocalCache localCache, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("UNIT_X_CLAIM");
