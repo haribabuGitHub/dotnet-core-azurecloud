@@ -81,7 +81,6 @@ namespace Utilities.API.Helpers
             List<CmmseaModel> lstMMSEAMedicare = this.GetMMSEAMedicareList(oUserLogin, configJson, connectionStringKeys);
             if (lstMMSEAMedicare.Any(x => x.LineOfBusCodeValue == "All") || (objMmsea.LineOfBusCodeValue == "All" && lstMMSEAMedicare.Count() >= 1))
             {
-                objMmsea = null;
                 throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", oUserLogin.ClientId, oUserLogin.objUser.NlsCode.ToString()));
             }
         }
