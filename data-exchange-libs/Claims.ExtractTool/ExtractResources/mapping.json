@@ -4767,7 +4767,8 @@
         "AttatchTable": "CLAIM",
         "AttatchRecordProperty": "ClaimId",
         "DiaryName": "Review MMSEA validation errors for Claim Number : {ClaimNumber}",
-        "WorkActivity": "Follow Up Investigation"
+        "WorkActivity": "Follow Up Investigation",
+		"DiaryAssignToProperty": "rmUserID"
       },
       "headerRecords": [
         {
