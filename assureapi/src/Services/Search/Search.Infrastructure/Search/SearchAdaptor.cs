@@ -89,10 +89,9 @@ namespace Search.Infrastructure.Adaptors
         public string PrintSearch(UserLogin userLogin, SearchRun outSearchRun, dynamic listData, string authToken, ClaimsGridState state)
         {
             ResultList outResultList;
-            Application.Models.Results objSearchResultList = null;
             outResultList = new ResultList(userLogin, userLogin.Configuration, userLogin.ConnectionStrings);
             outResultList.IsOrgSec = userLogin.objRiskmasterDatabase.OrgSecFlag;
-            MemoryStream printResult = outResultList.PrintSearchList(listData, objSearchResultList, outSearchRun, state);
+            MemoryStream printResult = outResultList.PrintSearchList(listData, state);
             var printResultBase64 = Convert.ToBase64String(printResult.ToArray());
             return printResultBase64;
         }
