@@ -50,6 +50,59 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         internal string DatabaseType { get; set; }
 
+        /// <summary>
+        /// Does the claim search.
+        /// </summary>
+        /// <param name="orderBy">The order by.</param>
+        /// <param name="arrLstQueryTables">The array list query tables.</param>
+        /// <param name="arrLstDisplayTables">The array list display tables.</param>
+        /// <param name="claimData">The  claim data.</param>
+        /// <param name="objSearchRun">The Search Run.</param>
+        /// <param name="dTempTables">dTempTables.</param>
+        /// <param name="dictParams">dictParams.</param>
+        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables, Dictionary<string, object> dictParams)
+        {
+            SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
+
+            string queryFields = objSearchRun.SearchQueryFields;
+            string criteriaQuery = objSearchRun.Criteria;
+            string justFieldNames = objSearchRun.SearchJustFieldNames;
+
+            objSearchResults.WhereClause = string.Empty;
+            objSearchResults.FromClause = "CLAIM";
+            objSearchResults.Tablelsadded.Add("CLAIM");
+            using (LocalCache objLocalCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
+            {
+                this.AddClaimSuppinSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddEventinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
+                this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddAdjusterinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                AddCurrentAdjusetrInClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddUnitXclaiminClaimSearch(arrLstDisplayTables, arrLstQueryTables, criteriaQuery, objLocalCache, objSearchResults);
+                this.AddPropertyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddPropertyLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddLitigationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddCommentsinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
+                this.AddProgressNotesinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref queryFields, objSearchResults);
+                this.AddArbitrationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddLeaveinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddDefendantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddChildreninClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddFundsinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddSubrogationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddPolicyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, dTempTables, objSearchResults);
+                this.AddLiabilityLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                this.AddPolicyEnhinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
+                objSearchResults.AddSuppMultiValueinSearch(arrLstDisplayTables, "CLAIM");
+                this.UpdateClaimSearchCriteria(ref criteriaQuery, ref queryFields, ref justFieldNames, objSearchResults);
+                objSearchResults.CreateSMVAlias(arrLstQueryTables, "CLAIM.CLAIM_ID");
+                string sql = objSearchResults.FetchClaimLobs(objLocalCache, dictParams);
+                objSearchResults.AppendWhereClause(sql);
+            }
+
+            claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID", dictParams);
+        }
+
         private static void AddClaimantMMSEAinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("CLAIMANT_MMSEA");
@@ -87,57 +140,13 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT_X_MMS_CLT_REP_ENTITY.PARENT_EID", "CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_X_MMS_CLT_REP_FIRM_ENTITY");
         }
 
-        /// <summary>
-        /// Does the claim search.
-        /// </summary>
-        /// <param name="orderBy">The order by.</param>
-        /// <param name="arrLstQueryTables">The array list query tables.</param>
-        /// <param name="arrLstDisplayTables">The array list display tables.</param>
-        /// <param name="claimData">The  claim data.</param>
-        /// <param name="objSearchRun">The Search Run.</param>
-        /// <param name="dTempTables">dTempTables.</param>
-        /// <param name="dictParams">dictParams.</param>
-        public void DoClaimSearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string claimData, SearchRun objSearchRun, Dictionary<string, string> dTempTables, Dictionary<string, object> dictParams)
+        private static void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
         {
-            SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
-
-            string queryFields = objSearchRun.SearchQueryFields;
-            string criteriaQuery = objSearchRun.Criteria;
-            string justFieldNames = objSearchRun.SearchJustFieldNames;
-
-            objSearchResults.WhereClause = string.Empty;
-            objSearchResults.FromClause = "CLAIM";
-            objSearchResults.Tablelsadded.Add("CLAIM");
-            using (LocalCache objLocalCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
-            {
-                this.AddClaimSuppinSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddEventinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
-                this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddAdjusterinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddCurrentAdjusetrInClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddUnitXclaiminClaimSearch(arrLstDisplayTables, arrLstQueryTables, criteriaQuery, objLocalCache, objSearchResults);
-                this.AddPropertyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddPropertyLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddLitigationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddCommentsinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery, objSearchResults);
-                this.AddProgressNotesinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref queryFields, objSearchResults);
-                this.AddArbitrationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddLeaveinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddDefendantinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddChildreninClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddFundsinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddSubrogationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddPolicyinClaimSearch(arrLstDisplayTables, arrLstQueryTables, dTempTables, objSearchResults);
-                this.AddLiabilityLossinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                this.AddPolicyEnhinClaimSearch(arrLstDisplayTables, arrLstQueryTables, objSearchResults);
-                objSearchResults.AddSuppMultiValueinSearch(arrLstDisplayTables, "CLAIM");
-                this.UpdateClaimSearchCriteria(ref criteriaQuery, ref queryFields, ref justFieldNames, objSearchResults);
-                objSearchResults.CreateSMVAlias(arrLstQueryTables, "CLAIM.CLAIM_ID");
-                string sql = objSearchResults.FetchClaimLobs(objLocalCache, dictParams);
-                objSearchResults.AppendWhereClause(sql);
-            }
-
-            claimData = objSearchResults.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID", dictParams);
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CURRENT_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER CURRENT_ADJUSTER", " CURRENT_ADJUSTER.CURRENT_ADJ_FLAG = -1");
+            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
+            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CURRENT_ADJUSTER.ADJUSTER_EID", "CURRENT_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY CURRENT_ADJUSTER_ENTITY");
         }
 
         private void AddClaimSuppinSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
@@ -229,16 +238,7 @@ namespace Search.Infrastructure.Helpers
             objSearchResults.Tablelist.Add("ADJUST_DATED_TEXT");
             objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "ADJUST_DATED_TEXT.ADJ_ROW_ID", "ADJUST_DATED_TEXT");
         }
-		
-        private void AddCurrentAdjusetrInClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchResults objSearchResults)
-        {
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER");
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CURRENT_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER CURRENT_ADJUSTER", " CURRENT_ADJUSTER.CURRENT_ADJ_FLAG = -1");
-            objSearchResults.Tablelist.Add("CURRENT_ADJUSTER_ENTITY");
-            objSearchResults.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CURRENT_ADJUSTER.ADJUSTER_EID", "CURRENT_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY CURRENT_ADJUSTER_ENTITY");
-        }
-		
+
         private void AddUnitXclaiminClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string criteria, LocalCache localCache, SearchResults objSearchResults)
         {
             objSearchResults.Tablelist.Add("UNIT_X_CLAIM");
