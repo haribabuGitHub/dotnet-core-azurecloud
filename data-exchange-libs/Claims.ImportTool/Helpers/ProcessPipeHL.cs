@@ -108,13 +108,8 @@ namespace ImportTools.Helpers
                     });
 
 
-                foreach (var child in Globals.Metadata.JoinTables.Split('|').Zip(Globals.Metadata.JoinColumn.Split('|')))
-                {
+                containsChild = AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, L, requiredfieldvalidation, Globals);
 
-
-                    containsChild = AddChildProperty(RowObj as ExpandoObject, PrimaryKeyValue, propertyvalue, L, requiredfieldvalidation, Globals);
-
-                }
                 if (containsChild)
                 {
                     var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));

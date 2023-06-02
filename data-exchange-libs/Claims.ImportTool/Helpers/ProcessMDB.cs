@@ -185,6 +185,7 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             object propertyvalue = null;
+            bool containsChild = true;
             IDictionary<string, dynamic> RowObj = new ExpandoObject();
             try
             {
@@ -217,11 +218,13 @@ namespace ImportTools.Helpers
                         }
                     });
 
-                AddChild(objrow, ConnectionString, objBasehelp, RowObj, propertyvalue, requiredfieldvalidation, Globals);
-                var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
-                RowObj.Add("Sourceobject", SourceObject);
-                objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals, RowObj["Sourceobject"]);
-
+                containsChild = AddChild(objrow, ConnectionString, objBasehelp, RowObj, propertyvalue, requiredfieldvalidation, Globals);
+                if (containsChild)
+                {
+                    var SourceObject = JsonConvert.DeserializeObject<List<MappingConfigField>>(JsonConvert.SerializeObject(Globals.RawConfig));
+                    RowObj.Add("Sourceobject", SourceObject);
+                    objBasehelp.InsertfileDataintoStaging(RowObj as ExpandoObject, requiredfieldvalidation, Globals, RowObj["Sourceobject"]);
+                }
 
             }
             catch (Exception e)
@@ -231,7 +234,7 @@ namespace ImportTools.Helpers
             }
         }
         //sbose34 added a parameter of Globals class object
-        public void AddChild(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, IDictionary<string, dynamic> RowObj, object propertyvalue, List<string> requiredfieldvalidation, Globals Globals)
+        public bool AddChild(DataRow objrow, string ConnectionString, BaseHelper objBasehelp, IDictionary<string, dynamic> RowObj, object propertyvalue, List<string> requiredfieldvalidation, Globals Globals)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -299,10 +302,10 @@ namespace ImportTools.Helpers
                 }
                 if (childds.Tables[0].Rows.Count == 0)
                 {
-                    return;
+                    return false;
                 }
             }
-
+            return true;
         }
         //sbose34 added for RMA-94693
 
