@@ -19,7 +19,7 @@ namespace Claims.Common
 		/// <summary>
 		/// Private variable to store GcPdfDocument object instance.
 		/// </summary>
-		static GcPdfDocument m_objPrintDoc = new GcPdfDocument(licenseKey);
+		static GcPdfDocument m_objPrintDoc { get; set; }
 
 		/// <summary>
 		/// Private variable to store CurrentX
@@ -104,7 +104,8 @@ namespace Claims.Common
 		public PrintWrapper(int p_iClientId, string fontPath)
 		{
 			m_objFont.Font = GDT.Font.FromFile(fontPath + "\\GrapeCityPdfResources\\Fonts\\arial.ttf");
-			fontFromFile = fontPath;
+			m_objPrintDoc = new GcPdfDocument(licenseKey);
+            fontFromFile = fontPath;
 			MarginLeft = 0;
 			float MarginTop = 0;
 			MarginRight = 0;

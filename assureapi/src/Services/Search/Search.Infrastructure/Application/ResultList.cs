@@ -134,18 +134,16 @@ namespace Search.Infrastructure.Helpers
         /// Creates the search report.
         /// </summary>
         /// <param name="listData">The PDF document path.</param>
-        /// <param name="objSearchResultList">The object search result list.</param>
-        /// <param name="outSearchRun">The object search run result.</param>
         /// <param name="claimsGridState">The grid state.</param>
         /// <returns>Search Report.</returns>
         /// <exception cref="RMAppException">An error has occurred generating Report.</exception>
-        public MemoryStream PrintSearchList(dynamic listData, Application.Models.Results objSearchResultList, SearchRun outSearchRun, ClaimsGridState claimsGridState)
+        public MemoryStream PrintSearchList(dynamic listData, ClaimsGridState claimsGridState)
         {
             MemoryStream objMemoryStream;
             Dictionary<string, float> headerList = new Dictionary<string, float>();
             Dictionary<string, float> footerList = new Dictionary<string, float>();
             List<List<PrinterEntity>> bodyList = new List<List<PrinterEntity>>();
-            List<PrinterEntity> rowList = null;
+            List<PrinterEntity> rowList;
             List<string> columnName = new List<string>();
             try
             {

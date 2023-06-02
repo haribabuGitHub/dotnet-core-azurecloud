@@ -40,6 +40,7 @@ namespace Claims.Common
         public PrinterUtility(string utilityName, string sCompanyName, int iLangCode, IConfiguration localConfig, Hashtable m_MessageSettings, int m_iClientId, string font = null)
         {
             this.sCompanyName = sCompanyName;
+            objPrintWrapper = null;
             createHeaderErrorString = utilityName + ".CreateHeader.Error";
             createFooterErrorString = utilityName + ".CreateFooter.Error";
             createBodyErrorString = utilityName + ".PrintFiscalYearList.Error";
@@ -58,8 +59,7 @@ namespace Claims.Common
         #region Public Methods
         public MemoryStream CreatePDFList(Tuple<string, string, bool, bool, float, float, bool> printParameters, Dictionary<string, float> columnHeaders = null, List<List<PrinterEntity>> columns = null, Dictionary<string, float> footerNotes = null)
         {
-            string sPath;
-            sPath = printParameters.Item1;
+            string sPath = printParameters.Item1;
             this.fontPath = printParameters.Item2;
             this.showHeader = printParameters.Item3;
             this.showFooterNotes = printParameters.Item4;
@@ -91,41 +91,43 @@ namespace Claims.Common
             int currentColumnCount;
             try
             {
-                using FileStream objFileStream = new FileStream(sPath, FileMode.Create);
-                objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
-                objPrintWrapper.StartDoc(true);
-                CreateHeader();
-                CreateColumnHeader(columnHeaders);
-                if (columns != null && columns.Count > 0)
+                using (FileStream objFileStream = new FileStream(sPath, FileMode.Create))
                 {
-                    objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                    foreach (var item in columns)
+                    objPrintWrapper = new PrintWrapper(this.m_iClientId, this.fontPath);
+                    objPrintWrapper.StartDoc(true);
+                    CreateHeader();
+                    CreateColumnHeader(columnHeaders);
+                    if (columns != null && columns.Count > 0)
                     {
-                        counter = 0;
-                        currentColumnCount = 0;
-                        if (objPrintWrapper.CurrentY > objPrintWrapper.PageHeight - 80)
-                        {
-                            objPrintWrapper.NewPage();
-                            CreateHeader();
-                            CreateColumnHeader(columnHeaders);
-                            objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                        }
                         objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                        foreach (PrinterEntity row in item)
+                        foreach (var item in columns)
                         {
-                            CurrentColumnCountForBody(ref currentColumnCount, row, ref counter, objPrintWrapper);
-                        }
-                        if (this.printLineAfterRow)
-                        {
+                            counter = 0;
+                            currentColumnCount = 0;
+                            if (objPrintWrapper.CurrentY > objPrintWrapper.PageHeight - 80)
+                            {
+                                objPrintWrapper.NewPage();
+                                CreateHeader();
+                                CreateColumnHeader(columnHeaders);
+                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                            }
                             objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                            objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, objPrintWrapper.PageWidth - 2 * dMarginWidth, objPrintWrapper.CurrentY);
+                            foreach (PrinterEntity row in item)
+                            {
+                                CurrentColumnCountForBody(ref currentColumnCount, row, ref counter);
+                            }
+                            if (this.printLineAfterRow)
+                            {
+                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                                objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, objPrintWrapper.PageWidth - 2 * dMarginWidth, objPrintWrapper.CurrentY);
+                            }
                         }
-                    }
-                    CreateFooter(15, objPrintWrapper.GetTextHeight(), footerNotes);
+                        CreateFooter(15, objPrintWrapper.GetTextHeight(), footerNotes);
 
+                    }
+                    objPrintWrapper.EndDoc();
+                    objPrintWrapper.Save(objFileStream);
                 }
-                objPrintWrapper.EndDoc();
-                objPrintWrapper.Save(objFileStream);
             }
             catch (RMAppException)
             {
@@ -137,14 +139,17 @@ namespace Claims.Common
             }
         }
 
-        public void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter, PrintWrapper objPrintWrapper)
+        private void CurrentColumnCountForBody(ref int currentColumnCount, PrinterEntity row, ref int counter)
         {
-            if (currentColumnCount < this.maxColumnCount && !string.IsNullOrEmpty(row.ColumnValue))
+            if (currentColumnCount < this.maxColumnCount)
             {
                 objPrintWrapper.SetFont(row.FontSize);
                 objPrintWrapper.SetFontBold(row.IsBold);
                 objPrintWrapper.CurrentX = (columnsPosition.Count > counter) ? (float)columnsPosition[counter++] : row.Size;
-                objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine);
+                if (!string.IsNullOrEmpty(row.ColumnValue))
+                {
+                    objPrintWrapper.PrintTextNew(row.ColumnValue, row.IsContinueLine);
+                }
                 currentColumnCount++;
             }
 
@@ -321,6 +326,7 @@ namespace Claims.Common
             }
 
         }
+
         #endregion
     }
 }
