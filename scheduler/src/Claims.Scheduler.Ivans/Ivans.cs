@@ -326,7 +326,7 @@
         /// <param name="objConfig"></param>
         /// <param name="DttmLastRun"></param>
         /// <returns></returns>
-        private string GetFromDate(UserLogin oUserLogin,Dictionary<string, object> objConfig, string? DttmLastRun)
+        private string GetFromDate(Dictionary<string, object> objConfig, string? DttmLastRun)
         {
             
             StringBuilder sSQL = new StringBuilder();
@@ -335,7 +335,7 @@
             {
                 dictParamns.Add("OPTIONSET_ID", iOptionSetId);
                 dictParamns.Add("JOB_ID", iJobid);
-                if (!DbFactory.IsOracleDatabase(oUserLogin.objRiskmasterDatabase.ConnectionString))
+                if (!DbFactory.IsOracleDatabase(oUserLogin!.objRiskmasterDatabase.ConnectionString))
                 {
                     sSQL.Append("SELECT TOP 1 END_DTTM from TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ ORDER BY END_DTTM DESC");
                 }
@@ -386,7 +386,7 @@
             }
             if (objConfig != null)
             {
-                FromDate = GetFromDate(oUserLogin,objConfig, DttmLastRun);
+                FromDate = GetFromDate(objConfig, DttmLastRun);
 
             }
             if (FromDate != null)
@@ -884,8 +884,8 @@
         {
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
-            string sStateCode = string.Empty;
-            string sStateDesc = string.Empty;
+            string sStateCode;
+            
 
             try
             {
@@ -902,15 +902,12 @@
                     {
 
                         claimAddress.City = objRdrEve.GetString("CITY");
-                        claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");                        
-                        
-                        objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
-                        claimAddress.State = sStateCode;
-                       
-                        
-                        claimAddress.Addr1 = objRdrEve.GetString("ADDR1");
-                        claimAddress.Addr2 = objRdrEve.GetString("ADDR2");
-                        claimAddress.Street = claimAddress.Addr1+" "+claimAddress.Addr2;
+                        claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");
+
+                        sStateCode= objCache.GetShortCode(objRdrEve.GetInt("STATE_ID"));
+                        claimAddress.State = sStateCode;                       
+                      
+                        claimAddress.Street = objRdrEve.GetString("ADDR1") + " "+ objRdrEve.GetString("ADDR2");
 
 
 
