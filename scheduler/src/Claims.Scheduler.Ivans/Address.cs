@@ -8,11 +8,7 @@ namespace Claims.Scheduler.Ivans
         public string? Addr3 { get; set; }
         public string? Addr4 { get; set; }
         public string ? AddrTypeCd { get; set; }
-        public string ? City { get; set; }
-        public string ? Country { get; set; }
-        public string ? County { get; set; }
-        public string ? Latitude { get; set; }
-        public string ? Longitude { get; set; }
+        public string ? City { get; set; }       
         public string ? PostalCd { get; set; }
         public string ? StateProvCd { get; set; }
     }

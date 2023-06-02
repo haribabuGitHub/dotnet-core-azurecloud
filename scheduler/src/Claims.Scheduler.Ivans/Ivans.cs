@@ -1,7 +1,7 @@
 ﻿namespace Claims.Scheduler.Ivans
 {
     using Claims.Cache;
-    using Claims.Common;
+    using Claims.Common;    
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -10,7 +10,7 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
-    using System.Collections.Generic;
+    using System.Collections.Generic;    
     using System.Text;
 
     public class Ivans
@@ -22,6 +22,7 @@
         private string m_sLoginName = string.Empty;
         private int iClientId = default;
         private int iOptionSetId = default;
+        private int iJobid = default;
         private readonly ConnectionStrings connectionStringKeys;
         UserLogin? oUserLogin;
 
@@ -43,6 +44,7 @@
             m_sLoginName = this.parms["username"];
             iOptionSetId = Conversion.ConvertStrToInteger(this.parms["optionsetid"]);
             iClientId = Conversion.ConvertStrToInteger(this.parms["clientid"]);
+            iJobid = Conversion.ConvertStrToInteger(this.parms["jobid"]);
 
         }
         /// <summary>
@@ -273,6 +275,9 @@
                                     json.AppendLine("Litigation Executed, ");
                                     jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
 
+                                    GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
+                                    json.AppendLine("Claim Address Executed, ");
+
                                     RootList.Add(objRoot);
 
                                 }
@@ -321,8 +326,36 @@
         /// <param name="objConfig"></param>
         /// <param name="DttmLastRun"></param>
         /// <returns></returns>
-        private static string GetFromDate(Dictionary<string, object> objConfig, string? DttmLastRun)
+        private string GetFromDate(UserLogin oUserLogin,Dictionary<string, object> objConfig, string? DttmLastRun)
         {
+            
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+                dictParamns.Add("OPTIONSET_ID", iOptionSetId);
+                dictParamns.Add("JOB_ID", iJobid);
+                if (!DbFactory.IsOracleDatabase(oUserLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    sSQL.Append("SELECT TOP 1 END_DTTM from TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ ORDER BY END_DTTM DESC");
+                }
+                else 
+                {
+                    sSQL.Append("SELECT  END_DTTM FROM TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ AND ROWNUM = 1 ORDER BY END_DTTM DESC");
+                }
+                object objRdr = DbFactory.ExecuteScalar(connectionStringKeys.TaskManagerDataSource, sSQL.ToString(), dictParamns);
+
+                if (objRdr != null)
+                {
+                    DttmLastRun = Conversion.ConvertObjToStr(objRdr);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
+            }
             return ((objConfig.TryGetValue("FromDate", out object? value) && string.IsNullOrEmpty(DttmLastRun)) ? Convert.ToString(value) : DttmLastRun)!;
         }
 
@@ -353,7 +386,7 @@
             }
             if (objConfig != null)
             {
-                FromDate = GetFromDate(objConfig, DttmLastRun);
+                FromDate = GetFromDate(oUserLogin,objConfig, DttmLastRun);
 
             }
             if (FromDate != null)
@@ -831,7 +864,7 @@
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
-                sSQL.Append("SELECT SC.SHORT_CODE from Claim_X_Litigation  L LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=L.Lit_TYPE_CODE WHERE Claim_ID= ~CLAIM_ID~");
+                sSQL.Append("SELECT SC.SHORT_CODE from Claim_X_Litigation  L LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=L.Lit_TYPE_CODE WHERE Claim_ID = ~CLAIM_ID~");
                 object objRdr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
 
                 if (objRdr != null)
@@ -847,7 +880,53 @@
             }
 
         }
-                
+        private void  GetClaimAddress(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        {
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            string sStateCode = string.Empty;
+            string sStateDesc = string.Empty;
+
+            try
+            {
+                         
+                ClaimAddress claimAddress = new ClaimAddress();
+                LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+
+                dictParamns.Add("CLAIM_ID", iClaimId);
+
+                sSQL.Append("SELECT E.CITY, E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4 FROM EVENT E INNER JOIN CLAIM C ON E.EVENT_ID=C.EVENT_ID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
+                using (DbReader objRdrEve = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(),dictParamns))
+                {
+                    if (objRdrEve.Read())
+                    {
+
+                        claimAddress.City = objRdrEve.GetString("CITY");
+                        claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");                        
+                        
+                        objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
+                        claimAddress.State = sStateCode;
+                       
+                        
+                        claimAddress.Addr1 = objRdrEve.GetString("ADDR1");
+                        claimAddress.Addr2 = objRdrEve.GetString("ADDR2");
+                        claimAddress.Street = claimAddress.Addr1+" "+claimAddress.Addr2;
+
+
+
+                    }
+                }
+
+                objRoot.ClaimAddress = claimAddress;
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+            }
+            
+        }
+
         #endregion IvansJsonMethods
     }
 }
