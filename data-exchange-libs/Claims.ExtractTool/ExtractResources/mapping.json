@@ -4768,7 +4768,7 @@
         "AttatchRecordProperty": "ClaimId",
         "DiaryName": "Review MMSEA validation errors for Claim Number : {ClaimNumber}",
         "WorkActivity": "Follow Up Investigation",
-		"DiaryAssignToProperty": "rmUserID"
+		    "DiaryAssignToProperty": "rmUserID"
       },
       "headerRecords": [
         {
@@ -5040,7 +5040,8 @@
         "AttatchTable": "CLAIM",
         "AttatchRecordProperty": "ClaimId",
         "DiaryName": "MMSEA Claim input validation failed for Claim Number : {ClaimNumber}",
-        "WorkActivity": "Follow Up Investigation"
+        "WorkActivity": "Follow Up Investigation",
+        "DiaryAssignToProperty": "rmUserID"
       },
       "headerRecords": [
         {
@@ -5087,8 +5088,8 @@
           "Text": "ClaimId"
         },
         {
-          "fieldLink": "665bf61d79259da91b4e8718f99c9e0df54c57f5335cea6c945b1c2a2c2a889e",
-          "fieldDescription": "Claim Search->Adjuster->RM User Id",
+          "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb005b1e8a358bfedd2c13ac3a162da23e",
+          "fieldDescription": "Claim Search->Current Adjuster if Available->RM User Id",
           "profile": "IgnoreFieldInExtract",
           "Text": "rmUserID"
         },
