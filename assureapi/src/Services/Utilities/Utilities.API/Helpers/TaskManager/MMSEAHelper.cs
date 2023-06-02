@@ -124,6 +124,97 @@ namespace Utilities.API.Helpers.TaskManager
             return mmsea;
         }
 
+        /// <summary>
+        /// SetOptionSet.
+        /// </summary>
+        /// <param name="mmsea">optionsetId.</param>
+        /// <param name="objUser">userLogin.</param>
+        private static void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, List<Codes> lobCodes, Dictionary<string, int> dictInputParams, string sMMSEAOFESTE_TEXT, List<int> intDuplicateRREEntityIdList)
+        {
+            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
+            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
+            optionSet.DiarySettings = new DiarySettings();
+            Dictionary<string, object> dictParams;
+            int id = objCache.GetCodeId("Y", "YES_NO");
+            List<Codes> code_id = new List<Codes>
+            {
+                new Codes() { Id = id },
+            };
+            List<SearchInputValues> svalues = new List<SearchInputValues>
+            {
+                new SearchInputValues() { Value = "0" },
+            };
+
+            int entityId = dictInputParams["entityid"];
+            int entityTableId = dictInputParams["entitytableid"];
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_TYPE_CODE", "=", "Claim Search->Claim->Claim Info->Claim Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_TYPE", mmsea.ClaimType));
+
+            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT|PRIMARY_CLMNT_FLAG", "=", "Claim Search->Claimant->Claimant->Primary Claimant?", TMConstants.BooleanFieldType, mmsea.ExportOnlyPrimaryClaimant.ToString(), string.Empty);
+            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+
+            if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
+            {
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_BENEFIY_CODE", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
+
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_EDITED_FLAG", "<>", "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Edited Flag", TMConstants.NumericFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_NON_MED_CODE", "<>", "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical", TMConstants.CodeFieldType, string.Empty, string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
+            }
+
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ENTITY_TABLE_ID", entityTableId));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT));
+
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
+            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DuplicateRREEntityIds", intDuplicateRREEntityIdList));
+
+            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POLICY"));
+            }
+            else if (entityId == -2)
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POOL_RISK"));
+            }
+            else
+            {
+                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "SELF_INSURED"));
+            }
+        }
+
+        /// <summary>
+        /// Get Entity Table Id.
+        /// </summary>
+        /// <param name="entityId">entity id.</param>
+        /// <param name="connectionString">conn string.</param>
+        /// <returns>entity table id.</returns>
+        private static int GetEntityTableId(int entityId, string connectionString)
+        {
+            int entityTableId = 0;
+            if (entityId > 0)
+            {
+                using DbReader objReader = DbFactory.ExecuteReader(connectionString, "SELECT ENTITY_TABLE_ID FROM ENTITY WHERE ENTITY_ID =" + entityId);
+                if (objReader.Read())
+                {
+                    entityTableId = objReader.GetInt("ENTITY_TABLE_ID");
+                }
+            }
+
+            return entityTableId;
+        }
+
         private void BindImportData(Mmsea objRequest, UserLogin userLogin)
         {
             List<string> tasktypeSCodes = new List<string>();
@@ -223,23 +314,22 @@ namespace Utilities.API.Helpers.TaskManager
             Dictionary<string, object> dictParams;
             int entityId = 0;
             int firstLOB = 0;
-            int secondLOB = 0;
+            int secondLOB;
             string sMMSEAOFESTE_TEXT = string.Empty;
-            int entityTableId = 0;
+            int entityTableId;
             List<Codes> lobCodes = new List<Codes>();
+            List<SearchInputValues> duplicateRREEntityIds = new List<SearchInputValues>();
+            List<int> intDuplicateRREEntityIdList = new List<int>();
             string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
+            Dictionary<string, int> dicParams = new Dictionary<string, int>();
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
                 while (objReader.Read())
                 {
                     entityId = objReader.GetInt("ENTITY_ID");
                     firstLOB = objReader.GetInt("LINE_OF_BUS_CODE");
-                    if (firstLOB != -3 || firstLOB != 1)
-                    {
-                        lobCodes.Add(new Codes() { Id = firstLOB });
-                    }
-
+                    lobCodes.Add(new Codes() { Id = firstLOB });
                     secondLOB = objReader.GetInt("SECOND_LOB_CODE");
                     if (secondLOB != 0)
                     {
@@ -247,17 +337,12 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     sMMSEAOFESTE_TEXT = objReader.GetString("MMSEA_OFE_STE_TEXT");
+                    duplicateRREEntityIds.Add(new SearchInputValues() { Value = entityId.ToString() });
+                    intDuplicateRREEntityIdList.Add(entityId);
                 }
             }
 
-            if (entityId > 0)
-            {
-                using DbReader objReader = DbFactory.ExecuteReader(connectionString, "SELECT ENTITY_TABLE_ID FROM ENTITY WHERE ENTITY_ID =" + entityId);
-                if (objReader.Read())
-                {
-                    entityTableId = objReader.GetInt("ENTITY_TABLE_ID");
-                }
-            }
+            entityTableId = GetEntityTableId(entityId, connectionString);
 
             if (firstLOB == -3 || firstLOB == 1)
             {
@@ -267,13 +352,15 @@ namespace Utilities.API.Helpers.TaskManager
                 lobCodes.Add(new Codes() { Id = 847 });
             }
 
-            this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId, sMMSEAOFESTE_TEXT);
+            dicParams.Add("entityid", entityId);
+            dicParams.Add("entitytableid", entityTableId);
+            SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, intDuplicateRREEntityIdList);
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY|INSURER_EID", "=", "Claim Search->POLICY->Policy Insurer->Insurer EID", TMConstants.TextFieldType, entityId.ToString(), string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY|INSURER_EID", "=", "Claim Search->POLICY->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, duplicateRREEntityIds));
             }
             else
             {
@@ -285,80 +372,14 @@ namespace Utilities.API.Helpers.TaskManager
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria = new FilterCriteria();
-                this.SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, entityId, entityTableId, sMMSEAOFESTE_TEXT);
+                SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, intDuplicateRREEntityIdList);
                 filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.TextFieldType, entityId.ToString(), string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, duplicateRREEntityIds));
                 optionSet.filterCriteria.Add(filterCriteria);
             }
 
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
-        }
-
-        /// <summary>
-        /// SetOptionSet.
-        /// </summary>
-        /// <param name="mmsea">optionsetId.</param>
-        /// <param name="objUser">userLogin.</param>
-        private void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, List<Codes> lobCodes, int entityId, int entityTableId, string sMMSEAOFESTE_TEXT)
-        {
-            LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
-            ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
-            optionSet.DiarySettings = new DiarySettings();
-            Dictionary<string, object> dictParams;
-            int id = objCache.GetCodeId("Y", "YES_NO");
-            List<Codes> code_id = new List<Codes>
-            {
-                new Codes() { Id = id },
-            };
-            List<SearchInputValues> svalues = new List<SearchInputValues>
-            {
-                new SearchInputValues() { Value = "0" },
-            };
-
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
-
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|CLAIM_TYPE_CODE", "=", "Claim Search->Claim->Claim Info->Claim Type", TMConstants.CodeFieldType, string.Empty, string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "CLAIM_TYPE", mmsea.ClaimType));
-
-            dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT|PRIMARY_CLMNT_FLAG", "=", "Claim Search->Claimant->Claimant->Primary Claimant?", TMConstants.BooleanFieldType, mmsea.ExportOnlyPrimaryClaimant.ToString(), string.Empty);
-            filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null));
-
-            if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
-            {
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_BENEFIY_CODE", "=", "Claim Search->Claimant MMSEA->Claimant MMSEA->Is Claimant a Medicare Beneficiary", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
-
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_EDITED_FLAG", "<>", "Claim Search->Claimant MMSEA->Claimant MMSEA->MMSEA Edited Flag", TMConstants.NumericFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
-
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIMANT_MMSEA|MMSEA_NON_MED_CODE", "<>", "Claim Search->Claimant MMSEA->Claimant MMSEA->Are All Payments For This Claimant Non-Medical", TMConstants.CodeFieldType, string.Empty, string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, code_id));
-            }
-
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("ENTITY_TABLE_ID", entityTableId));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("TestExport", mmsea.TestExport));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT));
-
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("DoNotIncludeTPOCUnderThreshold", mmsea.DoNotIncludeTPOCUnderThreshold));
-            filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("LOBs", string.Join(",", lobCodes.Select(x => x.Id).ToList())));
-
-            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
-            {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POLICY"));
-            }
-            else if (entityId == -2)
-            {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POOL_RISK"));
-            }
-            else
-            {
-                filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "SELF_INSURED"));
-            }
         }
     }
 }
