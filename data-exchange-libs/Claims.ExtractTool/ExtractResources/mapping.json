@@ -5044,7 +5044,8 @@
             "AttatchTable": "CLAIM",
             "AttatchRecordProperty": "ClaimId",
             "DiaryName": "MMSEA Claim input validation failed for Claim Number : {ClaimNumber}",
-            "WorkActivity": "Follow Up Investigation"
+            "WorkActivity": "Follow Up Investigation",
+            "DiaryAssignToProperty": "rmUserID"
           },
           "headerRecords": [
             {
@@ -5091,8 +5092,8 @@
               "Text": "ClaimId"
             },
             {
-              "fieldLink": "665bf61d79259da91b4e8718f99c9e0df54c57f5335cea6c945b1c2a2c2a889e",
-              "fieldDescription": "Claim Search->Adjuster->RM User Id",
+              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb005b1e8a358bfedd2c13ac3a162da23e",
+              "fieldDescription": "Claim Search->Current Adjuster if Available->RM User Id",
               "profile": "IgnoreFieldInExtract",
               "Text": "rmUserID"
             },
@@ -5526,25 +5527,25 @@
               "profile": "Fixed70SpaceProfile"
             },
             {
-              "fieldLink": "665bf61d79259da91b4e8718f99c9e0d347c9e840bf2306d9356f4294cc0b840",
+              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
               "fieldDescription": "Claim Search->Adjuster->Adjuster Last Name(Field 57)",
               "Text": "PlanContractLastName",
               "profile": "Fixed40Length"
             },
             {
-              "fieldLink": "665bf61d79259da91b4e8718f99c9e0d09c8911de2b734e062307a0a36348d2b",
+              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb38197d52985a902c0ad66c0230aff107",
               "fieldDescription": "Claim Search->Adjuster->Adjuster First Name(Field 58)",
               "Text": "PlanContractFirstName",
               "profile": "Fixed30Length"
             },
             {
-              "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
+              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
               "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 59)",
               "Text": "PlanContactPhone",
               "profile": "Fixed10LengthPlanContactPhone"
             },
             {
-              "fieldLink": "665bf61d79259da91b4e8718f99c9e0d01dcae25364cb8861931a172e279c023",
+              "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338ebc74ea305886a51e01ccee2fb868752b3",
               "fieldDescription": "Claim Search->Adjuster->Adjuster Office Phone (Field 60)",
               "Text": "PlanContactPhoneExtension",
               "profile": "Fixed5LengthPhoneExt"
@@ -5765,6 +5766,12 @@
               "fieldDescription": "Claim Search->Claimant MMSEA->Funding Delayed Beyond TPOC Start Date (Field 82)",
               "Text": "FundingDelayedBeyondTPOCStartDate",
               "profile": "Fixed8LengthORMDate"
+            },
+            {
+              "fieldLink": "d10d87e2add259a29bcbb774cf5b471d312fc7dcdf5be567ee55ed313c7036f4f19254317c05845d",
+              "fieldDescription": "Claim Search->Claimant MMSEA TPOC->Claimant MMSEA->TPOC ROW ID",
+              "Text": "TPOCRowID",
+              "profile": "IgnoreFieldInExtract"
             },
             {
               "fieldLink": "d10d87e2add259a29bcbb774cf5b471d2e077c8640f52d2462e26b204bc7cecee2e6f32dc184571b",
