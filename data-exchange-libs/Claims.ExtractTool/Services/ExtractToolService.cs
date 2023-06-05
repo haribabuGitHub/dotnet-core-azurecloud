@@ -308,19 +308,12 @@ namespace Claims.ExtractTool.Services
                         tmpRuleEngineObject = preResponse.tmpRuleEngineObject;
                     }
                 }
-                if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
-                {
-                    if (preResponse.Errors.ContainsKey("validationerrors"))
-                    {
-                        _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
-                    }
-                    AddScriptValidationLogs(preResponse.Errors);
-                }
-                if(list != null)
+                UpdatePreResponseErrors(preResponse);
+                if (list != null)
                 {
                     ProcessDataManipulation(list, _mapping, ExportFormmaters);
                 }
-              
+
                 ProcessPostExtractEvents(list, _mapping);
                 WriteDocument(_mapping, ExportFormmaters);
             }
@@ -329,6 +322,18 @@ namespace Claims.ExtractTool.Services
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.NoRecordsForExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
                 WriteBlankFilesWhenNoData(_mapping, ExportFormmaters);
             }          
+        }
+
+        private void UpdatePreResponseErrors(RuleEngine preResponse)
+        {
+            if (preResponse != null && preResponse.Errors != null && preResponse.Errors.Count > 0)
+            {
+                if (preResponse.Errors.ContainsKey("validationerrors"))
+                {
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ErrorForPreExtract", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode) + _helper.GetCommaSeparatedString(GetScriptErrors(preResponse.Errors)), (int)LogType.Error);
+                }
+                AddScriptValidationLogs(preResponse.Errors);
+            }
         }
 
         private void WriteBlankFilesWhenNoData(Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
