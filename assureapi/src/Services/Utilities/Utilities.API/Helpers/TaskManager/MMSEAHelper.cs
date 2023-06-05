@@ -199,20 +199,60 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="entityId">entity id.</param>
         /// <param name="connectionString">conn string.</param>
-        /// <returns>entity table id.</returns>
-        private static int GetEntityTableId(int entityId, string connectionString)
+        private static void GetEntityTableIdAndTinFlag(int entityId, string connectionString, ref bool otherTinEditFlag, ref int entityTableId)
         {
-            int entityTableId = 0;
             if (entityId > 0)
             {
-                using DbReader objReader = DbFactory.ExecuteReader(connectionString, "SELECT ENTITY_TABLE_ID FROM ENTITY WHERE ENTITY_ID =" + entityId);
+                using DbReader objReader = DbFactory.ExecuteReader(connectionString, "SELECT ENTITY_TABLE_ID, MMSEA_TIN_EDT_FLAG FROM ENTITY WHERE ENTITY_ID =" + entityId);
                 if (objReader.Read())
                 {
                     entityTableId = objReader.GetInt("ENTITY_TABLE_ID");
+                    otherTinEditFlag = objReader.GetBoolean("MMSEA_TIN_EDT_FLAG");
                 }
             }
+        }
 
-            return entityTableId;
+        /// <summary>
+        /// SetMMSEATinEditFlag.
+        /// </summary>
+        /// <param name="connectionString">connectionString.</param>
+        /// <param name="clientTinEditFlag">clientTinEditFlag.</param>
+        private static void GetClientTinEditFlag(string connectionString, ref bool clientTinEditFlag)
+        {
+            using DbReader objReadersysParms = DbFactory.ExecuteReader(connectionString, "SELECT MMSEA_TIN_EDT_FLAG FROM SYS_PARMS");
+            if (objReadersysParms.Read())
+            {
+                clientTinEditFlag = objReadersysParms.GetBoolean("MMSEA_TIN_EDT_FLAG");
+            }
+        }
+
+        /// <summary>
+        /// ValidateAndShowTinFile.
+        /// </summary>
+        /// <param name="clientTinEditFlag">clientTinEditFlag.</param>
+        /// <param name="otherTinEditFlag">otherTinEditFlag.</param>
+        /// <param name="mmseaTinEditFlag">mmseaTinEditFlag.</param>
+        /// <param name="entityId">entityId.</param>
+        /// <returns>will Tin generate or not.</returns>
+        private static bool GenerateTinFile(bool clientTinEditFlag, bool otherTinEditFlag, bool mmseaTinEditFlag, int entityId)
+        {
+            bool tinEditFlag;
+            bool isGenerateTinFile = false;
+            if (entityId == -2)
+            {
+                tinEditFlag = !clientTinEditFlag && mmseaTinEditFlag == false ? false : true;
+            }
+            else
+            {
+                tinEditFlag = !otherTinEditFlag && mmseaTinEditFlag == false ? false : true;
+            }
+
+            if (tinEditFlag || otherTinEditFlag || clientTinEditFlag)
+            {
+                isGenerateTinFile = true;
+            }
+
+            return isGenerateTinFile;
         }
 
         private void BindImportData(Mmsea objRequest, UserLogin userLogin)
@@ -316,11 +356,22 @@ namespace Utilities.API.Helpers.TaskManager
             int firstLOB = 0;
             int secondLOB;
             string sMMSEAOFESTE_TEXT = string.Empty;
-            int entityTableId;
+            int entityTableId = 0;
+            bool clientTinEditFlag = false;
+            bool otherTinEditFlag = false;
+            bool mmseaTinEditFlag = false;
+            string recoveryAgentName = string.Empty;
+            string recoveryAgentAddress1 = string.Empty;
+            string recoveryAgentAddress2 = string.Empty;
+            string recoveryAgentCity = string.Empty;
+            int recoveryAgentState = 0;
+            string recoveryAgentZip = string.Empty;
             List<Codes> lobCodes = new List<Codes>();
             List<SearchInputValues> duplicateRREEntityIds = new List<SearchInputValues>();
             List<int> intDuplicateRREEntityIdList = new List<int>();
-            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
+            string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT, MMSEA_TIN_EDT_FLAG, " +
+               "RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE" +
+               " FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             Dictionary<string, int> dicParams = new Dictionary<string, int>();
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
@@ -339,10 +390,18 @@ namespace Utilities.API.Helpers.TaskManager
                     sMMSEAOFESTE_TEXT = objReader.GetString("MMSEA_OFE_STE_TEXT");
                     duplicateRREEntityIds.Add(new SearchInputValues() { Value = entityId.ToString() });
                     intDuplicateRREEntityIdList.Add(entityId);
+                    mmseaTinEditFlag = objReader.GetBoolean("MMSEA_TIN_EDT_FLAG");
+                    recoveryAgentName = objReader.GetString("RECOVERY_AGENT_NAME");
+                    recoveryAgentAddress1 = objReader.GetString("RECOVERY_AGENT_ADDR1");
+                    recoveryAgentAddress2 = objReader.GetString("RECOVERY_AGENT_ADDR2");
+                    recoveryAgentCity = objReader.GetString("RECOVERY_AGENT_CITY");
+                    recoveryAgentState = objReader.GetInt("RECOVERY_AGENT_STATE_ID");
+                    recoveryAgentZip = objReader.GetString("RECOVERY_AGENT_ZIP_CODE");
                 }
             }
 
-            entityTableId = GetEntityTableId(entityId, connectionString);
+            GetEntityTableIdAndTinFlag(entityId, connectionString, ref otherTinEditFlag, ref entityTableId);
+            GetClientTinEditFlag(connectionString, ref clientTinEditFlag);
 
             if (firstLOB == -3 || firstLOB == 1)
             {
@@ -379,7 +438,41 @@ namespace Utilities.API.Helpers.TaskManager
                 optionSet.filterCriteria.Add(filterCriteria);
             }
 
+            optionSet.Identifier = "ClaimInput";
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
+
+            bool isGenerateTinFile = GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
+
+            if (isGenerateTinFile)
+            {
+                ExtractToolsOptionset tinOptionSet = new ExtractToolsOptionset();
+                FilterCriteria tinFilterCriteria = new FilterCriteria();
+                List<SearchInputValues> svalues = new List<SearchInputValues>
+                {
+                    new SearchInputValues() { Value = entityId.ToString() },
+                };
+                tinOptionSet.Identifier = "TIN";
+                if (entityId == -2)
+                {
+                    tinOptionSet.IgnoreSearchExecution = true;
+                }
+
+                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
+                tinFilterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_NAME", recoveryAgentName));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR1", recoveryAgentAddress1));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR2", recoveryAgentAddress2));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_CITY", recoveryAgentCity));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE_ID", recoveryAgentState));
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ZIP_CODE", recoveryAgentZip));
+
+                tinOptionSet.filterCriteria.Add(tinFilterCriteria);
+                extractToolOptionSetCollection.OptionSetArray.Add(tinOptionSet);
+            }
         }
     }
 }

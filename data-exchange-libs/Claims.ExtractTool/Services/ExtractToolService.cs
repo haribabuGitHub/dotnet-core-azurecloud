@@ -130,21 +130,25 @@ namespace Claims.ExtractTool.Services
                 {
                     url += $"?_sort={_mapping.SortColumns}";
                 }
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
-                AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
-                if (result.Response != null && result.Response.List.Count > 0)
-                {                    
-                    if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
+                if (!OptionSet.IgnoreSearchExecution)
+                {
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SendingExtractRequest", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
+                    AssureClaimsResponse<SearchResult> result = _claimsService.CallAssureClaimsAPI<AssureClaimsResponse<SearchResult>>(url, HttpMethod.Post, search).Result;
+                    if (result.Response != null && result.Response.List.Count > 0)
                     {
-                        JArray Finallist = (JArray)finalResults.Response.List;
-                        Finallist.Merge((JArray)result.Response.List);
-                    }
-                    else
-                    {
-                        finalResults.Response.List = result.Response.List;
+                        if (finalResults != null && finalResults.Response != null && finalResults.Response.List != null)
+                        {
+                            JArray Finallist = (JArray)finalResults.Response.List;
+                            Finallist.Merge((JArray)result.Response.List);
+                        }
+                        else
+                        {
+                            finalResults.Response.List = result.Response.List;
+                        }
                     }
                 }
             });
+
             return finalResults;
         }
         private void MappingForSearchFields(FilterCriteria criteria, SearchMain search, Mapping _mapping)
@@ -292,7 +296,7 @@ namespace Claims.ExtractTool.Services
         private void TransformExtract(AssureClaimsResponse<SearchResult> result, Mapping _mapping, Dictionary<string, IFormatterService> ExportFormmaters)
         {            
             _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.ExtractResponse", Convert.ToInt32(_Globals.ClientId), _Globals.LanguageCode), (int)LogType.Information);
-            if (result.Response != null && result.Response.List != null)
+            if ((result.Response != null && result.Response.List != null) || _Globals.OptionSet.IgnoreSearchExecution)
             {
                 var list = (JArray)result.Response.List;
                 var preResponse = ProcessPreExtractEvents(result, _mapping);
@@ -312,8 +316,11 @@ namespace Claims.ExtractTool.Services
                     }
                     AddScriptValidationLogs(preResponse.Errors);
                 }
-
-                ProcessDataManipulation(list, _mapping, ExportFormmaters);
+                if(list != null)
+                {
+                    ProcessDataManipulation(list, _mapping, ExportFormmaters);
+                }
+              
                 ProcessPostExtractEvents(list, _mapping);
                 WriteDocument(_mapping, ExportFormmaters);
             }
