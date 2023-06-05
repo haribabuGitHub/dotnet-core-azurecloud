@@ -22,7 +22,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// <summary>
     ///Purpose :   Implements the Search Wizard Form
     /// </summary>
-    public class SearchWizard
+    public partial class SearchWizard
     {
 
         /// <summary>
@@ -2374,15 +2374,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             bool bUseEnhPolForGL = objLobSettings[GlobalConstants.GCLOB].UseEnhPolFlag == -1;
             bool bUseEnhPolForPC = objLobSettings[GlobalConstants.PCLOB].UseEnhPolFlag == -1;
             bool bUseEnhPolForWC = objLobSettings[GlobalConstants.WCLOB].UseEnhPolFlag == -1;
+            Regex regex = MyRegex();
 
             if (bUseEnhPolForAL || bUseEnhPolForGL || bUseEnhPolForPC || bUseEnhPolForWC && (fieldType != null && fieldType.Length > 3 && fieldType.Substring(fieldType.Length - 4, 4) == "_ENH"))
             {
-
                 objNewElm = p_objXmlDoc.CreateElement("DisplayField");
                 objNewElm.SetAttribute("id", fieldId);
                 fieldName = fieldDesc;
                 fieldName = fieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(fieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out resourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(sCatName, "").Replace(" ", ""), out resourceVal);
+
                 objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
                 objNewElm.SetAttribute("querytype", fieldType);
@@ -2399,7 +2400,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("id", fieldId);
                 fieldName = fieldDesc;
                 fieldName = fieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(fieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out resourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(sCatName, "").Replace(" ", ""), out resourceVal);
                 objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
                 objNewElm.SetAttribute("querytype", fieldType);
@@ -2410,5 +2411,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objParentDisp.AppendChild(objNewElm);
             }
         }
+
+        [GeneratedRegex("[^a-zA-Z0-9]+")]
+        private partial Regex MyRegex();
     }
 }
