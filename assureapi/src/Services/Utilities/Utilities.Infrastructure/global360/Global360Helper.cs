@@ -1747,7 +1747,7 @@ namespace Utilities.Infrastructure.Global360
                         var patchmethod = new HttpMethod("OPTIONS");
                         HttpContent httpContent = new StringContent(sJsonString, System.Text.Encoding.UTF8, "application/json");
 
-                        var request = new HttpRequestMessage(patchmethod, client.BaseAddress)
+                        var request = new HttpRequestMessage(patchmethod, urlParameters)
                         {
                             Content = httpContent,
                         };
