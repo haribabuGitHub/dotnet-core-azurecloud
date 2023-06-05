@@ -1228,11 +1228,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
+                Regex regex = MyRegex();
                 objNewElm = p_objXmlDoc.CreateElement("DisplayField");
                 objNewElm.SetAttribute("id", fieldId);
                 sFieldName = fieldDesc;
                 sFieldName = sFieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(sFieldName, "").Replace(" ", ""), out sResourceVal);
                 objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
                 objNewElm.SetAttribute("querytype", fieldType);
@@ -2382,7 +2383,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("id", fieldId);
                 fieldName = fieldDesc;
                 fieldName = fieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(sCatName, "").Replace(" ", ""), out resourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(fieldName, "").Replace(" ", ""), out resourceVal);
 
                 objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
@@ -2400,7 +2401,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("id", fieldId);
                 fieldName = fieldDesc;
                 fieldName = fieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(sCatName, "").Replace(" ", ""), out resourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + regex.Replace(sCatName, "").Replace(" ", "") + regex.Replace(fieldName, "").Replace(" ", ""), out resourceVal);
                 objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
                 objNewElm.SetAttribute("querytype", fieldType);
