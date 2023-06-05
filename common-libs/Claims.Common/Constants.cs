@@ -79,5 +79,30 @@
 
         /// <summary>Represents field type Attach Record.</summary>
         public const string ATTACHEDRECORD = "attachedrecord";
+        
+        /// <summary>
+        /// Represents field type Lob For Gc.
+        /// </summary>
+        public const int LOBFORGC = 241;
+
+        /// <summary>
+        ///  Represents field type Lob For Wc.
+        /// </summary>
+        public const int LOBFORWC = 243;
+
+        /// <summary>
+        ///  Represents field type Lob For Va.
+        /// </summary>
+        public const int LOBFORVA = 242;
+
+        /// <summary>
+        ///  Represents field type Lob For Pc.
+        /// </summary>
+        public const int LOBFORPC = 845;
+
+        /// <summary>
+        /// Represents field type Lob For SearchKeyWord.
+        /// </summary>
+        public const string SearchKeyword = "srh";
     }
 }
