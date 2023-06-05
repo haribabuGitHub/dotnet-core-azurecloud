@@ -7,7 +7,6 @@ namespace Utilities.API.Helpers.TaskManager
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using Amazon.Runtime.Internal.Transform;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -184,6 +183,7 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 strEntityIdAndLobCodes.Add(entityLobPair.Key + "_" + string.Join(",", entityLobPair.Value));
             }
+
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREEntityIdsAndLobs", strEntityIdAndLobCodes));
 
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
@@ -375,7 +375,8 @@ namespace Utilities.API.Helpers.TaskManager
             List<Codes> lobCodes = new List<Codes>();
             List<SearchInputValues> lstRREEntityIds = new List<SearchInputValues>();
             Dictionary<int, List<int>> dictREEntityIdsAndLobs = new Dictionary<int, List<int>>();
-            List<int> intLobsForRRE = new List<int>();
+            List<int> intLobsForRRE;
+
             string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT, MMSEA_TIN_EDT_FLAG, " +
                "RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE" +
                " FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
@@ -385,7 +386,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 while (objReader.Read())
                 {
-
                     entityId = objReader.GetInt("ENTITY_ID");
                     if (dictREEntityIdsAndLobs.ContainsKey(entityId))
                     {
@@ -396,6 +396,7 @@ namespace Utilities.API.Helpers.TaskManager
                         intLobsForRRE = new List<int>();
                         dictREEntityIdsAndLobs.Add(entityId, intLobsForRRE);
                     }
+
                     firstLOB = objReader.GetInt("LINE_OF_BUS_CODE");
                     lobCodes.Add(new Codes() { Id = firstLOB });
                     intLobsForRRE.Add(firstLOB);
@@ -434,19 +435,9 @@ namespace Utilities.API.Helpers.TaskManager
             dicParams.Add("entitytableid", entityTableId);
             SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, dictREEntityIdsAndLobs);
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
-            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
-            {
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY|INSURER_EID", "=", "Claim Search->POLICY->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, lstRREEntityIds));
-            }
-            else
-            {
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
-            }
-
+            this.SetPolicyInsurerEidFieldForSearch(filterCriteria, entityTableId, entityId, objHelper, lstRREEntityIds);
             optionSet.filterCriteria.Add(filterCriteria);
+
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
             {
                 filterCriteria = new FilterCriteria();
@@ -491,6 +482,22 @@ namespace Utilities.API.Helpers.TaskManager
 
                 tinOptionSet.filterCriteria.Add(tinFilterCriteria);
                 extractToolOptionSetCollection.OptionSetArray.Add(tinOptionSet);
+            }
+        }
+
+        private void SetPolicyInsurerEidFieldForSearch(FilterCriteria filterCriteria, int entityTableId, int entityId, ImportExtractHelper objHelper, List<SearchInputValues> lstRREEntityIds)
+        {
+            Dictionary<string, object> dictParams;
+            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
+            {
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY|INSURER_EID", "=", "Claim Search->POLICY->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, lstRREEntityIds));
+            }
+            else
+            {
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY_ENH|INSURER_EID", false, "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", true, false));
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
             }
         }
     }
