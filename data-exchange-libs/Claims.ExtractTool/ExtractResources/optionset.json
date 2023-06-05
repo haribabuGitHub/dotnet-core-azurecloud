@@ -3886,8 +3886,7 @@
 			}
 		]
 	},
-	{
-		"MMSEA-CLAIM": {
+	"MMSEA-CLAIM": {
 			"OptionSetArray": [
 				{
 					"Identifier": "ClaimInput",
@@ -4163,8 +4162,7 @@
 					"IgnoreSearchExecution": true
 				}
 			]
-		}
-	},
+		},
 	"RSCLAIM-FP": {
 		"OptionSetArray": [
 			{
