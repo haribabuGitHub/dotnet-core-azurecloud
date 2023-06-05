@@ -9361,6 +9361,25 @@
         "length": 11,
         "chartoappend": " ",
         "position": "append"
+      },
+      "MMSEADefaultvalueNGTD": {
+        "length": 4,
+        "DefaultValue": "NGTD"
+      },
+      "Fixed9LengthTINOfficeSite": {
+        "length": 9,
+        "chartoappend": "0",
+        "position": "prepend"
+      },
+      "Fixed32SpaceProfile": {
+        "length": 32,
+        "chartoappend": " ",
+        "position": "append"
+      },
+      "Fixed1628SpaceProfile": {
+        "length": 1628,
+        "chartoappend": " ",
+        "position": "append"
       }
 
     }
