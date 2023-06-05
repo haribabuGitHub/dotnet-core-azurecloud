@@ -201,6 +201,44 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         /// <summary>
+        /// SetOptionsetForTin.
+        /// </summary>
+        /// <param name="mmsea">mmsea.</param>
+        /// <param name="objHelper">objHelper.</param>
+        /// <param name="entityId">entityId.</param>
+        /// <param name="dictInputParams">dictInputParams.</param>
+        /// <param name="tinOptionSet">tinOptionSet.</param>
+        private static void SetOptionsetForTin(Mmsea mmsea, ImportExtractHelper objHelper, int entityId, Dictionary<string, string> dictInputParams, ExtractToolsOptionset tinOptionSet)
+        {
+            FilterCriteria tinFilterCriteria = new FilterCriteria();
+            Dictionary<string, object> dictParams;
+            List<SearchInputValues> svalues = new List<SearchInputValues>
+                {
+                    new SearchInputValues() { Value = entityId.ToString() },
+                };
+            tinOptionSet.Identifier = "TIN";
+            if (entityId == -2)
+            {
+                tinOptionSet.IgnoreSearchExecution = true;
+            }
+
+            dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
+            tinFilterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
+
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", dictInputParams["sMMSEAOFESTE_TEXT"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_NAME", dictInputParams["recoveryAgentName"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR1", dictInputParams["recoveryAgentAddress1"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR2", dictInputParams["recoveryAgentAddress2"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_CITY", dictInputParams["recoveryAgentCity"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE_ID", dictInputParams["recoveryAgentState"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ZIP_CODE", dictInputParams["recoveryAgentZip"]));
+
+            tinOptionSet.filterCriteria.Add(tinFilterCriteria);
+        }
+
+        /// <summary>
         /// Get Entity Table Id.
         /// </summary>
         /// <param name="entityId">entity id.</param>
@@ -382,6 +420,7 @@ namespace Utilities.API.Helpers.TaskManager
                " FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             Dictionary<string, int> dicParams = new Dictionary<string, int>();
+            Dictionary<string, string> dicTinParams = new Dictionary<string, string>();
             using (DbReader objReader = DbFactory.ExecuteReader(connectionString, sql.ToString()))
             {
                 while (objReader.Read())
@@ -433,6 +472,13 @@ namespace Utilities.API.Helpers.TaskManager
 
             dicParams.Add("entityid", entityId);
             dicParams.Add("entitytableid", entityTableId);
+            dicTinParams.Add("sMMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT);
+            dicTinParams.Add("recoveryAgentName", recoveryAgentName);
+            dicTinParams.Add("recoveryAgentAddress1", recoveryAgentAddress1);
+            dicTinParams.Add("recoveryAgentAddress2", recoveryAgentAddress2);
+            dicTinParams.Add("recoveryAgentCity", recoveryAgentCity);
+            dicTinParams.Add("recoveryAgentState", recoveryAgentState.ToString());
+            dicTinParams.Add("recoveryAgentZip", recoveryAgentZip);
             SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, dictREEntityIdsAndLobs);
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
             this.SetPolicyInsurerEidFieldForSearch(filterCriteria, entityTableId, entityId, objHelper, lstRREEntityIds);
@@ -448,39 +494,19 @@ namespace Utilities.API.Helpers.TaskManager
                 optionSet.filterCriteria.Add(filterCriteria);
             }
 
-            optionSet.Identifier = "ClaimInput";
+            if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
+            {
+                optionSet.Identifier = "ClaimInput";
+            }
+
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
 
-            bool isGenerateTinFile = GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
+            bool isGenerateTinFile = (mmsea.FileFormat.ShortCode.ToUpper() != "QUERY") && GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
 
             if (isGenerateTinFile)
             {
                 ExtractToolsOptionset tinOptionSet = new ExtractToolsOptionset();
-                FilterCriteria tinFilterCriteria = new FilterCriteria();
-                List<SearchInputValues> svalues = new List<SearchInputValues>
-                {
-                    new SearchInputValues() { Value = entityId.ToString() },
-                };
-                tinOptionSet.Identifier = "TIN";
-                if (entityId == -2)
-                {
-                    tinOptionSet.IgnoreSearchExecution = true;
-                }
-
-                dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
-                tinFilterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, svalues));
-
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RREID", mmsea.RREId));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Entity_ID", entityId));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("MMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_NAME", recoveryAgentName));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR1", recoveryAgentAddress1));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR2", recoveryAgentAddress2));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_CITY", recoveryAgentCity));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE_ID", recoveryAgentState));
-                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ZIP_CODE", recoveryAgentZip));
-
-                tinOptionSet.filterCriteria.Add(tinFilterCriteria);
+                SetOptionsetForTin(mmsea, objHelper, entityId, dicTinParams, tinOptionSet);
                 extractToolOptionSetCollection.OptionSetArray.Add(tinOptionSet);
             }
         }
