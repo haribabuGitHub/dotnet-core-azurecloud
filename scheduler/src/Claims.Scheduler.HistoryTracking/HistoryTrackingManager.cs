@@ -249,7 +249,11 @@
             try
             {
                 this.global.Log("Claims.Scheduler.HistoryTracking.CDCManagerEnableInit", Mode.Status);
-                objPublisher.EnableCDC();
+
+                if (!IsCDCEnabled())
+                {
+                    objPublisher.EnableCDC();
+                }
                 objAudit.InsertRecHTDataSource();
                 m_bHistTrackStatus = true;
 
@@ -262,6 +266,25 @@
                 this.global.IsError = true;
                 throw;
             }
+        }
+
+        public bool IsCDCEnabled()
+        {
+            bool isCDCEnabled = false;
+            try
+            {
+                using DbReader objReader = DbFactory.ExecuteReader(global.ClaimsDBConnstring, $"select is_cdc_enabled from sys.databases where name = '" + global.RMDatabaseName + "'");
+                while (objReader.Read())
+                {
+                    isCDCEnabled = objReader.GetBoolean("is_cdc_enabled");
+                }
+            }
+            catch (Exception)
+            {
+                this.global.Log("An error has occurred at IsCDCEnabled()", Mode.Error);
+                return isCDCEnabled;
+            }
+            return isCDCEnabled;
         }
 
         /// <summary>
