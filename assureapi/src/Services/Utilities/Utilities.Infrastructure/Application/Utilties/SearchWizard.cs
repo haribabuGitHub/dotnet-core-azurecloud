@@ -358,10 +358,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if (sCodeIds.Trim() != "")
 				{
 					arrCodes = new string[1];
-					if (sCodeIds.Contains("|"))
-						arrCodes = sCodeIds.Split('|');
-					else
-						arrCodes[0] = sCodeIds;
+                    if (sCodeIds.Contains("|"))
+                    {
+                        arrCodes = sCodeIds.Split('|');
+                    }
+                    else
+                        arrCodes[0] = sCodeIds;
 
                     for (int i = 0; i < arrCodes.Length; i++)
                     {
@@ -1199,29 +1201,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="strDictResourceValues"></param>
         /// <param name="sFieldsCollection"></param>        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName,ref XmlElement objParentSrch,ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
         {
-            bool bUseEnhPolForGL = false;
-            bool bUseEnhPolForAL = false;
-            bool bUseEnhPolForPC = false;
-            bool bUseEnhPolForWC = false;
-            const int LOBFORGC = 241;
-            const int LOBFORWC = 243;
-            const int LOBFORVA = 242;
-            const int LOBFORPC = 845;
-            ColLobSettings objLobSettings = null;
             XmlElement objChkDisplay = null;
             XmlElement objNewElm = null;
-
-            string sFieldId = string.Empty;
-            string sFieldDesc = string.Empty;
-            string sFieldType = string.Empty;
             string sFieldName = string.Empty;
-            const string SearchKeyword = "srh";
             string sResourceVal = string.Empty;
-            objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
-            bUseEnhPolForAL = objLobSettings[LOBFORVA].UseEnhPolFlag == -1;
-            bUseEnhPolForGL = objLobSettings[LOBFORGC].UseEnhPolFlag == -1;
-            bUseEnhPolForPC = objLobSettings[LOBFORPC].UseEnhPolFlag == -1;
-            bUseEnhPolForWC = objLobSettings[LOBFORWC].UseEnhPolFlag == -1;
+            
             ArrayList sMultiCurr = new ArrayList
             {
                 "PMT_CURRENCY_AMOUNT",
@@ -1234,60 +1218,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objChkDisplay = (XmlElement)p_objXmlDoc.SelectSingleNode("//ChkDisplay");
             int iLen = sCatName.Length;
             iLen = iLen > 6 ? 6 : sCatName.Length;
-            sFieldId = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value;
-            sFieldDesc = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value;
-            sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value;
+            string fieldId = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value;
+            string fieldDesc = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value;
+            string fieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value;
+
             if (sCatName.Substring(0, iLen).ToUpper() == "POLICY")
             {
-                if (bUseEnhPolForAL || bUseEnhPolForGL || bUseEnhPolForPC || bUseEnhPolForWC && (sFieldType.Substring(sFieldType.Length - 4, 4) == "_ENH"))
-                {
-
-                    objNewElm = p_objXmlDoc.CreateElement("DisplayField");
-                    objNewElm.SetAttribute("id", sFieldId);
-                    sFieldName = sFieldDesc;
-                    sFieldName = sFieldName.Replace("_", " ");
-                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
-                    objNewElm.SetAttribute("suppflag", "0");
-                    objNewElm.SetAttribute("querytype", sFieldType);
-                    objNewElm.SetAttribute("tablename", sCatName);
-                    string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
-                    
-                    objNewElm.SetAttribute("fieldtext", fieldtext);
-                    objParentSrch.AppendChild(objNewElm);
-                    objParentDisp.AppendChild(objNewElm);
-                }
-
-                if (!bUseEnhPolForAL || !bUseEnhPolForGL || !bUseEnhPolForPC || !bUseEnhPolForWC && (sFieldType.Substring(sFieldType.Length - 4, 4) != "_ENH"))
-                {
-                    objNewElm = p_objXmlDoc.CreateElement("DisplayField");
-                    objNewElm.SetAttribute("id", sFieldId);
-                    sFieldName = sFieldDesc;
-                    sFieldName = sFieldName.Replace("_", " ");
-                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
-                    objNewElm.SetAttribute("suppflag", "0");
-                    objNewElm.SetAttribute("querytype", sFieldType);
-                    objNewElm.SetAttribute("tablename", sCatName);
-                    string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
-                    objNewElm.SetAttribute("fieldtext", fieldtext);
-                    objParentSrch.AppendChild(objNewElm);
-                    objParentDisp.AppendChild(objNewElm);
-                }
+                SetSubParentUseEnhancePol(p_objXmlDoc, sFieldsCollection, strDictResourceValues, sCatName, ref objParentSrch, ref objParentDisp);
             }
             else
             {
                 objNewElm = p_objXmlDoc.CreateElement("DisplayField");
-                objNewElm.SetAttribute("id", sFieldId);
-                sFieldName = sFieldDesc;
+                objNewElm.SetAttribute("id", fieldId);
+                sFieldName = fieldDesc;
                 sFieldName = sFieldName.Replace("_", " ");
-                strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
                 objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
-                objNewElm.SetAttribute("querytype", sFieldType);
+                objNewElm.SetAttribute("querytype", fieldType);
                 objNewElm.SetAttribute("tablename", sCatName);
 
-                string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
+                string fieldtext = $"{fieldId}_{sFieldName}_0_{fieldType}";
                 objNewElm.SetAttribute("fieldtext", fieldtext);
                 if (!sMultiCurr.Contains(sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value) || objChkDisplay.InnerText == Boolean.TrueString)
                 {
@@ -1486,8 +1437,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				else
 				{
 					objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected");
-					if (objElm != null)
-						objElm.InnerText = "1";
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = "1";
+                    }
 
                     SetGroupsPermittedAttributes(p_objXmlDoc, iViewId);
 
@@ -2116,13 +2069,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
 			objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
 			bUseEnhPol = Conversion.ConvertLongToBool(objSys.UseEnhPolFlag, m_iClientId);
-			while (objRdr.Read())
-			{
-				if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
-					continue;
-				if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
-					continue;
-
+            while (objRdr.Read())
+            {
+                if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
+                {
+                    continue;
+                }
+                if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
+                {
+                    continue;
+                }
                         objNewElm = p_objXmlDoc.CreateElement("level");
                         objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
                         objNewElm.SetAttribute("name", objRdr.GetString("CAT_NAME").ToString());
@@ -2402,6 +2358,57 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iViewId + ",0," + Conversion.ConvertStrToInteger(arrAttributes[1]) + ")";
 
             objCommand.ExecuteNonQuery();
+        }
+
+        private void SetSubParentUseEnhancePol(XmlDocument p_objXmlDoc, Dictionary<string, string> sFieldsCollection, Dictionary<string, string> strDictResourceValues, string sCatName, ref XmlElement objParentSrch, ref XmlElement objParentDisp)
+        {
+            XmlElement objNewElm = null;
+            string fieldName = string.Empty;
+            string resourceVal = string.Empty;
+            string fieldId = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value;
+            string fieldDesc = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value;
+            string fieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value;
+            ColLobSettings objLobSettings = null;
+            objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
+            bool bUseEnhPolForAL = objLobSettings[GlobalConstants.VALOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForGL = objLobSettings[GlobalConstants.GCLOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForPC = objLobSettings[GlobalConstants.PCLOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForWC = objLobSettings[GlobalConstants.WCLOB].UseEnhPolFlag == -1;
+
+            if (bUseEnhPolForAL || bUseEnhPolForGL || bUseEnhPolForPC || bUseEnhPolForWC && (fieldType != null && fieldType.Length > 3 && fieldType.Substring(fieldType.Length - 4, 4) == "_ENH"))
+            {
+
+                objNewElm = p_objXmlDoc.CreateElement("DisplayField");
+                objNewElm.SetAttribute("id", fieldId);
+                fieldName = fieldDesc;
+                fieldName = fieldName.Replace("_", " ");
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(fieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out resourceVal);
+                objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
+                objNewElm.SetAttribute("suppflag", "0");
+                objNewElm.SetAttribute("querytype", fieldType);
+                objNewElm.SetAttribute("tablename", sCatName);
+                string fieldtext = $"{fieldId}_{fieldName}_0_{fieldType}";
+                objNewElm.SetAttribute("fieldtext", fieldtext);
+                objParentSrch.AppendChild(objNewElm);
+                objParentDisp.AppendChild(objNewElm);
+            }
+
+            if (!bUseEnhPolForAL || !bUseEnhPolForGL || !bUseEnhPolForPC || !bUseEnhPolForWC && (fieldType != null && fieldType.Length > 3 && fieldType.Substring(fieldType.Length - 4, 4) != "_ENH"))
+            {
+                objNewElm = p_objXmlDoc.CreateElement("DisplayField");
+                objNewElm.SetAttribute("id", fieldId);
+                fieldName = fieldDesc;
+                fieldName = fieldName.Replace("_", " ");
+                strDictResourceValues.TryGetValue(GlobalConstants.SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(fieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out resourceVal);
+                objNewElm.SetAttribute("name", resourceVal ?? $"{fieldName}-{sCatName}");
+                objNewElm.SetAttribute("suppflag", "0");
+                objNewElm.SetAttribute("querytype", fieldType);
+                objNewElm.SetAttribute("tablename", sCatName);
+                string fieldtext = $"{fieldId}_{fieldName}_0_{fieldType}";
+                objNewElm.SetAttribute("fieldtext", fieldtext);
+                objParentSrch.AppendChild(objNewElm);
+                objParentDisp.AppendChild(objNewElm);
+            }
         }
     }
 }
