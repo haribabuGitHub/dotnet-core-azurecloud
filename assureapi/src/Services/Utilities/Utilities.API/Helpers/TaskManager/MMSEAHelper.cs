@@ -438,6 +438,7 @@ namespace Utilities.API.Helpers.TaskManager
                 optionSet.filterCriteria.Add(filterCriteria);
             }
 
+            optionSet.Identifier = "ClaimInput";
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
 
             bool isGenerateTinFile = GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
