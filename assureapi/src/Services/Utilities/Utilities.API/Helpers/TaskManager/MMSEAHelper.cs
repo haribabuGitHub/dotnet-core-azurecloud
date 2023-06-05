@@ -388,6 +388,8 @@ namespace Utilities.API.Helpers.TaskManager
                     }
 
                     sMMSEAOFESTE_TEXT = objReader.GetString("MMSEA_OFE_STE_TEXT");
+                    duplicateRREEntityIds.Add(new SearchInputValues() { Value = entityId.ToString() });
+                    intDuplicateRREEntityIdList.Add(entityId);
                     mmseaTinEditFlag = objReader.GetBoolean("MMSEA_TIN_EDT_FLAG");
                     recoveryAgentName = objReader.GetString("RECOVERY_AGENT_NAME");
                     recoveryAgentAddress1 = objReader.GetString("RECOVERY_AGENT_ADDR1");
