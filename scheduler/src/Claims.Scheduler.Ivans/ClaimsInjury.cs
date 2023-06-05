@@ -4,6 +4,6 @@
     {
         public string ? BodyPartCd { get; set; }
         public string ? InjuryNatureCd { get; set; }
-        public string ? LossCausecd { get; set; }
+        
     }
 }
