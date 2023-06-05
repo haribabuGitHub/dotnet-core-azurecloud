@@ -32,6 +32,12 @@ namespace Claims.Models
         /// DiarySettings
         /// </summary>
         public DiarySettings DiarySettings { get; set; }
+
+        /// <summary>
+        /// IgnoreSearchExecution
+        /// </summary>
+        public bool IgnoreSearchExecution { get; set; } = false;
+
     }
 
     public class ExtractToolOptionSetCollection

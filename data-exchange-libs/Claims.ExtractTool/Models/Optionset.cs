@@ -9,6 +9,7 @@ namespace Claims.ExtractTool.Models
         public string SubModule { get; set; }
         public List<FilterCriteria> FilterCriteria { get; set; }
         public DiarySettings DiarySettings { get; set; }
+        public bool IgnoreSearchExecution { get; set; } = false;
     }
 
     public class OptionSetCollection
