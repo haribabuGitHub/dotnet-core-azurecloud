@@ -2370,10 +2370,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string fieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value;
             ColLobSettings objLobSettings = null;
             objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
-            bool bUseEnhPolForAL = objLobSettings[GlobalConstants.LOBFORVA].UseEnhPolFlag == -1;
-            bool bUseEnhPolForGL = objLobSettings[GlobalConstants.LOBFORGC].UseEnhPolFlag == -1;
-            bool bUseEnhPolForPC = objLobSettings[GlobalConstants.LOBFORPC].UseEnhPolFlag == -1;
-            bool bUseEnhPolForWC = objLobSettings[GlobalConstants.LOBFORWC].UseEnhPolFlag == -1;
+            bool bUseEnhPolForAL = objLobSettings[GlobalConstants.VALOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForGL = objLobSettings[GlobalConstants.GCLOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForPC = objLobSettings[GlobalConstants.PCLOB].UseEnhPolFlag == -1;
+            bool bUseEnhPolForWC = objLobSettings[GlobalConstants.WCLOB].UseEnhPolFlag == -1;
 
             if (bUseEnhPolForAL || bUseEnhPolForGL || bUseEnhPolForPC || bUseEnhPolForWC && (fieldType != null && fieldType.Length > 3 && fieldType.Substring(fieldType.Length - 4, 4) == "_ENH"))
             {
