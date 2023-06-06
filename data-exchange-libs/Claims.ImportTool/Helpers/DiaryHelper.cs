@@ -45,7 +45,7 @@ namespace ImportTools.Helpers
         + ", Records imported with error:" + Globals.importerrorcount.ToString()
         + ", Records imported:" + recorimported.ToString();
 
-                        SendDairy(Globals, sdiarynotes, Globals.ImportType + " IMPORT TOOL", Globals.JobId, Globals.OptionsetName, Globals.UserName);
+                        SendDairy(Globals, sdiarynotes, Globals.ImportType + " IMPORT TOOL", Globals.JobId, Globals.OptionsetName, Globals.UserName,true);
                 }
             }
             catch (Exception)
@@ -87,23 +87,43 @@ namespace ImportTools.Helpers
             ((IDictionary<string, object>)list.InputObject).TryGetValue("validationEntryName", out object validationEntryName);
             ((IDictionary<string, object>)list.InputObject).TryGetValue("warningEntryName", out object warningEntryName);
 
-
-            if (list.Errors.TryGetValue(Globals.ValidationErrors, out List<string> value) && (value.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object dairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)dairyRecordId, out object RecordId)))
+            if (!string.IsNullOrEmpty(Globals.Metadata.AttachTableToDiary))
             {
-                sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
-                SendDiaryForValidationWarning(Globals, list, RecordId, sdiarynotes, (string)validationEntryName);
+                if (list.Errors.TryGetValue(Globals.ValidationErrors, out List<string> value) && (value.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object dairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)dairyRecordId, out object RecordId)))
+                {
+                    sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
+                    SendDiaryForValidationWarning(Globals, list, RecordId, sdiarynotes, (string)validationEntryName,true);
+                }
+                if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object WarningdairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)WarningdairyRecordId, out object WarningRecordId)))
+                {
+                    sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
+                    SendDiaryForValidationWarning(Globals, list, WarningRecordId, sdiarynotes, (string)warningEntryName,true);
+                }
             }
-            if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object WarningdairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)WarningdairyRecordId, out object WarningRecordId)))
+            else
             {
-                sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
-                SendDiaryForValidationWarning(Globals, list, WarningRecordId, sdiarynotes, (string)warningEntryName);
+                if (list.Errors.TryGetValue(Globals.ValidationErrors, out List<string> value) && (value.Count > 0))
+                {
+                    sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
+                    SendDiaryForValidationWarning(Globals, list, "", sdiarynotes, (string)validationEntryName);
+                }
+                if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0))
+                {
+                    sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
+                    SendDiaryForValidationWarning(Globals, list, "", sdiarynotes, (string)warningEntryName);
+                }
             }
+            
         }
 
-        public static void SendDiaryForValidationWarning(Globals Globals, ImportToolDataModel list, object RecordId, string sdiarynotes, string entryName)
+        public static void SendDiaryForValidationWarning(Globals Globals, ImportToolDataModel list, object RecordId, string sdiarynotes, string entryName, bool IsAttached = false)
         {
-            string AttachTableId;
-            AttachTableId = (string)RecordId;
+            int AttachTableId =0;
+
+            if (!string.IsNullOrEmpty((string)RecordId))
+            {
+                AttachTableId = Convert.ToInt32((string)RecordId);
+            }
 
 
             if (string.IsNullOrEmpty(entryName))
@@ -114,11 +134,11 @@ namespace ImportTools.Helpers
             string rmUserID = (string)((IDictionary<string, object>)list.InputObject)["rmUserID"];
             if (rmUserID != "0")
             {
-                SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, Convert.ToInt32(AttachTableId), entryName, rmUserID);
+                SendDairy(Globals, sdiarynotes, Globals.Metadata.AttachTableToDiary, AttachTableId, entryName, rmUserID, IsAttached);
             }
         }
 
-        public static void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser)
+        public static void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser, bool IsAttached = false)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -153,7 +173,7 @@ namespace ImportTools.Helpers
                 AutoConfirm = false,
                 AssignedUser = AssignedUser,
                 AssigningUser = Globals.ImportTaskType + " " + Globals.FileFormat + " IMPORT TOOL",
-                IsAttached = true,
+                IsAttached = IsAttached,
                 AttachTable = table,
                 AttachRecordid = recordId,
                 Regarding = Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool job",
