@@ -30,6 +30,11 @@ namespace ImportTools.Models
                 string url = Globals.Metadata.sURL.Replace("{formName}", inputobject.parentformName).Replace("{formId}", inputobject.formId).Replace("{parentId}", inputobject.parentId);
                 Globals.Metadata.sURL = url;
             }
+            else if (((IDictionary<string, object>)inputobject).ContainsKey("rowId"))
+            {
+                string url = Globals.Metadata.sURL.Replace("{rowId}", inputobject.rowId);
+                Globals.Metadata.sURL = url;
+            }
 
             return Globals.Metadata.sURL;
         }

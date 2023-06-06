@@ -1,4 +1,5 @@
-﻿using Claims.Common;
+﻿using AngleSharp.Io;
+using Claims.Common;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
 using ImportTools.Models;
@@ -371,6 +372,7 @@ namespace Claims.ImportTools
         private void AttachTMfiles()
         {
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
+            string response = string.Empty;
             try
             {
 
@@ -428,7 +430,8 @@ namespace Claims.ImportTools
                 {
                     CommonService Common = new CommonService();
                     string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "taskmanager/logs";
-                    Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals);
+                    response = Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals).Result;
+                    response = String.Empty;
                 }
             }
             catch (Exception e)
@@ -453,8 +456,8 @@ namespace Claims.ImportTools
                     CommonService Common = new CommonService();
                     string surl = Globals.appsettingsConfig.claimsApiUrl + "/dataanalytics/optionset/";
                     LoggingProcess.ProcessLogger(surl, (int)LoggingProcess.LogType.Information, Globals);
-                    string sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals);
-  
+                    dynamic sResponse = Common.CallAPI(surl + Globals.OptionSetId, "GET", null, Globals).Result;//sbose34 changes for RMA - 103026
+
                     ImportToolsOptionset = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolsOptionset>(sResponse);
                     var dynamic = JsonConvert.DeserializeObject<ExpandoObject>(sResponse);
                     Globals.ImportToolsOptionset = dynamic;

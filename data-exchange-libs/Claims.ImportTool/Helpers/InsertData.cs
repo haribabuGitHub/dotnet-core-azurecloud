@@ -189,8 +189,8 @@ namespace ImportTools.Helpers
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolAddedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
                 Common.AddChildProperty(importToolDataModel.InputObject, "ToolUpdatedByUser", "sysExData", Globals.ImportTaskType + " " + Globals.FileFormat + " Import Tool", false, null, Globals);
 
-                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
-                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel.InputObject, Globals);
+                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel.InputObject, Globals).Result;
 
                 AddLogInsertAPI(importToolDataModel, sresponse, Globals);
             }
@@ -406,8 +406,9 @@ namespace ImportTools.Helpers
                     apibody = RmAApi.GetPropertyValue(inputobject, Globals.Metadata.Bodykey);
                     if (apibody.Count > 0)
                     {
-                        sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
-                        sresponse = Common.CallAPI(sURL, Globals.Metadata.HTTPMethods, apibody, Globals);
+
+                        sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                        sresponse = Common.CallAPI(sURL, Globals.Metadata.HTTPMethods, apibody, Globals).Result;
                     }
                     else
                     {
@@ -416,9 +417,11 @@ namespace ImportTools.Helpers
                 }
                 else
                 {
-                    //sbose34 changes for MMSEA
-                    sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
-                    sresponse = Common.CallAPI(sURL, (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals);
+                    //sbose34 added for RMA - 103026-start
+
+                    sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + RmAApi.GetAPIUrl(importToolDataModel.InputObject, Globals);
+                    sresponse = Common.CallAPI(sURL, (RmAApi.HTTPMethods(importToolDataModel.InputObject, Globals)), importToolDataModel.InputObject, Globals).Result;
+
                 }
 
                 //sbose34 added for MMSEA

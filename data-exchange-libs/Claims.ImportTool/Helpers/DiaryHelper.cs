@@ -138,7 +138,7 @@ namespace ImportTools.Helpers
             }
         }
 
-        public static void SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser, bool IsAttached = false)
+        public static dynamic SendDairy(Globals Globals, string sdiarynotes, string table, int recordId, string entryName, string AssignedUser, bool IsAttached = false)
         {
             CommonService Common = null;
             Common = new CommonService();
@@ -190,7 +190,7 @@ namespace ImportTools.Helpers
                 sysExData = sysExData
             };
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "DiaryEntry/diaryrecord";
-            Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals);
+            return Common.CallAPI(sURL, "POST", wpaDiaryEntry, Globals).Result;
         }
 
     }

@@ -1,5 +1,6 @@
 ﻿using Claims.Common;
 using Claims.Security.Encryption;
+using Claims.ImportTools.Models;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
@@ -12,6 +13,7 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace ImportTools.Helpers
 {
@@ -376,81 +378,174 @@ namespace ImportTools.Helpers
                     expandoDict.Add(propertyName, propertyValue);
             }
         }
-        //sbose34 added a paramter Globals class 
-        public dynamic CallAPI(string sUrl, string methodtype, dynamic inputobject, Globals Globals)
-        {
-            dynamic objreturn = new ExpandoObject();
-            //sbose34 created JwtTokenAuth class object
-            JwtTokenAuth JwtTokenAuth = null;
-            JwtTokenAuth = new JwtTokenAuth();
 
+        //sbose34 added for RMA - 103026-start
+        public static string GetBaseAddress(Globals Globals)
+        {
+            switch (Globals.Metadata.APICategory)
+            {
+                case "ASSURECLAIMS":
+                    return "http://localhost/claimsapi";
+                case "CUSTOM":
+                    return String.Empty;
+                default:
+                    return "http://localhost/RiskmasterAPI";
+            }
+        }
+
+        public async Task<dynamic> CallAPI(string url, string methodtype, dynamic inputobject, Globals Globals)
+        {
             try
             {
-                if (string.IsNullOrEmpty(Globals.AuthToken))
+                dynamic response = null;
+                switch (methodtype.ToUpper())
                 {
-                    JwtTokenAuth.GetRMAJWT(Globals);
+                    case "GET":
+                        return await GetAsync(url, Globals);
+                    case "POST":
+                        return await PostAsync(url, inputobject, Globals);
+                    case "PUT":
+                        return await PutAsync(url, inputobject, Globals);
+                    case "DELETE":
+                        return await DeleteAsync(url, inputobject, Globals);
+
                 }
-                using (HttpClient client = new HttpClient())
-                {
-                    string sJsonString = string.Empty;
-                    string urlParameters = string.Empty;
-                    HttpResponseMessage response = null;
-                    try
-                    {
 
-                        client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
-                        client.BaseAddress = new Uri(sUrl);
-                        client.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(Globals.ClientId.ToString()));//clientid cryptography
-                        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Globals.AuthToken);
-                        System.Net.ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
-                        switch (methodtype.ToUpper())
-                        {
-                            case "GET":
-                                response = client.GetAsync(urlParameters).Result;
-                                break;
-                            case "DELETE":
-                                response = client.DeleteAsync(urlParameters).Result;
-                                break;
-                            case "POST":
-                                sJsonString = JsonSerializer.Serialize(inputobject);
-                                response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
-
-                                break;
-                            //sbose34 added for MMSEA
-                            case "PUT":
-                                sJsonString = JsonSerializer.Serialize(inputobject);
-                                response = client.PutAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
-                                break;
-                        }
-                        try
-                        {
-                            if (response != null)
-                            {
-                                objreturn = response.Content.ReadAsStringAsync().Result;
-                            }
-
-                        }
-                        catch (Exception innerException)
-                        {
-                            LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + innerException.Message, (int)LoggingProcess.LogType.Error, Globals);
-                            throw;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
-                        throw;
-                    }
-                }
+                return response;
             }
             catch (Exception ex)
             {
                 LoggingProcess.ProcessLogger(Globalization.GetString("Claims.Scheduler.ImportTool.Exception", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode.ToString()) + ex.Message, (int)LoggingProcess.LogType.Error, Globals);
                 throw;
             }
-            return objreturn;
         }
+
+        protected static async Task<dynamic> GetAsync(string surl, Globals Globals)
+        {
+
+            ImportToolToolHttpHeaders headers = null;
+            JwtTokenAuth JwtTokenAuth = null;
+            JwtTokenAuth = new JwtTokenAuth();
+
+            if (string.IsNullOrEmpty(Globals.AuthToken))
+            {
+                JwtTokenAuth.GetRMAJWT(Globals);
+            }
+            headers = new ImportToolToolHttpHeaders
+            {
+                {"Authorization", $"bearer {Globals.AuthToken}"},
+                { "clientId", Globals.ClientId}
+            };
+            using var message = new HttpRequestMessage();
+            message.Method = HttpMethod.Get;
+            message.RequestUri = new Uri(surl);
+            return await ProcessHttpRequestMessage(message, Globals, headers);
+
+        }
+
+        protected static async Task<dynamic> PostAsync(string surl, dynamic inputobject, Globals Globals)
+        {
+
+            ImportToolToolHttpHeaders headers = null;
+            JwtTokenAuth JwtTokenAuth = null;
+            JwtTokenAuth = new JwtTokenAuth();
+
+            if (string.IsNullOrEmpty(Globals.AuthToken))
+            {
+                JwtTokenAuth.GetRMAJWT(Globals);
+            }
+            headers = new ImportToolToolHttpHeaders
+            {
+                {"Authorization", $"bearer {Globals.AuthToken}"},
+                { "clientId", Globals.ClientId}
+            };
+            string sJsonString = JsonSerializer.Serialize(inputobject);
+            using var message = new HttpRequestMessage();
+            message.Method = HttpMethod.Post;
+            message.RequestUri = new Uri(surl);
+            message.Content = new StringContent(sJsonString, Encoding.UTF8, "application/json");
+            return await ProcessHttpRequestMessage(message, Globals, headers);
+
+        }
+
+        protected static async Task<dynamic> PutAsync(string surl, dynamic inputobject, Globals Globals)
+        {
+
+            ImportToolToolHttpHeaders headers = null;
+            JwtTokenAuth JwtTokenAuth = null;
+            JwtTokenAuth = new JwtTokenAuth();
+
+            if (string.IsNullOrEmpty(Globals.AuthToken))
+            {
+                JwtTokenAuth.GetRMAJWT(Globals);
+            }
+            headers = new ImportToolToolHttpHeaders
+            {
+                {"Authorization", $"bearer {Globals.AuthToken}"},
+                { "clientId", Globals.ClientId}
+            };
+            string sJsonString = JsonSerializer.Serialize(inputobject);
+            using var message = new HttpRequestMessage();
+            message.Method = HttpMethod.Put;
+            message.RequestUri = new Uri(surl);
+            message.Content = new StringContent(sJsonString, Encoding.UTF8, "application/json");
+            return await ProcessHttpRequestMessage(message, Globals, headers);
+
+        }
+        protected static async Task<dynamic> DeleteAsync(string surl, dynamic inputobject, Globals Globals)
+        {
+
+            ImportToolToolHttpHeaders headers = null;
+            JwtTokenAuth JwtTokenAuth = null;
+            JwtTokenAuth = new JwtTokenAuth();
+
+            if (string.IsNullOrEmpty(Globals.AuthToken))
+            {
+                JwtTokenAuth.GetRMAJWT(Globals);
+            }
+            headers = new ImportToolToolHttpHeaders
+            {
+                {"Authorization", $"bearer {Globals.AuthToken}"},
+                { "clientId", Globals.ClientId}
+            };
+            string sJsonString = JsonSerializer.Serialize(inputobject);
+            using var message = new HttpRequestMessage();
+            message.Method = HttpMethod.Delete;
+            message.RequestUri = new Uri(surl);
+            message.Content = new StringContent(sJsonString, Encoding.UTF8, "application/json");
+            return await ProcessHttpRequestMessage(message, Globals, headers);
+
+        }
+
+
+        private static async Task<dynamic> ProcessHttpRequestMessage(HttpRequestMessage message, Globals Globals, ImportToolToolHttpHeaders headers = null)
+        {
+            try
+            {
+                if (headers != null)
+                {
+                    using var header = headers.GetEnumerator();
+                    while (header.MoveNext())
+                    {
+                        message.Headers.Add(header.Current.Key, header.Current.Value);
+                    }
+                }
+                HttpClient client = new HttpClient();
+                client.Timeout = TimeSpan.FromMinutes(Globals.appsettingsConfig.HttpClientTimeOut);
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.SystemDefault | SecurityProtocolType.Tls12;
+                var response = await client.SendAsync(message);
+                var result = await response.Content.ReadAsStringAsync();
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+            }
+            return null;
+        }
+        //sbose34 added for RMA - 103026-end
+
+        //sbose34 added a paramter Globals class 
 
         //sbose34 added a paramter Globals class 
         public void GetConfiguration(Globals Globals)
