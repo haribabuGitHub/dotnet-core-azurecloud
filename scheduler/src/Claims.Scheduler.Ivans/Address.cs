@@ -3,13 +3,10 @@ namespace Claims.Scheduler.Ivans
 {
     internal class Address
     {
-        public string ? Addr1 { get; set; }
-        public string ? Addr2 { get; set; }
-        public string? Addr3 { get; set; }
-        public string? Addr4 { get; set; }
-        public string ? AddrTypeCd { get; set; }
+             
         public string ? City { get; set; }       
         public string ? PostalCd { get; set; }
-        public string ? StateProvCd { get; set; }
+        public string ? State { get; set; }
+        public string? Street { get; set; }
     }
 }
