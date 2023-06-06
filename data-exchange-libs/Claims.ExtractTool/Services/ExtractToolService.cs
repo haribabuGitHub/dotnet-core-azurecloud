@@ -88,23 +88,26 @@ namespace Claims.ExtractTool.Services
                     finalResults = new AssureClaimsResponse<SearchResult>() { Response = new SearchResult() };
                     _Globals.TotalRows = 0;
                     _Globals.OptionSet = _Globals.OptionSetCollection.FirstOrDefault(x => x.Identifier == _mapping.Identifier);
-                    if (string.IsNullOrEmpty(_mapping.ApiLink))
-                    {                        
-                        finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet);
-                        TransformExtract(finalResults, _mapping, ExportFormatters);
-                    }
-                    else if (!string.IsNullOrEmpty(_mapping.ApiLink))
+                    if (_Globals.OptionSet != null)
                     {
-                        if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
-                        {
-                            UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping);
-                            TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
-                        }
-                        else
+                        if (string.IsNullOrEmpty(_mapping.ApiLink))
                         {
                             finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet);
-                            dSerachAPIResults.Add(_mapping.ApiLink, finalResults);
                             TransformExtract(finalResults, _mapping, ExportFormatters);
+                        }
+                        else if (!string.IsNullOrEmpty(_mapping.ApiLink))
+                        {
+                            if (dSerachAPIResults.ContainsKey(_mapping.ApiLink))
+                            {
+                                UpdateMappingFeildsFromOptionSet(_Globals.OptionSet, _mapping);
+                                TransformExtract(dSerachAPIResults[_mapping.ApiLink], _mapping, ExportFormatters);
+                            }
+                            else
+                            {
+                                finalResults = GetSearchAPIResult(_mapping, _Globals.OptionSet);
+                                dSerachAPIResults.Add(_mapping.ApiLink, finalResults);
+                                TransformExtract(finalResults, _mapping, ExportFormatters);
+                            }
                         }
                     }
                 });
