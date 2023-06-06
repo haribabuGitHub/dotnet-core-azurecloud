@@ -281,7 +281,7 @@
             }
             catch (Exception)
             {
-                this.global.Log("Claims.Scheduler.HistoryTracking.CDCManagerEnableErr", Mode.Error);
+                this.global.Log("Claims.Scheduler.HistoryTracking.IsCDCEnabledErr", Mode.Error);
                 this.global.IsError = true;
                 throw;
             }
