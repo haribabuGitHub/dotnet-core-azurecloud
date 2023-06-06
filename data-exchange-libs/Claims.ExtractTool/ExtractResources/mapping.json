@@ -4815,6 +4815,12 @@
           "Text": "ClaimId"
         },
         {
+          "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
+          "Text": "ClaimLOB",
+          "profile": "IgnoreFieldInExtract"
+        },
+        {
           "fieldLink": "9f91f363bb96528a52e8221b89567de5e7b308e248a338eb005b1e8a358bfedd2c13ac3a162da23e",
           "fieldDescription": "Claim Search->Current Adjuster if Available->RM User Id",
           "profile": "IgnoreFieldInExtract",
@@ -4950,15 +4956,8 @@
         },
         {
           "fieldLink": "d10d87e2add259a2736fb91225aaad719f51e14c8108d06e6f48db19d014a7f6",
-          "text": "Line of Business",
-          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business",
-          "CodeValues": [
-            {
-              "ShortCode": "",
-              "CodeId": "241"
-            }
-          ],
-          "CodeTable": "LINE_OF_BUSINESS"
+          "text": "ClaimLOB",
+          "fieldDescription": "Claim Search->Claim->Claim Info->Line of Business"         
         },
         {
           "fieldLink": "d10d87e2add259a2c5baa37d8700aa2b4a081ac859c94d887c24c258f1b03586",
