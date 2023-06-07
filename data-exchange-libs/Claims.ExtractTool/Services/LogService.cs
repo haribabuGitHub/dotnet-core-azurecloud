@@ -158,12 +158,8 @@ namespace Claims.ExtractTool.Services
         /// <param name="content">the validation message.</param>
         /// <param name="UniqueKeyValue">the unique key or primary key or unique identifier for which the log is being generated.</param>
         public void AddValidationLog(string content, string UniqueKeyValue)
-        {
-            if (Logger != null)
-            {
-                Logger.LogWarning(System.DateTime.Now.ToString() + "---" + content + " ");
-            }
-            if(ValidationLogCollection.TryGetValue(UniqueKeyValue, out List<string> value))
+        {            
+			if(ValidationLogCollection.TryGetValue(UniqueKeyValue, out List<string> value))
             {
                 List<string> validationLogs = value;
                 validationLogs.Add(content);
