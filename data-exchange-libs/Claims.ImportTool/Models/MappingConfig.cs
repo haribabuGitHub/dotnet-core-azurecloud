@@ -127,6 +127,9 @@ namespace ImportTools.Models
         public string AttachTableToDiary { get; set; }
 
         public string DiaryActivityDesc { get; set; }
+
+        // sbose34 added for get or set the APICategory
+        public string APICategory { get; set; }
     }
     public class HeaderMappingConfigMedataContent
     {

@@ -529,7 +529,7 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolValidation";
-            string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+            string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
             RmAApi rmAApi = new RmAApi();
 
             ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
@@ -651,7 +651,7 @@ namespace ImportTools.Helpers
             try
             {
                 string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolImportData";
-                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
@@ -682,8 +682,8 @@ namespace ImportTools.Helpers
             RmAApi rmAApi = new RmAApi();
             try
             {
-                string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolPostImportData";
-                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+                string sURL = CommonService.GetBaseAddress(Globals) + Path.AltDirectorySeparatorChar + "ImportToolPostImportData";
+                string sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
                 ApiMessage aPIMessage = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessage.Message != null) && (aPIMessage.Type != null))
@@ -722,7 +722,7 @@ namespace ImportTools.Helpers
             {
                 // Calling Rule Engine for Header Record
                 sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "ImportToolFileAuthentication";
-                sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals);
+                sresponse = Common.CallAPI(sURL, "POST", importToolDataModel, Globals).Result;
                 ApiMessage aPIMessageHeader = Newtonsoft.Json.JsonConvert.DeserializeObject<ApiMessage>(sresponse);
 
                 if ((aPIMessageHeader.Message != null) && (aPIMessageHeader.Type != null))
@@ -733,7 +733,6 @@ namespace ImportTools.Helpers
                 else
                 {
                     ImportToolDataModel response = Newtonsoft.Json.JsonConvert.DeserializeObject<ImportToolDataModel>(sresponse);
-                    response.Id = importToolDataModel.Id;
                     if (response.Errors.Count > 0)
                     {
                         if (response.Errors.TryGetValue("headerValidationerrors", out List<string> headervalue))

@@ -5415,11 +5415,12 @@
           //sbose34 added for RMA-102501-start
           "TINMMSEA": {
             "Metadata": {
-              "sURL": "",
-              "HTTPMethods": "",
-              "Keyname": "",
-              "SourceErrorField": "",
-              "SourceErrorValue": "",
+              "sURL": "clientinformationsetup/mmseamedicares/{rowId}",
+              "HTTPMethods": "PUT",
+              "APICategory": "ASSURECLAIMS",
+              "Keyname": "entityMMSEARowId",
+              "SourceErrorField": "RREID",
+              "SourceErrorValue": "RREID",
               "Bodykey": "",
               "DiaryActivityDesc": "Follow Up Investigation"
             },
@@ -10499,8 +10500,102 @@
           {
             "FieldName": "ReserveForFutureUse3",
             "propertyname": "ReserveForFutureUse3"
-          }
+          },
           // sbose34 added for RMA-102503-end
+          //sbose34 added for TIN API handling-RMA-102506-start
+          {
+            "FieldName": "entMMSEARowID",
+            "propertyname": "entMMSEARowID"
+          },
+          {
+            "FieldName": "stateCodeId",
+            "propertyname": "stateCodeId"
+          },
+          {
+            "FieldName": "state",
+            "propertyname": "state"
+          },
+          {
+            "FieldName": "city",
+            "propertyname": "city"
+          },
+          {
+            "FieldName": "address1",
+            "propertyname": "address1"
+          },
+          {
+            "FieldName": "address1",
+            "propertyname": "address1"
+          },
+          {
+            "FieldName": "address2",
+            "propertyname": "address2"
+          },
+          {
+            "FieldName": "recoveryAgentName",
+            "propertyname": "recoveryAgentName"
+          },
+          {
+            "FieldName": "secondLobCode",
+            "propertyname": "secondLobCode"
+          },
+          {
+            "FieldName": "secondLobCodeValue",
+            "propertyname": "secondLobCodeValue"
+          },
+          {
+            "FieldName": "scheduleCodeId",
+            "propertyname": "scheduleCodeId"
+          },
+          {
+            "FieldName": "scheduleCode",
+            "propertyname": "scheduleCode"
+          },
+          {
+            "FieldName": "mmseaZip",
+            "propertyname": "mmseaZip"
+          },
+          {
+            "FieldName": "mmseatinEditFlag",
+            "propertyname": "mmseatinEditFlag"
+          },
+          {
+            "FieldName": "lineOfBusCode",
+            "propertyname": "lineOfBusCode"
+          },
+          {
+            "FieldName": "lineOfBusCodeValue",
+            "propertyname": "lineOfBusCodeValue"
+          },
+          {
+            "FieldName": "mmseaOfficeSiteID",
+            "propertyname": "mmseaOfficeSiteID"
+          },
+          {
+            "FieldName": "mmseaReporterID",
+            "propertyname": "mmseaReporterID"
+          },
+          {
+            "FieldName": "mmseaTin",
+            "propertyname": "mmseaTin"
+          },
+          {
+            "FieldName": "mmseaTinValue",
+            "propertyname": "mmseaTinValue"
+          },
+          {
+            "FieldName": "isSelected",
+            "propertyname": "isSelected"
+          },
+          {
+            "FieldName": "rowId",
+            "propertyname": "rowId"
+          },
+          {
+            "FieldName": "entityMMSEARowId",
+            "propertyname": "entityMMSEARowId"
+          }
+          //sbose34 added for TIN API handling-RMA-102506-end
         ]
       }
       
