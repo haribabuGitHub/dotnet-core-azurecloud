@@ -385,11 +385,11 @@ namespace ImportTools.Helpers
             switch (Globals.Metadata.APICategory)
             {
                 case "ASSURECLAIMS":
-                    return "http://localhost/claimsapi";
+                    return Globals.appsettingsConfig.claimsApiUrl;
                 case "CUSTOM":
                     return String.Empty;
-                default:
-                    return "http://localhost/RiskmasterAPI";
+                default: 
+                  return  Globals.appsettingsConfig.rmAApiUrl;
             }
         }
 
