@@ -69,7 +69,7 @@ namespace Utilities.API.Controllers
         /// <summary>Creates the ClaimTypechangeoption.</summary>
         /// <param name="claimtype">The  ClaimTypechangeoption object.</param>
         /// <returns>New Record added.</returns>
-        [Route("", Name = "claimtypechangeoption_create")]
+        [Route("", Name = "claimtypechangeoption_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult CreateClaimType(ClaimType claimtype)
@@ -82,7 +82,7 @@ namespace Utilities.API.Controllers
         /// <summary>Updates the ClaimTypechangeoption.</summary>
         /// <param name="claimtype">The  ClaimTypechangeoption object.</param>
         /// <returns>update the existing.</returns>
-        [Route("", Name = "claimtypechangeoption_update")]
+        [Route("", Name = "claimtypechangeoption_edit")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateClaimType(ClaimType claimtype)
