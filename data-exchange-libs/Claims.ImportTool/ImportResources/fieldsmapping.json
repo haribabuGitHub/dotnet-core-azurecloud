@@ -5049,7 +5049,7 @@
               },
               {
                 "SourceFieldName": "Details.Injured_Party_Medicare_ID",
-                "Fieldlink": "injuredPartyMedicareId",
+                "Fieldlink": "healthClaimNumber",
                 "Type": "string",
                 "Required": "false",
                 "Length": "32"
@@ -7641,11 +7641,7 @@
             "FieldName": "submittedActionType",
             "propertyname": "submittedActionType"
           },
-          {
-
-            "FieldName": "injuredPartyMedicareId",
-            "propertyname": "injuredPartyMedicareId"
-          },
+          
           {
 
             "FieldName": "submittedInjuredPartySSN",
