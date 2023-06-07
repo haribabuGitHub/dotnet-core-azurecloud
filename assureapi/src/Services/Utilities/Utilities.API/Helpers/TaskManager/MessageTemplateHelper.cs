@@ -13,6 +13,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using CronExpressionDescriptor;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -81,12 +82,13 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>object of TaskManagers.</returns>
         internal TaskManagers FormatResponseForTaskData(UserLogin userLogin, IConfiguration configJson, ITaskManager taskManager, ConnectionStrings connectionStringKeys, string returnValue)
         {
+            SysParms objsys = new SysParms(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configJson, connectionStringKeys);
             TaskManagers taskManagers = new TaskManagers();
             if (!string.IsNullOrEmpty(returnValue))
             {
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
-                List<TaskTypeOption> taskTypeList = taskManagerSettings.Document.Details.TaskType;
-                taskManagers.TaskTypeList = taskTypeList.OrderBy(x => x.Label != "None").ThenBy(x => x.Label).ToList();
+                taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
+                taskManagers.TaskTypeList = taskManagers.TaskTypeList.OrderBy(x => x.Label != "None").ThenBy(x => x.Label).ToList();
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
                 taskManagers.SendEmailOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
                 taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
@@ -104,6 +106,10 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
                 taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
                 taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;
+                if (objsys.SysSettings.OracleCaseIns == -1 && userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    taskManagers.TaskTypeList = taskManagers.TaskTypeList.OrderBy(x => x.Label != "None").ThenBy(i => i.Label, StringComparer.Ordinal).ToList();
+                }
             }
 
             return taskManagers;
