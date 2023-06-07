@@ -770,25 +770,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objTempElement;
         }
 
-        public string OracleCaseIn(XmlElement objTmp, DbConnection objCon, string dataBaseConnstring)
-        {
-            string caseIn = "False";
-            string sSql = "SELECT ORACLE_CASE_INS FROM SYS_PARMS";
-            using (DbReader objReader = DbFactory.ExecuteReader(dataBaseConnstring, sSql))
-            {
-                while (objReader.Read())
-                {
-                    if (Conversion.ConvertObjToStr(objReader.GetValue("ORACLE_CASE_INS")) == "-1")
-                    {
-                        caseIn = "True";
-                    }
-                }
-            }
-            this.SetOracleCaseInsValue(objTmp, objCon);
-
-            return caseIn;
-        }
-
         private void SetOracleCaseInsValue(XmlElement objElm, DbConnection objCon)
         {
             if (objElm != null)

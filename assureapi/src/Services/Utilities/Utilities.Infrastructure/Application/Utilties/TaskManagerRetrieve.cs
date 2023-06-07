@@ -766,11 +766,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TMDiaryNotification, this.clientId).ToString();
                 CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
 
-                objTmpElement = (XmlElement)objXmlDoc.SelectSingleNode("//Details");
-                objTmp = objXmlDoc.CreateElement("oracleCaseIn");
-                objTmp.InnerText = Conversion.ConvertObjToStr(objsys.SysSettings.OracleCaseIns);
-                objTmpElement.AppendChild(objTmp);
-
                 element = "chkAdd_SendDiaryNotification";
                 elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TaskMgrDiary, this.clientId).ToString();
                 CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
