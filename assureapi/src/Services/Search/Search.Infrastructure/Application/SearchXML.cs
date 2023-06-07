@@ -1270,7 +1270,7 @@ namespace Search.Infrastructure.Helpers
                 SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
                 if ((objSearchRun.FormName.ToUpper().Equals("ADJUSTERS") || objSearchRun.FormName.ToUpper().Equals("CLAIM_ADMIN_TPA") || objSearchRun.FormName.ToUpper().Equals("WC_DEF_CLAIM_ADMIN") || objSearchRun.FormName.ToUpper().Equals("INSURERS") || objSearchRun.FormName.ToUpper().Equals("DEFAULT_PARENT") || objSearchRun.FormName.ToUpper().Equals("TAX_ENTITY")) && objSysSettings.UseEntityRole)
                 {
-                    string codeIds = this.GetCategoryCodeId();
+                    string codeIds = this.GetCategoryCodeId(objSearchRun.FormName);
                     string[] systemCodes = codeIds.Split(',');
                     Field objEField = lstSearchDisplayFields.SingleOrDefault(e => e.Table == "ENTITY_X_CATEGORY" && e.Name == "CODE_ID");
                     this.CreateCategory(lstSearchDisplayFields, systemCodes, objEField);
@@ -1309,22 +1309,35 @@ namespace Search.Infrastructure.Helpers
             return formName;
         }
 
-        private string GetCategoryCodeId()
+        private string GetCategoryCodeId(string tableName)
         {
             StringBuilder codeIds = new StringBuilder();
+            string shortCode = string.Empty;
             string sql;
-            sql = "SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = 'ADJ' ";
+            sql = $"SELECT cd_rel.SHORT_CODE FROM CODES cd INNER JOIN CODES_TEXT cd_txt on cd_txt.CODE_ID = cd.CODE_ID INNER JOIN GLOSSARY GSY on GSY.TABLE_ID = cd.TABLE_ID INNER JOIN CODES cd_rel on cd_rel.CODE_ID = cd.RELATED_CODE_ID WHERE GSY.SYSTEM_TABLE_NAME = 'ER_USER_CATEGORY' AND cd_txt.CODE_DESC = '{tableName}' AND cd_txt.LANGUAGE_CODE = {this.userlogin.objUser.NlsCode}";
             using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
             {
                 while (objReader.Read())
                 {
-                    if (string.IsNullOrEmpty(codeIds.ToString()))
+                    shortCode = Convert.ToString(objReader.GetValue("SHORT_CODE"));
+                }
+            }
+
+            if (!string.IsNullOrEmpty(shortCode))
+            {
+                sql = $"SELECT C.CODE_ID FROM CODES C INNER JOIN CODES D ON C.RELATED_CODE_ID = D.CODE_ID INNER JOIN GLOSSARY G ON D.TABLE_ID = G.TABLE_ID WHERE G.SYSTEM_TABLE_NAME = 'ER_CATEGORY' AND D.SHORT_CODE = '{shortCode}' ";
+                using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql))
+                {
+                    while (objReader.Read())
                     {
-                        codeIds.Append(Convert.ToString(objReader.GetValue("CODE_ID")));
-                    }
-                    else
-                    {
-                        codeIds.Append("," + Convert.ToString(objReader.GetValue("CODE_ID")));
+                        if (string.IsNullOrEmpty(codeIds.ToString()))
+                        {
+                            codeIds.Append(Convert.ToString(objReader.GetValue("CODE_ID")));
+                        }
+                        else
+                        {
+                            codeIds.Append("," + Convert.ToString(objReader.GetValue("CODE_ID")));
+                        }
                     }
                 }
             }
