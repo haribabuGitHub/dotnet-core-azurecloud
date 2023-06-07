@@ -1,5 +1,4 @@
-﻿using AngleSharp.Io;
-using Claims.Common;
+﻿using Claims.Common;
 using ImportTools.Helpers;
 using ImportTools.Interfaces;
 using ImportTools.Models;
@@ -291,8 +290,9 @@ namespace Claims.ImportTools
                 baseHelper.InsertfileDataintoStaging(rowobj, item["RequiredFields"], Globals, item["Sourceobject"]);
             }
         }
-        public void InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
+        public dynamic InitiateImportProcess(Dictionary<string, string> args, Microsoft.Extensions.Logging.ILogger jobLogger)
         {
+            string response = string.Empty;
 
 
             try
@@ -347,7 +347,7 @@ namespace Claims.ImportTools
 
                 if (Globals.JobId > 0)
                 {
-                    AttachTMfiles();
+                    response= AttachTMfiles();
                     var objDiary = serviceProvider.GetService<IDiary>();
                     objDiary.CreateDiaryDataVerification(Globals);
                     objDiary.CreateDiaryForValidation(Globals);//psable added for dairy send changes
@@ -368,11 +368,12 @@ namespace Claims.ImportTools
                 }
 
             }
+            return response;
         }
-        private void AttachTMfiles()
+        private dynamic AttachTMfiles()
         {
             List<TaskManagerLogsModel> listTaskManagerLogsModel = new List<TaskManagerLogsModel>();
-            string response = string.Empty;
+            
             try
             {
 
@@ -430,9 +431,10 @@ namespace Claims.ImportTools
                 {
                     CommonService Common = new CommonService();
                     string sURL = Globals.appsettingsConfig.rmAApiUrl + Path.AltDirectorySeparatorChar + "taskmanager/logs";
-                    response = Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals).Result;
-                    response = String.Empty;
+                    string response= Common.CallAPI(sURL, "POST", listTaskManagerLogsModel, Globals).Result;
+                    return response;
                 }
+                return null;
             }
             catch (Exception e)
             {
