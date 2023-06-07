@@ -671,6 +671,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             SysParms objsys = new SysParms(this.dataBaseConnstring, this.clientId, this.configKeys, this.connectionStrings);
             List<int> userIds = new List<int>();
             XmlDocument objXmlDoc;
+            SystemParameter parameter = new SystemParameter(this.dataBaseConnstring, clientId, configKeys, connectionStrings);
+            DbConnection objCon;
             try
             {
                 objXmlDoc = new XmlDocument();
@@ -765,6 +767,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 element = "chkAdd_DiaryNotification";
                 elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TMDiaryNotification, this.clientId).ToString();
                 CreateElement(objXmlDoc, out objTmpElement, element, elemValue);
+
+                using (objCon = DbFactory.GetDbConnection(this.dataBaseConnstring))
+                {
+                    objCon.Open();
+                    objTmpElement = (XmlElement)objXmlDoc.SelectSingleNode("//Details");
+                    objTmp = objXmlDoc.CreateElement("oracleCaseIn");
+                    objTmp.InnerText = parameter.OracleCaseIn(objTmp, objCon, this.dataBaseConnstring);
+                    objTmpElement.AppendChild(objTmp);
+                }
 
                 element = "chkAdd_SendDiaryNotification";
                 elemValue = Conversion.ConvertBoolToInt(objsys.SysSettings.TaskMgrDiary, this.clientId).ToString();

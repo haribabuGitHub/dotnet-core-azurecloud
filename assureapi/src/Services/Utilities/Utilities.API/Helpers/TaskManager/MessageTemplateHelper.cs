@@ -85,8 +85,8 @@ namespace Utilities.API.Helpers.TaskManager
             if (!string.IsNullOrEmpty(returnValue))
             {
                 TaskManagerSettings taskManagerSettings = returnValue.DeserializeXML<TaskManagerSettings>();
-                List<TaskTypeOption> taskTypeList = taskManagerSettings.Document.Details.TaskType;
-                taskManagers.TaskTypeList = taskTypeList.OrderBy(x => x.Label != "None").ThenBy(x => x.Label).ToList();
+                taskManagers.TaskTypeList = taskManagerSettings.Document.Details.TaskType;
+                taskManagers.TaskTypeList = taskManagers.TaskTypeList.OrderBy(x => x.Label != "None").ThenBy(x => x.Label).ToList();
                 taskManagers.TaskTypeFilteredList = taskManager.GetTaskList(userLogin, configJson, connectionStringKeys, true);
                 taskManagers.SendEmailOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
                 taskManagers.DiaryNotificationOptionsList = taskManager.GetTMNotificationStatusList(connectionStringKeys, configJson, userLogin);
@@ -104,6 +104,41 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
                 taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
                 taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;
+                taskManagers.OracleInCase = Conversion.ConvertStrToBool(taskManagerSettings.Document.Details.OracleCaseIn);
+                if (taskManagers.OracleInCase)
+                {
+                    List<TaskTypeOption> taskTypeList1 = new List<TaskTypeOption>();
+                    List<TaskTypeOption> taskTypeList2 = new List<TaskTypeOption>
+                    {
+                        taskManagers.TaskTypeList[0],
+                    };
+                    for (int i = 1; i < taskManagers.TaskTypeList.Count; i++)
+                    {
+                        bool lower = char.IsLower(taskManagers.TaskTypeList[i].Label, 0);
+                        if (lower)
+                        {
+                            TaskTypeOption taskTypeOption = new TaskTypeOption()
+                            {
+                                Label = taskManagers.TaskTypeList[i].Label,
+                                Value = taskManagers.TaskTypeList[i].Value,
+                                SystemModuleName = taskManagers.TaskTypeList[i].SystemModuleName,
+                            };
+                            taskTypeList1.Add(taskTypeOption);
+                        }
+                        else
+                        {
+                            TaskTypeOption taskTypeOption = new TaskTypeOption()
+                            {
+                                Label = taskManagers.TaskTypeList[i].Label,
+                                Value = taskManagers.TaskTypeList[i].Value,
+                                SystemModuleName = taskManagers.TaskTypeList[i].SystemModuleName,
+                            };
+                            taskTypeList2.Add(taskTypeOption);
+                        }
+                    }
+
+                    taskManagers.TaskTypeList = taskTypeList2.Concat(taskTypeList1).ToList();
+                }
             }
 
             return taskManagers;

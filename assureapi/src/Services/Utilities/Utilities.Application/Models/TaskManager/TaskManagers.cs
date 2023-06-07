@@ -40,6 +40,7 @@ namespace Utilities.Application.Models.TaskManager
             this.SendAutoDiary = default;
             this.SendAutoDiaryTo = string.Empty;
             this.DiaryNotificationOptions = default;
+            this.OracleInCase = default;
         }
 
         /// <summary>
@@ -259,5 +260,7 @@ namespace Utilities.Application.Models.TaskManager
         public string SendAutoDiaryTo { get; set; }
 
         public int DiaryNotificationOptions { get; set; }
+
+        public bool OracleInCase { get; set; }
     }
 }
