@@ -154,14 +154,5 @@ namespace Utilities.Application.Models.TaskManager
         /// </value>
         [XmlElement(ElementName = "txtDiaryEmailToAddr")]
         public string SendDiaryNotificationTo { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Oracle Case Insensitive.
-        /// </summary>
-        /// <value>
-        /// The is multi cov on.
-        /// </value>
-        [XmlElement(ElementName = "oracleCaseIn")]
-        public string OracleCaseIn { get; set; }
     }
 }

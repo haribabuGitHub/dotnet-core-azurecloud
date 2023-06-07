@@ -13,6 +13,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using CronExpressionDescriptor;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -81,6 +82,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <returns>object of TaskManagers.</returns>
         internal TaskManagers FormatResponseForTaskData(UserLogin userLogin, IConfiguration configJson, ITaskManager taskManager, ConnectionStrings connectionStringKeys, string returnValue)
         {
+            SysParms objsys = new SysParms(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configJson, connectionStringKeys);
             TaskManagers taskManagers = new TaskManagers();
             if (!string.IsNullOrEmpty(returnValue))
             {
@@ -104,40 +106,9 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
                 taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
                 taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;
-                taskManagers.OracleInCase = Conversion.ConvertStrToBool(taskManagerSettings.Document.Details.OracleCaseIn);
-                if (taskManagers.OracleInCase)
+                if (objsys.SysSettings.OracleCaseIns == -1 && userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
                 {
-                    List<TaskTypeOption> taskTypeList1 = new List<TaskTypeOption>();
-                    List<TaskTypeOption> taskTypeList2 = new List<TaskTypeOption>
-                    {
-                        taskManagers.TaskTypeList[0],
-                    };
-                    for (int i = 1; i < taskManagers.TaskTypeList.Count; i++)
-                    {
-                        bool lower = char.IsLower(taskManagers.TaskTypeList[i].Label, 0);
-                        if (lower)
-                        {
-                            TaskTypeOption taskTypeOption = new TaskTypeOption()
-                            {
-                                Label = taskManagers.TaskTypeList[i].Label,
-                                Value = taskManagers.TaskTypeList[i].Value,
-                                SystemModuleName = taskManagers.TaskTypeList[i].SystemModuleName,
-                            };
-                            taskTypeList1.Add(taskTypeOption);
-                        }
-                        else
-                        {
-                            TaskTypeOption taskTypeOption = new TaskTypeOption()
-                            {
-                                Label = taskManagers.TaskTypeList[i].Label,
-                                Value = taskManagers.TaskTypeList[i].Value,
-                                SystemModuleName = taskManagers.TaskTypeList[i].SystemModuleName,
-                            };
-                            taskTypeList2.Add(taskTypeOption);
-                        }
-                    }
-
-                    taskManagers.TaskTypeList = taskTypeList2.Concat(taskTypeList1).ToList();
+                    taskManagers.TaskTypeList = taskManagers.TaskTypeList.OrderBy(i => i.Label, StringComparer.Ordinal).ToList();
                 }
             }
 
