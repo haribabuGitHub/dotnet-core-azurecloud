@@ -69,8 +69,7 @@
             }
 
             if (oUserLogin != null)
-            {
-                jobLogger.LogInformation("Temp-Ivans Log {Messsage}", "Execution Started");
+            {                
                 IvansJson objIvansJson = new();
                 string JsonResponse = IvansMain(oUserLogin, iOptionSetId, connectionStringKeys.TaskManagerDataSource, ref objIvansJson);
                 if (JsonResponse == null || JsonResponse == "")
@@ -205,7 +204,7 @@
                 string sClaimStatusCd = string.Empty;
                 string sClaimReportedDt = string.Empty;
                 string sClaimDt = string.Empty;
-                StringBuilder sbSQL = new();                
+                StringBuilder sbSQL = new();
                 json.AppendLine("Job Started, ");
                 int iClaimId;
                 List<Root> RootList = new();
@@ -219,7 +218,7 @@
                             sbSQL.Clear();
                             iClaimId = objRdr.GetInt("CLAIM_ID");
 
-                            sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = " + iClaimId);
+                            sbSQL.Append("SELECT C.CLAIM_NUMBER,C.DATE_OF_CLAIM,C.DTTM_RCD_ADDED,SC.SHORT_CODE AS CLAIM_STATUS_CODE, C.CLAIM_STATUS_CODE AS CLAIM_STATUS_CODE_ID FROM CLAIM C LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=C.CLAIM_STATUS_CODE WHERE C.CLAIM_ID = " + iClaimId);
 
                             using (DbReader objRdrNum = DbFactory.GetDbReader(oUserLogin.objRiskmasterDatabase.ConnectionString, Convert.ToString(sbSQL)))
                             {
@@ -227,7 +226,7 @@
                                 {
 
                                     sClaimNumber = objRdrNum.GetString("CLAIM_NUMBER");
-                                    sClaimStatusCd = objRdrNum.GetString("CLAIM_STATUS_CODE");
+                                    sClaimStatusCd = GetIvansCode(GetIvansTableName("ClaimStatus"), objRdrNum.GetInt("CLAIM_STATUS_CODE_ID"));
                                     DateTime ClaimDateRptd = Conversion.ToDate(objRdrNum.GetString("DTTM_RCD_ADDED"));
                                     sClaimReportedDt = ClaimDateRptd.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
                                     DateTime ClaimDate = Conversion.ToDate(objRdrNum.GetString("DATE_OF_CLAIM"));
@@ -243,38 +242,30 @@
                                 objRoot.ClaimReportedDt = sClaimReportedDt;
                                 objRoot.LossDt = sClaimDt;
                                 json.Append("Claim Executed, ");
-                                jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                
                                 if (FromDate != null && iClaimId > 0)
                                 {
                                     GetClaimant(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Claimant Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetAdjuster(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Adjuster Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetReserveAdjustment(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Reserve Adjustment Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetPaymentDetails(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Payment Details Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetPolicyDetails(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Policy Details Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetInsured(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Insured Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetLitigationStatusDetails(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Litigation Executed, ");
-                                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", json);
-
+                                    
                                     GetClaimAddress(oUserLogin, iClaimId, ref objRoot);
                                     json.AppendLine("Claim Address Executed, ");
 
@@ -328,7 +319,7 @@
         /// <returns></returns>
         private string GetFromDate(Dictionary<string, object> objConfig, string? DttmLastRun)
         {
-            
+
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
             try
@@ -339,7 +330,7 @@
                 {
                     sSQL.Append("SELECT TOP 1 END_DTTM from TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ ORDER BY END_DTTM DESC");
                 }
-                else 
+                else
                 {
                     sSQL.Append("SELECT  END_DTTM FROM TM_JOBS_HIST WHERE OPTIONSET_ID = ~OPTIONSET_ID~ AND ROWNUM = 1 ORDER BY END_DTTM DESC");
                 }
@@ -349,6 +340,7 @@
                 {
                     DttmLastRun = Conversion.ConvertObjToStr(objRdr);
                 }
+               
 
             }
             catch (Exception ex)
@@ -378,8 +370,7 @@
             Dictionary<string, object>? objConfig = new();
 
             sConfigJson = GetConfigJson(sSQL, sConfigJson, TaskManagerDataSource, iOptionSetId);
-            jobLogger.LogInformation("Temp-Ivans Log {Messsage}", "Get Job Settings");
-
+            
             if (!string.IsNullOrEmpty(sConfigJson))
             {
                 objConfig = JsonConvert.DeserializeObject<Dictionary<string, object>>(sConfigJson);
@@ -393,13 +384,13 @@
             {
                 if (objConfig != null && objConfig.TryGetValue("ActivityIds", out object? valueActivityIds))
                 {
-                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", "Found from Date");
+                    
                     string? sActivityIds = JsonConvert.SerializeObject(valueActivityIds);
                     List<Codes>? ActivityIds = JsonConvert.DeserializeObject<List<Codes>>(sActivityIds);
                     sSQL.Clear();
-                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", "Found All Activity Ids");
+                    
                     sSQL.Append(GetAllClaimsAccordingNodes(ActivityIds!, objConfig, FromDate));
-                    jobLogger.LogInformation("Temp-Ivans Log {Messsage}", "Found AllClaimsAccordingNodes");
+                    
                 }
 
                 jsonForIvans = GetIvansJson(oUserLogin, sSQL.ToString(), FromDate, ref objIvansJson);
@@ -631,16 +622,13 @@
             {
                 if (objRdrAddress.Read())
                 {
-                    Address address = new Address();
-                    address.Addr1 = objRdrAddress.GetString("ADDR1");
-                    address.Addr2 = objRdrAddress.GetString("ADDR2");
-                    address.Addr3 = objRdrAddress.GetString("ADDR3");
-                    address.Addr4 = objRdrAddress.GetString("ADDR4");
+                    Address address = new Address();                   
                     address.City = objRdrAddress.GetString("CITY");
                     address.PostalCd = objRdrAddress.GetString("ZIP_CODE");
 
                     objCache.GetStateInfo(objRdrAddress.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);
-                    address.StateProvCd = sStateCode;
+                    address.State = sStateCode;
+                    address.Street = objRdrAddress.GetString("ADDR1") + " " + objRdrAddress.GetString("ADDR2") + " " + objRdrAddress.GetString("ADDR3") + " " + objRdrAddress.GetString("ADDR4");                   
                     addressList.Add(address);
                 }
             }
@@ -652,22 +640,23 @@
         /// <param name="EntityID"></param>
         /// <param name="oUserLogin"></param>
         /// <returns></returns>
-        private static List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin)
+        private  List<Phone> GetPhoneInfo(int EntityID, UserLogin oUserLogin)
         {
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
             List<Phone> PhoneInfoList = new();
 
             dictParamns.Add("ENTITY_ID", EntityID);
-            sSQL.Append("SELECT PHONE_CODE,PHONE_NO, CT.CODE_DESC AS PHONE_TYPE from ADDRESS_X_PHONEINFO P  LEFT JOIN CODES_TEXT CT on CT.CODE_ID=P.PHONE_CODE WHERE ENTITY_ID = ~ENTITY_ID~ ");
+            
+            sSQL.Append("SELECT PHONE_NO, CT.CODE_DESC AS PHONE_TYPE,P.PHONE_CODE from ADDRESS_X_PHONEINFO P  LEFT JOIN CODES_TEXT CT on CT.CODE_ID=P.PHONE_CODE WHERE ENTITY_ID = ~ENTITY_ID~ ");
 
             using (DbReader objRdrPhone = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
             {
                 if (objRdrPhone.Read())
                 {
                     Phone phoneInfo = new();
-                    phoneInfo.CommunicationUseCd = "";
-                    phoneInfo.PhoneType = objRdrPhone.GetString("PHONE_TYPE");
+                    phoneInfo.CommunicationUseCd = "";                    
+                    phoneInfo.PhoneType = GetIvansCode(GetIvansTableName("Phone"), objRdrPhone.GetInt("PHONE_CODE")); 
                     phoneInfo.PhoneNumber = objRdrPhone.GetString("PHONE_NO");
 
                     PhoneInfoList.Add(phoneInfo);
@@ -675,7 +664,65 @@
             }
             return PhoneInfoList;
         }
+        /// <summary>
+        /// GetIvansTableName.
+        /// </summary>
+        /// <param name="TableName"></param>
+        /// <returns></returns>
+        private string GetIvansTableName(string TableName)
+        {
+            try
+            {
+                string sSysTableName = TableName.ToLower() switch
+                {
+                    "phone" => "IVANS_PHONE_TYPE_CODE",
+                    "claimactivity" => "IVANS_CLAIM_ACTIVITY_TYPE_CODE",
+                    "payment" => "IVANS_PAYMENT_TYPE_CODE",
+                    "claimstatus" => "IVANS_CLAIM_STATUS_TYPE_CODE",
+                    "litigation" => "IVANS_LITIGATION_STATUS_TYPE_CODE",
+                    "policy" => "IVANS_POLICY_CODE",
+                    _ => "IVANS_CLAIM_ACTIVITY_TYPE_CODE",
+                };
+                return sSysTableName;
 
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+                throw;
+            }
+
+        }
+
+        private string GetIvansCode(string TableName, int RMCodeId)
+        {
+            string sIvansCode = string.Empty;
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+
+                LocalCache objCache = new LocalCache(oUserLogin!.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
+                dictParamns.Add("RMX_TABLE_ID", objCache.GetTableId(TableName));
+                dictParamns.Add("RMX_CODE_ID", RMCodeId);
+
+                sSQL.Append("SELECT TPI_CODE_ID from TPI_CODE_MAPPING WHERE RMX_TABLE_ID= ~RMX_TABLE_ID~ AND RMX_CODE_ID = ~RMX_CODE_ID~");
+                object objRdr = DbFactory.ExecuteScalar(oUserLogin!.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+
+                if (objRdr != null)
+                {
+                    sIvansCode = objCache.GetShortCode(Conversion.ConvertObjToInt(objRdr, this.iClientId));
+                }
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
+            }
+            return sIvansCode;
+
+        }
         /// <summary>
         /// GetPaymentDetails.
         /// </summary>
@@ -693,7 +740,7 @@
                 List<ClaimsPayment> claimPaymentsList = new List<ClaimsPayment>();
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
-                sSQL.Append("SELECT F.TRANS_NUMBER,F.CHECK_MEMO,F.DATE_OF_CHECK,F.AMOUNT,F.TRANS_ID,FP.PAYEE_EID,E.EMAIL_ADDRESS, E.FIRST_NAME, E.LAST_NAME, SC.SHORT_CODE  FROM  FUNDS F");
+                sSQL.Append("SELECT F.TRANS_NUMBER,F.CHECK_MEMO,F.DATE_OF_CHECK,F.AMOUNT,F.TRANS_ID,FP.PAYEE_EID,E.EMAIL_ADDRESS, E.FIRST_NAME, E.LAST_NAME, SC.SHORT_CODE, FS.TRANS_TYPE_CODE  FROM  FUNDS F");
                 sSQL.Append(" LEFT JOIN FUNDS_TRANS_SPLIT FS ON FS.TRANS_ID = F.TRANS_ID");
                 sSQL.Append(" LEFT JOIN FUNDS_X_PAYEE FP ON  F.TRANS_ID = FP.FUNDS_TRANS_ID");
                 sSQL.Append(" LEFT JOIN CODES_TEXT SC ON SC.CODE_ID = FS.TRANS_TYPE_CODE");
@@ -721,14 +768,14 @@
 
                         objPayee.Communication = communication;
                         objPayee.Name = objName;
-                        
+
 
                         claimPayments.PaymentDesc = objRdrPayee.GetString("CHECK_MEMO");
 
                         DateTime DateOfCheck = Conversion.ToDate(objRdrPayee.GetString("DATE_OF_CHECK"));
                         claimPayments.PaymentDt = DateOfCheck.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
 
-                        claimPayments.PaymentTypeCd = objRdrPayee.GetString("SHORT_CODE");
+                        claimPayments.PaymentTypeCd = GetIvansCode(GetIvansTableName("Payment"), objRdrPayee.GetInt("TRANS_TYPE_CODE"));
 
 
                         claimPayments.TotalPaymentAmount = objRdrPayee.GetDouble("AMOUNT");
@@ -762,7 +809,7 @@
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
                 policyDetail.BroadLOBCd = "P";
-                sSQL.Append("SELECT  P.EFFECTIVE_DATE,P.EXPIRATION_DATE,P.POLICY_NUMBER,SC.SHORT_CODE AS POLICY_LOB_CODE FROM POLICY P LEFT JOIN  CLAIM C  ON  C.PRIMARY_POLICY_ID= P.POLICY_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=P.POLICY_LOB_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~");
+                sSQL.Append("SELECT  P.EFFECTIVE_DATE,P.EXPIRATION_DATE,P.POLICY_NUMBER,P.POLICY_LOB_CODE FROM POLICY P LEFT JOIN  CLAIM C  ON  C.PRIMARY_POLICY_ID= P.POLICY_ID LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=P.POLICY_LOB_CODE WHERE C.CLAIM_ID = ~CLAIM_ID~");
                 using (DbReader objRdr = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
 
@@ -772,7 +819,7 @@
                         policyDetail.EffectiveDt = effectiveDate.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
                         DateTime expirationDate = Conversion.ToDate(objRdr.GetString("EXPIRATION_DATE"));
                         policyDetail.ExpirationDt = expirationDate.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
-                        policyDetail.LobCd = objRdr.GetString("POLICY_LOB_CODE");
+                        policyDetail.LobCd = GetIvansCode(GetIvansTableName("policy"), objRdr.GetInt("POLICY_LOB_CODE"));
 
                         policyDetail.NaicCd = "";
                         policyDetail.PolicyNumber = objRdr.GetString("POLICY_NUMBER");
@@ -864,12 +911,12 @@
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
-                sSQL.Append("SELECT SC.SHORT_CODE from Claim_X_Litigation  L LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=L.Lit_TYPE_CODE WHERE Claim_ID = ~CLAIM_ID~");
+                sSQL.Append("SELECT L.Lit_TYPE_CODE from Claim_X_Litigation  L LEFT JOIN CODES_TEXT SC ON SC.CODE_ID=L.Lit_TYPE_CODE WHERE Claim_ID = ~CLAIM_ID~");
                 object objRdr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
 
                 if (objRdr != null)
                 {
-                    objRoot.LitigationStatusCd = Conversion.ConvertObjToStr(objRdr);
+                    objRoot.LitigationStatusCd = GetIvansCode(GetIvansTableName("litigation"), Conversion.ConvertObjToInt(objRdr,this.iClientId)); 
                 }
 
             }
@@ -880,35 +927,32 @@
             }
 
         }
-        private void  GetClaimAddress(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
+        private void GetClaimAddress(UserLogin oUserLogin, int iClaimId, ref Root objRoot)
         {
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
-            string sStateCode;
-            
+            string sStateCode = string.Empty;            
+            string sStateDesc = string.Empty;
 
             try
             {
-                         
+
                 ClaimAddress claimAddress = new ClaimAddress();
                 LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, this.iClientId, oUserLogin.Configuration, oUserLogin.ConnectionStrings);
 
                 dictParamns.Add("CLAIM_ID", iClaimId);
 
                 sSQL.Append("SELECT E.CITY, E.ZIP_CODE,E.STATE_ID, E.ADDR1, E.ADDR2, E.ADDR3, E.ADDR4 FROM EVENT E INNER JOIN CLAIM C ON E.EVENT_ID=C.EVENT_ID WHERE C.CLAIM_ID = ~CLAIM_ID~ ");
-                using (DbReader objRdrEve = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(),dictParamns))
+                using (DbReader objRdrEve = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns))
                 {
                     if (objRdrEve.Read())
                     {
 
                         claimAddress.City = objRdrEve.GetString("CITY");
                         claimAddress.PostalCd = objRdrEve.GetString("ZIP_CODE");
-
-                        sStateCode= objCache.GetShortCode(objRdrEve.GetInt("STATE_ID"));
-                        claimAddress.State = sStateCode;                       
-                      
-                        claimAddress.Street = objRdrEve.GetString("ADDR1") + " "+ objRdrEve.GetString("ADDR2");
-
+                        objCache.GetStateInfo(objRdrEve.GetInt("STATE_ID"), ref sStateCode, ref sStateDesc);                        
+                        claimAddress.State = sStateCode;
+                        claimAddress.Street = objRdrEve.GetString("ADDR1") + " " + objRdrEve.GetString("ADDR2") + " " + objRdrEve.GetString("ADDR3") + " " + objRdrEve.GetString("ADDR4");
 
 
                     }
@@ -921,7 +965,7 @@
             {
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
             }
-            
+
         }
 
         #endregion IvansJsonMethods
