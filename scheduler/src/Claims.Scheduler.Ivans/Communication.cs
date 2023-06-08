@@ -2,7 +2,7 @@
 {
     internal class Communication
     {
-        public string ? Email { get; set; }
-        public List<Phone> ? Phone { get; set; }
+        public string ? EmailAddress { get; set; }
+        public List<Phone> ? PhoneInfo { get; set; }
     }
 }

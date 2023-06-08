@@ -4,6 +4,6 @@
     {
         public string? CommunicationUseCd { get; set; }        
         public string? PhoneNumber { get; set; }
-        public string? PhoneType { get; set; }
+        public string? PhoneTypeCd { get; set; }
     }
 }
