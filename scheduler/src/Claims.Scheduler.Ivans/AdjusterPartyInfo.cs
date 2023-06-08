@@ -4,6 +4,6 @@
     {
         public string ? AdjusterId { get; set; }
         public string ? AssignedDt { get; set; }
-        public Communication ? Communication { get; set; }
+        
     }
 }
