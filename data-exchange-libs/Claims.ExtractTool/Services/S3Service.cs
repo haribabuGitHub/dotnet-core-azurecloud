@@ -72,6 +72,11 @@ namespace Claims.ExtractTool.Services
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + objrequest.Key, (int)LogType.Information);
                 return 1;
             }
+            catch(Exception ex)
+            {
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.S3DetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message);                
+                throw;
+            }
             finally
             {
                 if (client != null)
