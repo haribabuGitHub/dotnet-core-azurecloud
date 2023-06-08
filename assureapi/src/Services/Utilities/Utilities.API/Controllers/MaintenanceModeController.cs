@@ -46,6 +46,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetMaintenance()
         {
             MaintenanceMode maintenanceModeListResponse = MaintenanceModeHelper.GetMaintenanceMode(this.UserLogin, this.Configuration, this.ConnectionStrings, this.maintenanceModeAdaptor);
+            maintenanceModeListResponse.Options = this.CreateAccessLinks("maintenancemode");
             return this.Ok(maintenanceModeListResponse);
         }
 
