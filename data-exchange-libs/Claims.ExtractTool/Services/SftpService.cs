@@ -21,7 +21,15 @@ namespace Claims.ExtractTool.Services
         {
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SFTPFileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
             using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
+            try
+            {
             client.Connect();
+            }
+            catch(Exception ex)
+            {                
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.SFTPDetailsIncorrect", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + ex.Message);
+                throw;
+            }
             using var stream = new MemoryStream();            
             var bFile = File.ReadAllBytes(FilePath);
             stream.Write(bFile, 0, bFile.Length);
