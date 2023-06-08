@@ -206,7 +206,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string subtaskName = this.GetSubTaskNameId(subTaskId, connectionStringKeys);
             taskName = Regex.Replace(taskName, @"\s", string.Empty);
             subtaskName = Regex.Replace(subtaskName, @"\s", string.Empty);
-            taskName = this.GetTakName(taskName, subtaskName);
+            if (taskName != "HistoryTracking")
+            {
+                taskName = this.GetTakName(taskName, subtaskName);
+            }
+
             string menuXmlQuery;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
