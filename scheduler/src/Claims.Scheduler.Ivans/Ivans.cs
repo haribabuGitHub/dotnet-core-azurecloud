@@ -204,6 +204,7 @@
                 string sClaimStatusCd = string.Empty;
                 string sClaimReportedDt = string.Empty;
                 string sClaimDt = string.Empty;
+                string sClaimStatusDt = string.Empty;
                 StringBuilder sbSQL = new();
                 json.AppendLine("Job Started, ");
                 int iClaimId;
@@ -240,6 +241,9 @@
                                 objRoot.ClaimNumber = sClaimNumber;
                                 objRoot.ClaimStatusCd = sClaimStatusCd;
                                 objRoot.ClaimReportedDt = sClaimReportedDt;
+                                DateTime ClaimStatusDt = Conversion.ToDate(GetClaimStatusDate(iClaimId));
+                                sClaimStatusDt = ClaimStatusDt.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
+                                objRoot.ClaimStatusDt = sClaimStatusDt;
                                 objRoot.LossDt = sClaimDt;
                                 json.Append("Claim Executed, ");
                                 
@@ -352,6 +356,45 @@
         }
 
         /// <summary>
+        /// GetClaimStatusDate.
+        /// </summary>
+        /// <param name="iClaimId"></param>
+        /// <returns></returns>
+        private string GetClaimStatusDate(int iClaimId)
+        {
+            string ClaimStatusDate = string.Empty;
+            StringBuilder sSQL = new StringBuilder();
+            Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            try
+            {
+                dictParamns.Add("CLAIM_ID", iClaimId);
+                
+                if (!DbFactory.IsOracleDatabase(oUserLogin!.objRiskmasterDatabase.ConnectionString))
+                {
+                    sSQL.Append("SELECT TOP 1 DATE_STATUS_CHGD FROM CLAIM_STATUS_HIST WHERE CLAIM_ID = ~CLAIM_ID~ ORDER BY DTTM_RCD_ADDED DESC");
+                }
+                else
+                {
+                    sSQL.Append("SELECT  DATE_STATUS_CHGD FROM CLAIM_STATUS_HIST WHERE CLAIM_ID = ~CLAIM_ID~ AND ROWNUM = 1 ORDER BY DTTM_RCD_ADDED DESC");
+                }
+                object objRdr = DbFactory.ExecuteScalar(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParamns);
+
+                if (objRdr != null)
+                {
+                    ClaimStatusDate = Conversion.ConvertObjToStr(objRdr);
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                this.jobLogger.LogError("Exception Details {Message}", ex.Message);
+
+            }
+            return ClaimStatusDate;
+        }
+
+        /// <summary>
         /// Preparing Json for Ivans.
         /// </summary>
         /// <param name="oUserLogin"></param>
@@ -456,8 +499,8 @@
                         GeneralPartyInfo.Address = GetAddresses(iClaimantEid, oUserLogin);
 
                         Communication Communication = new Communication();
-                        Communication.Email = objRdr.GetString("EMAIL_ADDRESS");
-                        Communication.Phone = GetPhoneInfo(iClaimantEid, oUserLogin);
+                        Communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
+                        Communication.PhoneInfo = GetPhoneInfo(iClaimantEid, oUserLogin);
 
 
                         Name objName = new Name();
@@ -532,8 +575,8 @@
                             GeneralPartyInfo.Address = GetAddresses(iAdjusterEid, oUserLogin);
 
                             Communication Communication = new Communication();
-                            Communication.Email = objRdr.GetString("EMAIL_ADDRESS");
-                            Communication.Phone = GetPhoneInfo(iAdjusterEid, oUserLogin);
+                            Communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
+                            Communication.PhoneInfo = GetPhoneInfo(iAdjusterEid, oUserLogin);
 
 
                             Name objName = new Name();
@@ -656,7 +699,7 @@
                 {
                     Phone phoneInfo = new();
                     phoneInfo.CommunicationUseCd = "";                    
-                    phoneInfo.PhoneType = GetIvansCode(GetIvansTableName("Phone"), objRdrPhone.GetInt("PHONE_CODE")); 
+                    phoneInfo.PhoneTypeCd = GetIvansCode(GetIvansTableName("Phone"), objRdrPhone.GetInt("PHONE_CODE")); 
                     phoneInfo.PhoneNumber = objRdrPhone.GetString("PHONE_NO");
 
                     PhoneInfoList.Add(phoneInfo);
@@ -757,8 +800,8 @@
 
                         objPayee.Address = GetAddresses(payeeAEid, oUserLogin);
                         Communication communication = new();
-                        communication.Email = objRdrPayee.GetString("EMAIL_ADDRESS");
-                        communication.Phone = GetPhoneInfo(payeeAEid, oUserLogin);
+                        communication.EmailAddress = objRdrPayee.GetString("EMAIL_ADDRESS");
+                        communication.PhoneInfo = GetPhoneInfo(payeeAEid, oUserLogin);
 
                         Name objName = new();
                         objName.CommercialName = "";
@@ -868,8 +911,8 @@
 
                         insured.Address = GetAddresses(iInsuredEid, oUserLogin);
                         Communication communication = new Communication();
-                        communication.Email = objRdr.GetString("EMAIL_ADDRESS");
-                        communication.Phone = GetPhoneInfo(iInsuredEid, oUserLogin);
+                        communication.EmailAddress = objRdr.GetString("EMAIL_ADDRESS");
+                        communication.PhoneInfo = GetPhoneInfo(iInsuredEid, oUserLogin);
 
                         Name objName = new Name();
                         objName.CommercialName = "";
