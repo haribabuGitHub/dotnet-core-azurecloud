@@ -2,11 +2,13 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Models;
+using Newtonsoft.Json;
+
 namespace Utilities.Application.Models.MaintenanceMode
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Claims.Models;
 
     [XmlRoot(ElementName = "MaintenanceMode")]
     public class MaintenanceMode
@@ -37,5 +39,11 @@ namespace Utilities.Application.Models.MaintenanceMode
         /// Get or set AuthUsersList
         /// </summary>
         public List<UserGroup> AuthUsersList { get; set; }
+
+        /// <summary>
+        /// The options object.
+        /// </summary>
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }
