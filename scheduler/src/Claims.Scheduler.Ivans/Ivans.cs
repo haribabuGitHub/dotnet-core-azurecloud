@@ -204,7 +204,7 @@
                 string sClaimStatusCd = string.Empty;
                 string sClaimReportedDt = string.Empty;
                 string sClaimDt = string.Empty;
-                string sClaimStatusDt = string.Empty;
+                
                 StringBuilder sbSQL = new();
                 json.AppendLine("Job Started, ");
                 int iClaimId;
@@ -240,10 +240,8 @@
                                 Root objRoot = new();
                                 objRoot.ClaimNumber = sClaimNumber;
                                 objRoot.ClaimStatusCd = sClaimStatusCd;
-                                objRoot.ClaimReportedDt = sClaimReportedDt;
-                                DateTime ClaimStatusDt = Conversion.ToDate(GetClaimStatusDate(iClaimId));
-                                sClaimStatusDt = ClaimStatusDt.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
-                                objRoot.ClaimStatusDt = sClaimStatusDt;
+                                objRoot.ClaimReportedDt = sClaimReportedDt;                            
+                                objRoot.ClaimStatusDt = GetClaimStatusDate(iClaimId);
                                 objRoot.LossDt = sClaimDt;
                                 json.Append("Claim Executed, ");
                                 
@@ -362,13 +360,14 @@
         /// <returns></returns>
         private string GetClaimStatusDate(int iClaimId)
         {
-            string ClaimStatusDate = string.Empty;
+            string sClaimStatusDate = string.Empty;
             StringBuilder sSQL = new StringBuilder();
             Dictionary<string, int> dictParamns = new Dictionary<string, int>();
+            string sClaimStatusDt = string.Empty;
             try
             {
                 dictParamns.Add("CLAIM_ID", iClaimId);
-                
+
                 if (!DbFactory.IsOracleDatabase(oUserLogin!.objRiskmasterDatabase.ConnectionString))
                 {
                     sSQL.Append("SELECT TOP 1 DATE_STATUS_CHGD FROM CLAIM_STATUS_HIST WHERE CLAIM_ID = ~CLAIM_ID~ ORDER BY DTTM_RCD_ADDED DESC");
@@ -381,7 +380,13 @@
 
                 if (objRdr != null)
                 {
-                    ClaimStatusDate = Conversion.ConvertObjToStr(objRdr);
+                    sClaimStatusDate = Conversion.ConvertObjToStr(objRdr);
+                }
+                if (!string.IsNullOrEmpty(sClaimStatusDate))
+                {
+                    DateTime ClaimStatusDt = Conversion.ToDate(sClaimStatusDate);
+
+                    sClaimStatusDt = ClaimStatusDt.ToString("yyyy-MM-ddThh:mm:ss.fffZ");
                 }
 
 
@@ -391,7 +396,8 @@
                 this.jobLogger.LogError("Exception Details {Message}", ex.Message);
 
             }
-            return ClaimStatusDate;
+            
+            return sClaimStatusDt;
         }
 
         /// <summary>
