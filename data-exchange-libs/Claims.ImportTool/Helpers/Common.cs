@@ -1,5 +1,6 @@
 ﻿using Claims.Common;
 using Claims.ImportTools.Models;
+using Claims.Security.Encryption;
 using ImportTools.Interfaces;
 using ImportTools.Models;
 using System;
@@ -433,7 +434,7 @@ namespace ImportTools.Helpers
             headers = new ImportToolToolHttpHeaders
             {
                 {"Authorization", $"bearer {Globals.AuthToken}"},
-                { "clientId", Globals.ClientId}
+                { "clientId", RMCryptography.EncryptString(Globals.ClientId.ToString())}
             };
             using var message = new HttpRequestMessage();
             message.Method = HttpMethod.Get;
@@ -456,7 +457,7 @@ namespace ImportTools.Helpers
             headers = new ImportToolToolHttpHeaders
             {
                 {"Authorization", $"bearer {Globals.AuthToken}"},
-                { "clientId", Globals.ClientId}
+                { "clientId",  RMCryptography.EncryptString(Globals.ClientId.ToString())}
             };
             string sJsonString = JsonSerializer.Serialize(inputobject);
             using var message = new HttpRequestMessage();
@@ -481,7 +482,7 @@ namespace ImportTools.Helpers
             headers = new ImportToolToolHttpHeaders
             {
                 {"Authorization", $"bearer {Globals.AuthToken}"},
-                { "clientId", Globals.ClientId}
+                { "clientId",  RMCryptography.EncryptString(Globals.ClientId.ToString())}
             };
             string sJsonString = JsonSerializer.Serialize(inputobject);
             using var message = new HttpRequestMessage();
@@ -505,7 +506,7 @@ namespace ImportTools.Helpers
             headers = new ImportToolToolHttpHeaders
             {
                 {"Authorization", $"bearer {Globals.AuthToken}"},
-                { "clientId", Globals.ClientId}
+                { "clientId", RMCryptography.EncryptString(Globals.ClientId.ToString())}
             };
             string sJsonString = JsonSerializer.Serialize(inputobject);
             using var message = new HttpRequestMessage();
