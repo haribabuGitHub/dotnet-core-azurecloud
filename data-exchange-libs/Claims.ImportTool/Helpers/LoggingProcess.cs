@@ -229,7 +229,7 @@ namespace ImportTools.Helpers
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
                 LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
-            else if (importToolDataModel.Errors.ContainsKey(Globals.ValidationWarnings) && (importToolDataModel.Errors[Globals.ValidationWarnings].Count > 0))
+            else if (importToolDataModel.Errors.TryGetValue(Globals.ValidationWarnings, out List<string> value) && (value.Count > 0))
             {
                 if (Globals.Mode == "VALIDATION")
                 {
