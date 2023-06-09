@@ -5,6 +5,7 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Cache;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
@@ -95,7 +96,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetWorkLossDetails()
         {
             WorkLossList workLossList = new WorkLossList();
-            WorkLossRestrictionsHelper.LoadDropDownLists(workLossList, this.UserLogin, this.Configuration, this.AuthenticationToken);
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.UserLogin.Configuration, this.UserLogin.ConnectionStrings);
+            WorkLossRestrictionsHelper.LoadDropDownLists(workLossList, this.UserLogin, this.Configuration, this.AuthenticationToken, localCache);
             return this.Ok(workLossList);
         }
     }

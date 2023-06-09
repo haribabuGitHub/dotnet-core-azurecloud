@@ -9,9 +9,11 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Security;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -140,7 +142,8 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">The Userlogin Object.</param>
         /// <param name="configKeys">he Configuration Keys.</param>
         /// <param name="authToken">The Authentication Token.</param>
-        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        /// <param name="localCache">Localcache.</param>
+        internal static void LoadDropDownLists(WorkLossList workLossObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken, LocalCache localCache)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             dynamic objItem;
@@ -161,45 +164,15 @@ namespace Utilities.API.Helpers
             }
 
             var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
-
-            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("lineofbusiness")).ToDictionary(x => x.Key, x => x.Value);
-            foreach (var item in filteredResoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "lineofbusiness_option1":
-                        objItem.value = 243;
-                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        lstItem.Add(objItem);
-                        break;
-                    case "lineofbusiness_option2":
-                        objItem.value = 844;
-                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            workLossObject.LineofBusinessList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            filteredResoureItem.Clear();
-
-            filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("recordtype")).ToDictionary(x => x.Key, x => x.Value);
+            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("recordtype")).ToDictionary(x => x.Key, x => x.Value);
             foreach (var item in filteredResoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
                     case "recordtype_option1":
-                        objItem.value = "Work Loss";
-                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        lstItem.Add(objItem);
-                        break;
                     case "recordtype_option2":
-                        objItem.value = "Restrictions";
+                        objItem.value = ((JContainer)((JObject)item.Value).First).First.ToString();
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
@@ -210,6 +183,13 @@ namespace Utilities.API.Helpers
 
             workLossObject.RecordTypeList = lstItem;
             filteredResoureItem.Clear();
+
+            lstItem = new List<IDictionary<string, object>>
+            {
+                GetDropdownItem(243, localCache),
+                GetDropdownItem(844, localCache),
+            };
+            workLossObject.LineofBusinessList = lstItem;
         }
 
         /// <summary>
@@ -275,7 +255,7 @@ namespace Utilities.API.Helpers
             sXml = sXml.Append(workLossRestrictions.RecordType);
             sXml = sXml.Append("</control>");
             sXml = sXml.Append("<control type='code' name='TransTypeCode' codeid='" + workLossRestrictions.TransactionTypeId + @"'>");
-            sXml = sXml.Append(workLossRestrictions.TransactionType);
+            sXml = sXml.Append(SecurityElement.Escape(workLossRestrictions.TransactionType));
             sXml = sXml.Append("</control>");
             sXml = sXml.Append("<control type='id' name='RowId'/>");
             sXml = sXml.Append("</displaycolumn>");
@@ -311,6 +291,24 @@ namespace Utilities.API.Helpers
                 };
                 workLossObject.Errors.Add(objApiMessage);
             }
+        }
+
+        /// <summary>
+        /// Gets Dropdown Item.
+        /// </summary>
+        /// <param name="codeId">Dropdown item.</param>
+        /// <param name="localCache">Localcache.</param>
+        /// <returns>Dropdown Item.</returns>
+        private static IDictionary<string, object> GetDropdownItem(int codeId, LocalCache localCache)
+        {
+            string shortCode = string.Empty;
+            string description = string.Empty;
+            localCache.GetCodeInfo(codeId, ref shortCode, ref description);
+            string label = shortCode + " " + description;
+            dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
+            objItem.value = codeId;
+            objItem.label = label;
+            return objItem;
         }
     }
 }
