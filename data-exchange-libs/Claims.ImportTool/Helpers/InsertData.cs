@@ -86,7 +86,7 @@ namespace ImportTools.Helpers
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstvalidrecords[irandom - 1], Globals);
 
 
-                    IsAPICategory(Globals, outputobject);
+                    CallAPIProcessLog(Globals, outputobject);
                 }
 
                 lstvalidrecords.RemoveAt(irandom - 1);
@@ -134,7 +134,7 @@ namespace ImportTools.Helpers
                 {
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(lstimportrecord[key], Globals);
 
-                    IsAPICategory(Globals, outputobject);
+                    CallAPIProcessLog(Globals, outputobject);
                 }
 
             }
@@ -143,7 +143,7 @@ namespace ImportTools.Helpers
                 lstimportrecord.AsParallel().ForAll(record =>
                 {
                     ImportToolDataModel outputobject = objBasehelp.CallruleEngineforDataSave(record.Value, Globals);
-                    IsAPICategory(Globals, outputobject);
+                    CallAPIProcessLog(Globals, outputobject);
 
                 });
             }
@@ -593,7 +593,7 @@ namespace ImportTools.Helpers
             }
         }
         
-        public void IsAPICategory (Globals Globals,ImportToolDataModel outputobject)
+        public void CallAPIProcessLog(Globals Globals,ImportToolDataModel outputobject)
         {
             CommonService common = new CommonService();
             RmAApi rmAApi = new RmAApi();
