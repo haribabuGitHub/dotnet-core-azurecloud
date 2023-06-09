@@ -29,12 +29,14 @@ namespace ImportTools.Helpers
             {
                 CreateProcessLogcsvFile(Globals);
                 CreateerrorcsvFile(Globals.ValidationErrors, Globals);
+                CreateerrorcsvFile(Globals.ValidationWarnings, Globals);
                 CreateerrorcsvFile(Globals.ImportErrors, Globals);
                 CreateerrorcsvFile(Globals.ImportWarnings, Globals);
                 _Dblayer.DeleteFromStaging(Globals.ProcessLog, Globals);
                 _Dblayer.DeleteFromStaging(Globals.ValidationErrors, Globals);
                 _Dblayer.DeleteFromStaging(Globals.ImportErrors, Globals);
                 _Dblayer.DeleteFromStaging(Globals.ImportWarnings, Globals);
+                _Dblayer.DeleteFromStaging(Globals.ValidationWarnings, Globals);
             }
         }
         //sbose34 added a paramter Globals class 
@@ -219,15 +221,31 @@ namespace ImportTools.Helpers
             CommonService Common = null;
             Common = new CommonService();
             RmAApi rmAApi = new RmAApi();
+
+            //sbose34 added for RMA-104073-start
+
             if (importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && (importToolDataModel.Errors[Globals.ValidationErrors].Count > 0))
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is invalid. Refer validation file for more details.", recordvalid: "false", recordimported: "false", errorreported: "true");
                 LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationErrors], Globals.ValidationErrors, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
             }
-            else if (!importToolDataModel.Errors.ContainsKey(Globals.ValidationErrors) && Globals.Mode == "VALIDATION")
+            else if (importToolDataModel.Errors.ContainsKey(Globals.ValidationWarnings) && (importToolDataModel.Errors[Globals.ValidationWarnings].Count > 0))
+            {
+                if (Globals.Mode == "VALIDATION")
+                {
+                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                    Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid however having some warnings. Please refer warning log file for more details.", recordvalid: "true", recordimported: "false", errorreported: "false");
+                }
+                else
+                {
+                    LogErrorsinStaging(importToolDataModel.Errors[Globals.ValidationWarnings], Globals.ValidationWarnings, importToolDataModel.Sourceobject, Globals, rmAApi.GetSourceErrorField(Globals), Convert.ToString(rmAApi.GetPropertyValue(importToolDataModel.Sourceobject, Globals.Metadata.SourceErrorValue)));
+                }
+            }
+            else if (Globals.Mode == "VALIDATION")
             {
                 Common.AddProcessLog(Globals, importToolDataModel.InputObject, importToolDataModel.Sourceobject, message: "Record is valid and ready for import", recordvalid: "true", recordimported: "false", errorreported: "false");
             }
+            //sbose34 added for RMA-104073-end 
         }
 
         //sbose34 added a paramter Globals class 

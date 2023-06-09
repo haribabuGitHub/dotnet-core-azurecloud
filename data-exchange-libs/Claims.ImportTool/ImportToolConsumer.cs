@@ -426,6 +426,18 @@ namespace Claims.ImportTools
                     listTaskManagerLogsModel.Add(TaskManagerLogsModel);
                     File.Delete(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationErrors + "_" + Globals.JobId + ".csv");
                 }
+                if (File.Exists(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationWarnings + "_" + Globals.JobId + ".csv"))
+                {
+                    TaskManagerLogsModel = new TaskManagerLogsModel
+                    {
+                        FileExtension = "csv",
+                        JobId = Globals.JobId,
+                        FileName = Globals.ValidationWarnings,
+                        FileContent = Convert.ToBase64String(File.ReadAllBytes(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationWarnings + "_" + Globals.JobId + ".csv"))
+                    };
+                    listTaskManagerLogsModel.Add(TaskManagerLogsModel);
+                    File.Delete(Globals.appsettingsConfig.filedownloadpath + Path.DirectorySeparatorChar + Globals.ValidationWarnings + "_" + Globals.JobId + ".csv");
+                }
 
                 if (listTaskManagerLogsModel.Count > 0)
                 {
