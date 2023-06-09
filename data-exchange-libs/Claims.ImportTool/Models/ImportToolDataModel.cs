@@ -23,7 +23,6 @@ namespace ImportTools.Models
         {
             Errors = new  Dictionary<string, List<string>>();
 
-            Warnings = new Dictionary<string, List<string>>();
         }
 
         [BsonId]
@@ -80,11 +79,6 @@ namespace ImportTools.Models
         /// Gets or sets Errors.
         /// </summary>
         public Dictionary<string, List<string>> Errors { get; set; } //reinitialised with empty
-
-        /// <summary>
-        /// Gets or sets Warnings.
-        /// </summary>
-        public Dictionary<string, List<string>> Warnings { get; set; } //reinitialised with empty
 
         /// <summary>
         /// Gets or sets JobId.

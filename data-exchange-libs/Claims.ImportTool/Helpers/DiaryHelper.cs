@@ -94,9 +94,9 @@ namespace ImportTools.Helpers
                     sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
                     SendDiaryForValidationWarning(Globals, list, RecordId, sdiarynotes, (string)validationEntryName,true);
                 }
-                if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object WarningdairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)WarningdairyRecordId, out object WarningRecordId)))
+                if (list.Errors.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0) && (((IDictionary<string, object>)list.InputObject).TryGetValue("dairyRecordId", out object WarningdairyRecordId) && ((IDictionary<string, object>)list.InputObject).TryGetValue((string)WarningdairyRecordId, out object WarningRecordId)))
                 {
-                    sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
+                    sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationWarnings].ToArray());
                     SendDiaryForValidationWarning(Globals, list, WarningRecordId, sdiarynotes, (string)warningEntryName,true);
                 }
             }
@@ -107,9 +107,9 @@ namespace ImportTools.Helpers
                     sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationErrors].ToArray());
                     SendDiaryForValidationWarning(Globals, list, "", sdiarynotes, (string)validationEntryName);
                 }
-                if (list.Warnings.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0))
+                if (list.Errors.TryGetValue(Globals.ValidationWarnings, out List<string> Warningvalue) && (Warningvalue.Count > 0))
                 {
-                    sdiarynotes = String.Join(Environment.NewLine, list.Warnings[Globals.ValidationWarnings].ToArray());
+                    sdiarynotes = String.Join(Environment.NewLine, list.Errors[Globals.ValidationWarnings].ToArray());
                     SendDiaryForValidationWarning(Globals, list, "", sdiarynotes, (string)warningEntryName);
                 }
             }

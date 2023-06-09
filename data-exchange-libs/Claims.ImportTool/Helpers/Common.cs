@@ -77,7 +77,7 @@ namespace ImportTools.Helpers
             try
             {
 
-                if (String.IsNullOrEmpty(Globals.Metadata.sURL) && String.IsNullOrEmpty(Globals.Metadata.HTTPMethods))
+                if (String.IsNullOrEmpty(Globals.Metadata.sURL) && String.IsNullOrEmpty(Globals.Metadata.HTTPMethods) && (!String.Equals(Globals.Metadata.APICategory,"NONE")))
                 {
                     sourcekeyname = RmAApi.GetSourceErrorField(Globals);
                     sourcekeyvalue = Convert.ToString(RmAApi.GetPropertyValue(sourceobject, Globals.Metadata.SourceErrorValue));
