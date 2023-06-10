@@ -70,12 +70,11 @@ namespace Claims.ExtractTool.Services
                 objrequest.InputStream = ms;
                 await client.PutObjectAsync(objrequest);
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.RegionFileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + _globals.S3Region + ". Location-" + objrequest.Key, (int)LogType.Information);
-                return 1;
             }
             catch(Exception ex)
             {
-                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.S3DetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message);                
-                throw;
+                _globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);
+                _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.S3DetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);                                
             }
             finally
             {
@@ -84,6 +83,7 @@ namespace Claims.ExtractTool.Services
                     client.Dispose();
                 }
             }
+            return 1;
         }
 
         public int InitiateS3(string filepath, ExportDetails ExportDetails)

@@ -1,6 +1,8 @@
 ﻿using Claims.Common;
 using Claims.Db;
+using Claims.ExceptionTypes;
 using Claims.ExtractTool;
+using Claims.ExtractTool.Models;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
@@ -39,7 +41,14 @@ namespace Claims.Scheduler.ExtractTool
                 this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
                 languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();
-                consumer.InitiateExtractProcess(this.parms, this.jobLogger);
+                IDictionary<string, ExtractToolResponse> response = consumer.InitiateExtractProcess(this.parms, this.jobLogger);
+                if(response != null && response.ContainsKey("completioncode"))
+                {
+                    ExtractToolResponse completionResp = response["completioncode"];
+                    if(completionResp != null && completionResp.CompletionCode == (int)ExtractToolCompletionCode.Failure) {
+                        throw new RMAppException();
+                    }
+                }
                 UpdateLastRunDAte();
                 return "success";
             }

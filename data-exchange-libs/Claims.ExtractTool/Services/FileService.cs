@@ -93,6 +93,8 @@ namespace Claims.ExtractTool.Services
             string DestFilePath = string.Empty;
             LogFiles.ForEach(logFile =>
             {
+                try
+                {
                 if (ExportDetails.CreateJobFolder)
                 {
                     if (!string.IsNullOrEmpty(ExportDetails.ExportFolder))
@@ -117,6 +119,11 @@ namespace Claims.ExtractTool.Services
                 }
                 File.Copy(logFile.FullFilePath, DestFilePath, true);
                 _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + DestFilePath, (int)LogType.Information);
+                }
+                catch (Exception ex) {
+                    _globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);
+                    _logService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.NetworkPathDetailsIncorrect", Convert.ToInt32(_globals.ClientId), _globals.LanguageCode) + ex.Message, (int)LogType.Error);
+                }
             });
         }
 
