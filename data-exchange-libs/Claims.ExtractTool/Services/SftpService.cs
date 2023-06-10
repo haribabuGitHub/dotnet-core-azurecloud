@@ -20,16 +20,12 @@ namespace Claims.ExtractTool.Services
         public void UploadFile(string FilePath, ExportDetails ExportDetails)
         {
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.SFTPFileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode), (int)LogType.Information);
-            using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             try
             {
+                using var client = new SftpClient(Globals.SftpServer, Globals.SftpUserId, Globals.SftpPass);
             client.Connect();
-            }
-            catch(Exception ex)
-            {                
-                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.SFTPDetailsIncorrect", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + ex.Message);
-                throw;
-            }
+
+
             using var stream = new MemoryStream();            
             var bFile = File.ReadAllBytes(FilePath);
             stream.Write(bFile, 0, bFile.Length);
@@ -59,6 +55,12 @@ namespace Claims.ExtractTool.Services
             client.UploadFile(stream, ExportDetails.ExportFileName, true);
             DirPath = DirPath + SftpPathSeparator + ExportDetails.ExportFileName;
             LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.ExtractTool.FileUpload", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + " " + DirPath, (int)LogType.Information);
+        }
+            catch (Exception ex)
+            {
+                Globals.ExtractToolCompletionCodes.Add((int)ExtractToolCompletionCode.Failure);                
+                LogService.AddProcessLog(Globalization.GetString("Claims.Scheduler.MMSEA.SFTPDetailsIncorrect", Convert.ToInt32(Globals.ClientId), Globals.LanguageCode) + ex.Message, (int)LogType.Error);
+            }
         }
     }
 }

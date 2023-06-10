@@ -89,6 +89,18 @@ namespace Claims.ExtractTool
                 }
                 throw;
             }
+            if(oGlobals.APIResponse == null)
+            {
+                oGlobals.APIResponse = new Dictionary<string, ExtractToolResponse>();
+            }
+            if (oGlobals.ExtractToolCompletionCodes.Any(x => x == (int)ExtractToolCompletionCode.Failure))
+            {
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Failure });
+            }
+            else
+            {
+                oGlobals.APIResponse.Add("completioncode", new ExtractToolResponse() { CompletionCode = (int)ExtractToolCompletionCode.Success });
+            }
             return oGlobals.APIResponse;
         }
 
