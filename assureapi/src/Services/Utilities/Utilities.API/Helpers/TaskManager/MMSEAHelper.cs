@@ -220,6 +220,11 @@ namespace Utilities.API.Helpers.TaskManager
             if (entityId == -2)
             {
                 tinOptionSet.IgnoreSearchExecution = true;
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "POOL_RISK"));
+            }
+            else
+            {
+                tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("INSURED_TYPE", "OTHER"));
             }
 
             dictParams = objHelper.SetOptionsetFieldParam("ENTITY|ENTITY|ENTITY_ID", "=", "People/Entity Search->ENTITY->Entity/People Info->Entity Id", TMConstants.NumericFieldType, string.Empty, string.Empty);
@@ -232,7 +237,7 @@ namespace Utilities.API.Helpers.TaskManager
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR1", dictInputParams["recoveryAgentAddress1"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ADDR2", dictInputParams["recoveryAgentAddress2"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_CITY", dictInputParams["recoveryAgentCity"]));
-            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE_ID", dictInputParams["recoveryAgentState"]));
+            tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE", dictInputParams["recoveryAgentState"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ZIP_CODE", dictInputParams["recoveryAgentZip"]));
 
             tinOptionSet.filterCriteria.Add(tinFilterCriteria);
@@ -450,7 +455,7 @@ namespace Utilities.API.Helpers.TaskManager
             string recoveryAgentAddress1 = string.Empty;
             string recoveryAgentAddress2 = string.Empty;
             string recoveryAgentCity = string.Empty;
-            int recoveryAgentState = 0;
+            string recoveryAgentState = string.Empty;
             string recoveryAgentZip = string.Empty;
             List<Codes> lobCodes = new List<Codes>();
             List<SearchInputValues> lstRREEntityIds = new List<SearchInputValues>();
@@ -458,8 +463,8 @@ namespace Utilities.API.Helpers.TaskManager
             List<int> intLobsForRRE;
 
             string sql = "SELECT ENTITY_X_MMSEA.ENTITY_ID,ENTITY_X_MMSEA.LINE_OF_BUS_CODE, ENTITY_X_MMSEA.SECOND_LOB_CODE, MMSEA_OFE_STE_TEXT, MMSEA_TIN_EDT_FLAG, " +
-               "RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE" +
-               " FROM ENTITY_X_MMSEA WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
+               "RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, STATES.STATE_ID, RECOVERY_AGENT_ZIP_CODE" +
+               " FROM ENTITY_X_MMSEA INNER JOIN STATES ON ENTITY_X_MMSEA.RECOVERY_AGENT_STATE_ID = STATES.STATE_ROW_ID WHERE LINE_OF_BUS_CODE != 0 AND ENTITY_X_MMSEA.MMSEA_REPRTER_TEXT = " + "'" + mmsea.RREId + "'";
 
             Dictionary<string, int> dicParams = new Dictionary<string, int>();
             Dictionary<string, string> dicTinParams = new Dictionary<string, string>();
@@ -496,7 +501,7 @@ namespace Utilities.API.Helpers.TaskManager
                     recoveryAgentAddress1 = objReader.GetString("RECOVERY_AGENT_ADDR1");
                     recoveryAgentAddress2 = objReader.GetString("RECOVERY_AGENT_ADDR2");
                     recoveryAgentCity = objReader.GetString("RECOVERY_AGENT_CITY");
-                    recoveryAgentState = objReader.GetInt("RECOVERY_AGENT_STATE_ID");
+                    recoveryAgentState = objReader.GetString("STATE_ID");
                     recoveryAgentZip = objReader.GetString("RECOVERY_AGENT_ZIP_CODE");
                 }
             }
@@ -513,7 +518,7 @@ namespace Utilities.API.Helpers.TaskManager
             dicTinParams.Add("recoveryAgentAddress1", recoveryAgentAddress1);
             dicTinParams.Add("recoveryAgentAddress2", recoveryAgentAddress2);
             dicTinParams.Add("recoveryAgentCity", recoveryAgentCity);
-            dicTinParams.Add("recoveryAgentState", recoveryAgentState.ToString());
+            dicTinParams.Add("recoveryAgentState", recoveryAgentState);
             dicTinParams.Add("recoveryAgentZip", recoveryAgentZip);
             SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, dictREEntityIdsAndLobs);
             optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
