@@ -11,8 +11,8 @@ namespace Claims.ExtractTool.Models
         public string ValidationLogFileName { get; set; }
         public bool IsSilentmode { get; set; }
         public string OptionsetJson { get; set; }
-        public List<Optionset> OptionSetCollection { get; set; }
-        public Optionset OptionSet { get; set; }
+        public List<ExtractOptionset> OptionSetCollection { get; set; }
+        public ExtractOptionset OptionSet { get; set; }
         public string Module { get; set; }
         public AppSettingsConfig AppSettings { get; set; }
         public ExtractToolOptions ExtractToolOptions { get; set; }

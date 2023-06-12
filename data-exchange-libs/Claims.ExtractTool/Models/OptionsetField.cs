@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Claims.Models;
+using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
 {

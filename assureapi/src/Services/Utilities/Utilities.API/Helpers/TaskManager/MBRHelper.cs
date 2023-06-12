@@ -10,6 +10,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -291,9 +292,9 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // sbose34 changes for RMA-100727- end
-        private ExtractToolOptionSetCollection MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
+        private ExtractOptionSetCollection MBRExtractOptionSet(Mbr mbr, UserLogin objUser)
         {
-            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             SysSettings sysSettingsGlobal = new SysSettings(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
             if (mbr.ExportTypeA.ShortCode.ToString().ToUpper() == "CLAIM")
             {
@@ -307,9 +308,13 @@ namespace Utilities.API.Helpers.TaskManager
             return extractToolOptionSetCollection;
         }
 
-        private void SetOptionSetForClaim(Mbr mbr, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionSetForClaim(Mbr mbr, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
-            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
@@ -343,13 +348,19 @@ namespace Utilities.API.Helpers.TaskManager
             // CLAIM|EVENT|DEPT_EID
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|EVENT|DEPT_EID", "=", "Claim Search->EVENT->Event Info->Department", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "DEPARTMENT", mbr.OrganizationHirearchyA));
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
+
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
-        private void SetOptionSetForEntity(Mbr mbr, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, SysSettings objSysSettings)
+        private void SetOptionSetForEntity(Mbr mbr, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser, SysSettings objSysSettings)
         {
-            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+
             FilterCriteria filterCriteria = new FilterCriteria();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             Dictionary<string, object> dictParams;
@@ -387,7 +398,9 @@ namespace Utilities.API.Helpers.TaskManager
 
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UseSourceFileforSuffixUpdates", Convert.ToBoolean(mbr.IncludeSuffix)));
             filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("UpdateEntitySuffixforAllEntities", Convert.ToBoolean(mbr.UpdAllSuffixes)));
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
+
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 

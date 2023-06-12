@@ -35,21 +35,21 @@ namespace Claims.ExtractTool.Services
             _globals = globals;
         }
 
-        public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
+        public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord, ExtractRecord ExtractRecordMapping)
         {
             currentSearchResultRow = obj;
             List<string> missingValues = new List<string>();
-            bool addRow = this.GenerateRowForExtract(obj, missingValues, JData);
+            bool addRow = this.GenerateRowForExtract(obj, missingValues, JData, ExtractRecordMapping);
             addRow = addRow && IsValidRecord;
             IsValidRecord = addRow;
         }
 
-        public bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, IDictionary<string, dynamic> RowObj)
+        public bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, IDictionary<string, dynamic> RowObj, ExtractRecord ExtractRecordMapping)
         {
             bool addRow = true;
             bool addValue = true;
             bool isValidRecord = true;
-            _mapping.DisplayFields.ForEach(x =>
+            ExtractRecordMapping.DisplayFields.ForEach(x =>
             {
                 currentDisplayField = x;
                 addValue = true;

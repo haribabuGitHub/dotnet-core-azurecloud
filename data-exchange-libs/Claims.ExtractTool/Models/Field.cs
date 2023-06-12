@@ -1,6 +1,7 @@
 ﻿namespace Claims.ExtractTool.Models
 {
-    using System.Collections.Generic;    
+    using System.Collections.Generic;
+    using Claims.Models;
 
     /// <summary>
     /// This is a Class.

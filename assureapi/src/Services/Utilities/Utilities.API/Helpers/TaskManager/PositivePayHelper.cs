@@ -8,6 +8,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
@@ -173,16 +174,19 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // sbose34 changes for RMA 100727- end
-        private ExtractToolOptionSetCollection PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
+        private ExtractOptionSetCollection PPYExtractOptionSet(PositivePay ppy, UserLogin objUser)
         {
-            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             this.SetOptionSet(ppy, extractToolOptionSetCollection, objUser);
             return extractToolOptionSetCollection;
         }
 
-        private void SetOptionSet(PositivePay ppy, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionSet(PositivePay ppy, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ExtractOptionset optionSet = new ExtractOptionset();
+            optionSet.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
@@ -218,7 +222,7 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
 
-            optionSet.filterCriteria.Add(filterCriteria);
+            extractRecord.FilterCriteria.Add(filterCriteria);
             filterCriteria = new FilterCriteria();
 
             // filter criteria 2
@@ -251,7 +255,8 @@ namespace Utilities.API.Helpers.TaskManager
                 filterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("Destination", ppy.Destinationreceving.ShortCode));
             }
 
-            optionSet.filterCriteria.Add(filterCriteria);
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
         }
     }

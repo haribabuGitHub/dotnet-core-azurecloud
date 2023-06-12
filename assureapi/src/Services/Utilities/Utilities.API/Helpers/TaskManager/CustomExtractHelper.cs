@@ -11,6 +11,7 @@ namespace Utilities.API.Helpers.TaskManager
     using System.Linq;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
     using Newtonsoft.Json;
@@ -31,7 +32,7 @@ namespace Utilities.API.Helpers.TaskManager
         {
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             JObject json = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ExtractResources", "mapping.json")));
-            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             Dictionary<string, string> customParameter = new Dictionary<string, string>(customTask.CustomParameter, StringComparer.CurrentCultureIgnoreCase);
 
             if (customParameter.ContainsKey("module"))
@@ -77,22 +78,26 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="objHelper">objHelper.</param>
         /// <param name="objUser">objUser.</param>
         /// <param name="extractToolOptionSetCollection">extractToolOptionSetCollection.</param>
-        public void SetExtractToolOptionSetCollection(JObject json, string moduleKey, Dictionary<string, string> customParameter, ImportExtractHelper objHelper, UserLogin objUser, ExtractToolOptionSetCollection extractToolOptionSetCollection)
+        public void SetExtractToolOptionSetCollection(JObject json, string moduleKey, Dictionary<string, string> customParameter, ImportExtractHelper objHelper, UserLogin objUser, ExtractOptionSetCollection extractToolOptionSetCollection)
         {
             var searchFields = json.SelectToken("Tools").SelectToken(moduleKey).SelectToken("searchFields").Children();
             FilterCriteria filterCriteria = new FilterCriteria();
-            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
 
             foreach (var item in searchFields)
             {
-                OptionsetField field = item.ToObject<OptionsetField>();
+                SearchField field = item.ToObject<SearchField>();
                 if (customParameter.ContainsKey(field.Text.ToLower().Replace(" ", "_")) && customParameter[field.Text.ToLower().Replace(" ", "_")] != null)
                 {
                     filterCriteria.SearchFields.Add(this.SetSearchField(field, objHelper, customParameter, objUser));
                 }
             }
 
-            objExtractToolsOption.filterCriteria.Add(filterCriteria);
+            extractRecord.FilterCriteria.Add(filterCriteria);
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(objExtractToolsOption);
         }
 
@@ -104,7 +109,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="customParameter">customParameter.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>OptionsetField object.</returns>
-        public OptionsetField SetSearchField(OptionsetField objOptionsetField, ImportExtractHelper oHelper, Dictionary<string, string> customParameter, UserLogin objUser)
+        public SearchField SetSearchField(SearchField objOptionsetField, ImportExtractHelper oHelper, Dictionary<string, string> customParameter, UserLogin objUser)
         {
             string fieldValue1 = customParameter[objOptionsetField.Text.ToLower().Replace(" ", "_")].ToString();
             switch (objOptionsetField.Type.ToUpper())
@@ -175,7 +180,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="fieldValue1">lsitDates.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>OptionsetField.</returns>
-        public OptionsetField ValidateBool(OptionsetField objOptionsetField, string fieldValue1, UserLogin objUser)
+        public SearchField ValidateBool(SearchField objOptionsetField, string fieldValue1, UserLogin objUser)
         {
             if (bool.TryParse(fieldValue1, out _))
             {
@@ -205,7 +210,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="lsitDates">lsitDates.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>OptionsetField.</returns>
-        public OptionsetField ValidateDate(OptionsetField objOptionsetField, List<string> lsitDates, UserLogin objUser)
+        public SearchField ValidateDate(SearchField objOptionsetField, List<string> lsitDates, UserLogin objUser)
         {
             if (lsitDates != null && lsitDates.Count > 0)
             {
@@ -241,7 +246,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="lsitCurrency">lsitCurrency.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>OptionsetField.</returns>
-        public OptionsetField ValidateCurrency(OptionsetField objOptionsetField, List<string> lsitCurrency, UserLogin objUser)
+        public SearchField ValidateCurrency(SearchField objOptionsetField, List<string> lsitCurrency, UserLogin objUser)
         {
             if (double.TryParse(lsitCurrency[0], out _))
             {
