@@ -4,7 +4,10 @@
 //----------------------------------------------------------------
 namespace Utilities.API.Helpers
 {
+    using System;
+    using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Claims.Security;
     using Utilities.Application.Models;
     using Utilities.Infrastructure;
@@ -51,6 +54,27 @@ namespace Utilities.API.Helpers
             }
 
             return returnStatus;
+        }
+
+        /// <summary>
+        /// PostSave.
+        /// </summary>
+        /// <param name="policyConfigurationModel">The policyConfigurationModel.</param>
+        /// <param name="objUserLogin">The objUserLogin.</param>
+        /// <param name="authToken">The authToken.</param>
+        internal static void PostSave(PolicyConfigurationModel policyConfigurationModel, UserLogin objUserLogin, string authToken)
+        {
+            try
+            {
+                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, objUserLogin.Configuration, authToken, "riskmasterapi/syssettings/clear");
+            }
+            catch (Exception)
+            {
+                ApiMessage objApiMessage = new ApiMessage();
+                objApiMessage.Message = Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
+                objApiMessage.Type = MessageType.ERROR;
+                policyConfigurationModel.Errors.Add(objApiMessage);
+            }
         }
     }
 }

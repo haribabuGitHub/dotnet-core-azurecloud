@@ -2,6 +2,7 @@
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Security;
+using Claims.Settings;
 using System;
 using System.Data;
 using Utilities.Application.Models;
@@ -12,10 +13,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         private readonly string conectionString;
         private readonly int clientId;
+        private readonly UserLogin userLogin;
         public PolicyConfiguration(UserLogin objUserLogin)
         {
             clientId = objUserLogin.ClientId;
             conectionString = objUserLogin.objRiskmasterDatabase.ConnectionString;
+            this.userLogin = objUserLogin;
         }
 
         public PolicyConfigurationModel Get()
@@ -91,7 +94,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 DbConnection objCon;
                 string sSQL;
-
+                SysSettings objSysSetting = new SysSettings(this.conectionString, clientId, this.userLogin.Configuration, this.userLogin.ConnectionStrings);
                 string allowPolicySearch = policyConfigurationModel.AllowPolicySearch ? "-1" :"0";
                 string noReqFieldsForPolicySearch = policyConfigurationModel.NoReqFieldsForPolicySearch ? "-1" : "0";
                 string useCodeMapping = policyConfigurationModel.UseCodeMapping ? "-1" : "0";
@@ -126,8 +129,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + enableTPAAccess + "'  WHERE PARM_NAME = 'Enable_TPA_Access'";
                     objCon.ExecuteNonQuery(sSQL);
 
-                    sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.SearchExternalPolicy + "'  WHERE PARM_NAME = 'POLICY_CVG_TYPE'";
-                    objCon.ExecuteNonQuery(sSQL);
+                    objSysSetting.AssignSystemSettings("POLICY_CVG_TYPE", Conversion.ConvertObjToStr(policyConfigurationModel.SearchExternalPolicy));                   
 
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + showMediaViewButton + "'  WHERE PARM_NAME = 'SHOW_MEDIA_VIEW'";
                     objCon.ExecuteNonQuery(sSQL);
@@ -135,6 +137,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + openPointPolicy + "'  WHERE PARM_NAME = 'OPEN_POINT_POLICY'";
                     objCon.ExecuteNonQuery(sSQL);
                 }
+
+                objSysSetting.SaveSystemSettings();
             }
             catch (Exception p_objEx)
             {
