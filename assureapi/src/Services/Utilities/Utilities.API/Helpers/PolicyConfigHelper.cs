@@ -61,12 +61,11 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="policyConfigurationModel">The policyConfigurationModel.</param>
         /// <param name="objUserLogin">The objUserLogin.</param>
-        /// <param name="authToken">The authToken.</param>
-        internal static void PostSave(PolicyConfigurationModel policyConfigurationModel, UserLogin objUserLogin, string authToken)
+        internal static void PostSave(PolicyConfigurationModel policyConfigurationModel, UserLogin objUserLogin)
         {
             try
             {
-                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, objUserLogin.Configuration, authToken, "riskmasterapi/syssettings/clear");
+                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, objUserLogin.Configuration, objUserLogin.AuthToken, "riskmasterapi/syssettings/clear");
             }
             catch (Exception)
             {
