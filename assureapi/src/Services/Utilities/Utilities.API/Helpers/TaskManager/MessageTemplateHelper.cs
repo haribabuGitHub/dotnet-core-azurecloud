@@ -106,7 +106,7 @@ namespace Utilities.API.Helpers.TaskManager
                 taskManagers.SendAutoDiary = taskManagerSettings.Document.Details.SendAutoDiary.Equals(1);
                 taskManagers.SendAutoDiaryTo = taskManagerSettings.Document.Details.SendDiaryNotificationTo;
                 taskManagers.DiaryNotificationOptions = taskManagerSettings.Document.Details.SendAutoDiaryOptions;
-                if (objsys.SysSettings.OracleCaseIns != -1 && userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE)
+                if (userLogin.objRiskmasterDatabase.DbType == Claims.Db.eDatabaseType.DBMS_IS_ORACLE && objsys.SysSettings.OracleCaseIns != -1)
                 {
                     taskManagers.TaskTypeList = taskManagers.TaskTypeList.OrderBy(x => x.Label != "None").ThenBy(i => i.Label, StringComparer.Ordinal).ToList();
                 }
