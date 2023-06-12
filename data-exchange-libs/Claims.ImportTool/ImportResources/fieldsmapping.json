@@ -5550,7 +5550,7 @@
                 "SourceFieldName": "Details.Submitted OfficeCode/SiteID",
                 "Fieldlink": "officeCode",
                 "Type": "string",
-                "Required": "true",
+                "Required": "false",
                 "Length": "31"
 
               },
