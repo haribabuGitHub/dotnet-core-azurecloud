@@ -41,10 +41,11 @@ namespace Claims.Scheduler.ExtractTool
                 this.parms.Add("HTTPClientTimeOut", configKeys.GetValue<string>("HTTPClientTimeOut"));
                 languageCode = oUserLogin.objUser.NlsCode;
                 ExtractToolConsumer consumer = new ExtractToolConsumer();
+                ExtractToolResponse completionResp;
                 IDictionary<string, ExtractToolResponse> response = consumer.InitiateExtractProcess(this.parms, this.jobLogger);
-                if(response != null && response.ContainsKey("completioncode"))
+                if(response != null && response.TryGetValue("completioncode",out completionResp))
                 {
-                    ExtractToolResponse completionResp = response["completioncode"];
+                    completionResp = response["completioncode"];
                     if(completionResp != null && completionResp.CompletionCode == (int)ExtractToolCompletionCode.Failure) {
                         throw new RMAppException();
                     }
