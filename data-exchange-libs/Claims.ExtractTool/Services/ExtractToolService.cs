@@ -709,7 +709,7 @@ namespace Claims.ExtractTool.Services
         {
             _mapping.ExportDetails.ForEach(x =>
             {
-                string FileNAme = x.ExportFileName;
+                string FileNAme = string.IsNullOrEmpty(x.ExportFileName) ? string.Empty : x.ExportFileName;
                 _helper.ReplacePropertyWithDynamicValue(ref FileNAme);
                 x.ExportFileName = FileNAme;
                 ExportFormmaters[x.ExportFormat].WriteDocument(x);
