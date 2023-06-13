@@ -399,14 +399,17 @@ namespace Claims.ExtractTool.Services
         public string GetValueFromAdditionalSettingsForSelf(string FieldLink)
         {
             string value = string.Empty;
-            _globals.OptionSet.FilterCriteria.ForEach(criteria =>
+            _globals.OptionSet.optionSetExtractRecordsDetails.ForEach(extractRecord =>
             {
-                var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == FieldLink);
-                if (Setting != null)
+                extractRecord.FilterCriteria.ForEach(criteria =>
                 {
-                    value = Setting.Value.ToString();
-                }
-            });
+                    var Setting = criteria.AdditionalSettings.FirstOrDefault(x => x.Key == FieldLink);
+                    if (Setting != null)
+                    {
+                        value = Setting.Value.ToString();
+                    }
+                });
+            });          
 
             return value;
         }
@@ -461,7 +464,7 @@ namespace Claims.ExtractTool.Services
                 var srcKey = srcObj.FirstOrDefault(x => x.Key.ToLower() == destKey.ToLower());
                 if (!string.IsNullOrEmpty(srcKey.Key))
                 {
-                    destObj[destKey] = srcKey.Value.ToString();
+                    destObj[destKey] = Convert.ToString(srcKey.Value);
                 }
             }
         }

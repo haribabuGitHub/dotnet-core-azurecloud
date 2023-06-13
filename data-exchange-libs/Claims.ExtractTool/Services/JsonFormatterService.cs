@@ -34,11 +34,11 @@ namespace Claims.ExtractTool.Services
             jFinalList = new JArray();
         }
 
-        public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
+        public void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord, ExtractRecord ExtractRecordMapping)
         {
             JObject JRow = new JObject();
             List<string> missingValues = new List<string>();            
-            bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow);
+            bool addRow = this.GenerateRowForExtract(obj,missingValues, JRow, ExtractRecordMapping);
             addRow = addRow && IsValidRecord;
             AddFinalResultRow(addRow, JRow, missingValues, obj);
             IsValidRecord = addRow;
@@ -186,12 +186,12 @@ namespace Claims.ExtractTool.Services
             }
         }
 
-        private bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, JObject jRow)
+        private bool GenerateRowForExtract(Dictionary<string, object> obj, List<string> missingValues, JObject jRow, ExtractRecord ExtractRecordMapping)
         {
             bool addRow = true;
             bool addValue = true;
             bool isValidRecord = true;
-            _mapping.DisplayFields.ForEach(x =>
+            ExtractRecordMapping.DisplayFields.ForEach(x =>
             {
                 addValue = true;
                 Profile profile = null;

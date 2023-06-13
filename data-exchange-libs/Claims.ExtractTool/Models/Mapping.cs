@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Claims.ExtractTool.Models
 {
@@ -15,6 +16,12 @@ namespace Claims.ExtractTool.Models
         public bool DataManipulatiOnRuleEngine { get; set; }
         public bool PostExtractRuleEngine { get; set; }
         public bool PreExtractRuleEngine { get; set; }
+        public ExtractPatternDetails ExtractPattern { get; set; }
+        public List<ExtractRecord> ExtractRecordsDetails { get; set; }
+
+        /// <summary>
+        /// Obsolete. Do Not Use. Instead use ExtractRecordsDetails property.
+        /// </summary>        
         public List<SearchField> SearchFields { get; set; }
         public List<DisplayField> DisplayFields { get; set; }
         public List<HeaderRecords> HeaderRecords { get; set; }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Claims.Models;
 namespace Claims.ExtractTool.Models
 {
     public class SearchField
@@ -22,5 +23,7 @@ namespace Claims.ExtractTool.Models
         /// Gets or sets the SearchInputArray.
         /// </summary>        
         public List<SearchInputValues> SearchInputArray { get; set; }
+
+        public string CodeTable { get; set; }
     }
 }       

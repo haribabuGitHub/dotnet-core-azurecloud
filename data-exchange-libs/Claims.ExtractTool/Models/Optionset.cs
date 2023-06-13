@@ -2,18 +2,37 @@
 
 namespace Claims.ExtractTool.Models
 {
-    public class Optionset
+    public class ExtractOptionset
     {
+        public ExtractOptionset()
+        {
+            optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+        }
         public string Identifier { get; set; }
         public string Module { get; set; }
         public string SubModule { get; set; }
-        public List<FilterCriteria> FilterCriteria { get; set; }
+        //public List<FilterCriteria> FilterCriteria { get; set; }
+        public List<OptionSetExtractRecordsDetails> optionSetExtractRecordsDetails { get; set; }
         public DiarySettings DiarySettings { get; set; }
         public bool IgnoreSearchExecution { get; set; } = false;
     }
 
-    public class OptionSetCollection
+    public class ExtractOptionSetCollection
     {
-        public List<Optionset> OptionSetArray { get; set; }
+        public ExtractOptionSetCollection()
+        {
+            OptionSetArray = new List<ExtractOptionset>();
+        }
+        public List<ExtractOptionset> OptionSetArray { get; set; }
+    }
+
+    public class OptionSetExtractRecordsDetails
+    {
+        public OptionSetExtractRecordsDetails()
+        {
+            FilterCriteria = new List<FilterCriteria>();
+        }
+        public string ExtractIdentifier { get; set; }
+        public List<FilterCriteria> FilterCriteria { get; set; }
     }
 }

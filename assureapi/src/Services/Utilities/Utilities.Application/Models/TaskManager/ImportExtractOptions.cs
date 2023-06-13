@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Claims.Models;
+using Claims.ExtractTool.Models;
 
 namespace Utilities.Application.Models.TaskManager
 {
@@ -24,7 +24,9 @@ namespace Utilities.Application.Models.TaskManager
         /// <summary>
         /// Gets or sets the ExtractToolOptionSetCollection
         /// </summary>
-        public ExtractToolOptionSetCollection ExtractToolOptionSetCollection { get; set; }
+        //public ExtractToolOptionSetCollection ExtractToolOptionSetCollection { get; set; }
+
+        public ExtractOptionSetCollection ExtractToolOptionSetCollection { get; set; }
 
     }
 }

@@ -16,13 +16,13 @@ namespace Claims.ExtractTool.Services
             _mapping = mapping;
         }
 
-        public bool GenerateRowForExtract(Dictionary<string, object> obj, ModificationProfile _profile, List<string> _headers, List<string> missingValues, List<string> values)
+        public bool GenerateRowForExtract(Dictionary<string, object> obj, ModificationProfile _profile, List<string> _headers, List<string> missingValues, List<string> values, ExtractRecord ExtractRecordMapping)
         {
             bool addRow = true;
             bool addValue = true;
             bool isValidRecord = true;
-            
-            _mapping.DisplayFields.ForEach(x =>
+
+            ExtractRecordMapping.DisplayFields.ForEach(x =>
             {
                 addValue = true;
                 Profile profile = null;

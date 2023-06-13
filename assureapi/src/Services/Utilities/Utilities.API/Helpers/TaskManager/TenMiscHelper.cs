@@ -12,6 +12,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -310,9 +311,9 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="rM1099">rM1099.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>ExtractToolsOptionset.</returns>
-        private ExtractToolOptionSetCollection MiscExtractOptionSet(RM1099 rM1099, UserLogin objUser)
+        private ExtractOptionSetCollection MiscExtractOptionSet(RM1099 rM1099, UserLogin objUser)
         {
-            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             this.SetOptionSet(rM1099, extractToolOptionSetCollection, objUser);
             return extractToolOptionSetCollection;
         }
@@ -323,43 +324,62 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="rM1099">rM1099.</param>
         /// <param name="extractToolOptionSetCollection">extractToolOptionSetCollection.</param>
         /// <param name="objUser">objUser.</param>
-        private void SetOptionSet(RM1099 rM1099, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionSet(RM1099 rM1099, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
             this.Add1099OptionSetFields(rM1099, extractToolOptionSetCollection, objUser);
         }
 
-        private void Add1099OptionSetFields(RM1099 rM1099, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void Add1099OptionSetFields(RM1099 rM1099, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
-            ExtractToolsOptionset objExtractToolsOption = new ExtractToolsOptionset();
-            List<ExtractToolsOptionset> lts = new List<ExtractToolsOptionset>();
+            ExtractOptionset objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+
+            List<ExtractOptionset> lts = new List<ExtractOptionset>();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
 
             objExtractToolsOption.Identifier = "1099Data";
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
 
             // add one more criteria for getting payments with out claim link
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             lts.Add(objExtractToolsOption);
 
-            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+
             objExtractToolsOption.Identifier = "1099NEC";
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
 
             // add one more criteria for getting payments with out claim link
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             lts.Add(objExtractToolsOption);
 
-            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption = new ExtractOptionset();
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
             objExtractToolsOption.Identifier = "1099Payees";
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, false, objUser));
 
             // add one more criteria for getting payments with out claim link
-            objExtractToolsOption.filterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            extractRecord.FilterCriteria.Add(this.CreateFilterCriteriaFor1099ExtractOptionset(rM1099, true, objUser));
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             lts.Add(objExtractToolsOption);
 
-            objExtractToolsOption = new ExtractToolsOptionset();
+            objExtractToolsOption = new ExtractOptionset();
             objExtractToolsOption.Identifier = "1099Org";
-            objExtractToolsOption.filterCriteria.Add(this.Create1099OptionsetforOrg(rM1099, objHelper));
+            objExtractToolsOption.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            extractRecord = new OptionSetExtractRecordsDetails();
+            extractRecord.ExtractIdentifier = "Default";
+
+            extractRecord.FilterCriteria.Add(this.Create1099OptionsetforOrg(rM1099, objHelper));
+            objExtractToolsOption.optionSetExtractRecordsDetails.Add(extractRecord);
             lts.Add(objExtractToolsOption);
             extractToolOptionSetCollection.OptionSetArray = lts;
         }

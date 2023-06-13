@@ -213,8 +213,7 @@ namespace Search.Infrastructure.Helpers
 
             for (claimCount = 0; claimCount < maxLoop; claimCount++)
             {
-                dynamic dynamicExpando = new ExpandoObject();
-                var objResponseJson = dynamicExpando as IDictionary<string, object>;
+                var objResponseJson = new Dictionary<string, object>(StringComparer.CurrentCultureIgnoreCase);
                 arrClaimSpecificData = arrClaimWholeData[claimCount].Split(arrClaimSpecificDataSeparator, System.StringSplitOptions.None);
                 objSearchResultsHelper.GetLinkOnCategoryId(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson, httpContextAccessor);
 

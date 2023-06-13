@@ -20,6 +20,7 @@ namespace Utilities.API.Helpers.TaskManager
     using Newtonsoft.Json;
     using Quartz;
     using Utilities.Application.Models.TaskManager;
+    using Claims.ExtractTool.Models;
 
     /// <summary>
     /// Import-Extract Task Helper class.
@@ -257,7 +258,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="encryptFieldLink">encryptFieldLink.</param>
         /// <param name="sendToSearchApi">sendToSearchApi.</param>
         /// <returns>OptionsetDisplayField object.</returns>
-        public OptionsetDisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true)
+        public DisplayField AddOptionsetDisplayField(string fieldLink, bool fieldValue, string fieldDescription, bool encryptFieldLink = true, bool sendToSearchApi = true)
         {
             if (encryptFieldLink)
             {
@@ -265,7 +266,7 @@ namespace Utilities.API.Helpers.TaskManager
                 fieldLink = CommonFunctions.GetEncryptedSearchFieldLink(arr[0], arr[1], arr[2]);
             }
 
-            OptionsetDisplayField objOptionsetDisplayField = new OptionsetDisplayField
+            DisplayField objOptionsetDisplayField = new DisplayField
             {
                 FieldLink = fieldLink,
                 Visible = fieldValue,
@@ -283,9 +284,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="lstCodeId">lstCodeId.</param>
         /// <param name="lstSearchInput">lstSearchInput.</param>
         /// <returns>OptionsetField object.</returns>
-        public OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId, List<SearchInputValues> lstSearchInput = null)
+        public SearchField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId, List<SearchInputValues> lstSearchInput = null)
+        //public OptionsetField AddOptionsetField(Dictionary<string, object> dictParams, string codeTable, List<Codes> lstCodeId, List<SearchInputValues> lstSearchInput = null)
         {
-            OptionsetField objOptionsetField = new OptionsetField();
+            SearchField objOptionsetField = new SearchField();
             if (dictParams != null)
             {
                 string[] arr = dictParams["fieldLink"].ToString().Split("|");
@@ -415,7 +417,7 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="oOptionsetField">oOptionsetField.</param>
         /// <param name="objUser">objUser.</param>
         /// <returns>lstCode.</returns>
-        public List<CodeValue> AddCodeValuesByShortCode(List<string> shortCode, OptionsetField oOptionsetField, UserLogin objUser)
+        public List<CodeValue> AddCodeValuesByShortCode(List<string> shortCode, SearchField oOptionsetField, UserLogin objUser)
         {
             CodeValue objCodeValue;
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);

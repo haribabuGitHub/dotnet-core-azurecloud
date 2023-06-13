@@ -6,7 +6,7 @@ namespace Claims.ExtractTool.Interfaces
 {
     public interface IFormatterService
     {        
-        void FormatDocument(Dictionary<string,object> obj , ref bool IsValidRecord);        
+        void FormatDocument(Dictionary<string,object> obj , ref bool IsValidRecord, ExtractRecord ExtractRecordMapping);        
         void FormatTrailer(JArray List, bool IsGroupTrailor);        
         void FormatHeader(JArray List, bool IsGroupHeader);
         void WriteDocument(ExportDetails exportDetails);

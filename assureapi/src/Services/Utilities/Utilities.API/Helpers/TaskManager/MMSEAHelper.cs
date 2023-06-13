@@ -11,12 +11,14 @@ namespace Utilities.API.Helpers.TaskManager
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
+    using Claims.ExtractTool.Models;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.TaskManager;
+    using FilterCriteria = Claims.ExtractTool.Models.FilterCriteria;
 
     /// <summary>
     /// MmseaHelper.
@@ -129,10 +131,15 @@ namespace Utilities.API.Helpers.TaskManager
         /// </summary>
         /// <param name="mmsea">optionsetId.</param>
         /// <param name="objUser">userLogin.</param>
-        private static void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, List<Codes> lobCodes, Dictionary<string, int> dictInputParams, string sMMSEAOFESTE_TEXT, Dictionary<int, List<int>> dictRREEntityIdsAndLobs)
+        private static void SetMMSEACommonOptionSet(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, Dictionary<string, object> dictInputParams, Dictionary<int, List<int>> dictRREEntityIdsAndLobs)
         {
+            int entityTableId = (int)dictInputParams["entitytableid"];
+            int entityId = (int)dictInputParams["entityid"];
+            List<Codes> lobCodes = (List<Codes>)dictInputParams["lobCodes"];
+            string sMMSEAOFESTE_TEXT = dictInputParams["sMMSEAOFESTE_TEXT"].ToString();
+
             LocalCache objCache = new LocalCache(objUser.objRiskmasterDatabase.ConnectionString, objUser.ClientId, objUser.Configuration, objUser.ConnectionStrings);
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ExtractOptionset optionSet = new ExtractOptionset();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             optionSet.DiarySettings = new DiarySettings();
             Dictionary<string, object> dictParams;
@@ -145,9 +152,6 @@ namespace Utilities.API.Helpers.TaskManager
             {
                 new SearchInputValues() { Value = "0" },
             };
-
-            int entityId = dictInputParams["entityid"];
-            int entityTableId = dictInputParams["entitytableid"];
 
             dictParams = objHelper.SetOptionsetFieldParam("CLAIM|CLAIM|LINE_OF_BUS_CODE", "=", "Claim Search->Claim->Claim Info->Line of Business", TMConstants.CodeFieldType, string.Empty, string.Empty);
             filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, "LINE_OF_BUSINESS", lobCodes));
@@ -208,8 +212,10 @@ namespace Utilities.API.Helpers.TaskManager
         /// <param name="entityId">entityId.</param>
         /// <param name="dictInputParams">dictInputParams.</param>
         /// <param name="tinOptionSet">tinOptionSet.</param>
-        private static void SetOptionsetForTin(Mmsea mmsea, ImportExtractHelper objHelper, int entityId, Dictionary<string, string> dictInputParams, ExtractToolsOptionset tinOptionSet)
+        private static void SetOptionsetForTin(Mmsea mmsea, ImportExtractHelper objHelper, int entityId, Dictionary<string, string> dictInputParams, ExtractOptionset tinOptionSet)
         {
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            tinOptionSet.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
             FilterCriteria tinFilterCriteria = new FilterCriteria();
             Dictionary<string, object> dictParams;
             List<SearchInputValues> svalues = new List<SearchInputValues>
@@ -239,8 +245,9 @@ namespace Utilities.API.Helpers.TaskManager
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_CITY", dictInputParams["recoveryAgentCity"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_STATE", dictInputParams["recoveryAgentState"]));
             tinFilterCriteria.AdditionalSettings.Add(objHelper.SetAdditionalSettings("RECOVERY_AGENT_ZIP_CODE", dictInputParams["recoveryAgentZip"]));
-
-            tinOptionSet.filterCriteria.Add(tinFilterCriteria);
+            extractRecord.ExtractIdentifier = "Default";
+            extractRecord.FilterCriteria.Add(tinFilterCriteria);
+            tinOptionSet.optionSetExtractRecordsDetails.Add(extractRecord);
         }
 
         /// <summary>
@@ -330,7 +337,7 @@ namespace Utilities.API.Helpers.TaskManager
             }
         }
 
-        private static void SetPolicyInsurerEidFieldForSearch(FilterCriteria filterCriteria, int entityTableId, int entityId, ImportExtractHelper objHelper, List<SearchInputValues> lstRREEntityIds)
+        private void SetPolicyInsurerEidFieldForSearch(FilterCriteria filterCriteria, int entityTableId, int entityId, ImportExtractHelper objHelper, List<SearchInputValues> lstRREEntityIds)
         {
             Dictionary<string, object> dictParams;
             if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
@@ -429,20 +436,21 @@ namespace Utilities.API.Helpers.TaskManager
         }
 
         // sbose34 changes for RMA 100727- end
-        private ExtractToolOptionSetCollection MMSEAExtractOptionSet(Mmsea mmsea, UserLogin objUser)
+        private ExtractOptionSetCollection MMSEAExtractOptionSet(Mmsea mmsea, UserLogin objUser)
         {
-            ExtractToolOptionSetCollection extractToolOptionSetCollection = new ExtractToolOptionSetCollection();
+            ExtractOptionSetCollection extractToolOptionSetCollection = new ExtractOptionSetCollection();
             this.SetOptionsetForMMSEAExtract(mmsea, objUser.objRiskmasterDatabase.ConnectionString, extractToolOptionSetCollection, objUser);
             return extractToolOptionSetCollection;
         }
 
-        private void SetOptionsetForMMSEAExtract(Mmsea mmsea, string connectionString, ExtractToolOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
+        private void SetOptionsetForMMSEAExtract(Mmsea mmsea, string connectionString, ExtractOptionSetCollection extractToolOptionSetCollection, UserLogin objUser)
         {
-            ExtractToolsOptionset optionSet = new ExtractToolsOptionset();
+            ExtractOptionset optionSet = new ExtractOptionset();
+            optionSet.optionSetExtractRecordsDetails = new List<OptionSetExtractRecordsDetails>();
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
             ImportExtractHelper objHelper = new ImportExtractHelper(objUser);
             FilterCriteria filterCriteria = new FilterCriteria();
             optionSet.DiarySettings = new DiarySettings();
-            Dictionary<string, object> dictParams;
             int entityId = 0;
             int firstLOB = 0;
             int secondLOB;
@@ -511,8 +519,6 @@ namespace Utilities.API.Helpers.TaskManager
 
             CheckAndAddAllLobs(firstLOB, lobCodes);
 
-            dicParams.Add("entityid", entityId);
-            dicParams.Add("entitytableid", entityTableId);
             dicTinParams.Add("sMMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT);
             dicTinParams.Add("recoveryAgentName", recoveryAgentName);
             dicTinParams.Add("recoveryAgentAddress1", recoveryAgentAddress1);
@@ -520,36 +526,65 @@ namespace Utilities.API.Helpers.TaskManager
             dicTinParams.Add("recoveryAgentCity", recoveryAgentCity);
             dicTinParams.Add("recoveryAgentState", recoveryAgentState);
             dicTinParams.Add("recoveryAgentZip", recoveryAgentZip);
-            SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, dictREEntityIdsAndLobs);
-            optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
-            SetPolicyInsurerEidFieldForSearch(filterCriteria, entityTableId, entityId, objHelper, lstRREEntityIds);
-            optionSet.filterCriteria.Add(filterCriteria);
-
-            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
+            Dictionary<string, object> dictInputParams = new Dictionary<string, object>
             {
-                filterCriteria = new FilterCriteria();
-                SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, lobCodes, dicParams, sMMSEAOFESTE_TEXT, dictREEntityIdsAndLobs);
-                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
-                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
-                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, lstRREEntityIds));
-                optionSet.filterCriteria.Add(filterCriteria);
-            }
+                { "entityid", entityId },
+                { "entitytableid", entityTableId },
+                { "lobCodes", lobCodes },
+                { "sMMSEAOFESTE_TEXT", sMMSEAOFESTE_TEXT },
+                { "lstRREEntityIds", lstRREEntityIds },
+            };
 
             if (mmsea.FileFormat.ShortCode.ToUpper() == "CLAIM")
             {
                 optionSet.Identifier = "ClaimInput";
             }
 
+            optionSet.DiarySettings.SendDiaryCurrentAdj = mmsea.DiaryNotificationToAdj;
+            extractRecord.ExtractIdentifier = "ClaimantDetail";
+            extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, dictREEntityIdsAndLobs, objHelper);
+            optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
+
+            extractRecord = this.SetExtractRecordOptionSetValuesForClaimant(mmsea, objUser, filterCriteria, dictInputParams, dictREEntityIdsAndLobs, objHelper);
+            extractRecord.ExtractIdentifier = "ClaimantAuxDetail";
+            optionSet.optionSetExtractRecordsDetails.Add(extractRecord);
             extractToolOptionSetCollection.OptionSetArray.Add(optionSet);
 
             bool isGenerateTinFile = (mmsea.FileFormat.ShortCode.ToUpper() != "QUERY") && GenerateTinFile(clientTinEditFlag, otherTinEditFlag, mmseaTinEditFlag, entityId);
 
             if (isGenerateTinFile)
             {
-                ExtractToolsOptionset tinOptionSet = new ExtractToolsOptionset();
+                ExtractOptionset tinOptionSet = new ExtractOptionset();
                 SetOptionsetForTin(mmsea, objHelper, entityId, dicTinParams, tinOptionSet);
                 extractToolOptionSetCollection.OptionSetArray.Add(tinOptionSet);
             }
+        }
+
+        private OptionSetExtractRecordsDetails SetExtractRecordOptionSetValuesForClaimant(Mmsea mmsea, UserLogin objUser, FilterCriteria filterCriteria, Dictionary<string, object> dictInputParams, Dictionary<int, List<int>> dictREEntityIdsAndLobs, ImportExtractHelper objHelper)
+        {
+            int entityTableId = (int)dictInputParams["entitytableid"];
+            int entityId = (int)dictInputParams["entityid"];
+            Dictionary<string, object> dictParams;
+            OptionSetExtractRecordsDetails extractRecord = new OptionSetExtractRecordsDetails();
+            List<SearchInputValues> lstRREEntityIds = (List<SearchInputValues>)dictInputParams["lstRREEntityIds"];
+
+            SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, dictInputParams, dictREEntityIdsAndLobs);
+
+            this.SetPolicyInsurerEidFieldForSearch(filterCriteria, entityTableId, entityId, objHelper, lstRREEntityIds);
+            extractRecord.ExtractIdentifier = "ClaimantDetail";
+            extractRecord.FilterCriteria.Add(filterCriteria);
+
+            if ((entityTableId < 1005 || entityTableId > 1012) && entityId > 0)
+            {
+                filterCriteria = new FilterCriteria();
+                SetMMSEACommonOptionSet(mmsea, objUser, filterCriteria, dictInputParams, dictREEntityIdsAndLobs);
+                filterCriteria.DisplayFields.Add(objHelper.AddOptionsetDisplayField("CLAIM|POLICY|INSURER_EID", false, "Claim Search->POLICY->Policy Insurer->Insurer EID", true, false));
+                dictParams = objHelper.SetOptionsetFieldParam("CLAIM|POLICY_ENH|INSURER_EID", "=", "Claim Search->Enhanced Policy->Policy Insurer->Insurer EID", TMConstants.NumericFieldType, entityId.ToString(), string.Empty);
+                filterCriteria.SearchFields.Add(objHelper.AddOptionsetField(dictParams, string.Empty, null, lstRREEntityIds));
+                extractRecord.FilterCriteria.Add(filterCriteria);
+            }
+
+            return extractRecord;
         }
     }
 }

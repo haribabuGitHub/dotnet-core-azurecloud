@@ -126,7 +126,7 @@ namespace Claims.ExtractTool
             WriteInJobLogger(Globalization.GetString("Claims.Scheduler.ExtractTool.GettingOptionset", Convert.ToInt32(oGlobals.ClientId), oGlobals.LanguageCode));
             string OptionSetJsonString;
             string token = string.Empty;
-            oGlobals.OptionSetCollection = new List<Optionset>();
+            oGlobals.OptionSetCollection = new List<ExtractOptionset>();
             JwtTokenAuth tokenService = new JwtTokenAuth();
             JwtParameters jwtParms = new JwtParameters();
             jwtParms.ClientId = oGlobals.EncryptedClientId;
@@ -173,11 +173,11 @@ namespace Claims.ExtractTool
                 OptionSetJsonString = AssureClaimsService.CallAssureClaimsAPI(oGlobals.AppSettings.DataAnalyticsUrl + "/dataanalytics/optionset/" + oGlobals.OptionSetId, HttpMethod.Get.ToString(), oGlobals.OptionSetId, token, oGlobals.AppSettings.HttpClientTimeOut, oGlobals.EncryptedClientId);
             }
 
-            Dictionary<string, OptionSetCollection> dOptionSet;
-            dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, OptionSetCollection>>(OptionSetJsonString);
-            OptionSetCollection oCollection = dOptionSet[oGlobals.Module.ToUpper()];
+            Dictionary<string, ExtractOptionSetCollection> dOptionSet;
+            dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, ExtractOptionSetCollection>>(OptionSetJsonString);
+            ExtractOptionSetCollection oCollection = dOptionSet[oGlobals.Module.ToUpper()];
             oGlobals.OptionSetCollection = oCollection.OptionSetArray;
-            foreach (Optionset opSet in oGlobals.OptionSetCollection)
+            foreach (ExtractOptionset opSet in oGlobals.OptionSetCollection)
             {
                 opSet.Module = oGlobals.Module;
                 opSet.SubModule = oGlobals.SubModule;
@@ -367,7 +367,7 @@ namespace Claims.ExtractTool
         private void Initialize()
         {
             oGlobals.AppSettings = new AppSettingsConfig();
-            oGlobals.OptionSetCollection = new List<Optionset>();
+            oGlobals.OptionSetCollection = new List<ExtractOptionset>();
             oGlobals.ProcessLogCollection = new List<string>();
             oGlobals.ValidationLogCollection = new List<string>();
             oGlobals.ProcessLogFileName = "Processlog.txt";
@@ -402,7 +402,9 @@ namespace Claims.ExtractTool
             
             oGlobals.OptionSetCollection.ForEach(optionset =>
             {
-                    optionset.FilterCriteria.ForEach(criteria =>
+                optionset.optionSetExtractRecordsDetails.ForEach(extractRecords =>
+                {
+                    extractRecords.FilterCriteria.ForEach(criteria =>
                     {
                         if (criteria.AdditionalSettings != null)
                         {
@@ -412,7 +414,8 @@ namespace Claims.ExtractTool
                                 value = Setting.Value.ToString();
                             }
                         }
-                    });                
+                    });
+                });                                   
             });                
 
             return value;

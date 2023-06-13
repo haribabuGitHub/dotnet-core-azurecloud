@@ -53,11 +53,11 @@ namespace Claims.ExtractTool.Services
                 _mapping.JoinCharactor = "";
             }            
         }
-        public virtual void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord)
+        public virtual void FormatDocument(Dictionary<string, object> obj, ref bool IsValidRecord, ExtractRecord ExtractRecordMapping)
         {
             List<string> values = new List<string>();
             List<string> missingValues = new List<string>();            
-            bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values);
+            bool addRow = _formatterhelper.GenerateRowForExtract(obj, _profile, _headers, missingValues, values, ExtractRecordMapping);
             addRow = addRow && IsValidRecord;
             AddFinalResultRow(addRow, values, missingValues, obj);
             IsValidRecord = addRow;

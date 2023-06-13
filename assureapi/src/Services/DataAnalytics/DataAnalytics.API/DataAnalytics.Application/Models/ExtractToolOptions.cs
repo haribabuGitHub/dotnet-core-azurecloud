@@ -1,4 +1,5 @@
-﻿using Claims.Models;
+﻿using Claims.ExtractTool.Models;
+using Claims.Models;
 
 namespace DataAnalytics.Application.Models
 {
@@ -32,6 +33,6 @@ namespace DataAnalytics.Application.Models
         /// <summary>
         /// Gets or sets the ExtractToolsOptionset
         /// </summary>
-        public ExtractToolOptionSetCollection optionSet { get; set; }
+        public ExtractOptionSetCollection optionSet { get; set; }
     }
 }

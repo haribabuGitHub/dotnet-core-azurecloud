@@ -39,6 +39,6 @@ namespace DataAnalytics.Application.Models
         /// Gets or sets the Optionset for Extract Tool.
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public Dictionary<string, OptionSetCollection> OptionSet { get; set; }
+        public Dictionary<string, ExtractOptionSetCollection> OptionSet { get; set; }
     }
 }
