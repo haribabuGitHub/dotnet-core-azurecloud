@@ -91,7 +91,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 DbConnection objCon;
                 string sSQL;
-
                 string allowPolicySearch = policyConfigurationModel.AllowPolicySearch ? "-1" :"0";
                 string noReqFieldsForPolicySearch = policyConfigurationModel.NoReqFieldsForPolicySearch ? "-1" : "0";
                 string useCodeMapping = policyConfigurationModel.UseCodeMapping ? "-1" : "0";
@@ -124,7 +123,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCon.ExecuteNonQuery(sSQL);
 
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + enableTPAAccess + "'  WHERE PARM_NAME = 'Enable_TPA_Access'";
-                    objCon.ExecuteNonQuery(sSQL);
+                    objCon.ExecuteNonQuery(sSQL);                   
 
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + policyConfigurationModel.SearchExternalPolicy + "'  WHERE PARM_NAME = 'POLICY_CVG_TYPE'";
                     objCon.ExecuteNonQuery(sSQL);
@@ -135,6 +134,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + openPointPolicy + "'  WHERE PARM_NAME = 'OPEN_POINT_POLICY'";
                     objCon.ExecuteNonQuery(sSQL);
                 }
+
             }
             catch (Exception p_objEx)
             {

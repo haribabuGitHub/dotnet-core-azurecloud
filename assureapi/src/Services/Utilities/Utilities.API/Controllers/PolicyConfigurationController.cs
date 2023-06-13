@@ -67,6 +67,7 @@ namespace Utilities.API.Controllers
         public IActionResult UpdatePolicyConfiguration([FromBody]PolicyConfigurationModel policyConfigurationModel)
         {
             PolicyConfigHelper.Save(policyConfigurationModel, this.UserLogin, this.policyConfigurationAdaptor);
+            PolicyConfigHelper.PostSave(policyConfigurationModel, this.UserLogin);
             return this.Ok(policyConfigurationModel);
         }
     }
